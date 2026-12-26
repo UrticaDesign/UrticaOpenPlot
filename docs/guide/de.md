@@ -46,7 +46,7 @@ Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen
 
 ### Den richtigen Algorithmus finden {#finn}
 
-Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Dann werden die Algorithmen des Bereichs mit je einem Bild gezeigt. Die Knöpfe oben zeigen nur eine Gruppe auf einmal. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
+Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe und zuletzt eine Zeichnung. Die Zeile oben zeigt die drei Ebenen [[Område]], [[Gruppe]] und [[Tegning]], und [[Bytt]] bringt dich zu einer Ebene zurück. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
 
 | Du möchtest | Probiere |
 |---|---|
@@ -585,16 +585,9 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | Aufkleber (print and cut) | Zip mit Druck und Schnittlinie | Genug Rand für die Eckmarken. |
 | Silhouette Cameo | DXF oder SVG | Die kostenlose Version von Silhouette Studio liest DXF. |
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
-| Stickmaschine | PES, DST oder EXP. JEF entsteht aus PES, siehe unter der Tabelle | Einfache Strichzeichnungen werden am besten. |
+| Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
 
-**Stickmaschine von Janome oder Elna:** Diese Maschinen verwenden JEF (`.jef`). Urtica OpenPlot erstellt JEF nicht selbst, aber eine PES-Datei lässt sich kostenlos umwandeln:
-
-1. Lade die Zeichnung als PES herunter.
-2. Installiere [Ink/Stitch](https://inkstitch.org/), eine kostenlose Erweiterung für Inkscape.
-3. Öffne die PES-Datei in Inkscape und wähle, eine Kopie zu speichern.
-4. Wähle JEF als Dateityp. Die Schritte stehen auch [bei Ink/Stitch](https://inkstitch.org/docs/import-export).
-
-Prüfe, ob die Zeichnung in den Stickrahmen passt, und sticke zuerst eine Probe.
+**Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
 
 Für den umgekehrten Weg öffnet [[gen:vectorImport]] eine Datei aus einer anderen Maschine oder einem Zeichenprogramm und zeichnet sie mit dem Stift. Wandle Text vorher in Pfade um. Steuerst du den Plotter ohne Inkscape, gibt es G-code für GRBL, Marlin und Klipper unter [[Eksport til andre formater]].
 

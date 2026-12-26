@@ -46,7 +46,7 @@ The explanations are closed from the start. Press the “?” next to the name o
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. The algorithms in the area are shown with a picture of each. The buttons at the top show just one group at a time. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, and finally a drawing. The row at the top shows the three levels [[Område]], [[Gruppe]] and [[Tegning]], and [[Bytt]] takes you back to a level. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -585,16 +585,9 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | Stickers (print and cut) | Zip with print and cut line | Enough margin for the corner marks. |
 | Silhouette Cameo | DXF or SVG | The free version of Silhouette Studio reads DXF. |
 | CNC router | G-code or DXF | Each layer can have its own depth. |
-| Embroidery machine | PES, DST or EXP. JEF is made from PES, see below the table | Simple line drawings work best. |
+| Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
 
-**Embroidery machine from Janome or Elna:** These machines use JEF (`.jef`). Urtica OpenPlot does not make JEF itself, but a PES file can be converted for free:
-
-1. Download the drawing as PES.
-2. Install [Ink/Stitch](https://inkstitch.org/), a free extension for Inkscape.
-3. Open the PES file in Inkscape and choose to save a copy.
-4. Choose JEF as the file type. The steps are also described [by Ink/Stitch](https://inkstitch.org/docs/import-export).
-
-Check that the drawing fits the embroidery hoop, and sew a sample first.
+**Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
 
 To go the other way, [[gen:vectorImport]] opens a file from another machine or a drawing program and draws it with a pen. Convert text to paths first. If you control the plotter without Inkscape, there is G-code for GRBL, Marlin and Klipper under [[Eksport til andre formater]].
 

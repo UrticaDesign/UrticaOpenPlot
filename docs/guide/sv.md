@@ -46,7 +46,7 @@ Förklaringarna är stängda från start. Tryck på ”?” vid namnet på en in
 
 ### Hitta rätt algoritm {#finn}
 
-Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Då visas algoritmerna i området med en bild av varje. Knapparna överst visar bara en grupp i taget. Sökningen hittar algoritmer efter namn eller efter vad de gör. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
+Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Välj sedan en grupp och till sist en teckning. Raden överst visar de tre nivåerna [[Område]], [[Gruppe]] och [[Tegning]], och [[Bytt]] tar dig tillbaka till en nivå. [[Vis alle i området]] visar alla grupper samlat. Tryck på bilden av den valda teckningen för att se andra i samma grupp. Sökningen hittar algoritmer efter namn eller efter vad de gör. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
 
 | Du vill ha | Prova |
 |---|---|
@@ -585,16 +585,9 @@ Den här delen är experimentell. Testa alltid i luften eller på en provbit fö
 | Klistermärken (print and cut) | Zip med tryck och skärlinje | Tillräcklig marginal för hörnmärkena. |
 | Silhouette Cameo | DXF eller SVG | Gratisversionen av Silhouette Studio läser DXF. |
 | CNC-fräs | G-code eller DXF | Varje lager kan ha sitt eget djup. |
-| Broderimaskin | PES, DST eller EXP. JEF görs via PES, se under tabellen | Enkla linjeteckningar blir bäst. |
+| Broderimaskin | PES, JEF, DST eller EXP | Enkla linjeteckningar blir bäst. |
 
-**Broderimaskin från Janome eller Elna:** De här maskinerna använder JEF (`.jef`). Urtica OpenPlot gör inte JEF självt, men en PES-fil kan göras om gratis:
-
-1. Ladda ner teckningen som PES.
-2. Installera [Ink/Stitch](https://inkstitch.org/), ett gratis tillägg till Inkscape.
-3. Öppna PES-filen i Inkscape och välj att spara en kopia.
-4. Välj JEF som filtyp. Stegen beskrivs också [hos Ink/Stitch](https://inkstitch.org/docs/import-export).
-
-Kontrollera att teckningen får plats i broderbågen och sy ett prov först.
+**Broderimaskin från Janome eller Elna:** Välj JEF som [[Filformat]] och en [[Broderiramme (mm)|short]] som maskinen har, till exempel 126 × 110 eller 140 × 200 mm. Om teckningen bara passar liggande vrids den 90° i filen. Sy ett prov först. Behöver maskinen ett annat format kan en PES-fil göras om med [Ink/Stitch](https://inkstitch.org/docs/import-export), ett gratis tillägg till Inkscape.
 
 Vill du gå åt andra hållet öppnar [[gen:vectorImport]] en fil från en annan maskin eller ett ritprogram och ritar den med penna. Gör om text till kurvor först. Styr du plottern utan Inkscape finns G-code för GRBL, Marlin och Klipper under [[Eksport til andre formater]].
 

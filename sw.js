@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'b28419746de0';
+const VERSION = '564eb3ebbf13';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-67747b8eefb4';
+const GUIDE = 'urtica-openplot-guide-d92833241e8e';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -25,15 +25,19 @@ const FILES = ["./",
   "core/beetleTracks.js",
   "core/boneShade.js",
   "core/bulbCut.js",
+  "core/carving.js",
   "core/centerline.js",
   "core/cleanDemo.js",
   "core/clipper.js",
   "core/cobbles.js",
+  "core/coinMotifs.js",
   "core/colorHelp.js",
   "core/colorWheel.js",
   "core/cones.js",
   "core/convex.js",
   "core/crackNet.js",
+  "core/cultureDemo.js",
+  "core/culturePhoto.js",
   "core/customShape.js",
   "core/cutDemo.js",
   "core/delaunay.js",
@@ -134,8 +138,10 @@ const FILES = ["./",
   "core/relief.js",
   "core/ringTrace.js",
   "core/rock.js",
+  "core/rockArt.js",
   "core/safePreset.js",
   "core/safeSvg.js",
+  "core/scatter.js",
   "core/seaStars.js",
   "core/seaUrchins.js",
   "core/seedDemo.js",
@@ -163,6 +169,7 @@ const FILES = ["./",
   "core/straighten.js",
   "core/strokeEffects.js",
   "core/strokeFont.js",
+  "core/strokeForm.js",
   "core/surface3d.js",
   "core/surfaceDemo.js",
   "core/svgExporter.js",
@@ -187,6 +194,7 @@ const FILES = ["./",
   "core/version.js",
   "core/water.js",
   "core/waveModulation.js",
+  "core/weave.js",
   "core/webDemo.js",
   "core/webPhoto.js",
   "core/woodDetails.js",
@@ -216,6 +224,7 @@ const FILES = ["./",
   "generators/cityMap.js",
   "generators/coastline.js",
   "generators/cobbles.js",
+  "generators/coins.js",
   "generators/colorLayer.js",
   "generators/concentricRings.js",
   "generators/cones.js",
@@ -278,6 +287,7 @@ const FILES = ["./",
   "generators/reliefMap.js",
   "generators/rhythm.js",
   "generators/riverMap.js",
+  "generators/rockArt.js",
   "generators/sandLines.js",
   "generators/schotter.js",
   "generators/scribbleSketch.js",
@@ -317,6 +327,7 @@ const FILES = ["./",
   "generators/watercolorWash.js",
   "generators/wireframe3d.js",
   "generators/wood.js",
+  "generators/woodCarving.js",
   "generators/woodPhoto.js",
   "generators/worldMap.js",
   "i18n/da.js",
@@ -470,7 +481,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=67747b8eefb4', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=d92833241e8e', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
