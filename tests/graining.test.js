@@ -31,9 +31,13 @@ test('hvert treslag har sitt eget mønster', () => {
 test('årene stopper ved speil og kvister', () => {
   for (const grain of ['oakFlakes', 'pine']) {
     const { groups, marks } = field(grain);
-    const middle = (r) => r.slice(1).reduce((m, q) => [m[0] + q[0] / (r.length - 1), m[1] + q[1] / (r.length - 1)], [0, 0]);
-    const shrunk = marks.map((r) => { const m = middle(r); return r.map((q) => [m[0] + (q[0] - m[0]) * 0.4, m[1] + (q[1] - m[1]) * 0.4]); });
-    const hits = groups[0].flat().filter(([x, y]) => shrunk.some((r) => insideRings([r], x, y)));
+    const toEdge = (r, [x, y]) => Math.min(...r.map((p, i) => {
+      const q = r[(i + 1) % r.length], d = [q[0] - p[0], q[1] - p[1]];
+      const t = Math.max(0, Math.min(1, ((x - p[0]) * d[0] + (y - p[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
+      return Math.hypot(p[0] + d[0] * t - x, p[1] + d[1] * t - y);
+    }));
+    // Endene ligger på kanten; ingen punkter ligger inne i flekken
+    const hits = groups[0].flat().filter((q) => marks.some((r) => insideRings([r], ...q) && toEdge(r, q) > 0.05));
     assert.equal(hits.length, 0, grain);
   }
 });
