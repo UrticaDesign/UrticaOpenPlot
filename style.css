@@ -505,7 +505,6 @@ body.searching .level-more { display: none; }
   input[type='checkbox'] { width: 20px; height: 20px; }
   details > summary { padding-top: 8px; padding-bottom: 8px; }
   button.link { padding-top: 6px; padding-bottom: 6px; }
-  .algo-themes .theme-chip { padding: 7px 11px; border-radius: 16px; }
   .seed-row button { min-height: 36px; min-width: 36px; }
 }
 #topbar button { white-space: nowrap; }
@@ -801,7 +800,17 @@ section.theme > .group { padding-left: 6px; }
 #btn-algo-back { grid-column: 1; min-height: 36px; }
 .algo-dialog-head #generator-search { grid-column: 1 / -1; margin: 0; font-size: 16px; padding: 8px 10px; }
 #algo-view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); }
-#algo-view .algo-themes { gap: 6px; margin-bottom: 14px; }
+.algo-path { list-style: none; margin: 0; padding: 8px 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-bottom: 1px solid var(--line); }
+.algo-path[hidden] { display: none; }
+.algo-path li { display: grid; min-width: 0; }
+.algo-step { display: grid; align-content: start; gap: 1px; min-height: 44px; padding: 5px 8px; border: 1px dashed var(--line); border-radius: 8px; text-align: left; white-space: normal; overflow-wrap: break-word; color: var(--text-2); }
+.algo-step small { font-size: 11px; }
+.algo-step strong { font-size: 12.5px; line-height: 1.2; color: var(--text); }
+.algo-step em { font-style: normal; font-size: 11.5px; text-decoration: underline; }
+.algo-step.now { border: 2px solid #2e9d58; background: color-mix(in srgb, #2e9d58 10%, var(--panel)); }
+button.algo-step { border-style: solid; }
+.algo-all { margin-top: 14px; }
+.area-tile[data-group] small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .area-tile { display: grid; gap: 2px; align-content: start; text-align: left; padding: 8px; border-radius: 9px; white-space: normal; }
 .area-tile strong { font-size: 14px; line-height: 1.25; margin-top: 5px; }
@@ -810,7 +819,7 @@ section.theme > .group { padding-left: 6px; }
 .area-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .area-pics .algo-thumb { aspect-ratio: 4 / 5; }
 .algo-section { margin-top: 18px; }
-.algo-section:first-child, .algo-themes + .algo-section { margin-top: 0; }
+.algo-section:first-child { margin-top: 0; }
 .algo-section h3 { margin: 0 0 8px; font-size: 13.5px; }
 .algo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
 .algo-card { position: relative; display: grid; }
@@ -825,8 +834,13 @@ section.theme > .group { padding-left: 6px; }
   .area-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 }
 @media (max-width: 640px) {
-  .algo-dialog { width: 100vw; height: 100dvh; border: none; border-radius: 0; }
+  .algo-dialog { inset: 0; margin: 0; width: 100%; height: 100dvh; border: none; border-radius: 0; }
   .algo-dialog-head { padding-top: calc(10px + env(safe-area-inset-top)); }
+}
+/* Lave skjermer: hele velgeren ruller, så bildene får plass */
+@media (max-height: 620px) {
+  .algo-dialog-box { overflow-y: auto; }
+  #algo-view { flex: none; overflow: visible; }
 }
 .gen-fav { font-size: 18px; line-height: 1; padding: 5px 9px; color: #c99a06; }
 .gen-fav.on { background: color-mix(in srgb, #f2c230 25%, var(--panel)); }
@@ -924,14 +938,6 @@ details.faq p { margin: 0 0 8px 14px; }
 .marks-off-row { margin: 2px 0 10px; }
 
 /* Gruppeknappene i velgeren for algoritmer, blå som overskriftene */
-.algo-themes { display: flex; flex-wrap: wrap; gap: 4px; }
-.theme-chip {
-  font-size: 12px; padding: 3px 9px; border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--head-blue) 45%, var(--line));
-  background: var(--panel); color: var(--text);
-}
-.theme-chip[aria-pressed='true'] { background: var(--head-blue); color: #fff; border-color: var(--head-blue); }
-:root[data-scheme='dark'] .theme-chip[aria-pressed='true'] { color: #0d1726; }
 
 /* Fagtekster under bildealgoritmene (om prikkekunst, forbered bildet) */
 .about-box { margin: 6px 0; font-size: 12.5px; border-left: 3px solid var(--head-blue); padding: 2px 0 2px 8px; }
