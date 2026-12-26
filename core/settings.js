@@ -13,6 +13,7 @@ import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
 import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
+import { HAND_STYLES, HAND_LABELS } from './handDrawn.js';
 import { DISTURBANCES, DISTURBANCE_LABELS, NODE_TYPES, NODE_LABELS } from './strokeEffects.js';
 
 // core/settings.js
@@ -68,6 +69,19 @@ export const GLOBAL_SECTIONS = [
       { key: 'shapeOutline', label: 'Kant rundt formen', type: 'select', options: ['none', 'single', 'double'], labels: { none: 'Ingen', single: 'Enkel strek', double: 'Dobbel strek' }, default: 'single', showIf: { shapeType: '!none' } },
       { key: 'shapeOutlineGapMm', label: 'Avstand dobbel kant (mm)', type: 'range', min: 0.3, max: 8, step: 0.1, default: 1.2, showIf: { shapeType: '!none', shapeOutline: 'double' } },
       { key: 'shapeOutlineLayer', label: 'Kantens lag', type: 'select', options: ['first', 'own'], labels: { first: 'Samme som lag 1', own: 'Eget lag (egen penn)' }, default: 'first', showIf: { shapeType: '!none', shapeOutline: '!none' } },
+    ],
+  },
+  {
+    title: 'Håndtegnet uttrykk',
+    params: [
+      { key: 'handStyle', label: 'Tegnet med', type: 'select', options: HAND_STYLES, labels: HAND_LABELS, default: 'none', help: 'Virker på alt som tegnes: mønster, fyll, skygge, tekst og ramme. Signatur, merker og QR-kode endres ikke.', helpByValue: { calm: 'Som en rolig, øvd hånd: strekene lever litt, og hjørnene møtes nesten.', sketch: 'Strekene går forbi hjørnene, og mange av dem tegnes en gang til.', playful: 'Svingete streker, luft der pennen løftes, og en krøll her og der.' } },
+      { key: 'handAmountPct', label: 'Hvor håndtegnet (%)', type: 'range', min: 10, max: 250, step: 5, default: 100, showIf: { handStyle: '!none' } },
+      { key: 'handShakePct', advanced: true, label: 'Skjelving og sving (%)', type: 'range', min: 0, max: 300, step: 5, default: 100, showIf: { handStyle: '!none' } },
+      { key: 'handEndsPct', advanced: true, label: 'Bom i hjørner og ender (%)', type: 'range', min: 0, max: 300, step: 5, default: 100, showIf: { handStyle: '!none' } },
+      { key: 'handGapsPct', advanced: true, label: 'Luft der pennen løftes (%)', type: 'range', min: 0, max: 300, step: 5, default: 100, showIf: { handStyle: ['sketch', 'playful'] } },
+      { key: 'handAgainPct', advanced: true, label: 'Streker som tegnes en gang til (%)', type: 'range', min: 0, max: 300, step: 5, default: 100, showIf: { handStyle: ['sketch', 'playful'] } },
+      { key: 'handCurlPct', advanced: true, label: 'Krøller (%)', type: 'range', min: 0, max: 300, step: 5, default: 100, showIf: { handStyle: 'playful' } },
+      { key: 'handLayers', advanced: true, label: 'Gjelder for', type: 'select', options: ['all', '1', '2', '3', '4', '5', '6', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'], labels: { all: 'Alle lag', 1: 'Bare lag 1', 2: 'Bare lag 2', 3: 'Bare lag 3', 4: 'Bare lag 4', 5: 'Bare lag 5', 6: 'Bare lag 6', x1: 'Alle unntatt lag 1', x2: 'Alle unntatt lag 2', x3: 'Alle unntatt lag 3', x4: 'Alle unntatt lag 4', x5: 'Alle unntatt lag 5', x6: 'Alle unntatt lag 6' }, default: 'all', showIf: { handStyle: '!none' } },
     ],
   },
   {
@@ -136,12 +150,12 @@ export const GLOBAL_SECTIONS = [
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
       { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
-      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'own'] } },
+      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
       { key: 'fillAngleCount', label: 'Antall retninger', type: 'range', min: 1, max: 4, step: 1, default: 1, showIf: { fillShow: '!design', fillPattern: ['cross', 'parallel', 'wavy', 'zigzag'] } },
       { key: 'fillCrossAngleDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 5, max: 175, step: 1, default: 90, showIf: (g) => g.fillShow !== 'design' && (g.fillPattern === 'cross' || (['parallel', 'wavy', 'zigzag'].includes(g.fillPattern) && g.fillAngleCount > 1)) },
       { key: 'fillAngleMode', label: 'Vinkel per form', type: 'select', options: ['fixed', 'alternate', 'jitter', 'random'], labels: { fixed: 'Lik for alle', alternate: 'Annenhver dreid', jitter: 'Litt variasjon', random: 'Helt tilfeldig' }, default: 'fixed', showIf: (g) => g.fillShow !== 'design' && g.fillPattern !== 'concentric' && !TILE_PATTERNS.includes(g.fillPattern) },
       { key: 'fillAngleStepDeg', label: 'Dreiing / variasjon (°)', type: 'range', min: 1, max: 180, step: 1, default: 90, showIf: { fillShow: '!design', fillAngleMode: ['alternate', 'jitter'] } },
-      { key: 'fillSpacingJitter', label: 'Ujevn avstand', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'dots', 'circles'] } },
+      { key: 'fillSpacingJitter', label: 'Ujevn avstand', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'dots', 'circles', 'loose', 'scribble', 'loops'] } },
       { key: 'fillWaveAmpMm', label: 'Bølgehøyde (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.8, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillWaveLenMm', label: 'Bølgelengde (mm)', type: 'range', min: 0.5, max: 60, step: 0.1, default: 5, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillDotSizeMm', label: 'Prikk- eller sirkelstørrelse (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 0.4, showIf: { fillShow: '!design', fillPattern: ['dots', 'circles', 'stipple'] } },

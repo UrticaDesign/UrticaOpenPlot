@@ -1629,7 +1629,7 @@ function buildGlobalPanel() {
  *  Det viktigste står øverst; lagrede oppsett står nederst. */
 const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penn, lag & forhåndsvisning', 'Penntype, pensel og maling', 'Harmoniske proporsjoner'] },
-  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
+  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Håndtegnet uttrykk', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },

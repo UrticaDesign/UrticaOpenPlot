@@ -413,13 +413,31 @@ Under [[Harmoniske proporsjoner]] you can place and shape the drawing by the gol
 
 You can use your own shape from an SVG file or an image. A black shape on a white background works best. [[Mange former på arket]] gives a grid or a scatter of shapes.
 
+### Make it look hand-drawn {#handtegnet}
+
+[[Håndtegnet uttrykk]] works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
+
+1. Open [[Håndtegnet uttrykk]] and choose a hand under [[Tegnet med]].
+2. Adjust [[Hvor håndtegnet (%)]].
+3. Under [[🛠 Alle innstillinger]] you can control wobble, corners, gaps and curls separately, and choose which layer it applies to.
+
+| Hand | What the lines look like |
+|---|---|
+| [[Rolig hånd]] | A little life, and the corners almost meet |
+| [[Rask skisse]] | Run past the corners, and many are drawn twice |
+| [[Leken og løs]] | Sway, have gaps where the pen lifts, and get a curl here and there |
+
+Loose, open shading is a separate choice. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] and [[Lekne løkker og krøller]] are found both under [[Skyggelegging]] in the nature patterns and under [[Fyllmønster]] in [[Fyll og skravering]].
+
+> A quick sketch uses more ink and takes longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
+
 ### Change the strokes {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] works on all the algorithms.
 
 | You want to | Use |
 |---|---|
-| Get a hand-drawn look | Hand tremor or noise under [[Forstyrrelse 1]] |
+| Get a hand-drawn look | [[Håndtegnet uttrykk]] |
 | Bend the whole drawing | Waves, swirl, lens or ripples in water |
 | Round off sharp corners | [[Avrunding av hjørner]] |
 | Get a thicker line than the pen gives | [[Tykkere strek]] |

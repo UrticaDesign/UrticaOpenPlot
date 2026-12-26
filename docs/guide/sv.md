@@ -413,13 +413,31 @@ Under [[Harmoniske proporsjoner]] kan du placera och forma teckningen efter gyll
 
 Du kan använda en egen form från en SVG-fil eller en bild. En svart form på vit bakgrund fungerar bäst. [[Mange former på arket]] ger ett rutnät eller en spridning av former.
 
+### Få det att se handritat ut {#handtegnet}
+
+[[Håndtegnet uttrykk]] fungerar på allt som ritas, oavsett algoritm: mönster, fyllning, skugga, text och ram.
+
+1. Öppna [[Håndtegnet uttrykk]] och välj en hand under [[Tegnet med]].
+2. Justera [[Hvor håndtegnet (%)]].
+3. Under [[🛠 Alle innstillinger]] kan du styra darrning, hörn, luft och krusiduller var för sig och välja vilket lager det gäller för.
+
+| Hand | Så blir strecken |
+|---|---|
+| [[Rolig hånd]] | Lever lite, och hörnen möts nästan |
+| [[Rask skisse]] | Går förbi hörnen, och många ritas två gånger |
+| [[Leken og løs]] | Svänger, har luft där pennan lyfts och får en krusidull här och där |
+
+Lös och öppen skugga väljer du för sig. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] och [[Lekne løkker og krøller]] finns både under [[Skyggelegging]] i naturmönstren och under [[Fyllmønster]] i [[Fyll og skravering]].
+
+> En snabb skiss använder mer bläck och tar längre tid, eftersom många streck ritas två gånger. Använd [[Rolig hånd]] eller [[Av]] när linjerna ska skäras eller passa ihop exakt.
+
 ### Ändra strecken {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] fungerar på alla algoritmer.
 
 | Du vill | Använd |
 |---|---|
-| Få en handritad känsla | Handdarrning eller brus under [[Forstyrrelse 1]] |
+| Få en handritad känsla | [[Håndtegnet uttrykk]] |
 | Böja hela teckningen | Vågor, virvel, lins eller ringar på vatten |
 | Runda av skarpa hörn | [[Avrunding av hjørner]] |
 | Få en tjockare linje än pennan ger | [[Tykkere strek]] |

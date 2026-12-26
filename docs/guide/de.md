@@ -413,13 +413,31 @@ Unter [[Harmoniske proporsjoner]] kannst du die Zeichnung nach dem Goldenen Schn
 
 Du kannst eine eigene Form aus einer SVG-Datei oder einem Bild verwenden. Eine schwarze Form auf weißem Hintergrund funktioniert am besten. [[Mange former på arket]] ergibt ein Raster oder eine Streuung von Formen.
 
+### Es handgezeichnet aussehen lassen {#handtegnet}
+
+[[Håndtegnet uttrykk]] wirkt auf alles, was gezeichnet wird, egal mit welchem Algorithmus: Muster, Füllung, Schatten, Text und Rahmen.
+
+1. Öffne [[Håndtegnet uttrykk]] und wähle unter [[Tegnet med]] eine Hand.
+2. Passe [[Hvor håndtegnet (%)]] an.
+3. Unter [[🛠 Alle innstillinger]] kannst du Zittern, Ecken, Luft und Kringel einzeln steuern und wählen, für welche Ebene es gilt.
+
+| Hand | So werden die Striche |
+|---|---|
+| [[Rolig hånd]] | Leben ein wenig, und die Ecken treffen sich fast |
+| [[Rask skisse]] | Laufen über die Ecken hinaus, und viele werden zweimal gezeichnet |
+| [[Leken og løs]] | Schwingen, haben Luft, wo der Stift abhebt, und hier und da einen Kringel |
+
+Lockere, offene Schatten wählst du getrennt. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] und [[Lekne løkker og krøller]] findest du sowohl unter [[Skyggelegging]] in den Naturmustern als auch unter [[Fyllmønster]] in [[Fyll og skravering]].
+
+> Eine schnelle Skizze braucht mehr Tinte und mehr Zeit, weil viele Striche zweimal gezeichnet werden. Nimm [[Rolig hånd]] oder [[Av]], wenn die Linien geschnitten werden oder genau zusammenpassen sollen.
+
 ### Die Striche verändern {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] wirkt bei allen Algorithmen.
 
 | Du möchtest | Nimm |
 |---|---|
-| Eine handgezeichnete Wirkung | Handzittern oder Rauschen unter [[Forstyrrelse 1]] |
+| Eine handgezeichnete Wirkung | [[Håndtegnet uttrykk]] |
 | Die ganze Zeichnung verbiegen | Wellen, Wirbel, Linse oder Ringe im Wasser |
 | Scharfe Ecken abrunden | [[Avrunding av hjørner]] |
 | Eine dickere Linie, als der Stift ergibt | [[Tykkere strek]] |

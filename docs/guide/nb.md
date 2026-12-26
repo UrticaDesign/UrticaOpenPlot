@@ -413,13 +413,31 @@ Under [[Harmoniske proporsjoner]] kan du plassere og forme tegningen etter det g
 
 Du kan bruke en egen form fra en SVG-fil eller et bilde. En svart form på hvit bakgrunn virker best. [[Mange former på arket]] gir et rutenett eller en spredning av former.
 
+### Få det til å se håndtegnet ut {#handtegnet}
+
+[[Håndtegnet uttrykk]] virker på alt som tegnes, uansett algoritme: mønster, fyll, skygge, tekst og ramme.
+
+1. Åpne [[Håndtegnet uttrykk]], og velg en hånd under [[Tegnet med]].
+2. Juster [[Hvor håndtegnet (%)]].
+3. Under [[🛠 Alle innstillinger]] kan du styre skjelving, hjørner, luft og krøller hver for seg, og velge hvilket lag det gjelder for.
+
+| Hånd | Slik blir strekene |
+|---|---|
+| [[Rolig hånd]] | Lever litt, og hjørnene møtes nesten |
+| [[Rask skisse]] | Går forbi hjørnene, og mange tegnes to ganger |
+| [[Leken og løs]] | Svinger, har luft der pennen løftes, og får en krøll her og der |
+
+Løs og åpen skygge velger du for seg. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] og [[Lekne løkker og krøller]] står både under [[Skyggelegging]] i naturmønstrene og under [[Fyllmønster]] i [[Fyll og skravering]].
+
+> En rask skisse bruker mer blekk og lengre tid, fordi mange streker tegnes to ganger. Bruk [[Rolig hånd]] eller [[Av]] når linjene skal kuttes eller passe nøyaktig sammen.
+
 ### Endre strekene {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] virker på alle algoritmene.
 
 | Du vil | Bruk |
 |---|---|
-| Få et håndtegnet preg | Håndskjelving eller støy under [[Forstyrrelse 1]] |
+| Få et håndtegnet preg | [[Håndtegnet uttrykk]] |
 | Bøye hele tegningen | Bølger, virvel, linse eller ringer i vann |
 | Runde av skarpe hjørner | [[Avrunding av hjørner]] |
 | Få en tykkere linje enn pennen gir | [[Tykkere strek]] |

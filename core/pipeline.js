@@ -21,6 +21,7 @@ import { applySymmetry } from './symmetry.js';
 import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTime } from './plotExtras.js';
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
+import { applyHandDrawn, handOn } from './handDrawn.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
@@ -212,14 +213,17 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
         layers.push({ layerIndex: idx, name: 'Kartinfo', color: colors[idx % colors.length], polylines: extra });
       }
     }
-    copies.push(layers);
+    // Håndtegnet uttrykk legges på når alt annet er på plass (av som standard)
+    copies.push(applyHandDrawn(layers, globals, runSeed));
   }
   // Etikettene og den rå tegningen får egne lag, med samme nummer i alle kopiene
   const extraLayer = (lists, props) => {
     const idx = Math.min(MAX_LAYERS - 1, Math.max(-1, ...copies.flatMap((ls) => ls.map((l) => l.layerIndex))) + 1);
     lists.forEach((polylines, c) => copies[c].push({ layerIndex: idx, color: colors[idx % colors.length], ...props, polylines }));
   };
-  if (labels.length) extraLayer(labels, { name: 'Etiketter' });
+  // Etiketter og ramme tegnes med samme hånd
+  const byHand = (polylines) => (handOn(globals) ? applyHandDrawn([{ layerIndex: 0, polylines }], { ...globals, handLayers: 'all' }, hashSeed(seed, 77))[0].polylines : polylines);
+  if (labels.length) extraLayer(labels.map(byHand), { name: 'Etiketter' });
   if (tiles && globals.tileEdges) extraLayer(copies.map(() => tileEdges(tiles)), { name: 'Kanten på flisene (bare på skjermen)', color: '#c9a227', screenOnly: true });
   if (raws.length) extraLayer(raws, { name: 'Rå tegning (bare på skjermen)', color: '#c4c4c4', screenOnly: true });
   const t1 = now();
@@ -263,7 +267,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   }
   // Ramme legges til etter klipping, siden den ligger utenfor tegneområdet
   if (globals.showFrame) {
-    const frame = buildFrame(paper, globals);
+    const frame = byHand(buildFrame(paper, globals));
     if (frame.length) {
       if (globals.frameInFile === false) {
         // Bare på skjermen: eget lag som ikke tas med i filene
