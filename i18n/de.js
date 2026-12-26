@@ -6704,4 +6704,5 @@ export const DE = [
 "Testbild von weißem Marmor mit grauen Adern",
 "Testbild von schwarzem Marmor mit gelben Adern",
 "Bestes Bild: eine Marmorplatte, eine Säule oder eine marmorierte Fläche, gerade von vorn bei gleichmäßigem Licht ohne Glanz.",
+"Natural History Museum, London: The Echinoid Directory, Stacheln. Fakten: glatte Stacheln und Stacheln mit Rippen, Dornen oder Körnern.",
 ];

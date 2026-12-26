@@ -138,6 +138,7 @@ export const ALGO_CREDITS = {
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],
     ['Naturalis: Marine Species Identification Portal, pigghuder i Nordsjøen. Fakta: porer hos grønn kråkebolle, furen hos sjømus, armer og pigger hos korstroll, slangestjerne og fjærstjerne.', 'https://ns-echinodermata.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=122112'],
+    ['Natural History Museum, London: The Echinoid Directory, pigger. Fakta: glatte pigger, og pigger med ribber, torner eller korn.', 'https://www.nhm.ac.uk/our-science/data/echinoid-directory/morphology/regulars/spine.html'],
     ['Wikipedia: Echinus esculentus (CC BY-SA). Fakta: formen på skallet og piggene.', 'https://en.wikipedia.org/wiki/Echinus_esculentus'],
     ['Wikipedia: Cidaris cidaris (CC BY-SA). Fakta: få, butte pigger, omtrent dobbelt så lange som skallet.', 'https://en.wikipedia.org/wiki/Cidaris_cidaris'],
     ['Wikipedia: Heterocentrotus mamillatus (CC BY-SA). Fakta: tykke pigger med lyse og mørke ringer.', 'https://en.wikipedia.org/wiki/Heterocentrotus_mamillatus'],

@@ -6705,4 +6705,5 @@ export const KEYS = [
 "Testbilde av hvit marmor med grå årer",
 "Testbilde av svart marmor med gule årer",
 "Beste bilde: en marmorplate, en søyle eller en marmorert flate, tatt rett forfra i jevnt lys uten gjenskinn.",
+"Natural History Museum, London: The Echinoid Directory, pigger. Fakta: glatte pigger, og pigger med ribber, torner eller korn.",
 ];

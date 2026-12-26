@@ -6704,4 +6704,5 @@ export const SV = [
 "Testbild av vit marmor med grå ådror",
 "Testbild av svart marmor med gula ådror",
 "Bästa bild: en marmorskiva, en pelare eller en marmorerad yta, tagen rakt framifrån i jämnt ljus utan blänk.",
+"Natural History Museum, London: The Echinoid Directory, taggar. Fakta: släta taggar, och taggar med ribbor, tornar eller korn.",
 ];

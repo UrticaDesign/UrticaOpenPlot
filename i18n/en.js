@@ -6704,4 +6704,5 @@ export const EN = [
 "Test image of white marble with grey veins",
 "Test image of black marble with yellow veins",
 "Best picture: a marble slab, a column or a marbled surface, taken straight on in even light without glare.",
+"Natural History Museum, London: The Echinoid Directory, spines. Facts: smooth spines, and spines with ribs, thorns or granules.",
 ];
