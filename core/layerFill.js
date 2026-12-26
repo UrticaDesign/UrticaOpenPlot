@@ -108,7 +108,8 @@ export function changeLayerFill(entry, sub, key, value, globals, { own = false, 
     else if (!active(cur)) fill = {};
   }
   const extra = {};
-  const turn = (on) => { if (solo && spec && !!spec.on(params) !== on) Object.assign(extra, on ? spec.turnOn() : spec.turnOff()); };
+  // Fyllet kan ligge i et annet lag enn strekene: da er det slått på herfra, og slås av herfra
+  const turn = (on) => { if ((solo || !own) && spec && !!spec.on(params) !== on) Object.assign(extra, on ? spec.turnOn() : spec.turnOff()); };
   if (key === 'fillShow') {
     fill.fillShow = value;
     fill.fillSource ??= canOwn ? 'own' : 'faces';

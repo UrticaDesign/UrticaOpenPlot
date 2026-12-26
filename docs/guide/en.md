@@ -441,6 +441,8 @@ In [[gen:celticKnot]] you can choose [[Inni båndet]], [[Rommene mellom båndene
 
 Patterns with their own fill work the same way, for example [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] and [[gen:lowPoly]]. Turn on the fill in the panel for the pattern, and press [[Flere valg for fyllet]] to leave a gap towards the edge, vary the density or fill only some of the areas. [[Hva fylles]] is then set to [[Mønsterets egne felt (fliser, ruter, celler …)]].
 
+If there are several layers, each layer can have its own fill. Click the layer in the drawing, or choose it under [[Fyllet gjelder]] at the top of [[Fyll og skravering]]. Press [[▨ Endre fyllet]], and the options apply to that layer only. Layers with their own fill are marked with ✎. [[↺ Bruk samme fyll som alle lag]] brings back the shared fill. In [[gen:celticKnot]] the band and the spaces between the bands can have different fills.
+
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
 ## Frame, marks, signature and copies {#ramme}

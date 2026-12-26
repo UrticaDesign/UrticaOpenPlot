@@ -233,29 +233,32 @@ function makeFills(layers, guides, g, b, seed, sampler, plan) {
     append(regions, list);
   }
   if (!regions.length) return null;
-  // Båndet og rommene i en knute kan ha hvert sitt fyll
-  const parts = new Map();
-  for (const r of regions) {
-    const key = plan && r.kind ? `${r.group}:${r.kind}` : '';
-    const own = key ? plan.part(r.group, r.kind, g) : null;
-    const id = own ? key : '';
-    if (!parts.has(id)) parts.set(id, { g: own || g, regions: [] });
-    parts.get(id).regions.push(r);
-  }
   let budget = 400000;
-  for (const { g: pg, regions: list } of parts.values()) {
+  const fillAll = (list, lg, random, skip = () => false) => {
     // Hvilke av områdene: alle, annenhver, tilfeldig andel, største eller minste
-    const chosen = chooseRegions(list, pg, rng);
-    const rule = regionRules(list, pg, b, rng);
+    const chosen = chooseRegions(list, lg, random);
+    const rule = regionRules(list, lg, b, random);
     chosen.forEach((r, i) => {
       if (budget <= 0) return;
       const { density, turn } = rule(r, i);
-      const angleDeg = (pg.fillAngleDeg ?? 45) + turn;
-      const lines = regionFill(r.rings, fillOptions(pg, { density, angleDeg }), pg, sampler, rng, noise);
+      const angleDeg = (lg.fillAngleDeg ?? 45) + turn;
+      const lines = regionFill(r.rings, fillOptions(lg, { density, angleDeg }), lg, sampler, random, noise);
+      if (skip(r)) return; // regnes ut likevel, så resten får de samme tilfeldige tallene
       budget -= lines.length;
       append(split && r.kind === 'holes' ? holeFills : fills, lines);
     });
+  };
+  // Båndet og rommene i en knute kan ha hvert sitt fyll
+  const parts = new Map();
+  if (plan) for (const r of regions) {
+    const own = r.kind ? plan.part(r.group, r.kind, g) : null;
+    if (!own) continue;
+    const key = `${r.group}:${r.kind}`;
+    if (!parts.has(key)) parts.set(key, { g: own, regions: [] });
+    parts.get(key).regions.push(r);
   }
+  fillAll(regions, g, rng, (r) => parts.has(`${r.group}:${r.kind}`));
+  for (const part of parts.values()) fillAll(part.regions, part.g, createRng(hashSeed(seed, 8813)));
   return { fills, holeFills };
 }
 

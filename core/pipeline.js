@@ -160,7 +160,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     const exactWalls = exactGlobals.map((g) => (g ? exactWallFor(g, wholeBounds, runSeed) : null));
     const now2 = step ? step.entries : entries;
     const plan = layerFillPlan(now2, globals); // lag med sitt eget fyll
-    const owned = now2.map(() => new Set());
+    const owned = now2.map(() => new Map());
     let layers = generateAll({
       entries: now2,
       ownFillLayers: owned,
@@ -660,6 +660,9 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       // Lag med egen formregel (lagstabelen) får ikke veggen
       shapeWall: exactWalls[k] ? exactWalls[k] : entry.shapeArea && entry.shapeArea !== 'global' ? null : entry.generator.meta.shapeAware ? shapeOutline : shapeWall,
     });
+    // Lag med bare fyll har ingen egne streker å finne rom mellom
+    const mine = ownFillLayers?.[k];
+    if (mine) for (const l of raw || []) if (!l.guide && mine.has(l.layerIndex) && l.polylines.length > mine.get(l.layerIndex)) mine.set(l.layerIndex, -1);
     let maxIdx = -1;
     const turned = recompute
       ? clipDesign(rotateDesign(raw || [], eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
@@ -709,14 +712,14 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
   return [...byIndex.values()].sort((a, b) => a.layerIndex - b.layerIndex).concat(guides);
 }
 
-/** Lagene som kan få sitt eget fyll. own: mønsteret har eget fyll der, i så mange lag som ownCount sier. */
+/** Lagene som kan få sitt eget fyll. own: mønsteret har eget fyll der, i så mange lag som ownCount sier. fillOnly: laget har ikke annet enn fyllet. */
 function listFillLayers(layers, owned) {
   const seen = new Map();
   for (const l of layers) {
     const t = l.guide === 'own' ? l.target : l.guide ? null : l;
     if (!t || seen.has(t.fillKey) || !(l.guide || l.polylines.length)) continue;
     const [k, sub] = t.fillKey.split(':');
-    seen.set(t.fillKey, { key: t.fillKey, stackIndex: Number(k), sub, layerIndex: t.layerIndex, name: t.name, color: t.color, own: owned[k].has(Number(sub)), ownCount: owned[k].size });
+    seen.set(t.fillKey, { key: t.fillKey, stackIndex: Number(k), sub, layerIndex: t.layerIndex, name: t.name, color: t.color, own: owned[k].has(Number(sub)), ownCount: owned[k].size, fillOnly: (owned[k].get(Number(sub)) ?? -1) >= 0 });
   }
   return [...seen.values()].sort((a, b) => a.layerIndex - b.layerIndex);
 }

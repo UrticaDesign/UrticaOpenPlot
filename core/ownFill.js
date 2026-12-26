@@ -179,9 +179,9 @@ export function linkOwnFill(entries, current, g, force = false) {
 
 /**
  * Et valg i «Fyll og skravering» er endret (g har den nye verdien, was den gamle). Returnerer
- * { globals, params }: params er en funksjon som gir endringene for ett mønster, eller null.
+ * { globals, params }. all: endringen gjelder alle lagene, ikke bare det aktive. params er en funksjon som gir endringene for ett mønster, eller null.
  */
-export function ownFillFromShared(key, value, was, g, entries, current) {
+export function ownFillFromShared(key, value, was, g, entries, current, all = false) {
   const spec = ownFillOf(current.generatorId, current.params);
   const none = { globals: {}, params: () => null };
   // «Mønsterets eget» finnes bare for mønsterets egne felt
@@ -196,7 +196,7 @@ export function ownFillFromShared(key, value, was, g, entries, current) {
   if (!active(g)) return none;
   if (key === 'fillSource') return value === 'own' ? { globals: {}, params: turnOn } : { globals: plainPattern, params: turnOff };
   if (g.fillSource !== 'own') return none;
-  const only = spec?.on(current.params) ? current : null; // ellers alle lagene i stabelen med eget fyll
+  const only = !all && spec?.on(current.params) ? current : null; // ellers alle lagene i stabelen med eget fyll
   const each = (fn) => ({ globals: {}, params: (e) => {
     const s = ownFillOf(e.generatorId, e.params);
     return s?.on(e.params) && (!only || e === only) ? fn(s, e.params) : null;
@@ -210,7 +210,7 @@ export function ownFillFromShared(key, value, was, g, entries, current) {
 /**
  * Brukes av mønstrene: tegner fyllet i ett felt, eller sender feltet videre til «Fyll og skravering»
  * når noe der er endret. ctx.collectOwnFill settes av pipeline: true, eller en funksjon som svarer for
- * hvert lag. ctx.ownFillLayers samler hvilke lag som har fyll.
+ * hvert lag. ctx.ownFillLayers samler hvilke lag som har fyll, og hvor mange streker mønsteret tegnet selv.
  */
 export function ownFiller(ctx) {
   const guides = [];
@@ -228,8 +228,9 @@ export function ownFiller(ctx) {
     fill({ to, layer = 0, name, color, rings, pattern = 'parallel', spacing = 1, angle = 0, extra = {}, draw, special = false, follow = false, fixed = false, post = null }) {
       // Tegnes også når feltet sendes videre, så resten av tegningen får de samme tilfeldige tallene
       const drawn = draw();
-      ctx.ownFillLayers?.add(layer);
-      if (!collects(layer)) {
+      const direct = !collects(layer);
+      ctx.ownFillLayers?.set(layer, (ctx.ownFillLayers.get(layer) || 0) + (direct ? drawn.length : 0));
+      if (direct) {
         for (const pl of drawn) to.push(pl);
         return null;
       }
