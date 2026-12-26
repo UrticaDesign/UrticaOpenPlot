@@ -110,6 +110,11 @@ export const ALGO_CREDITS = {
     ['Kultur- og turismedepartementet i Tyrkia: ebru. Fakta: mønstrene battal, gelgit, taraklı og hatip.', 'https://yakegm.ktb.gov.tr/TR-345124/ebru-turkish-art-of-marbling.html'],
     ['UNESCO: ebru, tyrkisk marmorering, på listen over menneskehetens immaterielle kulturarv (2014)', 'https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644'],
   ],
+  graining: [
+    ['Arne Gunnarsjaa i Store norske leksikon: ådring. Fakta: imitasjonsådring og dekorativ ådring, i Norge særlig fra 1830-årene til 1920-årene.', 'https://snl.no/%C3%A5dring'],
+    ['Slots- og Kulturstyrelsen: «Imitationsmaling» (Arne Bäck og Søren Vadstrup, 2012). Fakta: ådrekammer, pensler og hvordan speilene i eik lages.', 'https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/9.10_Imitationsmaling.pdf'],
+    ['Frederick Maire: «Graining and Marbling» (Chicago, 1910), fri for opphavsrett i USA. Fakta: hvordan eik, mahogni, nøtt, fugleøyelønn og ask ådres.', 'https://www.gutenberg.org/ebooks/43500'],
+  ],
   feathers: [
     ['Edvard K. Barth og Arnold Åbro i Store norske leksikon: fjær (pose, skaft, stråler, bistråler og fane)', 'https://snl.no/fj%C3%A6r%2Fzoologi'],
     ['Cornell Lab of Ornithology, Bird Academy: «How Feathers Are Built». Fakta: hvordan strålene hektes sammen til en fane.', 'https://academy.allaboutbirds.org/features/all-about-feathers/how-feathers-are-built.php'],
