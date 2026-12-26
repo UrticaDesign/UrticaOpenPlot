@@ -63,7 +63,7 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
-import { createAlgoPicker, algoThumb, buildAreas } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
@@ -726,7 +726,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells']; // leser et foto av naturen, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins']; // leser et foto av naturen, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -766,9 +766,15 @@ const WOOD_TESTS = [
   { cut: 'lichen', name: 'Testbilde av bladlav', make: () => naturalDemo('leafLichen') },
   { cut: 'shell', name: 'Testbilde av kamskjell', make: () => naturalDemo('scallop') },
   { cut: 'shell', name: 'Testbilde av sneglehus', make: () => naturalDemo('snail') },
+  { cut: 'feather', name: 'Testbilde av uglefjær', make: () => naturalDemo('owlFeather') },
+  { cut: 'feather', name: 'Testbilde av påfuglfjær', make: () => naturalDemo('peacockFeather') },
+  { cut: 'bones', name: 'Testbilde av dinosaurskalle', make: () => naturalDemo('dinoSkull') },
+  { cut: 'bones', name: 'Testbilde av froskeskjelett', make: () => naturalDemo('frogBones') },
+  { cut: 'urchin', name: 'Testbilde av et kråkebolleskall', make: () => naturalDemo('urchinTest') },
+  { cut: 'urchin', name: 'Testbilde av en sanddollar', make: () => naturalDemo('sandDollar') },
 ];
-/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav eller skjell. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell' };
+/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær eller skjelett. */
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -2823,6 +2829,13 @@ function paintAlgoCard() {
   const { meta } = currentGenerator();
   document.getElementById('algo-current-pic').replaceChildren(algoThumb(meta.id));
   document.getElementById('algo-current-name').textContent = meta.name;
+  paintAlgoPlace();
+}
+/** «Område › Gruppe» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
+function paintAlgoPlace() {
+  const { meta } = currentGenerator();
+  const place = placeOf(buildAreas([meta]), meta.id);
+  document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -2867,7 +2880,7 @@ function buildGeneratorSelect() {
       switchGenerator(id);
     },
   });
-  document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open());
+  document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
@@ -5069,7 +5082,7 @@ async function downloadMaker() {
     if (g.makerMachine === 'embroidery') {
       const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
       const name = (state.globals.fileTitle || currentGenerator().meta.id || 'design').slice(0, 16);
-      const bytes = g.embFormat === 'dst' ? Maker.exportDST(pat, name) : g.embFormat === 'exp' ? Maker.exportEXP(pat) : Maker.exportPES(pat, name);
+      const bytes = g.embFormat === 'dst' ? Maker.exportDST(pat, name) : g.embFormat === 'exp' ? Maker.exportEXP(pat) : g.embFormat === 'jef' ? Maker.exportJEF(pat) : Maker.exportPES(pat, name);
       const mime = 'application/octet-stream';
       save(`${base}.${g.embFormat}`, new Blob([bytes], { type: mime }), mime);
       const st = pat.stats;
@@ -5077,6 +5090,11 @@ async function downloadMaker() {
       if (st.scale < 0.999 && g.embHoop !== 'free') msg.push(`Tegningen er skalert til ${fmt(st.scale * 100)} % for å passe i rammen.`);
       if (st.stitches > 60000) msg.push('Svært mange sting: velg en enklere tegning eller lengre sting.');
       if (!st.fits) msg.push('Designet er større enn rammen.');
+      if (g.embFormat === 'jef' && st.stitches) {
+        const h = Maker.jefHoop(st);
+        if (h.turned) msg.push('Tegningen er dreid 90° så den passer i rammen.');
+        msg.push(h.fits ? `Ramme i filen: ${h.hoop[0]} × ${h.hoop[1]} mm.` : 'JEF har ingen ramme som er stor nok (største er 200 × 200 mm). Sjekk at maskinen din godtar filen.');
+      }
       return makerStatus(msg, !st.fits || st.stitches > 60000);
     }
   } catch (err) {
@@ -5095,11 +5113,11 @@ async function handleVectorFile(file) {
     if (file.size > 30 * 1024 * 1024) throw new Error('Filen er større enn 30 MB.');
     const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
     const kind = detectKind(file.name, head);
-    if (!kind) throw new Error('Ukjent filtype. Bruk SVG, DXF, G-code, HPGL, DST, EXP eller PES.');
+    if (!kind) throw new Error('Ukjent filtype. Bruk SVG, DXF, G-code, HPGL, DST, EXP, JEF eller PES.');
     const parsed = BINARY_KINDS.has(kind) ? parseVectorFile(file.name, { bytes: new Uint8Array(await file.arrayBuffer()) }) : parseVectorFile(file.name, { text: await file.text() });
     const n = parsed.layers.reduce((s2, l) => s2 + (l.travel ? 0 : l.polylines.length), 0);
     currentVector = { id: `${file.name}:${file.size}:${Date.now()}`, ...parsed };
-    const kindName = { svg: 'SVG', dxf: 'DXF', gcode: 'G-code', hpgl: 'HPGL', dst: 'DST', exp: 'EXP', pes: 'PES' }[kind];
+    const kindName = { svg: 'SVG', dxf: 'DXF', gcode: 'G-code', hpgl: 'HPGL', dst: 'DST', exp: 'EXP', jef: 'JEF', pes: 'PES' }[kind];
     document.getElementById('vector-name').textContent = `${file.name} · ${kindName} · ${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`;
     const z = parsed.gcode?.zLevels?.length > 1 ? `${parsed.gcode.zLevels.length} Z-høyder.` : '';
     sentenceStatus(status, [...(parsed.notes || []), z.trim()]);
@@ -7817,7 +7835,7 @@ function clearWoodPoints() {
 /** Punktet som ligger under fingeren: -1 for margen, 0… for barken, null for ingen. */
 function woodPointAt(mm, tolMm) {
   const read = woodReading();
-  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell) return null;
+  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) return null;
   const near = (q) => Math.hypot(q[0] - mm[0], q[1] - mm[1]) < tolMm;
   if (tool === 'pith') return near(read.pith) ? -1 : null;
   const i = read.bark.findIndex(near);
@@ -7872,7 +7890,7 @@ function drawWoodPhoto(ctx, s) {
     }
     ctx.restore();
   }
-  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || (tool !== 'pith' && tool !== 'bark')) return;
+  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || (tool !== 'pith' && tool !== 'bark')) return;
   ctx.save();
   const dot = ([x, y], r, color) => {
     ctx.beginPath();
@@ -7918,7 +7936,7 @@ function updateWoodBox() {
     box.innerHTML = '<p class="wood-found"></p><p class="hint wood-help"></p><div class="param-heading">Prøv med et testbilde</div><div class="brush-row"></div><details class="explain"><summary>Forklaring</summary><p class="hint">Testbildene er regnet ut av programmet. Ingen foto er kopiert.</p></details>';
     document.getElementById('gen-params')?.before(box);
   }
-  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.urchin ? 'urchin' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');
@@ -7939,15 +7957,15 @@ function updateWoodBox() {
     }
   }
   const clear = `Tydelighet: ${Math.round(read.clarity * 100)} %`;
-  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell) {
-    box.querySelector('.wood-found').textContent = read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) {
+    box.querySelector('.wood-found').textContent = read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
     const note = box.querySelector('.wood-help');
-    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell ? 0.25 : 0.6);
+    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);
     if (read.leaf) note.textContent = weak
       ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller øk følsomheten.'
       : 'Mangler det fine nettet, velges nivå 4. Rusk fjernes med «Viskelær» på tegningen.';
-    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell) note.textContent = weak
+    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) note.textContent = weak
       ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller øk følsomheten.'
       : 'Dra «Foto / tegning» for å se bildet mot tegningen. Skygger og flekker fjernes med «Viskelær» på tegningen.';
     else note.textContent = weak
@@ -8542,6 +8560,7 @@ function applyLanguage(lang) {
   translateDocument();
   markGuideLang();
   showInstallHere();
+  paintAlgoPlace();
 }
 
 init();
