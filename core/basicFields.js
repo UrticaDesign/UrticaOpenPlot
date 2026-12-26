@@ -51,6 +51,7 @@ export const BASIC_FIELDS = {
   suminagashi: F('source places rings ringMm unrestPct drag sumiVariation fantasy'),
   marbling: F('source pattern dropMm combMm deepPct colors marbleVariation fantasy readAs detail sensitivity'),
   graining: F('source wood layout count frameWood lineMm grainVariation fantasy readAs flowMm detail sensitivity'),
+  paintedMarble: F('source marble layout count secondMarble marbleVariation fantasy veinMm veilPct detail sensitivity tone'),
   feathers: F('source species detail count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
   skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),

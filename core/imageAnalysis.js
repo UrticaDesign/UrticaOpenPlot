@@ -444,6 +444,7 @@ export const IMAGE_NEEDS = {
   cracks: 'Beste bilde: tørr leire eller is, tatt rett mot flaten. Lavt lys fra siden får fram sprekkene.',
   cobbles: 'Beste bilde: brostein tatt rett ovenfra. Lavt lys fra siden, eller mørke og fuktige fuger, gjør dem tydelige.',
   stone: 'Beste bilde: ren stein tatt rett mot flaten, i jevnt lys. Våt stein viser årene tydeligst.',
+  paintedMarble: 'Beste bilde: en marmorplate, en søyle eller en marmorert flate, tatt rett forfra i jevnt lys uten gjenskinn.',
   graining: 'Beste bilde: en ådret dør, et møbel eller en planke, tatt rett forfra i jevnt lys uten gjenskinn i lakken.',
   marbling: 'Beste bilde: marmorert papir, suminagashi eller stoff, tatt rett ovenfra i jevnt lys, med tydelig forskjell på fargene.',
   water: 'Beste bilde: vann med tydelige lyse og mørke felt, skarpt og uten mye annet i bildet.',

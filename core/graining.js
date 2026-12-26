@@ -248,9 +248,9 @@ function wear(pl, worn, noise, id) {
   return out;
 }
 
-const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+export const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
 /** Et rektangulært felt. across: fibrene ligger vannrett. flip og turn: speilvendt på tvers og langs, som speilstilt finér. */
-const rect = (x, y, w, h, o = {}) => {
+export const rect = (x, y, w, h, o = {}) => {
   const { across = false, flip = false, turn = false } = o;
   const [W, H] = across ? [h, w] : [w, h];
   return { ...o, ring: box(x, y, w, h), W, H, place: ([s, t]) => {
@@ -362,10 +362,13 @@ export function grainLayout(kind, b, { count, gap = 0 }) {
     }
   } else fields.push(rect(x, y, w, h));
   if (kind !== 'sheet') edges.push(...fields.filter((f) => !f.seam).map((f) => f.ring));
-  // Felles kanter tegnes bare én gang
+  return { fields, edges: onceEach(edges), trims };
+}
+/** Felles kanter mellom felt tegnes bare én gang. */
+export function onceEach(edges) {
   const seen = new Set();
   const key = (q) => q.map((v) => v.toFixed(2)).join();
-  const once = edges.flatMap((pl) => {
+  return edges.flatMap((pl) => {
     const out = [[]];
     for (let i = 1; i < pl.length; i++) {
       const k = [key(pl[i - 1]), key(pl[i])].sort().join('|');
@@ -376,7 +379,7 @@ export function grainLayout(kind, b, { count, gap = 0 }) {
     }
     return out.filter((q) => q.length > 1);
   });
-  return { fields, edges: once, trims };
 }
+
 /** Rammen er av et enkelt treslag når fyllingen er av et rotete. */
 export const quietWood = (grain) => PLAIN[grain] ?? (grain === 'oakFlakes' ? 'oakFlakes' : grain === 'waves' || grain === 'fans' ? 'waves' : 'oakFlakes');

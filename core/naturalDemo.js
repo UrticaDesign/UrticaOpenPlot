@@ -1,11 +1,12 @@
 // core/naturalDemo.js
-// Testbilder av stein, vann, barkbillespor, lav, skjell, fjær, skjeletter, marmorert papir og ådring, regnet ut av programmet selv (ingen foto, ingen kilder å klarere). Fasiten følger med.
+// Testbilder av stein, vann, barkbillespor, lav, skjell, fjær, skjeletter, marmorert papir, ådring og malt marmor, regnet ut av programmet selv (ingen foto, ingen kilder å klarere). Fasiten følger med.
 
 import { beetleTracks } from './beetleTracks.js';
 import { paint, strokes } from './cutDemo.js';
 import { feather, placeFeather } from './feathers.js';
 import { marbleMoves, sprinkle } from './combs.js';
 import { grainField } from './graining.js';
+import { marbleField } from './paintedMarble.js';
 import { fillMask } from './leafDemo.js';
 import { lichens } from './lichens.js';
 import { dropParents, dropRing } from './marbling.js';
@@ -36,6 +37,8 @@ export const NATURAL_DEMOS = {
   frogBones: { seed: 6, light: [64, 72, 76], dark: [230, 220, 196], ink: [70, 56, 44], inkW: 1.4, grain: 4, draw: (b) => bones(b, 'frog', 'whole'), shapes: 'sets' },
   urchinTest: { seed: 7, light: [58, 74, 84], dark: [214, 170, 160], ink: [96, 52, 58], inkW: 1.8, grain: 4, draw: (b, q) => oneUrchin(b, 'edible', q), shapes: 'sets' },
   sandDollar: { seed: 8, light: [168, 140, 104], dark: [232, 226, 212], ink: [92, 78, 62], inkW: 1.8, grain: 7, draw: (b, q) => oneUrchin(b, 'dollar', q), shapes: 'sets' },
+  whiteMarble: { seed: 6, light: [232, 230, 224], dark: [120, 122, 128], ink: [128, 130, 136], inkW: 1.6, grain: 6, draw: (b, q) => veined(b, 'white', q), shapes: 'sets' },
+  darkMarble: { seed: 3, light: [40, 38, 38], dark: [206, 168, 92], ink: [198, 160, 88], inkW: 1.8, grain: 6, draw: (b, q) => veined(b, 'blackGold', q), shapes: 'sets' },
   paintedPine: { seed: 4, light: [214, 170, 108], dark: [120, 74, 36], ink: [118, 72, 36], inkW: 1.8, grain: 7, draw: (b, q) => painted(b, 'pine', q), shapes: 'sets' },
   paintedOak: { seed: 7, light: [204, 164, 104], dark: [120, 84, 44], ink: [112, 78, 42], inkW: 1.8, grain: 7, draw: (b, q) => painted(b, 'oakFlakes', q), shapes: 'sets' },
   marbledPaper: { seed: 6, light: [236, 224, 200], dark: [46, 70, 104], ink: [150, 60, 50], inkW: 1.2, grain: 6, draw: (b, q) => paper(b, 'nonpareil', q), shapes: 'sets' },
@@ -68,6 +71,12 @@ function oneUrchin(b, kind, { rng, noise }) {
   const go = (l) => l.map(([x, y]) => [b.x + b.w / 2 + x * r, b.y + b.h / 2 + y * r]);
   const by = (key) => body.lines.filter(([k]) => k === key).map(([, l]) => go(l));
   return { main: [go(body.ring), ...by('main')], veins: by('knobs'), sets: [[body.ring, ...body.holes].map(go)] };
+}
+
+/** En malt marmorplate. */
+function veined(b, kind, { rng, noise }) {
+  const got = marbleField({ W: b.w, H: b.h, kind, size: 1.3, width: 2.6, angle: 0.9, jag: 0.6, branch: 0.6, rng, noise });
+  return { main: [...got.bands, ...got.lines, ...got.fine], sets: got.rings.map((r) => [r]) };
 }
 
 /** En ådret plate. */

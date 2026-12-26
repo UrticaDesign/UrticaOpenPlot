@@ -115,6 +115,12 @@ export const ALGO_CREDITS = {
     ['Slots- og Kulturstyrelsen: «Imitationsmaling» (Arne Bäck og Søren Vadstrup, 2012). Fakta: ådrekammer, pensler og hvordan speilene i eik lages.', 'https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/9.10_Imitationsmaling.pdf'],
     ['Frederick Maire: «Graining and Marbling» (Chicago, 1910), fri for opphavsrett i USA. Fakta: hvordan eik, mahogni, nøtt, fugleøyelønn og ask ådres.', 'https://www.gutenberg.org/ebooks/43500'],
   ],
+  paintedMarble: [
+    ['Erik Mørstad i Store norske leksikon: marmorering (dekorasjonsmaling). Fakta: søyler, dører, vegger og malte steinblokker i norske hus og kirker.', 'https://snl.no/marmorering_-_dekorasjonsmaling'],
+    ['Frederick Maire: «Graining and Marbling» (Chicago, 1910), fri for opphavsrett i USA. Fakta: hvordan hvit marmor, svart og gull, siena, florentinsk marmor og verde antico males.', 'https://www.gutenberg.org/ebooks/43500'],
+    ['«A Treatise on Architecture and Building Construction», bind 4 (The Colliery Engineer Co.). Fakta: retningen på årene i hvit marmor, og hvordan prikkene i porfyr sprutes på.', 'https://chestofbooks.com/architecture/Building-Construction-V4/Marbling-Part-3.html'],
+    ['Francis Stacey og Jane Davies: «Trompe l’oeil Marble», The Building Conservation Directory. Fakta: brèche violette, vert de mer og portoro.', 'https://buildingconservation.com/articles/marbling/marbling.htm'],
+  ],
   feathers: [
     ['Edvard K. Barth og Arnold Åbro i Store norske leksikon: fjær (pose, skaft, stråler, bistråler og fane)', 'https://snl.no/fj%C3%A6r%2Fzoologi'],
     ['Cornell Lab of Ornithology, Bird Academy: «How Feathers Are Built». Fakta: hvordan strålene hektes sammen til en fane.', 'https://academy.allaboutbirds.org/features/all-about-feathers/how-feathers-are-built.php'],
