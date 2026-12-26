@@ -25,6 +25,33 @@ test('broderi: DST, EXP, JEF og PES kan leses tilbake med samme sting', () => {
   }
 });
 
+test('broderi: bean stitch, satengsting og feste av trådender', () => {
+  const line = [{ color: '#000000', polylines: [[[0, 0], [50, 0]]] }];
+  const sew = (o) => M.makeStitches(line, { hoop: 'free', fitToHoop: false, tie: 'none', ...o }).stitches.filter((s) => s.cmd === 'stitch');
+  const run = sew({}).length;
+  assert.equal(run, 21); // startpunktet og 20 sting på 2,5 mm
+  for (const passes of [3, 5, 7]) assert.equal(sew({ type: 'triple', passes }).length, 1 + 20 * passes);
+  assert.equal(sew({ tie: 'back', tieCount: 2 }).length, run + 8);
+  assert.equal(sew({ tie: 'small' }).length, run + 4);
+  assert.equal(sew({ tie: 'star' }).length, run + 14);
+  // Festingen slutter der den begynte, og holder lengden
+  for (const tie of ['back', 'small', 'star']) {
+    const t = M.tieStitches([0, 0], [25, 0], { tie, count: 2, tieMm: 0.6 });
+    assert.deepEqual(t[t.length - 1], [0, 0]);
+    if (tie !== 'back') assert.ok(t.every((p) => Math.hypot(...p) <= 7));
+  }
+  const satin = sew({ type: 'satin', satinMm: 3, satinGapMm: 0.4 });
+  assert.deepEqual([Math.min(...satin.map((s) => s.y)), Math.max(...satin.map((s) => s.y))], [-15, 15]);
+  assert.ok(satin.length > 240 && satin.length < 320);
+  // Korte linjer på bare ett sting blir også sydd
+  const dot = M.makeStitches([{ polylines: [[[0, 0], [1, 0]]] }], { hoop: 'free', fitToHoop: false, tie: 'none' }).stitches.filter((s) => s.cmd === 'stitch');
+  assert.deepEqual(dot.map((s) => s.x), [-5, 5]);
+  // I et rundt hjørne blir avstanden på yttersiden aldri mye større enn valgt
+  const ring = Array.from({ length: 73 }, (_, i) => [Math.cos((i * Math.PI) / 36) * 50, Math.sin((i * Math.PI) / 36) * 50]);
+  const outer = M.satinStitches(ring, 40, 4).filter((p) => Math.hypot(...p) > 60);
+  for (let i = 1; i < outer.length; i++) assert.ok(Math.hypot(outer[i][0] - outer[i - 1][0], outer[i][1] - outer[i - 1][1]) < 7);
+});
+
 test('laser: lukkede former kuttes (hull først), åpne linjer rilles', () => {
   const { groups, stats } = M.laserGroups(layers, {});
   assert.deepEqual([stats.cut, stats.score], [2, 2]);

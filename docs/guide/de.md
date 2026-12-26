@@ -577,6 +577,8 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
 | Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
 
+**Stiche und Fadenenden:** Unter [[Sting]] wählst du einfachen Laufstich, Bean Stitch mit 3, 5 oder 7 Fäden pro Stich oder Satinstich mit eigener Breite und eigenem Abstand. [[Feste av trådender]] bestimmt, wie der Faden am Anfang und Ende jeder Linie gesichert wird: ein ganzer Stich hin und zurück, kleine Vernähstiche, ein kleiner Stern oder ohne Vernähen. Satinstich passt am besten zu einfachen Linien mit viel Platz ringsum.
+
 **Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
 
 Für den umgekehrten Weg öffnet [[gen:vectorImport]] eine Datei aus einer anderen Maschine oder einem Zeichenprogramm und zeichnet sie mit dem Stift. Wandle Text vorher in Pfade um. Steuerst du den Plotter ohne Inkscape, gibt es G-code für GRBL, Marlin und Klipper unter [[Eksport til andre formater]].

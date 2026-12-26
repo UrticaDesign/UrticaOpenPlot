@@ -577,6 +577,8 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | CNC router | G-code or DXF | Each layer can have its own depth. |
 | Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
 
+**Stitches and thread ends:** Under [[Sting]] you can choose a running stitch, bean stitch with 3, 5 or 7 threads in each stitch, or satin stitch with its own width and distance. [[Feste av trådender]] decides how the thread is locked at the start and end of every line: one full stitch back and forth, small tie stitches, a small star or not secured. Satin stitch works best for simple lines with plenty of space around them.
+
 **Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
 
 To go the other way, [[gen:vectorImport]] opens a file from another machine or a drawing program and draws it with a pen. Convert text to paths first. If you control the plotter without Inkscape, there is G-code for GRBL, Marlin and Klipper under [[Eksport til andre formater]].
