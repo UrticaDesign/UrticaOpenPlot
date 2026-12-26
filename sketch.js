@@ -2821,6 +2821,11 @@ function paintAlgoCard() {
   const { meta } = currentGenerator();
   document.getElementById('algo-current-pic').replaceChildren(algoThumb(meta.id));
   document.getElementById('algo-current-name').textContent = meta.name;
+  paintAlgoPlace();
+}
+/** «Område › Gruppe» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
+function paintAlgoPlace() {
+  const { meta } = currentGenerator();
   const place = placeOf(buildAreas([meta]), meta.id);
   document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
 }
@@ -8412,6 +8417,7 @@ function applyLanguage(lang) {
   translateDocument();
   markGuideLang();
   showInstallHere();
+  paintAlgoPlace();
 }
 
 init();
