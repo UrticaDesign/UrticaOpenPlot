@@ -71,6 +71,8 @@ export const OWN_FILLS = {
   },
   treeCrown: plain('treeFill', 'treeFillSpacingMm', 'treeFillAngleDeg'),
   leafVeins: plain('leafFill', 'leafFillSpacingMm', 'leafFillAngleDeg'),
+  // Fargelag i et bilde: strøkene er fyllet. «Frem og tilbake» finnes bare der, og «Bare omriss» er uten fyll
+  colorLayer: plain('strokeStyle', 'spacingMm', 'angleDeg', { off: 'outline', on: 'hatch', map: { hatch: 'parallel', follow: 'concentric', zigzagLine: 'zigzag' }, special: set('zigzag') }),
   bulbCut: plain('cutFill', 'cutFillSpacingMm', 'cutFillAngleDeg'),
   cracks: plain('flakeFill', 'flakeFillSpacingMm', 'flakeFillAngleDeg'),
   cobbles: plain('stoneFill', 'stoneFillSpacingMm', 'stoneFillAngleDeg'),
@@ -111,7 +113,7 @@ const EXTRA_KEYS = Object.keys(EXTRA_DEFAULTS);
 /** Mål som følger avstanden så lenge de ikke er endret. Nøklene til høyre er navnene i fyllmotoren. */
 const AUTO_KEYS = { fillWaveAmpMm: 'waveAmpMm', fillWaveLenMm: 'waveLenMm', fillDotSizeMm: 'dotSizeMm', fillTileMm: 'tileMm' };
 const round = (v) => Math.round(v * 100) / 100;
-const autoSizes = (sp, pattern) => ({ fillWaveAmpMm: round(sp * 0.45), fillWaveLenMm: round(sp * 4), fillDotSizeMm: round(pattern === 'circles' ? sp * 0.6 : Math.min(0.5, sp * 0.35)), fillTileMm: round(sp * 5) });
+export const autoSizes = (sp, pattern) => ({ fillWaveAmpMm: round(sp * 0.45), fillWaveLenMm: round(sp * 4), fillDotSizeMm: round(pattern === 'circles' ? sp * 0.6 : Math.min(0.5, sp * 0.35)), fillTileMm: round(sp * 5) });
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 
 const active = (g) => !!g.fillShow && g.fillShow !== 'design';
@@ -207,13 +209,14 @@ export function ownFillFromShared(key, value, was, g, entries, current) {
 
 /**
  * Brukes av mønstrene: tegner fyllet i ett felt, eller sender feltet videre til «Fyll og skravering»
- * når noe der er endret. ctx.collectOwnFill settes av pipeline.
+ * når noe der er endret. ctx.collectOwnFill settes av pipeline: true, eller en funksjon som svarer for
+ * hvert lag. ctx.ownFillLayers samler hvilke lag som har fyll.
  */
 export function ownFiller(ctx) {
   const guides = [];
-  const collecting = !!ctx.collectOwnFill;
+  const collects = (layer) => (typeof ctx.collectOwnFill === 'function' ? ctx.collectOwnFill(layer) : !!ctx.collectOwnFill);
   return {
-    collecting,
+    collects,
     guides,
     /**
      * to: listen strekene skal i. layer/name/color: laget den hører til.
@@ -225,7 +228,8 @@ export function ownFiller(ctx) {
     fill({ to, layer = 0, name, color, rings, pattern = 'parallel', spacing = 1, angle = 0, extra = {}, draw, special = false, follow = false, fixed = false, post = null }) {
       // Tegnes også når feltet sendes videre, så resten av tegningen får de samme tilfeldige tallene
       const drawn = draw();
-      if (!collecting) {
+      ctx.ownFillLayers?.add(layer);
+      if (!collects(layer)) {
         for (const pl of drawn) to.push(pl);
         return null;
       }
@@ -263,14 +267,19 @@ export function ownRegion(guide, g) {
   const o = guide.own;
   const rings = guide.polylines.slice(0, o.rings);
   const k = o.size > 0 ? ringsSize(rings) / o.size : 1;
-  const extra = Object.fromEntries(Object.entries(o.extra).map(([key, v]) => [key, key.endsWith('Mm') && typeof v === 'number' ? v * k : v]));
-  const region = { ...o, spacingMm: o.spacingMm * k, extra };
+  // Laget kan avvike fra resten av mønsteret (core/layerFill.js)
+  const { pattern: other = null, spacingK = 1, turnDeg = 0 } = g.ownLayer || {};
+  const pattern = other || o.pattern;
+  const special = o.special && !other;
+  const sized = other || spacingK !== 1 ? { ...o.extra, ...sizesOf(o.spacingMm * spacingK, pattern) } : o.extra;
+  const extra = Object.fromEntries(Object.entries(sized).map(([key, v]) => [key, key.endsWith('Mm') && typeof v === 'number' ? v * k : v]));
+  const region = { ...o, spacingMm: o.spacingMm * spacingK * k, extra };
   return {
     rings,
     lines: guide.polylines.slice(o.rings, o.rings + o.lines),
     covers: guide.polylines.slice(o.rings + o.lines),
-    special: o.special, follow: o.follow, fixed: o.fixed, post: o.post,
-    options: { ...extra, pattern: o.pattern, spacingMm: region.spacingMm, angleDeg: o.angleDeg + (guide.turnDeg || 0), ...ownFillOverrides(g, region) },
+    special, follow: o.follow, fixed: o.fixed, post: o.post,
+    options: { ...extra, pattern, spacingMm: region.spacingMm, angleDeg: o.angleDeg + turnDeg + (guide.turnDeg || 0), ...ownFillOverrides(g, region) },
     target: guide.target,
   };
 }
