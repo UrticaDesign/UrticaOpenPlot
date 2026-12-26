@@ -63,7 +63,7 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
-import { createAlgoPicker, algoThumb, buildAreas } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { saveLastImage, loadLastImage, clearLastImage } from './core/imageStore.js';
@@ -2821,6 +2821,8 @@ function paintAlgoCard() {
   const { meta } = currentGenerator();
   document.getElementById('algo-current-pic').replaceChildren(algoThumb(meta.id));
   document.getElementById('algo-current-name').textContent = meta.name;
+  const place = placeOf(buildAreas([meta]), meta.id);
+  document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -2865,7 +2867,7 @@ function buildGeneratorSelect() {
       switchGenerator(id);
     },
   });
-  document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open());
+  document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
