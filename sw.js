@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'a44811dec1d7';
+const VERSION = 'd405561336fe';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-970d79b4840b';
+const GUIDE = 'urtica-openplot-guide-3d2c548d7d7b';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -30,7 +30,6 @@ const FILES = ["./",
   "core/cobbles.js",
   "core/colorHelp.js",
   "core/colorWheel.js",
-  "core/combs.js",
   "core/cones.js",
   "core/convex.js",
   "core/crackNet.js",
@@ -56,7 +55,6 @@ const FILES = ["./",
   "core/geoProjection.js",
   "core/globalFill.js",
   "core/glyphText.js",
-  "core/graining.js",
   "core/gridSpots.js",
   "core/harmonize.js",
   "core/harmony.js",
@@ -233,7 +231,6 @@ const FILES = ["./",
   "generators/flowHatching.js",
   "generators/fractals.js",
   "generators/gpxTrack.js",
-  "generators/graining.js",
   "generators/greedyLines.js",
   "generators/guilloche.js",
   "generators/halftone.js",
@@ -251,7 +248,6 @@ const FILES = ["./",
   "generators/lissajous.js",
   "generators/lowPoly.js",
   "generators/mapFromImage.js",
-  "generators/marbling.js",
   "generators/mathCurves.js",
   "generators/maze.js",
   "generators/meshModel.js",
@@ -368,7 +364,6 @@ const FILES = ["./",
   "docs/guide/thumbs/flowField.jpg",
   "docs/guide/thumbs/flowHatching.jpg",
   "docs/guide/thumbs/fractals.jpg",
-  "docs/guide/thumbs/graining.jpg",
   "docs/guide/thumbs/greedyLines.jpg",
   "docs/guide/thumbs/guilloche.jpg",
   "docs/guide/thumbs/halftone.jpg",
@@ -385,7 +380,6 @@ const FILES = ["./",
   "docs/guide/thumbs/lissajous.jpg",
   "docs/guide/thumbs/lowPoly.jpg",
   "docs/guide/thumbs/mapFromImage.jpg",
-  "docs/guide/thumbs/marbling.jpg",
   "docs/guide/thumbs/mathCurves.jpg",
   "docs/guide/thumbs/maze.jpg",
   "docs/guide/thumbs/meshModel.jpg",
@@ -470,7 +464,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=970d79b4840b', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=3d2c548d7d7b', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
