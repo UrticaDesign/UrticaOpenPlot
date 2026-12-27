@@ -64,6 +64,9 @@ export const BASIC_FIELDS = {
   shells: F('source species detail count arrange shellVariation fantasy fantasyForm shade fiction photoPct sensitivity shellFill'),
   cones: F('source species detail count openPct tiltDeg naturalPct fantasy fiction photoPct sensitivity'),
   suminagashi: F('source places rings ringMm unrestPct drag sumiVariation fantasy'),
+  marbling: F('source pattern dropMm combMm deepPct colors marbleVariation fantasy readAs detail sensitivity'),
+  graining: F('source wood layout count frameWood lineMm grainVariation fantasy readAs flowMm detail sensitivity'),
+  paintedMarble: F('source marble layout count secondMarble marbleVariation fantasy veinMm veilPct detail sensitivity tone'),
   feathers: F('source species detail count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),
   rockArt: F('source figure look detail count rockVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   coins: F('source coin legend detail count coinVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
@@ -127,6 +130,7 @@ export const BASIC_FIELDS = {
 
   // Pensel og maling
   brushStrokes: F('arrangement direction strokeCount lengthMm curvature bodyLines bodyWidthMm colorMode'),
+  inkBlot: F('source blot blotVariation splashPct fantasy threshold fiction blotFill echoCount groundFill'),
   enso: F('layout count sizePct openingDeg wobble turns bristles widthMm dryBrush'),
   watercolorWash: F('blobCount blobSizePct sizeVariation shape deform glazes washSpacingMm colorMode'),
   brushDabs: F('pattern count spacingMm sizePct dabShape dabLengthMm orientation angleDeg jitterMm colorMode'),
