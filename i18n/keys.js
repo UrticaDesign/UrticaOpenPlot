@@ -6606,4 +6606,6 @@ export const KEYS = [
 "Festesting: lengde (mm)",
 "For stjernen er dette avstanden fra midten til spissene.",
 "Bean stitch, satengsting og festesting: beskrivelsene hos Ink/Stitch (GPL-#.#). Koden her er skrevet på nytt.",
+"🖼 Vis bildet",
+"Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke."
 ];
