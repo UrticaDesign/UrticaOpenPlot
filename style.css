@@ -280,6 +280,8 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 #stage-tools button { padding: 6px 10px; min-width: 36px; }
 #stage-tools button.on { background: var(--accent); color: var(--on-accent); }
 #stage-tools .zoom-level { min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
+#stage-tools button:disabled { opacity: 0.4; }
+#stage-tools #btn-zoom-lock.hint { outline: 3px solid var(--head-blue); outline-offset: 1px; }
 #stage-tools .image-tools { display: none; }
 #stage-tools.has-image .image-tools { display: flex; }
 #stage-tools .brush-tools { display: none; }
