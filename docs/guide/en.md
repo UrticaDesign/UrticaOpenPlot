@@ -733,10 +733,8 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | File | Content | Time |
 |---|---|---|
 | STL, 10 MB | 200,000 triangles | 1 second |
-| STL, 50 MB | 1 million triangles | 5 seconds |
 | STL, 100 MB | 2 million triangles | 9 seconds |
 | STL, 200 MB | 4 million triangles | 22 seconds |
-| SVG, 10 MB | 32,000 lines | 4 seconds |
 | SVG, 29 MB | 92,000 lines | 10 seconds |
 | Photo | 108 megapixels | 2 seconds |
 | GPX, 48 MB | 500,000 points | 4 seconds |
@@ -755,9 +753,7 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
 | [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
 | [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
-| Storage space | About 5 MB in total for setups, versions, fonts and handwriting | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
-
-> Safari can delete what is stored when you have not used the page for seven days. Keep important setups as files.
+| Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
 
 ## Troubleshooting {#feil}
 

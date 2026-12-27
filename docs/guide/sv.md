@@ -733,10 +733,8 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | Fil | Innehåll | Tid |
 |---|---|---|
 | STL, 10 MB | 200 000 trianglar | 1 sekund |
-| STL, 50 MB | 1 miljon trianglar | 5 sekunder |
 | STL, 100 MB | 2 miljoner trianglar | 9 sekunder |
 | STL, 200 MB | 4 miljoner trianglar | 22 sekunder |
-| SVG, 10 MB | 32 000 linjer | 4 sekunder |
 | SVG, 29 MB | 92 000 linjer | 10 sekunder |
 | Foto | 108 megapixlar | 2 sekunder |
 | GPX, 48 MB | 500 000 punkter | 4 sekunder |
@@ -755,9 +753,7 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | [[QR-kode (PNG)]] | Omkring 2300 tecken i länken | Använd [[Del lenke]] eller [[Eksporter som fil]]. |
 | [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. |
 | [[Versjoner]] | 60 för varje design. Därefter tas den äldsta bort. | Exportera viktiga versioner som fil. |
-| Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
-
-> Safari kan ta bort det som är sparat när du inte har använt sidan på sju dagar. Spara viktiga uppsättningar som fil.
+| Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil. Safari kan ta bort allt efter sju dagar utan användning. | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
 
 ## Felsökning {#feil}
 

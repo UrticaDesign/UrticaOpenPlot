@@ -733,10 +733,8 @@ Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og 
 | Fil | Indhold | Tid |
 |---|---|---|
 | STL, 10 MB | 200.000 trekanter | 1 sekund |
-| STL, 50 MB | 1 million trekanter | 5 sekunder |
 | STL, 100 MB | 2 millioner trekanter | 9 sekunder |
 | STL, 200 MB | 4 millioner trekanter | 22 sekunder |
-| SVG, 10 MB | 32.000 linjer | 4 sekunder |
 | SVG, 29 MB | 92.000 linjer | 10 sekunder |
 | Foto | 108 megapixels | 2 sekunder |
 | GPX, 48 MB | 500.000 punkter | 4 sekunder |
@@ -755,9 +753,7 @@ Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og 
 | [[QR-kode (PNG)]] | Omkring 2300 tegn i linket | Brug [[Del lenke]] eller [[Eksporter som fil]]. |
 | [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. |
 | [[Versjoner]] | 60 for hvert design. Derefter slettes den ældste. | Eksportér vigtige versioner som fil. |
-| Lagerplads | Omkring 5 MB i alt til opsætninger, versioner, skrifter og håndskrift | Bliver det fyldt, så slet gamle opsætninger og versioner, eller brug [[Eksporter som fil]]. |
-
-> Safari kan slette det gemte, når du ikke har brugt siden i syv dage. Gem vigtige opsætninger som fil.
+| Lagerplads | Omkring 5 MB i alt til opsætninger, versioner, skrifter og håndskrift. Safari kan slette alt efter syv dage uden brug. | Bliver det fyldt, så slet gamle opsætninger og versioner, eller brug [[Eksporter som fil]]. |
 
 ## Fejlsøgning {#feil}
 

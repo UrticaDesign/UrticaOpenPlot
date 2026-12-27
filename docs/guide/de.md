@@ -733,10 +733,8 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | Datei | Inhalt | Zeit |
 |---|---|---|
 | STL, 10 MB | 200.000 Dreiecke | 1 Sekunde |
-| STL, 50 MB | 1 Million Dreiecke | 5 Sekunden |
 | STL, 100 MB | 2 Millionen Dreiecke | 9 Sekunden |
 | STL, 200 MB | 4 Millionen Dreiecke | 22 Sekunden |
-| SVG, 10 MB | 32.000 Linien | 4 Sekunden |
 | SVG, 29 MB | 92.000 Linien | 10 Sekunden |
 | Foto | 108 Megapixel | 2 Sekunden |
 | GPX, 48 MB | 500.000 Punkte | 4 Sekunden |
@@ -755,9 +753,7 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
 | [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
 | [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
-| Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
-
-> Safari kann Gespeichertes löschen, wenn du die Seite sieben Tage nicht benutzt hast. Bewahre wichtige Setups als Datei auf.
+| Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
 
 ## Fehlersuche {#feil}
 
