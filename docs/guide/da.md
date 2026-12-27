@@ -70,6 +70,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Brosten i buer og vifter | [[gen:cobbles]] |
 | Sten: gnejs, marmor og granit | [[gen:stone]] |
 | Ringe, bølger og spejling i vand | [[gen:water]] |
+| Et jordskælv, målt af en ægte seismograf | [[gen:seismograph]] |
 | Gange efter barkbiller | [[gen:beetleTracks]] |
 | Lav på sten | [[gen:lichen]] |
 | Muslinger, snegle og nautil | [[gen:shells]] |
@@ -136,6 +137,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:cobbles]]:** Vælg [[Leggemønster]] og [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] gør stenene gamle, og [[Gress i fugene (%)]] laver små totter i et eget lag. Træk i [[Fra virkelighet til fantasi (%)]] for at lade stenene gå i opløsning mod toppen. Egne fotos tages lige ovenfra i lavt lys fra siden.
 - **[[gen:stone]]:** Under [[Slags stein]] vælger du gnejs, kvartsårer, klippe, marmor, granit eller rullesten. I gnejs styrer [[Folder (%)]], hvor meget lagene bøjer sig, og [[Antall øyne av feltspat]] lægger store krystaller ind. Med [[Fyll]] får de mørke lag tone. I egne fotos af båndet sten læses grænserne mellem lyst og mørkt; til marmor vælger du årer under [[Tegn det som er lest, som]]. Under [[Steinen sees]] kan stenen vises i mikroskop, som et tyndslib. Vælg [[Bergart i tynnslipet]], bland selv mineralerne, eller tegn prøver af hvert mineral med navn. [[Drei bordet i mikroskopet (°)]] gør nogle korn mørke og andre lyse, og hver farve ligger i sit eget lag. I egne mikroskopfotos læses kornene efter farven.
 - **[[gen:water]]:** Under [[Vannet viser]] vælger du ringe efter dråber, krusninger, spejling eller lysmønster på bunden. Hvor ringe mødes, lægges bølgerne sammen. I spejlingen gør [[Uro i vannet (%)]] stammerne mere opløste. Med [[Fyll]] skraveres bølgetoppene. Egne fotos virker bedst, når vandet har tydelige lyse og mørke felter.
+- **[[gen:seismograph]]:** Vælg et kendt jordskælv under [[Jordskjelv]], så virker det også uden net. Til en egen dato vælger du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] og [[Lengde]] og trykker på [[Hent målinger]]. [[Nyeste dag]] henter det seneste hele døgn, stationen har leveret, normalt nogle få dage gammelt, og [[Finn jordskjelv denne dagen]] viser, hvad der skete. Målingerne går tilbage til 1988. Under [[Tegnes som]] vælger du papirtromle, ryglinjer, spiral, tre retninger eller jordens vej. Kilden skrives på arket af sig selv og bør stå på, når tegningen deles eller sælges.
 - **[[gen:beetleTracks]]:** Vælg [[Slags barkbille]]. Hver art har sit eget mønster: stjerne, spadserestok, måge eller vifte. [[Lengde på larvegangene (%)]] og [[Antall larver (%)]] gør mønstret tættere. Med niveau 4 tegnes også fibrene i veddet, i et eget lag. Egne fotos tages lige mod barken i lavt lys fra siden.
 - **[[gen:lichen]]:** Under [[Slags lav]] vælger du landkortlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] bestemmer, om pletterne vokser sammen til et kort. [[Bredde på den svarte kanten (mm)]] gør grænserne tykkere. Lukkede pletter kan fyldes med [[Fyll]].
 - **[[gen:shells]]:** Vælg [[Slags skjell]], eller forskellige skaller på samme ark. [[Tegnemåte]] vælger mellem naturtro skaller, med korte streger efter lys og farve, og enkle, rene linjer. [[Alder (%)]], [[Bredde (%)]] og [[Slitt av havet (%)]] giver naturlige forskelle, og [[Slags fantasi]] giver pigge, løse spiraler og krusede kanter. Med [[Skyggelegging]] kan du trække lyskilden, hvorhen du vil: tryk på «☀ Lys» på tegningen. [[Plassering]] lægger dem på række eller strøet ud som på en strand. [[Antall vekstlinjer]] giver lys eller mørk tone. Egne fotos virker bedst med én skal mod rolig baggrund.
@@ -685,6 +687,7 @@ Tryk på [[📲 Installer]] øverst. Der står fremgangsmåden for den browser, 
 Programmet har ingen login og ingen sporing. Billeder, lyd, skrifter og indstillinger bliver i browseren. Der er to undtagelser:
 
 - Stedsøgning og [[Hent kartdata]] sender søgeordet eller kortudsnittet til OpenStreetMap.
+- [[Hent målinger]] og [[Nyeste dag]] sender station og dato til EarthScopes åbne lager hos Amazon. [[Finn jordskjelv denne dagen]] sender datoen til USGS.
 - [[🎤 Snakk inn]] kan sende lyden til Google, Microsoft eller Apple, afhængigt af browseren.
 
 ### Før du deler en fil {#delefil}

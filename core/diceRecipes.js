@@ -936,6 +936,21 @@ export const DICE_RECIPES = {
     { species: of('stars', 'urchins'), count: of(6, 9), detail: '2' },
     { species: 'asterias', count: [7, 9], naturalPct: [90, 120], detail: '2' },
     ...PHOTO,
+  ] },  // Med egen dato er dagen, stasjonen og utsnittet brukerens valg, så da byttes bare måten den tegnes på
+  seismograph: { sets: [
+    { when: { source: 'known' }, quake: of('tohoku', 'sumatra', 'kamtsjatka', 'chile', 'nepal', 'tyrkia'), style: 'drum', rows: [20, 28], amplitudeMm: [24, 34] },
+    { when: { source: 'known' }, quake: of('tohoku', 'chile', 'kamtsjatka', 'sumatra', 'myanmar'), style: 'ridge', rows: [34, 46], amplitudeMm: [20, 28] },
+    { when: { source: 'known' }, quake: of('sumatra', 'tohoku', 'chile', 'nepal', 'haiti'), style: 'spiral', turns: [10, 14], amplitudeMm: [12, 18] },
+    // Bare de sterke bølgene: de rolige delene blir en svart klatt i midten
+    { when: { source: 'known' }, quake: of('kamtsjatka', 'tohoku'), style: 'motion', plane: of('above', 'side'), fromPct: [23, 27], toPct: [44, 50] },
+    { when: { source: 'known' }, quake: of('sumatra', 'chile'), style: 'motion', plane: of('above', 'side'), fromPct: [36, 40], toPct: [58, 64] },
+    { when: { source: 'known' }, quake: of('janmayen', 'skaane', 'kobe'), style: 'three' },
+    { when: { source: 'known' }, quake: 'svalbard', style: 'three', toPct: [20, 28] },
+    { when: { source: 'known' }, quake: 'dagmar', style: of('drum', 'ridge'), rows: [26, 34], amplitudeMm: [4, 7] },
+    { when: { source: 'date' }, style: 'drum', rows: [20, 28], amplitudeMm: [22, 32] },
+    { when: { source: 'date' }, style: 'ridge', rows: [34, 46], amplitudeMm: [20, 28] },
+    { when: { source: 'date' }, style: 'spiral', turns: [10, 14], amplitudeMm: [12, 18] },
+    { when: { source: 'date' }, style: 'three' },
   ] },
   marbling: { base: { marbleVariation: [1, 99], colors: of(1, 2) }, sets: [
     { when: { source: 'drawn' }, pattern: 'nonpareil', dropMm: [15, 20], combMm: [10, 14], handPct: [20, 40] },
