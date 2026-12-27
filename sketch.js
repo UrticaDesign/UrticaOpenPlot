@@ -10,17 +10,20 @@ import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './gen
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
+import { HAND_LABELS, HAND_STYLES, handPreset, randomHand } from './core/handDrawn.js';
 import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
 import * as Maker from './core/makerspace.js';
 import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.js';
 import { exportGcode, exportHPGL, exportDXF, exportLayerSVGs } from './core/exporters.js';
 import { buildZip } from './core/zip.js';
+import { exportQgis } from './core/gisExport.js';
 import { runPipeline, DEFAULT_LAYER_COLORS, shapeWallFor } from './core/pipeline.js';
+import { changeable } from './core/series.js';
 import { FILENAME_PRESETS, exportSVG, buildFilename, DEFAULT_FILENAME_TEMPLATE } from './core/svgExporter.js';
 import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
 import { HARMONY_IDS, HARMONY_LABELS, COLOR_PALETTES, harmonyColors, analyzeColors, rgbToHsl, hexToRgb } from './core/colorHelp.js';
-import { PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
+import { penAllowsReverse, PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
 import { normalizeSignature } from './core/signature.js';
 import { randomSeed } from './core/prng.js';
 import { saveFile } from './core/download.js';
@@ -29,6 +32,7 @@ import { splitByTime } from './core/splitPlot.js';
 import { listPenSets, getPenSet, savePenSet, deletePenSet, makePenSet, parsePenSetText, penSetJson, snapToPens } from './core/penSets.js';
 import { forPlotter } from './core/plotters.js';
 import { threadLines, threadShapes, threadSVG } from './core/threadSvg.js';
+import { PEN_WIDTH_MIN, PEN_WIDTH_MAX, readNumber, clampNumber, cleanWidth, widthOf, widestOf, numberText, penUsage } from './core/penInfo.js';
 import { brushStore, paperStore } from './core/keyProfiles.js';
 import { SHAPE_LABELS } from './core/shapes.js';
 import { imageColors } from './core/imageColors.js';
@@ -69,12 +73,14 @@ import { refreshRelevance, isRelevant } from './core/relevance.js';
 import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel.js';
 import { applyEraseMarks } from './core/lineEraser.js';
 import { computeStats } from './core/optimizer.js';
+import { mergesColors, oneLineOn } from './core/oneLine.js';
 import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
 import { checkPlot } from './core/plotCheck.js';
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
+import { setupMobileLayout } from './core/mobileLayout.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
@@ -83,17 +89,22 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
-import { isHexColor, safeColors, knownPlaces } from './core/safePreset.js';
+import { isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
+import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { MAP_SECTION } from './core/mapContext.js';
+import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
+import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
-import { lonLatToPixel, haversineM } from './core/geoProjection.js';
+import { lonLatToPixel, haversineM, makeMapView } from './core/geoProjection.js';
 import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
-import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFile } from './core/mapFetcher.js';
+import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
+import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
+import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFiles } from './core/mapFetcher.js';
 
 const STORAGE_KEY = 'penplotter-generator:v1';
 const LAST_IMAGE_KEY = 'penplotter-generator:lastImage';
@@ -139,15 +150,21 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved) {
-      base.generatorId = saved.generatorId || base.generatorId;
       base.paramsByGenerator = saved.paramsByGenerator || {};
+      const at = movedDesign({ generatorId: saved.generatorId || base.generatorId, params: base.paramsByGenerator[saved.generatorId] });
+      base.generatorId = at.generatorId;
+      const leaves = movedDesign({ generatorId: 'leafVeins', params: base.paramsByGenerator.leafVeins });
+      if (leaves.generatorId !== 'leafVeins') {
+        base.paramsByGenerator[leaves.generatorId] ??= leaves.params;
+        delete base.paramsByGenerator.leafVeins;
+      }
       base.globals = { ...base.globals, ...(saved.globals || {}) };
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
       base.autoCrop = saved.autoCrop;
       if (Array.isArray(saved.stack) && saved.stack.length) {
-        base.stack = saved.stack.filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
+        base.stack = saved.stack.map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
         base.activeLayer = Math.min(base.stack.length - 1, Math.max(0, saved.activeLayer | 0));
       }
     }
@@ -233,6 +250,12 @@ function stackUsesAudio() {
   return fxAudio || currentGenerator().meta.usesAudio || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesAudio);
 }
 
+/** Innstillingene til seismografene som tegner en egen dato. */
+function seismicParams() {
+  const all = [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()];
+  return all.filter((e) => e.params && getGenerator(e.generatorId).meta.usesSeismic && e.params.source === 'date').map((e) => e.params);
+}
+
 /** Bruker noe i stabelen (eller det aktive laget) en 3D-modell? */
 function stackUsesVector() {
   return currentGenerator().meta.usesVector || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesVector);
@@ -247,11 +270,19 @@ function stackUsesModel() {
 
 /** Bruker noe i stabelen (eller det aktive laget) kart? */
 function stackUsesMap() {
-  return currentGenerator().meta.usesMap || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesMap);
+  return currentGenerator().meta.usesMap || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesMap || inMapPlace(e));
 }
+/** Er laget lagt i et område på kartet («bare i havet»)? Virker bare når det er flere lag. */
+const inMapPlace = (e) => (state.stack.length > 1 ? mapPlaceOf(e.shapeArea) : null);
 function mapNeeds() {
   const gens = [currentGenerator(), ...enabledStack().map((e) => getGenerator(e.generatorId))].filter((g) => g.meta.usesMap);
-  return new Set(gens.flatMap((g) => g.meta.needs || []));
+  return new Set([...gens.flatMap((g) => g.meta.needs || []), ...(enabledStack().some(inMapPlace) ? ['osm'] : [])]);
+}
+
+/** Skal bygninger tegnes? De ligger i egne filer og hentes bare når de trengs. */
+function mapWantsBuildings() {
+  const wants = (gen, params) => (typeof gen.meta.usesBuildings === 'function' ? gen.meta.usesBuildings({ ...defaultParams(gen), ...params }) : !!gen.meta.usesBuildings);
+  return wants(currentGenerator(), currentParams()) || enabledStack().some((e) => wants(getGenerator(e.generatorId), e.params) || inMapPlace(e) === 'building');
 }
 
 /** Bruker generatoren bilde med disse innstillingene? (usesImage kan være en funksjon av innstillingene) */
@@ -382,19 +413,43 @@ function renderStack() {
         }
         area.append(grp);
       }
+      // Kartet som grunnlag: laget tegnes bare i havet, i skogen …
+      const places = document.createElement('optgroup');
+      places.label = 'I et område på kartet';
+      for (const k of Object.keys(PLACE_AREAS)) {
+        const o = document.createElement('option');
+        o.value = `map:${k}`;
+        o.textContent = PLACE_LABELS[k];
+        places.append(o);
+      }
+      area.append(places);
       area.value = e.shapeArea || 'global';
       area.addEventListener('click', (ev) => ev.stopPropagation());
       area.addEventListener('change', () => {
         e.shapeArea = area.value;
+        updateImagePanelVisibility();
         saveState();
         scheduleRecompute();
       });
     }
+    // Hver algoritme på arket kan ha sin egen hånd (modulet «Håndtegnet uttrykk»)
+    const hand = document.createElement('select');
+    hand.className = 'stack-area stack-hand';
+    hand.title = 'Hvilken hånd som tegner dette laget';
+    for (const [v, t] of [['global', '✍ Som valgt i Velg hånd'], ...HAND_STYLES.map((k) => [k, k === 'none' ? 'Ikke håndtegnet' : HAND_LABELS[k]])]) hand.append(new Option(t, v));
+    hand.value = e.hand || 'global';
+    hand.addEventListener('click', (ev) => ev.stopPropagation());
+    hand.addEventListener('change', () => {
+      e.hand = hand.value;
+      saveState();
+      scheduleRecompute();
+    });
     li.append(
       on,
       stackColorInput(e),
       name,
       ...(area ? [area] : []),
+      hand,
       ...(i > 0 ? [haloInput(e)] : []),
       mk('▨', 'Endre fyllet i dette laget', () => {
         if (i !== state.activeLayer) activateLayer(i);
@@ -451,6 +506,15 @@ function stackColorInput(entry) {
     entry.color = pick.value;
     // Fargen skal gjelde også om pennen er gitt en egen farge før
     const pc = penColors().slice();
+    if (mergingColors()) {
+      // Laget kan være samlet med andre lag: fargen avgjør hvilke, så tegningen regnes ut på nytt
+      const k = enabledStack().indexOf(entry);
+      for (const m of layerSources()) if (m.stackIndex === k && pc[m.layerIndex]) pc[m.layerIndex] = '';
+      state.globals.penColors = pc;
+      saveState();
+      scheduleRecompute();
+      return;
+    }
     for (const l of resultLayersOf(entry)) if (pc[l.layerIndex]) pc[l.layerIndex] = '';
     state.globals.penColors = pc;
     for (const res of new Set([rawResult, result])) for (const l of resultLayersOf(entry, res)) l.color = l.autoColor = pick.value;
@@ -478,7 +542,15 @@ function paintStackColors() {
   document.querySelectorAll('#stack-list .stack-color').forEach((box, i) => {
     const e = state.stack[i];
     if (!e) return;
-    const layers = resultLayersOf(e);
+    // Ensfarget design: lagene har fortsatt sine egne farger, men de brukes ikke nå
+    if (state.globals.singleColor) {
+      box.firstChild.disabled = true;
+      if (e.color) box.firstChild.value = e.color;
+      return;
+    }
+    const k = enabledStack().indexOf(e);
+    const own = resultLayersOf(e);
+    const layers = own.length || k < 0 ? own : (result?.layers || []).filter((l) => l.mergedFrom?.some((m) => m.stackIndex === k));
     const color = (layers.find((l) => l.polylines.length) || layers[0])?.color || e.color || stackColorSeen.get(e);
     if (color) stackColorSeen.set(e, color);
     box.firstChild.disabled = !color;
@@ -511,6 +583,7 @@ async function buildImageLayers() {
   state.paramsByGenerator.preciseLines = defaultParams(lines);
   // Fargene og lagene skal være de som bygges her
   state.globals.penColors = [];
+  state.globals.penWidths = [];
   state.globals.eraseMarks = [];
   lineEraseHistory.length = 0;
   setGlobal('layerDistribution', 'generator');
@@ -575,13 +648,14 @@ async function recompute() {
     stack: multi
       ? enabledStack().map((e) => {
           const g = getGenerator(e.generatorId);
-          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', haloMm: haloOf(e.haloMm), color: e.color };
+          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color, hand: e.hand, haloMm: haloOf(e.haloMm) };
         })
       : null,
     globals: { ...state.globals, uiLang: getLang() },
     image: needsImage && currentImage ? effectiveImage() : null,
     mapData: needsMap ? mapData : null,
     audioData: needsAudio ? currentAudio : null,
+    seismicData: seismicInput(),
     modelData: stackUsesModel() ? currentModel : null,
     vectorData: stackUsesVector() ? currentVector : null,
     designData: stackUsesDesign() ? calendarDesign : null,
@@ -699,6 +773,7 @@ function removeImage() {
   clearWoodPoints();
   // Beskjæring, viskelær og maling gjaldt bildet som er borte
   for (const k of CROP_KEYS) if (state.globals[k]) setGlobal(k, 0);
+  cut.added = null;
   eraser.mask = eraser.canvas = eraser.cache = eraser.paperCache = null;
   eraser.history.length = 0;
   eraser.version++;
@@ -824,7 +899,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'textImage', 'crazing', 'pastePaper', 'shibori']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'bark', 'succulents', 'gills', 'textImage', 'crazing', 'pastePaper', 'shibori']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -841,7 +916,7 @@ const WOOD_TESTS = [
   { cut: 'leaf', name: 'Testbilde av grønt blad', make: () => leafDemo('green') },
   { cut: 'leaf', name: 'Testbilde av høstblad', make: () => leafDemo('autumn') },
   { cut: 'leaf', name: 'Testbilde av blad på nært hold', make: () => leafDemo('close') },
-  { cut: 'leaf', name: 'Testbilde av bregne', make: () => leafDemo('fern') },
+  { cut: 'fern', name: 'Testbilde av bregne', make: () => leafDemo('fern') },
   { cut: 'seeds', name: 'Testbilde av hundekjeks', make: () => seedDemo('umbel') },
   { cut: 'seeds', name: 'Testbilde av valmuekapsler', make: () => seedDemo('poppy') },
   { cut: 'seeds', name: 'Testbilde av tistel og havre i dis', make: () => seedDemo('mist') },
@@ -877,6 +952,12 @@ const WOOD_TESTS = [
   { cut: 'bones', name: 'Testbilde av froskeskjelett', make: () => naturalDemo('frogBones') },
   { cut: 'urchin', name: 'Testbilde av et kråkebolleskall', make: () => naturalDemo('urchinTest') },
   { cut: 'urchin', name: 'Testbilde av en sanddollar', make: () => naturalDemo('sandDollar') },
+  { cut: 'bark', name: 'Testbilde av eikebark', make: () => naturalDemo('oakBark') },
+  { cut: 'bark', name: 'Testbilde av furubark', make: () => naturalDemo('pineBark') },
+  { cut: 'succulent', name: 'Testbilde av en rosett', make: () => naturalDemo('rosette') },
+  { cut: 'succulent', name: 'Testbilde av fikenkaktus', make: () => naturalDemo('pearCactus') },
+  { cut: 'gills', name: 'Testbilde av skiver under en hatt', make: () => naturalDemo('capGills') },
+  { cut: 'gills', name: 'Testbilde av kantarell', make: () => naturalDemo('capRibs') },
   { cut: 'marbled', name: 'Testbilde av kammet marmorpapir', make: () => naturalDemo('marbledPaper') },
   { cut: 'marbled', name: 'Testbilde av steinmarmorert papir', make: () => naturalDemo('turkishPaper') },
   { cut: 'grained', name: 'Testbilde av en flate ådret som furu', make: () => naturalDemo('paintedPine') },
@@ -894,8 +975,10 @@ const WOOD_TESTS = [
 ];
 /** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
 const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
-/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', textImage: 'text', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
+/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, bregne, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', bark: 'bark', succulents: 'succulent', gills: 'gills', textImage: 'text', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
+// Leses på samme måte som lav, kongler og skjell, men har egne testbilder
+const OWN_TESTS = { ferns: 'fern', bark: 'bark', succulents: 'succulent', gills: 'gills', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -971,7 +1054,7 @@ function buildImagePanel() {
     e.preventDefault();
     const f = e.dataTransfer.files[0];
     if (stackUsesAudio() && f && /^audio\//.test(f.type)) handleAudioFile(f);
-    else if (stackUsesMap() && f && !/^image\//.test(f.type)) handleMapFile(f);
+    else if (stackUsesMap() && f && (!/^image\//.test(f.type) || /\.tiff?$/i.test(f.name))) handleMapFiles([...e.dataTransfer.files]);
     else if (stackUsesDesign() && f && /\.(json|svg)$/i.test(f.name)) handleDesignFile(f);
     else if (stackUsesImage()) handleImageFile(f);
   });
@@ -980,13 +1063,18 @@ function buildImagePanel() {
 function updateImagePanelVisibility() {
   document.getElementById('image-section').hidden = !stackUsesImage();
   document.getElementById('audio-section').hidden = !stackUsesAudio();
+  document.getElementById('seismic-section').hidden = !currentGenerator().meta.usesSeismic;
+  if (currentGenerator().meta.usesSeismic) refreshSeismicPanel();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
   document.getElementById('design-section').hidden = !stackUsesDesign();
   document.getElementById('font-section').hidden = !stackUsesFont();
   const usesMap = stackUsesMap();
   document.getElementById('map-section').hidden = !usesMap;
-  if (usesMap) updateMapStatus();
+  if (usesMap) {
+    updateMapStatus();
+    updateMapFileButton();
+  }
   else setStageNotice('');
   if (document.getElementById('stage-tools')) updateStageToolsVisibility();
 }
@@ -1069,6 +1157,164 @@ function buildAudioPanel() {
   });
 }
 
+// ---------------------------------------------------------------- seismograf
+const SEISMIC_KEY = 'urtica-openplot:seismic:v1';
+const SEISMIC_KEEP = 4;
+const SEISMIC_MISSING = 'Målingene for denne datoen er ikke hentet ennå. Trykk «Hent målinger» under «Seismograf» (krever nett).';
+const seismicTraces = loadSeismic(); // hentede målinger, de nyeste sist: traceKey → måling
+let seismicJob = null;
+
+function loadSeismic() {
+  try {
+    return new Map(JSON.parse(localStorage.getItem(SEISMIC_KEY) || '[]').map((x) => [x.id, unpackTrace(x)]));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveSeismic() {
+  const list = [...seismicTraces.values()].slice(-SEISMIC_KEEP).map(packTrace);
+  // Er det ikke plass til alle, beholdes de nyeste
+  while (list.length) {
+    try {
+      localStorage.setItem(SEISMIC_KEY, JSON.stringify(list));
+      return;
+    } catch {
+      list.shift();
+    }
+  }
+}
+
+function seismicInput() {
+  const traces = {};
+  for (const p of seismicParams()) {
+    const id = traceKey(p);
+    if (seismicTraces.has(id)) traces[id] = seismicTraces.get(id);
+  }
+  const ids = Object.keys(traces).sort();
+  return ids.length ? { id: ids.join(), traces } : null;
+}
+
+const SEISMIC_FIELDS = { station: 'seismic-station', day: 'seismic-day', startTime: 'seismic-time', lengthMin: 'seismic-length' };
+
+function refreshSeismicPanel() {
+  const p = currentParams();
+  for (const [key, id] of Object.entries(SEISMIC_FIELDS)) document.getElementById(id).value = p[key];
+}
+
+function seismicStatus(text, warn = false) {
+  const el = document.getElementById('seismic-status');
+  el.textContent = text;
+  el.classList.toggle('warn', warn);
+}
+
+/** Endrer dato, klokkeslett, stasjon eller lengde, og går over til egen dato. */
+function setSeismic(values) {
+  const params = currentParams();
+  // Et helt døgn med alle bølgene blir et svart felt av havbølger. Da vises de lange bølgene, der fjerne jordskjelv synes
+  const long = (v) => Number(v) >= 360;
+  const length = values.lengthMin ?? params.lengthMin;
+  if (long(length) && (params.source !== 'date' || !long(params.lengthMin))) params.waves = 'long';
+  else if (!long(length) && long(params.lengthMin) && params.waves === 'long') params.waves = 'all';
+  const waves = params.waves;
+  const wasKnown = params.source !== 'date';
+  Object.assign(params, values, { source: 'date' });
+  refreshSeismicPanel();
+  if (wasKnown || genControls.get('waves')?.querySelector('select')?.value !== waves) buildGeneratorPanel();
+  scheduleRecompute();
+}
+
+/** Kjører ett oppslag om gangen; et nytt trykk avbryter det forrige. */
+async function seismicWork(message, work) {
+  seismicJob?.abort();
+  const job = new AbortController();
+  seismicJob = job;
+  seismicStatus(message);
+  try {
+    const done = await work(job.signal);
+    if (seismicJob === job) seismicStatus(done);
+  } catch (err) {
+    if (seismicJob !== job) return;
+    if (!(err instanceof SeismicError)) console.warn('[penplotter] Seismograf:', err);
+    seismicStatus(err instanceof SeismicError ? err.message : 'Målingene kunne ikke leses.', true);
+  }
+  if (seismicJob === job) {
+    seismicJob = null;
+    renderStageNotice();
+  }
+}
+
+function fetchSeismic() {
+  const params = currentParams();
+  if (!params.day) return fetchNewest();
+  setSeismic({});
+  const want = { station: params.station, day: params.day, startTime: params.startTime, lengthMin: params.lengthMin };
+  if (seismicTraces.has(traceKey(want))) return seismicWork('', async () => 'Målingene er hentet.');
+  return seismicWork('Henter målinger …', (signal) => loadTrace(want, signal));
+}
+
+async function loadTrace(want, signal) {
+  const trace = await fetchTrace(want, { signal });
+  if (signal.aborted) return '';
+  seismicTraces.set(trace.id, trace);
+  while (seismicTraces.size > 12) seismicTraces.delete(seismicTraces.keys().next().value);
+  saveSeismic();
+  scheduleRecompute();
+  return 'Målingene er hentet.';
+}
+
+function fetchNewest() {
+  const params = currentParams();
+  return seismicWork('Ser etter de nyeste målingene …', async (signal) => {
+    const day = await newestDay(params.station, { signal });
+    if (signal.aborted || params !== currentParams()) return '';
+    setSeismic({ day, startTime: '00:00', lengthMin: '1440' });
+    return loadTrace({ station: params.station, day, startTime: '00:00', lengthMin: '1440' }, signal);
+  });
+}
+
+function listQuakes() {
+  const box = document.getElementById('seismic-quakes');
+  box.replaceChildren();
+  return seismicWork('Søker …', async (signal) => {
+    const quakes = await findQuakes(currentParams().day, { signal });
+    if (signal.aborted) return '';
+    for (const q of quakes) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link no-i18n';
+      const time = new Date(q.time).toISOString();
+      b.textContent = `${time.slice(11, 16)} · M ${q.magnitude.toLocaleString(LANG_LOCALES[getLang()], { maximumFractionDigits: 1 })} · ${q.place}`;
+      b.addEventListener('click', () => {
+        setSeismic({ day: time.slice(0, 10), startTime: time.slice(11, 16), lengthMin: '120' });
+        fetchSeismic();
+      });
+      box.append(b);
+    }
+    return quakes.length ? 'Trykk på et jordskjelv for å hente målingene. Kilde: USGS.' : 'Ingen jordskjelv over styrke 4 denne dagen.';
+  });
+}
+
+function buildSeismicPanel() {
+  const { params } = getGenerator('seismograph').meta;
+  for (const [key, id] of Object.entries(SEISMIC_FIELDS)) {
+    const el = document.getElementById(id);
+    const def = params.find((d) => d.key === key);
+    for (const o of def.options ?? []) el.append(new Option(def.labels[o], o));
+    el.addEventListener('change', () => {
+      document.getElementById('seismic-quakes').replaceChildren();
+      seismicJob?.abort();
+      seismicJob = null;
+      seismicStatus('');
+      setSeismic({ [key]: el.value });
+    });
+  }
+  document.getElementById('seismic-day').max = new Date().toISOString().slice(0, 10);
+  document.getElementById('btn-seismic-fetch').addEventListener('click', fetchSeismic);
+  document.getElementById('btn-seismic-newest').addEventListener('click', fetchNewest);
+  document.getElementById('btn-seismic-quakes').addEventListener('click', listQuakes);
+}
+
 // ---------------------------------------------------------------- 3D-modell
 async function handleModelFile(file) {
   if (!file) return;
@@ -1113,8 +1359,11 @@ function buildModelPanel() {
 }
 
 // ---------------------------------------------------------------- kart
-const MAP_NO_DEM = 'Mangler høydedata her. Velg et ferdig område, eller trykk «Hent kartdata» (henting fra nettet virker ikke på testsiden).';
+const MAP_NO_LAYERS = 'Last opp et kart fra QGIS under «Kart»: GeoPackage, GeoJSON eller Shapefile. Hvert lag får sin egen penn.';
+const MAP_NO_DEM = 'Mangler høydedata her. Velg et av områdene i listen, eller hent eller last opp kartdata under «Andre steder».';
+const MAP_NO_OSM = 'Her mangler veier, vann og bygninger. Velg et av områdene i listen, eller hent eller last opp kartdata under «Andre steder» (en .osm-fil lages på openstreetmap.org med «Eksporter»).';
 const MAP_OFFLINE = 'Høydedata for området kunne ikke hentes. Kartet trenger nett første gang et område brukes: koble til, og velg algoritmen eller området på nytt.';
+const MAP_OSM_OFFLINE = 'Veier, vann og stedsnavn for området kunne ikke hentes. Kartet trenger nett første gang et område brukes: koble til, og velg området på nytt.';
 let mapNotice = ''; // siste feilmelding/merknad (vises til neste handling)
 
 function mapStatus(msg, warn = false) {
@@ -1153,7 +1402,7 @@ function mapKey() {
   const g = state.globals;
   const preset = g.mapPreset !== 'custom' ? getMapPreset(g.mapPreset) : null;
   const base = preset ? `p:${preset.id}` : liveMap ? `l:${liveMap.key}` : `c:${presetCovering(g.mapLat, g.mapLon)?.id || '-'}`;
-  return `${base}|f:${mapFile?.id || '-'}`;
+  return `${base}|f:${mapFile?.id || '-'}|b:${mapWantsBuildings() ? 1 : 0}`;
 }
 
 /** Sørger for at kartdata for valgt område er lastet (ferdige områder lastes automatisk). */
@@ -1168,6 +1417,7 @@ async function ensureMapData() {
     let ways = [];
     let name = '';
     let failed = false;
+    let extra = {};
     if (!preset && liveMap) {
       ({ dem, ways, name } = liveMap);
     } else {
@@ -1182,15 +1432,33 @@ async function ensureMapData() {
           mapNotice = MAP_OFFLINE;
           failed = true;
         }
-        ways = await loadPresetOsm(base);
+        try {
+          const osm = await loadPresetOsm(base, { buildings: mapWantsBuildings() });
+          ways = osm.ways;
+          extra = { names: osm.names, trees: osm.trees, land: osm.land };
+          if (mapNotice === MAP_OSM_OFFLINE) mapNotice = '';
+        } catch (err) {
+          console.warn('[penplotter] Kartdata:', err);
+          if (!mapNotice) mapNotice = MAP_OSM_OFFLINE;
+          failed = true;
+        }
         name = base.name;
       }
     }
+    const ownWays = !ways.length && !!mapFile && !mapFile.layers.some((l) => l.osm);
     if (mapFile) {
-      ways = ways.concat(mapFile.ways);
+      // Har filen veier (hus, vann …) selv, brukes de i stedet for områdets egne, så ingenting tegnes dobbelt
+      const own = new Set(mapFile.ways.map((w) => w.kind).filter((k) => k !== 'protected' && k !== 'other'));
+      ways = ways.filter((w) => !own.has(w.kind)).concat(mapFile.ways);
+      // En høydemodell fra QGIS går foran de innebygde høydedataene når den dekker midten av kartet
+      if (mapFile.dem && demCovers(mapFile.dem, g.mapLat, g.mapLon)) {
+        dem = mapFile.dem;
+        failed = false;
+        if (mapNotice === MAP_OFFLINE) mapNotice = '';
+      }
       if (!preset && mapFile.name) name = mapFile.name;
     }
-    if (mapKey() === key) mapData = { id: key, name, dem, ways, tracks: mapFile?.tracks || [], points: mapFile?.points || [], failed };
+    if (mapKey() === key) mapData = { id: key, name, dem, ways, ...extra, ...(mapFile?.names?.length ? { names: mapFile.names } : {}), tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], fileSources: mapFile?.sources || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
   })();
   mapLoading = { key, promise };
   try {
@@ -1219,26 +1487,33 @@ function updateMapStatus() {
     msgs.push('Midtpunktet ligger utenfor høydedataene. Trykk «Hent kartdata» eller velg et område.');
     warn = true;
   }
-  if (needs.has('osm') && !d?.ways?.length && !d?.points?.length) {
-    msgs.push('Gatekartene trenger data fra OpenStreetMap: last opp en .osm- eller .geojson-fil for området, eller trykk «Hent kartdata» (virker bare utenfor testsiden).');
+  if (needs.has('osm') && !d?.ways?.length && !d?.points?.length && !mapNotice) {
+    msgs.push(MAP_NO_OSM);
     warn = true;
   }
   if (needs.has('gpx') && !d?.tracks?.length) {
     msgs.push('Last opp en GPX-fil med turen din (fra klokke, Strava, Garmin o.l.).');
     warn = true;
   }
+  if (needs.has('gis') && !d?.layers?.length) {
+    msgs.push(MAP_NO_LAYERS);
+    warn = true;
+  }
   if (!msgs.length && d) {
     const parts = [d.name || 'Eget område'];
     if (d.dem) parts.push('høydedata');
     if (d.ways.length) parts.push(`${d.ways.length} kartlinjer`);
+    if (d.names?.length) parts.push(`${d.names.length} stedsnavn`);
     if (d.tracks.length) parts.push(`${d.tracks.length} spor`);
     msgs.push(parts.join(' · '));
   }
   mapStatus(msgs.join(' '), warn);
+  updateMapNames();
   // Tydelig beskjed på tegneflaten når kartet mangler det viktigste (GPX-spor eller gatedata)
   let stageMsg = '';
   if (needs.has('gpx') && !d?.tracks?.length) stageMsg = 'Turkartet trenger en GPX-fil med turen din (fra klokke, Strava, Garmin o.l.). Last den opp under «Kart». Uten spor blir det bare bakgrunnskartet.';
-  else if (needs.has('osm') && !d?.ways?.length) stageMsg = 'Gatekartet trenger kartdata fra OpenStreetMap. Testsiden kan ikke hente fra nettet: bruk «Hent kartdata» i nettversjonen eller offline-filen, eller last opp en .osm-fil under «Kart» (på openstreetmap.org: Eksporter).';
+  else if (needs.has('osm') && !d?.ways?.length) stageMsg = d?.failed ? MAP_OSM_OFFLINE : MAP_NO_OSM;
+  else if (needs.has('gis') && !d?.layers?.length) stageMsg = MAP_NO_LAYERS;
   else if (d?.failed && needs.has('dem')) stageMsg = MAP_OFFLINE;
   else if (needs.has('dem') && !d?.dem) stageMsg = mapNotice || MAP_NO_DEM;
   setStageNotice(stageMsg);
@@ -1271,7 +1546,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -1349,48 +1624,250 @@ async function searchMap() {
   updateMapStatus();
 }
 
-async function handleMapFile(file) {
-  if (!file) return;
+async function handleMapFiles(files) {
+  if (!files.length) return;
+  if (state.globals.mapLocked) return flashStage('Kartet er låst. Ta bort haken ved «Lås kartet som grunnlag» for å bruke et annet kart.');
+  mapStatus('Leser kartfilen …');
   try {
-    const f = await readMapFile(file);
-    mapFile = { id: `${file.name}-${Date.now().toString(36)}`, name: f.name, ways: f.ways || [], tracks: f.tracks || [], points: f.points || [] };
+    const f = await readMapFiles(files);
+    mapFile = { id: `${files[0].name}-${Date.now().toString(36)}`, name: f.frame?.title || f.name, ways: f.ways, tracks: f.tracks, points: f.points, layers: f.layers, dem: f.dem || null, sources: f.frame?.sources || [] };
     mapNotice = '';
     liveMap = null;
     // Ligger filen inne i det valgte faste området (for eksempel verneområder), beholdes området
     // med høydedataene, og filen legges oppå. Ellers flyttes kartet til filen.
+    // Har filen en kartramme fra Urtica OpenPlot, havner kartet på nøyaktig samme sted som før.
     const pre = getMapPreset(state.globals.mapPreset);
-    const inside = pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5;
+    const inside = !f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5;
     if (!inside) {
+      const exact = (v, d) => +v.toFixed(f.frame ? d + 3 : d);
       setGlobal('mapPreset', 'custom');
-      setGlobal('mapLat', +f.lat.toFixed(4));
-      setGlobal('mapLon', +f.lon.toFixed(4));
-      setGlobal('radiusKm', Math.round(f.radiusKm * 10) / 10);
+      setGlobal('mapLat', exact(f.lat, 4));
+      setGlobal('mapLon', exact(f.lon, 4));
+      setGlobal('radiusKm', f.frame ? exact(Math.max(0.5, Math.min(30, f.radiusKm)), 1) : Math.round(f.radiusKm * 10) / 10);
       setGlobal('scaleMode', 'radius');
+      if (f.frame) setGlobal('rotationDeg', +f.frame.rotationDeg.toFixed(2));
     }
-    const what = f.kind === 'gpx' ? `${mapFile.tracks.length} spor` : `${mapFile.ways.length} linjer${mapFile.points.length ? `, ${mapFile.points.length} punkter` : ''}`;
-    document.getElementById('map-file-name').textContent = `Fil: ${file.name} (${what})`;
+    const lines = f.ways.length;
+    const what = [];
+    if (f.layers.length > 1) what.push(`${f.layers.length} lag`);
+    if (lines) what.push(`${lines} linjer`);
+    if (f.points.length) what.push(`${f.points.length} punkter`);
+    if (f.tracks.length) what.push(`${f.tracks.length} spor`);
+    if (f.dem) what.push('høydedata');
+    const label = document.getElementById('map-file-name');
+    label.replaceChildren(...['Fil', ': ', null, ' · ', what.join(' · ')].map((t) => {
+      const el = document.createElement('span');
+      if (t === null) {
+        el.className = 'no-i18n';
+        el.textContent = files.length > 1 ? `${files[0].name} +${files.length - 1}` : files[0].name;
+      } else el.textContent = t;
+      return el;
+    }));
+    const notes = [];
+    if (f.skipped) notes.push(`${f.skipped} lag ble hoppet over fordi koordinatsystemet ikke støttes.`);
+    if (f.open) notes.push('GeoPackage-filen ser ut til å være åpen i QGIS. Mangler noe, lukk prosjektet i QGIS og last opp filen igjen.');
+    if (f.cropped) notes.push('Kartdataene dekker mer enn kartet kan vise. Flytt midtpunktet for å se andre deler.');
+    const note = document.getElementById('map-file-note');
+    sentenceStatus(note, notes);
+    note.hidden = !notes.length;
     document.getElementById('map-file-row').hidden = false;
+    updateMapFileButton();
     mapData = null;
     scheduleRecompute();
   } catch (err) {
+    console.warn('[penplotter] Kartfil:', err);
     mapNotice = `Kunne ikke lese filen: ${err.message}`;
     updateMapStatus();
   }
 }
 
+// --- Stedsnavn: egne tekster, skjulte navn, egne navn, og flytting ved å dra i tegningen
+let labelDrag = null; // { label, mm } mens et navn dras
+let mapNamesShown = ''; // det listen viser nå, så den bare bygges på nytt når noe er endret
+const mapNamesOn = () => stackUsesMap() && state.globals.mapNames !== 'none';
+
+function changeLabels(fn) {
+  const l = parseLabels(state.globals.mapLabels);
+  fn(l);
+  setGlobal('mapLabels', formatLabels(l));
+  recordNow();
+  scheduleRecompute();
+}
+const editLabel = (label, change) =>
+  changeLabels((l) => {
+    if (label.own != null) {
+      const o = l.own[label.own];
+      if (o) Object.assign(o, change);
+    } else l.edits[label.id] = { ...(l.edits[label.id] || {}), ...change };
+  });
+
+function currentMapView() {
+  const g = state.globals;
+  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: result.paper.boundsMm });
+}
+function mapLabelAt([x, y]) {
+  if (!mapNamesOn()) return null;
+  return (result?.mapLabels || []).find(({ box: q }) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) || null;
+}
+function moveLabel(label, mm) {
+  const b = result.paper.boundsMm;
+  const w = label.box.w / 2 + 0.1, h = label.box.h / 2 + 0.3;
+  const x = Math.max(b.x + w, Math.min(b.x + b.w - w, mm[0])), y = Math.max(b.y + h, Math.min(b.y + b.h - h, mm[1]));
+  editLabel(label, { p: currentMapView().unproject(x, y) });
+}
+function drawLabelDrag(ctx, s) {
+  if (!labelDrag?.mm) return;
+  const { label, mm } = labelDrag;
+  ctx.save();
+  ctx.setLineDash([5 / s, 3 / s]);
+  ctx.lineWidth = 1.5 / s;
+  ctx.strokeStyle = '#1c6ed6';
+  ctx.fillStyle = 'rgba(28,110,214,0.12)';
+  ctx.fillRect(mm[0] - label.box.w / 2, mm[1] - label.box.h / 2, label.box.w, label.box.h);
+  ctx.strokeRect(mm[0] - label.box.w / 2, mm[1] - label.box.h / 2, label.box.w, label.box.h);
+  ctx.restore();
+}
+
+/** Listen over navnene som vises på kartet, der hvert navn kan skrives om eller tas bort. */
+function updateMapNames() {
+  const root = document.getElementById('map-names');
+  const on = mapNamesOn();
+  root.hidden = !on;
+  if (!on) {
+    root.replaceChildren();
+    mapNamesShown = '';
+    return;
+  }
+  const placed = result?.mapLabels || [];
+  const saved = parseLabels(state.globals.mapLabels);
+  const key = JSON.stringify([placed.map((l) => [l.id, l.text]), state.globals.mapLabels, getLang()]);
+  if (key === mapNamesShown || root.contains(document.activeElement) && document.activeElement.matches('input[type="text"]') && document.activeElement.dataset.dirty) return;
+  const openList = root.querySelector('details')?.open ?? false;
+  const focused = root.contains(document.activeElement) ? document.activeElement.dataset.label : null;
+  mapNamesShown = key;
+  const button = (text, fn, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = tr(text);
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const hint = document.createElement('p');
+  hint.className = 'muted';
+  hint.textContent = tr('Dra et navn i tegningen for å flytte det. Skriv i listen for å endre teksten.');
+  const det = document.createElement('details');
+  det.className = 'sub';
+  det.open = openList;
+  const sum = document.createElement('summary');
+  sum.textContent = tr('Rediger stedsnavnene');
+  const ul = document.createElement('ul');
+  // Egne navn som ligger utenfor kartutsnittet, må også kunne finnes igjen og slettes
+  const out = saved.own.map((o, i) => ({ id: `#${i}`, own: i, text: o.t })).filter((o) => !placed.some((l) => l.own === o.own));
+  for (const l of [...placed, ...out]) {
+    const li = document.createElement('li');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 80;
+    input.value = l.text;
+    input.dataset.label = l.id;
+    input.setAttribute('aria-label', l.original || l.text);
+    if (l.original && l.original !== l.text) input.title = l.original;
+    input.addEventListener('input', () => (input.dataset.dirty = '1'));
+    input.addEventListener('change', () => {
+      delete input.dataset.dirty;
+      const t = input.value.trim();
+      if (t) editLabel(l, { t });
+      else input.value = l.text;
+    });
+    const del = button('✕', () => (l.own != null ? changeLabels((s) => s.own.splice(l.own, 1)) : editLabel(l, { h: 1 })), 'link');
+    del.title = tr('Ta bort navnet');
+    del.setAttribute('aria-label', tr('Ta bort navnet'));
+    li.append(input, del);
+    ul.append(li);
+  }
+  det.append(sum, ul);
+  const hidden = Object.entries(saved.edits).filter(([, e]) => e.h);
+  if (hidden.length) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.append(`${tr('Tatt bort (trykk for å hente tilbake):')} `);
+    for (const [name] of hidden) p.append(button(name, () => changeLabels((s) => delete s.edits[name].h), 'link no-i18n'), ' ');
+    det.append(p);
+  }
+  const add = button('+ Skriv et eget navn på kartet', () => {
+    det.open = true;
+    const c = currentMapView().center;
+    // Nye navn legges litt under hverandre, så de ikke havner oppå hverandre
+    const n = saved.own.length % 8;
+    changeLabels((s) => s.own.push({ t: tr('Eget navn'), p: [c[0] - (n * state.globals.radiusKm * 0.06) / 110.54, c[1]], s: 1 }));
+  }, 'link');
+  const reset = button('↺ Tilbakestill stedsnavnene', () => changeLabels((s) => { s.edits = {}; s.own = []; }), 'link');
+  reset.hidden = !state.globals.mapLabels;
+  root.replaceChildren(hint, det, add, reset);
+  if (focused) [...root.querySelectorAll('input')].find((i) => i.dataset.label === focused)?.focus();
+}
+
+// Det som bestemmer hvor kartet ligger og hvor stort det er
+const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'scaleMode', 'scaleDenominator', 'rotationDeg', 'maskShape', 'simplifyToleranceMm'];
+
+/** Et låst kart kan ikke byttes, flyttes eller få ny målestokk før det låses opp. */
+function refreshMapLock() {
+  const on = !!state.globals.mapLocked;
+  document.getElementById('map-section').classList.toggle('map-locked', on);
+  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places')];
+  for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
+}
+
+/** Snarveien fra et annet kart til «Kart fra QGIS», når filen har egne lag. */
+function updateMapFileButton() {
+  const btn = document.getElementById('btn-map-file-draw');
+  if (btn) btn.hidden = !mapFile?.layers.length || mapNeeds().has('gis');
+}
+
+/** Kartet som QGIS-prosjekt (zip). Gir en forklaring i stedet når tegningen ikke har koordinater. */
+function downloadQgis() {
+  const say = (text) => {
+    const el = document.getElementById('map-qgis-status');
+    if (el) {
+      el.textContent = text;
+      el.hidden = !text;
+    }
+    if (text) setStageNotice(text);
+  };
+  if (!result) return;
+  const frame = rawResult?.mapFrame;
+  if (!frame) return say('QGIS-filen lages av kart. Velg en tegning under «Kart og landskap» først.');
+  if (!frame.exact) return say('Kartet er flyttet, dreid eller kopiert på arket og passer ikke lenger med koordinatene. Nullstill plassering, symmetri og harmonisering, og prøv igjen.');
+  const base = filename('x').replace(/\.x$/, '');
+  const files = exportQgis({
+    layers: exportLayers(),
+    mapFrame: frame,
+    mapData,
+    own: new Set(mapFile?.ways || []),
+    penWidthMm: state.globals.penWidthMm,
+    baseName: base,
+    title: mapData?.name || '',
+    tr,
+  });
+  say('');
+  return saveFile(`${base}_qgis.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
+}
+
 function buildMapPanel() {
-  const top = document.getElementById('map-preset-row');
-  const root = document.getElementById('map-params');
-  top.innerHTML = '';
-  root.innerHTML = '';
+  const boxes = { place: document.getElementById('map-place'), text: document.getElementById('map-text'), more: document.getElementById('map-params') };
+  for (const b of Object.values(boxes)) b.innerHTML = '';
   for (const def of MAP_SECTION.params) {
+    if (def.hidden) continue;
     const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
       mapNotice = '';
       onGlobalChange(def.key, v);
     });
     if (def.key) globalControls.set(def.key, ctrl);
-    (def.key === 'mapPreset' ? top : root).append(ctrl);
+    boxes[def.group || 'more'].append(ctrl);
   }
+  refreshGlobalRelevance();
+  refreshMapLock();
   document.getElementById('btn-map-search').addEventListener('click', searchMap);
   document.getElementById('map-search').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') searchMap();
@@ -1398,18 +1875,42 @@ function buildMapPanel() {
   document.getElementById('btn-map-fetch').addEventListener('click', () => fetchLiveMap());
   const input = document.getElementById('map-file');
   input.addEventListener('change', () => {
-    handleMapFile(input.files[0]);
+    handleMapFiles([...input.files]);
     input.value = '';
   });
   document.getElementById('btn-map-file-clear').addEventListener('click', () => {
+    mapNotice = '';
     mapFile = null;
     mapData = null;
     document.getElementById('map-file-row').hidden = true;
+    document.getElementById('map-file-note').hidden = true;
     scheduleRecompute();
   });
+  document.getElementById('btn-map-file-draw').addEventListener('click', () => {
+    const sel = document.getElementById('generator-select');
+    sel.value = 'qgisMap';
+    sel.dispatchEvent(new Event('change'));
+  });
+  document.getElementById('btn-map-qgis').addEventListener('click', downloadQgis);
 }
 
 // ---------------------------------------------------------------- UI-bygging
+/** Tall med desimaltegnet språket bruker. */
+const numText = (v) => numberText(v, getLang() !== 'en');
+/** Skrivefelt for tall. Vanlig tekstfelt, fordi type=number avviser komma i noen nettlesere. */
+function numberInput() {
+  const el = document.createElement('input');
+  el.type = 'text';
+  el.inputMode = 'decimal';
+  el.autocomplete = 'off';
+  el.className = 'number-input no-i18n';
+  el.addEventListener('focus', () => el.select());
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') el.blur();
+  });
+  return el;
+}
+
 function buildControl(def, getValue, onChange) {
   const wrap = document.createElement('label');
   wrap.className = 'field';
@@ -1508,6 +2009,58 @@ function buildControl(def, getValue, onChange) {
       input.value = scale.toPos(value);
     }
     fill();
+  } else if (def.type === 'number') {
+    // Tall som skrives inn, med komma eller punktum. Vanlige verdier ligger som knapper under.
+    let current = value;
+    const quick = [];
+    const note = document.createElement('small');
+    note.className = 'number-note';
+    note.hidden = true;
+    input = numberInput();
+    input.setAttribute('aria-label', tr(def.label));
+    const paint = (v) => {
+      current = v;
+      input.value = numText(v);
+      for (const b of quick) b.setAttribute('aria-pressed', String(b._value === v));
+    };
+    const take = (v) => {
+      paint(v);
+      onChange(v);
+    };
+    input.addEventListener('change', () => {
+      const n = readNumber(input.value);
+      const v = Number.isFinite(n) ? clampNumber(n, def.min, def.max, def.decimals) : null;
+      // Tallet ble rettet eller avvist: si hvorfor
+      note.hidden = v != null && n >= def.min && n <= def.max;
+      note.textContent = `Skriv et tall fra ${numText(def.min)} til ${numText(def.max)}.`;
+      if (v == null) paint(current);
+      else take(v);
+    });
+    wrap.append(title, input);
+    if (def.quick) {
+      const row = document.createElement('div');
+      row.className = 'number-quick no-i18n';
+      for (const q of def.quick) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b._value = q;
+        b.textContent = numText(q);
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          note.hidden = true;
+          take(q);
+        });
+        quick.push(b);
+        row.append(b);
+      }
+      wrap.append(row);
+    }
+    wrap.append(note);
+    wrap._set = (v) => {
+      for (const b of quick) b.textContent = numText(b._value);
+      paint(v);
+    };
+    paint(value);
   } else if (def.type === 'select') {
     input = document.createElement('select');
     for (const opt of def.options) {
@@ -1631,6 +2184,30 @@ function explainBox(el, title = 'Forklaring') {
 
 const globalControls = new Map();
 
+/** En underdel i en seksjon i panelet. */
+function buildPanelPart(label, open = false) {
+  const part = document.createElement('details');
+  part.className = 'sub panel-part';
+  part.open = open;
+  const sm = document.createElement('summary');
+  sm.textContent = label;
+  part.append(sm);
+  return part;
+}
+const statusLine = (id) => {
+  const p = document.createElement('p');
+  p.id = id;
+  p.className = 'muted status';
+  return p;
+};
+const buildTravelStatus = () => statusLine('travel-status');
+function buildPenUsageList() {
+  const ul = document.createElement('ul');
+  ul.id = 'pen-usage';
+  ul.className = 'pen-usage';
+  return ul;
+}
+
 function buildGlobalPanel() {
   const root = document.getElementById('global-params');
   root.innerHTML = '';
@@ -1652,19 +2229,31 @@ function buildGlobalPanel() {
       det.append(explainBox(about));
     }
     if (section.params.some((d) => d.key === 'fillShow')) det.append(buildFillLayerBox());
+    // Underdeler («part») samler feltene som følger, og åpnes hver for seg
+    det._parts = [];
+    let box = det;
     for (const def of section.params) {
+      if (def.type === 'part') {
+        box = buildPanelPart(def.label, def.open);
+        det._parts.push(box);
+        det.append(box);
+        continue;
+      }
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
         onGlobalChange(def.key, v);
         refreshGlobalRelevance();
       });
       globalControls.set(def.key, ctrl);
       if (def.key && def.type !== 'heading') addFavStar(ctrl, def.key);
-      det.append(ctrl);
-      if (def.key === 'layerDistribution') det.append(buildPenColorSection());
-      if (def.key === 'shapeType') det.append(buildCustomShapeRow());
-      if (def.key === 'signatureSource') det.append(buildSignatureRow());
-      if (def.key === 'showNodes') det.append(buildMarksOffRow());
-      if (def.key === 'simMode') det.append(buildSimRow());
+      box.append(ctrl);
+      if (def.key === 'layerDistribution') box.append(buildPenColorSection());
+      if (def.key === 'shapeType') box.append(buildCustomShapeRow());
+      if (def.key === 'signatureSource') box.append(buildSignatureRow());
+      if (def.key === 'penInkMeters') box.append(buildPenUsageList());
+      if (def.key === 'showPenUpTravel') box.append(buildTravelStatus());
+      if (def.key === 'showNodes') box.append(buildMarksOffRow());
+      if (def.key === 'handParts') box.append(buildHandRow());
+      if (def.key === 'simMode') box.append(buildSimRow());
     }
     const rs = document.createElement('button');
     rs.type = 'button';
@@ -1673,9 +2262,15 @@ function buildGlobalPanel() {
     rs.addEventListener('click', () => {
       const defs = defaultGlobals();
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
+      // Feltene for hånden går tilbake til hånden som er valgt, ikke til en annen hånd
+      const hand = handPreset(state.globals.handStyle);
+      for (const def of section.params) if (def.key in hand) setGlobal(def.key, hand[def.key]);
       if (section.params.some((d) => d.key === 'fillShow')) linkFill();
       if (section.params.some((d) => d.key === 'shapeType')) state.globals.customShape = null;
-      if (section.params.some((d) => d.key === 'layerDistribution')) state.globals.penColors = [];
+      if (section.params.some((d) => d.key === 'layerDistribution')) {
+        state.globals.penColors = [];
+        state.globals.penWidths = [];
+      }
       applyPenColors();
       saveState();
       scheduleRecompute();
@@ -1697,16 +2292,15 @@ function buildGlobalPanel() {
       det.insertBefore(prev, rs);
       det.addEventListener('toggle', updateFilenamePreview);
     }
-    if (section.title.startsWith('Penntype'))
-      det.insertBefore(buildKeyProfileBox({ store: brushStore, id: 'brush', title: 'Mine pensler og dyppepenner', placeholder: 'Navn på penselen', saveText: 'Lagre penselen', saveTitle: 'Lagrer penntype, bredde, dypping, bevegelse i karet og fart', filePrefix: 'pensel' }), rs);
     if (section.title === 'Papir & layout')
       det.insertBefore(buildKeyProfileBox({ store: paperStore, id: 'paper', title: 'Mine papirformater', placeholder: 'Navn, for eksempel «Mitt A4 med 15 mm marg»', saveText: 'Lagre papiret', saveTitle: 'Lagrer format, retning, marger og papirtype', filePrefix: 'papir' }), det.querySelector('.field') || rs);
-    if (section.title.startsWith('Penntype')) {
+    if (section.params.some((d) => d.key === 'penType')) {
+      const dip = globalControls.get('dipEnabled').parentElement;
       const pn = document.createElement('p');
       pn.id = 'pen-notes';
       pn.className = 'pen-notes';
       pn.hidden = true;
-      det.insertBefore(pn, rs);
+      det._parts[0].before(pn); // rådene om pennen skal synes uansett hvilken del som er åpen
       const fit = document.createElement('button');
       fit.type = 'button';
       fit.className = 'link dip-fit';
@@ -1721,7 +2315,7 @@ function buildGlobalPanel() {
         saveState();
         scheduleRecompute();
       });
-      det.insertBefore(fit, rs);
+      dip.append(fit);
       const clean = document.createElement('button');
       clean.type = 'button';
       clean.className = 'link dip-clean';
@@ -1736,9 +2330,12 @@ function buildGlobalPanel() {
         const svg = exportSVG({ layers, paper, penWidthMm: state.globals.penWidthMm, background: null });
         saveFile('rengjoring-pensel.svg', new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
       });
-      det.insertBefore(clean, rs);
+      dip.append(clean);
+      dip.append(buildKeyProfileBox({ store: brushStore, id: 'brush', title: 'Mine pensler og dyppepenner', placeholder: 'Navn på penselen', saveText: 'Lagre penselen', saveTitle: 'Lagrer penntype, bredde, dypping, bevegelse i karet og fart', filePrefix: 'pensel' }));
+      const profile = buildProfileSection();
+      det._parts.push(profile);
+      det.insertBefore(profile, rs);
     }
-    if (section.title.startsWith('Penntype')) det._after = buildProfileSection();
     if (section === EXPORT_SECTION) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1769,7 +2366,11 @@ function buildGlobalPanel() {
       const ns = document.createElement('p');
       ns.id = 'node-status';
       ns.className = 'muted node-status';
-      det.append(ns);
+      const os = document.createElement('p');
+      os.id = 'one-line-status';
+      os.className = 'muted node-status';
+      os.hidden = true;
+      det.append(os, ns);
     }
     byTitle.set(section.title, det);
   });
@@ -1781,8 +2382,9 @@ function buildGlobalPanel() {
 /** Panelet i to nivåer (Urtica 25. des.): temaer med blå overskrift, og seksjonene under hvert tema.
  *  Det viktigste står øverst; lagrede oppsett står nederst. */
 const PANEL_THEMES = [
-  { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penn, lag & forhåndsvisning', 'Penntype, pensel og maling', 'Harmoniske proporsjoner'] },
+  { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penner og lag', 'Harmoniske proporsjoner'] },
   { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
+  { id: 'hand', title: 'Håndtegnet uttrykk', sections: ['Velg hånd', 'Hånden: strekens liv', 'Hånden: hjørner og ender', 'Hånden: luft og gjentakelser', 'Hånden: krøller og påfunn'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Kontroll før nedlasting', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
@@ -1802,7 +2404,6 @@ function arrangeThemes(root, byTitle) {
       const det = byTitle.get(title);
       if (!det) continue;
       box.append(det);
-      if (det._after) box.append(det._after);
       placed.add(title);
     }
     for (const id of t.ids || []) {
@@ -1930,15 +2531,43 @@ function paintLevelMore(box, n, [more, less], refresh) {
   if (btn._text !== text) btn.textContent = btn._text = text;
 }
 
+/** Valglister som følger verktøyet: «Innstilling som endres» viser tallene som gjelder nå. */
+function refreshDynamicSelects() {
+  let defs = null;
+  for (const [key, wrap] of globalControls) {
+    if (wrap._def?.dynamic !== 'ranges') continue;
+    if (!defs) {
+      const seen = new Set();
+      defs = state.stack
+        .map((e, i) => (i === state.activeLayer ? { ...e, generatorId: state.generatorId, params: currentParams() } : e))
+        .filter((e) => e.enabled !== false)
+        .flatMap((e) => changeable({ generator: getGenerator(e.generatorId), params: e.params })).filter((d) => !seen.has(d.key) && seen.add(d.key));
+    }
+    const input = wrap.querySelector('select');
+    const list = [...wrap._def.options.map((o) => [o, wrap._def.labels[o]]), ...defs.map((d) => [d.key, d.label])];
+    const sig = JSON.stringify(list);
+    if (wrap._list !== sig) {
+      wrap._list = sig;
+      input.replaceChildren(...list.map(([v, text]) => Object.assign(document.createElement('option'), { value: v, textContent: text })));
+    }
+    // Finnes ikke innstillingen i dette verktøyet, vises det som brukes i stedet
+    const want = String(state.globals[key]);
+    input.value = list.some(([v]) => v === want) ? want : wrap._def.options[0];
+  }
+}
+
 function refreshGlobalRelevance() {
+  refreshDynamicSelects();
   for (const det of globalSections) {
     const whole = !!det._section?.advanced;
     const hide = beginner() && !whole ? (d) => isAdvanced(d) : null;
-    const n = refreshRelevance(det, state.globals, revealed.has(det) ? null : hide);
+    let n = 0;
+    for (const root of [det, ...det._parts]) n += refreshRelevance(root, state.globals, revealed.has(det) ? null : hide);
     det.classList.toggle('level-hidden', whole && beginner() && !revealed.has(det.parentElement));
     paintLevelMore(det, hide ? n : 0, FIELDS_HIDDEN, refreshGlobalRelevance);
   }
   // Hele seksjoner som er skjult, meldes nederst i temaet de hører til
+  for (const id of ['map-place', 'map-text', 'map-params']) refreshRelevance(document.getElementById(id), state.globals);
   const boxes = new Set(globalSections.filter((d) => d._section?.advanced && d.parentElement).map((d) => d.parentElement));
   for (const box of boxes) paintLevelMore(box, box.querySelectorAll(':scope > details.level-hidden').length, SECTIONS_HIDDEN, refreshGlobalRelevance);
   const fit = document.querySelector('.dip-fit');
@@ -1960,7 +2589,7 @@ function bindUiLevel() {
 }
 
 /** Hjelpetekster under innstillingene: kan skjules for et mer kompakt panel. Huskes på enheten. */
-/** ❔ øverst åpner eller lukker alle forklaringene. */
+/** ❔ øverst åpner eller lukker alle forklaringene, unntatt «Om algoritmen», som bare lukkes. */
 function bindHelpToggle() {
   const btn = document.getElementById('btn-help-toggle');
   if (!btn) return;
@@ -1969,7 +2598,8 @@ function bindHelpToggle() {
     btn.setAttribute('aria-pressed', String(allHelpOpen));
     btn.title = allHelpOpen ? 'Skjul alle forklaringene' : 'Vis alle forklaringene';
     for (const b of document.querySelectorAll('.help-btn')) b._setOpen(allHelpOpen);
-    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen;
+    // «Om algoritmen» åpnes bare med et trykk på den selv
+    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen && d.id !== 'about-algo';
   });
 }
 
@@ -1987,15 +2617,16 @@ function bindSettingsSearch() {
     const fields = [...panel.querySelectorAll('#gen-params .field[data-key], #global-params .field[data-key]')];
     const groups = [document.getElementById('gen-section'), ...globalSections];
     document.body.classList.toggle('searching', !!q);
+    const parts = globalSections.flatMap((g) => g._parts);
     if (!q) {
       for (const f of fields) f.classList.remove('search-miss');
-      for (const g of [...groups, ...themes(), ...others()]) g.classList.remove('search-miss');
+      for (const g of [...groups, ...parts, ...themes(), ...others()]) g.classList.remove('search-miss');
       if (opened) for (const [g, was] of opened) g.open = was;
       opened = null;
       if (status) status.textContent = '';
       return;
     }
-    if (!opened) opened = groups.map((g) => [g, g.open]);
+    if (!opened) opened = [...groups, ...parts].map((g) => [g, g.open]);
     let hits = 0;
     for (const g of groups) {
       let any = false;
@@ -2013,6 +2644,10 @@ function bindSettingsSearch() {
       g.classList.toggle('search-miss', !any);
       g.open = any;
     }
+    for (const part of parts) {
+      part.open = !!part.querySelector('.field[data-key]:not(.search-miss):not([hidden])');
+      part.classList.toggle('search-miss', !part.open);
+    }
     // Temaer og seksjoner uten treff tas bort, så treffene står rett under søkefeltet
     for (const g of others()) g.classList.add('search-miss');
     for (const t of themes()) t.classList.toggle('search-miss', !t.querySelector('.field[data-key]:not(.search-miss)'));
@@ -2026,6 +2661,7 @@ function bindSettingsSearch() {
       btn.textContent = 'Søk etter stedet';
       btn.addEventListener('click', () => {
         const ms = document.getElementById('map-search');
+        document.getElementById('map-more-places').open = true;
         ms.value = input.value.trim();
         input.value = '';
         run();
@@ -2052,12 +2688,14 @@ function onGlobalChange(key, value) {
   if (/^fxCenter[XY]Pct$/.test(key)) showFocusCross({ key, type: 'range', min: 0 }, value, state.globals);
   favControls.get(key)?._set?.(value);
   zoomControls.get(key)?._set?.(value);
+  if (key === 'handStyle') useHand(handPreset(value));
   if (key === 'fileNamePreset' && value !== 'custom' && FILENAME_PRESETS[value]) setGlobal('fileNameTemplate', FILENAME_PRESETS[value]);
   if (key === 'fileNameTemplate' || key === 'fileNamePreset' || key === 'fileTitle' || key === 'designVersions') updateFilenamePreview();
   if (key === 'layerCount') refreshGenRelevance();
   if (/^fx[123]Type$/.test(key) || key === 'fillDensityVariation' || key === 'fillShow') updateImagePanelVisibility();
 
   if (key === 'paperType' && PAPER_TYPES[value]?.color) setGlobal('paperBackground', PAPER_TYPES[value].color);
+  if (key === 'penInkMeters') updateStats();
   if (key === 'penType') {
     const t = PEN_TYPES[value];
     if (t?.width) setGlobal('penWidthMm', t.width);
@@ -2118,6 +2756,7 @@ function onGlobalChange(key, value) {
     }
   }
 
+  if (key === 'mapLocked') refreshMapLock();
   if (key === 'shapeType') renderStack();
   if ((key === 'shapeImageThreshold' || key === 'shapeImagePart') && (shapeSourceImage || shapeSourceSvg)) {
     if (shapeSourceImage) traceShapeImage();
@@ -2126,7 +2765,7 @@ function onGlobalChange(key, value) {
   }
 
   if (/^checkMax|^plotMachine$|^plotReach|^layerCodes$|^penWidthMm$/.test(key)) schedulePlotCheck();
-  if (PREVIEW_ONLY_KEYS.has(key)) {
+  if (PREVIEW_ONLY_KEYS.has(key) && !(key === 'penWidthMm' && widthShapesLines(state.globals))) {
     saveState();
     updateLegend();
     p5inst?.redraw();
@@ -2134,6 +2773,9 @@ function onGlobalChange(key, value) {
     scheduleRecompute();
   }
 }
+
+/** Pennebredden er oftest bare utseende, men disse innstillingene lager linjer eller råd ut fra den. */
+const widthShapesLines = (g) => (g.fxThickMm ?? 0) > 0 || (g.fxNodeType && g.fxNodeType !== 'none') || (g.penType && g.penType !== 'none') || (g.harmony && g.harmony !== 'none') || !!g.qrOnSheet;
 
 let relevanceQueued = false;
 function setGlobal(key, value) {
@@ -2368,6 +3010,47 @@ function resetGenerator() {
 
 const PLACEMENT_KEYS = new Set(PLACEMENT_PARAMS.map((d) => d.key));
 
+// Veien tilbake fra en mal (et utgangspunkt i «Kom i gang» eller et lagret oppsett): { kind, snap, userSet, after }.
+let templateBack = null;
+
+/** Tegningen som brukeren har valgt den. Det aktive laget i stabelen følger først etter neste beregning, så det holdes utenfor. */
+const templateSignature = () =>
+  JSON.stringify([state.generatorId, currentParams(), state.globals, state.activeLayer, state.stack.map((e, i) => (i === state.activeLayer ? e.generatorId : e))]);
+
+/** Bruker en mal og husker tegningen fra før. Prøves flere maler etter hverandre uten endringer, huskes den første. */
+function useTemplate(kind, apply) {
+  const snap = snapState();
+  const browsing = templateBack?.kind === kind && templateBack.after === templateSignature();
+  const before = browsing ? templateBack : { kind, snap, userSet: JSON.stringify(state.userSet) };
+  templateBack = before;
+  apply();
+  before.after = templateSignature();
+  showTemplateBack();
+}
+
+/** Tilbake til tegningen fra før malen ble valgt. Kan angres med «Angre». */
+function leaveTemplate() {
+  const from = templateBack;
+  if (!from) return;
+  templateBack = null;
+  clearTimeout(history.timer);
+  history.past.push(snapState());
+  history.future.length = 0;
+  state.userSet = JSON.parse(from.userSet);
+  restoreSnapshot(from.snap);
+  if (from.kind === 'preset') {
+    document.getElementById('preset-select').value = '';
+    presetStatus('');
+  }
+  showTemplateBack();
+}
+
+function showTemplateBack() {
+  document.getElementById('btn-preset-back').hidden = templateBack?.kind !== 'preset';
+  const start = document.querySelector('#gen-section .start-box .template-back');
+  if (start) start.hidden = templateBack?.kind !== `start:${state.generatorId}`;
+}
+
 /** «Kom i gang»: ferdige utgangspunkt med ett trykk (bare algoritmer som har meta.starts). */
 function buildStartRow(gen) {
   const id = gen.meta.id;
@@ -2383,17 +3066,25 @@ function buildStartRow(gen) {
     b.type = 'button';
     b.textContent = start.name;
     b.addEventListener('click', () => {
-      Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
-      state.userSet[id] = [];
-      buildGeneratorPanel();
-      scheduleRecompute();
+      useTemplate(`start:${id}`, () => {
+        Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
+        state.userSet[id] = [];
+        buildGeneratorPanel();
+        scheduleRecompute();
+      });
     });
     row.append(b);
   }
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'back-btn template-back';
+  back.textContent = '‹ Tilbake til det du hadde';
+  back.hidden = templateBack?.kind !== `start:${id}`;
+  back.addEventListener('click', leaveTemplate);
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent = 'Velg et utgangspunkt, og endre det du vil i feltene under. «Alle innstillinger» har de samme feltene og alle de andre.';
-  box.append(head, row, explainBox(hint));
+  box.append(head, row, back, explainBox(hint));
   return box;
 }
 
@@ -2546,6 +3237,12 @@ function buildGeneratorPanel() {
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
   paintHowTo(gen);
+  // Lukket igjen for hver ny algoritme, også når den forrige sto åpen
+  const about = document.getElementById('about-algo');
+  if (about && about.dataset.gen !== id) {
+    about.open = false;
+    about.dataset.gen = id;
+  }
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -2669,7 +3366,7 @@ function buildSuggestGlobalsRow(gen) {
   const paint = () => {
     const done = Object.entries(want).every(([k, v]) => state.globals[k] === v);
     p.textContent = done
-      ? 'Pensel, dypping, skylling og tørkepause er slått på. Juster karene under «Penntype, pensel og maling».'
+      ? 'Pensel, dypping, skylling og tørkepause er slått på. Juster karene under «Penner og lag».'
       : 'Til maling passer pensel, dypping i kar, skylling i vann og tørkepause mellom lagene.';
     btn.textContent = 'Slå på anbefalte maleinnstillinger';
     btn.hidden = done;
@@ -3089,6 +3786,7 @@ function refreshGenRelevance() {
   const cond = currentGenerator().meta.suggestGlobalsIf;
   if (sg) sg.hidden = !!cond && !cond(currentParams());
   updateSeedNote();
+  refreshDynamicSelects();
 }
 
 /** Alle algoritmene i det skjulte nedtrekket. Velgeren (core/algoPicker.js) er det brukeren ser. */
@@ -3318,6 +4016,7 @@ function paintGenFav() {
 }
 
 let algoPicker = null;
+let mobile = null; // mobilvisningen (core/mobileLayout.js)
 /** Første gang programmet åpnes på en enhet, vises velgeren som startside. Ikke når en lenke åpner en ferdig tegning. */
 const START_KEY = 'penplotter-generator:start-shown:v1';
 function showStartPage() {
@@ -3348,11 +4047,13 @@ function buildGeneratorSelect() {
     choose: (id) => {
       sel.value = id;
       switchGenerator(id);
+      mobile?.nextStep(); // neste steg på mobil
     },
   });
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
+  document.getElementById('btn-stage-back').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
   const keep = document.getElementById('keep-on-switch');
   keep.checked = !!state.keepOnSwitch;
@@ -3547,6 +4248,7 @@ function bindExportMenu() {
     else if (k === 'pdfSettings') downloadPDF();
     else if (k === 'png') downloadPNG();
     else if (k === 'bundle') checkFirst(downloadBundle);
+    else if (k === 'qgis') downloadQgis();
     else if (k === 'pdf') downloadOther(k);
     else checkFirst(() => downloadOther(k));
   });
@@ -3574,6 +4276,9 @@ function updateStats() {
     if (t.nodesBefore > t.nodesAfter) parts.push(`Før forenkling og sammenslåing: ${fmtN(t.nodesBefore)}.`);
     sentenceStatus(ns, parts);
   }
+  updateOneLineInfo();
+  sentenceStatus($('travel-status'), [`Pennen flytter seg ${numText((t.travelMm / 1000).toFixed(1))} m i luften og løftes ${t.penLifts} ganger.`]);
+  updatePenUsage();
   const pn = $('pen-notes');
   if (pn) {
     const notes = [...(result.notes || [])];
@@ -3581,6 +4286,40 @@ function updateStats() {
     pn.textContent = notes.join(' ');
     pn.hidden = !notes.length;
   }
+}
+
+/** «Én lang linje»: hva det ga, både ved knappen på tegningen og under innstillingen. */
+function updateOneLineInfo() {
+  syncViewToggles();
+  const one = result?.stats.oneLine;
+  const info = document.getElementById('one-line-info');
+  const status = document.getElementById('one-line-status');
+  let short = '', parts = [];
+  if (one?.blocked) {
+    short = 'Virker ikke med denne pennen';
+    parts = ['Pennen eller retningen på strekene er satt til å tegne bare én vei, så linjene kan ikke bindes sammen til én lang linje.'];
+  } else if (one) {
+    const pct = Math.round((100 * one.retraceMm) / Math.max(1, result.stats.total.drawMm - one.retraceMm));
+    short = `${one.after} penneløft, før ${Math.max(one.before, one.after)}`;
+    parts = [`Penneløft nå: ${one.after}.`, `Penneløft uten én lang linje: ${Math.max(one.before, one.after)}.`, `Tegnes to ganger: ${pct} % av strekene.`];
+  }
+  if (info) { info.textContent = short; info.title = parts.map(tr).join(' '); info.hidden = !short; }
+  if (status) { sentenceStatus(status, parts); status.hidden = !parts.length; }
+}
+
+/** Meter strek for hver penn, og hvor mye av en ny penn det er når rekkevidden er oppgitt. */
+function updatePenUsage() {
+  const ul = document.getElementById('pen-usage');
+  if (!ul) return;
+  ul.replaceChildren(...penUsage(result?.layers || [], Number(state.globals.penInkMeters) || 0).map((u) => {
+    const li = document.createElement('li');
+    const m = numText(u.meters.toFixed(1));
+    if (u.share == null) li.textContent = `Penn ${u.idx + 1} tegner ${m} m.`;
+    else if (u.pens > 1) li.textContent = `Penn ${u.idx + 1} tegner ${m} m. Ha ${u.pens} penner klare.`;
+    else li.textContent = `Penn ${u.idx + 1} tegner ${m} m, ${u.share < 0.01 ? 'under 1' : Math.round(u.share * 100)} % av en ny penn.`;
+    li.classList.toggle('warn', u.pens > 1);
+    return li;
+  }));
 }
 
 function formatDuration(sec) {
@@ -3621,7 +4360,7 @@ function exportLayers() {
     }
   }
   // Lagnavnene i filen skrives på valgt språk
-  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], name: tr(layers[i].name) };
+  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], baseName: layers[i].name, name: tr(layers[i].name) };
   if (!isDarkPaper()) return layers;
   return layers.map((l) => ({ ...l, color: l.color === '#111111' || l.color === '#000000' ? '#ffffff' : l.color }));
 }
@@ -3859,6 +4598,8 @@ function deriveResult() {
     layers = [...layers, { layerIndex: idx, name: 'QR-kode med innstillingene', color: '#111111', polylines: qr }];
   }
   result = { ...rawResult, layers, stats: computeStats(layers.filter((l) => !l.screenOnly), state.globals.plotSpeedMmPerSec ?? 50) };
+  const one = rawResult.stats.oneLine;
+  if (one) result.stats.oneLine = { ...one, after: result.stats.total.polylines };
 }
 
 // QR-kode på selve arket: lenke med innstillingene, tegnet som korte vannrette streker per mørk rute
@@ -3910,14 +4651,43 @@ async function buildSheetQr() {
 
 function applyPenColors() {
   if (!result?.layers) return;
-  const pc = penColors();
+  const pc = state.globals.singleColor ? [state.globals.singleColorHex] : penColors();
   for (const l of result.layers) {
     if (l.autoColor === undefined) l.autoColor = l.color;
     l.color = pc[l.layerIndex] || l.autoColor;
+    const w = penWidthAt(l.layerIndex);
+    if (w) l.penWidthMm = w;
+    else delete l.penWidthMm;
   }
 }
 
+/** Samles lag med samme farge? Da må tegningen regnes ut på nytt når en farge endres. */
+const mergingColors = () => mergesColors(state.globals, penAllowsReverse(state.globals));
+/** Lagene slik de var før lag med samme farge ble samlet. */
+const layerSources = () => (result?.layers || []).flatMap((l) => l.mergedFrom || [l]);
+
+/** Pennens egen bredde, eller null når den følger hovedbredden. */
+const penWidthAt = (idx) => cleanWidth(Array.isArray(state.globals.penWidths) ? state.globals.penWidths[idx] : null);
+function setPenWidth(idx, width) {
+  const pw = Array.isArray(state.globals.penWidths) ? state.globals.penWidths.slice() : [];
+  while (pw.length <= idx) pw.push(null);
+  pw[idx] = width;
+  state.globals.penWidths = pw.some(Boolean) ? pw : [];
+  applyPenColors();
+  saveState();
+  penRowCount = penRowKey(); // feltet viser allerede riktig verdi, så radene bygges ikke på nytt
+  updateLegend();
+  scheduleProfileCheck();
+  p5inst?.redraw();
+  // Lag med samme farge samles bare når pennene er like brede
+  if (mergingColors() && !state.globals.singleColor) scheduleRecompute();
+}
+
 function setPenColor(idx, color) {
+  if (state.globals.singleColor) {
+    setSingleColor(color);
+    return;
+  }
   const pc = penColors().slice();
   while (pc.length <= idx) pc.push('');
   pc[idx] = color || '';
@@ -3927,11 +4697,21 @@ function setPenColor(idx, color) {
   updateLegend();
   paintStackColors();
   p5inst?.redraw();
+  if (mergingColors()) scheduleRecompute();
+}
+/** Fargen til «Ensfarget design». Tom = sort. */
+function setSingleColor(color) {
+  state.globals.singleColorHex = color || '#111111';
+  applyPenColors();
+  saveState();
+  updateLegend();
+  p5inst?.redraw();
 }
 
 let penRowCount = -1;
 function penRowN() {
-  const maxIdx = result?.layers?.reduce((m, l) => Math.max(m, l.layerIndex), -1) ?? -1;
+  if (state.globals.singleColor) return 1;
+  const maxIdx = [...layerSources(), ...(result?.layers || [])].reduce((m, l) => Math.max(m, l.layerIndex), -1);
   return Math.min(12, Math.max(Math.round(state.globals.layerCount ?? 1), maxIdx + 1, 1));
 }
 /** Hele designet i én farge (Urtica 25. des.): alle lag får samme pennefarge. Lagene beholdes, så de kan fortsatt plottes hver for seg. */
@@ -3942,17 +4722,20 @@ function setOnePenColor(color) {
   saveState();
   updateLegend();
   p5inst?.redraw();
+  if (mergingColors()) scheduleRecompute();
 }
+const penRowKey = () => [penRowN(), layerSources().map((l) => l.name).join(','), state.globals.singleColor ? state.globals.singleColorHex : penColors().join(','), JSON.stringify(state.globals.penWidths || []), state.globals.penWidthMm, getLang()].join('|');
 function buildPenColorRows(force = false) {
   const root = document.getElementById('pen-colors');
   if (!root) return;
   const n = penRowN();
-  const names = new Map((result?.layers || []).map((l) => [l.layerIndex, l.name]));
-  const key = n + '|' + [...names.values()].join(',') + '|' + penColors().join(',');
+  const single = !!state.globals.singleColor;
+  const names = new Map((single ? result?.layers || [] : [...layerSources(), ...(result?.layers || [])]).map((l) => [l.layerIndex, l.name]));
+  const key = penRowKey();
   if (!force && key === penRowCount) return;
   penRowCount = key;
   root.innerHTML = '';
-  const pc = penColors();
+  const pc = single ? [state.globals.singleColorHex] : penColors();
   for (let i = 0; i < n; i++) {
     const row = document.createElement('div');
     row.className = 'pen-row';
@@ -3984,7 +4767,23 @@ function buildPenColorRows(force = false) {
     });
     pick.addEventListener('input', () => setPenColor(i, pick.value));
     pick.addEventListener('change', () => buildPenColorRows(true));
-    row.append(lab, sel, pick);
+    const wide = numberInput();
+    wide.title = 'Pennens egen bredde i mm. La feltet stå tomt for å bruke pennetykkelsen over.';
+    wide.setAttribute('aria-label', tr(`Bredde på penn ${i + 1} (mm)`));
+    wide.placeholder = numText(state.globals.penWidthMm);
+    const own = penWidthAt(i);
+    wide.value = own ? numText(own) : '';
+    wide.addEventListener('change', () => {
+      const n = readNumber(wide.value);
+      // Tomt felt = følg hovedbredden. Er det ikke et tall, står den forrige bredden.
+      const v = wide.value.trim() ? (Number.isFinite(n) ? clampNumber(n, PEN_WIDTH_MIN, PEN_WIDTH_MAX) : penWidthAt(i)) : null;
+      wide.value = v ? numText(v) : '';
+      setPenWidth(i, v);
+    });
+    const unit = document.createElement('span');
+    unit.className = 'pen-unit no-i18n';
+    unit.textContent = 'mm';
+    row.append(lab, sel, pick, wide, unit);
     root.append(row);
   }
   // Hele designet i én farge: velg en farge (fargesirkelen åpnes), og alle lag får den
@@ -4005,6 +4804,7 @@ function buildPenColorRows(force = false) {
 
 function applyPenPalette(id) {
   const pal = PEN_PALETTES[id];
+  if (state.globals.singleColor) state.globals.singleColorHex = pal?.colors[0] || '#111111';
   if (id === 'reset') {
     state.globals.penColors = [];
   } else if (pal) {
@@ -4016,6 +4816,7 @@ function applyPenPalette(id) {
   saveState();
   updateLegend();
   p5inst?.redraw();
+  if (mergingColors()) scheduleRecompute();
 }
 
 function buildPenColorSection() {
@@ -4023,7 +4824,7 @@ function buildPenColorSection() {
   wrap.className = 'pen-colors-wrap';
   const title = document.createElement('div');
   title.className = 'param-heading';
-  title.textContent = 'Pennefarger (forhåndsvisning og SVG)';
+  title.textContent = 'Pennefarger og bredder (forhåndsvisning og filer)';
   const rows = document.createElement('div');
   rows.id = 'pen-colors';
   const pal = document.createElement('select');
@@ -4578,6 +5379,7 @@ function penSetStatus(text) {
 function currentPenColors() {
   return Array.from({ length: Math.max(1, penRowTotal(), penColors().length) }, (_, i) => penColors()[i] || layerColor(i));
 }
+const currentPenWidths = () => currentPenColors().map((_, i) => penWidthAt(i) || Number(state.globals.penWidthMm) || 0.4);
 function snapIfWanted(colors) {
   const box = document.getElementById('penset-snap');
   const set = box?.checked && getPenSet(document.getElementById('penset-select')?.value || '');
@@ -4613,7 +5415,7 @@ function renderPenSetSwatches() {
   for (const pen of set.pens) {
     const sw = document.createElement('span');
     sw.className = 'penset-swatch';
-    sw.title = `${pen.name}, ${String(pen.widthMm).replace('.', ',')} mm`;
+    sw.title = `${pen.name}, ${numText(pen.widthMm)} mm`;
     const dot = document.createElement('i');
     dot.style.background = pen.color;
     const t = document.createElement('span');
@@ -4624,8 +5426,15 @@ function renderPenSetSwatches() {
 }
 function applyPenSet(set) {
   setAllPenColors(set.pens.map((p) => p.color));
-  const widths = [...new Set(set.pens.map((p) => p.widthMm))];
-  if (widths.length === 1) setGlobal('penWidthMm', widths[0]);
+  // Like brede penner: én hovedbredde. Ulike: hver penn får sin egen.
+  const widths = set.pens.map((p) => p.widthMm);
+  state.globals.penWidths = new Set(widths).size > 1 ? widths : [];
+  setGlobal('penWidthMm', widths[0]);
+  applyPenColors();
+  saveState();
+  updateLegend();
+  if (widthShapesLines(state.globals)) scheduleRecompute();
+  p5inst?.redraw();
 }
 function buildPenSetBox() {
   const box = document.createElement('div');
@@ -4642,7 +5451,7 @@ function buildPenSetBox() {
   use.type = 'button';
   use.id = 'btn-penset-use';
   use.textContent = 'Bruk';
-  use.title = 'Gi lagene fargene fra settet';
+  use.title = 'Gi lagene fargene og breddene fra settet';
   const del = document.createElement('button');
   del.type = 'button';
   del.textContent = 'Slett';
@@ -4742,7 +5551,7 @@ function buildPenSetBox() {
       name.focus();
       return;
     }
-    const set = makePenSet(n, currentPenColors(), Number(state.globals.penWidthMm) || 0.4, names.value);
+    const set = makePenSet(n, currentPenColors(), currentPenWidths(), names.value);
     if (savePenSet(set)) {
       refreshPenSetList(set.name);
       name.value = '';
@@ -4751,7 +5560,7 @@ function buildPenSetBox() {
     } else penSetStatus('Kunne ikke lagre i nettleseren. Bruk «Last ned sett».');
   });
   down.addEventListener('click', () => {
-    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || 'Mine penner', currentPenColors(), Number(state.globals.penWidthMm) || 0.4, names.value);
+    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || 'Mine penner', currentPenColors(), currentPenWidths(), names.value);
     saveFile(`pennesett-${set.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([penSetJson(set)], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
@@ -4840,6 +5649,7 @@ function buildKeyProfileBox({ store, id, title, placeholder, saveText, saveTitle
   };
   const apply = (p) => {
     for (const [k, v] of Object.entries(p.values)) setGlobal(k, v);
+    if ('penWidthMm' in p.values) state.globals.penWidths = [];
     applyPenColors();
     refreshGlobalRelevance();
     saveState();
@@ -4928,6 +5738,31 @@ function markColor(key, fallback, alpha) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 /** Knapp som slår av alle merker på skjermen på én gang: marg-guide, luftbevegelser og noder. */
+/** Skriver verdiene for en hånd inn i feltene i modulet «Håndtegnet uttrykk». */
+function useHand(values) {
+  for (const [key, v] of Object.entries(values)) setGlobal(key, v);
+}
+/** Knappene i «Velg hånd»: en tilfeldig hånd, og tilbake til hånden slik den var. */
+function buildHandRow() {
+  const row = document.createElement('div');
+  row.className = 'marks-off-row hand-row';
+  const add = (text, title, values) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.title = title;
+    b.addEventListener('click', () => {
+      useHand(values());
+      saveState();
+      scheduleRecompute();
+    });
+    row.append(b);
+  };
+  add('🎲 Overrask meg', 'Lager en tilfeldig hånd ved å blande to av hendene. Selve tegningen er den samme.', () => randomHand(Math.random));
+  add('↺ Hånden slik den var', 'Setter alle feltene for hånden tilbake til hånden som er valgt', () => ({ ...handPreset(state.globals.handStyle), handAmountPct: 100, handVariant: 1 }));
+  return row;
+}
+
 function buildMarksOffRow() {
   const row = document.createElement('div');
   row.className = 'marks-off-row';
@@ -4957,6 +5792,9 @@ function updateLegend() {
   updateZoomBox();
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
+  // Med bare ett lag er det ingen knapp å vise det igjen med
+  if (result && result.layers.length < 2) hiddenLayers.clear();
+  mobile?.setLayerCount(result?.layers.length ?? 0);
   if (!result || result.layers.length < 2) return;
   for (const idx of [...hiddenLayers]) if (!result.layers.some((l) => l.layerIndex === idx)) hiddenLayers.delete(idx);
   for (const layer of result.layers) {
@@ -5024,7 +5862,7 @@ function exportMeta() {
     generator: state.generatorId,
     seed: g.seed,
     params: currentParams(),
-    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: e.color })) : undefined,
+    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand, haloMm: haloOf(e.haloMm) || undefined })) : undefined,
     globals: g,
     created: new Date().toISOString(),
     app: 'penplotter-generator',
@@ -5415,8 +6253,8 @@ async function renderPrintPNG(layers, paper, dpi, marks, { crop = null, transpar
   ctx.translate(-ox * pxPerMm, -oy * pxPerMm);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(1, state.globals.penWidthMm * pxPerMm);
   for (const l of layers) {
+    ctx.lineWidth = Math.max(1, widthOf(l, state.globals.penWidthMm) * pxPerMm);
     ctx.strokeStyle = l.color && l.color !== '#ffffff' ? l.color : '#111111';
     ctx.beginPath();
     for (const pl of l.polylines) {
@@ -5480,7 +6318,7 @@ async function downloadMaker() {
     if (g.makerMachine === 'printcut') {
       makerStatus('Lager kontur og PNG …');
       await new Promise((r) => setTimeout(r, 0));
-      const contour = Maker.printCutContour(layers, paper, { bleedMm: g.pncBleedMm, penWidthMm: g.penWidthMm, outerOnly: g.pncOuterOnly });
+      const contour = Maker.printCutContour(layers, paper, { bleedMm: g.pncBleedMm, penWidthMm: widestOf(layers, g.penWidthMm), outerOnly: g.pncOuterOnly });
       const marks = g.pncMarks ? Maker.cornerMarks(paper) : null;
       const groups = [{ name: 'Kuttkontur', color: '#ff0000', polylines: contour }];
       if (marks) groups.push({ name: 'Hjørnemerker (bare for trykk)', color: '#000000', polylines: marks.lines, fills: marks.fills, strokeMm: 0.5 });
@@ -5512,7 +6350,7 @@ async function downloadMaker() {
       if (g.silUse === 'printcut') {
         makerStatus('Lager kontur og PNG …');
         await new Promise((r) => setTimeout(r, 0));
-        const contour = Maker.printCutContour(layers, paper, { bleedMm: g.silBleedMm, penWidthMm: g.penWidthMm, outerOnly: g.silOuterOnly });
+        const contour = Maker.printCutContour(layers, paper, { bleedMm: g.silBleedMm, penWidthMm: widestOf(layers, g.penWidthMm), outerOnly: g.silOuterOnly });
         const b = Maker.pathsBounds(contour);
         if (!b) return makerStatus('Fant ingen tegning å lage kontur rundt.', true);
         // PNG-en er klippet nøyaktig til kuttkonturens ytre mål, så de to kan midtstilles oppå hverandre i Studio
@@ -6198,6 +7036,7 @@ function draftTools(input, onChange) {
 function formatParam(def, value) {
   if (def.type === 'checkbox') return tr(value ? 'Ja' : 'Nei');
   if (def.type === 'select') return tr(String(def.labels?.[value] ?? value));
+  if (def.type === 'number') return numText(value);
   if (typeof value === 'number') return formatShown(def, value);
   return String(value ?? '');
 }
@@ -6205,6 +7044,30 @@ function formatParam(def, value) {
 function paramRows(defs, values) {
   const ctx = { layerCount: state.globals.layerCount, ...values };
   return defs.filter((d) => d.key && !d.previewOnly && isRelevant(d, ctx)).map((d) => [tr(d.label), formatParam(d, values[d.key])]);
+}
+
+/** Dekningen i logoen fra toppen av siden, til forsiden på PDF-en. Uten logo lages PDF-en likevel. */
+let pdfLogo = null;
+async function logoForPdf() {
+  if (pdfLogo) return pdfLogo;
+  try {
+    const img = document.querySelector('.brand-logo');
+    await img.decode();
+    const { naturalWidth: width, naturalHeight: height } = img;
+    const c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const alpha = ctx.getImageData(0, 0, width, height).data.filter((_, i) => i % 4 === 3);
+    let bytes = new Uint8Array(alpha);
+    const deflated = typeof CompressionStream === 'function';
+    if (deflated) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    pdfLogo = { alpha: bytes, width, height, deflated };
+  } catch (err) {
+    console.warn(err);
+  }
+  return pdfLogo;
 }
 
 async function downloadPDF() {
@@ -6279,6 +7142,7 @@ async function downloadPDF() {
     sections,
     image,
     coverLabel: tr('PDF med innstillinger'),
+    logo: await logoForPdf(),
     tr,
   });
   save(filename('pdf'), new Blob([bytes], { type: 'application/pdf' }), 'application/pdf');
@@ -6413,7 +7277,7 @@ function renderPresetGallery() {
     b.addEventListener('click', () => {
       if (!p) return;
       document.getElementById('preset-select').value = name;
-      applyPreset(p);
+      useTemplate('preset', () => applyPreset(p));
       presetStatus(`Bruker «${name}».`);
     });
     box.append(b);
@@ -6433,8 +7297,8 @@ function renderLayersCanvas(layers, paper, pxPerMm, background, penWidthMm) {
   ctx.scale(pxPerMm, pxPerMm);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(penWidthMm, 0.6 / pxPerMm);
   for (const l of layers) {
+    ctx.lineWidth = Math.max(widthOf(l, penWidthMm), 0.6 / pxPerMm);
     ctx.strokeStyle = l.color || '#111111';
     ctx.beginPath();
     for (const pl of l.polylines) {
@@ -6663,6 +7527,7 @@ function refreshAllFromState() {
   buildGeneratorPanel();
   renderStack();
   for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
+  refreshMapLock();
   renderFillLayers();
   refreshGlobalRelevance();
   updateImagePanelVisibility();
@@ -6729,7 +7594,8 @@ function bindHistoryControls() {
 /** Oppsett laget før en algoritme fikk nye innstillinger, tolkes slik de var. */
 const upgradeParams = (gen, params) => (gen.upgradeParams && params ? gen.upgradeParams(params) : params);
 
-function applyPreset(preset, opts = {}) {
+function applyPreset(saved, opts = {}) {
+  const preset = movedDesign(saved);
   const gen = getGenerator(preset.generatorId);
   if (gen.meta.id !== preset.generatorId) {
     presetStatus(`Ukjent generator: ${preset.generatorId}`);
@@ -6743,9 +7609,9 @@ function applyPreset(preset, opts = {}) {
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
-  const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
+  const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: isHexColor(e.color) ? e.color : undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined, haloMm: haloOf(e.haloMm) || undefined }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;
@@ -6771,11 +7637,13 @@ function applyPreset(preset, opts = {}) {
   buildGeneratorPanel();
   renderStack();
   for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
+  refreshMapLock();
   updateImagePanelVisibility();
   scheduleRecompute();
 }
 
 function bindPresetControls() {
+  document.getElementById('btn-preset-back').addEventListener('click', leaveTemplate);
   refreshPresetList();
   bindShareControls();
   const sel = document.getElementById('preset-select');
@@ -6804,7 +7672,7 @@ function bindPresetControls() {
   document.getElementById('btn-preset-load').addEventListener('click', () => {
     const p = sel.value && getPreset(sel.value);
     if (!p) return presetStatus('Velg et oppsett i listen.');
-    applyPreset(p);
+    useTemplate('preset', () => applyPreset(p));
     presetStatus(`Bruker «${sel.value}».`);
   });
   sel.addEventListener('change', () => {
@@ -6832,7 +7700,7 @@ function bindPresetControls() {
       const name = preset.name || file.name.replace(/\.[^.]+$/, '');
       savePreset(name, preset);
       refreshPresetList(name);
-      applyPreset(preset);
+      useTemplate('preset', () => applyPreset(preset));
       presetStatus(`Importerte og bruker «${name}».`);
     } catch (err) {
       presetStatus(`Kunne ikke importere: ${err.message}`);
@@ -6874,6 +7742,7 @@ function applyProfile(profile) {
     const v = k in profile.values ? profile.values[k] : defs[k];
     if (v !== undefined) setGlobal(k, v);
   }
+  state.globals.penWidths = Array.isArray(profile.values.penWidths) ? profile.values.penWidths.slice() : [];
   if (state.globals.paperFormat !== before) {
     // Standardmarg for det nye formatet
     const m = defaultMargin(state.globals.paperFormat);
@@ -6887,12 +7756,8 @@ function applyProfile(profile) {
 }
 
 function buildProfileSection() {
-  const det = document.createElement('details');
-  det.className = 'group';
+  const det = buildPanelPart('Profil for penn og papir');
   det.id = 'profile-section';
-  const sum = document.createElement('summary');
-  sum.textContent = 'Profil for penn og papir';
-  det.append(sum);
   const intro = document.createElement('p');
   intro.className = 'muted';
   intro.textContent = 'En profil husker papir (format, type, farge) og penn (type og tykkelse). Tegningen sjekkes mot profilen, og du velger hver gang om forslagene bare er råd eller skal brukes.';
@@ -7233,8 +8098,6 @@ function createSketch(holder) {
       p.noFill();
       p.strokeCap(p.ROUND);
       p.strokeJoin(p.ROUND);
-      p.strokeWeight(g.penWidthMm);
-
       if (simActive()) drawSimulation(p, ctx, layers, g, s);
       else {
         const lit = fillFlash && selectedFillItem()?.key;
@@ -7246,6 +8109,7 @@ function createSketch(holder) {
           // Laget som nettopp er valgt, vises tydelig et øyeblikk
           c.setAlpha(lit && layer.fillKey !== lit ? 40 : shown.dim(layer) ? 90 : 225);
           p.stroke(c);
+          p.strokeWeight(screenWidth(layer, g, s));
           for (const pl of layer.polylines) {
             p.beginShape();
             for (const pt of pl) p.vertex(pt[0], pt[1]);
@@ -7338,6 +8202,7 @@ function createSketch(holder) {
         p.line(fx, fy - arm, fx, fy + arm);
       }
 
+      drawLabelDrag(p.drawingContext, s);
       drawWoodPhoto(p.drawingContext, s);
       if (tool === 'light') drawLight(p.drawingContext, s);
 
@@ -7677,6 +8542,9 @@ function simDensity() {
   return simRun.density;
 }
 
+/** Strekbredden på skjermen: pennens egen, men aldri tynnere enn en halv piksel, så svært tynne penner synes. */
+const screenWidth = (layer, g, s, k = 1) => Math.max(widthOf(layer, g.penWidthMm) * k, 0.5 / s);
+
 function drawSimulation(p, ctx, layers, g, s) {
   const tl = simTimeline();
   const mode = g.simMode || 'pen';
@@ -7686,10 +8554,13 @@ function drawSimulation(p, ctx, layers, g, s) {
   // Resten av tegningen svakt i bakgrunnen
   if (g.simGhost || mode === 'density') {
     p.stroke(dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)');
-    for (const layer of layers) for (const pl of layer.polylines) {
-      p.beginShape();
-      for (const pt of pl) p.vertex(pt[0], pt[1]);
-      p.endShape();
+    for (const layer of layers) {
+      p.strokeWeight(screenWidth(layer, g, s));
+      for (const pl of layer.polylines) {
+        p.beginShape();
+        for (const pt of pl) p.vertex(pt[0], pt[1]);
+        p.endShape();
+      }
     }
   }
   if (mode === 'density') {
@@ -7709,8 +8580,7 @@ function drawSimulation(p, ctx, layers, g, s) {
   const look = mode === 'ink' ? inkLook(g.penType) : null;
   ctx.save();
   if (look?.multiply && !dark) ctx.globalCompositeOperation = 'multiply';
-  const w = g.penWidthMm * (look?.widthK ?? 1);
-  p.strokeWeight(w);
+  const widths = new Map(layers.map((l) => [l.layerIndex, screenWidth(l, g, s, look?.widthK ?? 1)]));
   const colorFor = (e) => {
     if (mode === 'order') {
       const c = p.color(`hsl(${Math.round(230 - (230 * e.n) / Math.max(1, tl.drawCount - 1))}, 80%, 45%)`);
@@ -7728,7 +8598,9 @@ function drawSimulation(p, ctx, layers, g, s) {
     if (f <= 0) continue;
     const pl = f >= 1 ? e.pl : partialPolyline(e.pl, f);
     const c = colorFor(e);
+    const w = widths.get(e.layer) ?? screenWidth(null, g, s);
     p.stroke(c);
+    p.strokeWeight(w);
     p.beginShape();
     for (const pt of pl) p.vertex(pt[0], pt[1]);
     p.endShape();
@@ -7905,12 +8777,12 @@ function requestRedraw() {
   });
 }
 
-/** Skjerm <-> mm. Uten zoom er arket sentrert med 28 px luft rundt. */
+/** Skjerm <-> mm. Uten zoom er arket sentrert med 28 px luft rundt (10 på mobil). */
 function viewTransform() {
   const p = p5inst;
   const paper = result?.paper;
   if (!p || !paper) return { s: 1, ox: 0, oy: 0 };
-  const pad = 28;
+  const pad = document.body.classList.contains('compact') ? 10 : 28;
   const s0 = Math.min((p.width - pad * 2) / paper.widthMm, (p.height - pad * 2) / paper.heightMm);
   const ox0 = (p.width - paper.widthMm * s0) / 2;
   const oy0 = (p.height - paper.heightMm * s0) / 2;
@@ -8087,6 +8959,7 @@ const eraser = {
 
 function resetEraser() {
   if (!currentImage) return;
+  cut.added = null;
   eraser.mask = createMask(currentImage.width, currentImage.height);
   eraser.canvas = document.createElement('canvas');
   eraser.canvas.width = currentImage.width;
@@ -8269,6 +9142,51 @@ function lineEraseClear() {
   saveState();
 }
 
+/**
+ * «✂ Fjern bakgrunn» (Urtica 27. des.): motivet finnes av seg selv, og alt rundt viskes bort med viskelærets maske.
+ * cut.added er pikslene knappen selv visket bort, så et nytt trykk gir akkurat dem tilbake.
+ */
+const cut = { added: null };
+function cutBackgroundOn() {
+  if (!cut.added || !eraser.mask || cut.added.length !== eraser.mask.data.length) return false;
+  const m = eraser.mask.data;
+  for (let i = 0; i < m.length; i++) if (cut.added[i] && m[i]) return true;
+  cut.added = null; // angret eller nullstilt
+  return false;
+}
+function toggleCutBackground() {
+  if (!currentImage || !eraser.mask) return;
+  const m = eraser.mask.data;
+  const wasOn = cutBackgroundOn();
+  let added = null;
+  if (!wasOn) {
+    const found = findBackground(currentImage);
+    if (!found.ok) {
+      flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
+      return;
+    }
+    added = found.data;
+    for (let i = 0; i < m.length; i++) if (m[i]) added[i] = 0;
+  }
+  eraser.history.push(m.slice());
+  if (eraser.history.length > 20) eraser.history.shift();
+  if (wasOn) {
+    for (let i = 0; i < m.length; i++) if (cut.added[i]) m[i] = 0;
+    cut.added = null;
+  } else {
+    for (let i = 0; i < m.length; i++) if (added[i]) m[i] = 1;
+    cut.added = added;
+  }
+  recount(eraser.mask);
+  rebuildEraserCanvas();
+  eraser.version++;
+  updateEraserButtons();
+  flashStage(wasOn ? 'Bakgrunnen er tilbake.' : 'Bakgrunnen er fjernet. Trykk igjen for å få den tilbake.');
+  requestRedraw();
+  scheduleRecompute();
+  saveState();
+}
+
 function eraserUndo() {
   if (lineTool()) return lineEraseUndo();
   const prev = eraser.history.pop();
@@ -8324,6 +9242,12 @@ function eraserClear() {
 }
 
 function updateEraserButtons() {
+  const cutBtn = document.getElementById('btn-cut-background');
+  if (cutBtn) {
+    const on = cutBackgroundOn();
+    cutBtn.setAttribute('aria-pressed', String(on));
+    cutBtn.classList.toggle('on', on);
+  }
   const u = document.getElementById('btn-erase-undo');
   const c = document.getElementById('btn-erase-clear');
   if (lineTool()) {
@@ -8384,14 +9308,15 @@ function setTool(t) {
 }
 
 /** Keltiske knuter med rutenett: kryssene kan slås av og på ved å trykke på arket. */
-const viewToggleState = {};
-/** Knappene «• Noder» og «🖼 Vis bildet» på tegningen viser om nodene og bildet er på. */
+/** Knappene «⇢ Luft», «• Noder», «🖼 Vis bildet», «Én linje» og «Én farge» på tegningen viser om valgene er på. */
+const VIEW_TOGGLES = { 'btn-show-travel': 'showPenUpTravel', 'btn-show-nodes': 'showNodes' };
 function syncViewToggles() {
-  for (const [id, on] of [['btn-show-nodes', !!state.globals.showNodes], ['btn-show-image', imageShown()]]) {
-    if (on === viewToggleState[id]) continue;
-    viewToggleState[id] = on;
+  const shown = Object.entries(VIEW_TOGGLES).map(([id, key]) => [id, !!state.globals[key]]);
+  for (const [id, on] of [...shown, ['btn-show-image', imageShown()], ['btn-one-line', oneLineOn(state.globals)], ['btn-one-color', !!state.globals.singleColor]]) {
     const b = document.getElementById(id);
-    if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    if (!b || b.getAttribute('aria-pressed') === String(on)) continue;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
   }
 }
 
@@ -8810,7 +9735,8 @@ function updateWoodBox() {
     box.innerHTML = '<p class="wood-found"></p><p class="hint wood-help"></p><div class="param-heading">Prøv med et testbilde</div><div class="brush-row"></div><details class="explain"><summary>Forklaring</summary><p class="hint">Testbildene er regnet ut av programmet. Ingen foto er kopiert.</p></details>';
     document.getElementById('gen-params')?.before(box);
   }
-  const cut = ['crazing', 'pastePaper', 'shibori'].includes(currentGenerator().meta.id) ? PHOTO_KINDS[currentGenerator().meta.id] : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.text ? 'text' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const own = OWN_TESTS[state.generatorId];
+  const cut = own ? own : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.text ? 'text' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');
@@ -9000,6 +9926,11 @@ function bindStageTools() {
 
   const startSingle = (pt, e) => {
     const panButton = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2);
+    const label = tool === 'view' && !panButton ? mapLabelAt(screenToMm(pt[0], pt[1])) : null;
+    if (label) {
+      gesture = { type: 'label-drag', start: pt, label, moved: false };
+      return;
+    }
     if (tool === 'view' || panButton) {
       // Et kort trykk uten å dra velger laget (se pickFillLayer)
       gesture = { type: 'pan', last: pt, start: pt, tap: !panButton };
@@ -9128,6 +10059,15 @@ function bindStageTools() {
         return;
       }
     }
+    if (gesture.type === 'label-drag') {
+      if (Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 6) gesture.moved = true;
+      if (gesture.moved) {
+        const a = screenToMm(gesture.start[0], gesture.start[1]), c = screenToMm(pt[0], pt[1]);
+        labelDrag = { label: gesture.label, mm: [gesture.label.box.x + gesture.label.box.w / 2 + c[0] - a[0], gesture.label.box.y + gesture.label.box.h / 2 + c[1] - a[1]] };
+        requestRedraw();
+      }
+      return;
+    }
     if (gesture.type === 'thread-drag') {
       if (Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 6) gesture.moved = true;
       if (gesture.moved) {
@@ -9220,6 +10160,11 @@ function bindStageTools() {
         updateThreadBox();
         requestRedraw();
       } else knotTap(screenToMm(gesture.start[0], gesture.start[1]));
+    }
+    if (gesture?.type === 'label-drag') {
+      if (labelDrag && e.type === 'pointerup') moveLabel(labelDrag.label, labelDrag.mm);
+      labelDrag = null;
+      requestRedraw();
     }
     if (gesture?.type === 'pan' && gesture.tap && e.type === 'pointerup') pickFillLayer(screenToMm(gesture.start[0], gesture.start[1]));
     if (gesture?.type === 'light') endLight();
@@ -9320,15 +10265,32 @@ function bindStageTools() {
   });
   document.getElementById('btn-zoom-fit').addEventListener('click', fitToDrawing);
   document.getElementById('btn-zoom-page').addEventListener('click', resetView);
-  // Visningsvalg på tegningen: noder av/på (samme valg som «Vis noder» i panelet)
-  const nodeBtn = document.getElementById('btn-show-nodes');
-  nodeBtn?.addEventListener('click', () => {
-    setGlobal('showNodes', !state.globals.showNodes);
+  // Visningsvalg på tegningen: samme innstillinger som «Vis luftbevegelser» og «Vis noder» i panelet
+  for (const [id, key] of Object.entries(VIEW_TOGGLES)) {
+    document.getElementById(id)?.addEventListener('click', () => {
+      setGlobal(key, !state.globals[key]);
+      saveState();
+      syncViewToggles();
+      requestRedraw();
+    });
+  }
+  document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
+  document.getElementById('btn-cut-background')?.addEventListener('click', toggleCutBackground);
+  // Når designet er ferdig (Urtica 27. des.): én lang linje av alt som berører hverandre, og én farge
+  document.getElementById('btn-one-line')?.addEventListener('click', () => {
+    const on = oneLineOn(state.globals);
+    if (!on) setGlobal('enableLineJoining', true);
+    setGlobal('penLiftMode', on ? 'ends' : 'one-line');
     saveState();
     syncViewToggles();
-    requestRedraw();
+    scheduleRecompute();
   });
-  document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
+  document.getElementById('btn-one-color')?.addEventListener('click', () => {
+    setGlobal('singleColor', !state.globals.singleColor);
+    saveState();
+    syncViewToggles();
+    scheduleRecompute();
+  });
   document.getElementById('btn-stage-sim')?.addEventListener('click', () => (simRun.playing ? simPause() : simPlay()));
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');
@@ -9410,6 +10372,7 @@ function init() {
   buildImagePanel();
   buildMapPanel();
   buildAudioPanel();
+  buildSeismicPanel();
   buildModelPanel();
   buildVectorPanel();
   buildDesignPanel();
@@ -9454,6 +10417,7 @@ function init() {
   bindFirefoxPdfNote();
   bindDesignName();
   bindPanelResizer();
+  mobile = setupMobileLayout();
   if (typeof window.p5 === 'function') p5inst = createSketch(document.getElementById('canvas-holder'));
   recompute();
 }
@@ -9499,6 +10463,10 @@ function applyLanguage(lang) {
   markGuideLang();
   showInstallHere();
   paintAlgoPlace();
+  // Tallene skrives med komma eller punktum etter språket
+  for (const [key, ctrl] of globalControls) if (ctrl._def?.type === 'number') ctrl._set(state.globals[key]);
+  buildPenColorRows();
+  if (result) updateStats();
 }
 
 init();

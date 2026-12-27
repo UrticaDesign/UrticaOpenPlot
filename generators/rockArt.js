@@ -31,7 +31,7 @@ const single = (p) => isShaped(p) && Math.round(p.count) === 1;
 export const meta = {
   id: 'rockArt',
   name: 'Helleristninger',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av berget» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

@@ -36,7 +36,7 @@ export function hashText(text) {
 // Eksportvalg, pennbredde og papirfarge synes i filene, så de gir fortsatt en ny versjon.
 export const VIEW_ONLY_GLOBALS = [
   'markStartColor', 'markEndColor', 'markNodeColor', 'markTravelColor', 'showMarginGuide', 'showPenUpTravel', 'showNodes',
-  'playbackProgress', 'simMode', 'simSpeed', 'simLayer', 'simGhost', 'showImageUnderlay', 'monochromePreview',
+  'playbackProgress', 'simMode', 'simSpeed', 'simLayer', 'simGhost', 'showImageUnderlay', 'monochromePreview', 'penInkMeters',
 ];
 const IGNORED_GLOBALS = ['designName', 'designVersions', 'fileTitle', 'fileNamePreset', 'fileNameTemplate', 'exportMetadata', 'uiLang', ...VIEW_ONLY_GLOBALS];
 

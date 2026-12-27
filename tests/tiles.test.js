@@ -87,7 +87,8 @@ test('tykke hovedlinjer og tynne småstreker, og en strek som er tegnet for hån
   const long = draw('leafVeins', { fxThickMm: 1.2, fxThickShape: 'long' });
   const even = draw('leafVeins', { fxThickMm: 1.2, fxThickShape: 'even' });
   assert.ok(len(long, 'Omriss og hovednerver') > len(plain, 'Omriss og hovednerver') * 2);
-  assert.ok(len(long, 'Fint nett') < len(even, 'Fint nett') * 0.6);
+  // Tverrnervene går i ett fra sidenerve til sidenerve, så de er ikke de aller korteste strekene
+  assert.ok(len(long, 'Fint nett') < len(even, 'Fint nett') * 0.75);
   const hand = draw('spiderWeb', { fxThickMm: 1, fxThickShape: 'hand' });
   assert.ok(hand.layers.every((l) => l.polylines.every((pl) => pl.every((q) => q.every(Number.isFinite)))));
 });

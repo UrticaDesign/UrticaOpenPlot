@@ -70,7 +70,12 @@ export const OWN_FILLS = {
     setAngle: (v) => ({ hatchAngleDeg: v }),
   },
   treeCrown: plain('treeFill', 'treeFillSpacingMm', 'treeFillAngleDeg'),
+  noodles: plain('noodleFill', 'noodleFillSpacingMm', 'noodleFillAngleDeg'),
   leafVeins: plain('leafFill', 'leafFillSpacingMm', 'leafFillAngleDeg'),
+  ferns: plain('leafFill', 'leafFillSpacingMm', 'leafFillAngleDeg'),
+  bark: plain('barkFill', 'barkFillSpacingMm', 'barkFillAngleDeg'),
+  succulents: plain('succulentFill', 'succulentFillSpacingMm', 'succulentFillAngleDeg'),
+  gills: plain('gillFill', 'gillFillSpacingMm', 'gillFillAngleDeg'),
   // Fargelag i et bilde: strøkene er fyllet. «Frem og tilbake» finnes bare der, og «Bare omriss» er uten fyll
   colorLayer: plain('strokeStyle', 'spacingMm', 'angleDeg', { off: 'outline', on: 'hatch', map: { hatch: 'parallel', follow: 'concentric', zigzagLine: 'zigzag' }, special: set('zigzag') }),
   bulbCut: plain('cutFill', 'cutFillSpacingMm', 'cutFillAngleDeg'),
@@ -89,6 +94,12 @@ export const OWN_FILLS = {
   textImage: plain('letterFill', 'letterFillSpacingMm', 'letterFillAngleDeg', { avail: (p) => p.look === 'fill' }),
   inkBlot: plain('blotFill', 'blotFillSpacingMm', 'blotFillAngleDeg', { special: set('toneLines', 'toneWave', 'toneDots') }),
   feathers: plain('featherFill', 'featherFillSpacingMm', 'featherFillAngleDeg'),
+  wings: plain('wingFill', 'wingFillSpacingMm', 'wingFillAngleDeg'),
+  coats: plain('coatFill', 'coatFillSpacingMm', 'coatFillAngleDeg'),
+  scales: plain('scaleFill', 'scaleFillSpacingMm', 'scaleFillAngleDeg'),
+  turtleShell: plain('shellFill', 'shellFillSpacingMm', 'shellFillAngleDeg'),
+  combs: plain('combFill', 'combFillSpacingMm', 'combFillAngleDeg'),
+  corals: plain('coralFill', 'coralFillSpacingMm', 'coralFillAngleDeg'),
   rockArt: plain('rockFill', 'rockFillSpacingMm', 'rockFillAngleDeg'),
   coins: plain('coinFill', 'coinFillSpacingMm', 'coinFillAngleDeg'),
   woodCarving: plain('carvingFill', 'carvingFillSpacingMm', 'carvingFillAngleDeg'),
@@ -117,7 +128,7 @@ export const ownFillOf = (id, p) => {
 export const ownFillOn = (id, p) => !!ownFillOf(id, p)?.on(p);
 
 /** Valgene i «Fyll og skravering» som legges oppå mønsterets eget fyll. */
-const EXTRA_DEFAULTS = { fillWhich: 'all', fillSharePct: 50, fillAngleCount: 1, fillCrossAngleDeg: 90, fillAngleMode: 'fixed', fillAngleStepDeg: 90, fillSpacingJitter: 0, fillContourMax: 0, fillInsetMm: 0, fillDensityVariation: 'none', fillToneSteps: 4, fillDensityRange: 0.6 };
+const EXTRA_DEFAULTS = { fillWhich: 'all', fillSharePct: 50, fillAngleCount: 1, fillCrossAngleDeg: 90, fillAngleMode: 'fixed', fillAngleStepDeg: 90, fillSpacingJitter: 0, fillStitchMm: 1.5, fillContourMax: 0, fillInsetMm: 0, fillDensityVariation: 'none', fillToneSteps: 4, fillDensityRange: 0.6 };
 const EXTRA_KEYS = Object.keys(EXTRA_DEFAULTS);
 /** Mål som følger avstanden så lenge de ikke er endret. Nøklene til høyre er navnene i fyllmotoren. */
 const AUTO_KEYS = { fillWaveAmpMm: 'waveAmpMm', fillWaveLenMm: 'waveLenMm', fillDotSizeMm: 'dotSizeMm', fillTileMm: 'tileMm' };
@@ -145,6 +156,7 @@ function ownFillOverrides(g, region) {
   if ((g.fillAngleCount ?? 1) !== 1) o.angleCount = g.fillAngleCount;
   if ((g.fillCrossAngleDeg ?? 90) !== 90) o.crossAngleDeg = g.fillCrossAngleDeg;
   if (g.fillSpacingJitter) o.spacingJitter = g.fillSpacingJitter;
+  if ((g.fillStitchMm ?? 1.5) !== 1.5) o.stitchMm = g.fillStitchMm;
   if (g.fillContourMax) o.contourMax = g.fillContourMax;
   if (g.fillInsetMm) o.insetMm = (region.extra.insetMm || 0) + g.fillInsetMm;
   return o;

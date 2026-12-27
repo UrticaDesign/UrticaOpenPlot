@@ -23,7 +23,7 @@ const STONES = {
 export const meta = {
   id: 'paintedMarble',
   name: 'Malt marmor',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av marmoren» bestemmer i stedet
   usesImage: (p) => p.source !== 'drawn',
   readsRawImage: true,

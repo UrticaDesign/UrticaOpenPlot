@@ -33,7 +33,7 @@ const mixedColors = (p) => p.species === 'mixed' && p.manyColors;
 export const meta = {
   id: 'feathers',
   name: 'Fjær',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av fjæren» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "marker_geojson",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::25832" } },
+"features": [
+{ "type": "Feature", "properties": { "name": "Mark 0" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 502600.0, 6304000.0, 1.0 ], [ 503000.0, 6304000.0, 1.0 ], [ 503000.0, 6304500.0, 1.0 ], [ 502600.0, 6304500.0, 1.0 ], [ 502600.0, 6304000.0, 1.0 ] ] ] } },
+{ "type": "Feature", "properties": { "name": "Mark 1" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 503000.0, 6304000.0, 1.0 ], [ 503400.0, 6304000.0, 1.0 ], [ 503400.0, 6304500.0, 1.0 ], [ 503000.0, 6304500.0, 1.0 ], [ 503000.0, 6304000.0, 1.0 ] ] ] } }
+]
+}

@@ -23,7 +23,7 @@ const is = (...k) => (p) => isShaped(p) && k.includes(p.carving);
 export const meta = {
   id: 'woodCarving',
   name: 'Treskjæring',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av skjæringen» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

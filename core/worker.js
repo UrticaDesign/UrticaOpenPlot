@@ -16,6 +16,7 @@ import { runPipeline } from './pipeline.js';
 let image = null;
 let mapData = null;
 let audioData = null;
+let seismicData = null;
 let modelData = null;
 let vectorData = null;
 let fontData = null;
@@ -32,6 +33,7 @@ self.onmessage = (e) => {
   if (msg.image !== undefined) image = msg.image;
   if (msg.mapData !== undefined) mapData = msg.mapData;
   if (msg.audioData !== undefined) audioData = msg.audioData;
+  if (msg.seismicData !== undefined) seismicData = msg.seismicData;
   if (msg.modelData !== undefined) modelData = msg.modelData;
   if (msg.vectorData !== undefined) vectorData = msg.vectorData;
   if (msg.fontData !== undefined) fontData = msg.fontData;
@@ -42,7 +44,7 @@ self.onmessage = (e) => {
       params: msg.params,
       stack: toStack(msg.stack),
       globals: msg.globals,
-      inputs: { image, mapData, audioData, modelData, vectorData, fontData, designData },
+      inputs: { image, mapData, audioData, modelData, vectorData, fontData, designData, seismicData },
       getGenerator,
       onProgress: (value) => self.postMessage({ type: 'progress', jobId, value }),
     });
@@ -54,5 +56,5 @@ self.onmessage = (e) => {
 
 function toStack(stack) {
   if (!stack || !stack.length) return null;
-  return stack.map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, label: e.label, shapeArea: e.shapeArea, haloMm: e.haloMm, color: e.color }));
+  return stack.map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, label: e.label, shapeArea: e.shapeArea, color: e.color, hand: e.hand, haloMm: e.haloMm }));
 }
