@@ -210,3 +210,17 @@ test('egen dato: tomt til målingen er hentet, og hull i målingen blir hull i l
   for (const style of ['ridge', 'spiral', 'three', 'motion']) assert.ok(draw({ ...p, style }, input({ ...trace, z })).stats.total.polylines > 0, style);
   assert.ok(packTrace(trace).z.length < 20000);
 });
+
+test('en rolig dag: linjene flyter ikke sammen, og langsom drift flytter dem ikke', () => {
+  const n = 86400;
+  const p = { source: 'date', station: 'KONO', day: '2026-12-20', startTime: '00:00', lengthMin: '1440', labels: 'none', timeMarks: false };
+  const make = (f) => ({ seismicData: { id: 'x', traces: { [traceKey(p)]: { station: 'KONO', start: Date.UTC(2026, 11, 20), rate: 1, z: Int16Array.from({ length: n }, (_, i) => f(i)) } } } });
+  const height = (params, input) => draw({ ...p, ...params }, input).layers[0].polylines.map((pl) => pl.map((q) => q[1])).map((y) => Math.max(...y) - Math.min(...y));
+  const sea = make((i) => 6000 * Math.sin(i) * (1 + 0.3 * Math.sin(i / 500)));
+  const calmRows = height({}, sea);
+  const wild = height({ keepApart: false }, sea);
+  assert.ok(Math.max(...calmRows) < 25 && Math.max(...wild) > 40, `${Math.max(...calmRows)} ${Math.max(...wild)}`);
+  const drift = make((i) => 7000 * Math.sin((i / n) * 6) + (Math.abs(i - 40000) < 200 ? 900 * Math.sin(i / 6) : 0));
+  const rows = height({ waves: 'long', keepApart: false }, drift).sort((a, b) => a - b);
+  assert.ok(rows[12] < rows[23] * 0.1, `${rows[12]} ${rows[23]}`);
+});

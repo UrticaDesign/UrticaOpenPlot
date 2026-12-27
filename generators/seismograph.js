@@ -116,7 +116,11 @@ function pick(trace, c, p) {
   const a = Math.min(n - 2, Math.floor((n * lo) / 100));
   const b = Math.max(a + 2, Math.ceil((n * hi) / 100));
   let v = Float64Array.from(trace[c], (x) => (x === GAP ? NaN : x / PEAK));
-  if (p.waves === 'long') v = calm(v, 15 * trace.rate);
+  if (p.waves === 'long') {
+    // Instrumentet driver sakte gjennom døgnet. Det er ikke bølger, og ville skjøvet linjene bort fra klokkeslettet
+    const drift = calm(v, 400 * trace.rate);
+    v = calm(v, 15 * trace.rate).map((x, i) => x - drift[i]);
+  }
   if (p.waves === 'short') {
     const slow = calm(v, Math.max(3, 5 * trace.rate));
     v = v.map((x, i) => x - slow[i]);
