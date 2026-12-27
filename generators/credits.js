@@ -34,6 +34,11 @@ export const ALGO_CREDITS = {
   cellularAutomaton: [['Stephen Wolfram: elementære cellulære automater (1983)', W('Elementary_cellular_automaton')], ['John Horton Conway: Game of Life (1970)', W("Conway%27s_Game_of_Life")]],
   crossStitch: [['Korssting: tradisjonell broderiteknikk', W('Cross-stitch')], ['Ink/Stitch: fri broderiutvidelse for Inkscape (GPL-3.0), inspirasjon for metodene; ingen kode er brukt', 'https://inkstitch.org/']],
   brushStrokes: [PERLIN, ['Tyler Hobbs: essayet «Flow Fields»', 'https://www.tylerxhobbs.com/words/flow-fields']],
+  inkBlot: [
+    ['Klekksografi: figurer av brettede blekk-klatter, etter Justinus Kerner (1857). Bare teknikken er brukt, ingen av klattene.', W('Klecksography')],
+    ['Dråper som treffer en flate. Fakta: kanten deler seg i fingre, og ytterst slipper små dråper.', W('Drop_impact')],
+    ['Otsus metode (1979): terskelen som skiller blekk fra papir.', W("Otsu%27s_method")],
+  ],
   enso: [['Ensō: sirkelen i zen-buddhistisk kalligrafi (japansk tradisjon)', W('Ens%C5%8D')]],
   watercolorWash: [['Tyler Hobbs: «A Guide to Simulating Watercolor Paint with Generative Art» (2017), metoden med deformerte mangekanter i tynne lag', 'https://www.tylerxhobbs.com/words/a-guide-to-simulating-watercolor-paint-with-generative-art']],
   brushDabs: [['Helmut Vogel: modell for solsikkens frømønster (fyllotaksis, 1979)', W('Fermat%27s_spiral')]],
@@ -67,6 +72,19 @@ export const ALGO_CREDITS = {
     ['Gunnar Raade og Haakon Fossen i Store norske leksikon: granitt (kvarts, feltspat og mørk glimmer, grovkornet)', 'https://snl.no/granitt'],
     ['Inge Bryhni og Rune S. Selbekk i Store norske leksikon: gang (en sprekk fylt med yngre stein, som skjærer gjennom den eldre)', 'https://snl.no/gang'],
     ['Hobart M. King (Geology.com): marmor. Fakta: leire, jernoksid og andre blandinger gir farge.', 'https://geology.com/rocks/marble.shtml'],
+    ['Kurt Hollocher (Union College): mineraler i tynnslip. Fakta: hvor sterke farger, hvilke tvillinger og hvilke former hvert mineral har.', 'https://muse.union.edu/hollochk/?p=2415'],
+    ['Julian Mecklenburgh (University of Manchester): tabell over mineraler i mikroskop. Fakta: kløv, relieff, tvillinger og egenfarge.', 'https://personalpages.manchester.ac.uk/staff/Julian.Mecklenburgh/Min_ident_table.html'],
+    ['John Gustav Delly (Hooke College of Applied Sciences): Michel-Lévy-tabellen (2012). Fakta: veiforskjellen er tykkelse ganger dobbeltbrytning, og rekkefølgen på fargene.', 'https://www.mccrone.com/wp-content/uploads/2020/10/Using-the-Michel-Levy-Chart.pdf'],
+    ['The Open University (OpenLearn): mineraler og bergarter i mikroskop. Fakta: tynnslip på 0,03 mm, og korn som slokner for hver 90° bordet dreies.', 'https://www.open.edu/openlearn/science-maths-technology/an-introduction-minerals-and-rocks-under-the-microscope/content-section-2.3.2'],
+    ['Store norske leksikon: utslokning (kvarts under trykk slokner som en skygge over kornet)', 'https://snl.no/utslokning_-_mineralogi'],
+    ['Gunnar Raade i Store norske leksikon: gabbro (kalkrik plagioklas, augitt og olivin)', 'https://snl.no/gabbro'],
+    ['Rune S. Selbekk i Store norske leksikon: basalt (plagioklas og augitt, finkornet, av og til med større krystaller)', 'https://snl.no/basalt'],
+    ['Store norske leksikon: peridotitt (mest olivin, med pyroksen og litt malm)', 'https://snl.no/peridotitt'],
+    ['Rune S. Selbekk i Store norske leksikon: glimmerskifer (glimmer og kvarts, ofte feltspat og av og til granat)', 'https://snl.no/glimmerskifer'],
+    ['Store norske leksikon: amfibolitt (mest plagioklas og hornblende)', 'https://snl.no/amfibolitt'],
+    ['Arne Gunnarsjaa og Christian Haug Eide i Store norske leksikon: sandstein (sandkorn, mest kvarts, limt sammen av bindemiddel)', 'https://snl.no/sandstein'],
+    ['Gunnar Raade i Store norske leksikon: marmor (omdannet kalkstein, mest kalkspat)', 'https://snl.no/marmor'],
+    ['Pedro Felzenszwalb og Daniel Huttenlocher: «Efficient Graph-Based Image Segmentation» (2004). Fakta: måten å dele et bilde i felt på. Koden er skrevet på nytt her.', 'https://cs.brown.edu/people/pfelzens/segment/'],
   ],
   water: [
     ['Wikipedia: kapillarbølger (små krusninger i svak vind, med bølgelengder under noen få centimeter)', 'https://en.wikipedia.org/wiki/Capillary_wave'],
@@ -104,6 +122,23 @@ export const ALGO_CREDITS = {
     ['The Metropolitan Museum of Art: «Playing with Paper». Fakta: to pensler, én med blekk og én med såpeløsning, berører vannet etter tur, så ringene skyver hverandre utover.', 'https://www.metmuseum.org/perspectives/playing-with-paper'],
     ['Aubrey Jaffer: «Dropping Paint» (matematikken for hvordan en dråpe skyver det som ligger rundt; koden er skrevet på nytt)', 'https://people.csail.mit.edu/jaffer/Marbling/Dropping-Paint'],
   ],
+  marbling: [
+    ['University of Washington Libraries, Decorated Paper Collection: mønstrene i marmorert papir. Fakta: hvilke kammer som trekkes, i hvilken rekkefølge og hvor tett tennene står.', 'https://content.lib.washington.edu/dpweb/patterns.html'],
+    ['Aubrey Jaffer: «The Mathematics of Marbling» (hvordan en tann drar fargen med seg; koden er skrevet på nytt)', 'https://people.csail.mit.edu/jaffer/Marbling/Mathematics'],
+    ['Kultur- og turismedepartementet i Tyrkia: ebru. Fakta: mønstrene battal, gelgit, taraklı og hatip.', 'https://yakegm.ktb.gov.tr/TR-345124/ebru-turkish-art-of-marbling.html'],
+    ['UNESCO: ebru, tyrkisk marmorering, på listen over menneskehetens immaterielle kulturarv (2014)', 'https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644'],
+  ],
+  graining: [
+    ['Arne Gunnarsjaa i Store norske leksikon: ådring. Fakta: imitasjonsådring og dekorativ ådring, i Norge særlig fra 1830-årene til 1920-årene.', 'https://snl.no/%C3%A5dring'],
+    ['Slots- og Kulturstyrelsen: «Imitationsmaling» (Arne Bäck og Søren Vadstrup, 2012). Fakta: ådrekammer, pensler og hvordan speilene i eik lages.', 'https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/9.10_Imitationsmaling.pdf'],
+    ['Frederick Maire: «Graining and Marbling» (Chicago, 1910), fri for opphavsrett i USA. Fakta: hvordan eik, mahogni, nøtt, fugleøyelønn og ask ådres.', 'https://www.gutenberg.org/ebooks/43500'],
+  ],
+  paintedMarble: [
+    ['Erik Mørstad i Store norske leksikon: marmorering (dekorasjonsmaling). Fakta: søyler, dører, vegger og malte steinblokker i norske hus og kirker.', 'https://snl.no/marmorering_-_dekorasjonsmaling'],
+    ['Frederick Maire: «Graining and Marbling» (Chicago, 1910), fri for opphavsrett i USA. Fakta: hvordan hvit marmor, svart og gull, siena, florentinsk marmor og verde antico males.', 'https://www.gutenberg.org/ebooks/43500'],
+    ['«A Treatise on Architecture and Building Construction», bind 4 (The Colliery Engineer Co.). Fakta: retningen på årene i hvit marmor, og hvordan prikkene i porfyr sprutes på.', 'https://chestofbooks.com/architecture/Building-Construction-V4/Marbling-Part-3.html'],
+    ['Francis Stacey og Jane Davies: «Trompe l’oeil Marble», The Building Conservation Directory. Fakta: brèche violette, vert de mer og portoro.', 'https://buildingconservation.com/articles/marbling/marbling.htm'],
+  ],
   feathers: [
     ['Edvard K. Barth og Arnold Åbro i Store norske leksikon: fjær (pose, skaft, stråler, bistråler og fane)', 'https://snl.no/fj%C3%A6r%2Fzoologi'],
     ['Cornell Lab of Ornithology, Bird Academy: «How Feathers Are Built». Fakta: hvordan strålene hektes sammen til en fane.', 'https://academy.allaboutbirds.org/features/all-about-feathers/how-feathers-are-built.php'],
@@ -118,9 +153,27 @@ export const ALGO_CREDITS = {
     ['Wikipedia: Microraptor (CC BY-SA). Fakta: asymmetriske svingfjær og blåsvart glans.', 'https://en.wikipedia.org/wiki/Microraptor'],
     ['Wikipedia: Caudipteryx (CC BY-SA). Fakta: symmetriske fjær og bånd på halefjærene.', 'https://en.wikipedia.org/wiki/Caudipteryx'],
   ],
+  rockArt: [
+    ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
+    ['Sola historielag: Helleristninger, bronsealderens signatur, av Tor Erik Hansen. Fakta: skipene før og etter omtrent 500 f.Kr., skålgroper, fotsåler, prikkhogging og rester av rød maling.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/'],
+    ['Miljølære: Arkeologiske kulturminner. Fakta: fredning og sikringssonen på fem meter.', 'https://www.miljolare.no/fagstoff/felles/perm/pdf/arkeologiske-kulturminner.pdf'],
+    ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
+  ],
+  coins: [
+    ['Historisk museum, Universitetet i Oslo: Mynten som etablerte Norges pengevesen. Fakta: treenighetsknute på den ene siden, kors på den andre, og omskrift.', 'https://www.historiskmuseum.no/utstillinger/gull-verdt/mynten-som-etablerte-norges-pengevesen.html'],
+    ['Wikipedia: Bracteate (CC BY-SA). Fakta: typene A, B, C og D, perlerand, hempe og de ensidige myntene fra middelalderen.', 'https://en.wikipedia.org/wiki/Bracteate'],
+    ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
+  ],
+  woodCarving: [
+    ['Store norske leksikon: karveskurd, av Lars Mæhlum. Fakta: passer og linjal, rosetter med seks og åtte blader, trekanter og firkanter.', 'https://snl.no/karveskurd'],
+    ['Store norske leksikon: akantus. Fakta: flikete blader, ranker og mangletre.', 'https://snl.no/akantus'],
+    ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
+    ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
+  ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],
     ['Naturalis: Marine Species Identification Portal, pigghuder i Nordsjøen. Fakta: porer hos grønn kråkebolle, furen hos sjømus, armer og pigger hos korstroll, slangestjerne og fjærstjerne.', 'https://ns-echinodermata.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=122112'],
+    ['Natural History Museum, London: The Echinoid Directory, pigger. Fakta: glatte pigger, og pigger med ribber, torner eller korn.', 'https://www.nhm.ac.uk/our-science/data/echinoid-directory/morphology/regulars/spine.html'],
     ['Wikipedia: Echinus esculentus (CC BY-SA). Fakta: formen på skallet og piggene.', 'https://en.wikipedia.org/wiki/Echinus_esculentus'],
     ['Wikipedia: Cidaris cidaris (CC BY-SA). Fakta: få, butte pigger, omtrent dobbelt så lange som skallet.', 'https://en.wikipedia.org/wiki/Cidaris_cidaris'],
     ['Wikipedia: Heterocentrotus mamillatus (CC BY-SA). Fakta: tykke pigger med lyse og mørke ringer.', 'https://en.wikipedia.org/wiki/Heterocentrotus_mamillatus'],
@@ -177,6 +230,16 @@ export const ALGO_CREDITS = {
   seedHeads: [
     ['Beatrice Helgheim og Per Sunding i Store norske leksikon: blomsterstand (aks, klase, kurv og kvast)', 'https://snl.no/blomsterstand'],
     ['Beatrice Helgheim i Store norske leksikon: skjerm (stråler og småskjermer)', 'https://snl.no/skjerm_-_botanikk'],
+  ],
+  seismograph: [
+    ['Målingene: EarthScope Consortium, som driver NSFs National Geophysical Facility. Lisens CC BY 4.0. Programmet viser et utsnitt, med færre verdier i sekundet og skalert høyde.', 'https://docs.earthscope.org/sponsored-open-data'],
+    ['Lisensen for målingene: Creative Commons Navngivelse 4.0 (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'],
+    ['Seismografene i nettet IU: Albuquerque Seismological Laboratory/USGS, Global Seismograph Network (blant annet Kongsberg og Ny-Ålesund)', 'https://doi.org/10.7914/SN/IU'],
+    ['Seismografene i nettet II: Global Seismograph Network, IRIS/IDA', 'https://doi.org/10.7914/SN/II'],
+    ['Tid, sted og styrke for jordskjelvene: USGS Earthquake Hazards Program (fri bruk)', 'https://earthquake.usgs.gov/earthquakes/search/'],
+    ['Meteorologisk institutt: rapport om ekstremværet Dagmar, 2011', 'https://www.met.no/publikasjoner/met-info/ekstremvaer/_/attachment/download/69803fbb-7c26-41ce-83e9-0479891c043d:c28f40bfb1fd2c4a07672bd8132b40bcc44717c3/dagmar-e-rapport.pdf'],
+    ['Mikroseismikk: havbølger får bakken til å skjelve', W('Microseism')],
+    ['Formatet miniSEED: International Federation of Digital Seismograph Networks (FDSN). Leseren er skrevet på nytt her.', 'https://docs.fdsn.org/projects/miniseed3/'],
   ],
   spiderWeb: [
     ['Alun ap Rhisiart og Fritz Vollrath: «Design features of the orb web of the spider, Araneus diadematus» (Behavioral Ecology, 1994). Fakta: antall eiker og fangtråder i hver retning.', 'https://scispace.com/pdf/design-features-of-the-orb-web-of-the-spider-araneus-3417kx4v4v.pdf'],
@@ -253,6 +316,7 @@ export const ALGO_CREDITS = {
   ],
   textFrame: [['Egen énstrekskrift, inspirert av Allen V. Hersheys plotterskrifter (1967). Ingen Hershey-data er brukt.', W('Hershey_fonts')]],
   photoSketch: [SOBEL, HATCH],
+  charcoalGuide: [['Kulltegning', W('Charcoal_(art)')], ['Dan Robbins og Palmer Paint Company: maling etter tall (1950)', W('Paint_by_number')], ['Aaron Hertzmann: «Painterly Rendering with Curved Brush Strokes of Multiple Sizes» (1998), brede strøk først og smalere etterpå', 'https://mrl.cs.nyu.edu/publications/painterly98/'], ['Bruno Jobard og Wilfrid Lefer: jevnt fordelte strømlinjer (1997)', 'https://doi.org/10.1007/978-3-7091-6876-9_5'], ['Graffarging: naboer får ulik gruppe', W('Graph_coloring')]],
   vectorize: [MARCHING, ['Stuart Lloyd: k-means-gruppering av farger (1957)', W('K-means_clustering')]],
   paintFromImage: [['Stuart Lloyd: k-means-klynging av farger (1957)', W('K-means_clustering')], ['CIE L*a*b*-fargerom (1976)', W('CIELAB_color_space')], ['Gunilla Borgefors: avstandskart med chamfer-metoden (1986), strøk som følger formen', W('Distance_transform')], ['Bruno Jobard og Wilfrid Lefer: jevnt fordelte strømlinjer (1997)', W('Streamlines,_streaklines,_and_pathlines')], ['Kubelka–Munk: modell for blanding av pigmenter (forenklet)', W('Kubelka%E2%80%93Munk_theory')]],
   paintByNumber: [['Dan Robbins og Palmer Paint Company: maling etter tall (1950)', W('Paint_by_number')], ['Stuart Lloyd: k-means-klynging av farger (1957)', W('K-means_clustering')], ['Gunilla Borgefors: avstandskart med chamfer-metoden (1986), plassering av tallene', W('Distance_transform')], ['Kubelka–Munk: modell for blanding av pigmenter (forenklet)', W('Kubelka%E2%80%93Munk_theory')]],
@@ -332,6 +396,9 @@ export const ENGINE_CREDITS = [
   MARCHING,
   ['Paul S. Heckbert: «Fundamentals of Texture Mapping and Image Warping» (UC Berkeley, 1989), om affine, bilineære og projektive avbildninger. Metoden bak «Rett opp bildet», egen kode.', 'https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/5504.html'],
   ['Kenji Hata og Silvio Savarese: «Single View Metrology» (Stanford, CS231A). Fakta: horisonten til en flate viser hvordan flaten heller. Brukes til å finne riktig høyde og bredde i «Rett opp bildet».', 'https://web.stanford.edu/class/cs231a/course_notes/02-single-view-metrology.pdf'],
+  ['Karel Zuiderveld: «Contrast Limited Adaptive Histogram Equalization» (Graphics Gems IV, 1994). Metoden bak «Løft svake detaljer» i «Rens bildet», egen kode.', 'https://en.wikipedia.org/wiki/Adaptive_histogram_equalization'],
+  ['Qi Zhang, Xiaoyong Shen, Li Xu og Jiaya Jia: «Rolling Guidance Filter» (ECCV 2014). Tanken bak «Fjern trykkpunkter» i «Rens bildet», egen kode.', 'https://www.cse.cuhk.edu.hk/~leojia/projects/rollguidance/'],
+  ['Kaiming He, Jian Sun og Xiaoou Tang: «Guided Image Filtering» (ECCV 2010). Filteret som jevner ut og beholder kantene i «Rens bildet», egen kode.', 'https://people.csail.mit.edu/kaiming/eccv10/'],
 ];
 
 /** Designlære: harmoniske proporsjoner og farger. */

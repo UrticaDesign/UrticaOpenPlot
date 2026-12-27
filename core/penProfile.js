@@ -10,6 +10,7 @@
 
 import { PEN_TYPES } from './penTypes.js';
 import { PAPER_TYPES, DARK_PAPERS } from './paper.js';
+import { widthOf } from './penInfo.js';
 
 export const PROFILE_KEYS = [
   'paperFormat',
@@ -20,6 +21,7 @@ export const PROFILE_KEYS = [
   'paperBackground',
   'penType',
   'penWidthMm',
+  'penWidths',
   'penTypeAffects',
   'penMinStrokeMm',
   'penPasses',
@@ -114,6 +116,8 @@ export function analyzeDrawing(layers, paper, penWidthMm) {
   let short = 0;
   for (const l of layers) {
     if (l.screenOnly) continue;
+    // Dekningen regnes i pennebredder, så en penn med egen bredde teller mer eller mindre
+    const rel = widthOf(l, w) / w;
     for (const pl of l.polylines) {
       strokes++;
       let len = 0;
@@ -128,7 +132,7 @@ export function analyzeDrawing(layers, paper, penWidthMm) {
           const t = (k + 0.5) / n;
           const i0 = Math.floor((x0 + (x1 - x0) * t) / tile);
           const j0 = Math.floor((y0 + (y1 - y0) * t) / tile);
-          if (i0 >= 0 && j0 >= 0 && i0 < W && j0 < H) ink[j0 * W + i0] += d / n;
+          if (i0 >= 0 && j0 >= 0 && i0 < W && j0 < H) ink[j0 * W + i0] += (d / n) * rel;
         }
       }
       total += len;
@@ -264,7 +268,7 @@ export function evaluateProfile(analysis, globals, gen = null, params = {}, seco
     add(penId === 'brush' ? 'warn' : 'ok', 'Papiret tåler lite væske. Våte penner og pensel kan få det til å bølge seg; velg tykkere papir.');
   if ((paper.texture ?? 0) > 0.6 && w < 0.4 && penId !== 'brush') add('ok', 'Ru papir gir brutte, levende streker med tynne penner. Glatt papir gir jevnere linjer.');
   if (DARK_PAPERS.has(globals.paperBackground) && !OPAQUE_PENS.has(penId)) add('warn', 'Mørkt papir trenger en dekkende penn, for eksempel hvit gelpenn eller metallic.');
-  if (penId === 'none') add('ok', 'Velg penntype under «Penntype, pensel og maling» for en mer presis sjekk.');
+  if (penId === 'none') add('ok', 'Velg penntype under «Penner og lag» for en mer presis sjekk.');
 
   // 4) Tid
   if (seconds > 3 * 3600) add('ok', 'Plottet tar over tre timer. Sjekk at pennen har nok blekk, og vurder flere lag eller et større format.');

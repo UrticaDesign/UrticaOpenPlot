@@ -18,7 +18,7 @@ export const meta = {
     { key: 'ampYRatio', label: 'Høyde', type: 'range', min: 0.2, max: 1, step: 0.01, default: 1 },
     { key: 'damping', label: 'Demping', type: 'range', min: 0, max: 0.015, step: 0.0001, default: 0 },
     { key: 'cycles', label: 'Runder', type: 'range', min: 1, max: 40, step: 1, default: 1 },
-    { key: 'resolution', label: 'Punkter per runde', type: 'range', min: 200, max: 5000, step: 50, default: 1500 },
+    { key: 'resolution', label: 'Punktavstand (fin ← → grov; grader per punkt)', type: 'range', flip: 360, min: 200, max: 5000, step: 50, default: 1500 },
     { key: 'ribbonLines', label: 'Linjer i båndet', type: 'range', min: 1, max: 40, step: 1, default: 18 },
     { key: 'phaseStepDeg', label: 'Faseøkning per linje (°)', type: 'range', min: 0.25, max: 15, step: 0.25, default: 2.5, showIf: (p) => p.ribbonLines > 1 },
     { key: 'amplitudeStepMm', label: 'Krymping per linje (mm)', type: 'range', min: 0, max: 3, step: 0.05, default: 0.4, showIf: (p) => p.ribbonLines > 1 },
