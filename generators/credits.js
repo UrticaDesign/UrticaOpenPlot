@@ -368,6 +368,38 @@ export const ALGO_CREDITS = {
   cityMap: [['Watabou: «Medieval Fantasy City Generator», inspirasjon til genererte byer', 'https://watabou.github.io/'], PERLIN],
 };
 
+export const EXAMPLES_INTRO = 'Motivene er tegnet for programmet ut fra beskrivelser, og ingen er tegnet av. Eksempler på de samme motivene:';
+/**
+ * Dokumenterte ristninger og funn som viser de samme motivene som verktøyet: [tekst, lenke, motivene i verktøyet].
+ * Figurene er tegnet ut fra beskrivelsene i ALGO_CREDITS, og ikke etter disse. De er eksempler, ikke forbilder.
+ */
+export const MOTIF_EXAMPLES = {
+  rockArt: [
+    ['Sola og Stavanger, Rogaland: skip fra eldre bronsealder på Haga og Kråkhaug, og fra yngre bronsealder på Revheim og Sunde.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/', ['ship', 'lateShip']],
+    ['Madsebakke, Bornholm: hjul med eiker, fotsåler, skålgroper og skip.', 'https://lex.dk/Madsebakke', ['wheel', 'feet', 'cups']],
+    ['Leirfall, Stjørdal: fotsåler, hester, skip og mennesker på rekke. Wikipedia (CC BY-SA).', 'https://en.wikipedia.org/wiki/Leirfall_rock_carvings', ['feet', 'horse', 'human']],
+    ['Ausevik, Kinn: spiraler, ringer i hverandre og hjort.', 'https://kringom.no/en/sunnfjord/kinn/mysterious-rock-carvings-ausevik', ['rings', 'spiral']],
+    ['Solberg, Østfold: vogner, trær, skip og mennesker. The Megalithic Portal.', 'https://www.megalithic.co.uk/article.php?sid=12113', ['wagon', 'tree', 'human']],
+    ['Kungagraven i Kivik, Skåne: vogn med to hester og hjul med fire eiker. Wikipedia (CC BY-SA).', 'https://en.wikipedia.org/wiki/The_King%27s_Grave', ['wagon', 'wheel']],
+    ['Tanum, Bohuslän: ryttere på Litsleby, og menn med økser på Aspeberget, Fossum og Vitlycke. Länsstyrelsen Västra Götaland.', 'https://www.lansstyrelsen.se/vastra-gotaland/besoksmal/kulturmiljoer/tanums-varldsarv.html', ['rider', 'axe', 'horse']],
+    ['Steiner fra Sjælland: hender med spredte fingre. Lex.dk: helleristninger, av Laura Ahlqvist.', 'https://lex.dk/helleristninger', ['hand']],
+    ['Hjemmeluft i Alta: elg, rein, bjørn, hval, kveite og båter. Verdensarvsenter for bergkunst.', 'https://www.altamuseum.no/en/the-rock-art-of-alta/rock-art-sites/hjemmeluft', ['elk', 'reindeer', 'bear', 'whale', 'halibut']],
+    ['Leiknes, Nordland: to svaner, en spekkhogger i full størrelse, elg, rein og bjørn.', 'https://arcticnorway.com/discover/viking-and-early-history/animal-rock-at-leiknes/', ['swan', 'whale', 'elk', 'reindeer', 'bear']],
+    ['Nämforsen, Ångermanland: laks, elg og båter med elghode i stavnen. Jan Magne Gjerde i Adoranten.', 'https://www.rockartscandinavia.com/images/articles/a15gjerde.pdf', ['salmon', 'boat', 'elk']],
+    ['Vingen, Bremanger: hjort i mange former.', 'https://kringom.no/en/vingen-rock-carving-site', ['deer']],
+    ['Hell, Stjørdal: to store reiner og et innviklet, geometrisk mønster. Wikipedia (CC BY-SA).', 'https://en.wikipedia.org/wiki/Rock_carvings_in_Central_Norway', ['reindeer', 'mesh']],
+  ],
+  coins: [
+    ['Harald Hardrådes penning fra St. Olavs voll i Sarpsborg: treenighetsknute og kors. Historisk museum.', 'https://www.historiskmuseum.no/utstillinger/gull-verdt/mynten-som-etablerte-norges-pengevesen.html', ['triquetra', 'cross']],
+    ['Penning fra Magnus Lagabøte: brystbilde av kongen. Numista.', 'https://en.numista.com/121750', ['king']],
+    ['Skatten fra en eng ved Ribe, Danmark: mynter med vikingskip.', 'https://www.medieval.eu/amazing-treasure-of-viking-coins-discovered-at-ribe/', ['ship']],
+    ['Type A, Meckenheim i Tyskland: mannshode fra siden. Museum August Kestner, Hannover.', 'https://nds.museum-digital.de/pdf/object/6125.pdf?lang=en', ['bractA']],
+    ['Type B, Gudme på Fyn: figurer tolket som drapet på Balder. Nationalmuseet, København.', 'https://artsandculture.google.com/asset/gudme-2-large-gold-bracteate/cQHkquR4u6Q8gQ', ['bractB']],
+    ['Type C og D, Råde i Østfold: stort hode på et hestelignende dyr, og sterkt stiliserte dyr. Science Norway.', 'https://sciencenorway.no/archaeology/seven-rare-gold-pendants-were-sacrificed-1500-years-ago-in-ostfold-county-of-norway/1854637', ['bractC', 'bractD']],
+    ['Brakteat fra Erfurt: erkebiskop Heinrich under en bue med tårn. Münzkabinett, Berlin.', 'https://smb.museum-digital.de/pdf/object/149678.pdf?lang=en', ['hollow']],
+  ],
+};
+
 /** Felles motorer som brukes av mange algoritmer. */
 export const ENGINE_CREDITS = [
   ['Tommy Ettinger: Mulberry32 tilfeldighetsgenerator (CC0, fri bruk)', 'https://gist.github.com/tommyettinger/46a874533244883189143505d203312c'],

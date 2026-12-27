@@ -74,7 +74,7 @@ import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
-import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
+import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, MOTIF_EXAMPLES, EXAMPLES_INTRO, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
@@ -2496,6 +2496,10 @@ function buildGeneratorPanel() {
       cred.append('Bygger på: ');
       list.forEach((c, i) => { if (i) cred.append(' · '); cred.append(creditLink(c)); });
     }
+    if (MOTIF_EXAMPLES[id]) {
+      cred.append(document.createElement('br'), document.createElement('br'), EXAMPLES_INTRO, ' ');
+      MOTIF_EXAMPLES[id].forEach((c, i) => { if (i) cred.append(' · '); cred.append(creditLink(c)); });
+    }
   }
   const root = document.getElementById('gen-params');
   root.innerHTML = '';
@@ -3102,7 +3106,7 @@ function buildCreditsSection() {
     const ul = document.createElement('ul');
     for (const it of items) {
       const li = document.createElement('li');
-      if (it.name) { const b = document.createElement('b'); b.textContent = it.name; li.append(b, ': '); it.items.forEach((c, i) => { if (i) li.append(' · '); li.append(creditLink(c)); }); }
+      if (it.name) { const b = document.createElement('b'); b.textContent = it.name; li.append(b, ': '); it.items.forEach((c, i) => { if (i) li.append(' · '); li.append(creditLink(c)); }); if (it.examples) { li.append(' ', EXAMPLES_INTRO, ' '); it.examples.forEach((c, i) => { if (i) li.append(' · '); li.append(creditLink(c)); }); } }
       else li.append(creditLink(it));
       ul.append(li);
     }
@@ -3111,7 +3115,7 @@ function buildCreditsSection() {
   add('Data og kode fra andre', DATA_CREDITS);
   add('Felles byggesteiner', ENGINE_CREDITS);
   add('Designlære: proporsjoner og farger', DESIGN_CREDITS);
-  const algos = GENERATORS.filter((g) => ALGO_CREDITS[g.meta.id]).map((g) => ({ name: g.meta.name, items: ALGO_CREDITS[g.meta.id] }));
+  const algos = GENERATORS.filter((g) => ALGO_CREDITS[g.meta.id]).map((g) => ({ name: g.meta.name, items: ALGO_CREDITS[g.meta.id], examples: MOTIF_EXAMPLES[g.meta.id] }));
   add('Algoritmene', algos);
 }
 
