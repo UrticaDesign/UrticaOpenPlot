@@ -160,6 +160,15 @@ test('dyrene med plansje er sporet, delene er utsnitt, lyset kan flyttes, og gam
   assert.equal(gen.upgradeParams({ species: 'archaeopteryx', look: 'plate' }).look, 'plate');
 });
 
+test('gaupe og storfugl er litografier uten streker i skyggen, så skyggen tegnes bare når lyset flyttes', () => {
+  const shaded = (params) => draw({ look: 'plate', ...params }).layers.some((l) => l.name === 'Lys og skygge' && l.polylines.length);
+  for (const species of ['lynx', 'capercaillie']) {
+    assert.equal(shaded({ species, plateTone: 'plate' }), false, species);
+    assert.equal(shaded({ species, plateTone: 'light' }), true, species);
+  }
+  assert.equal(shaded({ species: 'triceratops', plateTone: 'plate' }), true);
+});
+
 test('strekene i kobberstikkene møtes, ende mot ende eller ende mot strek', async () => {
   const { skeletonPlate } = await import('../core/skeletonPlates.js');
   for (const kind of ['triceratops', 'stegosaurus']) {

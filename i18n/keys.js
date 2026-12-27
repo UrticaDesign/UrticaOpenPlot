@@ -9330,7 +9330,7 @@ export const KEYS = [
 "Skyggen på knoklene",
 "Som i plansjen",
 "Fra lyset du flytter",
-"Som i plansjen: korte streker der originalen er mørk. Med eget lys regnes skyggen ut fra omrisset.",
+"Som i plansjen: korte streker der originalen er mørk. Gaupe og storfugl har ingen slike streker. Med eget lys regnes skyggen ut fra omrisset.",
 "Urfuglen ligger som i fossilet fra Berlin, med vingene spredt og nakken bøyd bakover. I den oppbygde tegningen er fjærene anslag. Bare antall svingfjær på hånden følger en kilde.",
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), tavle #, fri til all bruk. Skannet av Smithsonian Libraries, hos Internet Archive. Sporet strek for strek.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), plansje # (Triceratops prorsus) og plansje # (Stegosaurus ungulatus), fri til all bruk. Skannet av Harold B. Lee Library, hos Internet Archive. Sporet strek for strek.",

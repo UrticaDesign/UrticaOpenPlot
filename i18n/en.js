@@ -9329,7 +9329,7 @@ export const EN = [
 "Shading on the bones",
 "As on the plate",
 "From the light you move",
-"As on the plate: short lines where the original is dark. With your own light the shading is worked out from the outline.",
+"As on the plate: short lines where the original is dark. Lynx and capercaillie have no such strokes. With your own light the shading is worked out from the outline.",
 "The early bird lies as in the Berlin fossil, with its wings spread and its neck bent back. In the built-up drawing the feathers are estimates. Only the number of flight feathers on the hand follows a source.",
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), plate #, public domain. Scanned by Smithsonian Libraries, at the Internet Archive. Traced line by line.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), plate # (Triceratops prorsus) and plate # (Stegosaurus ungulatus), public domain. Scanned by Harold B. Lee Library, at the Internet Archive. Traced line by line.",

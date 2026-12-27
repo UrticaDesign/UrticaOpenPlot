@@ -9329,7 +9329,7 @@ export const SV = [
 "Skuggan på benen",
 "Som i planschen",
 "Från ljuset du flyttar",
-"Som i planschen: korta streck där originalet är mörkt. Med eget ljus räknas skuggan ut från konturen.",
+"Som i planschen: korta streck där originalet är mörkt. Lodjur och tjäder har inga sådana streck. Med eget ljus räknas skuggan ut från konturen.",
 "Urfågeln ligger som i fossilet från Berlin, med vingarna utbredda och nacken böjd bakåt. I den uppbyggda teckningen är fjädrarna uppskattade. Bara antalet vingpennor på handen följer en källa.",
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), plansch #, fri för all användning. Skannad av Smithsonian Libraries, hos Internet Archive. Spårad streck för streck.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), plansch # (Triceratops prorsus) och plansch # (Stegosaurus ungulatus), fri för all användning. Skannad av Harold B. Lee Library, hos Internet Archive. Spårad streck för streck.",

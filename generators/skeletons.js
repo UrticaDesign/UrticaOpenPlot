@@ -68,7 +68,7 @@ export const meta = {
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: built },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: SKELETON_FANTASIES, labels: FORMS, default: 'wings', showIf: (p) => built(p) && p.fantasy > 0 },
 
-    { key: 'plateTone', label: 'Skyggen på knoklene', type: 'select', options: ['plate', 'light'], labels: { plate: 'Som i plansjen', light: 'Fra lyset du flytter' }, default: 'plate', showIf: traced, noRandom: true, help: 'Som i plansjen: korte streker der originalen er mørk. Med eget lys regnes skyggen ut fra omrisset.' },
+    { key: 'plateTone', label: 'Skyggen på knoklene', type: 'select', options: ['plate', 'light'], labels: { plate: 'Som i plansjen', light: 'Fra lyset du flytter' }, default: 'plate', showIf: traced, noRandom: true, help: 'Som i plansjen: korte streker der originalen er mørk. Gaupe og storfugl har ingen slike streker. Med eget lys regnes skyggen ut fra omrisset.' },
     // Skyggen fra plansjen er fast. Lysfeltene vises når lyset kan flyttes
     ...lightFields(undefined, { shade: 'form' }).map((f) => (['lightDeg', 'lightHeightDeg', 'shadeAngleDeg', 'castShadow'].includes(f.key) ? { ...f, showIf: (p) => f.showIf(p) && !(traced(p) && p.plateTone === 'plate') } : f)),
 
@@ -196,7 +196,7 @@ function plateMake(p, b, { alone }) {
   return out;
 }
 const JOINT = 0.08; // mm. Den korteste biten som holder to streker sammen
-const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12, capercaillie: 13, lynx: 13 }; // Avstanden mellom skyggestrekene i plansjens egne mål
+const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12 }; // Avstanden mellom skyggestrekene i plansjens egne mål
 
 /** Eldre oppsett ble tegnet før plansjene kom, og skal se ut som før. */
 export const upgradeParams = (params) => (params.look === undefined ? { species: 'trex', ...params, look: 'built' } : params);
