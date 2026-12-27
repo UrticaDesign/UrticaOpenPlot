@@ -57,7 +57,9 @@ export function limb(pts, { flat = 1, pairs = false, ...o } = {}) {
     }
     return some.length ? limb(some, { flat, pairs: true, ...o }) : null;
   };
-  return { k: 0.05, ...o, ...(pts.length > 6 && { near }), box: [(x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0) / 2], d(x, y, z) {
+  // remap: det samme røret med punktene flyttet, så det kan dreies og skaleres uten å miste farten
+  const remap = (to, more = {}) => limb(pts.map(to), { flat, pairs, ...o, ...more });
+  return { k: 0.05, ...o, ...(pts.length > 6 && { near }), ...(flat === 1 && { remap }), box: [(x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0) / 2], d(x, y, z) {
     let best = Infinity;
     for (let i = 1; i < pts.length; i += pairs ? 2 : 1) {
       const [a, b] = [pts[i - 1], pts[i]];
@@ -101,10 +103,14 @@ export const slab = ([cx, cy, cz], [a, b, c], { round = 0.02, ...o } = {}) => ({
 /** Dreier en gruppe former om en loddrett akse gjennom (cx, cz), og flytter den. */
 export const spin = (list, a, [cx, cz] = [0, 0], [mx, my, mz] = [0, 0, 0]) => {
   const [c, s] = [Math.cos(a), Math.sin(a)];
-  return list.map(({ near, ...q }) => ({ ...q, box: [cx + (q.box[0] - cx) * c + mx, q.box[1] + my, q.box[2] + (Math.abs(s) + Math.abs(1 - Math.abs(c))) * 0.6], d(x, y, z) {
-    const [u, v] = [x - mx - cx, z - mz - cz];
-    return q.d(cx + u * c - v * s, y - my, cz + u * s + v * c);
-  } }));
+  return list.map(({ near, remap, ...q }) => {
+    // Et rundt rør dreies ved å flytte punktene i det
+    if (remap) return remap(([x, y, z, r]) => [cx + (x - cx) * c + (z - cz) * s + mx, y + my, cz - (x - cx) * s + (z - cz) * c + mz, r]);
+    return { ...q, box: [cx + (q.box[0] - cx) * c + mx, q.box[1] + my, q.box[2] + (Math.abs(s) + Math.abs(1 - Math.abs(c))) * 0.6], d(x, y, z) {
+      const [u, v] = [x - mx - cx, z - mz - cz];
+      return q.d(cx + u * c - v * s, y - my, cz + u * s + v * c);
+    } };
+  });
 };
 
 /**
@@ -120,14 +126,17 @@ export function sculpt(forms, { box, cell, depth = [-1.2, 1.2], warp = null, ski
   const [x0, y0] = [box.x - cell, box.y - cell];
   const z = new Float32Array(cols * rows).fill(NaN);
   const part = new Int16Array(cols * rows).fill(-1);
-  const parts = [...new Set(forms.map((f) => f.part ?? ''))];
+  // En form kan dele seg i flere deler etter stedet (pick), som rillene i en søyle. Da står navnene i f.parts
+  const parts = [...new Set(forms.flatMap((f) => [f.part ?? '', ...(f.parts ?? [])]))];
   const partOf = forms.map((f) => parts.indexOf(f.part ?? ''));
   const TILE = 12;
   const slack = warp ? 0.35 : 0;
   const here = [];
   let own = 0;
+  let at = [0, 0, 0];
   const near = (list, x, y, q) => {
     if (warp) [x, y, q] = warp(x, y, q);
+    at = [x, y, q];
     let v = 1e3;
     let least = 1e3;
     for (const i of list) {
@@ -168,7 +177,7 @@ export function sculpt(forms, { box, cell, depth = [-1.2, 1.2], warp = null, ski
         const v = near(list, x, y, q);
         if (v < cell * 0.12) {
           z[j * cols + i] = q;
-          part[j * cols + i] = partOf[own];
+          part[j * cols + i] = forms[own].pick ? parts.indexOf(forms[own].pick(...at)) : partOf[own];
           break;
         }
         q -= Math.max(v * (warp ? 0.6 : 0.9), cell * 0.1);
@@ -192,8 +201,12 @@ export function sculpt(forms, { box, cell, depth = [-1.2, 1.2], warp = null, ski
 }
 
 /** Kantene i figuren: omrisset, og der én del ligger foran en annen (hoppet i dybden er større enn jump). marked: delene som alltid får kant rundt seg. I figurens mål. */
-export function edges({ cols, rows, cell, x0, y0, z, part, parts }, { jump, marked = [], least = 0.04 }) {
+export function edges({ cols, rows, cell, x0, y0, z, part, parts }, { jump, marked = [], seams = [], fine = {}, least = 0.04 }) {
   const own = new Set(marked.map((name) => parts.indexOf(name)).filter((i) => i >= 0));
+  // seams: par av deler som får en linje der de møtes, som mellom leppene
+  const pairs = new Set(seams.flatMap(([a, b]) => [`${parts.indexOf(a)},${parts.indexOf(b)}`, `${parts.indexOf(b)},${parts.indexOf(a)}`]));
+  // fine: deler der også små trinn tegnes, som kanten på en fjær. { navn: minste trinn }
+  const step = parts.map((name) => fine[name] ?? jump);
   const outer = [];
   const inner = [];
   const put = (a, b, seg) => {
@@ -201,8 +214,8 @@ export function edges({ cols, rows, cell, x0, y0, z, part, parts }, { jump, mark
     const [p, q] = [Number.isNaN(u), Number.isNaN(v)];
     if (p && q) return;
     if (p !== q) outer.push(seg);
-    else if (part[a] !== part[b] && (own.has(part[a]) || own.has(part[b]))) inner.push(seg);
-    else if (Math.abs(u - v) > jump) inner.push(seg);
+    else if (part[a] !== part[b] && (own.has(part[a]) || own.has(part[b]) || pairs.has(`${part[a]},${part[b]}`))) inner.push(seg);
+    else if (Math.abs(u - v) > (part[a] === part[b] ? step[part[a]] : jump)) inner.push(seg);
   };
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const o = j * cols + i;

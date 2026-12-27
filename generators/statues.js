@@ -150,14 +150,18 @@ function make(p, b, { alone, avoid = null }) {
     });
     const body = bodyOf(g, { x: spot.x, y: spot.y, k });
     const move = (l) => l.map(([x, y]) => [spot.x + x * k, spot.y + y * k]);
-    const line = edges(g, { jump: 0.04, marked: ['eye', 'face'], least: 0.03 });
+    const line = edges(g, { jump: 0.04, marked: ['eye', 'iris', 'face', 'scroll'], seams: SEAMS, fine: { feather: 0.0095, wing: 0.0095 }, least: 0.03 });
     if (p.edges || !isLit(p)) {
       out.main.push(...line.outer.map(move));
       if (level > 1) out.inner.push(...line.inner.map(move));
     }
     const rings = line.outer.map(move).filter((l) => l.length > 8);
     if (rings.length) out.cells.push(...wholes(rings));
-    strokes(out, p, body, (q) => 0.06 + darkness(q.n, light) + q.deep * 11, createRng(seed + i * 17 + 3));
+    // Mellomtonene holdes lyse, som i marmor: bare det som vender bort fra lyset, og fordypningene, blir mørkt
+    strokes(out, p, body, (q) => {
+      const dark = darkness(q.n, light) ** 1.2;
+      return 0.05 + dark + q.deep * 10 * Math.min(1, 0.45 + dark);
+    }, createRng(seed + i * 17 + 3));
     if (p.backdrop !== 'none') out.back.push(...backdrop(p, spot, k, body, light));
   }
   return out;
@@ -227,6 +231,8 @@ function readStatue(p, b, img, o) {
   return got;
 }
 
+// Delene som får en linje der de møtes: leppene, lokkene i hår og manke, og rillene i en søyle
+const SEAMS = [['lip', 'lip2'], ['hair', 'hair2'], ['mane', 'mane2'], ['shaft', 'shaft2']];
 const CUTS = ['Strekretning 1', 'Strekretning 2', 'Strekretning 3', 'Strekretning 4'];
 export const generate = naturePattern({
   parts: [['main', 'Omriss'], ['inner', 'Kanter inni', '#33302c'], ['cut1', CUTS[0], '#3d3a36'], ['cut2', CUTS[1], '#5a4a3a'], ['cut3', CUTS[2], '#6b5a48'], ['cut4', CUTS[3], '#7d6d5a'], ['back', 'Bakgrunn', '#8c97a3']],

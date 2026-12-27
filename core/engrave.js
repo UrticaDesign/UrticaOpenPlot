@@ -3,10 +3,17 @@
 // svulme i skyggen, gå i bølger eller byttes med prikker. Legemet er { box, facing } som i core/shade.js, og tone(q, x, y)
 // sier hvor mørkt det er, fra 0 til 1. DOM-fri.
 
+import { gaussianBlur } from './imageFilters.js';
 import { resample, simplify } from './polyline.js';
 import { hatch } from './shade.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/**
+ * Lyse flater holdes rene: under en viss tone kommer det ingen streker, og de første, spredte strekene kommer
+ * nesten samtidig, så det ikke blir liggende enslige streker igjen i lyset.
+ */
+const clear = (t) => (t < 0.3 ? t : t < 0.4 ? 0.3 + (t - 0.3) * 2.2 : 0.52 + (t - 0.4) * 0.8);
+
 /** Vinklene til de fire strekretningene, i forhold til den første. */
 const TURNS = [0, 1.05, -0.62, Math.PI / 2 + 0.2];
 
@@ -31,10 +38,28 @@ export function engrave(solid, tone, { style = 'lines', layers = 2, sp = 0.7, an
   let low = Infinity;
   for (const q of g.at) if (q) low = Math.min(low, q.z);
   if (low === Infinity) return [];
-  // Tonen slås opp ved siden av høyden, så begge deler gjelder samme punkt
+  // Tonen regnes ut i rutenettet og jevnes litt ut, så strekene blir lange og hele i stedet for å hakke i overgangene
+  const { cols, rows, cellMm, x0, y0 } = g;
+  const raw = new Float32Array(cols * rows);
+  const on = new Float32Array(cols * rows);
+  g.at.forEach((q, o) => {
+    if (!q) return;
+    on[o] = 1;
+    raw[o] = clear(clamp(tone(q, x0 + ((o % cols) + 0.5) * cellMm, y0 + (Math.floor(o / cols) + 0.5) * cellMm), 0, 1));
+  });
+  const [soft, weight] = [gaussianBlur(raw, cols, rows, 1.1), gaussianBlur(on, cols, rows, 1.1)];
+  const darkAt = (x, y) => {
+    const [u, v] = [clamp((x - x0) / cellMm - 0.5, 0, cols - 1.001), clamp((y - y0) / cellMm - 0.5, 0, rows - 1.001)];
+    const [i, j] = [Math.floor(u), Math.floor(v)];
+    const [a, b] = [u - i, v - j];
+    const o = j * cols + i;
+    const mix = (f) => (f[o] * (1 - a) + f[o + 1] * a) * (1 - b) + (f[o + cols] * (1 - a) + f[o + cols + 1] * a) * b;
+    const n = mix(weight);
+    return n > 0.05 ? mix(soft) / n : 0;
+  };
   const facing = (x, y) => {
     const q = solid.facing(x, y);
-    return q && { ...q, dark: clamp(tone(q, x, y), 0, 1) };
+    return q && { ...q, dark: darkAt(x, y) };
   };
   g.at = g.at.map((q) => q && { ...q, dark: 1 });
   if (style === 'waves' || style === 'rings') {
@@ -48,11 +73,15 @@ export function engrave(solid, tone, { style = 'lines', layers = 2, sp = 0.7, an
     // Hver ny retning kommer først til når det er mørkere
     const from = k * (0.62 / Math.max(2, layers));
     const lines = hatch(g, facing, { angle: angle + TURNS[k], bulge: k === 3 ? bulge * 0.5 : bulge, sp, low, tone: (q) => (k ? (q.dark - from) * (1 / (1 - from)) * 1.08 : q.dark * 1.12) });
-    if (swell && k === 0) lines.push(...lines.flatMap((l) => thick(l, facing, pen)));
-    out.push(lines);
+    // Korte stumper fjernes: de leses som støy, ikke som skygge
+    const whole = lines.filter((l) => span(l) > Math.max(1.4, sp * 2.4));
+    if (swell && k === 0) whole.push(...whole.flatMap((l) => thick(l, facing, pen)));
+    out.push(whole);
   }
   return out;
 }
+
+const span = (l) => l.reduce((m, q, i) => (i ? m + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0), 0);
 
 const sideOf = (pts, i) => {
   const [a, b] = [pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, i + 1)]];
