@@ -1,7 +1,7 @@
 // tools/build-guide-images.mjs
 // Bildene i brukerveiledningen: et eksempel av hver algoritme (docs/guide/thumbs) og skjermbilder på hvert
 // språk med nummererte merker (docs/guide/shots). Kjøres når utseendet eller algoritmene endres.
-//   node tools/build-guide-images.mjs [thumbs] [shots] [språk …]
+//   node tools/build-guide-images.mjs [thumbs [only=id,id]] [shots] [språk …]
 // Krever playwright, og python3 med Pillow for å gjøre eksempelbildene små.
 
 import fs from 'node:fs';
@@ -50,12 +50,14 @@ async function settled(page) {
 }
 
 // Disse viser ingenting riktig uten egne kartdata, og får en merknad i stedet for et bilde
-const NEEDS_FILE = new Set(['streetMap', 'figureGround', 'gpxTrack']);
+const NEEDS_FILE = new Set(['gpxTrack']);
+// only=streetMap,figureGround lager bare disse eksempelbildene på nytt
+const only = args.find((a) => a.startsWith('only='))?.slice(5).split(',');
 
 async function thumbs() {
   const dir = path.join(root, 'docs/guide/thumbs');
   fs.mkdirSync(dir, { recursive: true });
-  const ids = GROUPS.flatMap((g) => g[1]).filter((id) => !NEEDS_FILE.has(id));
+  const ids = GROUPS.flatMap((g) => g[1]).filter((id) => !NEEDS_FILE.has(id) && (!only || only.includes(id)));
   const work = async () => {
     const page = await open('nb', 1);
     const view = await browser.newPage({ viewport: { width: 252, height: 324 } });

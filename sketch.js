@@ -1083,7 +1083,9 @@ async function ensureMapData() {
       }
     }
     if (mapFile) {
-      ways = ways.concat(mapFile.ways);
+      // Har filen veier (hus, vann …) selv, brukes de i stedet for områdets egne, så ingenting tegnes dobbelt
+      const own = new Set(mapFile.ways.map((w) => w.kind).filter((k) => k !== 'protected' && k !== 'other'));
+      ways = ways.filter((w) => !own.has(w.kind)).concat(mapFile.ways);
       if (!preset && mapFile.name) name = mapFile.name;
     }
     if (mapKey() === key) mapData = { id: key, name, dem, ways, ...extra, tracks: mapFile?.tracks || [], points: mapFile?.points || [], failed };

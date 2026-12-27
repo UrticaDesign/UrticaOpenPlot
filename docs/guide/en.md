@@ -267,22 +267,24 @@ In [[gen:tspArt]], [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste
 ### Make a map {#kartlag}
 
 1. Choose the area [[Kart og landskap]] and a map algorithm.
-2. Choose a place under [[Område]] in the [[Kart]] section. The ready-made areas come with elevation data.
-3. Open [[Område, målestokk, form og pynt]] and set the radius or scale, the shape and what is written on the map.
-4. If you want another place, search for it and press [[Hent kartdata]]. The search covers Norway, Sweden and Denmark.
+2. Choose a place under [[Område]] in the [[Kart]] section. The ready-made areas come with elevation data, roads, water, buildings, nature and place names.
+3. Under [[Tekst på kartet]] you write your own heading and choose how many place names are shown. Open [[Målestokk, form og pynt]] for the scale, the shape and the scale bar.
+4. If you want another place, open [[Andre steder: søk, hent eller last opp]], search for it and press [[Hent kartdata]]. The search covers Norway, Sweden and Denmark.
+
+**Edit the place names:** Choose [[De viktigste]], [[Flere]] or [[Alle]] under [[Stedsnavn på kartet]]. Then you can drag a name in the drawing to move it, and rewrite, remove or add names under [[Rediger stedsnavnene]]. The names come from OpenStreetMap, and the source is written on the map.
 
 | Map | Data it needs |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Elevation data, included with the ready-made areas |
-| [[gen:streetMap]], [[gen:figureGround]] | Street data, fetched online or from a file |
+| [[gen:streetMap]], [[gen:figureGround]] | Street data, included with the ready-made areas |
 | [[gen:gpxTrack]] | A GPX file from a trip |
-| [[gen:orienteeringMap]] | Elevation data. Paths and open land also need street data |
+| [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
 
 ### Get street data yourself {#osm}
 
-If [[Hent kartdata]] does not work, you can download a file and use that:
+The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that:
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
@@ -669,7 +671,7 @@ The drawings you make are yours.
 | The lines are broken into small pieces | Increase [[Hold svake streker sammen]] and [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Many small specks | Increase [[Fjern flekker mindre enn (mm²)|short]]. |
 | The seed changes nothing | The algorithm does not use randomness. Change the settings instead. |
-| The map has no streets | Get street data, see [Get street data yourself](#osm). |
+| The map has no streets | Choose a ready-made area, or get street data, see [Get street data yourself](#osm). |
 | The drawing has the wrong size in Inkscape | Check the paper format in both programs, and that the file was not scaled on import. |
 | The colours do not line up | Turn on registration marks, and do not move the sheet between the layers. |
 | The ballpoint pen starts without ink | Use [[Prøvestrek i margen før hvert lag]] or [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |
