@@ -7323,4 +7323,9 @@ export const SV = [
 "Visa strecken ovanpå kolteckningen",
 "Vad som visas på ritningen",
 "Ger teckningen ljus och skugga. Tryck på knappen som föreslår skugga, eller välj vad skuggan ska ligga på och sedan ett färdigt uttryck.",
+"Får teckningen att se ut som om den är ritad för hand. Välj en av de åtta händerna och justera sedan hur mycket den ska märkas.",
+"Bestämmer hur lugnt eller oroligt strecket är: om det svänger, darrar, böjer sig eller blir bredare på mitten.",
+"Bestämmer vad handen gör där streck möts och slutar: går förbi hörnet, rundar av det eller gör en liten krok.",
+"Ger luft där pennan lyfts och låter vissa streck ritas flera gånger, som när man skissar.",
+"Lägger till små påhitt: krusiduller, hjärtan eller stjärnor i slutet av strecken, bläckprickar och tunna hjälpstreck.",
 ];

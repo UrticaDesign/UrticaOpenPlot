@@ -7324,4 +7324,9 @@ export const KEYS = [
 "Vis strekene oppå kulltegningen",
 "Hva som vises på tegningen",
 "Gir tegningen lys og skygge. Trykk på knappen som foreslår skygge, eller velg hva skyggen skal ligge på, og så et ferdig uttrykk.",
+"Får tegningen til å se ut som den er tegnet for hånd. Velg en av de åtte hendene, og juster så hvor mye den skal merkes.",
+"Bestemmer hvor rolig eller urolig streken er: om den svinger, skjelver, bøyer seg eller blir bredere på midten.",
+"Bestemmer hva hånden gjør der streker møtes og slutter: går forbi hjørnet, runder det av eller lager en liten krok.",
+"Gir luft der pennen løftes, og lar noen streker bli tegnet flere ganger, slik man gjør når man skisser.",
+"Legger til små påfunn: krøller, hjerter eller stjerner i enden av strekene, blekkprikker og tynne hjelpestreker.",
 ];

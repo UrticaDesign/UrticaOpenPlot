@@ -82,6 +82,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Velg hånd',
+    about: 'Får tegningen til å se ut som den er tegnet for hånd. Velg en av de åtte hendene, og juster så hvor mye den skal merkes.',
     params: [
       { key: 'handStyle', label: 'Tegnet med', type: 'select', options: HAND_STYLES, labels: HAND_LABELS, default: 'none', help: 'Virker på alt som tegnes, uansett algoritme: mønster, fyll, skygge, tekst og ramme. Signatur, merker og QR-kode endres ikke.', helpByValue: { calm: 'Som en rolig, øvd hånd: strekene lever litt, og hjørnene møtes nesten.', sketch: 'Strekene går forbi hjørnene, og mange av dem tegnes en gang til.', playful: 'Svingete streker, luft der pennen løftes, og en krøll her og der.', architect: 'Rette, sikre streker som krysser i hjørnene, med tynne hjelpestreker i et eget lag.', quick: 'Fort gjort: små detaljer hoppes over, hjørnene blir runde, og pennen slenger når den løftes.', child: 'Store svinger, skjeve linjer og former som ikke helt går opp.', nervous: 'Tett, fin skjelving og korte strøk.', ink: 'Strekene er bredest på midten, som når splitten i pennen åpner seg. Strøket går fram og tilbake for å bli bredt.' } },
       { key: 'handAmountPct', label: 'Hvor håndtegnet (%)', type: 'range', min: 10, max: 250, step: 5, default: 100, showIf: handOn },
@@ -93,6 +94,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Hånden: strekens liv',
+    about: 'Bestemmer hvor rolig eller urolig streken er: om den svinger, skjelver, bøyer seg eller blir bredere på midten.',
     params: [
       { key: 'handDriftMm', label: 'Sving i hele tegningen (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.4, showIf: handOn },
       { key: 'handDriftScaleMm', advanced: true, label: 'Lengden på svingene (mm)', type: 'range', min: 5, max: 150, step: 1, default: 32, showIf: handOn },
@@ -106,6 +108,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Hånden: hjørner og ender',
+    about: 'Bestemmer hva hånden gjør der streker møtes og slutter: går forbi hjørnet, runder det av eller lager en liten krok.',
     params: [
       { key: 'handCornersMm', label: 'Strekene går forbi hjørnene (mm)', type: 'range', min: 0, max: 15, step: 0.05, default: 0.35, showIf: handOn },
       { key: 'handCornerRoundMm', advanced: true, label: 'Runde hjørner uten å løfte pennen (mm)', type: 'range', min: 0, max: 20, step: 0.1, default: 0, showIf: handOn, help: 'Over 0 tegnes hjørnene i én bevegelse, og strekene går ikke lenger forbi dem.' },
@@ -116,6 +119,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Hånden: luft og gjentakelser',
+    about: 'Gir luft der pennen løftes, og lar noen streker bli tegnet flere ganger, slik man gjør når man skisser.',
     params: [
       { key: 'handLiftMm', label: 'Løft pennen omtrent hver (mm, 0 = aldri)', type: 'range', min: 0, max: 400, step: 1, default: 0, showIf: handOn },
       { key: 'handGapMm', advanced: true, label: 'Luften der pennen løftes (mm)', type: 'range', min: 0, max: 15, step: 0.1, default: 1, showIf: (g) => handOn(g) && g.handLiftMm > 0 },
@@ -127,6 +131,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Hånden: krøller og påfunn',
+    about: 'Legger til små påfunn: krøller, hjerter eller stjerner i enden av strekene, blekkprikker og tynne hjelpestreker.',
     params: [
       { key: 'handCurls', label: 'Antall krøller på tegningen', type: 'range', min: 0, max: 300, step: 1, default: 0, showIf: handOn },
       { key: 'handCurlStyle', label: 'Slags krøll', type: 'select', options: HAND_CURLS, labels: { spiral: 'Spiral', loop: 'Løkker', wave: 'Bølge', heart: 'Hjerte', star: 'Stjerne', mixed: 'Blandet' }, default: 'spiral', showIf: (g) => handOn(g) && g.handCurls > 0 },

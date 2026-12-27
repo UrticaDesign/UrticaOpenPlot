@@ -7323,4 +7323,9 @@ export const EN = [
 "Show the lines on top of the charcoal drawing",
 "What is shown on the drawing",
 "Gives the drawing light and shade. Press the button that suggests shading, or choose what to shade and then a ready-made look.",
+"Makes the drawing look drawn by hand. Choose one of the eight hands, then adjust how strongly it shows.",
+"Sets how calm or restless the line is: whether it sways, trembles, bends or gets wider in the middle.",
+"Sets what the hand does where lines meet and end: runs past the corner, rounds it off or makes a small hook.",
+"Leaves gaps where the pen lifts, and lets some lines be drawn more than once, as you do when sketching.",
+"Adds small whims: curls, hearts or stars at the ends of the lines, ink dots and thin construction lines.",
 ];

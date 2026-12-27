@@ -7323,4 +7323,9 @@ export const DA = [
 "Vis stregerne oven på kultegningen",
 "Hvad der vises på tegningen",
 "Giver tegningen lys og skygge. Tryk på knappen, der foreslår skygge, eller vælg, hvad skyggen skal ligge på, og så et færdigt udtryk.",
+"Får tegningen til at se ud, som om den er tegnet i hånden. Vælg en af de otte hænder, og juster så, hvor meget den skal kunne mærkes.",
+"Bestemmer, hvor rolig eller urolig stregen er: om den svinger, ryster, bøjer sig eller bliver bredere på midten.",
+"Bestemmer, hvad hånden gør, hvor streger mødes og slutter: går forbi hjørnet, runder det af eller laver en lille krog.",
+"Giver luft, hvor pennen løftes, og lader nogle streger blive tegnet flere gange, som når man skitserer.",
+"Tilføjer små påfund: krøller, hjerter eller stjerner for enden af stregerne, blækprikker og tynde hjælpestreger.",
 ];

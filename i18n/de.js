@@ -7323,4 +7323,9 @@ export const DE = [
 "Die Striche über der Kohlezeichnung zeigen",
 "Was auf der Zeichnung gezeigt wird",
 "Gibt der Zeichnung Licht und Schatten. Tippe auf den Knopf, der Schatten vorschlägt, oder wähle, worauf der Schatten liegen soll, und dann einen fertigen Ausdruck.",
+"Lässt die Zeichnung wie von Hand gezeichnet aussehen. Wähle eine der acht Hände und stelle dann ein, wie stark man sie sieht.",
+"Bestimmt, wie ruhig oder unruhig der Strich ist: ob er schwingt, zittert, sich biegt oder in der Mitte breiter wird.",
+"Bestimmt, was die Hand tut, wo Striche sich treffen und enden: über die Ecke hinausgehen, sie abrunden oder einen kleinen Haken machen.",
+"Lässt Luft, wo der Stift abhebt, und zeichnet manche Striche mehrmals, wie beim Skizzieren.",
+"Fügt kleine Einfälle hinzu: Kringel, Herzen oder Sterne am Ende der Striche, Tintenpunkte und dünne Hilfsstriche.",
 ];
