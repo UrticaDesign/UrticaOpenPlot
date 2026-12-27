@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '564eb3ebbf13';
+const VERSION = '38e2f3838835';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-d92833241e8e';
+const GUIDE = 'urtica-openplot-guide-a17a74fa6e64';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -363,6 +363,7 @@ const FILES = ["./",
   "docs/guide/thumbs/cityMap.jpg",
   "docs/guide/thumbs/coastline.jpg",
   "docs/guide/thumbs/cobbles.jpg",
+  "docs/guide/thumbs/coins.jpg",
   "docs/guide/thumbs/colorLayer.jpg",
   "docs/guide/thumbs/concentricRings.jpg",
   "docs/guide/thumbs/cones.jpg",
@@ -420,6 +421,7 @@ const FILES = ["./",
   "docs/guide/thumbs/reliefMap.jpg",
   "docs/guide/thumbs/rhythm.jpg",
   "docs/guide/thumbs/riverMap.jpg",
+  "docs/guide/thumbs/rockArt.jpg",
   "docs/guide/thumbs/sandLines.jpg",
   "docs/guide/thumbs/schotter.jpg",
   "docs/guide/thumbs/scribbleSketch.jpg",
@@ -458,6 +460,7 @@ const FILES = ["./",
   "docs/guide/thumbs/watercolorWash.jpg",
   "docs/guide/thumbs/wireframe3d.jpg",
   "docs/guide/thumbs/wood.jpg",
+  "docs/guide/thumbs/woodCarving.jpg",
   "docs/guide/thumbs/worldMap.jpg",
   "assets/urtica-design-logo.png",
   "assets/demo-ammonite.jpg"];
@@ -481,7 +484,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=d92833241e8e', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=a17a74fa6e64', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
