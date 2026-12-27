@@ -51,6 +51,9 @@ export const meta = {
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: [...SHELL_FANTASIES, 'mixed'], labels: { twist: 'Vridd: ribbene og åpningen vrir seg', spikes: 'Lange pigger', uncoil: 'Løs spiral: omgangene slipper hverandre', frill: 'Bølger og krusete kanter', mixed: 'Ulikt for hvert skjell' }, default: 'twist', showIf: (p) => isShaped(p) && p.fantasy > 0 },
 
+    { key: 'look', label: 'Tegnemåte', type: 'select', options: ['natural', 'simple'], labels: { natural: 'Naturtro: korte streker etter lys, relieff og farge', simple: 'Enkel: rene linjer' }, default: 'natural', showIf: solid, help: 'Naturtro gir ujevne ribber og ører, og mørkere streker i furene. Enkel gir få, hele linjer og passer til tykk penn og kutting.' },
+    { key: 'strokeMm', label: 'Avstand mellom strekene (mm)', type: 'range', min: 0.35, max: 3, step: 0.05, default: 0.7, showIf: (p) => solid(p) && p.look === 'natural' && Number(p.detail) > 1 },
+
     ...lightFields(),
 
     { type: 'heading', label: 'Form på skjellet' },
@@ -70,6 +73,9 @@ export const meta = {
   ],
 };
 
+/** Oppsett som er lagret før «Tegnemåte» kom, tegnes som før. */
+export const upgradeParams = (params) => (params.look === undefined ? { ...params, look: 'simple' } : params);
+
 function make(p, b, { alone }) {
   const seed = Math.round(p.shellVariation) * 43;
   const rng = createRng(seed);
@@ -88,6 +94,7 @@ function make(p, b, { alone }) {
     const form = own.pick(SHELL_FANTASIES);
     const s = shell(kind, {
       ribs: Math.round(p.ribs), lines: p.lines, level: Number(p.detail), mm: tall / (beach ? 1.3 : 1), cells: p.shellFill !== 'none',
+      look: p.look, strokeMm: p.strokeMm, lightDeg: p.lightDeg, lightHeightDeg: p.lightHeightDeg,
       view: p.view, age: vary(p.agePct / 100, 0.5, 0, 1), fat: vary(p.widthPct / 100, 0.14, 0.5, 1.6), wobble: vary(p.wobblePct / 100, 0.5, 0, 2), worn: vary(p.wornPct / 100, 0.35, 0, 1),
       marks: p.marks === 'none' && own.random() < differ * 0.4 ? mark : p.marks, fantasy: p.fantasy / 100, fantasyForm: p.fantasyForm === 'mixed' ? form : p.fantasyForm,
       rng: createRng(seed + i * 17), noise: createNoise(seed + i * 17),

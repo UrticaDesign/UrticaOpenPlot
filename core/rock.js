@@ -259,6 +259,7 @@ export function granite(b, { size, dark = 0.2, uneven = 1, level = 3, fantasy = 
     if (ring.length < 4) return;
     const [mx, my] = centroid(body);
     const far = body.reduce((m, q) => Math.max(m, Math.hypot(q[0] - mx, q[1] - my)), 0);
+    if (level === 1 && far < size * 0.55) return; // bare de store kornene
     if (kind === 'quartz') {
       if (rng.bool(0.5)) out.fine.push(...clipToShape([bow(mx, my, far, rng.range(0, 3.1), rng)], [ring]));
       return;

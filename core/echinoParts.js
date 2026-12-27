@@ -51,37 +51,71 @@ export function along(path, t) {
 }
 export const circle = ([x, y], r, n = 18, turn = 0) => Array.from({ length: n + 1 }, (_, i) => [x + r * Math.cos(turn + (i / n) * TAU), y + r * Math.sin(turn + (i / n) * TAU)]);
 
+const bell = (x, w) => Math.exp(-((x / w) ** 2));
+/** Halv bredde langs en pigg, fra festet (t = 0) til spissen (1), der 1 er den største bredden. */
+const PROFILES = {
+  // Smal ved leddet, en krage like over, og så jevnt spissere
+  point: (t) => (0.8 + 0.2 * bell(t - 0.08, 0.06)) * (1 - 0.82 * t ** 1.25),
+  // Kort og butt, nesten like tykk hele veien
+  peg: (t) => (0.7 + 0.3 * bell(t - 0.1, 0.08)) * (1 - 0.25 * t ** 2),
+  // Som et penneskaft: smal hals, tykkest nederst på skaftet, og en tverr ende som er litt utvidet
+  blunt: (t) => 0.55 + 0.45 * clamp((t - 0.05) * 9, 0, 1) - 0.5 * clamp(t - 0.15, 0, 1) + 0.1 * clamp((t - 0.95) * 20, 0, 1),
+  // Som en griffel: hals, og så bredere mot en flat og avrundet ende
+  paddle: (t) => 0.42 + 0.58 * clamp((t - 0.04) * 1.5, 0, 1) ** 0.6 - 0.22 * clamp((t - 0.86) * 7, 0, 1) ** 2,
+  club: (t) => 0.32 + 0.68 * clamp((t - 0.28) * 3.2, 0, 1) ** 0.8 * Math.sqrt(clamp((1.01 - t) * 3.4, 0, 1)),
+};
+export const SPINE_SHAPES = Object.keys(PROFILES);
+
 /**
  * En pigg fra base til tip på arket. Smale pigger blir én strek.
- * shape: 'point' (spiss), 'blunt' (jevn og butt) eller 'club' (som en klubbe på et skaft)
+ * shape: se PROFILES. bend: hvor mye den bøyer av (del av lengden). thorns: rader med torner. facet: en kant langs piggen
  */
-export function spine(base, tip, { w, z, shape = 'point', mm, stripes = 0, ridges = 0, fantasy = 0, form = '', rng }) {
+export function spine(base, tip, { w, z, shape = 'point', mm, stripes = 0, ridges = 0, thorns = 0, facet = false, bend = 0, fantasy = 0, form = '', rng }) {
   const [dx, dy] = [tip[0] - base[0], tip[1] - base[1]];
   const l = Math.hypot(dx, dy);
   const a = Math.atan2(dy, dx);
   const out = [];
-  const path = Array.from({ length: 9 }, (_, i) => [base[0] + (dx * i) / 8, base[1] + (dy * i) / 8]);
-  const wide = shape === 'club' ? (t) => w * (0.32 + 0.68 * clamp((t - 0.28) * 3.2, 0, 1) ** 0.8 * Math.sqrt(clamp((1.08 - t) * 2.6, 0, 1))) : shape === 'blunt' ? (t) => w * (0.62 + 0.38 * Math.sin(Math.PI * clamp(t * 1.15, 0, 1)) - 0.12 * t) : (t) => w * (1 - 0.9 * t);
-  if (w * 2 * mm < 0.55 || l < 1e-6) out.push({ z, lines: [['spines', [base, tip]]] });
+  const steps = Math.abs(bend) > 0.01 && l * mm > 1.5 ? 10 : 8;
+  const path = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const off = bend * l * t * t;
+    return [base[0] + dx * t - Math.sin(a) * off, base[1] + dy * t + Math.cos(a) * off];
+  });
+  if (w * 2 * mm < 0.55 || l < 1e-6) out.push({ z, lines: [['spines', Math.abs(bend) * l * mm > 0.08 ? path.filter((_, i) => i % 2 === 0) : [path[0], path.at(-1)]]] });
   else {
+    const profile = PROFILES[shape];
+    // Ingen pigg er dreid på en benk: tykkelsen skifter litt, og festet er rundt
+    const [p1, p2, p3] = [rng.range(0, TAU), rng.range(5, 9), shape === 'point' ? 0.02 : 0.055];
+    const wide = (t) => w * Math.max(0.06, profile(t)) * (1 + p3 * (Math.sin(p1 + t * p2) + 0.5 * Math.sin(p1 * 3 + t * p2 * 2.7))) * Math.sqrt(clamp(0.12 + t * 30, 0, 1));
+    const fine = [0, 0.005, 0.014, 0.03, ...Array.from({ length: 20 }, (_, i) => 0.06 + i * 0.0465), 0.97, 0.985, 0.995, 1].map((t) => ({ t, p: along(path, t).p }));
     const lines = [];
+    const edge = (t, k) => {
+      const q = along(path, t);
+      return [q.p[0] - Math.sin(q.a) * wide(t) * k, q.p[1] + Math.cos(q.a) * wide(t) * k];
+    };
     const cross = (t) => {
-      const { p } = along(path, t);
-      const [c, s] = [-Math.sin(a) * wide(t), Math.cos(a) * wide(t)];
-      return [-1, -0.5, 0, 0.5, 1].map((k) => [p[0] + c * k + Math.cos(a) * w * 0.35 * (1 - k * k), p[1] + s * k + Math.sin(a) * w * 0.35 * (1 - k * k)]);
+      const { a: turn } = along(path, t);
+      return [-1, -0.5, 0, 0.5, 1].map((k) => { const q = edge(t, k); return [q[0] + Math.cos(turn) * w * 0.35 * (1 - k * k), q[1] + Math.sin(turn) * w * 0.35 * (1 - k * k)]; });
     };
     // Kragen nederst på piggen, og lyse og mørke ringer hos arter som har det
-    if (l > w * 4) lines.push(['fine', cross(0.07)]);
-    for (let i = 1; i <= stripes; i++) lines.push(['fine', cross(0.07 + (0.88 * i) / (stripes + 1))], ['fine', cross(0.095 + (0.88 * i) / (stripes + 1))]);
+    if (l > w * 4 && w * mm > 0.8) lines.push(['fine', cross(0.07)]);
+    // Ringene er aldri helt jevne: de blir tettere mot enden
+    for (let i = 1; i <= stripes; i++) {
+      const t = 0.1 + 0.86 * (i / (stripes + 1)) ** 0.85;
+      lines.push(['fine', cross(t)], ['fine', cross(t + 0.028)]);
+    }
+    if (facet && w * mm > 0.9) lines.push(['fine', Array.from({ length: 9 }, (_, j) => edge(mix(0.12, 0.93, j / 8), facet))]);
     if (ridges && w * mm > 1.1) for (let i = 0; i < ridges; i++) {
       const k = ((i + 0.5) / ridges) * 2 - 1;
-      lines.push(['fine', Array.from({ length: 7 }, (_, j) => {
-        const t = mix(shape === 'club' ? 0.42 : 0.14, 0.93, j / 6);
-        const { p } = along(path, t);
-        return [p[0] - Math.sin(a) * wide(t) * k * 0.86, p[1] + Math.cos(a) * wide(t) * k * 0.86];
-      })]);
+      lines.push(['fine', Array.from({ length: 7 }, (_, j) => edge(mix(shape === 'club' ? 0.42 : 0.14, 0.93, j / 6), k * 0.86))]);
     }
-    out.push({ ring: band(path, wide, shape === 'point' ? 'point' : 'round'), z, key: 'spines', lines });
+    if (thorns && w * mm > 0.7) for (let i = 0; i < thorns; i++) {
+      // Rader med små torner langs skaftet, forskjøvet fra rad til rad
+      const k = Math.sin((((i + 0.5) / thorns) * 2 - 1) * 1.25) * 0.9;
+      const every = Math.max(0.05, 1.5 / (l * mm));
+      for (let t = 0.16 + (i % 2) * every * 0.5; t < 0.95; t += every) lines.push(['fine', [edge(t, k), edge(Math.min(0.97, t + every * 0.42), k * 1.04)]]);
+    }
+    out.push({ ring: band(fine.map((q) => q.p), (u) => wide(fine[Math.round(u * (fine.length - 1))].t), shape === 'point' ? 'point' : shape === 'blunt' ? 'flat' : 'round'), z, key: 'spines', lines });
   }
   if (fantasy > 0) out.push(...dream(path, l, a, { fantasy, form, z, mm, w, rng }));
   return out;

@@ -35,6 +35,7 @@ const OWN_SOURCE_HELP = 'Mønstre som har sitt eget fyll, for eksempel Truchet, 
 export const GLOBAL_SECTIONS = [
   {
     title: 'Form (avgrens mønsteret)',
+    about: 'Klipper tegningen til en form, for eksempel en sirkel, et hjerte eller en bokstav. Velg form først, og juster så størrelse og kant.',
     params: [
       { key: 'shapeType', label: 'Form', type: 'select', options: SHAPES, labels: SHAPE_LABELS, default: 'none' },
       { key: 'shapeText', label: 'Teksten', type: 'text', default: 'ABC', showIf: { shapeType: 'text' }, help: 'Én bokstav, et ord eller et navn. Bruk | for ny linje, for eksempel «GOD|JUL».' },
@@ -74,6 +75,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Streker: forstyrrelser, hjørner og noder',
+    about: 'Gjør rette og jevne streker mer levende: skjelvende, bølgete, brutte eller med runde hjørner. Velg én type, og øk styrken litt om gangen.',
     params: [
       { key: 'fxLayers', label: 'Gjelder for', type: 'select', options: ['all', '1', '2', '3', '4', '5', '6', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'], labels: { all: 'Alle lag', 1: 'Bare lag 1', 2: 'Bare lag 2', 3: 'Bare lag 3', 4: 'Bare lag 4', 5: 'Bare lag 5', 6: 'Bare lag 6', x1: 'Alle unntatt lag 1', x2: 'Alle unntatt lag 2', x3: 'Alle unntatt lag 3', x4: 'Alle unntatt lag 4', x5: 'Alle unntatt lag 5', x6: 'Alle unntatt lag 6' }, default: 'all', help: 'Velg «Bare lag 2» for å gi bare det laget forstyrrelser og noder, eller «Alle unntatt lag 1» for å holde lag 1 med rene linjer.' },
       { type: 'heading', label: 'Forstyrrelse 1' },
@@ -125,6 +127,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Fyll og skravering',
+    about: 'Fyller flatene i tegningen med linjer, prikker eller mønstre. Slå på fyllet, velg hva som skal fylles, og bestem mønster og avstand.',
     params: [
       { key: 'fillShow', label: 'Vis', type: 'select', options: ['design', 'both', 'fill'], labels: { design: 'Bare design (ingen fyll)', both: 'Design og fyll', fill: 'Bare fyll' }, default: 'design' },
       { key: 'fillSource', label: 'Hva fylles', type: 'select', options: ['faces', 'closed', 'shape', 'area', 'own', ...KNOT_SOURCES], labels: { faces: 'Rommene mellom strekene', closed: 'Lukkede former i tegningen', shape: 'Formen fra Form-seksjonen', area: 'Hele tegneområdet', own: 'Mønsterets egne felt (fliser, ruter, celler …)', band: 'Keltisk knute: inni båndet', holes: 'Keltisk knute: rommene mellom båndene', bandholes: 'Keltisk knute: båndet og rommene mellom' }, default: 'faces', showIf: { fillShow: '!design' }, helpByValue: { own: OWN_SOURCE_HELP, ...Object.fromEntries(KNOT_SOURCES.map((k) => [k, KNOT_SOURCE_HELP])) } },
@@ -134,7 +137,7 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillHoles', label: 'Former inni former', type: 'select', options: ['each', 'evenodd'], labels: { each: 'Hver form fylles for seg', evenodd: 'Hull blir tomme (annenhver ring)' }, default: 'each', showIf: { fillShow: '!design', fillSource: 'closed' } },
       { key: 'fillMinAreaMm2', label: 'Minste form som fylles (mm²)', type: 'range', min: 0, max: 400, step: 1, default: 4, showIf: { fillShow: '!design', fillSource: ['faces', 'closed'] } },
       { key: 'fillBackground', label: 'Fyll også rommet rundt alt (bakgrunnen)', type: 'checkbox', default: false, showIf: { fillShow: '!design', fillSource: 'faces' } },
-      { key: 'fillFaceResolutionMm', label: 'Nøyaktighet for rommene (grov ← → fin)', reverse: true, type: 'range', min: 0.2, max: 1.5, step: 0.05, default: 0.35, showIf: { fillShow: '!design', fillSource: 'faces' } },
+      { key: 'fillFaceResolutionMm', label: 'Nøyaktighet for rommene (fin ← → grov)', type: 'range', min: 0.2, max: 1.5, step: 0.05, default: 0.35, showIf: { fillShow: '!design', fillSource: 'faces' } },
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
       { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
@@ -159,6 +162,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Papir & layout',
+    about: 'Her velges papiret du skal tegne på: størrelse, retning, marger og farge. Bruk samme mål som arket som ligger i plotteren.',
     params: [
       { key: 'paperFormat', label: 'Format', type: 'select', options: PAPER_FORMAT_IDS, labels: PAPER_FORMAT_LABELS, default: 'A4' },
       { key: 'paperCustomWidthMm', label: 'Eget format: bredde (mm)', type: 'range', min: 30, max: 1000, step: 1, default: 210, showIf: { paperFormat: 'custom' } },
@@ -188,6 +192,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Harmoniske proporsjoner',
+    about: 'Hjelper deg å plassere og balansere tegningen, for eksempel etter det gylne snitt. Her kan den også speiles rundt midten.',
     params: [
       { key: 'propRule', label: 'Regel', type: 'select', options: PROPORTION_IDS, labels: PROPORTION_LABELS, default: 'none', help: 'Klassiske forhold som oppleves harmoniske. Regelen kan forme tegneområdet, vise hjelpelinjer og styre terningen. Kildene står under Kreditering.' },
       { key: 'propShapeArea', label: 'Form tegneområdet etter regelen', type: 'checkbox', default: false, showIf: (g) => g.propRule && g.propRule !== 'none' },
@@ -270,6 +275,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Simulering av plottet',
+    about: 'Viser på skjermen hvordan plotteren kommer til å tegne, strek for strek. Tegningen og filen endres ikke.',
     params: [
       { key: 'simMode', label: 'Slik vises simuleringen', type: 'select', options: ['lines', 'pen', 'ink', 'order', 'density'], labels: { lines: 'Strekene kommer etter hvert', pen: 'Med pennen og luftbevegelsene', ink: 'Blekk på papir (penntype og overlapp)', order: 'Rekkefølgen i farger (blå først, rød sist)', density: 'Tetthet: der pennen går over samme sted flere ganger' }, default: 'pen', previewOnly: true, help: 'Bare på skjermen. Fanger opp hvor pennen går, hvor lang tid det tar, og hvor streker legger seg oppå hverandre før du plotter.' },
       { key: 'playbackProgress', label: 'Hvor langt plottet har kommet (%)', type: 'range', min: 0, max: 100, step: 0.1, default: 100, previewOnly: true },
@@ -280,6 +286,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Ramme & merker',
+    about: 'Tegner en ramme rundt motivet. Her finnes også små merker som hjelper deg å legge arket likt ved pennbytte, og å skjære eller brette det.',
     params: [
       { key: 'showFrame', label: 'Vis ramme', type: 'checkbox', default: false },
       { key: 'frameInFile', label: 'Ta med rammen i filen (av = bare synlig på skjermen)', type: 'checkbox', default: true, showIf: { showFrame: true }, help: 'Slå av for å se hvordan tegningen tar seg ut med ramme, uten at rammen plottes.' },
@@ -328,6 +335,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Signatur',
+    about: 'Skriver navnet ditt under motivet, i margen. Skriv teksten selv, eller last opp din egen underskrift.',
     params: [
       { key: 'showSignature', label: 'Skriv signatur i margen', type: 'checkbox', default: false },
       { key: 'signatureSource', label: 'Signaturen er', type: 'select', options: ['text', 'svg'], labels: { text: 'Skrevet tekst (plotterskrift)', svg: 'Håndskrevet (opplastet SVG)' }, default: 'text', showIf: { showSignature: true }, help: 'Håndskrevet: skriv navnet i en tegneapp (f.eks. på iPad med Apple Pencil), lagre som SVG, og last den opp her.' },
@@ -346,6 +354,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Flere kopier på arket',
+    about: 'Tegner samme motiv flere ganger på ett ark, for eksempel til kort eller klistremerker. Kopiene kan være like, eller litt ulike hver gang.',
     params: [
       { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: 'Laget for «Natur og kultur». Rutenettet velges av seg selv så lenge kolonner og rader står på 1. Algoritmer uten slike valg får en ny variant i hver kopi.' },
       { key: 'seriesLabels', label: 'Etikett under hver tegning', type: 'checkbox', default: true, showIf: { series: '!none' } },
@@ -370,6 +379,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Plotter-optimalisering',
+    about: 'Gjør at plotteren blir raskere ferdig og løfter pennen sjeldnere. Innstillingene er satt til noe som passer for de fleste, så de kan stå.',
     params: [
       { key: 'enableClipping', advanced: true, label: 'Klipp mot marg', type: 'checkbox', default: true },
       { key: 'enableDeduplication', advanced: true, label: 'Fjern duplikater', type: 'checkbox', default: true },
@@ -398,6 +408,7 @@ export const GLOBAL_SECTIONS = [
 // Filnavn for alle nedlastinger (SVG, PNG, PDF, andre formater)
 GLOBAL_SECTIONS.push({
   title: 'Filnavn',
+  about: 'Bestemmer hva filene heter når du laster dem ned. Velg en ferdig mal, eller lag din egen.',
   params: [
     { key: 'designVersions', label: 'Automatiske versjoner (v01, v02 …) når designet har navn', type: 'checkbox', default: true, previewOnly: true, help: 'Designnavnet skrives i feltet øverst i panelet. Hver nedlasting av et endret design får neste nummer, og innstillingene for hver versjon kan hentes fram igjen.' },
     { key: 'fileNamePreset', label: 'Mal', type: 'select', options: [...Object.keys(FILENAME_PRESETS), 'custom'], labels: FILENAME_PRESET_LABELS, default: 'standard', previewOnly: true },
@@ -410,6 +421,7 @@ GLOBAL_SECTIONS.push({
 // Andre eksportformater. Påvirker bare filen som lastes ned, ikke tegningen.
 export const EXPORT_SECTION = {
   title: 'Eksport til andre formater',
+  about: 'For maskiner og programmer som ikke bruker SVG. Bruker du Inkscape, holder det med den vanlige SVG-filen.',
   advanced: true,
   params: [
     { key: 'exportFormat', label: 'Format', type: 'select', options: ['pdf', 'svg-layers', 'gcode', 'hpgl', 'dxf'], labels: { pdf: 'PDF, bare tegningen (uten innstillinger, full størrelse)', 'svg-layers': 'Én SVG per lag (zip)', gcode: 'G-code (GRBL-plottere)', hpgl: 'HPGL (.plt, eldre plottere)', dxf: 'DXF (CAD, laser, vinylkutter)' }, default: 'pdf', previewOnly: true },
@@ -444,6 +456,7 @@ GLOBAL_SECTIONS.push(EXPORT_SECTION);
 /** Fase 11: bruer til andre makerspace-maskiner. Egen avdeling fordi overgangene er eksperimentelle. */
 export const MAKER_SECTION = {
   title: 'Eksperimentelt: andre makerspace-maskiner',
+  about: 'Lager filer til laserkutter, vinylkutter, fres og broderimaskin. Velg maskin først, så vises innstillingene for den.',
   advanced: true,
   params: [
     { key: 'makerMachine', label: 'Maskin', type: 'select', options: ['laser', 'vinyl', 'printcut', 'silhouette', 'cnc', 'embroidery'], labels: { laser: 'Laserkutter og gravør', vinyl: 'Vinylkutter', printcut: 'Print and cut (klistremerker)', silhouette: 'Silhouette Cameo (Silhouette Studio)', cnc: 'CNC-fres', embroidery: 'Broderimaskin' }, default: 'laser', previewOnly: true },
