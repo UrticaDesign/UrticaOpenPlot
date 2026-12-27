@@ -88,7 +88,8 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
-import { isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
+import { cleanSetup, isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
+import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
@@ -97,6 +98,7 @@ import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM, makeMapView } from './core/geoProjection.js';
+import { fitObject, mainObject, objectAt } from './core/mapZoom.js';
 import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
@@ -1349,6 +1351,13 @@ function demCovers(dem, lat, lon) {
   return px >= dem.x0 && px < dem.x0 + dem.w && py >= dem.y0 && py < dem.y0 + dem.h;
 }
 
+/** Dekker høydemodellen hele sirkelen rundt (lat, lon)? */
+const demReaches = (dem, lat, lon, radiusKm) => {
+  const dLat = radiusKm / 110.54;
+  const dLon = radiusKm / (111.32 * Math.cos((lat * Math.PI) / 180));
+  return demCovers(dem, lat + dLat, lon - dLon) && demCovers(dem, lat - dLat, lon + dLon);
+};
+
 /**
  * Et ferdig område som dekker kartet rundt (lat, lon): brukes når et eget område ikke kan hentes fra nettet.
  * Midtpunktet og halve radien rundt må være dekket. Ellers ville kartet stoppe midt på arket uten beskjed.
@@ -1364,7 +1373,7 @@ const presetCovering = (lat, lon) => {
 function mapRadiusKm() {
   const g = state.globals;
   if (g.scaleMode !== 'scale') return g.radiusKm;
-  const b = result?.paper?.boundsMm || { w: 170, h: 257 };
+  const b = result?.mapFrame?.boundsMm || result?.paper?.boundsMm || { w: 170, h: 257 };
   return Math.max(0.3, Math.min(40, (Math.min(b.w, b.h) / 2) * Number(g.scaleDenominator) / 1e6));
 }
 
@@ -1389,9 +1398,15 @@ async function ensureMapData() {
     let failed = false;
     let extra = {};
     if (!preset && liveMap) {
-      ({ dem, ways, name } = liveMap);
+      ({ dem, ways, name, extra = {} } = liveMap);
     } else {
       const base = preset || presetCovering(g.mapLat, g.mapLon);
+      // Et lagret oppsett eller en ny økt med et eget område: kartdataene hentes én gang av seg selv
+      const spot = `${g.mapLat},${g.mapLon}`;
+      if (!base && !mapFile && spot !== autoMapSpot) {
+        autoMapSpot = spot;
+        setTimeout(() => state.globals.mapPreset === 'custom' && !liveMap && !mapFile && fetchLiveMap(), 0);
+      }
       if (base) {
         mapStatus(`Laster kartdata for ${base.name} …`);
         try {
@@ -1426,7 +1441,7 @@ async function ensureMapData() {
         failed = false;
         if (mapNotice === MAP_OFFLINE) mapNotice = '';
       }
-      if (!preset && mapFile.name) name = mapFile.name;
+      if (!preset && !liveMap && mapFile.name) name = mapFile.name;
     }
     if (mapKey() === key) mapData = { id: key, name, dem, ways, ...extra, ...(mapFile?.names?.length ? { names: mapFile.names } : {}), tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], fileSources: mapFile?.sources || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
   })();
@@ -1476,6 +1491,7 @@ function updateMapStatus() {
     if (d.names?.length) parts.push(`${d.names.length} stedsnavn`);
     if (d.tracks.length) parts.push(`${d.tracks.length} spor`);
     msgs.push(parts.join(' · '));
+    if (d.mainRoads && needs.has('osm')) msgs.push('Her er det så tett med gater at bare hovedveiene er hentet. Velg en mindre radius for å få alle.');
   }
   mapStatus(msgs.join(' '), warn);
   updateMapNames();
@@ -1521,8 +1537,11 @@ function renderStageNotice() {
   el.hidden = !text;
 }
 
-/** Henter høydedata og OpenStreetMap for et eget område (krever nett utenfor testsiden). */
+/** Henter høydedata, veier, vann, natur og navn for et eget område (krever nett). */
+let liveMapTurn = 0;
+let autoMapSpot = '';
 async function fetchLiveMap(name = '') {
+  const turn = ++liveMapTurn;
   const g = state.globals;
   const lat = g.mapLat;
   const lon = g.mapLon;
@@ -1530,25 +1549,44 @@ async function fetchLiveMap(name = '') {
   mapNotice = '';
   mapStatus('Henter høydedata og kartdata …');
   const [demRes, osmRes] = await Promise.allSettled([fetchDem(lat, lon, r), fetchOsm(lat, lon, r)]);
+  if (turn !== liveMapTurn) return; // brukeren har valgt noe annet imens
   const dem = demRes.status === 'fulfilled' ? demRes.value : null;
-  const ways = osmRes.status === 'fulfilled' ? osmRes.value : [];
+  const { ways = [], ...extra } = osmRes.status === 'fulfilled' ? osmRes.value : {};
   if (!dem && osmRes.status !== 'fulfilled') {
     const fallback = presetCovering(lat, lon);
     mapNotice =
-      'Henting fra nettet er blokkert her. På testsiden virker de ferdige områdene og kartfiler du laster opp' +
+      'Kartdata kunne ikke hentes. Sjekk at maskinen er på nett, og prøv igjen. Uten nett kan du laste opp din egen kartfil' +
       (fallback ? ` (høydedata fra «${fallback.name}» brukes).` : '.');
     liveMap = null;
   } else {
     if (!dem) mapNotice = `Høydedata kunne ikke hentes (${demRes.reason?.message || 'feil'}).`;
     else if (osmRes.status !== 'fulfilled' && mapNeeds().has('osm')) mapNotice = `Gatedata kunne ikke hentes (${osmRes.reason?.message || 'feil'}).`;
-    liveMap = { key: `${lat.toFixed(4)},${lon.toFixed(4)},${r.toFixed(2)}`, dem, ways, name: name || liveMap?.name || '' };
+    liveMap = { key: `${lat.toFixed(4)},${lon.toFixed(4)},${r.toFixed(2)}`, radiusKm: r, dem, ways, extra, name: name || g.mapPlaceName || '' };
   }
   setGlobal('mapPreset', 'custom');
   mapData = null;
   scheduleRecompute();
 }
 
+/** Flyttes et eget område ut av det som er hentet, hentes nye kartdata av seg selv når brukeren har sluttet å dra. */
+let autoMapTimer = null;
+function queueLiveMap() {
+  clearTimeout(autoMapTimer);
+  const g = state.globals;
+  if (mapFile) return;
+  const live = g.mapPreset === 'custom' && liveMap;
+  if (live ? live.dem && mapRadiusKm() > live.radiusKm * (live.extra?.mainRoads ? 0.8 : 1 / 3) && demReaches(live.dem, g.mapLat, g.mapLon, mapRadiusKm()) : presetCovering(g.mapLat, g.mapLon)) return;
+  autoMapTimer = setTimeout(() => {
+    if (mapFile) return;
+    // Et helt annet sted skal ikke hete det samme som det forrige
+    if (live && !(live.dem && demCovers(live.dem, state.globals.mapLat, state.globals.mapLon))) setGlobal('mapPlaceName', '');
+    fetchLiveMap();
+  }, 1200);
+}
+
 function goToPlace(r) {
+  clearTimeout(autoMapTimer);
+  mapBeforeZoom = null;
   mapNotice = '';
   document.getElementById('map-results').innerHTML = '';
   if (r.preset) {
@@ -1565,7 +1603,9 @@ function goToPlace(r) {
   }
   setGlobal('scaleMode', 'radius');
   liveMap = null;
-  fetchLiveMap(r.name);
+  const place = r.name.split(',')[0].trim();
+  setGlobal('mapPlaceName', place);
+  fetchLiveMap(place);
 }
 
 async function searchMap() {
@@ -1580,7 +1620,7 @@ async function searchMap() {
     results.push(...(await searchPlace(q)));
     mapNotice = '';
   } catch {
-    mapNotice = results.length ? '' : 'Stedssøk er blokkert her. Velg et ferdig område, skriv inn koordinater, eller last opp en kartfil.';
+    mapNotice = results.length ? '' : 'Stedssøket svarte ikke. Sjekk at maskinen er på nett, og prøv igjen. Koordinater kan også skrives inn under «Målestokk, form og pynt».';
   }
   for (const r of results) {
     const b = document.createElement('button');
@@ -1602,12 +1642,17 @@ async function handleMapFiles(files) {
     const f = await readMapFiles(files);
     mapFile = { id: `${files[0].name}-${Date.now().toString(36)}`, name: f.frame?.title || f.name, ways: f.ways, tracks: f.tracks, points: f.points, layers: f.layers, dem: f.dem || null, sources: f.frame?.sources || [] };
     mapNotice = '';
-    liveMap = null;
+    // Ligger filen inne i et sted som er hentet fra nettet, beholdes det som er hentet
+    const nearLive = !f.frame && state.globals.mapPreset === 'custom' && liveMap && haversineM(state.globals.mapLat, state.globals.mapLon, f.lat, f.lon) / 1000 < liveMap.radiusKm * 1.5;
+    if (!nearLive) {
+      liveMap = null;
+      setGlobal('mapPlaceName', '');
+    }
     // Ligger filen inne i det valgte faste området (for eksempel verneområder), beholdes området
     // med høydedataene, og filen legges oppå. Ellers flyttes kartet til filen.
     // Har filen en kartramme fra Urtica OpenPlot, havner kartet på nøyaktig samme sted som før.
     const pre = getMapPreset(state.globals.mapPreset);
-    const inside = !f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5;
+    const inside = nearLive || (!f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5);
     if (!inside) {
       const exact = (v, d) => +v.toFixed(f.frame ? d + 3 : d);
       setGlobal('mapPreset', 'custom');
@@ -1671,16 +1716,18 @@ const editLabel = (label, change) =>
     } else l.edits[label.id] = { ...(l.edits[label.id] || {}), ...change };
   });
 
+/** Feltet kartet er tegnet i: tegneområdet uten teksten under. */
+const mapBounds = () => result.mapFrame?.boundsMm || result.paper.boundsMm;
 function currentMapView() {
   const g = state.globals;
-  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: result.paper.boundsMm });
+  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: mapBounds() });
 }
 function mapLabelAt([x, y]) {
   if (!mapNamesOn()) return null;
   return (result?.mapLabels || []).find(({ box: q }) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) || null;
 }
 function moveLabel(label, mm) {
-  const b = result.paper.boundsMm;
+  const b = mapBounds();
   const w = label.box.w / 2 + 0.1, h = label.box.h / 2 + 0.3;
   const x = Math.max(b.x + w, Math.min(b.x + b.w - w, mm[0])), y = Math.max(b.y + h, Math.min(b.y + b.h - h, mm[1]));
   editLabel(label, { p: currentMapView().unproject(x, y) });
@@ -1785,7 +1832,7 @@ const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'scaleMode',
 function refreshMapLock() {
   const on = !!state.globals.mapLocked;
   document.getElementById('map-section').classList.toggle('map-locked', on);
-  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places')];
+  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
   for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
 }
 
@@ -1824,6 +1871,68 @@ function downloadQgis() {
   return saveFile(`${base}_qgis.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
 }
 
+/** Utsnittet før kartet ble zoomet inn, for «Hele området» i et eget område. */
+let mapBeforeZoom = null;
+
+/** Zoomer kartet inn, så formen (en ring med lat/lon) fyller arket. */
+function zoomMapTo(ring) {
+  const g = state.globals;
+  const gen = getGenerator(state.generatorId);
+  const b = mapBounds();
+  const disc = gen.meta.labelArea?.(b, state.params);
+  const fit = fitObject(ring, {
+    boundsMm: b,
+    rotationDeg: g.rotationDeg,
+    round: !!disc || g.maskShape !== 'rectangle',
+    roundMm: disc?.r ?? (Math.min(b.w, b.h) / 2) * (g.maskShape === 'hexagon' ? 0.86 : 1),
+  });
+  mapBeforeZoom ||= { mapLat: g.mapLat, mapLon: g.mapLon, radiusKm: mapRadiusKm() };
+  setGlobal('scaleMode', 'radius');
+  setGlobal('mapLat', +fit.lat.toFixed(5));
+  setGlobal('mapLon', +fit.lon.toFixed(5));
+  setGlobal('radiusKm', +fit.radiusKm.toFixed(3));
+  onGlobalChange('radiusKm', state.globals.radiusKm);
+  refreshGlobalRelevance();
+}
+
+/** «Pek ut noe i kartet»: neste trykk på tegningen velger det som skal fylle arket. */
+let mapPick = false;
+function setMapPick(on) {
+  mapPick = on;
+  const btn = document.getElementById('btn-map-pick');
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', String(on));
+  document.getElementById('canvas-holder').classList.toggle('picking', on);
+  if (!on) clearStageFlash();
+  else flashStage('Trykk på det i kartet som skal fylle arket.');
+}
+function pickInMap(mm) {
+  setMapPick(false);
+  const b = mapBounds();
+  const inside = mm[0] >= b.x && mm[0] <= b.x + b.w && mm[1] >= b.y && mm[1] <= b.y + b.h;
+  const ring = inside && objectAt(mapData, ...currentMapView().unproject(mm[0], mm[1]));
+  if (ring) zoomMapTo(ring);
+  else flashStage('Her fant kartet ingen avgrenset ting. Prøv en øy, innsjø, skog, park eller bygning.');
+}
+function fillWithPlace() {
+  const g = state.globals;
+  const ring = mainObject(mapData, g.mapLat, g.mapLon, mapRadiusKm());
+  // En liten holme midt i et stort kart er ikke stedet kartet viser
+  if (ring && fitObject(ring, { boundsMm: mapBounds(), rotationDeg: g.rotationDeg }).radiusKm > mapRadiusKm() * 0.15) zoomMapTo(ring);
+  else setMapPick(true);
+}
+/** Tilbake til hele det ferdige området, eller til utsnittet før zoomen i et eget område. */
+function wholeMapArea() {
+  setMapPick(false);
+  const g = state.globals;
+  if (g.mapPreset !== 'custom') return onGlobalChange('mapPreset', g.mapPreset);
+  if (!mapBeforeZoom) return flashStage('Bruk skyveren for radius for å zoome ut.');
+  for (const [k, v] of Object.entries(mapBeforeZoom)) setGlobal(k, v);
+  mapBeforeZoom = null;
+  setGlobal('scaleMode', 'radius');
+  onGlobalChange('radiusKm', state.globals.radiusKm);
+}
+
 function buildMapPanel() {
   const boxes = { place: document.getElementById('map-place'), text: document.getElementById('map-text'), more: document.getElementById('map-params') };
   for (const b of Object.values(boxes)) b.innerHTML = '';
@@ -1838,6 +1947,9 @@ function buildMapPanel() {
   }
   refreshGlobalRelevance();
   refreshMapLock();
+  document.getElementById('btn-map-fill').addEventListener('click', fillWithPlace);
+  document.getElementById('btn-map-pick').addEventListener('click', () => setMapPick(!mapPick));
+  document.getElementById('btn-map-whole').addEventListener('click', wholeMapArea);
   document.getElementById('btn-map-search').addEventListener('click', searchMap);
   document.getElementById('map-search').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') searchMap();
@@ -2729,6 +2841,9 @@ function onGlobalChange(key, value) {
 
   // Ferdig område: midtpunkt og radius følger området
   if (key === 'mapPreset' && value !== 'custom') {
+    liveMapTurn++;
+    mapBeforeZoom = null;
+    setGlobal('mapPlaceName', '');
     const p = getMapPreset(value);
     if (p) {
       setGlobal('mapLat', p.lat);
@@ -2737,6 +2852,8 @@ function onGlobalChange(key, value) {
       setGlobal('scaleMode', 'radius');
     }
   }
+
+  if (['mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'scaleMode', 'scaleDenominator'].includes(key)) queueLiveMap();
 
   if (key === 'mapLocked') refreshMapLock();
   if (key === 'shapeType') renderStack();
@@ -7055,7 +7172,7 @@ async function handleDesignFile(file) {
     if (/\.json$/i.test(file.name) || text.trimStart().startsWith('{')) {
       let preset;
       try {
-        preset = parsePresetText(text);
+        preset = cleanSetup(parsePresetText(text), getGenerator);
       } catch {
         throw new Error('Filen er ikke et gyldig oppsett');
       }
@@ -7715,26 +7832,138 @@ function bindShareControls() {
     }
   };
   document.getElementById('btn-code-copy')?.addEventListener('click', async () => copy(await currentCode(), 'Innstillingskoden er kopiert.'));
-  document.getElementById('btn-share-link')?.addEventListener('click', async () => {
-    const link = await currentShareLink();
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try {
-        await navigator.share({ title: 'Penplotter-design', url: link });
-        return status('Lenken er delt.');
-      } catch { /* avbrutt: kopier i stedet */ }
+  // Deling går alltid gjennom vinduet, så det synes hva som følger med
+  for (const id of ['btn-share-link', 'btn-share-qr', 'btn-share']) document.getElementById(id).addEventListener('click', openShare);
+  bindShareDialog();
+}
+
+// ---------------------------------------------------------------- del tegningen
+const PRIVATE_LABELS = { place: 'Sted og koordinater', date: 'Dato og klokkeslett', text: 'Navn og tekst du har skrevet' };
+/** Lenken lages når vinduet åpnes. Safari åpner bare delemenyen når den er klar med en gang man trykker. */
+const share = { drop: [], link: '', job: 0, from: null };
+
+/** Det i tegningen som ikke ligger i innstillingene, og derfor ikke kan bli med i en lenke. */
+function notInLink(left) {
+  const out = [];
+  if (stackUsesImage() && currentImage && currentImage.name !== 'demo' && !WOOD_TESTS.some((t) => t.name === currentImage.name)) out.push('Bildet. Send det ved siden av. Uten det vises et eksempelbilde.');
+  if (stackUsesMap() && (mapFile || (liveMap && state.globals.mapPreset === 'custom'))) out.push('Kartdata du har hentet eller lastet opp. De må hentes på nytt.');
+  if (stackUsesAudio() && currentAudio && currentAudio.name !== 'demo') out.push('Lyden. Send den ved siden av.');
+  if (stackUsesModel() && currentModel) out.push('3D-modellen. Send den ved siden av.');
+  if (stackUsesVector() && currentVector) out.push('Tegningen du har lastet opp. Send den ved siden av.');
+  if (stackUsesDesign() && calendarDesign) out.push('Designet i kalenderen. Send det ved siden av.');
+  if (currentFontData() && [currentParams(), ...enabledStack().map((e) => e.params)].some((p) => ['uploaded', 'hand'].includes(p.fontStyle))) out.push('Din egen skrift. En innebygd skrift brukes i stedet.');
+  if (left.length) out.push('Egne former, viskede streker eller tekster som er for store for en lenke. De blir med i filen.');
+  return out;
+}
+
+const shareStatus = (msg) => { document.getElementById('share-status').textContent = msg; };
+
+/** Lager lenken på nytt og viser hva som følger med. */
+async function refreshShare() {
+  const job = ++share.job;
+  share.link = '';
+  const buttons = ['btn-share-send', 'btn-share-copy', 'btn-share-qr-save'].map((id) => document.getElementById(id));
+  for (const b of buttons) b.disabled = true;
+  document.getElementById('qr-preview').hidden = true;
+  document.getElementById('share-link').hidden = true;
+  shareStatus('');
+
+  const source = sharedPreset();
+  // Listen viser alt som finnes, også det som er krysset bort
+  const { found } = prepareShare(source, getGenerator);
+  const left = [];
+  compactPreset(prepareShare(source, getGenerator, share.drop).preset, genDefaults, defaultGlobals(), left);
+  const missing = notInLink(left);
+  document.getElementById('share-missing').hidden = !missing.length;
+  document.getElementById('btn-share-file').hidden = !left.length;
+  document.getElementById('share-missing-list').replaceChildren(...missing.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  document.getElementById('share-private').hidden = !found.length;
+  const list = document.getElementById('share-private-list');
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
+  list.replaceChildren(...Object.keys(PRIVATE_LABELS).filter((k) => found.some((f) => f.kind === k)).map((kind) => {
+    const row = document.createElement('label');
+    row.className = 'share-kind';
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !share.drop.includes(kind) });
+    box.dataset.kind = kind;
+    box.addEventListener('change', () => {
+      share.drop = box.checked ? share.drop.filter((k) => k !== kind) : [...share.drop, kind];
+      refreshShare();
+    });
+    const text = document.createElement('span');
+    const values = document.createElement('small');
+    values.className = 'muted no-i18n';
+    values.textContent = found.filter((f) => f.kind === kind).map((f) => `${tr(f.label)}: ${shortText(tr(f.value))}`).join('\n');
+    text.append(Object.assign(document.createElement('span'), { textContent: PRIVATE_LABELS[kind] }), values);
+    row.append(box, text);
+    return row;
+  }));
+  if (focused) list.querySelector(`[data-kind="${focused}"]`)?.focus();
+
+  try {
+    const link = await currentShareLink(share.drop);
+    if (job !== share.job) return;
+    share.link = link;
+    for (const b of buttons) b.disabled = false;
+  } catch (err) {
+    console.warn(err);
+    if (job === share.job) shareStatus('Lenken kunne ikke lages. Bruk «Eksporter som fil» under «Lagrede oppsett».');
+  }
+}
+const shortText = (t) => (t.length > 80 ? `${t.slice(0, 80)}…` : t).replace(/\s+/g, ' ');
+
+function openShare(e) {
+  share.drop = [];
+  share.from = e?.currentTarget || null;
+  // På mobil og nettbrett åpnes enhetens egen delemeny. På PC er det enklere å lime inn lenken
+  const menu = !!navigator.share && matchMedia('(pointer: coarse)').matches;
+  document.getElementById('btn-share-send').hidden = !menu;
+  document.getElementById('btn-share-copy').classList.toggle('primary', !menu);
+  document.getElementById('share-modal').hidden = false;
+  document.getElementById('btn-share-close').focus();
+  refreshShare();
+}
+
+function closeShare() {
+  document.getElementById('share-modal').hidden = true;
+  share.job++;
+  share.from?.focus();
+}
+
+function bindShareDialog() {
+  const modal = document.getElementById('share-modal');
+  document.getElementById('btn-share-close').addEventListener('click', closeShare);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeShare(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeShare(); });
+  document.getElementById('btn-share-file').addEventListener('click', () => document.getElementById('btn-preset-export').click());
+  document.getElementById('btn-share-send').addEventListener('click', async () => {
+    try {
+      await navigator.share({ title: 'Urtica OpenPlot', url: share.link });
+      shareStatus('Lenken er delt.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') shareStatus('Delemenyen kunne ikke åpnes. Bruk «Kopier lenken».');
     }
-    copy(link, 'Lenken er kopiert. Den åpner generatoren med de samme innstillingene.');
   });
-  document.getElementById('btn-share-qr')?.addEventListener('click', async () => {
-    const link = await currentShareLink();
-    const c = qrCanvas(link);
-    if (!c) return status('Innstillingene er for mange til én QR-kode. Bruk lenken eller «Eksporter som fil».');
+  document.getElementById('btn-share-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(share.link);
+      shareStatus('Lenken er kopiert. Lim den inn der du vil dele den.');
+    } catch {
+      const field = document.getElementById('share-link');
+      field.value = share.link;
+      field.hidden = false;
+      field.select();
+      shareStatus('Lenken kunne ikke kopieres automatisk. Den står i feltet under: kopier den selv.');
+    }
+  });
+  document.getElementById('btn-share-qr-save').addEventListener('click', async () => {
+    const c = qrCanvas(share.link);
+    if (!c) return shareStatus('Innstillingene er for mange til én QR-kode. Bruk lenken i stedet.');
     const img = document.getElementById('qr-preview');
     img.src = c.toDataURL('image/png');
     img.hidden = false;
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     save(filename('png').replace(/\.png$/, '_qr.png'), blob, 'image/png');
-    status('QR-koden er lastet ned. Den åpner generatoren med de samme innstillingene.');
+    shareStatus('QR-koden er lastet ned. Den åpner den samme tegningen.');
   });
 }
 
@@ -7747,6 +7976,7 @@ async function applyCodeFromLink() {
     presetStatus('Innstillingene fra lenken er brukt.');
   } catch (err) {
     console.warn(err);
+    flashStage('Lenken kunne ikke åpnes. Den er kanskje ikke kopiert i sin helhet.');
   }
   window.history.replaceState?.(null, '', location.href.split('#')[0]);
 }
@@ -7850,30 +8080,35 @@ function thumbnailDataUrl(maxPx = 140) {
 
 const genDefaults = (id) => defaultParams(getGenerator(id));
 
-/** Innstillingskoden for det som vises nå (bare det som er endret fra standard). */
-async function currentCode() {
+/** Oppsettet slik det deles, før det private er tatt bort. */
+function sharedPreset() {
   const preset = currentPreset();
   // Hvor langt avspillingen er kommet, hører ikke til designet (og ga ny QR-kode for hvert steg)
   preset.globals = { ...preset.globals, playbackProgress: defaultGlobals().playbackProgress };
-  return encodeCode(compactPreset(preset, genDefaults, defaultGlobals()));
+  return preset;
+}
+
+/** Innstillingskoden for det som vises nå (bare det som er endret fra standard). drop: se core/shareInfo.js. */
+async function currentCode(drop = []) {
+  return encodeCode(compactPreset(prepareShare(sharedPreset(), getGenerator, drop).preset, genDefaults, defaultGlobals()));
 }
 
 /** Lenke som åpner generatoren med de samme innstillingene. */
-async function currentShareLink() {
+async function currentShareLink(drop = []) {
   // Lenken skal virke for andre: den offentlige adressen, med mindre siden allerede åpnes derfra
   const here = location.href.split('#')[0];
   const base = PUBLIC_URL && !here.startsWith(PUBLIC_URL) && !/^https?:\/\/(localhost|127\.)/.test(here) ? PUBLIC_URL : here;
-  return `${base}#k=${(await currentCode()).slice(5)}`;
+  return `${base}#k=${(await currentCode(drop)).slice(5)}`;
 }
 
 /** Bruker en innstillingskode (fra PDF, lenke eller QR-kode). */
 async function applyCode(text) {
   const c = await decodeCode(text);
-  if (getGenerator(c.g).meta.id !== c.g) throw new Error(`Ukjent algoritme: ${c.g}`);
+  const preset = cleanSetup(expandPreset(c, genDefaults, defaultGlobals()), getGenerator);
   const keep = document.getElementById('preset-keep-seed');
   const was = keep?.checked;
   if (keep) keep.checked = false;
-  applyPreset(expandPreset(c, genDefaults, defaultGlobals()));
+  applyPreset(preset);
   if (keep) keep.checked = was;
 }
 
@@ -8221,8 +8456,9 @@ function bindPresetControls() {
     imp.value = '';
     if (!file) return;
     try {
-      const preset = parsePresetText(await file.text());
-      const name = preset.name || file.name.replace(/\.[^.]+$/, '');
+      const read = parsePresetText(await file.text());
+      const preset = cleanSetup(read, getGenerator);
+      const name = String(read.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 120);
       savePreset(name, preset);
       refreshPresetList(name);
       useTemplate('preset', () => applyPreset(preset));
@@ -10336,6 +10572,10 @@ function bindStageTools() {
 
   const startSingle = (pt, e) => {
     const panButton = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2);
+    if (mapPick && !panButton) {
+      gesture = { type: 'map-pick', start: pt, last: pt };
+      return;
+    }
     const label = tool === 'view' && !panButton ? mapLabelAt(screenToMm(pt[0], pt[1])) : null;
     if (label) {
       gesture = { type: 'label-drag', start: pt, label, moved: false };
@@ -10453,7 +10693,7 @@ function bindStageTools() {
     if (gesture?.type === 'pending' && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 10) commitPending();
     if (!gesture || gesture.type === 'pending') return;
     const { s } = viewTransform();
-    if ((gesture.type === 'knot-tap' || gesture.type === 'thread-relink') && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 8) {
+    if (['knot-tap', 'thread-relink', 'map-pick'].includes(gesture.type) && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 8) {
       gesture = { type: 'pan', last: gesture.last };
     }
     if (gesture.type === 'light') {
@@ -10563,6 +10803,7 @@ function bindStageTools() {
       gesture = null;
       if (e.type === 'pointerup') startSingle(start, { pointerType: 'touch', button: 0 });
     }
+    if (gesture?.type === 'map-pick' && e.type === 'pointerup') pickInMap(screenToMm(gesture.start[0], gesture.start[1]));
     if (gesture?.type === 'knot-tap') {
       if (gesture.threads) {
         threadSel = null;

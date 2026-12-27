@@ -30,7 +30,7 @@ import { optimizeLayers, computeStats } from './optimizer.js';
 import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
-import { buildMapContext, mapViewOptions, georeferenced } from './mapContext.js';
+import { buildMapContext, mapName, mapSources, demSources, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, progressOf, spiralCopies } from './gradualCopies.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
@@ -38,7 +38,7 @@ import { layTiles, tileEdges, tilePlan } from './tiles.js';
 import { applyEraseMarks } from './lineEraser.js';
 import { areaFillsOf, dropRemovedLayers, removedPensOf } from './stageEdits.js';
 import { fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
-import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
+import { maskPolygon, clipToConvex, mapArea, mapDecorations } from './mapGeometry.js';
 import { placeLabels, labelPolylines, clearBoxes } from './mapLabels.js';
 import { insideRings } from './fillEngine.js';
 import { mapAreasOf, mapPlaceOf, PLACE_AREAS } from './mapAreas.js';
@@ -124,10 +124,14 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const usesMap = entries.some((e) => e.generator.meta.usesMap || mapPlaceOf(e.shapeArea));
   // Fliser: tegningen lages i én flis (eller en firedel av den), og legges utover hele feltet etterpå
   const tiles = usesMap ? null : tilePlan(drawBounds, globals, entries.every((e) => e.generator.meta.tiles?.(e.params || {}) && (e.params.designScalePct ?? 100) === 100 && !e.params.designRotateDeg));
+  // Kart: teksten (overskrift, koordinater, målestokk og kilder) står innenfor margene, og kartet får resten
+  const usesDepths = entries.some((e) => e.generator.meta.usesDepths);
+  const textBounds = drawBounds;
+  if (usesMap && inputs.mapData) drawBounds = mapArea(drawBounds, { ...globals, title: mapName(inputs.mapData, globals), sources: mapSources(inputs.mapData, usesDepths) });
   const wholeBounds = drawBounds;
   if (grid.cells.length === 1) {
-    paper.boundsMm = drawBounds;
-    paper.margins = { top: drawBounds.y, left: drawBounds.x, right: paper.widthMm - drawBounds.x - drawBounds.w, bottom: paper.heightMm - drawBounds.y - drawBounds.h };
+    paper.boundsMm = textBounds;
+    paper.margins = { top: textBounds.y, left: textBounds.x, right: paper.widthMm - textBounds.x - textBounds.w, bottom: paper.heightMm - textBounds.y - textBounds.h };
   }
 
   if (tiles) drawBounds = tiles.base;
@@ -301,9 +305,10 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
           layers.push({ layerIndex: idx, name: 'Stedsnavn', color: '#000000', polylines: labelPolylines(mapLabels) });
         }
       }
+      if (usesDepths && [...mapCtx.usedSources].some((s) => s.startsWith('dem:'))) mapCtx.usedSources.add('dem:etopo');
       const extra = [];
       if (globals.maskOutline) extra.push(mask ? [...mask, mask[0]] : [[wholeBounds.x, wholeBounds.y], [wholeBounds.x + wholeBounds.w, wholeBounds.y], [wholeBounds.x + wholeBounds.w, wholeBounds.y + wholeBounds.h], [wholeBounds.x, wholeBounds.y + wholeBounds.h], [wholeBounds.x, wholeBounds.y]]);
-      append(extra, mapDecorations(mapCtx.view, paper, wholeBounds, { ...globals, title: mapCtx.name, sources: mapCtx.usedSources }));
+      append(extra, mapDecorations(mapCtx.view, textBounds, wholeBounds, { ...globals, title: mapCtx.name, sources: mapCtx.usedSources }));
       if (extra.length) {
         const idx = Math.min(MAX_LAYERS - 1, layers.reduce((m, l) => Math.max(m, l.layerIndex), -1) + 1);
         layers.push({ layerIndex: idx, name: 'Kartinfo', color: colors[idx % colors.length], polylines: extra });
@@ -1150,7 +1155,7 @@ function trackSources(ctx) {
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
     if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() {
-      if (ctx[k] && !ctx.ownDem) used.add('dem');
+      if (ctx[k] && !ctx.ownDem) demSources(ctx.dem).forEach((s) => used.add(s));
       if (ctx[k] && ctx.knownCoast) used.add('osm'); // høydene er rettet etter kysten i kartdataene
       return ctx[k];
     } });

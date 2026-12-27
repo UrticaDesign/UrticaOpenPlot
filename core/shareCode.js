@@ -9,14 +9,21 @@ const MAX_TEXT = 400;
 const MAX_CODE_CHARS = 300_000;
 export const MAX_UNPACKED_BYTES = 2_000_000;
 
-function diff(values, defaults) {
+// Flere lag enn dette finnes ikke i en tegning. Hvert lag koster mye mer å gjøre klart enn det tar i koden
+const MAX_CODE_LAYERS = 60;
+
+/** left får nøklene til det som er for stort for koden. */
+function diff(values, defaults, left = []) {
   const out = {};
   for (const [k, v] of Object.entries(values || {})) {
     if (v === undefined || typeof v === 'function') continue;
-    if (typeof v === 'string' && v.length > MAX_TEXT) continue;
     const d = defaults ? defaults[k] : undefined;
-    if (JSON.stringify(v) === JSON.stringify(d)) continue;
-    if (k !== 'layerFills' && k !== 'areaFills' && v && typeof v === 'object' && JSON.stringify(v).length > MAX_TEXT * 4) continue;
+    const json = JSON.stringify(v);
+    if (json === JSON.stringify(d)) continue;
+    if (typeof v === 'string' ? v.length > MAX_TEXT : k !== 'layerFills' && k !== 'areaFills' && v && typeof v === 'object' && json.length > MAX_TEXT * 4) {
+      left.push(k);
+      continue;
+    }
     out[k] = v;
   }
   return out;
@@ -24,13 +31,14 @@ function diff(values, defaults) {
 
 /**
  * Lager det korte oppsettet som kodes. getDefaults(generatorId) gir standardverdiene for en
- * generator, globalDefaults standardverdiene for de felles innstillingene.
+ * generator, globalDefaults standardverdiene for de felles innstillingene. left: en liste som får
+ * nøklene til innstillingene som er for store til å bli med.
  */
-export function compactPreset(preset, getDefaults, globalDefaults) {
-  const out = { g: preset.generatorId, p: diff(preset.params, getDefaults(preset.generatorId)), G: diff(preset.globals, globalDefaults) };
+export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
+  const out = { g: preset.generatorId, p: diff(preset.params, getDefaults(preset.generatorId), left), G: diff(preset.globals, globalDefaults, left) };
   if (preset.stack && preset.stack.length > 1) {
     out.s = preset.stack.map((e) => {
-      const o = { g: e.generatorId, p: diff(e.params, getDefaults(e.generatorId)) };
+      const o = { g: e.generatorId, p: diff(e.params, getDefaults(e.generatorId), left) };
       if (e.enabled === false) o.off = 1;
       if (e.shapeArea && e.shapeArea !== 'global') o.a = e.shapeArea;
       if (e.color) o.c = e.color;
@@ -123,6 +131,7 @@ export async function decodeCode(text) {
   }
   const obj = JSON.parse(new TextDecoder().decode(bytes));
   if (!obj || typeof obj.g !== 'string') throw new Error('Koden mangler algoritme.');
+  if (Array.isArray(obj.s) && obj.s.length > MAX_CODE_LAYERS) throw new Error('Koden er for stor.');
   return obj;
 }
 
