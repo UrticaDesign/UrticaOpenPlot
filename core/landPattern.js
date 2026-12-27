@@ -42,9 +42,9 @@ function hash(i, j) {
 
 /**
  * Tegn spredt i flatene. rings: lukkede polylinjer i mm (hull er egne ringer). bounds: arkets tegneområde.
- * spacing: avstand mellom tegnene, size: størrelsen på dem (mm).
+ * spacing: avstand mellom tegnene, size: størrelsen på dem (mm). keep(x, y): bare tegn der svaret er sant.
  */
-export function landPattern(rings, cover, bounds, spacing, size) {
+export function landPattern(rings, cover, bounds, spacing, size, keep = null) {
   const out = [];
   const gap = cover === 'sand' ? spacing * 0.5 : cover === 'park' ? spacing * 1.4 : spacing;
   const stepY = gap * 0.8;
@@ -71,7 +71,7 @@ export function landPattern(rings, cover, bounds, spacing, size) {
       if (x < bounds.x + m || x > bounds.x + bounds.w - m || y < bounds.y + m || y > bounds.y + bounds.h - m) continue;
       let inside = false;
       for (const [a, b] of list) if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
-      if (inside) out.push(...landSymbol(cover, x, y, size, Math.floor(hash(i, j + 7919) * 9)));
+      if (inside && (!keep || keep(x, y))) out.push(...landSymbol(cover, x, y, size, Math.floor(hash(i, j + 7919) * 9)));
     }
   }
   return out;

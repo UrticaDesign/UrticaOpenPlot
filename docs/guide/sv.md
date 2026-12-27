@@ -359,7 +359,7 @@ I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det 
 1. Välj området [[Kart og landskap]] och en kartalgoritm.
 2. Välj en plats under [[Område]] i sektionen [[Kart]]. Till de färdiga områdena följer höjddata, vägar, vatten, byggnader, natur och ortnamn med.
 3. Under [[Tekst på kartet]] skriver du din egen rubrik och väljer hur många ortnamn som visas. Öppna [[Målestokk, form og pynt]] för skala, form och skalstock.
-4. Vill du ha en annan plats, öppna [[Andre steder: søk, hent eller last opp]], sök efter den och tryck på [[Hent kartdata]]. Sökningen täcker Norge, Sverige och Danmark.
+4. Vill du ha en annan plats, se [Karta över en annan plats](#andresteder).
 
 **Redigera ortnamnen:** Välj [[De viktigste]], [[Flere]] eller [[Alle]] under [[Stedsnavn på kartet]]. Då kan du dra ett namn i teckningen för att flytta det, och skriva om, ta bort eller lägga till namn under [[Rediger stedsnavnene]]. Källan till namnen är OpenStreetMap, och den står på kartan.
 
@@ -372,6 +372,47 @@ I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det 
 | [[gen:orienteeringMap]] | Höjddata och gatudata, följer med de färdiga områdena |
 | [[gen:seaChart]] | Ett kustområde. Inte för navigering |
 | [[gen:worldMap]] | Ingenting, allt följer med |
+
+### Zooma in, och välj vad kartan visar {#kartinnhold}
+
+**Fyll hela arket:** Tryck på [[🔍 Fyll arket med stedet]] i sektionen [[Kart]]. Ön på kartan blir så stor som det finns plats för. Med [[👆 Pek ut noe i kartet]] trycker du på en sjö, skog, park eller byggnad, och den fyller arket. [[↺ Hele området]] går tillbaka.
+
+**Ta bort eller ändra det som är ritat:** I [[gen:orienteeringMap]] har allt sin egen inställning. Stäng av [[Fyll i havet (blå bakgrunn)]] för att få bort de blå strecken. Under skog, öppen mark, snår, myr, vatten och byggnader väljer du [[Mønster]], till exempel streck, prickar eller sashiko. De blå lodräta strecken är nordlinjer. Sätt [[Nordlinjer (mm mellom, 0 = av)]] till 0 för att få bort dem.
+
+Skogen visas med små träd. Vill du ha den vit, som på vanliga orienteringskartor, stänger du av [[Skog (trær)]]. Mönster kan också väljas i [[gen:coastline]], [[gen:seaChart]] och [[gen:circleMap]].
+
+### Karta över en annan plats {#andresteder}
+
+Du kan göra en karta över vilken plats som helst i Norge, Sverige och Danmark. Du behöver inget konto, men datorn måste vara på nätet. Så gör du med Råbjerg Mile, den stora vandrande dynen på norra Jylland:
+
+1. Välj området [[Kart og landskap]] och teckningen [[gen:topoContours]].
+2. Öppna [[Andre steder: søk, hent eller last opp]] i sektionen [[Kart]].
+3. Skriv `Råbjerg Mile` i sökfältet, tryck på [[Søk]] och välj träffen i listan.
+4. Vänta några sekunder. Höjddata, vägar, vatten, byggnader, natur och ortnamn hämtas av sig själva.
+5. Justera [[Radius (km)]] tills platsen fyller arket. Går du långt utanför det som är hämtat hämtas nya data av sig själva.
+6. Byt gärna till [[gen:streetMap]] eller en annan karta. Datan följer med. I stora städer hämtas bara huvudvägarna när radien är stor, så välj en mindre radie om du vill ha alla gator.
+
+**Finns inte platsen i sökningen?** Sök efter en stad i närheten, eller öppna [[Målestokk, form og pynt]] och skriv in latitud och longitud. Kartdata hämtas när du slutar flytta kartan.
+
+| Land | Höjddata som hämtas | Ladda ner själv |
+|---|---|---|
+| Danmark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), kräver ett gratis konto |
+| Norge | Terrängdata från Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Sverige | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Vägar, vatten, byggnader, natur och ortnamn kommer från OpenStreetMap, genom Overture Maps.
+
+**Om hämtningen inte fungerar:**
+
+1. Kontrollera att datorn är på nätet, vänta lite och tryck på [[Hent kartdata]].
+2. Saknas bara höjderna, ladda ner en höjdmodell som GeoTIFF från tabellen ovan och ladda upp den med [[Last opp kartfil (QGIS, GPX, OSM)]].
+3. Saknas bara vägarna, se [Hämta gatudata själv](#osm). Båda filerna kan laddas upp samtidigt.
+
+**Utan nät:** En plats du har sökt fram sparas inte på datorn. Exportera teckningen medan du är på nätet. Kartfiler som du själv laddar upp fungerar också utan nät.
+
+**Källan på kartan:** Namnet på dem som har gjort datan skrivs längst ner av sig själv. Låt texten stå kvar när du delar eller säljer kartan, för det kräver licenserna. Använder du din egen fil skriver du källan själv.
+
+> Höjderna är mätta från flygplan en viss dag. Råbjerg Mile flyttar sig flera meter om året, så dynen kan ligga lite annorlunda i dag.
 
 ### Använd kartan som grund för mönster {#kartgrunnlag}
 
@@ -386,7 +427,7 @@ Du kan också lägga vilken annan teckning som helst i kartan: tryck [[+ Legg ti
 
 ### Hämta gatudata själv {#osm}
 
-De färdiga områdena har redan gatudata. För andra platser, när [[Hent kartdata]] inte fungerar, kan du ladda ner en fil och använda den:
+De färdiga områdena har redan gatudata. För andra platser, när [[Hent kartdata]] inte fungerar, kan du ladda ner en fil och använda den. Se [Karta över en annan plats](#andresteder) först.
 
 1. Gå till [openstreetmap.org](https://www.openstreetmap.org/) och hitta platsen.
 2. Välj export i menyn högst upp, och välj området manuellt om det behövs.
@@ -621,6 +662,37 @@ Finns det flera lager kan varje lager få en egen fyllning. Tryck på lagret i t
 
 > Avståndet mellan fyllningens streck bör inte vara mindre än pennans bredd. Annars kan papperet bli blött och slitet.
 
+### Lägg avancerad skugga på teckningen {#skygge}
+
+[[Avansert skyggelegging]] ger skugga åt alla teckningar, även dem som inte har [[Lys og skygge]] själva.
+
+Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]. Programmet mäter ytorna i teckningen och visar sex varianter där avstånd och penndrag passar dem, med ungefärlig rittid. Tryck på den du gillar.
+
+1. Öppna [[Avansert skyggelegging]] och välj [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Välj ett [[Ferdig uttrykk]], till exempel [[Myk blyant]] eller [[Radering med krysskravering]].
+3. Tryck på [[☀ Lys]] på teckningen och dra solen dit ljuset ska komma från.
+4. Justera resten: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] och [[Form på flatene]].
+
+| Du vill | Välj |
+|---|---|
+| Ge hela teckningen form som en kudde eller en figur | [[Hele tegneområdet]] eller [[Formen fra Form-seksjonen]] |
+| Skugga efter ett foto | [[Lys og mørke i et bilde]] |
+| Använda tre pennor till skuggan | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
+
+Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
+
+| Du vill ha | Välj | Justera |
+|---|---|---|
+| Kopparstick | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Sedel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Träsnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Teckning med penna | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skiss med snabba streck | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
+
 ## Ram, märken, signatur och kopior {#ramme}
 
 - **Ram:** Slå på [[Vis ramme]] under [[Ramme & merker]] och välj [[Rammestil]]. Ramen kan ligga runt motivet eller längs arkets kant.
@@ -800,7 +872,7 @@ Tryck på [[📲 Installer]] högst upp. Där står stegen för den webbläsare 
 
 Programmet har ingen inloggning och ingen spårning. Bilder, ljud, typsnitt och inställningar stannar i webbläsaren. Det finns två undantag:
 
-- Platssökning och [[Hent kartdata]] skickar sökordet eller kartutsnittet till OpenStreetMap.
+- Platssökningen skickar sökordet till OpenStreetMap. Kartdata för andra platser hämtas från öppna kartrutor hos Amazon (AWS), som kan se vilket kartutsnitt du hämtar.
 - [[Hent målinger]] och [[Nyeste dag]] skickar station och datum till EarthScopes öppna lager hos Amazon. [[Finn jordskjelv denne dagen]] skickar datumet till USGS.
 - [[🎤 Snakk inn]] kan skicka ljudet till Google, Microsoft eller Apple, beroende på webbläsaren.
 
@@ -893,7 +965,7 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | Strecken delas upp i små bitar | Öka [[Hold svake streker sammen]] och [[Lukk glipper opp til (mm)|short]] i [[gen:centerline]]. |
 | Många små fläckar | Öka [[Fjern flekker mindre enn (mm²)|short]]. |
 | Seed ändrar ingenting | Algoritmen använder inte slump. Ändra inställningarna i stället. |
-| Kartan saknar gator | Välj ett färdigt område, eller hämta gatudata, se [Hämta gatudata själv](#osm). |
+| Kartan saknar gator | Välj ett färdigt område, eller hämta kartdata, se [Karta över en annan plats](#andresteder). |
 | Teckningen har fel storlek i Inkscape | Kontrollera pappersformatet i båda programmen, och att filen inte har skalats vid importen. |
 | Färgerna träffar inte varandra | Slå på registreringsmärken, och flytta inte arket mellan lagren. |
 | Kulspetspennan börjar utan bläck | Använd [[Prøvestrek i margen før hvert lag]] eller [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

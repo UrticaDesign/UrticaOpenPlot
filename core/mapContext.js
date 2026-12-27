@@ -15,7 +15,7 @@ export const MAP_SECTION = {
     // group: 'place' og 'text' står øverst i kartdelen av panelet, resten under «Målestokk, form og pynt»
     { key: 'mapLocked', group: 'place', label: '🔒 Lås kartet som grunnlag', type: 'checkbox', default: false, help: 'Stedet, størrelsen og dreiningen står fast. Flytting, symmetri, harmonisering og streffekter endrer bare det du legger i kartet, ikke selve kartet. Stedsnavn, farger og fyll kan fortsatt endres.' },
     { key: 'mapPreset', group: 'place', label: 'Område', type: 'select', options: [...MAP_PRESETS.map((p) => p.id), 'custom'], labels: { ...Object.fromEntries(MAP_PRESETS.map((p) => [p.id, p.name])), custom: 'Eget område (koordinater, søk eller fil)' }, default: 'lysefjorden' },
-    { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.5, max: 30, step: 0.1, default: 12 },
+    { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.1, max: 30, step: 0.1, default: 12 },
     { key: 'showTitle', group: 'text', label: 'Overskrift under kartet', type: 'checkbox', default: true },
     { key: 'mapTitleText', group: 'text', label: 'Egen overskrift (tom = stedets navn)', type: 'text', singleLine: true, default: '', showIf: { showTitle: true } },
     { key: 'showCoordinates', group: 'text', label: 'Koordinater eller egen tekst under overskriften', type: 'checkbox', default: true },
@@ -24,6 +24,7 @@ export const MAP_SECTION = {
     { key: 'mapNameScale', group: 'text', label: 'Størrelse på stedsnavnene', type: 'range', min: 0.4, max: 3, step: 0.05, default: 1, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapNamesClear', group: 'text', label: 'Fri plass bak stedsnavnene', type: 'checkbox', default: true, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapLabels', label: 'Egne endringer av stedsnavnene', type: 'text', default: '', hidden: true },
+    { key: 'mapPlaceName', label: 'Navnet på stedet', type: 'text', default: '', hidden: true },
     { key: 'mapLat', label: 'Breddegrad (° N)', type: 'range', min: SCANDINAVIA.south, max: SCANDINAVIA.north, step: 0.0001, default: 59.005 },
     { key: 'mapLon', label: 'Lengdegrad (° Ø)', type: 'range', min: SCANDINAVIA.west, max: SCANDINAVIA.east, step: 0.0001, default: 6.22 },
     { key: 'scaleMode', label: 'Størrelse', type: 'select', options: ['radius', 'scale'], labels: { radius: 'Radius (km)', scale: 'Målestokk (1:…)' }, default: 'radius' },
@@ -52,6 +53,20 @@ export function georeferenced(entries, globals, copies = 1) {
   return !entries.some(({ params: p = {} }) => p.designRotateDeg || p.designOffsetXPct || p.designOffsetYPct || (p.designScalePct ?? 100) !== 100);
 }
 
+/** Overskriften på kartet: brukerens egen, ellers stedets navn. */
+export const mapName = (mapData, g) => String(g.mapTitleText || '').trim() || mapData?.name || '';
+
+/** Kildene til en høydemodell, som 'dem:<kilde>' (teksten står i core/mapGeometry.js). */
+export const demSources = (dem) => (dem?.sources?.length ? dem.sources : ['tilezen']).map((s) => `dem:${s}`);
+
+/** Alle kildene kartet kan komme til å bruke. Teksten under kartet får plass til dem før kartet er tegnet. */
+export function mapSources(mapData, depths = false) {
+  const out = new Set(mapData?.fileSources || []);
+  if ((mapData?.ways?.length && !mapData.ownWays) || mapData?.land || mapData?.names?.length) out.add('osm');
+  if (mapData?.dem && !mapData.demFromFile) [...demSources(mapData.dem), ...(depths ? ['dem:etopo'] : [])].forEach((s) => out.add(s));
+  return out;
+}
+
 const mergedCache = new WeakMap();
 const coastCache = new WeakMap();
 
@@ -76,7 +91,7 @@ export function buildMapContext(mapData, g, boundsMm) {
   }
   return {
     view,
-    name: String(g.mapTitleText || '').trim() || mapData?.name || '',
+    name: mapName(mapData, g),
     names: mapData?.names || [],
     /** Kysten er kjent fra kartdataene, og høydene er rettet etter den. */
     knownCoast: !!mapData?.land,
