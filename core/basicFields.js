@@ -103,7 +103,7 @@ export const BASIC_FIELDS = {
   scribbleSketch: F('toneLevels hatchSpacingMinMm hatchSpacingMaxMm strokeLengthMinMm strokeLengthMaxMm'),
   imageTopography: F('levels gamma smoothingCells curveSmoothing indexEvery skipLightest'),
   shortStrokes: F('strokeCount strokeLenMinMm strokeLenMaxMm direction angleDeg angleJitterDeg curve toneCurve whiteThreshold'),
-  connectedSketch: F('colorCount skipPaper whiteAreas minSpacingMm maxSpacingMm lightBoostPct smoothing threadMode'),
+  connectedSketch: F('colorCount skipPaper detailMm fineLines toneFollow minSpacingMm maxSpacingMm threadMode'),
   preciseLines: F('sensitivity detailMm shadowLift colorEdges evenOut minLengthMm smooth'),
   colorLayer: F('colorCount colorIndex skipBackground strokeStyle spacingMm looseness shiftXMm shiftYMm'),
   crossStitch: F('colorMode colorCount skipBackground stitchMm gapMm colorStitch levels threshold backstitch backstitchLevel'),

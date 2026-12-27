@@ -210,7 +210,7 @@ Bildet blir til kryss som i broderi, med ett lag per farge. Hver farge kan ha si
 - **Beskjær** til motivet, så det fyller arket.
 - **Bakgrunn:** [[Fjern bakgrunn (papirtone, skygger)]] hjelper når bakgrunnen er lys og jevn.
 - **Tone:** Mørke områder får mange streker. Er tegningen for mørk, øk [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for blek, øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontroll:** [[Vis bildet under (kun skjerm)]] viser fotoet svakt under strekene. Det kommer ikke med i filen.
+- **Kontroll:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bak strekene av og på. Det samme gjør [[Vis bildet under (kun skjerm)]] i innstillingene. Tegningen endres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Inverter** gir hvite streker på svart papir. Bruk da en hvit gelpenn eller en annen dekkende penn.
 
 ### Rett opp et skjevt foto {#rettopp}
@@ -264,6 +264,7 @@ Algoritmen tegner området på nytt i samme stil som resten. Still inn [[Større
 2. Still [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så mørke områder ikke blir for tette, og [[Største avstand mellom linjene, i lyse områder (mm)|short]] så lyse områder også får linjer.
 3. Velg under [[Trådene går]] om trådene mellom fargeklattene skal følge konturene, gå skjult under mørkere farger eller ta korteste vei.
 4. Trykk [[🧵 Tråder]] under tegningen for å se trådene stiplet, med lengde. Trykk på en tråd for å velge den, eller dra den dit den skal gå. Du kan også koble den til en annen klatt eller fjerne den.
+5. Vil du ha med mer av bildet, trykk «Fine detaljer» eller «Svært fine detaljer» øverst i innstillingene. Juster deretter med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] og [[Detalj (fin ← → grov; mm per rute)|short]]. Fine detaljer gir mye mer strek, så bruk en tynn penn og regn med lengre plottetid.
 
 Panelet viser om hvert lag er én sammenhengende linje. Resultatet lastes ned som SVG. Vil du ha hele bildet som én linje uten kryssinger, bruk [[gen:tspArt]].
 
@@ -601,6 +602,8 @@ Denne delen er eksperimentell. Test alltid i luft eller på en prøvebit først.
 | Silhouette Cameo | DXF eller SVG | Gratisutgaven av Silhouette Studio leser DXF. |
 | CNC-fres | G-code eller DXF | Hvert lag kan ha sin egen dybde. |
 | Broderimaskin | PES, JEF, DST eller EXP | Enkle linjetegninger blir best. |
+
+**Sting og trådender:** Under [[Sting]] velges enkelt løpesting, bean stitch med 3, 5 eller 7 tråder i hvert sting, eller satengsting med egen bredde og avstand. [[Feste av trådender]] bestemmer hvordan tråden låses i starten og slutten av hver linje: ett helt sting fram og tilbake, små festesting, en liten stjerne eller uten feste. Satengsting passer best til enkle linjer med god plass rundt.
 
 **Broderimaskin fra Janome eller Elna:** Velg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]] som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen bare liggende, dreies den 90° i filen. Sy en prøve først. Trenger maskinen et annet format, kan en PES-fil gjøres om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis utvidelse til Inkscape.
 
