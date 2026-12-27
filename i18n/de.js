@@ -7755,4 +7755,9 @@ export const DE = [
 "Naturgetreu: kurze Striche nach Licht, Relief und Farbe",
 "Naturgetreu: Fahne in kleinen Büscheln, mit ungleichen Enden und weichen Daunen",
 "Einfach: gleichmäßige Äste und geschlossener Umriss",
+"‹ Zurück",
+"‹ Zurück zu dem, was du hattest",
+"Einen Schritt zurück",
+"Zurück zur Zeichnung",
+"Zurück zur Gruppe, zu der diese Zeichnung gehört",
 ];

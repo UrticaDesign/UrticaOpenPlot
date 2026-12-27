@@ -7755,4 +7755,9 @@ export const EN = [
 "Lifelike: short strokes that follow light, relief and colour",
 "Lifelike: the vane in small tufts, with uneven ends and soft down",
 "Simple: even barbs and a closed outline",
+"‹ Back",
+"‹ Back to what you had",
+"One step back",
+"Back to the drawing",
+"Back to the group this drawing belongs to",
 ];

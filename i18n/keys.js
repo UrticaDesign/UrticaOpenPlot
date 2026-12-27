@@ -7756,4 +7756,9 @@ export const KEYS = [
 "Naturtro: korte streker etter lys, relieff og farge",
 "Naturtro: fanen i små knipper, med ujevne ender og myke dun",
 "Enkel: jevne stråler og helt omriss",
+"‹ Tilbake",
+"‹ Tilbake til det du hadde",
+"Ett steg tilbake",
+"Tilbake til tegningen",
+"Tilbake til gruppen denne tegningen ligger i",
 ];

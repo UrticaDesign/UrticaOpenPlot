@@ -7755,4 +7755,9 @@ export const SV = [
 "Naturtrogen: korta streck efter ljus, relief och färg",
 "Naturtrogen: fanet i små tofsar, med ojämna ändar och mjukt dun",
 "Enkel: jämna strålar och hel kontur",
+"‹ Tillbaka",
+"‹ Tillbaka till det du hade",
+"Ett steg tillbaka",
+"Tillbaka till teckningen",
+"Tillbaka till gruppen som den här teckningen ligger i",
 ];

@@ -7755,4 +7755,9 @@ export const DA = [
 "Naturtro: korte streger efter lys, relief og farve",
 "Naturtro: fanen i små totter, med ujævne ender og bløde dun",
 "Enkel: jævne stråler og helt omrids",
+"‹ Tilbage",
+"‹ Tilbage til det, du havde",
+"Ét trin tilbage",
+"Tilbage til tegningen",
+"Tilbage til gruppen, som denne tegning ligger i",
 ];
