@@ -34,6 +34,11 @@ export const ALGO_CREDITS = {
   cellularAutomaton: [['Stephen Wolfram: elementære cellulære automater (1983)', W('Elementary_cellular_automaton')], ['John Horton Conway: Game of Life (1970)', W("Conway%27s_Game_of_Life")]],
   crossStitch: [['Korssting: tradisjonell broderiteknikk', W('Cross-stitch')], ['Ink/Stitch: fri broderiutvidelse for Inkscape (GPL-3.0), inspirasjon for metodene; ingen kode er brukt', 'https://inkstitch.org/']],
   brushStrokes: [PERLIN, ['Tyler Hobbs: essayet «Flow Fields»', 'https://www.tylerxhobbs.com/words/flow-fields']],
+  inkBlot: [
+    ['Klekksografi: figurer av brettede blekk-klatter, etter Justinus Kerner (1857). Bare teknikken er brukt, ingen av klattene.', W('Klecksography')],
+    ['Dråper som treffer en flate. Fakta: kanten deler seg i fingre, og ytterst slipper små dråper.', W('Drop_impact')],
+    ['Otsus metode (1979): terskelen som skiller blekk fra papir.', W("Otsu%27s_method")],
+  ],
   enso: [['Ensō: sirkelen i zen-buddhistisk kalligrafi (japansk tradisjon)', W('Ens%C5%8D')]],
   watercolorWash: [['Tyler Hobbs: «A Guide to Simulating Watercolor Paint with Generative Art» (2017), metoden med deformerte mangekanter i tynne lag', 'https://www.tylerxhobbs.com/words/a-guide-to-simulating-watercolor-paint-with-generative-art']],
   brushDabs: [['Helmut Vogel: modell for solsikkens frømønster (fyllotaksis, 1979)', W('Fermat%27s_spiral')]],

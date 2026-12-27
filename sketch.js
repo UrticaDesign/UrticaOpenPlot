@@ -69,7 +69,7 @@ import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { saveLastImage, loadLastImage, clearLastImage } from './core/imageStore.js';
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
-import { ringsFromImage, ringsFromSvgText } from './core/customShape.js';
+import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
 import { isHexColor, safeColors, knownPlaces } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
@@ -727,7 +727,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'marbling', 'graining', 'paintedMarble']; // leser et foto av naturen, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'marbling', 'graining', 'paintedMarble', 'inkBlot']; // leser et foto av naturen, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -779,11 +779,14 @@ const WOOD_TESTS = [
   { cut: 'grained', name: 'Testbilde av en flate ådret som eik', make: () => naturalDemo('paintedOak') },
   { cut: 'marbleVeins', name: 'Testbilde av hvit marmor med grå årer', make: () => naturalDemo('whiteMarble') },
   { cut: 'marbleVeins', name: 'Testbilde av svart marmor med gule årer', make: () => naturalDemo('darkMarble') },
+  { cut: 'blot', name: 'Testbilde av en skarp klatt, som fra Krita eller Procreate', make: () => naturalDemo('screenBlot') },
+  { cut: 'blot', name: 'Testbilde av tusj som renner på papir', make: () => naturalDemo('paperBlot') },
+  { cut: 'blot', name: 'Testbilde av en klatt fotografert i skrått lys', make: () => naturalDemo('photoBlot') },
 ];
 /** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
 const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
 /** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær eller skjelett. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins' };
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -2416,7 +2419,22 @@ function buildGeneratorPanel() {
     root.append(ctrl);
     if (def.key && OWN_FILLS[id] && def.key === Object.keys(OWN_FILLS[id].setAngle(0))[0]) root.append(moreFillButton({ key: 'ownFillMore', basic: true, showIf: (p) => ownFillOn(id, p) }));
   }
+  if (id === 'inkBlot') root.append(buildBlotShapeRow());
   refreshGenRelevance();
+}
+
+/** «Blekk-klatt»: klatten på arket blir formen som andre mønstre tegnes inni («Form»). */
+function buildBlotShapeRow() {
+  const box = document.createElement('div');
+  box.className = 'brush-box';
+  box.innerHTML = '<p class="hint">Klatten kan være rammen rundt et annet mønster. Først lagres den som «Egen form» under «Form», og så velges mønsteret.</p><div class="brush-row"><button type="button" id="btn-blot-shape">Bruk klatten som form for et annet mønster</button></div>';
+  box.querySelector('button').addEventListener('click', () => {
+    const rings = normalizeRings((result?.layers || []).find((l) => l.blot)?.blot.rings || []);
+    if (!rings.length) return;
+    useCustomShape(tr('Blekk-klatt'), 'blot', rings);
+    algoPicker?.open();
+  });
+  return box;
 }
 
 /** Anbefalte fellesinnstillinger for algoritmen (f.eks. pensel og dypping for maling). Brukes bare når du trykker. */
@@ -7763,7 +7781,7 @@ function clearWoodPoints() {
 /** Punktet som ligger under fingeren: -1 for margen, 0… for barken, null for ingen. */
 function woodPointAt(mm, tolMm) {
   const read = woodReading();
-  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins) return null;
+  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || read.blot) return null;
   const near = (q) => Math.hypot(q[0] - mm[0], q[1] - mm[1]) < tolMm;
   if (tool === 'pith') return near(read.pith) ? -1 : null;
   const i = read.bark.findIndex(near);
@@ -7818,7 +7836,7 @@ function drawWoodPhoto(ctx, s) {
     }
     ctx.restore();
   }
-  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || (tool !== 'pith' && tool !== 'bark')) return;
+  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || read.blot || (tool !== 'pith' && tool !== 'bark')) return;
   ctx.save();
   const dot = ([x, y], r, color) => {
     ctx.beginPath();
@@ -7864,7 +7882,7 @@ function updateWoodBox() {
     box.innerHTML = '<p class="wood-found"></p><p class="hint wood-help"></p><div class="param-heading">Prøv med et testbilde</div><div class="brush-row"></div><details class="explain"><summary>Forklaring</summary><p class="hint">Testbildene er regnet ut av programmet. Ingen foto er kopiert.</p></details>';
     document.getElementById('gen-params')?.before(box);
   }
-  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');
@@ -7885,15 +7903,18 @@ function updateWoodBox() {
     }
   }
   const clear = `Tydelighet: ${Math.round(read.clarity * 100)} %`;
-  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins) {
-    box.querySelector('.wood-found').textContent = read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || read.blot) {
+    box.querySelector('.wood-found').textContent = read.blot ? `Fant ${read.veins} klatter og ${read.drops} dråper. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || read.blot ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
     const note = box.querySelector('.wood-help');
-    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins ? 0.25 : 0.6);
+    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || read.blot ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);
-    if (read.leaf) note.textContent = weak
+    if (read.blot) note.textContent = weak
+      ? 'Blekket skiller seg lite fra papiret. Ta bildet i jevnt lys, beskjær det tettere, eller flytt «Grense mellom blekk og papir».'
+      : 'Er noe av papiret med, økes «Grense mellom blekk og papir». Rusk fjernes med «Viskelær» på tegningen.';
+    else if (read.leaf) note.textContent = weak
       ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller øk følsomheten.'
       : 'Mangler det fine nettet, velges nivå 4. Rusk fjernes med «Viskelær» på tegningen.';
-    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins) note.textContent = weak
+    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.marbled || read.grained || read.marbleVeins || read.blot) note.textContent = weak
       ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller øk følsomheten.'
       : 'Dra «Foto / tegning» for å se bildet mot tegningen. Skygger og flekker fjernes med «Viskelær» på tegningen.';
     else note.textContent = weak

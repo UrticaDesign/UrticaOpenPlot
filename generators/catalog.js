@@ -28,7 +28,7 @@ export const GROUPS = [
   ['Gater, turer og steder', ['streetMap', 'figureGround', 'circleMap', 'gpxTrack', 'mapFromImage']],
   ['Verden og stjernehimmel', ['worldMap', 'starMap']],
   ['Fantasiland og byer', ['landscape', 'fantasyMap', 'skyline', 'metroMap', 'cityMap']],
-  ['Penselstrøk og akvarell', ['brushStrokes', 'enso', 'watercolorWash', 'brushDabs']],
+  ['Penselstrøk og akvarell', ['brushStrokes', 'enso', 'watercolorWash', 'brushDabs', 'inkBlot']],
   ['Maling fra foto', ['paintFromImage', 'paintByNumber']],
   ['Tekst og kalender', ['textFrame', 'calendar']],
   ['Lyd og morse', ['audioWave', 'morseCode']],
@@ -56,7 +56,7 @@ export const THEME_INFO = {
   'Natur og kultur': 'Treverk, blader, stein og vann',
   'Foto til tegning': 'Last opp et bilde og få en strektegning',
   'Kart og landskap': 'Ekte steder, fantasiland og stjerner',
-  'Pensel og maling': 'Penselstrøk og akvarell',
+  'Pensel og maling': 'Penselstrøk, akvarell og blekk',
   'Tekst, kalender og lyd': 'Også puslespill, morse og pennetest',
 };
 
@@ -110,6 +110,7 @@ export const NAMES = {
   marbling: 'Marmorering med kam',
   graining: 'Ådring (malte årer på møbler)',
   paintedMarble: 'Malt marmor',
+  inkBlot: 'Blekk-klatt',
   feathers: 'Fjær',
   skeletons: 'Skjeletter',
   seaUrchins: 'Kråkeboller og sjøstjerner',
@@ -214,6 +215,7 @@ export const DESCRIPTIONS = {
   paintFromImage: 'Et bilde blir til et maleri med noen få farger. Lyse flater males først og mørke detaljer til slutt.',
   paintByNumber: 'Bildet deles i flater med tall, og hvert tall er en farge. Mal selv, eller la plotteren male.',
   brushStrokes: 'Korte, buede penselstrøk som følger et felt, med spisse ender og tørr pensel.',
+  inkBlot: 'Søl, sprut, drypp og brettede klatter. Regnes ut, eller leses fra Krita, Procreate, papir eller foto.',
   enso: 'Sirkler malt i ett strøk, med åpning og tørre striper, som i zen-kalligrafi.',
   watercolorWash: 'Myke akvarellflekker i flere lag, fylt med penselstrøk frem og tilbake.',
   brushDabs: 'Duppmaling: korte trykk med pensel i spiral, ringer eller rader.',

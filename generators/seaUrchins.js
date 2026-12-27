@@ -18,6 +18,8 @@ export const SEA_KINDS = [...Object.keys(URCHINS), ...Object.keys(STARS)];
 export const SEA_FANTASIES = ['rays', 'twist', 'twigs', 'curls'];
 const FOSSILS = SEA_KINDS.filter((k) => (URCHINS[k] ?? STARS[k]).fossil);
 const MIXES = { urchins: Object.keys(URCHINS), stars: Object.keys(STARS), fossils: FOSSILS, mixed: SEA_KINDS };
+/** Rekkefølgen i menyen: de som lever nå, så blandingene, og alle fossilene samlet nederst. */
+const MENU = [...SEA_KINDS.filter((k) => !FOSSILS.includes(k)), 'urchins', 'stars', 'mixed', ...FOSSILS, 'fossils'];
 const LABELS = {
   green: 'Grønn kråkebolle (Strongylocentrotus droebachiensis)', edible: 'Rød kråkebolle (Echinus esculentus)', diadema: 'Diademkråkebolle med lange pigger (Diadema setosum)', pencil: 'Piggkråkebolle med få, lange pigger (Cidaris cidaris)', slate: 'Griffelkråkebolle med tykke pigger (Heterocentrotus mamillatus)',
   tylocidaris: 'Tylocidaris, med klubbepigger (fossil)', heart: 'Sjømus (Echinocardium cordatum)', micraster: 'Micraster, en sjømus (fossil)', echinocorys: 'Echinocorys, høy som en hjelm (fossil)', dollar: 'Sanddollar med hull (Mellita quinquiesperforata)',
@@ -52,7 +54,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Dyrene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn' },
-    { key: 'species', label: 'Art', type: 'select', options: [...SEA_KINDS, ...Object.keys(MIXES)], labels: LABELS, default: 'green', onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: MENU, labels: LABELS, default: 'green', onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
     { key: 'spines', label: 'Pigger på skallet', type: 'select', options: ['species', 'full', 'some', 'bare'], labels: { species: 'Slik arten kjennes best igjen', full: 'Med pigger', some: 'Pigger på den ene siden', bare: 'Uten pigger' }, default: 'bare', showIf: hasTest, help: 'Tomme skall på stranda har mistet piggene. Da synes platene, knutene og porene.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

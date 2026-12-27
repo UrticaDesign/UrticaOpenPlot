@@ -81,6 +81,7 @@ export const OWN_FILLS = {
   shells: plain('shellFill', 'shellFillSpacingMm', 'shellFillAngleDeg'),
   suminagashi: plain('inkFill', 'inkFillSpacingMm', 'inkFillAngleDeg', { avail: (p) => p.source !== 'motif' }),
   marbling: plain('marbleFill', 'marbleFillSpacingMm', 'marbleFillAngleDeg', { avail: (p) => p.source !== 'motif' }),
+  inkBlot: plain('blotFill', 'blotFillSpacingMm', 'blotFillAngleDeg', { special: set('toneLines', 'toneWave', 'toneDots') }),
   feathers: plain('featherFill', 'featherFillSpacingMm', 'featherFillAngleDeg'),
   seaUrchins: plain('seaFill', 'seaFillSpacingMm', 'seaFillAngleDeg'),
   skeletons: plain('boneFill', 'boneFillSpacingMm', 'boneFillAngleDeg'),

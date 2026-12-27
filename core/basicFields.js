@@ -111,6 +111,7 @@ export const BASIC_FIELDS = {
 
   // Pensel og maling
   brushStrokes: F('arrangement direction strokeCount lengthMm curvature bodyLines bodyWidthMm colorMode'),
+  inkBlot: F('source blot blotVariation splashPct fantasy threshold fiction blotFill echoCount groundFill'),
   enso: F('layout count sizePct openingDeg wobble turns bristles widthMm dryBrush'),
   watercolorWash: F('blobCount blobSizePct sizeVariation shape deform glazes washSpacingMm colorMode'),
   brushDabs: F('pattern count spacingMm sizePct dabShape dabLengthMm orientation angleDeg jitterMm colorMode'),
