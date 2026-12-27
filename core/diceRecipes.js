@@ -609,6 +609,13 @@ export const DICE_RECIPES = {
     { includeBuildings: true, doubleStrokeMajorRoads: true, roadWidthMm: [0.9, 1.2] },
     { layerAssignment: 'single-layer' },
   ] },
+  mapFill: { base: { penMode: 'groups', showNature: false, showCoast: true }, sets: [
+    { seaPattern: 'seigaiha', seaSizeMm: [10, 14], forestPattern: 'asanoha', forestSizeMm: [8, 11], fieldPattern: 'yamagata', openPattern: 'komezashi', landPattern: 'none' },
+    { seaPattern: 'amime', seaSizeMm: [9, 13], forestPattern: 'shippo', forestSizeMm: [7, 9], fieldPattern: 'hishi', fieldSizeMm: [7, 9], openPattern: 'none', landPattern: 'none' },
+    { seaPattern: 'none', lakePattern: 'none', forestPattern: 'asanoha', forestSizeMm: [7, 9], fieldPattern: 'masu', fieldSizeMm: [7, 9], openPattern: 'juji', openSizeMm: [7, 9], landPattern: 'komezashi', landSizeMm: [6, 8] },
+    { seaPattern: 'concentric', seaSizeMm: [8, 11], stitches: false, lakePattern: 'none', forestPattern: 'none', fieldPattern: 'none', openPattern: 'none', marshPattern: 'none', sandPattern: 'none', landPattern: 'none' },
+    { seaPattern: 'hitomezashi', seaSizeMm: [9, 12], lakePattern: 'none', forestPattern: 'none', fieldPattern: 'none', openPattern: 'none', marshPattern: 'none', sandPattern: 'none', landPattern: 'none' },
+  ] },
   figureGround: { base: { includeStreetCenterlines: false }, sets: [
     { fillBuildingsWithHatch: true, hatchSpacingMm: [0.7, 0.9], hatchAngleMode: 'align-to-building' },
     { fillBuildingsWithHatch: true, hatchSpacingMm: [0.8, 1], hatchAngleMode: 'fixed', hatchAngleDeg: of(45, 135) },

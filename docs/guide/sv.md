@@ -349,12 +349,23 @@ I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det 
 | Karta | Data den behöver |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höjddata, följer med de färdiga områdena |
-| [[gen:streetMap]], [[gen:figureGround]] | Gatudata, följer med de färdiga områdena |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Gatudata, följer med de färdiga områdena |
 | [[gen:gpxTrack]] | En GPX-fil från en tur |
 | [[gen:qgisMap]] | Ett eller flera lager från QGIS |
 | [[gen:orienteeringMap]] | Höjddata och gatudata, följer med de färdiga områdena |
 | [[gen:seaChart]] | Ett kustområde. Inte för navigering |
 | [[gen:worldMap]] | Ingenting, allt följer med |
+
+### Använd kartan som grund för mönster {#kartgrunnlag}
+
+[[gen:mapFill]] fyller varje område på en riktig karta med ett eget mönster: hav, sjöar, skog, åker, äng, myr, sand, byggnader och resten av landet. Kusten, husen och vägarna ligger alltid där kartan säger. Bara mönstren ändras när du trycker på tärningen.
+
+1. Välj platsen under [[Kart]].
+2. Välj [[Mønster]] och [[Mønsterstørrelse (mm; fin ← → grov)|short]] för varje område. Elva av mönstren är sashiko, traditionellt japanskt broderi. De finns också i [[Fyll og skravering]] och i andra algoritmer med fyllning.
+3. [[Sy mønstrene med sting]] delar strecken i korta stygn. Stäng av det för hela streck, som går mycket snabbare att rita.
+4. Slå på [[🔒 Lås kartet som grunnlag]] när kartan ligger som du vill ha den. Då kan platsen och storleken inte ändras av misstag.
+
+Du kan också lägga vilken annan teckning som helst i kartan: tryck [[+ Legg til lag oppå]], välj algoritmen, och välj området under [[I et område på kartet]] vid lagret. Strömlinjer kan till exempel ligga bara i havet. Ställ först mönstret i samma område på [[Ingen (åpent)]].
 
 ### Hämta gatudata själv {#osm}
 
@@ -362,7 +373,7 @@ De färdiga områdena har redan gatudata. För andra platser, när [[Hent kartda
 
 1. Gå till [openstreetmap.org](https://www.openstreetmap.org/) och hitta platsen.
 2. Välj export i menyn högst upp, och välj området manuellt om det behövs.
-3. Ladda ner filen `map.osm`. Är området för stort, välj ett mindre eller använd [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Ladda ner filen `map.osm`. Är området för stort (över 50 000 punkter), välj ett mindre eller använd [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Välj det färdiga område som täcker platsen i Urtica OpenPlot, så får du höjddata också.
 5. Tryck på [[Last opp kartfil (QGIS, GPX, OSM)]] och välj filen.
 
@@ -771,12 +782,63 @@ Bra ställen att leta på, där du måste kontrollera licensen för varje bild: 
 
 Teckningarna du gör är dina.
 
+## Filer och gränser {#grenser}
+
+Filerna du laddar upp läses i webbläsaren. De flesta har ingen fast gräns för storleken, men minnet i enheten sätter en gräns. Mobil och surfplatta klarar mindre än en dator. Laddas sidan om av sig själv när du öppnar en stor fil är minnet troligen fullt. Använd då en mindre fil.
+
+### Filer du laddar upp {#filgrenser}
+
+| Fil | Gräns | Tips |
+|---|---|---|
+| Bild | Ingen fast gräns. Bilden minskas till 1600 pixlar på den längsta sidan. | Är motivet litet, beskär bilden innan du laddar upp den. Då får motivet fler pixlar. |
+| 3D-modell (STL eller OBJ) | Ingen fast gräns. Över 200 000 trianglar får du veta att det kan ta tid. | Spara som binär STL och förenkla modellen. Se råden nedan. |
+| SVG, DXF, G-code, HPGL och broderifiler, även design i kalendern | 30 MB | Ta bort lager du inte behöver och förenkla linjerna i Inkscape. |
+| Typsnittsfil | 15 MB | Använd TTF, OTF eller WOFF. WOFF2 kan inte läsas. |
+| Ljud | De första 2 minuterna läses. Utdraget kan börja i den första minuten och vara 30 sekunder. Inspelning stannar efter 30 sekunder. | Klipp först ut den del du vill rita. |
+| Kartfil (QGIS, GPX, OSM, GeoTIFF) | Ingen fast gräns för filerna. Platsen måste ligga i Skandinavien, och kartan visar högst 30 km radie. BigTIFF kan inte läsas. | Välj ett litet område och ta bara med de data du behöver. |
+
+### Råd om 3D-modeller {#stlrad}
+
+- **Binär STL:** En STL som sparats som text är nästan fyra gånger så stor, och teckningen blir densamma.
+- **Färre trianglar:** Förenkla till under 200 000 trianglar i Blender eller i programmet du använder för 3D-utskrift. På A4 syns skillnaden sällan.
+- **Medan du provar:** Använd en förenklad modell tills vinkel, ljus och storlek är på plats, och ladda sedan upp den detaljerade.
+
+### Hur lång tid stora filer tar {#filtid}
+
+Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPhone och iPad har inte mätts och tar troligen längre tid.
+
+| Fil | Innehåll | Tid |
+|---|---|---|
+| STL, 10 MB | 200 000 trianglar | 1 sekund |
+| STL, 100 MB | 2 miljoner trianglar | 9 sekunder |
+| STL, 200 MB | 4 miljoner trianglar | 22 sekunder |
+| SVG, 29 MB | 92 000 linjer | 10 sekunder |
+| Foto | 108 megapixlar | 2 sekunder |
+| GPX, 48 MB | 500 000 punkter | 4 sekunder |
+| GeoJSON, 30 MB | 100 000 gator | 5 sekunder |
+
+### Andra gränser {#andregrenser}
+
+| Vad | Gräns | Tips |
+|---|---|---|
+| Eget pappersformat | 30 till 1000 mm per sida | Dela upp större motiv på flera ark. |
+| Lager i filen | 12 | Är de fler hamnar resten i det sista lagret. |
+| Antal punkter | 30 000 i [[gen:stippling]] och 60 000 i [[gen:tspArt]] | Använd få punkter medan du provar dig fram. |
+| [[PNG]] | 12 000 pixlar på den längsta sidan. Större ark får lägre upplösning än du valde. | 300 dpi räcker för utskrift. Blir bilden tom på iPhone eller iPad, välj färre dpi. |
+| [[Hent kartdata]] | Gator hämtas för högst 15 km radie, och byggnader när radien är 4 km eller mindre. | Använd en mindre radie för att få med alla gator. |
+| Egna namn på kartan | 200 namn på högst 80 tecken | Använd korta namn så att de får plats. |
+| JEF-fil för broderi | 200 × 200 mm | Välj PES eller DST för större ramar. |
+| [[QR-kode (PNG)]] | Omkring 2300 tecken i länken | Använd [[Del lenke]] eller [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. |
+| [[Versjoner]] | 60 för varje design. Därefter tas den äldsta bort. | Exportera viktiga versioner som fil. |
+| Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil. Safari kan ta bort allt efter sju dagar utan användning. | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
+
 ## Felsökning {#feil}
 
 | Problem | Prova detta |
 |---|---|
 | Arket är tomt | Läs meddelandet på arket. Vissa algoritmer behöver en bild, en kartfil eller en ljudfil. Kontrollera också att lagren inte är dolda. |
-| Beräkningen tar lång tid | Sänk inställningar märkta ⚠, eller tryck på [[Avbryt]]. Använd låg detalj medan du provar dig fram. |
+| Beräkningen tar lång tid | Sänk inställningar märkta ⚠, eller tryck på [[Avbryt]]. Använd låg detalj medan du provar dig fram. Stora filer, se [Filer och gränser](#grenser). |
 | Plotten tar för lång tid | Se [Gör plotten kortare](#optimaliser). |
 | Teckningen är för mörk eller för tät | Öka avståndet mellan linjerna, eller använd [[− Demp]] på området. |
 | Ljusa områden blir tomma | Använd [[✚ Forsterk]], eller öka [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

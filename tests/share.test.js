@@ -6,7 +6,7 @@ import { GENERATORS, getGenerator, defaultParams } from '../generators/index.js'
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { MAP_SECTION } from '../core/mapContext.js';
 import { compactPreset, decodeCode, encodeCode, expandPreset } from '../core/shareCode.js';
-import { MAX_LAYERS, cleanSetup } from '../core/safePreset.js';
+import { EXTRA_GLOBAL_KEYS, MAX_LAYERS, cleanSetup } from '../core/safePreset.js';
 import { TECHNICAL_TEXT, prepareShare, privateFields } from '../core/shareInfo.js';
 
 const defaults = (id) => defaultParams(getGenerator(id));
@@ -145,4 +145,12 @@ test('hvert tekstfelt er enten vurdert som privat eller teknisk, og feltnavnene 
   assert.deepEqual(kinds('tideMachine'), { harbour: 'place', startDate: 'date' });
   assert.deepEqual(kinds('seismograph'), { day: 'date', startTime: 'date' });
   assert.deepEqual(kinds('circleMap'), { title: 'place', subtitleText: 'place' });
+});
+
+test('alt sketch.js legger i de felles innstillingene, er kjent for kontrollen', () => {
+  // En ny nøkkel uten felt i panelet må inn i EXTRA_GLOBALS i core/safePreset.js, ellers forsvinner den ved deling
+  const sketch = readFileSync(new URL('../sketch.js', import.meta.url), 'utf8');
+  const keys = new Set([...sketch.matchAll(/\bstate\.globals\.([A-Za-z]\w*)/g)].map((m) => m[1]));
+  const known = new Set([...Object.keys(defaultGlobals()), ...EXTRA_GLOBAL_KEYS]);
+  assert.deepEqual([...keys].filter((k) => !known.has(k)), []);
 });

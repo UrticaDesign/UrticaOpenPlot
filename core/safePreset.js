@@ -115,6 +115,7 @@ const EXTRA_GLOBALS = {
   toneSoftness: (v) => number(v, 0, 1),
   eraserSizeMm: (v) => number(v, 0.1, 500),
 };
+export const EXTRA_GLOBAL_KEYS = Object.keys(EXTRA_GLOBALS);
 
 // Knuten hadde sitt eget fyll en kort tid. moveKnotFill() flytter det til de felles innstillingene
 const fillDef = (key) => LAYER_FILL_DEFS.find((d) => d.key === key);
