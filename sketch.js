@@ -2746,11 +2746,26 @@ async function suggestFromImage() {
   const b = result?.paper?.boundsMm || { w: 170, h: 257 };
   const s = suggestSettings(gen, st, b);
   const params = currentParams();
-  const undo = { params: { ...params }, globals: Object.fromEntries(Object.keys(s.globals).map((k) => [k, state.globals[k]])) };
+  // Låste innstillinger er brukerens eget valg. Er samme verktøy lagt i flere lag, skal lagene fortsatt dele bildet likt
+  const locked = keySet(state.locks, gen.meta.id);
+  const shared = new Set(state.stack.length > 1 ? gen.meta.params.filter((d) => d.stackShared || d.key === 'colorIndex').map((d) => d.key) : []);
+  let kept = 0;
+  for (const k of Object.keys(s.params)) {
+    if (locked.has(k)) {
+      if (params[k] !== s.params[k]) kept++;
+      delete s.params[k];
+    } else if (shared.has(k)) delete s.params[k];
+  }
+  // Et forslag snudde forrige bilde (lyse streker på mørk bunn): neste bilde skal ikke arve det
+  if (state.autoInvert && !s.globals.invert) s.globals.invert = false;
+  const undo = { params: { ...params }, autoInvert: state.autoInvert, globals: Object.fromEntries(Object.keys(s.globals).map((k) => [k, state.globals[k]])) };
+  if (s.globals.invert && !state.globals.invert) state.autoInvert = true;
+  else if (!s.globals.invert) state.autoInvert = false;
   Object.assign(params, s.params);
   for (const [k, v] of Object.entries(s.globals)) setGlobal(k, v);
   // Hver bit og hver setning får sin egen tekstnode, så oversettelsen finner dem (Fase 12)
   const parts = ['Bildet:', describeImageBits(st).join(' · '), ...s.notes];
+  if (kept) parts.push('Låste innstillinger er ikke endret.');
   // De andre bildealgoritmene: hvilke passer dette bildet best? (Urtica 25. des.)
   const ranked = rankAlgorithms(st);
   const mine = ranked.find((r) => r.id === gen.meta.id);
@@ -2769,6 +2784,7 @@ function undoSuggestion() {
     Object.assign(params, suggestion.undo.params);
   }
   for (const [k, v] of Object.entries(suggestion.undo.globals)) setGlobal(k, v);
+  state.autoInvert = suggestion.undo.autoInvert;
   suggestion = null;
   buildGeneratorPanel();
   scheduleRecompute();

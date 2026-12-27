@@ -73,6 +73,7 @@ export const meta = {
     { key: 'simplifyToleranceMm', label: 'Forenkling (mm)', type: 'range', min: 0.02, max: 0.5, step: 0.01, default: 0.06 },
     { key: 'smoothCurves', label: 'Glatt kurver (hjørner beholdes)', type: 'range', min: 0, max: 3, step: 1, default: 1 },
     { key: 'minLengthMm', label: 'Min. linjelengde (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 0.8 },
+    { key: 'keepShort', label: 'Behold korte streker nær andre (fjern bare de løse)', type: 'checkbox', default: true, help: 'Korte streker i et mønster blir med, mens prikker og støv som ligger alene, blir borte. Slå av for å fjerne alt som er kortere enn grensen.' },
 
     { type: 'heading', label: 'Tykke streker' },
     { key: 'thickLines', label: 'Tykke streker', type: 'select', options: ['single', 'fill', 'outline'], labels: { single: 'Bare midtlinje', fill: 'Fyll med parallelle strøk', outline: 'Omriss av streken' }, default: 'single' },
@@ -113,7 +114,12 @@ export function generate({ boundsMm, params: p, imageSampler: img, progress, rng
   // fargene byttes. Derfor oppheves inverteringen her (bruk «Lyse streker på mørk bakgrunn» for
   // bilder som faktisk har lyse streker).
   const imgInverted = !!img.settings?.invert;
-  let grid = sampleGrid(boundsMm, res, (x, y) => (imgInverted ? 1 - img.sampleDarkness(x, y) : img.sampleDarkness(x, y)));
+  // Siste rute kan stikke utenfor bildet. Den leser kanten av bildet, ellers blir kanten en strek
+  const eps = res * 0.01;
+  const inX = (x) => Math.min(x, boundsMm.x + boundsMm.w - eps);
+  const inY = (y) => Math.min(y, boundsMm.y + boundsMm.h - eps);
+  const darkAt = p.source === 'photo' ? (x, y) => img.sampleDarkness(inX(x), inY(y)) : (x, y) => img.sampleDarkness(x, y);
+  let grid = sampleGrid(boundsMm, res, (x, y) => (imgInverted ? 1 - darkAt(x, y) : darkAt(x, y)));
   const opts = { ...p };
   let fillOutlines = [];
   const rawDark = grid.data;
