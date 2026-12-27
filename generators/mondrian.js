@@ -26,7 +26,7 @@ export const meta = {
     { key: 'waveAmpMm', label: 'Bølgehøyde (mm)', type: 'range', min: 0.2, max: 15, step: 0.1, default: 3, showIf: { lineStyle: ['wavy', 'wavy-unruly'] } },
     { key: 'waveLenMm', label: 'Bølgelengde (mm)', type: 'range', min: 5, max: 150, step: 1, default: 40, showIf: { lineStyle: ['wavy', 'wavy-unruly'] } },
     { key: 'unrulyMm', label: 'Uro (mm)', type: 'range', min: 0.2, max: 20, step: 0.1, default: 5, showIf: { lineStyle: ['unruly', 'wavy-unruly', 'hand-drawn'] } },
-    { key: 'unrulyScale', label: 'Urostørrelse (små til store bukter)', type: 'range', min: 0.002, max: 0.08, step: 0.001, default: 0.015, showIf: { lineStyle: ['unruly', 'wavy-unruly', 'hand-drawn'] } },
+    { key: 'unrulyScale', label: 'Urostørrelse (små ← → store bukter; mm)', type: 'range', flip: 1, min: 0.002, max: 0.08, step: 0.001, default: 0.015, showIf: { lineStyle: ['unruly', 'wavy-unruly', 'hand-drawn'] } },
     { key: 'straightOuterEdge', label: 'Hold yttersiden rett', type: 'checkbox', default: true, showIf: { lineStyle: '!straight' } },
     { key: 'cornerRadiusMm', label: 'Avrundede hjørner (mm)', type: 'range', min: 0, max: 20, step: 0.1, default: 0 },
     { key: 'drawBorders', label: 'Tegn rammer', type: 'checkbox', default: true },

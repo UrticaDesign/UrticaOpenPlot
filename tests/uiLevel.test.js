@@ -49,11 +49,11 @@ test('enkel visning: størrelse, rotasjon og flytting vises for alle', () => {
       assert.equal(isAdvanced(g.meta.params.find((d) => d.key === k), g.meta.id), false, `${g.meta.id}.${k}`);
 });
 
-test('enkel visning: de sjeldne feltene i Plotter-optimalisering er skjult', () => {
-  const sec = GLOBAL_SECTIONS.find((s) => s.title === 'Plotter-optimalisering');
-  const by = (k) => isAdvanced(sec.params.find((d) => d.key === k));
+test('enkel visning: de sjeldne feltene i «Plotter-optimalisering» og «Penner og lag» er skjult', () => {
+  const defs = GLOBAL_SECTIONS.flatMap((s) => s.params);
+  const by = (k) => isAdvanced(defs.find((d) => d.key === k));
   for (const k of ['redwork', 'layerSpeeds', 'resumePct', 'svgNodeType', 'enableClipping']) assert.equal(by(k), true, k);
-  for (const k of ['enableLineJoining', 'penLiftMode', 'nodeReduce', 'plotSpeedMmPerSec', 'splitPlotMinutes']) assert.equal(by(k), false, k);
+  for (const k of ['enableLineJoining', 'penLiftMode', 'nodeReduce', 'plotSpeedMmPerSec', 'splitPlotMinutes', 'penWidthMm', 'showPenUpTravel', 'penInkMeters']) assert.equal(by(k), false, k);
 });
 
 test('skjulte felt telles, og skilles fra felt som ikke gjelder', () => {
@@ -95,10 +95,17 @@ test('forklaringer: alle er lukket fra start, vises i begge visninger, og kan ik
 
 test('«Om algoritmen»: kort tekst og kilder i samme lukkede boks', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /<details class="explain"><summary>Om algoritmen<\/summary><p id="generator-desc"[^>]*><\/p><p id="generator-credits"[^>]*><\/p><\/details>/);
+  assert.match(html, /<details class="explain" id="about-algo"><summary>Om algoritmen<\/summary><p id="generator-desc"[^>]*><\/p><div id="generator-how"[^>]*><\/div><p id="generator-credits"[^>]*><\/p><\/details>/);
   for (const g of GENERATORS) {
     const d = DESCRIPTIONS[g.meta.id];
     assert.ok(d, `${g.meta.id} mangler tekst`);
     assert.ok(d.length <= 125, `${g.meta.id}: ${d.length} tegn, høyst 125`);
   }
+});
+
+test('«Om algoritmen» lukkes for hver ny algoritme, og ❔ åpner den ikke', () => {
+  const js = readFileSync(new URL('../sketch.js', import.meta.url), 'utf8');
+  assert.match(js, /d\.open = allHelpOpen && d\.id !== 'about-algo'/);
+  assert.match(js, /about\.dataset\.gen !== id\) \{\s+about\.open = false;/);
+  assert.doesNotMatch(js, /about\.open = true/);
 });

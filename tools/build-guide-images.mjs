@@ -50,7 +50,7 @@ async function settled(page) {
 }
 
 // Disse viser ingenting riktig uten egne kartdata, og får en merknad i stedet for et bilde
-const NEEDS_FILE = new Set(['gpxTrack']);
+const NEEDS_FILE = new Set(['gpxTrack', 'qgisMap']);
 // only=streetMap,figureGround lager bare disse eksempelbildene på nytt
 const only = args.find((a) => a.startsWith('only='))?.slice(5).split(',');
 

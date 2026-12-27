@@ -37,20 +37,24 @@ test('PDF: A5 beholder ekte størrelse, mange rader gir flere sider', () => {
   assert.ok(parseInt(s.match(/\/Count (\d+)/)[1], 10) >= 3);
 });
 
-test('PDF: forsiden har «PDF» i stor skrift, tegningen lagres én gang, og bare-tegningen er uendret', () => {
+test('PDF: forsiden har navnet, logoen og «PDF», tegningen lagres én gang, og bare-tegningen er uendret', () => {
   const paper = createPaper({ format: 'A4', orientation: 'landscape' });
   const layers = [{ layerIndex: 0, color: '#000000', polylines: [[[25, 25], [272, 185]]] }];
-  const s = latin(exportPDF({ layers, paper, title: 'Tittel', coverLabel: 'PDF med innstillinger', sections: [{ title: 'A', rows: [] }] }));
+  const logo = { alpha: new Uint8Array([0, 255, 255, 0]), width: 2, height: 2, deflated: false };
+  const s = latin(exportPDF({ layers, paper, title: 'Tittel', coverLabel: 'PDF med innstillinger', logo, sections: [{ title: 'A', rows: [] }] }));
   assert.match(s, /\(PDF\) Tj/);
+  assert.match(s, /\(Urtica OpenPlot\) Tj/);
+  assert.match(s, /\/Lg1 Do/);
+  assert.match(s, /\/SMask \d+ 0 R/);
   assert.match(s, /\(PDF med innstillinger\) Tj/);
   assert.equal(s.match(/\/Dr1 Do/g).length, 2); // forsiden og side 2
   assert.equal(s.match(/ l S/g).length, 2); // én strek i tegningen og én skillelinje i teksten
   const boxes = [...s.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map((m) => [+m[1], +m[2]]);
   assert.ok(boxes[0][0] < boxes[0][1], 'forsiden er stående');
   assert.ok(boxes[1][0] > boxes[1][1], 'side 2 har arkets eget format');
-  const only = latin(exportPDF({ layers, paper, title: 'Tittel', drawingOnly: true }));
+  const only = latin(exportPDF({ layers, paper, title: 'Tittel', logo, drawingOnly: true }));
   assert.match(only, /\/Count 1/);
-  assert.doesNotMatch(only, /Dr1|\(PDF\)/);
+  assert.doesNotMatch(only, /Dr1|Lg1|SMask|\(PDF\)/);
 });
 
 test('PDF: setningen om skalering oversettes', () => {

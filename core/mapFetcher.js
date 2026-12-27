@@ -4,7 +4,8 @@
 // stedssøk (Nominatim) virker bare når siden kjøres fra en vanlig nettserver / lokalt.
 
 import { decodeTerrarium, tilesFor } from './elevation.js';
-import { overpassQuery, parseOverpassJson, parseMapFile } from './osmData.js';
+import { overpassQuery, parseOverpassJson } from './osmData.js';
+import { readGisFiles } from './gisImport.js';
 import { SCANDINAVIA, inScandinavia } from './geoProjection.js';
 
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -102,36 +103,36 @@ export async function searchPlace(query) {
     .filter((r) => inScandinavia(r.lat, r.lon));
 }
 
-/** Leser en opplastet kartfil og finner midtpunkt og radius fra innholdet. */
-export async function readMapFile(file) {
-  const text = await file.text();
-  const parsed = parseMapFile(text, file.name);
-  const pts = [];
-  for (const w of parsed.ways || []) for (const c of w.coords) pts.push(c);
-  for (const t of parsed.tracks || []) for (const c of t) pts.push(c);
-  for (const c of parsed.points || []) pts.push(c);
-  if (!pts.length) throw new Error('Fant ingen linjer, punkter eller spor i filen');
-  // UTM og andre meterbaserte koordinater (vanlig fra Kartverket og danske kilder) må gjøres om først
-  if (pts.some(([a, b]) => Math.abs(a) > 90 || Math.abs(b) > 180)) {
-    throw new Error('Koordinatene ser ut til å være i meter (for eksempel UTM). Lagre filen som GeoJSON i WGS84 (EPSG:4326), for eksempel med «Eksporter» i QGIS.');
-  }
+/** Leser kartfiler (GPX, OSM og alt fra QGIS) og finner midtpunkt og radius fra innholdet. */
+export async function readMapFiles(files) {
+  const read = await Promise.all([...files].map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+  const parsed = await readGisFiles(read);
   let s = 90;
   let n = -90;
   let w = 180;
   let e = -180;
-  for (const [lat, lon] of pts) {
+  const see = ([lat, lon]) => {
     if (lat < s) s = lat;
     if (lat > n) n = lat;
     if (lon < w) w = lon;
     if (lon > e) e = lon;
-  }
-  const lat = (s + n) / 2;
-  const lon = (w + e) / 2;
+  };
+  for (const way of parsed.ways) way.coords.forEach(see);
+  for (const t of parsed.tracks) t.forEach(see);
+  parsed.points.forEach(see);
+  // Bare en høydemodell: hele den vises
+  if (n < s && parsed.demBbox) [s, w, n, e] = parsed.demBbox;
+  if (n < s) throw new Error('Fant ingen linjer, punkter eller spor i filen');
+  const frame = parsed.frame;
+  const lat = frame?.lat ?? (s + n) / 2;
+  const lon = frame?.lon ?? (w + e) / 2;
   if (!inScandinavia(lat, lon)) {
     throw new Error(`Området ligger utenfor Skandinavia (${SCANDINAVIA.south}–${SCANDINAVIA.north}° N, ${SCANDINAVIA.west}–${SCANDINAVIA.east}° Ø)`);
   }
   const hKm = ((n - s) * 110.54) / 2;
   const wKm = ((e - w) * 111.32 * Math.cos((lat * Math.PI) / 180)) / 2;
-  const radiusKm = Math.max(0.5, Math.min(30, Math.max(hKm, wKm) * 1.15));
-  return { ...parsed, name: parsed.name || file.name.replace(/\.[^.]+$/, ''), lat, lon, radiusKm };
+  // En høydemodell alene fyller hele arket, så kanten av den ikke blir en falsk kyst
+  const demOnly = !parsed.ways.length && !parsed.tracks.length && !parsed.points.length;
+  const wholeKm = demOnly ? Math.min(hKm, wKm) / 1.55 : Math.max(hKm, wKm) * 1.15;
+  return { ...parsed, lat, lon, radiusKm: frame?.radiusKm ?? Math.max(0.5, Math.min(30, wholeKm)), cropped: !frame && wholeKm > 30 };
 }

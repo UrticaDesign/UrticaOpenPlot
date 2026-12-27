@@ -14,7 +14,13 @@ const roleOf = ({ generator: g, params: own }, mode) => {
   const now = defs.filter((d) => isRelevant(d, params));
   const find = (kind) => stepIn(now, kind) ?? (kind === 'fantasy' && asks(g.meta.usesImage, params) ? defs.find((d) => d.key === 'photoFantasy') : null) ?? (kind === 'fantasy' ? stepIn(defs, kind) : null);
   // En avlesning av et foto endrer seg ikke med frøet. Uten egne varianter vises fantasien i stedet.
-  return find(mode) ?? (asks(g.meta.seedless, params) ? find('fantasy') : null);
+  return find(mode) ?? (asks(g.meta.seedless, params) ? (find('fantasy') ?? ownSteps(g.meta, params)) : null);
+};
+/** Et verktøy uten tilfeldighet kan si hva som skal endres fra kopi til kopi: meta.series(params) → [felt, verdier]. */
+const ownSteps = (meta, params) => {
+  if (!meta.series) return null;
+  const [key, values] = meta.series(params);
+  return { key, values, labels: meta.params.find((d) => d.key === key)?.labels };
 };
 const stepIn = (defs, mode) => {
   if (mode === 'fantasy') return defs.find((d) => ['fantasy', 'photoFantasy'].includes(d.key));
@@ -33,7 +39,7 @@ const choices = (def) => def.options.filter((o) => o !== 'mixed');
 export function seriesGrid(g, entries, b) {
   if (!seriesOn(g) || (g.multiUpLayout || 'grid') !== 'grid' || (g.multiUpCols ?? 1) * (g.multiUpRows ?? 1) > 1) return g;
   const role = entries.map((e) => roleOf(e, g.series)).find(Boolean);
-  const n = role?.type === 'select' ? Math.min(12, choices(role).length) : 6;
+  const n = role?.type === 'select' ? Math.min(12, choices(role).length) : role?.labels ? Math.min(12, role.values.length) : 6;
   // Rutene skal ha omtrent samme form som arket, og ingen rader skal stå tomme
   let best = null;
   for (let cols = 1; cols <= n; cols++) {
@@ -54,7 +60,11 @@ export function seriesStep(g, entries, k, n) {
   const def = roleOf(e, g.series);
   const params = { ...e.params };
   let label = variant;
-  if (/fantasy$/i.test(def.key)) {
+  if (def.values) {
+    params[def.key] = def.values[k % def.values.length];
+    const name = def.labels?.[params[def.key]];
+    if (name) label = t(name, lang).split(/[:(]/)[0].trim();
+  } else if (/fantasy$/i.test(def.key)) {
     params[def.key] = n > 1 ? Math.round((100 * k) / (n - 1)) : 0;
     label = `${t('Fantasi', lang)} ${params[def.key]}`;
     // Uten en fiktiv del har fantasien ingenting å virke på i et foto

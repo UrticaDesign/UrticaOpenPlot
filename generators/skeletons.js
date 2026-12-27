@@ -7,6 +7,7 @@ import { gridSpots } from '../core/gridSpots.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { isLit, lightFields, lightFrom } from '../core/light.js';
 import { createNoise } from '../core/noise.js';
+import { length, resample } from '../core/polyline.js';
 import { surfaceGrows } from '../core/photoSurface.js';
 import { createRng } from '../core/prng.js';
 import { SKELETONS, SKELETON_FANTASIES, SKELETON_KINDS, SKELETON_PARTS, skeleton } from '../core/skeletons.js';
@@ -24,7 +25,7 @@ const drawnMany = (p) => !isPhoto(p) && p.count > 1;
 export const meta = {
   id: 'skeletons',
   name: 'Skjeletter',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av skjelettet» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,
@@ -46,7 +47,7 @@ export const meta = {
     { key: 'part', label: 'Vis', type: 'select', options: ['whole', ...SKELETON_PARTS], labels: PART_LABELS, default: 'whole', showIf: isShaped, help: 'Mangler arten den delen, vises en annen. Slangen har for eksempel ingen bein.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
-      labels: { 1: 'Nivå 1: bare omriss', 2: 'Nivå 2: også sømmer og mørke hulrom', 3: 'Nivå 3: også fine sprekker' }, default: '2', noRandom: true,
+      labels: { 1: 'Nivå 1: enkle omriss, smale knokler som én strek', 2: 'Nivå 2: alle knokler, sømmer og mørke hulrom', 3: 'Nivå 3: også streker i beinet og fine sprekker' }, default: '2', noRandom: true,
       help: 'Nivå 1 passer til tykk tusj. Nivå 3 passer til en tynn penn og store knokler.',
     },
     { key: 'count', label: 'Antall skjeletter', type: 'range', min: 1, max: 24, step: 1, default: 1, showIf: isShaped },
@@ -132,6 +133,7 @@ function thickness(ring) {
 }
 const FINE = 0.45; // mm. Smalere knokler tegnes som én strek
 const TIGHT = 0.75; // mm. Står virvler og ribbein tettere, tas noen bort
+const BOLD = 0.016; // På nivå 1 er grensen minst denne andelen av tegningen, så den tåler en tykk penn
 
 function make(p, b, { alone }) {
   const seed = Math.round(p.skeletonVariation) * 71;
@@ -156,19 +158,21 @@ function make(p, b, { alone }) {
   made.forEach(({ bones, box }, i) => {
     const k = Math.min(spots[i].w / (box[2] - box[0]), spots[i].h / (box[3] - box[1])) * 0.985;
     const place = ([x, y]) => [spots[i].x + (x - (box[0] + box[2]) / 2) * k, spots[i].y + (y - (box[1] + box[3]) / 2) * k];
+    const narrow = level === 1 ? Math.max(FINE * 2, Math.min(spots[i].w, spots[i].h) * BOLD) : FINE;
+    const tight = level === 1 ? TIGHT * 2 : TIGHT;
     const front = [];
     const rng = createRng(seed + 300 + i);
     const noise = createNoise(seed + 300 + i);
     for (const raw of bones) {
-      const crowd = raw.pitch * k < TIGHT;
-      if (crowd && !raw.axis && raw.step % Math.ceil(TIGHT / (raw.pitch * k))) continue;
+      const crowd = raw.pitch * k < tight;
+      if (crowd && !raw.axis && raw.step % Math.ceil(tight / (raw.pitch * k))) continue;
       const q = shift(raw, place);
       const put = (key, lines, shortest = 0.25) => out[key].push(...cutAway(lines, front, shortest));
       if (q.line) {
         if (level > 1) put('fine', [q.line]);
         continue;
       }
-      if ((crowd && q.axis) || (!q.big && thickness(q.ring) < FINE)) {
+      if ((crowd && q.axis) || (!q.big && ((level === 1 && q.small) || thickness(q.ring) < narrow))) {
         put(q.sharp ? 'sharp' : 'main', [q.axis ?? midline(q.ring)]);
         if (!q.axis) continue;
         front.push({ ring: q.ring, box: frameOf(q.ring) });
@@ -179,11 +183,11 @@ function make(p, b, { alone }) {
         put('fine', q.lines);
         for (const h of q.holes) put('hollow', hollowShade(h, { light, spacing: p.shadeSpacingMm, rng, noise }));
       }
-      if (tone > 0.02) put('shadow', cutAway(edgeShade(q.ring, { light, spacing: p.shadeSpacingMm, tone, flat: q.big, rng }), q.holes.map((ring) => ({ ring }))));
+      if (tone > 0.02) put('shadow', cutAway(edgeShade(q.ring, { light, spacing: p.shadeSpacingMm * (level === 1 ? 2 : 1), tone, flat: q.big, rng }), q.holes.map((ring) => ({ ring }))));
       if (level > 2 && q.big) {
         // Fine sprekker i de store platene
         const c = frameOf(q.ring);
-        for (let j = 0; j < 3; j++) {
+        for (let j = 0; j < 10; j++) {
           let [x, y] = [rng.range(c[0], c[2]), rng.range(c[1], c[3])];
           let t = rng.range(0, 6.3);
           const crack = [[x, y]];
@@ -194,6 +198,7 @@ function make(p, b, { alone }) {
           if (crack.every((v) => inside(q.ring, v) && !q.holes.some((h) => inside(h, v)))) put('fine', [crack]);
         }
       }
+      if (level > 2 && !q.big && !q.sharp) put('fine', grainOf(q.ring), 0.6);
       if (p.boneFill !== 'none') out.cells.push([q.ring, ...front.filter((f) => touches(f.box, frameOf(q.ring))).map((f) => f.ring), ...q.holes]);
       front.push({ ring: q.ring, box: frameOf(q.ring), holes: q.holes, big: q.big });
     }
@@ -202,6 +207,22 @@ function make(p, b, { alone }) {
   });
   if (p.stone && every.length) out.stone = stoneAround(b, every, seed + 800, level);
   return out;
+}
+/** Fine streker langs en knokkel, som i beinvevet i skaftet. Svært smale og runde knokler får ingen. */
+function grainOf(ring) {
+  const wide = thickness(ring);
+  if (wide < 0.9) return [];
+  const axis = resample(midline(ring), 0.8);
+  if (length(axis) < wide * 2.2) return [];
+  const rows = wide > 2.4 ? [-0.24, 0, 0.24] : [-0.17, 0.17];
+  return rows.map((v, r) => {
+    const [from, to] = [[0.16, 0.7], [0.34, 0.86], [0.22, 0.62]][r].map((t) => Math.round(t * (axis.length - 1)));
+    return axis.slice(from, to + 1).map(([x, y], i) => {
+      const [a, b] = [axis[Math.max(0, from + i - 1)], axis[Math.min(axis.length - 1, from + i + 1)]];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [x - ((b[1] - a[1]) / l) * wide * v, y + ((b[0] - a[0]) / l) * wide * v];
+    });
+  }).filter((pl) => pl.length > 1 && pl.every((q) => inside(ring, q)));
 }
 const touches = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
 function inside(ring, [x, y]) {

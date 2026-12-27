@@ -18,7 +18,7 @@ const dewy = (p) => p.dew !== 'none' && !(photo(p) && p.dew === 'photo');
 export const meta = {
   id: 'spiderWeb',
   name: 'Edderkoppnett',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av nettet» bestemmer i stedet
   usesImage: photo,
   wholeSheet: grows,
@@ -78,7 +78,7 @@ export const meta = {
     { key: 'fantasyForm', label: 'Fantasien går mot', type: 'select', options: ['scallop', 'flower', 'star', 'swirl'], labels: { scallop: 'Buer inn mot navet', flower: 'Blomst', star: 'Stjerne', swirl: 'Virvel' }, default: 'scallop', showIf: (p) => orb(p) && p.fantasy > 0 },
 
     { type: 'heading', label: 'Lesing av bildet', showIf: photo },
-    { key: 'sensitivity', label: 'Følsomhet for svake tråder', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
+    { key: 'sensitivity', label: 'Svake tråder (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
     { key: 'finePx', label: 'Trådens tykkelse i bildet (piksler)', type: 'range', min: 1, max: 10, step: 0.1, default: 2, showIf: photo },
     { key: 'minLengthMm', label: 'Dropp linjer kortere enn (mm)', type: 'range', min: 0, max: 40, step: 0.5, default: 3, showIf: photo },
     { key: 'darkWeb', label: 'Trådene er mørke på lys bakgrunn', type: 'checkbox', default: false, showIf: photo },
