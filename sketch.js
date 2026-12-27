@@ -82,7 +82,7 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
-import { isHexColor, safeColors, knownPlaces } from './core/safePreset.js';
+import { isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { MAP_SECTION } from './core/mapContext.js';
@@ -140,15 +140,21 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved) {
-      base.generatorId = saved.generatorId || base.generatorId;
       base.paramsByGenerator = saved.paramsByGenerator || {};
+      const at = movedDesign({ generatorId: saved.generatorId || base.generatorId, params: base.paramsByGenerator[saved.generatorId] });
+      base.generatorId = at.generatorId;
+      const leaves = movedDesign({ generatorId: 'leafVeins', params: base.paramsByGenerator.leafVeins });
+      if (leaves.generatorId !== 'leafVeins') {
+        base.paramsByGenerator[leaves.generatorId] ??= leaves.params;
+        delete base.paramsByGenerator.leafVeins;
+      }
       base.globals = { ...base.globals, ...(saved.globals || {}) };
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
       base.autoCrop = saved.autoCrop;
       if (Array.isArray(saved.stack) && saved.stack.length) {
-        base.stack = saved.stack.filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
+        base.stack = saved.stack.map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
         base.activeLayer = Math.min(base.stack.length - 1, Math.max(0, saved.activeLayer | 0));
       }
     }
@@ -827,7 +833,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -844,7 +850,7 @@ const WOOD_TESTS = [
   { cut: 'leaf', name: 'Testbilde av grønt blad', make: () => leafDemo('green') },
   { cut: 'leaf', name: 'Testbilde av høstblad', make: () => leafDemo('autumn') },
   { cut: 'leaf', name: 'Testbilde av blad på nært hold', make: () => leafDemo('close') },
-  { cut: 'leaf', name: 'Testbilde av bregne', make: () => leafDemo('fern') },
+  { cut: 'fern', name: 'Testbilde av bregne', make: () => leafDemo('fern') },
   { cut: 'seeds', name: 'Testbilde av hundekjeks', make: () => seedDemo('umbel') },
   { cut: 'seeds', name: 'Testbilde av valmuekapsler', make: () => seedDemo('poppy') },
   { cut: 'seeds', name: 'Testbilde av tistel og havre i dis', make: () => seedDemo('mist') },
@@ -890,8 +896,8 @@ const WOOD_TESTS = [
 ];
 /** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
 const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
-/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot' };
+/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, bregne, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -7276,7 +7282,8 @@ function bindHistoryControls() {
 /** Oppsett laget før en algoritme fikk nye innstillinger, tolkes slik de var. */
 const upgradeParams = (gen, params) => (gen.upgradeParams && params ? gen.upgradeParams(params) : params);
 
-function applyPreset(preset, opts = {}) {
+function applyPreset(saved, opts = {}) {
+  const preset = movedDesign(saved);
   const gen = getGenerator(preset.generatorId);
   if (gen.meta.id !== preset.generatorId) {
     presetStatus(`Ukjent generator: ${preset.generatorId}`);
@@ -7290,7 +7297,7 @@ function applyPreset(preset, opts = {}) {
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
-  const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
+  const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined }));
     state.activeLayer = 0;
@@ -9246,7 +9253,7 @@ function updateWoodBox() {
     box.innerHTML = '<p class="wood-found"></p><p class="hint wood-help"></p><div class="param-heading">Prøv med et testbilde</div><div class="brush-row"></div><details class="explain"><summary>Forklaring</summary><p class="hint">Testbildene er regnet ut av programmet. Ingen foto er kopiert.</p></details>';
     document.getElementById('gen-params')?.before(box);
   }
-  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const cut = read.leaf && state.generatorId === 'ferns' ? 'fern' : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');

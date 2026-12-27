@@ -797,10 +797,18 @@ export const DICE_RECIPES = {
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },
     { species: of('maple', 'oak', 'aspen'), count: 1, turnDeg: [-12, 12] },
-    { species: of('maleFern', 'ladyFern', 'bracken', 'polypody'), count: 1, bend: [0.05, 0.25] },
-    { species: 'maleFern', count: 1, unfold: [50, 65] },
+    { species: of('oak', 'lime', 'elm'), count: 1, skewPct: [130, 180], localPct: [120, 170], turnDeg: [-12, 12] },
+    { species: of('birch', 'beech', 'maple'), count: 1, shade: 'form', ...LIGHT },
     { species: 'mixed', count: [10, 13], layout: 'wreath', detail: '2' },
     { species: 'mixed', count: of(6, 9), layout: 'plate', detail: '2' },
+    ...PHOTO,
+  ] },
+  ferns: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
+    { species: of('maleFern', 'ladyFern', 'bracken', 'polypody'), count: 1, bend: [0.05, 0.25] },
+    { species: 'maleFern', count: 1, unfold: [50, 65] },
+    { species: of('ostrichFern', 'oakFern'), count: 1, bend: [-0.15, 0.15] },
+    { species: 'mixedFerns', count: of(6, 9), layout: 'plate', detail: '2' },
+    { species: 'maleFern', count: 1, fantasy: [55, 75], detail: '2' },
     ...PHOTO,
   ] },
   seedHeads: { base: { seedVariation: [1, 99], fantasy: 0 }, sets: [

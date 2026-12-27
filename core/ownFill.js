@@ -71,6 +71,7 @@ export const OWN_FILLS = {
   },
   treeCrown: plain('treeFill', 'treeFillSpacingMm', 'treeFillAngleDeg'),
   leafVeins: plain('leafFill', 'leafFillSpacingMm', 'leafFillAngleDeg'),
+  ferns: plain('leafFill', 'leafFillSpacingMm', 'leafFillAngleDeg'),
   // Fargelag i et bilde: strøkene er fyllet. «Frem og tilbake» finnes bare der, og «Bare omriss» er uten fyll
   colorLayer: plain('strokeStyle', 'spacingMm', 'angleDeg', { off: 'outline', on: 'hatch', map: { hatch: 'parallel', follow: 'concentric', zigzagLine: 'zigzag' }, special: set('zigzag') }),
   bulbCut: plain('cutFill', 'cutFillSpacingMm', 'cutFillAngleDeg'),

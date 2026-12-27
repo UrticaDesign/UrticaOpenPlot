@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '5a70f9162cc1';
+const VERSION = '8a0b125d1ec4';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-faacfa1dabef';
+const GUIDE = 'urtica-openplot-guide-b27c1a4f7907';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -95,6 +95,7 @@ const FILES = ["./",
   "core/layerDistribution.js",
   "core/layerFill.js",
   "core/leafDemo.js",
+  "core/leafSheet.js",
   "core/leafVeins.js",
   "core/lichens.js",
   "core/light.js",
@@ -276,6 +277,7 @@ const FILES = ["./",
   "generators/fantasyMap.js",
   "generators/faraday.js",
   "generators/feathers.js",
+  "generators/ferns.js",
   "generators/ferrofluid.js",
   "generators/fieldLines.js",
   "generators/figureGround.js",
@@ -436,6 +438,7 @@ const FILES = ["./",
   "docs/guide/thumbs/fantasyMap.jpg",
   "docs/guide/thumbs/faraday.jpg",
   "docs/guide/thumbs/feathers.jpg",
+  "docs/guide/thumbs/ferns.jpg",
   "docs/guide/thumbs/ferrofluid.jpg",
   "docs/guide/thumbs/fieldLines.jpg",
   "docs/guide/thumbs/flowField.jpg",
@@ -557,7 +560,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=faacfa1dabef', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=b27c1a4f7907', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
