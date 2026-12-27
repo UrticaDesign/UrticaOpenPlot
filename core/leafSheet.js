@@ -209,9 +209,9 @@ function drawLeaves(p, b, all) {
     const l = placeLeaf(one, { at: q.at, dir: q.dir + 0.22 * vary(1), size: q.size * (1 - 0.22 * Math.abs(vary(2))), bend: turned + 0.3 * vary(3), mainMm: Math.min(p.mainMm, q.size * 0.03), sideMm: Math.min(p.mainMm * 0.4, q.size * 0.006) });
     if (fern || !p.damage) return l;
     // Gnag og hull tas ut av alt som er tegnet på bladet
-    const single = l.rims.length === 1;
+    const single = l.parts.length === 1;
     const holes = single
-      ? bites(l.rims, p.damage / 100, { ...own, base: q.at })
+      ? bites([l.rim], p.damage / 100, { ...own, base: q.at }).filter((h) => !l.rims.slice(1).some((g) => g.some((e) => insideRings([h], ...e)) || insideRings([g], ...h[0])))
       : l.rims.flatMap((g) => (own.rng.random() < 0.2 + p.damage / 160 ? bites([g], p.damage / 300, { ...own, base: g[0] }) : []));
     const cuts = holes.map((ring) => ({ ring }));
     // Biter som er gnagd løs fra bladet, faller av
@@ -227,7 +227,7 @@ function drawLeaves(p, b, all) {
     // Der småblader dekker hverandre, tegnes bare det som synes, og kanten rundt bitene
     l.rimLines = single ? l.rims : [...lines, ...divide(holes, (x, y) => insideRings(wholes.map((_, k) => l.parts[k].ring), x, y), 0.4).yes];
     for (const k of ['main', 'side', 'fine', 'net']) l[k] = cutAway(l[k], cuts, 0.4).filter((pl) => !loose(pl));
-    if (p.leafFill !== 'none' && p.leafFillArea === 'fields') l.fields = l.fields.map((f) => ({ ...f, rings: subtract(f.ring, holes) }));
+    if (p.leafFill !== 'none' && p.leafFillArea === 'fields') l.fields = l.fields.map((f) => ({ ...f, rings: (f.rings ?? [f.ring]).flatMap((r) => subtract(r, holes)).filter((r) => r.some((e) => insideRings(wholes, ...e))) }));
     return l;
   });
   // Ett enkelt blad og en rosett fyller arket. Ellers gjøres bladene bare mindre når noen stikker utenfor.

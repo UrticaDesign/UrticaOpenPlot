@@ -19,7 +19,7 @@ const lerp = (p, q, t) => [mix(p[0], q[0], t), mix(p[1], q[1], t)];
  * half: kanten av ett halvt blad [bredde, høyde] fra stilken til spissen. width: halv bredde (til plassen på arket).
  * pairs: par av sidenerver. lean: vinkel mellom hovednerve og sidenerve (radianer). arch: hvor mye sidenerven buer.
  * base: ekstra nerver fra stilkfestet. edge: serrate (sagtenner), wavy (bølger), crenate (runde tenner), lobed (fliker),
- * smooth (hel). tooth: størrelsen på tennene. minor: små tenner mellom to sidenerver. loops: nervene møtes i buer
+ * smooth (hel), slit (hel, med spalter og hull). tooth: størrelsen på tennene. minor: små tenner mellom to sidenerver. loops: nervene møtes i buer
  * innenfor kanten. skew: ulikhet mellom halvdelene { wide: bredde, foot: hvor skjevt grunnen sitter, shift: hvor mye
  * nervene er forskjøvet for hverandre (1 = annenhver) }. rough: lokale skjevheter langs kanten og i nervene.
  */
@@ -37,6 +37,13 @@ export const LEAVES = {
   // Sammensatte blader: leaflet er ett småblad, pairs: antall par av småblader
   rowan: { width: 0.33, stalk: 0.2, compound: { pairs: 7, long: 0.34, lean: 1.12, low: 0.8, high: 0.86, end: 0.93, from: 0.05, top: 0.24 }, leaflet: { half: [[0, 0], [0.07, 0.025], [0.115, 0.18], [0.125, 0.5], [0.095, 0.78], [0.035, 0.95], [0, 1]], pairs: 11, lean: 0.85, arch: 0.16, edge: 'serrate', tooth: 0.032, minor: 1, stalk: 0.015, bare: 0.2, skew: { wide: 0.08, foot: 0.05, shift: 0.7 }, rough: 0.7 }, skew: { wide: 0.06, foot: 0.1, shift: 0.12 }, rough: 0.8 },
   ash: { width: 0.4, stalk: 0.24, compound: { pairs: 5, long: 0.42, lean: 0.98, low: 0.74, high: 0.95, end: 0.86, from: 0.05, top: 0.36 }, leaflet: { half: [[0, 0], [0.035, 0.03], [0.105, 0.2], [0.135, 0.4], [0.105, 0.67], [0.042, 0.88], [0.014, 0.96], [0, 1]], pairs: 9, lean: 0.95, arch: 0.34, edge: 'serrate', tooth: 0.014, minor: 1, loops: true, stalk: 0.02, bare: 0.12, skew: { wide: 0.1, foot: 0.05, shift: 0.8 }, rough: 0.8 }, skew: { wide: 0.06, foot: 0.1, shift: 0.12 }, rough: 0.8 },
+  // Hestekastanje: småbladene sitter i en vifte rundt enden av stilken. deg: vinkelen på hvert par, long: lengden
+  chestnut: { width: 0.88, stalk: 0.62, hand: { deg: [36, 73, 112], long: [0.93, 0.76, 0.5] }, leaflet: { half: [[0, 0], [0.012, 0.03], [0.045, 0.22], [0.1, 0.45], [0.158, 0.66], [0.165, 0.78], [0.115, 0.89], [0.04, 0.95], [0, 1]], pairs: 17, lean: 0.86, arch: 0.14, edge: 'serrate', tooth: 0.016, minor: 2, stalk: 0.012, bare: 0.2, skew: { wide: 0.08, foot: 0.02, shift: 0.7 }, rough: 0.7 }, skew: { wide: 0.06, foot: 0, shift: 0 }, rough: 0.9 },
+  // Vifteblader: nervene går ut fra stilken og deler seg i to. reach: hvor langt ut viften går til hver side (grader)
+  ginkgo: { width: 0.78, stalk: 0.62, fan: 'ginkgo', reach: 66, skew: { wide: 0.07, foot: 0, shift: 0 }, rough: 1 },
+  waterlily: { width: 0.95, stalk: 0.92, fan: 'waterlily', reach: 168, skew: { wide: 0.05, foot: 0, shift: 0 }, rough: 0.8 },
+  // Monstera: spalter fra kanten og hull nær hovednerven, i feltene mellom sidenervene
+  monstera: { width: 0.5, half: [[0, 0], [0.09, -0.13], [0.24, -0.17], [0.41, -0.07], [0.49, 0.16], [0.475, 0.42], [0.38, 0.68], [0.22, 0.87], [0.08, 0.965], [0, 1]], pairs: 8, lean: 1.02, arch: 0.24, base: [2.1], edge: 'slit', stalk: 0.5, skew: { wide: 0.08, foot: 0.03, shift: 0.7 }, rough: 1 },
   lily: { width: 0.215, half: [[0, 0], [0.045, 0.07], [0.16, 0.28], [0.213, 0.5], [0.175, 0.74], [0.075, 0.92], [0, 1]], arcs: 6, edge: 'smooth', stalk: 0.3, skew: { wide: 0.08, foot: 0, shift: 0 }, rough: 0.35 },
 };
 
@@ -178,7 +185,7 @@ function halfPinnate(o, { rng, noise, side, local, skew, sides }) {
     });
     knots.push(pull(mix(veins.at(-1).u, 1, 0.72), 0.02, 0.9), rim.at(1));
     edge = spline(knots, 10);
-  } else if (o.edge !== 'smooth') {
+  } else if (o.edge !== 'smooth' && o.edge !== 'slit') {
     for (let k = 0; k + 1 < marks.length; k++) {
       const [lo, hi] = [marks[k], marks[k + 1]];
       const many = o.edge === 'wavy' ? 0 : Math.max(0, Math.round((o.minor ?? 0) * clamp((hi - lo) / (0.75 / (n + 1)), 0.4, 4) * clamp(Math.sqrt(1 / sides), 0.5, 1.6)));
@@ -478,7 +485,8 @@ function fillBand(band, { gap, cell, level, rng, lean, reach = 1, rough }) {
  */
 export function makeLeaf(q) {
   const o = LEAVES[q.species];
-  return o.compound ? compoundLeaf(o, q) : simpleLeaf(o, q);
+  if (o.fan) return fanLeaf(o, q);
+  return o.compound || o.hand ? compoundLeaf(o, q) : simpleLeaf(o, q);
 }
 
 function simpleLeaf(spec, { level = 3, sides = 1, cell = 0.03, gap = 0.03, teeth = 1, fantasy = 0, form = 'curl', natural = 0, skew = 1, local = 1, curl = 0, rng, noise, way = 0 }) {
@@ -509,6 +517,8 @@ function simpleLeaf(spec, { level = 3, sides = 1, cell = 0.03, gap = 0.03, teeth
     else {
       const raw = halfPinnate(o, args);
       const { bands, small } = o.arcs ? { bands: [], small: [] } : pinnateBands(o, raw);
+      const slit = o.edge === 'slit' ? slits(bands, { rng: args.rng, local: rough, deep: teeth }) : null;
+      if (slit) raw.edge = slit.edge;
       const side = [];
       if (!o.arcs) {
         raw.veins.forEach((v, k) => {
@@ -534,7 +544,7 @@ function simpleLeaf(spec, { level = 3, sides = 1, cell = 0.03, gap = 0.03, teeth
           if (t.tip) pl.push(lerp(pl.at(-1), t.tip, 0.8));
           if (length(pl) > 0.012) twigs.push(pl);
         }
-        h = { edge: raw.edge, axes: [], side, bands, twigs };
+        h = { edge: raw.edge, axes: [], side, bands, twigs, holes: slit?.holes ?? [], fingers: slit?.fingers };
       } else h = { edge: raw.edge, rim: raw.rim, axes: [], side: [], bands: [], twigs: [] };
     }
     // Fra virkelighet til fantasi: endene av sidenervene ruller seg sammen
@@ -547,8 +557,8 @@ function simpleLeaf(spec, { level = 3, sides = 1, cell = 0.03, gap = 0.03, teeth
       net.push(...r.net);
     }
     return {
-      s, rim: h.rim, edge: flip(h.edge), axes: h.axes.slice(1).map(flip), mid: h.axes[0], side: h.side.map(flip), twigs: (roll > 0.05 ? [] : h.twigs).map(flip), fine: fine.map(flip), net: net.map(flip),
-      fields: roll < 0.02 ? h.bands.map((b, k) => ({ side: s, k, m: 0, ring: flip([...b.a, ...b.outer, ...[...b.b].reverse(), ...[...b.inner].reverse()]) })) : [],
+      s, rim: h.rim, holes: (h.holes ?? []).map(flip), edge: flip(h.edge), axes: h.axes.slice(1).map(flip), mid: h.axes[0], side: h.side.map(flip), twigs: (roll > 0.05 ? [] : h.twigs).map(flip), fine: fine.map(flip), net: net.map(flip),
+      fields: h.fingers ? h.fingers.map((ring, k) => ({ side: s, k, m: 0, ring: flip(ring) })) : roll < 0.02 ? h.bands.map((b, k) => ({ side: s, k, m: 0, ring: flip([...b.a, ...b.outer, ...[...b.b].reverse(), ...[...b.inner].reverse()]) })) : [],
     };
   });
 
@@ -559,21 +569,42 @@ function simpleLeaf(spec, { level = 3, sides = 1, cell = 0.03, gap = 0.03, teeth
   if (strange) rim = strangeRim(rim, form, fantasy * (o.palm || o.edge === 'lobed' ? 0.6 : 1), seed);
   let main = o.palm ? [halves[0].mid, ...halves.flatMap((h) => h.axes)] : [Array.from({ length: 41 }, (_, i) => [0, (i / 40) * (o.top ?? 1) * 0.995])];
   let [side, twigs, fine, net, fields] = ['side', 'twigs', 'fine', 'net', 'fields'].map((k) => halves.flatMap((h) => h[k]));
+  let holes = halves.flatMap((h) => h.holes);
   if (o.arcs) ({ side, fine } = arcVeins(o, halves, { level, sides, gap, rng }));
   if (level < 2) [side, twigs, fine, net] = [[], [], [], []];
+  return settle({ rim, holes, main, side, twigs, fine, net, fields }, { o, strange, natural, rough, skew, curl, noise, seed, hand, deep: o.palm || o.edge === 'lobed' || o.edge === 'slit' });
+}
+
+/** Som insideRings, men med kantene sortert i rader, så mange punkter kan prøves raskt. */
+function rowTest(rings) {
+  const ys = rings.flat().map((q) => q[1]);
+  const [low, high] = [Math.min(...ys), Math.max(...ys)];
+  const n = 200;
+  const row = (y) => Math.floor(((y - low) / (high - low || 1)) * n);
+  const rows = Array.from({ length: n + 1 }, () => []);
+  for (const r of rings) for (let i = 1; i < r.length; i++) {
+    const [a, b] = [r[i - 1], r[i]];
+    if (a[1] !== b[1]) for (let k = row(Math.min(a[1], b[1])); k <= row(Math.max(a[1], b[1])); k++) rows[k].push([a, b]);
+  }
+  return (x, y) => {
+    let is = false;
+    for (const [a, b] of rows[row(y)] ?? []) if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) is = !is;
+    return is;
+  };
+}
+
+/** Siste steg for ett blad: klipper nervene mot kanten, bøyer og vrir hele bladet litt, og legger til stilken. */
+function settle({ rim, holes, main, side, twigs, fine, net, fields }, { o, strange, natural, rough, skew, curl, noise, seed, hand, deep }) {
+  const inside = rowTest([rim, ...holes]);
   // En fantasikant kan skjære av nervene
   if (strange) {
-    const inside = (x, y) => insideRings([rim], x, y);
+    holes = holes.filter((r) => r.every((q) => insideRings([rim], ...q)));
     [main, side, twigs, fine, net] = [main, side, twigs, fine, net].map((l) => divide(l, inside, 0.004).yes);
     if (!main.length) main = [[[0, 0], [0, 0.5]]];
     fields = [];
   }
-
-  // Dype bukter kan skjære av de fine nervene
-  if (!strange && (o.palm || o.edge === 'lobed')) {
-    const inside = (x, y) => insideRings([rim], x, y);
-    [fine, net] = [fine, net].map((l) => l.flatMap((pl) => (pl.every((q) => inside(...q)) ? [pl] : divide([pl], inside, 0.004).yes)));
-  }
+  // Dype bukter, spalter og hull skjærer av de fine nervene
+  if (!strange && deep) [fine, net] = [fine, net].map((l) => l.flatMap((pl) => (pl.every((q) => inside(...q)) ? [pl] : divide([pl], inside, 0.004).yes)));
 
   // Hele bladet bøyer og vrir seg litt, og nervene følger med
   const sway = (0.012 + 0.03 * natural) * rough;
@@ -598,13 +629,167 @@ function simpleLeaf(spec, { level = 3, sides = 1, cell = 0.03, gap = 0.03, teeth
   const move = (list) => list.map((pl) => pl.map((p) => { const [x, y] = warp(p); return [x - zero[0], y - zero[1]]; }));
   [rim] = move([rim]);
   rim[rim.length - 1] = rim[0];
-  [main, side, twigs, fine, net] = [main, side, twigs, fine, net].map(move);
-  fields = fields.map((f) => ({ ...f, ring: move([f.ring])[0] }));
+  [main, side, twigs, fine, net, holes] = [main, side, twigs, fine, net, holes].map(move);
+  for (const r of holes) r[r.length - 1] = r[0];
+  fields = fields.map((f) => {
+    const [ring] = move([f.ring]);
+    // Et felt med hull i
+    const cut = holes.filter((h) => h.some((e) => insideRings([ring], ...e)));
+    return { ...f, ring, ...(cut.length && { rings: subtract(ring, cut) }) };
+  });
   const stalk = Array.from({ length: 13 }, (_, i) => {
-    const t = i / 12;
+    const t = o.fan === 'waterlily' ? 0.001 * (i / 12) : i / 12; // stilken på nøkkerosen er skjult under bladet
     return [Math.sin(t * 2) * o.stalk * 0.12 * Math.sin(seed), -t * o.stalk];
   }).reverse();
-  return { rim, rims: [rim], rimLines: [rim], parts: [{ ring: rim, veins: [...main, ...side] }], stalk, main, side: [...side, ...twigs], strong: side.length, fine, net, spores: [], fields };
+  return { rim, rims: [rim, ...holes], rimLines: [rim, ...holes], parts: [{ ring: rim, veins: [...main, ...side] }], stalk, main, side: [...side, ...twigs], strong: side.length, fine, net, spores: [], fields };
+}
+
+/** Monstera: en spalte fra kanten i hvert felt mellom to sidenerver, og hull nærmere hovednerven. deep: hvor dype (1 = vanlig). */
+function slits(bands, { rng, local, deep }) {
+  const edge = [];
+  const holes = [];
+  const fingers = [];
+  let low = []; // nedre side av fingeren som bygges, fra hovednerven og ut
+  edge.push(...bands[0].a);
+  low.push(...bands[0].a);
+  bands.forEach((band, k) => {
+    const P = patch(band.a, band.b, band.inner, band.outer);
+    const line = (f0, f1, v0, v1, n) => Array.from({ length: n + 1 }, (_, i) => P(mix(f0, f1, i / n), typeof v0 === 'function' ? v0(mix(f0, f1, i / n)) : mix(v0, v1, i / n)));
+    const wide = length(band.outer);
+    const r = (a) => local * rng.range(-a, a);
+    const v = clamp(0.5 + r(0.1), 0.3, 0.7);
+    const some = k > 0 && !band.last && deep > 0 && wide > 0.045;
+    // Innerst i spalten, regnet fra hovednerven
+    const f0 = clamp(mix(1, 0.4 + 0.12 * Math.abs(2 * (k / bands.length) - 1) + r(0.12), Math.min(1.3, deep)), 0.2, 0.96);
+    const w = (f) => Math.min(0.21, 0.03 / wide) * Math.sqrt(clamp((f - f0) / (1 - f0) * 2.6, 0, 1)) * mix(1, 0.62, clamp((f - f0) / (1 - f0), 0, 1) ** 2);
+    const mid = line(0.02, some ? f0 : 0.97, v, v, 12);
+    if (some) {
+      const [down, up] = [line(1, f0, (f) => v - w(f), 0, 26), line(f0, 1, (f) => v + w(f), 0, 26)];
+      const [first, last] = [line(1, 1, 0, v - w(1), 10), line(1, 1, v + w(1), 1, 10)];
+      edge.push(...first, ...down, ...up, ...last);
+      fingers.push([...low, ...first, ...down, ...[...mid].reverse()]);
+      low = [...mid, ...up, ...last];
+      // Hull innenfor spalten, og av og til ett til
+      const count = f0 > 0.34 ? (rng.random() < 0.35 + 0.2 * local ? 2 : 1) : 0;
+      for (let j = 0; j < count; j++) {
+        const long = (f0 - 0.1) / count;
+        const c = 0.07 + long * (j + 0.5) + r(0.02);
+        const [a, h] = [long * rng.range(0.27, 0.36), Math.min(0.25, 0.04 / wide) * rng.range(0.7, 1.1) * (count > 1 && !j ? 0.7 : 1)];
+        holes.push(Array.from({ length: 37 }, (_, i) => { const t = ((i % 36) / 36) * TAU; return P(c + Math.cos(t) * a, v + Math.sin(t) * h * (1 + 0.25 * Math.cos(t))); }));
+      }
+    } else {
+      edge.push(...line(1, 1, 0, 1, 24));
+      low.push(...line(1, 1, 0, 1, 24));
+    }
+  });
+  fingers.push(low);
+  return { edge: edge.filter((q, i) => !i || Math.hypot(q[0] - edge[i - 1][0], q[1] - edge[i - 1][1]) > 1e-7), holes, fingers };
+}
+
+/** Ginkgo og hvit nøkkerose: nervene går ut fra stilken som en vifte og deler seg i to, igjen og igjen. */
+function fanLeaf(o, { species, level = 3, sides = 1, gap = 0.03, cell = 0.03, teeth = 1, fantasy = 0, form = 'curl', natural = 0, skew = 1, local = 1, curl = 0, rng, noise, way = 0 }) {
+  const seed = rng.range(0, 900);
+  const lily = species === 'waterlily';
+  const own = (k) => natural * clamp(noise.simplex2(seed + 60 + k * 11, 3.7) * 1.3, -1, 1);
+  const rough = local * o.rough;
+  const hand = way || (rng.random() < 0.5 ? -1 : 1);
+  const wide = (v) => 1 + clamp(v * 3, -1, 1) * hand * o.skew.wide * skew;
+  const open = (o.reach * (lily ? 1 - 0.03 * own(1) : 1 + 0.2 * own(1)) * Math.PI) / 180;
+  const n = (k, u, f) => noise.simplex2(seed + k * 17, u * f);
+  // Ginkgo: hakket i midten er dypt hos noen blader og nesten borte hos andre
+  const cleft = lily ? 0 : clamp((0.42 + 0.4 * own(2) + 0.12 * n(9, 1, 1) * local) * teeth, 0, 0.85);
+  const side = lily ? 0 : 0.05 * rough * n(8, 1, 1);
+  /** Avstanden fra stilken til kanten. v: −1 til 1 */
+  const R = (v) => {
+    const a = Math.abs(v);
+    if (lily) return (1 - 0.13 * Math.sin((a * Math.PI) / 2) ** 2 + 0.02 * Math.cos(a * 5)) * wide(v) * (1 + 0.02 * rough * n(1, v + 3, 2.2) + 0.008 * rough * n(2, v, 9)) * (1 - 0.32 * Math.max(0, (a - 0.93) / 0.07) ** 2.4);
+    const round = 1 - 0.1 * a ** 2 - 0.3 * Math.max(0, (a - 0.86) / 0.14) ** 2.2;
+    const notch = 1 - cleft * Math.exp(-((Math.abs(v - side) / (0.05 + 0.05 * cleft)) ** 1.25));
+    const frill = 0.03 * rough * n(1, v + 3, 3) + teeth * (0.016 * n(2, v, 9) + 0.012 * n(3, v, 21));
+    return round * notch * wide(v) * (1 + frill);
+  };
+  // Sidene av viften er litt hule: den er smalest ved stilken
+  const angle = (v, r) => open * v * (lily ? 1 : 0.7 + 0.3 * Math.min(1, r * 1.5) ** 0.8) * wide(v) ** 0.5;
+  const at = (v, r) => { const a = angle(v, r); return [Math.sin(a) * r, Math.cos(a) * r]; };
+  const steps = 720;
+  const arcOf = (v0, v1, m) => Array.from({ length: m + 1 }, (_, i) => { const v = mix(v0, v1, i / m); return at(v, R(v)); });
+  const flank = (v) => Array.from({ length: 24 }, (_, i) => at(v, (R(v) * i) / 24));
+  let rim = [...flank(1), ...arcOf(1, -1, steps), ...flank(-1).reverse()];
+  rim[rim.length - 1] = rim[0];
+
+  const [strong, fine, net] = [[], [], []];
+  const forks = [];
+  const need = gap * (lily ? [6, 4, 1.9, 1.1] : [6, 2.2, 1, 0.6])[level - 1] / Math.max(0.3, sides);
+  const roll = form === 'curl' ? fantasy : 0;
+  /** Én nerve fra r0 og ut. Den ene grenen fortsetter i samme strek, den andre blir en ny. */
+  const grow = (pl, v0, v1, from, r0, depth) => {
+    let [lo, hi, v, r] = [v0, v1, from, r0];
+    for (;;) {
+      const goal = (lo + hi) / 2;
+      const span = open * (hi - lo);
+      const fork = Math.max(r + 0.05, (need * 1.9 * (1 + 0.35 * rough * rng.range(-1, 1))) / span);
+      const end = R(goal) * (lily ? 0.985 : 1);
+      const stop = Math.min(fork, end);
+      const ease = Math.min(stop - r, 0.09 + span * r * 0.9);
+      const m = Math.max(4, Math.ceil((stop - r) / 0.02));
+      for (let i = 1; i <= m; i++) {
+        const q = mix(r, stop, i / m);
+        const u = clamp((q - r) / ease, 0, 1);
+        pl.push(at(mix(v, goal, u * u * (3 - 2 * u)) + (u < 1 ? 0 : 0.004 * rough * Math.min(1, (q - r - ease) * 12) * noise.simplex2(seed + goal * 40, q * 5)), q));
+      }
+      if (stop >= end - 1e-6 || fork > end - need * 0.7) {
+        if (stop < end) for (let i = 1; i <= 4; i++) pl.push(at(goal, mix(stop, end, i / 4)));
+        (depth < (lily ? 1 : 3) ? strong : fine).push(roll > 0 ? coil(pl, roll, goal > 0 ? -1 : 1) : pl);
+        return;
+      }
+      forks.push([goal, stop]);
+      const w = 0.5 + 0.08 * rough * rng.range(-1, 1);
+      const cutAt = mix(lo, hi, w);
+      const other = goal > 0 ? [lo, cutAt] : [cutAt, hi]; // den ytterste grenen fortsetter
+      grow([pl.at(-1)], other[0], other[1], goal, stop, depth + 1);
+      if (goal > 0) lo = cutAt;
+      else hi = cutAt;
+      [v, r] = [goal, stop];
+    }
+  };
+  let main;
+  const roots = lily ? Math.max(8, Math.round(20 * Math.min(1.6, sides))) : 2;
+  const cuts = Array.from({ length: roots + 1 }, (_, i) => clamp(-1 + (2 * (i + (i && i < roots ? 0.3 * rough * rng.range(-0.5, 0.5) : 0))) / roots, -1, 1));
+  for (let i = 0; i < roots; i++) grow([[0, 0]], cuts[i], cuts[i + 1], lily ? (cuts[i] + cuts[i + 1]) / 2 : 0, 0, 0);
+  if (lily) main = [Array.from({ length: 41 }, (_, i) => at(cuts[roots / 2 | 0] ?? 0, (i / 40) * 0.97))];
+  else main = [[[0, 0], [0, 0.004]]];
+  if (lily && level > 2) {
+    // Korte tverrnerver binder hver nerve til naboen
+    const step = gap * (level > 3 ? 1.3 : 2.4);
+    const lines = [...strong, ...fine].map((pl) => pl.map(([x, y]) => [Math.atan2(x, y) / Math.abs(angle(Math.sign(x) || 1, 1)), Math.hypot(x, y)]));
+    const where = (r) => lines.flatMap((pl) => {
+      const i = pl.findIndex(([, q]) => q >= r);
+      if (i < 1) return [];
+      return [mix(pl[i - 1][0], pl[i][0], (r - pl[i - 1][1]) / (pl[i][1] - pl[i - 1][1] || 1))];
+    }).sort((p, q) => p - q);
+    for (let r = 0.2; r < 0.95; r += step) {
+      const [near, far] = [where(r), where(r + step * 0.45)];
+      for (let i = 0; i + 1 < near.length; i++) {
+        const dv = near[i + 1] - near[i];
+        if (dv * open * r < gap * 0.6 || rng.random() < 0.3) continue;
+        const to = far.reduce((m, q) => (Math.abs(q - near[i + 1]) < Math.abs(m - near[i + 1]) ? q : m), 9);
+        const up = Math.abs(to - near[i + 1]) < dv * 0.4;
+        const k = up ? step * 0.45 : 0;
+        net.push([at(near[i], r), at(near[i] + dv * 0.5, r + k * 0.5 + gap * 0.3 * rng.range(-1, 1)), at(up ? to : near[i + 1], r + k)]);
+      }
+    }
+  }
+  const strange = fantasy > 0 && form !== 'curl';
+  if (strange) rim = strangeRim(rim, form, fantasy * 0.6, seed);
+  const sectors = lily ? roots : Math.max(4, 2 * Math.round(5 * sides));
+  const fields = Array.from({ length: sectors }, (_, k) => {
+    const [a, b] = lily ? [cuts[k], cuts[k + 1]] : [-1 + (2 * k) / sectors, -1 + (2 * (k + 1)) / sectors];
+    const ring = [...flank(b), ...arcOf(b, a, Math.max(6, Math.round(steps / sectors))), ...flank(a).reverse()];
+    ring[ring.length - 1] = ring[0];
+    return { side: -1, k, m: 0, ring };
+  });
+  const all = level < 2 ? { side: [], fine: [], net: [] } : { side: strong, fine, net };
+  return settle({ rim, holes: [], main, twigs: [], fields, ...all }, { o: { ...o, stalk: o.stalk * (lily ? 1 : 1 + 0.4 * own(5)) }, strange, natural: natural * (lily ? 0.4 : 1), rough, skew, curl: curl * (lily ? 0.5 : 1), noise, seed, hand, deep: true });
 }
 
 /** Ruller sammen enden av en nerve. */
@@ -644,24 +829,30 @@ function arcVeins(o, halves, { level, sides, gap, rng }) {
   return { side, fine };
 }
 
-/** Rogn og ask: småblader langs en midtstilk, hvert med egne tenner, nerver og skjevheter. */
+/** Rogn og ask: småblader langs en midtstilk, eller i en vifte som hos hestekastanje, hvert med egne tenner, nerver og skjevheter. */
 function compoundLeaf(o, q) {
   const { natural = 0, skew = 1, local = 1, rng, noise, fantasy = 0, form = 'curl' } = q;
-  const c = o.compound;
+  const c = o.compound ?? { pairs: o.hand.deg.length, top: 1 };
   const seed = rng.range(0, 900);
   const own = (k) => natural * clamp(noise.simplex2(seed + 60 + k * 11, 3.7) * 1.3, -1, 1);
-  const pairs = Math.max(2, c.pairs + Math.round(1.4 * own(1)));
-  const bow = 0.05 * own(2) + 0.03 * local * rng.range(-1, 1);
+  const pairs = o.hand ? c.pairs - (own(1) < -0.25 ? 1 : 0) : Math.max(2, c.pairs + Math.round(1.4 * own(1)));
+  const bow = o.hand ? 0 : 0.05 * own(2) + 0.03 * local * rng.range(-1, 1);
   const tall = 1 - c.top; // endebladet når opp til 1
-  const axis = track(Array.from({ length: 41 }, (_, i) => { const t = i / 40; return [bow * Math.sin(t * 2.6), t * tall]; }));
+  const axis = track(Array.from({ length: 41 }, (_, i) => { const t = i / 40; return [bow * Math.sin(t * 2.6), t * (tall || 0.004)]; }));
   const spots = [];
   const rough = local * o.rough;
   for (let k = 0; k < pairs; k++) for (const s of [1, -1]) {
     const r = (a) => rough * rng.range(-a, a);
+    const wide = 1 + s * o.skew.wide * skew * Math.sign(own(3) || 1);
+    if (o.hand) {
+      // Det nederste paret er minst og ligger underst
+      const j = pairs - 1 - k;
+      spots.push({ s, k, t: 0, size: o.hand.long[j] * wide * (1 + r(0.08)), lean: (o.hand.deg[j] * Math.PI * (1 + 0.06 * own(4) + r(0.06))) / 180, bend: s * (0.16 + r(0.2)) });
+      continue;
+    }
     const u = k / (pairs - 1);
     const t = clamp(c.from + (c.end - c.from) * u ** 0.96 + (s * o.skew.shift * skew * 0.5) / pairs + r(0.12) / pairs, 0, 0.99);
     const shape = u < 0.45 ? mix(c.low, 1, Math.sin((Math.PI / 2) * (u / 0.45))) : mix(1, c.high, ((u - 0.45) / 0.55) ** 1.6);
-    const wide = 1 + s * o.skew.wide * skew * Math.sign(own(3) || 1);
     spots.push({ s, k, t, size: c.long * shape * wide * (1 + 0.16 * own(4)) * (1 + r(0.09)), lean: c.lean * (1.08 - 0.3 * u) * (1 + r(0.09)), bend: s * (0.28 + r(0.22)) });
   }
   spots.push({ s: 0, k: pairs, t: 1, size: c.top * 1.02, lean: 0.06 * rough * rng.range(-1, 1), bend: 0.1 * rough * rng.range(-1, 1) });
@@ -758,7 +949,7 @@ export function placeLeaf(leaf, { at, dir, size, bend = 0, mainMm = 0, sideMm = 
   }
   // De kraftigste sidenervene får også bredde, og smalner til én strek
   const wideSide = sideMm > 0 && leaf.strong ? side.map((pl, i) => (i < leaf.strong ? taper(pl, sideMm) : [pl])).flat() : side;
-  return { rim: rims[0], rims, rimLines, parts: leaf.parts.map((q, i) => ({ ring: rims[i], veins: all(q.veins) })), main: thick, side: wideSide, fine, net, spores, fields: leaf.fields.map((f) => ({ ...f, ring: f.ring.map(put) })) };
+  return { rim: rims[0], rims, rimLines, parts: leaf.parts.map((q, i) => ({ ring: rims[i], veins: all(q.veins) })), main: thick, side: wideSide, fine, net, spores, fields: leaf.fields.map((f) => ({ ...f, ring: f.ring.map(put), ...(f.rings && { rings: all(f.rings) }) })) };
 }
 
 /** En nerve med bredde ved festet som smalner til én strek: én linje fram, og én tilbake dit bredden blir borte. */
