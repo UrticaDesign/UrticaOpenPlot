@@ -75,6 +75,9 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Helleristninger: skibe, dyr, hjul og fodsåler | [[gen:rockArt]] |
 | Gamle mønter og guldbrakteater | [[gen:coins]] |
 | Karvsnit, akantus og dyr i slyng | [[gen:woodCarving]] |
+| Statuer, buster, søjler og urner | [[gen:statues]] |
+| Malerier og vægmalerier | [[gen:paintings]] |
+| Porte i smedejern, blyglas og blonder | [[gen:latticework]] |
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Et kort over et sted, du kender | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
@@ -137,6 +140,9 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:rockArt]]:** Vælg [[Motiv]]: bronzealderens bønder, stenalderens jægere, eller én figur alene. Under [[Slik er de laget]] vælger du hugget, omrids, én streg per fure eller malet med rødt. [[Slitasje (%)]] lader vejr og vind tage dele af figurerne, og [[Slags fantasi]] giver spiraler, gentagne omrids eller skibe med ben. Med et foto vælger du [[Fotoet viser]]: i skråt lys bliver hver fure én streg, og malede figurer læses som flader. Helleristninger er fredet, så gå ikke på dem, og brug ikke kridt.
 - **[[gen:coins]]:** Vælg [[Type]], og skriv din egen [[Tekst rundt kanten]]. [[Bord rundt motivet]] giver perler, snoet snor eller stemplede trekanter. Under [[🛠 Alle innstillinger]] kan du slide mønterne, dele dem i to eller fire og dreje dem. Har du et foto af en mønt, vælger du under [[Formene tegnes som]], om du vil have omrids eller én streg langs midten.
 - **[[gen:woodCarving]]:** Vælg [[Slags skjæring]]. Karvsnit kan ligge på et bræt, et langt manglebræt eller et rundt låg, valgt under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestemmer, hvor mange rosetter eller spiraler der bliver plads til. [[Slags fantasi]] spejler mønstret som i et kalejdoskop, hvirvler det eller får træet til at bølge.
+- **[[gen:statues]]:** Vælg [[Statue]], og hvordan den [[Tegnes med]]: gravering, hvor stregerne følger formen, bølger, vandrette skiver eller prikker. Træk solen på tegningen for at flytte lyset. [[Detaljnivå]] lægger flere stregretninger på i skyggen. Under [[🛠 Alle innstillinger]] finder du [[Slitasje (%)]], [[Drei statuen (°)]] og en niche som baggrund. Med et foto bliver lyset i billedet til streger.
+- **[[gen:paintings]]:** Vælg [[Motiv]] og [[Slik er det malt]]. Hver farve får sit eget lag, og [[Antall farger]] bestemmer, hvor mange penne du skal bruge. Tegn den lyseste først. Vælg konturer og lukkede felter til farvelægning, og læg en [[Border rundt bildet]]. [[Sprekker og avflassing (%)]] gør vægmaleriet gammelt. Et maleri er beskyttet til 70 år efter, at kunstneren døde, så brug egne billeder eller malerier, der er fri for beskyttelse.
+- **[[gen:latticework]]:** Vælg [[Type]] og [[Størrelse på feltene (mm)]]. Slå [[Fyll]] til, så får hver glasfarve sit eget lag, og [[Felt uten farge (%)]] lader nogle ruder stå klare. [[Rammeverket tegnes som]] giver omrids, én streg eller mørkt bly. [[Slags fantasi]] får gitteret til at hvirvle, bølge eller få blade. Et foto af et vindue bliver bedst indefra i dagslys.
 - **Lys og skygge i naturmønstrene:** Tryk på «☀ Lys» på tegningen, og træk solen derhen, hvor lyset skal komme fra. Nær midten står lyset højt, og langs cirklen er det lavt. Skyggen får sit eget lag. Den virker for muslinger og snegle, fjer, skeletter, søpindsvin og søstjerner, kogler, vinterstandere, løg og kål, brosten, rullesten, tørt ler, barkbillespor, lav, blade, træer, ringe og krusninger i vand, og for egne fotos af de fleste af dem.
 - **[[gen:harmonograph]]:** Små ændringer i afstemningen giver helt nye figurer.
 - **[[gen:landscape]] og de andre fiktive verdener:** Skift seed, til du kan lide stedet. Bagefter justerer du detaljerne.

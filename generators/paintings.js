@@ -46,7 +46,7 @@ export const meta = {
     { name: 'Eget foto av et maleri', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Bildet kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', help: 'Et maleri er vernet til 70 år etter at kunstneren døde. Bruk egne bilder, eller malerier som er fri for vern.' },
+    { key: 'source', label: 'Bildet kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Et maleri er vernet til 70 år etter at kunstneren døde. Bruk egne bilder, eller malerier som er fri for vern.' },
     { key: 'painting', label: 'Motiv', type: 'select', options: PAINTINGS, labels: LABELS, default: 'fjord', showIf: isShaped, help: 'Motivene er laget for programmet. Ingen bestemte malerier er tegnet av.' },
     { key: 'look', label: 'Slik er det malt', type: 'select', options: ['strokes', 'hatch', 'fields'], labels: { strokes: 'Penselstrøk', hatch: 'Skravering, én retning for hver farge', fields: 'Konturer og lukkede felt, som på en vegg' }, default: 'strokes', onPick: { fields: { contour: true } }, help: 'I konturer og lukkede felt kan hver farge fylles for seg under «Fyll».' },
     { key: 'colorCount', label: 'Antall farger', type: 'range', min: 2, max: 5, step: 1, default: 4, help: 'Hver farge får sitt eget lag. Tegn den lyseste først.' },
@@ -253,7 +253,7 @@ function readPainting(p, b, img, { kind, progress }) {
   paintLayers(out, seg, p, createRng(5));
   const edge = [...frame(box), frame(box)[0]];
   if (p.contour) out.main.push(...boundaryPolylines(seg, { smooth: 2, tolMm: 0.05 }).filter((l) => l.length > 2), edge);
-  const info = { place: { ...box, flip: place.flip }, [kind]: true, clarity: 1, veins: seg.centers.length, cells: out.cells.length || undefined, whole: true, colours: seg.centers.map((c) => c.hex) };
+  const info = { place: { ...box, flip: place.flip }, culture: kind, clarity: 1, veins: seg.centers.length, cells: out.cells.length || undefined, whole: true, colours: seg.centers.map((c) => c.hex) };
   return { place, W, H, mask: new Uint8Array(W * H).fill(1), main: out.main, side: [], fine: [], rims: [edge], info, cells: [], size: 10, lists: [out.main, out.c1, out.c2, out.c3, out.c4, out.c5, [], [], []], sets: out.cells, colors: out.colors };
 }
 

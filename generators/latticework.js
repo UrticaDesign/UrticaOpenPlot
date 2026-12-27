@@ -40,7 +40,7 @@ export const meta = {
     { name: 'Eget foto av et vindu', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Gitteret kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', help: 'Glassmalerier og porter kan være vernet til 70 år etter at kunstneren døde. Eldre arbeider kan brukes fritt.' },
+    { key: 'source', label: 'Gitteret kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Glassmalerier og porter kan være vernet til 70 år etter at kunstneren døde. Eldre arbeider kan brukes fritt.' },
     { key: 'lattice', label: 'Type', type: 'select', options: LATTICE_KINDS, labels: LABELS, default: 'gate', showIf: isShaped },
     { key: 'look', label: 'Rammeverket tegnes som', type: 'select', options: Object.keys(LOOKS), labels: LOOKS, default: 'outline', showIf: isDrawn },
     { key: 'barMm', label: 'Bredde på rammeverket (mm)', type: 'range', min: 0.4, max: 6, step: 0.1, default: 1.6, showIf: isShaped },
@@ -197,6 +197,7 @@ const inside = (lines, h) => {
 /** Linjene er rammeverket, og hvert felt får fargen glasset har i fotoet. */
 function readLattice(p, b, img, o) {
   const got = readSurface(p, b, img, o);
+  got.info.culture = 'lattice';
   if (!got.cells.length) return got;
   const { W, H, place } = got;
   const ch = ['r', 'g', 'b'].map((c) => img.grids.raw(c));

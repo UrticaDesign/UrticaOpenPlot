@@ -45,7 +45,7 @@ export const meta = {
     { name: 'Eget foto av en statue', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Statuen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', help: 'Nyere statuer er vernet til 70 år etter at kunstneren døde. Da trengs det lov for å bruke en tegning av statuen til annet enn deg selv.' },
+    { key: 'source', label: 'Statuen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Nyere statuer er vernet til 70 år etter at kunstneren døde. Da trengs det lov for å bruke en tegning av statuen til annet enn deg selv.' },
     { key: 'statue', label: 'Statue', type: 'select', options: [...STATUE_KINDS, 'all'], labels: LABELS, default: 'bust', onPick: { all: { count: { min: 9 } } }, showIf: isShaped, help: 'Figurene er laget for programmet. Ingen bestemt statue er tegnet av.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
@@ -223,7 +223,7 @@ function readStatue(p, b, img, o) {
   const lines = p.edges || !isLit(p);
   got.lists = [lines ? got.rims : [], lines && level > 1 ? [...got.main, ...(level > 2 ? got.side : [])] : [], out.cut1, out.cut2, out.cut3, out.cut4, []];
   got.sets = got.rims.length ? wholes(got.rims) : [];
-  got.info.statue = true;
+  got.info.culture = 'statue';
   return got;
 }
 
