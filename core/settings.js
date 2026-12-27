@@ -16,6 +16,7 @@ import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
 import { HAND_CURLS, HAND_LABELS, HAND_STYLES, handOn } from './handDrawn.js';
 import { LOOK_LABELS, SHADE_LOOKS, advOn } from './advShade.js';
 import { SHADE_LABELS, SHADE_STYLES } from './light.js';
+import { STROKE_DEFAULTS, isCrafted, usesStroke } from './shadeStyles.js';
 import { DISTURBANCES, DISTURBANCE_LABELS, NODE_TYPES, NODE_LABELS } from './strokeEffects.js';
 
 // core/settings.js
@@ -35,6 +36,7 @@ const OWN_SOURCE_HELP = 'Mønstre som har sitt eget fyll, for eksempel Truchet, 
 
 // Avansert skyggelegging: et bilde har ikke noe lys utenfra, og mønstre med egne flater bestemmer formen på dem selv
 const advLight = (g) => advOn(g) && g.advSource !== 'image';
+const stroke = (key) => (g) => advOn(g) && usesStroke(g.advStyle, key);
 const advFlats = (g) => advLight(g) && !g.advOwn;
 
 export const GLOBAL_SECTIONS = [
@@ -229,8 +231,20 @@ export const GLOBAL_SECTIONS = [
       { key: 'advFollowLight', label: 'La strekene følge lyset', type: 'checkbox', default: false, advanced: true, showIf: (g) => advOn(g) && g.advStyle !== 'dots' },
       { key: 'advAngleDeg', label: 'Retning på strekene (°)', type: 'range', min: -90, max: 90, step: 1, default: 30, showIf: (g) => advOn(g) && g.advStyle !== 'dots' && !g.advFollowLight },
       { key: 'advCrossCount', label: 'Antall retninger i krysskraveringen', type: 'range', min: 2, max: 4, step: 1, default: 2, showIf: (g) => advOn(g) && g.advStyle === 'cross' },
-      { key: 'advCrossDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 15, max: 90, step: 1, default: 72, advanced: true, showIf: (g) => advOn(g) && g.advStyle === 'cross' },
+      { key: 'advCrossDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 15, max: 90, step: 1, default: 72, advanced: true, showIf: (g) => advOn(g) && ['cross', 'lozenge'].includes(g.advStyle) },
       { key: 'advSoftPct', label: 'Ujevne ender på strekene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, advanced: true, showIf: (g) => advOn(g) && g.advStyle !== 'dots', help: 'Strekene slutter på litt ulike steder, så overgangen fra skygge til lys blir mykere.' },
+      { key: 'advWobblePct', label: 'Skjelving i strekene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: (g) => advOn(g) && g.advStyle !== 'dots', help: 'Gjelder bare skyggen. Hele tegningen får en hånd under «Håndtegnet uttrykk».' },
+      { type: 'heading', label: 'Strøkene', showIf: (g) => advOn(g) && isCrafted(g.advStyle) },
+      { key: 'advWeightMm', label: 'Bredeste strek (mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: STROKE_DEFAULTS.advWeightMm, showIf: stroke('advWeightMm'), help: 'Streken svulmer der det er mørkt. Den bygges av flere pennestreker tett i tett, etter pennebredden du har valgt.' },
+      { key: 'advTaperPct', label: 'Spisse ender (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advTaperPct, showIf: stroke('advTaperPct') },
+      { key: 'advDotMm', label: 'Størrelse på prikkene i rutene (mm)', type: 'range', min: 0.1, max: 1.5, step: 0.05, default: STROKE_DEFAULTS.advDotMm, showIf: stroke('advDotMm') },
+      { key: 'advWaveMm', label: 'Høyde på bølgene (mm)', type: 'range', min: 0.1, max: 4, step: 0.05, default: STROKE_DEFAULTS.advWaveMm, showIf: stroke('advWaveMm') },
+      { key: 'advWaveLenMm', label: 'Lengde på bølgene (mm)', type: 'range', min: 1, max: 40, step: 0.5, default: STROKE_DEFAULTS.advWaveLenMm, showIf: stroke('advWaveLenMm') },
+      { key: 'advStrokeMm', label: 'Lengde på strøkene (mm)', type: 'range', min: 1, max: 30, step: 0.5, default: STROKE_DEFAULTS.advStrokeMm, showIf: stroke('advStrokeMm') },
+      { key: 'advVaryPct', label: 'Variasjon i lengden (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advVaryPct, showIf: stroke('advVaryPct') },
+      { key: 'advBendPct', label: 'Bue på strøkene (%)', type: 'range', min: -100, max: 100, step: 5, default: STROKE_DEFAULTS.advBendPct, showIf: stroke('advBendPct'), help: '0 gir rette strøk. Negative tall bøyer dem den andre veien.' },
+      { key: 'advTurnDeg', label: 'Spredning i retningen (°)', type: 'range', min: 0, max: 90, step: 1, default: STROKE_DEFAULTS.advTurnDeg, showIf: stroke('advTurnDeg') },
+      { key: 'advOverlapPct', label: 'Hvor mye feltene overlapper (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advOverlapPct, showIf: stroke('advOverlapPct') },
       { type: 'heading', label: 'Lyset', showIf: advLight },
       { key: 'advLightDeg', label: 'Lyset kommer fra (°)', type: 'range', min: 0, max: 359, step: 1, default: 315, showIf: advLight, help: 'Trykk «☀ Lys» på tegningen for å dra lyskilden dit du vil. 0 er rett ovenfra på arket, 90 er fra høyre, 180 er nedenfra og 270 er fra venstre.' },
       { key: 'advLightHeightDeg', label: 'Høyde på lyset (°)', type: 'range', min: 5, max: 90, step: 1, default: 40, showIf: advLight, help: 'Lavt lys gir lange, tydelige skygger. 90 er rett mot arket.' },

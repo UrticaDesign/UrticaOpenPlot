@@ -3,6 +3,7 @@
 // Brukes av mønstrene som har form i rommet. DOM-fri.
 
 import { LOOSE_LABELS, LOOSE_STYLES } from './looseStrokes.js';
+import { CRAFT_LABELS, CRAFT_STYLES } from './shadeStyles.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -27,8 +28,8 @@ export function darkness([x, y, z], light, hollow = false) {
 export const isLit = (p) => !!p.shade && p.shade !== 'none';
 
 /** Strekmåtene. */
-export const SHADE_STYLES = ['none', 'form', 'straight', 'cross', 'dots', ...LOOSE_STYLES];
-export const SHADE_LABELS = { none: 'Ingen', form: 'Streker som følger formen', straight: 'Rette streker', cross: 'Krysskravering', dots: 'Prikker', ...LOOSE_LABELS };
+export const SHADE_STYLES = ['none', 'form', 'straight', 'cross', 'dots', ...LOOSE_STYLES, ...CRAFT_STYLES];
+export const SHADE_LABELS = { none: 'Ingen', form: 'Streker som følger formen', straight: 'Rette streker', cross: 'Krysskravering', dots: 'Prikker', ...LOOSE_LABELS, ...CRAFT_LABELS };
 
 /** Feltene for lys og skygge. Nøklene er de samme i alle mønstre, så «☀ Lys» på tegningen virker overalt. */
 export function lightFields(when = () => true, { shade = 'none' } = {}) {

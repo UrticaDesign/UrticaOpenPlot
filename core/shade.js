@@ -6,8 +6,10 @@
 
 import { darkness, isLit, lightFrom } from './light.js';
 import { LOOSE_GAP, isLoose, loosen } from './looseStrokes.js';
+import { createNoise } from './noise.js';
 import { resample, simplify } from './polyline.js';
 import { createRng } from './prng.js';
+import { STROKE_DEFAULTS, craft, isCrafted } from './shadeStyles.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Rekkefølgen linjene kommer i når det blir mørkere: først hver åttende, så de midt mellom
@@ -24,8 +26,15 @@ export function shadeTones(p, solids, { seed = 1 } = {}) {
   const light = lightFrom(p.lightDeg, p.lightHeightDeg);
   const power = p.shadePct / 100;
   const sp = p.shadeSpacingMm;
+  // Skjelving: hvert strøk får sin egen, men veldig korte strøk og prikker røres ikke
+  const shake = p.shade === 'dots' ? 0 : (p.shadeMore?.wobble ?? 0) * 0.45;
+  const noise = shake ? createNoise(seed + 901) : null;
+  let row = 0;
   const put = (lines, tone) => {
-    for (const pl of lines) lists[Math.min(lists.length - 1, tone)].push(pl);
+    for (const line of lines) {
+      const pl = shake ? shaken(line, shake, noise, ++row * 5.17) : line;
+      lists[Math.min(lists.length - 1, tone)].push(pl);
+    }
   };
   for (const solid of solids) shadeOne(p, solid, { light, power, sp, rng: createRng(seed + 900), put });
   return lists;
@@ -35,6 +44,15 @@ export function shadeTones(p, solids, { seed = 1 } = {}) {
 export function toneLayers(lists, layerIndex) {
   const named = lists.length > 1 ? [['Skygge: lys tone', '#9aa0a8'], ['Skygge: mellomtone', '#6b7078'], ['Skygge: mørk tone', '#2f3338']] : [['Lys og skygge', '#4a4f57']];
   return lists.map((polylines, tone) => ({ layerIndex, name: named[tone][0], color: named[tone][1], polylines, shade: true, tone })).filter((l) => l.polylines.length);
+}
+
+function shaken(line, mm, noise, row) {
+  if (length(line) < 1) return line;
+  const pts = resample(line, 0.7);
+  return pts.map(([x, y], i) => {
+    const s = i * 0.7;
+    return [x + mm * noise.simplex2(s / 9, row) + mm * 0.4 * noise.simplex2(s / 2.5, row), y + mm * noise.simplex2(s / 9, row + 300) + mm * 0.4 * noise.simplex2(s / 2.5, row + 300)];
+  });
 }
 
 /** Hvor mørkt det blir i et punkt på et legeme (0–1). */
@@ -147,6 +165,24 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng, put }) {
       const pl = [[u, v], [u + 0.3 * Math.cos(a), v + 0.3 * Math.sin(a)]];
       if (dice < (dark(q, u, v) - 0.2) * 1.25) put([pl], byTone(pl));
     }
+  } else if (isCrafted(p.shade)) {
+    const at = (x, y) => {
+      const q = facing(x, y);
+      return q ? dark(q, x, y) : null;
+    };
+    const lines = craft(p.shade, {
+      box, sp, main, threshold, dark: at,
+      height: (x, y) => {
+        const q = facing(x, y);
+        return q ? q.z - low : null;
+      },
+      hatch: (angle, gap, tone, bulge) => hatch(g, facing, { angle, bulge, sp: gap, low, tone: tone ? (q, x, y) => tone(dark(q, x, y)) : dark, soft }).flat(),
+      crossRad: ((more?.crossDeg ?? 72) * Math.PI) / 180,
+      stroke: more?.stroke ?? STROKE_DEFAULTS,
+      penMm: more?.penMm ?? 0.3,
+      rand: () => rng.random(),
+    });
+    for (const pl of lines) put([simplify(pl, 0.03)], byTone(pl));
   } else if (isLoose(p.shade)) {
     // Færre linjer, som så løses opp i strøk, sikksakk eller løkker
     const lines = hatch(g, facing, { angle: main, bulge: 0.75, sp: sp * LOOSE_GAP[p.shade], low, tone: dark, soft }).flat();

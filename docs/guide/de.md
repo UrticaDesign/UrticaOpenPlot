@@ -507,6 +507,20 @@ Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]],
 
 Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
 
+Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
+
+| Du möchtest | Wähle | Passe an |
+|---|---|---|
+| Kupferstich | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Alte Gravur | [[Gravering med ruter og prikker]] | [[Størrelse på prikkene i rutene (mm)]] |
+| Geldschein | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Holzschnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Federzeichnung | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skizze mit schnellen Strichen | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+| Leichte Struktur | [[Små, spredte pennestrøk]] | [[Lengde på strøkene (mm)]] |
+
+[[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger.
+
 > Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
 
 ## Rahmen, Marken, Signatur und Kopien {#ramme}

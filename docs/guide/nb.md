@@ -507,6 +507,20 @@ Mønstre med eget fyll virker på samme måte, for eksempel [[gen:truchet]], [[g
 
 Naturmønstre som brostein, skjell og skjeletter har egen skyggelegging. Da er det den samme skyggen begge steder: endrer du den ene, følger den andre med.
 
+Vil du at skyggen skal se gravert eller håndtegnet ut, velger du strekmåten under [[Skyggelegging]]. Feltene under [[Strøkene]] skifter etter hva du velger:
+
+| Du vil ha | Velg | Juster |
+|---|---|---|
+| Kobberstikk | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Gammel gravering | [[Gravering med ruter og prikker]] | [[Størrelse på prikkene i rutene (mm)]] |
+| Pengeseddel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Tresnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Tegning med penn | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skisse med raske strøk | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+| Lett struktur | [[Små, spredte pennestrøk]] | [[Lengde på strøkene (mm)]] |
+
+[[Skjelving i strekene (%)]] gjør skyggen mer ujevn, uansett strekmåte.
+
 > Tett skygge tar lang tid å plotte. Øk [[Tetteste avstand i skyggen (mm)]] når det haster.
 
 ## Ramme, merker, signatur og kopier {#ramme}

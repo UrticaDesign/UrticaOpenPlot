@@ -14,8 +14,10 @@ import { createRng, hashSeed } from './prng.js';
 import { isRelevant } from './relevance.js';
 import { relief } from './relief.js';
 import { shadeTones, toneLayers } from './shade.js';
+import { STROKE_DEFAULTS, isCrafted } from './shadeStyles.js';
 import { shapeRings } from './shapes.js';
 
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAX_INDEX = 11;
 const MAX_PLATES = 4000;
 
@@ -24,7 +26,7 @@ const LIGHT = [['advLightDeg', 'lightDeg'], ['advLightHeightDeg', 'lightHeightDe
 const BASICS = [['advStyle', 'shade'], ...LIGHT, ['advPct', 'shadePct'], ['advSpacingMm', 'shadeSpacingMm'], ['advAngleDeg', 'shadeAngleDeg'], ['advCast', 'castShadow']];
 
 /** Valgene som bare finnes her, med verdien som ikke endrer noe. */
-export const ADV_EXTRAS = { advFollowLight: false, advCrossCount: 2, advCrossDeg: 72, advSoftPct: 0, advLamp: false, advLampMm: 60, advMidPct: 0, advHighlightPct: 40, advReflectPct: 0, advEdgePct: 0, advContrastPct: 100, advTones: 0, advLayer: 'own' };
+export const ADV_EXTRAS = { advFollowLight: false, advCrossCount: 2, advCrossDeg: 72, advSoftPct: 0, advLamp: false, advLampMm: 60, advMidPct: 0, advHighlightPct: 40, advReflectPct: 0, advEdgePct: 0, advContrastPct: 100, advTones: 0, advWobblePct: 0, ...STROKE_DEFAULTS, advLayer: 'own' };
 
 /** Ferdige uttrykk. Hvert av dem setter alle feltene under, så et nytt valg aldri arver noe fra det forrige. */
 const look = (o) => ({ ...ADV_EXTRAS, advLayer: undefined, advStyle: 'form', advLightHeightDeg: 40, advPct: 100, advSpacingMm: 0.7, advAngleDeg: 30, advCast: false, ...o });
@@ -34,9 +36,16 @@ export const SHADE_LOOKS = {
   comic: look({ advStyle: 'straight', advAngleDeg: 45, advSpacingMm: 0.8, advTones: 2, advContrastPct: 130, advCast: true }),
   whimsy: look({ advStyle: 'scribble', advSpacingMm: 0.9, advSoftPct: 60, advPct: 115 }),
   stipple: look({ advStyle: 'dots', advSpacingMm: 0.7, advMidPct: 30, advHighlightPct: 50, advReflectPct: 40, advEdgePct: 30 }),
+  copper: look({ advStyle: 'engrave', advSpacingMm: 0.75, advWeightMm: 0.8, advAngleDeg: 20, advMidPct: 30, advHighlightPct: 40, advReflectPct: 45, advEdgePct: 20 }),
+  lozenge: look({ advStyle: 'lozenge', advSpacingMm: 0.75, advAngleDeg: 25, advCrossDeg: 50, advReflectPct: 25, advEdgePct: 25 }),
+  banknote: look({ advStyle: 'waves', advSpacingMm: 0.7, advAngleDeg: 0, advWaveMm: 0.6, advWaveLenMm: 5, advMidPct: 55, advHighlightPct: 25 }),
+  woodcut: look({ advStyle: 'woodcut', advSpacingMm: 0.9, advWeightMm: 1.4, advAngleDeg: 35, advTaperPct: 90, advContrastPct: 130, advVaryPct: 60 }),
+  renaissance: look({ advStyle: 'bracelet', advSpacingMm: 0.7, advStrokeMm: 6, advBendPct: 45, advTurnDeg: 12, advReflectPct: 30, advWobblePct: 15 }),
+  sketchbook: look({ advStyle: 'patches', advSpacingMm: 0.8, advStrokeMm: 7, advTurnDeg: 35, advBendPct: 15, advOverlapPct: 45, advWobblePct: 25, advMidPct: 25 }),
+  penstrokes: look({ advStyle: 'ticks', advSpacingMm: 0.7, advStrokeMm: 2.5, advTurnDeg: 25, advVaryPct: 60, advMidPct: 20 }),
   drama: look({ advLightHeightDeg: 25, advPct: 110, advSpacingMm: 0.6, advContrastPct: 125, advLamp: true, advLampMm: 80, advCast: true }),
 };
-export const LOOK_LABELS = { own: 'Egne valg', soft: 'Myk blyant', etching: 'Radering med krysskravering', comic: 'Tegneserie med harde toner', whimsy: 'Løs og leken', stipple: 'Prikket', drama: 'Dramatisk lampelys' };
+export const LOOK_LABELS = { own: 'Egne valg', soft: 'Myk blyant', etching: 'Radering med krysskravering', comic: 'Tegneserie med harde toner', whimsy: 'Løs og leken', stipple: 'Prikket', copper: 'Kobberstikk', lozenge: 'Gravering med ruter og prikker', banknote: 'Pengeseddel', woodcut: 'Tresnitt', renaissance: 'Renessansetegning', sketchbook: 'Skissebok', penstrokes: 'Små pennestrøk', drama: 'Dramatisk lampelys' };
 
 /** Feltene som et ferdig uttrykk bestemmer. Endres ett av dem, er det «Egne valg». */
 export const LOOK_KEYS = new Set(Object.keys(SHADE_LOOKS.soft).filter((k) => SHADE_LOOKS.soft[k] !== undefined));
@@ -94,8 +103,9 @@ export function shadeMoreOf(g, b) {
   const v = { ...ADV_EXTRAS };
   for (const k of Object.keys(v)) v[k] = g[k] ?? v[k];
   // Høylyset synes bare sammen med mellomtonene, og høyden på lampen bare når den er på
-  const idle = new Set(['advLayer', 'advLampMm', 'advHighlightPct']);
-  if (Object.keys(v).every((k) => idle.has(k) || v[k] === ADV_EXTRAS[k]) && v.advLayer !== 'tones') return null;
+  // Målene på strøkene brukes bare av strekmåtene i core/shadeStyles.js
+  const idle = new Set(['advLayer', 'advLampMm', 'advHighlightPct', ...Object.keys(STROKE_DEFAULTS)]);
+  if (Object.keys(v).every((k) => idle.has(k) || v[k] === ADV_EXTRAS[k]) && v.advLayer !== 'tones' && !isCrafted(g.advStyle)) return null;
   return {
     sheet: b,
     followLight: v.advFollowLight,
@@ -109,6 +119,9 @@ export function shadeMoreOf(g, b) {
     edge: v.advEdgePct / 100,
     contrast: v.advContrastPct / 100,
     tones: v.advTones,
+    wobble: v.advWobblePct / 100,
+    stroke: Object.fromEntries(Object.keys(STROKE_DEFAULTS).map((k) => [k, v[k]])),
+    penMm: clamp(g.penWidthMm ?? 0.3, 0.1, 2),
     split: v.advLayer === 'tones',
   };
 }

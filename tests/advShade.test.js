@@ -2,9 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ADV_EXTRAS, LOOK_KEYS, SHADE_LOOKS, applyAdvShade, linkShade, lookChanges, shadeMoreOf } from '../core/advShade.js';
+import { SHADE_STYLES } from '../core/light.js';
 import { runPipeline } from '../core/pipeline.js';
 import { length } from '../core/polyline.js';
 import { GLOBAL_SECTIONS, defaultGlobals } from '../core/settings.js';
+import { CRAFT_STYLES, STROKE_DEFAULTS, usesStroke } from '../core/shadeStyles.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 
 const b = { x: 20, y: 20, w: 160, h: 160 };
@@ -27,7 +29,7 @@ test('av som standard, og da røres ingenting', () => {
 });
 
 test('en lukket form blir rund, og skyggen ligger bort fra lyset i alle strekmåter', () => {
-  for (const advStyle of ['form', 'straight', 'cross', 'dots', 'loose', 'scribble', 'loops']) {
+  for (const advStyle of SHADE_STYLES.filter((k) => k !== 'none')) {
     for (const [advLightDeg, sign] of [[270, 1], [90, -1]]) {
       const pts = lines({ advStyle, advLightDeg }).flat();
       assert.ok(pts.length > 60, advStyle);
@@ -52,6 +54,27 @@ test('hvert valg endrer skyggen slik navnet sier', () => {
   assert.ok(cast.length > 10 && cast.every(([x]) => x > 85));
 });
 
+test('graverte og håndtegnede strøk: hver innstilling virker, og bare de som brukes, vises', () => {
+  const defs = GLOBAL_SECTIONS.flatMap((x) => x.params).filter((d) => d.key in STROKE_DEFAULTS);
+  assert.equal(defs.length, Object.keys(STROKE_DEFAULTS).length);
+  for (const advStyle of CRAFT_STYLES) {
+    const plain = lines({ advStyle });
+    for (const d of defs) {
+      assert.equal(d.showIf(g({ advStyle })), usesStroke(advStyle, d.key), `${advStyle} ${d.key}`);
+      for (const v of [d.min, d.max]) {
+        const got = lines({ advStyle, [d.key]: v });
+        assert.ok(got.length > 0 && got.flat(2).every(Number.isFinite), `${advStyle} ${d.key}`);
+        if (usesStroke(advStyle, d.key)) assert.notDeepEqual(got, plain, `${advStyle} ${d.key} ${v}`);
+        else assert.deepEqual(got, plain, `${advStyle} ${d.key} ${v}`);
+      }
+    }
+    assert.notDeepEqual(lines({ advStyle, advWobblePct: 60 }), plain, advStyle);
+    assert.deepEqual(lines({ advStyle }), plain, 'samme frø gir samme skygge');
+  }
+  // Smalere penn trenger flere streker for å bli like bred
+  assert.ok(ink(lines({ advStyle: 'engrave', penWidthMm: 0.15 })) > ink(lines({ advStyle: 'engrave', penWidthMm: 0.6 })) * 1.2);
+});
+
 test('en lampe midt mellom to kuler lyser på dem fra hver sin kant', () => {
   const two = [{ layerIndex: 0, stackIndex: 0, polylines: [circle(60, 100, 25), circle(140, 100, 25)] }];
   const pts = lines({ advLamp: true, advLightHeightDeg: 90, advLampMm: 40 }, two).flat();
@@ -60,7 +83,7 @@ test('en lampe midt mellom to kuler lyser på dem fra hver sin kant', () => {
 });
 
 test('tre lag deler den samme skyggen, og «samme lag» gir ingen nye', () => {
-  for (const advStyle of ['form', 'cross', 'dots', 'scribble']) {
+  for (const advStyle of ['form', 'cross', 'dots', 'scribble', ...CRAFT_STYLES]) {
     const tones = shade({ advStyle, advLayer: 'tones', advMidPct: 40 });
     assert.deepEqual(tones.map((l) => l.name), ['Skygge: lys tone', 'Skygge: mellomtone', 'Skygge: mørk tone'], advStyle);
     assert.deepEqual(tones.map((l) => l.layerIndex), [1, 2, 3]);

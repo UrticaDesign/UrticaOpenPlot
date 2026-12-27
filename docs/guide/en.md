@@ -507,6 +507,20 @@ Patterns with their own fill work the same way, for example [[gen:truchet]], [[g
 
 Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
 
+To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
+
+| You want | Choose | Adjust |
+|---|---|---|
+| Copperplate engraving | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Old engraving | [[Gravering med ruter og prikker]] | [[Størrelse på prikkene i rutene (mm)]] |
+| Banknote | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Woodcut | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Pen drawing | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Sketch with quick strokes | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+| Light texture | [[Små, spredte pennestrøk]] | [[Lengde på strøkene (mm)]] |
+
+[[Skjelving i strekene (%)]] makes the shading more uneven, whichever kind of line you use.
+
 > Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
 
 ## Frame, marks, signature and copies {#ramme}
