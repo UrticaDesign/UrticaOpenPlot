@@ -6827,4 +6827,9 @@ export const SV = [
 "Droppar som träffar en yta. Fakta: kanten delar sig i fingrar, och ytterst lossnar små droppar.",
 "Otsus metod (#): tröskeln som skiljer bläck från papper.",
 "Skärlinje",
+"Ritsätt",
+"Naturtrogen ger ojämna ribbor och öron och mörkare streck i fårorna. Enkel ger få, hela linjer och passar en tjock penna och skärning.",
+"Naturtrogen: korta streck efter ljus, relief och färg",
+"Naturtrogen: fanet i små tofsar, med ojämna ändar och mjukt dun",
+"Enkel: jämna strålar och hel kontur",
 ];

@@ -52,7 +52,7 @@ export const BASIC_FIELDS = {
   marbling: F('source pattern dropMm combMm deepPct colors marbleVariation fantasy readAs detail sensitivity'),
   graining: F('source wood layout count frameWood lineMm grainVariation fantasy readAs flowMm detail sensitivity'),
   paintedMarble: F('source marble layout count secondMarble marbleVariation fantasy veinMm veilPct detail sensitivity tone'),
-  feathers: F('source species detail count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),
+  feathers: F('source species detail look count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
   skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation natural unfold fantasy fantasyForm fiction photoPct sensitivity leafFill'),

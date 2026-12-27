@@ -6827,4 +6827,9 @@ export const DE = [
 "Tropfen, die auf eine Fläche treffen. Fakten: Der Rand teilt sich in Finger, und an den Spitzen lösen sich kleine Tropfen.",
 "Otsu-Verfahren (#): der Schwellenwert, der Tinte von Papier trennt.",
 "Schnittlinie",
+"Zeichenweise",
+"Naturgetreu ergibt ungleichmäßige Rippen und Ohren und dunklere Striche in den Furchen. Einfach ergibt wenige, durchgehende Linien und passt zu dicken Stiften und zum Schneiden.",
+"Naturgetreu: kurze Striche nach Licht, Relief und Farbe",
+"Naturgetreu: Fahne in kleinen Büscheln, mit ungleichen Enden und weichen Daunen",
+"Einfach: gleichmäßige Äste und geschlossener Umriss",
 ];

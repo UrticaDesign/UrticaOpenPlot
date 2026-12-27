@@ -6827,4 +6827,9 @@ export const DA = [
 "Dråber, der rammer en flade. Fakta: kanten deler sig i fingre, og yderst slipper små dråber.",
 "Otsus metode (#): tærsklen, der skiller blæk fra papir.",
 "Skærelinje",
+"Tegnemåde",
+"Naturtro giver ujævne ribber og ører og mørkere streger i furerne. Enkel giver få, hele linjer og passer til en tyk pen og til skæring.",
+"Naturtro: korte streger efter lys, relief og farve",
+"Naturtro: fanen i små totter, med ujævne ender og bløde dun",
+"Enkel: jævne stråler og helt omrids",
 ];

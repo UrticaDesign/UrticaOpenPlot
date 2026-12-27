@@ -6827,4 +6827,9 @@ export const EN = [
 "Drops hitting a surface. Facts: the rim splits into fingers, and small drops break off at the tips.",
 "Otsu's method (#): the threshold that separates ink from paper.",
 "Cutting line",
+"Drawing style",
+"Lifelike gives uneven ribs and ears, and darker strokes in the furrows. Simple gives few, unbroken lines and suits a thick pen and cutting.",
+"Lifelike: short strokes that follow light, relief and colour",
+"Lifelike: the vane in small tufts, with uneven ends and soft down",
+"Simple: even barbs and a closed outline",
 ];

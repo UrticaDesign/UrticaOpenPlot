@@ -6828,4 +6828,9 @@ export const KEYS = [
 "Dråper som treffer en flate. Fakta: kanten deler seg i fingre, og ytterst slipper små dråper.",
 "Otsus metode (#): terskelen som skiller blekk fra papir.",
 "Skjærelinje",
+"Tegnemåte",
+"Naturtro gir ujevne ribber og ører, og mørkere streker i furene. Enkel gir få, hele linjer og passer til tykk penn og kutting.",
+"Naturtro: korte streker etter lys, relieff og farge",
+"Naturtro: fanen i små knipper, med ujevne ender og myke dun",
+"Enkel: jevne stråler og helt omriss",
 ];
