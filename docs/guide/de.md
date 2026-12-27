@@ -619,6 +619,37 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
+### Erweiterte Schatten auf die Zeichnung legen {#skygge}
+
+[[Avansert skyggelegging]] gibt allen Zeichnungen Schatten, auch denen, die selbst kein [[Lys og skygge]] haben.
+
+Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til designet]]. Das Programm misst die Flächen der Zeichnung und zeigt sechs Varianten mit passenden Abständen und Strichen sowie der ungefähren Zeichenzeit. Tippe auf die, die dir gefällt.
+
+1. Öffne [[Avansert skyggelegging]] und wähle [[Finn det ut av tegningen]] unter [[Legg skygge på]].
+2. Wähle unter [[Ferdig uttrykk]] zum Beispiel [[Myk blyant]] oder [[Radering med krysskravering]].
+3. Tippe auf der Zeichnung auf [[☀ Lys]] und ziehe die Sonne dorthin, wo das Licht herkommen soll.
+4. Passe den Rest an: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] und [[Form på flatene]].
+
+| Du möchtest | Wähle |
+|---|---|
+| Der ganzen Zeichnung die Form eines Kissens oder einer Figur geben | [[Hele tegneområdet]] oder [[Formen fra Form-seksjonen]] |
+| Nach einem Foto schattieren | [[Lys og mørke i et bilde]] |
+| Drei Stifte für den Schatten verwenden | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
+
+Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
+
+| Du möchtest | Wähle | Passe an |
+|---|---|---|
+| Kupferstich | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Geldschein | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Holzschnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Federzeichnung | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skizze mit schnellen Strichen | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger. Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
+
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 
 - **Rahmen:** Schalte [[Vis ramme]] unter [[Ramme & merker]] ein und wähle [[Rammestil]]. Der Rahmen kann um das Motiv oder entlang der Blattkante liegen.

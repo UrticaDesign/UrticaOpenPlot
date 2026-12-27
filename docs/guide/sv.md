@@ -619,6 +619,37 @@ Finns det flera lager kan varje lager få en egen fyllning. Tryck på lagret i t
 
 > Avståndet mellan fyllningens streck bör inte vara mindre än pennans bredd. Annars kan papperet bli blött och slitet.
 
+### Lägg avancerad skugga på teckningen {#skygge}
+
+[[Avansert skyggelegging]] ger skugga åt alla teckningar, även dem som inte har [[Lys og skygge]] själva.
+
+Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]. Programmet mäter ytorna i teckningen och visar sex varianter där avstånd och penndrag passar dem, med ungefärlig rittid. Tryck på den du gillar.
+
+1. Öppna [[Avansert skyggelegging]] och välj [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Välj ett [[Ferdig uttrykk]], till exempel [[Myk blyant]] eller [[Radering med krysskravering]].
+3. Tryck på [[☀ Lys]] på teckningen och dra solen dit ljuset ska komma från.
+4. Justera resten: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] och [[Form på flatene]].
+
+| Du vill | Välj |
+|---|---|
+| Ge hela teckningen form som en kudde eller en figur | [[Hele tegneområdet]] eller [[Formen fra Form-seksjonen]] |
+| Skugga efter ett foto | [[Lys og mørke i et bilde]] |
+| Använda tre pennor till skuggan | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
+
+Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
+
+| Du vill ha | Välj | Justera |
+|---|---|---|
+| Kopparstick | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Sedel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Träsnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Teckning med penna | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skiss med snabba streck | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
+
 ## Ram, märken, signatur och kopior {#ramme}
 
 - **Ram:** Slå på [[Vis ramme]] under [[Ramme & merker]] och välj [[Rammestil]]. Ramen kan ligga runt motivet eller längs arkets kant.

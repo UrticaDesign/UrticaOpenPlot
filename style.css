@@ -154,6 +154,9 @@ summary::-webkit-details-marker { display: none; }
 .field textarea.param-text { grid-column: 1 / -1; width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, Menlo, monospace; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px; resize: vertical; }
 .field input[type='range'] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .field.checkbox { grid-template-columns: auto 1fr; }
+/* Stjernen for favoritter står til høyre, ikke mellom boksen og teksten */
+.field.checkbox:has(> .fav-star) { grid-template-columns: auto 1fr auto; }
+.field.checkbox > .fav-star { order: 1; }
 .field.checkbox input { accent-color: var(--accent); margin: 0; }
 .field.disabled { opacity: 0.4; }
 
@@ -1169,3 +1172,9 @@ body.tablet .panel-tabs button { min-height: 52px; }
 body.tablet.sheet-tools #stage-tools, body.tablet.sheet-layers #layer-legend { top: auto; bottom: 53px; max-height: 60%; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2); }
 body.tablet.sheet-tools #stage-tools { padding: 8px 10px; }
 body.tablet.sheet-layers #layer-legend { left: auto; right: 12px; min-width: 300px; }
+
+/* Forslag til skygge */
+.shade-ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; margin-top: 10px; }
+.shade-idea { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; height: auto; white-space: normal; text-align: center; }
+.shade-idea canvas { width: 100%; height: auto; max-height: 46vh; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; }
+@media (max-width: 640px) { .shade-ideas { grid-template-columns: 1fr 1fr; gap: 8px; } }
