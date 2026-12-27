@@ -38,7 +38,8 @@ test('strekene er de sporede, bare skalert: samme antall punkter og samme forhol
 });
 
 test('detaljnivået tar bort hele grupper av streker som henger sammen, og flytter ingen', () => {
-  const all = run({ detail: '3' })[1].polylines, some = run({ detail: '2' })[1].polylines, few = run({ detail: '1' })[1].polylines;
+  const lines = (params) => run(params).find((l) => l.layerIndex === 1).polylines;
+  const all = lines({ detail: '3' }), some = lines({ detail: '2' }), few = lines({ detail: '1' });
   assert.ok(few.length < some.length && some.length < all.length);
   const key = (pl) => pl.map(([x, y]) => x.toFixed(4) + ',' + y.toFixed(4)).join(' ');
   const full = new Set(all.map(key));
@@ -47,10 +48,10 @@ test('detaljnivået tar bort hele grupper av streker som henger sammen, og flytt
 
 test('omrisset kan slås av, og bildets hjørner ligger rundt strekene', () => {
   const on = run(), off = run({ plateOutline: false });
-  assert.equal(on.length, 2);
-  assert.equal(off.length, 1);
+  assert.ok(on.some((l) => l.name === 'Omriss'));
+  assert.ok(!off.some((l) => l.name === 'Omriss'));
   const [[ax, ay], [bx], [, cy]] = on[0].plate.corners;
-  for (const l of on) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= ax - 1e-6 && x <= bx + 1e-6 && y >= ay - 1e-6 && y <= cy + 1e-6);
+  for (const l of on.filter((q) => q.layerIndex < 2)) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= ax - 1e-6 && x <= bx + 1e-6 && y >= ay - 1e-6 && y <= cy + 1e-6);
   assert.ok(Math.abs((bx - ax) / (cy - ay) - megalops.w / megalops.h) < 1e-6);
 });
 
@@ -66,4 +67,27 @@ test('løse ender møter en annen strek: de fleste strekene henger sammen med an
     assert.equal(d.groups.length, d.lines.length, motif);
     assert.ok(new Set(d.groups).size < d.lines.length / 2, motif);
   }
+});
+
+test('hull mellom streker: tre valg, og forbindelsene ligger i sitt eget lag uten å endre strekene', () => {
+  const joins = (params) => run({ detail: '3', ...params }).find((l) => l.layerIndex === 2)?.polylines || [];
+  const strokes = (params) => run({ detail: '3', ...params }).find((l) => l.layerIndex === 1).polylines;
+  const scan = joins({ plateJoin: 'scan' }), ink = joins({ plateJoin: 'ink' }), near = joins({ plateJoin: 'near', plateJoinMm: 2 });
+  assert.equal(scan.length, 0);
+  assert.ok(ink.length > 0 && near.length > ink.length);
+  assert.ok(joins({ plateJoin: 'near', plateJoinMm: 0.2 }).length <= near.length);
+  assert.deepEqual(strokes({ plateJoin: 'scan' }), strokes({ plateJoin: 'near' }));
+  for (const pl of near) assert.equal(pl.length, 2);
+});
+
+test('skyggene følger tonen i skannet, ligger i sitt eget lag og kan slås av', () => {
+  const on = run({ motif: 'lagena' }), off = run({ motif: 'lagena', plateShade: false });
+  const shade = on.find((l) => l.layerIndex === 3).polylines;
+  assert.ok(shade.length > 100);
+  assert.ok(!off.some((l) => l.layerIndex === 3));
+  assert.ok(run({ motif: 'lagena', plateShadeMm: 2 }).find((l) => l.layerIndex === 3).polylines.length < shade.length);
+  // Tonen er null utenfor motivet, så ingen skyggestrek ligger i hjørnet av utsnittet
+  const [[ax, ay]] = on[0].plate.corners;
+  for (const pl of shade) for (const [x, y] of pl) assert.ok(Math.hypot(x - ax, y - ay) > 3);
+  assert.ok(!run({ motif: 'megalops' }).some((l) => l.layerIndex === 3));
 });

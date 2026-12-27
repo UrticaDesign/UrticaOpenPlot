@@ -149,13 +149,16 @@ def outline(mask, smooth=2.0, tol=0.9, least=200):
     return [np.round(measure.approximate_polygon(c[:, ::-1], tol)).astype(int) for c in rings if len(c) >= least]
 
 
-def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85):
+def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0):
     """Løse ender skal møte en annen strek, ende mot ende eller ende mot strek (Urtica 27. des.).
     En ende som ligger nærmere enn `snap` bildepunkter fra en annen strek, flyttes inntil den. En ende som peker mot
-    en strek innen `gap`, forlenges dit, men bare når skannet viser blekk i mellomrommet (`hat`): en skravering som
+    en strek innen `gap`, får en forbindelse dit (i `joins`, strekene selv endres ikke: Urtica 27. des. vil kunne velge),
+    men bare når skannet viser blekk i mellomrommet (`hat`): en skravering som
     står for seg selv i originalen, blir stående for seg selv.
     `cone` er hvor rett fram enden må peke (cosinus), `proof` hvor mye blekk som kreves, som andel av terskelen `low`.
-    Gir også hvilken sammenhengende gruppe hver strek er i."""
+    Ender som fortsatt er løse, men peker mot en strek innen `far`, kommer i `near` med avstanden: de kan lukkes
+    etter valg, uten at skannet viser blekk der. Gir strekene, gruppen hver strek er i, joins og near.
+    joins: (x, y, x, y, strek, strek) · near: (x, y, x, y, strek, strek, avstand)."""
     from scipy.spatial import cKDTree
     n = len(strokes)
     parent = list(range(n))
@@ -191,49 +194,55 @@ def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85):
         v = hat[np.clip(np.round(q[:, 1]).astype(int), 0, h - 1), np.clip(np.round(q[:, 0]).astype(int), 0, w - 1)]
         return len(v) == 0 or (v.mean() >= proof * low and v.min() >= 0.6 * proof * low)
 
+    joins, free = [], []
     for k, st in enumerate(strokes):
         if len(st) > 2 and np.hypot(*(st[0] - st[-1])) < 1.5:  # lukket ring
             continue
         for end in (0, -1):
-            e = st[end]
+            e = st[end].copy()
             back = st[1] if end == 0 else st[-2]
             for b in (st[min(3, len(st) - 1)] if end == 0 else st[max(-4, -len(st))],):
                 back = b if np.hypot(*(e - b)) > 1 else back
             d = e - back
             d = d / (np.hypot(*d) or 1)
             here = 0.0 if end == 0 else total[k]
-            best = None
-            for i in tree.query_ball_point(e, gap):
+            best = wide = None
+            for i in tree.query_ball_point(e, max(gap, far)):
                 o = owner[i]
-                if o == k and abs(along[i] - here) < 3 * gap:
+                if o == k and abs(along[i] - here) < 3 * max(gap, far):
                     continue
                 v = pts[i] - e
                 dist = float(np.hypot(*v))
-                if dist > snap and (v @ d) / dist < cone:
-                    continue
-                if best is None or dist < best[0]:
+                ahead = (v @ d) / dist if dist else 1.0
+                if dist <= gap and (dist <= snap or ahead >= cone) and (best is None or dist < best[0]):
                     best = (dist, i)
-            if best is None:
-                continue
-            dist, i = best
-            target = pts[i]
-            if dist > snap and not inked(e, target):
-                continue
-            if dist <= snap:
-                st[end] = target
-            elif end == 0:
-                strokes[k] = st = np.vstack([target[None], st])
-            else:
-                strokes[k] = st = np.vstack([st, target[None]])
-            parent[find(k)] = find(int(owner[i]))
-    return strokes, [find(k) for k in range(n)]
+                if ahead >= 0.7 and (wide is None or dist < wide[0]):
+                    wide = (dist, i)
+            if best is not None and (best[0] <= snap or inked(e, pts[best[1]])):
+                dist, i = best
+                if dist <= snap:
+                    st[end] = pts[i]
+                else:
+                    joins.append((e[0], e[1], pts[i][0], pts[i][1], k, int(owner[i])))
+                parent[find(k)] = find(int(owner[i]))
+            elif wide is not None:
+                free.append((e[0], e[1], pts[wide[1]][0], pts[wide[1]][1], k, int(owner[wide[1]]), wide[0]))
+    # Ender som peker mot hverandre, ville ellers gitt to forbindelser oppå hverandre
+    seen, near = set(), []
+    for f in sorted(free, key=lambda f: f[6]):
+        key = tuple(sorted([(round(f[0]), round(f[1])), (round(f[2]), round(f[3]))]))
+        if key not in seen:
+            seen.add(key)
+            near.append(f)
+    return strokes, [find(k) for k in range(n)], joins, near
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, groups=False):
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False):
     """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
     forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120, `thick` rundt 25 og dobbel `snap` og `gap`.
     Tette skraveringer (kobberstikk) trenger streng `cone` og `proof`, ellers hektes nabostreker sammen i endene.
-    Med `groups` gis også gruppen hver strek hører til (streker som møtes, er i samme gruppe)."""
+    Med `groups` gis også gruppen hver strek hører til (streker som møtes, er i samme gruppe), og forbindelsene
+    mellom løse ender og nærmeste strek: se meet()."""
     ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
@@ -254,9 +263,10 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
             arr = sm
         out.append((length, measure.approximate_polygon(arr, tol)))
     out.sort(key=lambda t: -t[0])
-    strokes, group = meet([s for _, s in out], ink_hat(rgb, light, size, blur), low, snap, gap, cone, proof)
+    strokes, group, joins, near = meet([s for _, s in out], ink_hat(rgb, light, size, blur), low, snap, gap, cone, proof, far)
     strokes = [np.round(s).astype(int) for s in strokes]
-    return (strokes, group) if groups else strokes
+    whole = lambda rows: [[int(round(v)) for v in r] for r in rows]
+    return (strokes, group, whole(joins), whole(near)) if groups else strokes
 
 
 if __name__ == '__main__':

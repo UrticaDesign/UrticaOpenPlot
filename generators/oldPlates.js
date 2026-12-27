@@ -43,7 +43,7 @@ export const meta = {
   fileVariant: 'motif',
   // En serie viser ett motiv i hver kopi, siden ingenting er tilfeldig
   series: () => ['motif', PLATE_MOTIFS],
-  maxLayers: 2,
+  maxLayers: 4,
   plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)
   starts: [
     { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
@@ -62,6 +62,14 @@ export const meta = {
       help: 'Strekene møtes ende mot ende eller ende mot strek, slik som i originalen. Nivået tar bort små, løse grupper av streker, aldri en strek som andre henger i. Nivå 3 trenger en tynn penn og et stort ark.',
     },
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
+    {
+      key: 'plateJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink',
+      labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Lukk også der en ende peker mot en strek like ved' },
+      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan sammenlignes med originalen bak.',
+    },
+    { key: 'plateJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 8, step: 0.1, default: 1, showIf: (p) => p.plateJoin === 'near' },
+    { key: 'plateShade', label: 'Svake skygger fra originalen', type: 'checkbox', default: true, showIf: (p) => !!DATA[p.motif]?.tone, help: 'Den myke tonen i originalen tegnes som fin skravering i sitt eget lag: tettere der originalen er mørkere. Selve strekene endres ikke.' },
+    { key: 'plateShadeMm', label: 'Avstand mellom skyggestrekene (mm, tett ← → glissent)', type: 'range', min: 0.3, max: 2.5, step: 0.1, default: 1, showIf: (p) => !!DATA[p.motif]?.tone && p.plateShade !== false },
     { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
     { key: 'plateStrokes', label: 'Strekene inni motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0 && p.plateOutline !== false, help: 'Uten dem tegnes bare omrisset, som en silhuett.' },
   ],
@@ -86,6 +94,44 @@ function groupLengths(motif, d) {
   return lengths.get(motif);
 }
 
+/** Tonen i motivet (0–1) i et punkt gitt i motivets bildepunkter, jevnet ut mellom rutene. */
+function toneAt(d, x, y) {
+  const t = d.tone;
+  const u = (x / d.w) * t.w - 0.5, v = (y / d.h) * t.h - 0.5;
+  const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+  const at = (a, b) => (a < 0 || b < 0 || a >= t.w || b >= t.h ? 0 : t.levels.charCodeAt(b * t.w + a) - 48);
+  return ((at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv) / 9;
+}
+
+// Skyggene: tre sett rette streker. Det første dekker alt som har tone, det andre ligger mellom dem i mørkere
+// partier, og det tredje krysser i de mørkeste. Tonen kommer fra skannet (d.tone), ingenting er funnet på.
+const SHADES = [{ deg: 45, shift: 0, over: 0.29 }, { deg: 45, shift: 0.5, over: 0.56 }, { deg: -45, shift: 0, over: 0.8 }];
+
+function shadeLines(d, k, x0, y0, gapMm) {
+  const out = [];
+  const w = d.w * k, h = d.h * k, step = 0.25, gap = Math.max(0.2, gapMm);
+  for (const { deg, shift, over } of SHADES) {
+    const a = (deg * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
+    const reach = Math.abs(w * nx) + Math.abs(h * ny), long = Math.hypot(w, h);
+    for (let c = -reach / 2 + shift * gap; c <= reach / 2; c += gap) {
+      let run = null;
+      for (let t = -long / 2; t <= long / 2 + step; t += step) {
+        const x = w / 2 + nx * c + dx * t, y = h / 2 + ny * c + dy * t;
+        const dark = x >= 0 && y >= 0 && x <= w && y <= h && toneAt(d, x / k, y / k) > over;
+        if (dark) {
+          if (!run) run = [[x0 + x, y0 + y], null];
+          run[1] = [x0 + x, y0 + y];
+        } else if (run) {
+          if (Math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) >= 0.6) out.push(run);
+          run = null;
+        }
+      }
+      if (run && Math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) >= 0.6) out.push(run);
+    }
+  }
+  return out;
+}
+
 export function generate({ boundsMm: b, params: p }) {
   const motif = DATA[p.motif] ? p.motif : OLD_NAMES[p.motif] || 'megalops';
   const d = DATA[motif];
@@ -103,14 +149,27 @@ export function generate({ boundsMm: b, params: p }) {
   const strokes = d.lines;
   const len = groupLengths(motif, d);
   const hasOutline = p.plateOutline !== false && d.outline.length > 0;
-  const lines = hasOutline && p.plateStrokes === false ? [] : strokes.filter((_, i) => len[i] >= least).map(place);
+  const kept = strokes.map((_, i) => len[i] >= least && !(hasOutline && p.plateStrokes === false));
+  const lines = strokes.filter((_, i) => kept[i]).map(place);
+  // Forbindelsene over hull (Urtica 27. des.): der skannet viser blekk, og etter valg der en løs ende peker mot en strek
+  const mode = ['scan', 'ink', 'near'].includes(p.plateJoin) ? p.plateJoin : 'ink';
+  const bridge = (j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]];
+  const both = (j) => kept[j[4]] && kept[j[5]];
+  const joins = mode === 'scan' ? [] : d.joins.filter(both).map(bridge);
+  if (mode === 'near') joins.push(...d.near.filter((j) => both(j) && j[6] * k <= (p.plateJoinMm ?? 1)).map(bridge));
+  const shade = d.tone && p.plateShade !== false ? shadeLines(d, k, x0, y0, p.plateShadeMm ?? 1) : [];
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
   // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene
   const plate = { src: plateImage(motif), corners: [[x0, y0], [x0 + d.w * k, y0], [x0, y0 + d.h * k]] };
   const outline = hasOutline ? d.outline.map(place) : [];
-  if (!outline.length) return [{ layerIndex: 0, name: 'Streker fra plansjen', color: '#111111', polylines: lines, plate }];
+  const extra = [
+    { layerIndex: 2, name: 'Forbindelser over hull', color: '#c0392b', polylines: joins },
+    { layerIndex: 3, name: 'Skygger', color: '#111111', polylines: shade },
+  ].filter((l) => l.polylines.length);
+  if (!outline.length) return [{ layerIndex: 0, name: 'Streker fra plansjen', color: '#111111', polylines: lines, plate }, ...extra];
   return [
     { layerIndex: 0, name: 'Omriss', color: '#111111', polylines: outline, plate },
-    { layerIndex: 1, name: 'Streker fra plansjen', color: '#111111', polylines: lines },
-  ].filter((l) => l.layerIndex === 0 || l.polylines.length);
+    ...(lines.length ? [{ layerIndex: 1, name: 'Streker fra plansjen', color: '#111111', polylines: lines }] : []),
+    ...extra,
+  ];
 }
