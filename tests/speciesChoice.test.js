@@ -1,4 +1,4 @@
-// Alle artsvalg i «Natur og kultur» skal endre tegningen, også «alle slag» når det bare er én ting på arket fra før
+// Alle artsvalg i «Natur» og «Kultur og håndverk» skal endre tegningen, også «alle slag» når det bare er én ting på arket fra før
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPaper } from '../core/paper.js';

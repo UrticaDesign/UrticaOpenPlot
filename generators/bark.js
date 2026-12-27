@@ -19,7 +19,7 @@ const has = (...kinds) => (p) => isShaped(p) && (p.species === 'mixed' || kinds.
 export const meta = {
   id: 'bark',
   name: 'Bark fra ulike trær',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av barken» bestemmer i stedet
   usesImage: isPhoto,

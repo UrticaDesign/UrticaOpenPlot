@@ -21,7 +21,7 @@ export const meta = {
     { key: 'paperTurns', diceMax: 1, label: 'Papirets rotasjon (runder)', type: 'range', min: 0, max: 3, step: 0.01, default: 0.5 },
     { key: 'rotations', label: 'Antall runder (skive 1)', type: 'range', min: 10, max: 150, step: 1, default: 70 },
     { key: 'damping', label: 'Demping (skivene krymper)', type: 'range', min: 0, max: 0.01, step: 0.0001, default: 0.002 },
-    { key: 'stepsPerRotation', label: 'Punkter per runde', type: 'range', min: 60, max: 720, step: 10, default: 360 },
+    { key: 'stepsPerRotation', label: 'Punktavstand (fin ← → grov; grader per punkt)', type: 'range', flip: 360, min: 60, max: 720, step: 10, default: 360 },
     { key: 'endsOnLine', label: 'Endene stopper på en linje de krysser', type: 'checkbox', default: true, help: 'Starten og slutten klippes der banen krysser seg selv, så ingen ender henger løst ute i luften.' },
     { key: 'splitTimeToLayers', label: 'Del i pennelag over tid', type: 'range', min: 1, max: 4, step: 1, default: 1 },
   ],

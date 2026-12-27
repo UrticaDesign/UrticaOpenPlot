@@ -19,7 +19,7 @@ const drawnMany = (p) => isDrawn(p) && (p.arrange === 'bed' || p.count > 1);
 export const meta = {
   id: 'gills',
   name: 'Skiver under sopphatter',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 8, // fem deler, fyll, fiktiv del og skygge
   seedless: true, // «Variant av soppen» bestemmer i stedet
   usesImage: isPhoto,

@@ -20,7 +20,7 @@ const drawnMany = (p) => !isPhoto(p) && p.count > 1;
 export const meta = {
   id: 'shells',
   name: 'Skjell',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 8, // fem deler, fyll, fiktiv del og skygge
   seedless: true, // «Variant av skjellet» bestemmer i stedet
   usesImage: isPhoto,

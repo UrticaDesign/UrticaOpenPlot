@@ -29,7 +29,7 @@ const PAIRS = { auto: null, '3:5': [3, 5], '5:8': [5, 8], '8:13': [8, 13], '13:2
 export const meta = {
   id: 'cones',
   name: 'Kongler',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av kongla» bestemmer i stedet
   usesImage: photo,
@@ -50,7 +50,7 @@ export const meta = {
     { key: 'species', label: 'Art', type: 'select', options: [...Object.keys(CONES), 'mixed'], labels: LABELS, default: 'pine', onPick: { mixed: { count: { min: 11 } } }, showIf: shaped, help: 'Spiralene er målt i kilden for svartfuru (8 og 13) og lerk (5 og 8). Resten av formen er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
-      labels: { 1: 'Nivå 1: bare skjellene', 2: 'Nivå 2: også skjold og dekkblad', 3: 'Nivå 3: også riller', 4: 'Nivå 4: tette riller som skygge' }, default: '3', noRandom: true,
+      labels: { 1: 'Nivå 1: bare skjellene', 2: 'Nivå 2: også skjold, dekkblad eller kant på skjellene', 3: 'Nivå 3: også riller', 4: 'Nivå 4: tette riller som skygge' }, default: '3', noRandom: true,
       help: 'Nivå 1 passer til tykk tusj og kutting. Nivå 4 passer til en tynn penn og store kongler.',
     },
     { key: 'count', label: 'Antall kongler', type: 'range', min: 1, max: 20, step: 1, default: 1, showIf: drawn },
@@ -80,7 +80,7 @@ export const meta = {
     { key: 'airPct', label: 'Luft mellom konglene (%)', type: 'range', min: 0, max: 60, step: 1, default: 10, showIf: (p) => drawn(p) && p.count > 1 },
 
     { type: 'heading', label: 'Lese kongla i fotoet' },
-    { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
+    { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, showIf: photo },
     { key: 'tone', label: 'Linjene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn resten', dark: 'Mørkere enn resten' }, default: 'dark', showIf: photo },
     { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Hele motivet mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: 'auto', showIf: photo },
