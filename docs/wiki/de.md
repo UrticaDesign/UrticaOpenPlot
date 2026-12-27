@@ -21,6 +21,7 @@ Urtica OpenPlot ist ein kostenloses Programm im Browser, das Zeichnungen für St
 | Mehrere Stifte und Farben verwenden | [Mehrere Farben verwenden](#farger) |
 | Die Datei plotten | [Mit iDraw und Inkscape plotten](#plott) |
 | Das Programm ohne Internet nutzen | [Installieren und ohne Internet verwenden](#installer) |
+| Sehen, wie große Dateien das Programm schafft | [Dateien und Grenzen](#grenser) |
 | Ein Problem lösen | [Fehlersuche](#feil) |
 
 ## Alle Seiten

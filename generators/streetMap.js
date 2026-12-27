@@ -2,6 +2,8 @@
 // By- og gatekart (Kategori 10 #1): veinett, vann, jernbane og bygninger fra OpenStreetMap,
 // fordelt på pennelag etter type. Store veier kan tegnes med dobbel strek.
 
+import { append } from '../core/polyline.js';
+
 export const meta = {
   id: 'streetMap',
   name: 'By- og gatekart (OSM)',
@@ -75,7 +77,7 @@ export function generate({ params: p, mapData: map }) {
     if (g.major && p.doubleStrokeMajorRoads) lines = lines.flatMap((pl) => [offsetPolyline(pl, p.roadWidthMm / 2), offsetPolyline(pl, -p.roadWidthMm / 2)]);
     const idx = p.layerAssignment === 'single-layer' ? 0 : g.idx;
     if (!byIdx.has(idx)) byIdx.set(idx, []);
-    byIdx.get(idx).push(...lines);
+    append(byIdx.get(idx), lines);
   }
   // Punkter (artsfunn, kulturminner …) som små merker på eget lag
   if (p.includePoints !== false && map.projectPoints) {
@@ -83,7 +85,7 @@ export function generate({ params: p, mapData: map }) {
     if (pts.length) {
       const idx = p.layerAssignment === 'single-layer' ? 0 : 5;
       if (!byIdx.has(idx)) byIdx.set(idx, []);
-      byIdx.get(idx).push(...pts.flatMap(([x, y]) => pointMarker(p.pointMarker || 'circle', x, y, (p.pointSizeMm ?? 1.5) / 2)));
+      append(byIdx.get(idx), pts.flatMap(([x, y]) => pointMarker(p.pointMarker || 'circle', x, y, (p.pointSizeMm ?? 1.5) / 2)));
     }
   }
   if (!byIdx.size) return [];

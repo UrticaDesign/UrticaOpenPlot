@@ -327,7 +327,7 @@ Funktioniert [[Hent kartdata]] nicht, kannst du eine Datei herunterladen und ver
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
-3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß, wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß (über 50.000 Punkte), wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Wähle in Urtica OpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
 5. Drücke auf [[Last opp kartfil (.gpx, .osm, .geojson)]] und wähle die Datei.
 
@@ -697,12 +697,66 @@ Gute Fundorte, bei denen du die Lizenz jedes Bildes prüfen musst: [Wikimedia Co
 
 Die Zeichnungen, die du machst, gehören dir.
 
+## Dateien und Grenzen {#grenser}
+
+Die Dateien, die du hochlädst, werden im Browser gelesen. Die meisten haben keine feste Größengrenze, aber der Speicher im Gerät setzt eine Grenze. Handy und Tablet schaffen weniger als ein Computer. Lädt sich die Seite beim Öffnen einer großen Datei von selbst neu, ist der Speicher wahrscheinlich voll. Nimm dann eine kleinere Datei.
+
+### Dateien, die du hochlädst {#filgrenser}
+
+| Datei | Grenze | Tipps |
+|---|---|---|
+| Bild | Keine feste Grenze. Das Bild wird auf 1600 Pixel an der längsten Seite verkleinert. | Ist das Motiv klein, schneide das Bild vor dem Hochladen zu. Dann bekommt das Motiv mehr Pixel. |
+| 3D-Modell (STL oder OBJ) | Keine feste Grenze. Über 200.000 Dreiecken erscheint ein Hinweis, dass es dauern kann. | Speichere als binäre STL und vereinfache das Modell. Siehe die Tipps unten. |
+| SVG, DXF, G-code, HPGL und Stickdateien, auch Designs im Kalender | 30 MB | Lösche Ebenen, die du nicht brauchst, und vereinfache die Linien in Inkscape. |
+| Schriftdatei | 15 MB | Nimm TTF, OTF oder WOFF. WOFF2 kann nicht gelesen werden. |
+| Ton | Die ersten 2 Minuten werden gelesen. Der Ausschnitt kann in der ersten Minute beginnen und 30 Sekunden dauern. Die Aufnahme stoppt nach 30 Sekunden. | Schneide zuerst den Teil aus, den du zeichnen willst. |
+| Kartendatei (GPX, OSM oder GeoJSON) | Keine feste Grenze für die Datei. Der Ort muss in Skandinavien liegen, und die Karte zeigt höchstens 30 km Radius. | Wähle einen kleinen Bereich und nimm nur die Daten mit, die du brauchst. |
+
+### Tipps zu 3D-Modellen {#stlrad}
+
+- **Binäre STL:** Eine als Text gespeicherte STL ist fast viermal so groß, und die Zeichnung bleibt gleich.
+- **Weniger Dreiecke:** Vereinfache auf unter 200.000 Dreiecke in Blender oder in deinem Programm für den 3D-Druck. Auf A4 ist der Unterschied selten sichtbar.
+- **Beim Ausprobieren:** Nimm ein vereinfachtes Modell, bis Winkel, Licht und Größe stimmen, und lade dann das feine hoch.
+
+### Wie lange große Dateien brauchen {#filtid}
+
+Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken Rechner gemessen. iPhone und iPad wurden nicht gemessen und brauchen wahrscheinlich länger.
+
+| Datei | Inhalt | Zeit |
+|---|---|---|
+| STL, 10 MB | 200.000 Dreiecke | 1 Sekunde |
+| STL, 50 MB | 1 Million Dreiecke | 5 Sekunden |
+| STL, 100 MB | 2 Millionen Dreiecke | 9 Sekunden |
+| STL, 200 MB | 4 Millionen Dreiecke | 22 Sekunden |
+| SVG, 10 MB | 32.000 Linien | 4 Sekunden |
+| SVG, 29 MB | 92.000 Linien | 10 Sekunden |
+| Foto | 108 Megapixel | 2 Sekunden |
+| GPX, 48 MB | 500.000 Punkte | 4 Sekunden |
+| GeoJSON, 30 MB | 100.000 Straßen | 5 Sekunden |
+
+### Weitere Grenzen {#andregrenser}
+
+| Was | Grenze | Tipps |
+|---|---|---|
+| Eigenes Papierformat | 30 bis 1000 mm pro Seite | Verteile größere Motive auf mehrere Blätter. |
+| Ebenen in der Datei | 12 | Sind es mehr, landet der Rest in der letzten Ebene. |
+| Anzahl der Punkte | 30.000 in [[gen:stippling]] und 60.000 in [[gen:tspArt]] | Nimm wenige Punkte, während du ausprobierst. |
+| [[PNG]] | 12.000 Pixel an der längsten Seite. Größere Blätter bekommen eine niedrigere Auflösung als gewählt. | 300 dpi reichen für den Druck. Bleibt das Bild auf iPhone oder iPad leer, wähle weniger dpi. |
+| [[Hent kartdata]] | Straßen werden für höchstens 15 km Radius geholt, Gebäude bei einem Radius von 4 km oder weniger. | Nimm einen kleineren Radius, um alle Straßen zu bekommen. |
+| JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
+| [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
+| Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
+
+> Safari kann Gespeichertes löschen, wenn du die Seite sieben Tage nicht benutzt hast. Bewahre wichtige Setups als Datei auf.
+
 ## Fehlersuche {#feil}
 
 | Problem | Probiere das |
 |---|---|
 | Das Blatt ist leer | Lies die Meldung auf dem Blatt. Manche Algorithmen brauchen ein Bild, eine Kartendatei oder eine Tondatei. Prüfe auch, ob die Ebenen ausgeblendet sind. |
-| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. |
+| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. Zu großen Dateien siehe [Dateien und Grenzen](#grenser). |
 | Der Plot dauert zu lange | Siehe [Den Plot verkürzen](#optimaliser). |
 | Die Zeichnung ist zu dunkel oder zu dicht | Vergrößere den Abstand zwischen den Linien, oder nimm [[− Demp]] für den Bereich. |
 | Helle Bereiche bleiben leer | Nimm [[✚ Forsterk]], oder erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

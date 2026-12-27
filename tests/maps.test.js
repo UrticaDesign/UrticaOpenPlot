@@ -219,3 +219,22 @@ test('byplan: skraveringen i byggene styres også fra «Fyll og skravering»', (
   assert.ok(n(go({ ...linked, fillInsetMm: 0.8 })) < n(go({})));
   assert.ok(n(go({ ...linked, fillInsetMm: 0.1 })) > 0);
 });
+
+test('store kartfiler: et spor på 150 000 punkter og 150 000 gater stopper ikke tegningen', () => {
+  const run = (id, mapData) => {
+    const generator = GENERATORS.find((g) => g.meta.id === id);
+    return runPipeline({ generator, params: defaultParams(generator), globals: { ...defaultGlobals(), mapPreset: 'custom', mapLat: LAT, mapLon: LON, radiusKm: 5 }, inputs: { mapData } });
+  };
+  const n = 150000;
+  const track = Array.from({ length: n }, (_, i) => [LAT + 0.02 * Math.sin(i / 9000), LON + 0.04 * Math.cos(i / 7000), 100 + 50 * Math.sin(i / 500)]);
+  const gpx = run('gpxTrack', { id: 'g', dem: syntheticDem(), ways: [], tracks: [track], points: [] });
+  assert.ok(gpx.layers.some((l) => /Høydeprofil/.test(l.name)));
+  // Gatene ligger hver for seg, så de ikke slås sammen til få linjer før de legges i laget
+  const ways = Array.from({ length: n }, (_, i) => {
+    const la = LAT - 0.03 + (0.06 * (i % 400)) / 400;
+    const lo = LON - 0.05 + (0.1 * Math.floor(i / 400)) / 375;
+    return { kind: 'residential', closed: false, coords: [[la, lo], [la + 0.00005, lo + 0.0001]] };
+  });
+  const streets = GENERATORS.find((g) => g.meta.id === 'streetMap');
+  assert.ok(streets.generate({ boundsMm: { x: 0, y: 0, w: 200, h: 280 }, params: defaultParams(streets), mapData: { ways, project: (k) => (k.includes('residential') ? ways.map((w) => w.coords) : []) } }).length);
+});

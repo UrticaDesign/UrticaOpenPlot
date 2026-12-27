@@ -327,7 +327,7 @@ Virker [[Hent kartdata]] ikke, kan du downloade en fil og bruge den:
 
 1. Gå til [openstreetmap.org](https://www.openstreetmap.org/), og find stedet.
 2. Vælg eksport i menuen øverst, og vælg området manuelt, hvis det er nødvendigt.
-3. Download filen `map.osm`. Er området for stort, så vælg et mindre, eller brug [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Download filen `map.osm`. Er området for stort (over 50.000 punkter), så vælg et mindre, eller brug [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Vælg det færdige område, der dækker stedet, i Urtica OpenPlot, så får du også højdedata.
 5. Tryk på [[Last opp kartfil (.gpx, .osm, .geojson)]], og vælg filen.
 
@@ -697,12 +697,66 @@ Gode steder at lede, hvor du skal tjekke licensen for hvert billede: [Wikimedia 
 
 De tegninger, du laver, er dine.
 
+## Filer og grænser {#grenser}
+
+De filer, du uploader, læses i browseren. De fleste har ingen fast grænse for størrelsen, men hukommelsen i enheden sætter en grænse. Mobil og tablet kan klare mindre end en computer. Genindlæser siden sig selv, når du åbner en stor fil, er hukommelsen sandsynligvis fuld. Brug så en mindre fil.
+
+### Filer, du uploader {#filgrenser}
+
+| Fil | Grænse | Tips |
+|---|---|---|
+| Billede | Ingen fast grænse. Billedet formindskes til 1600 pixels på den længste side. | Er motivet lille, så beskær billedet, før du uploader det. Så får motivet flere pixels. |
+| 3D-model (STL eller OBJ) | Ingen fast grænse. Over 200.000 trekanter får du besked om, at det kan tage tid. | Gem som binær STL, og forenkl modellen. Se rådene nedenfor. |
+| SVG, DXF, G-code, HPGL og broderifiler, også design i kalenderen | 30 MB | Slet lag, du ikke har brug for, og forenkl linjerne i Inkscape. |
+| Skriftfil | 15 MB | Brug TTF, OTF eller WOFF. WOFF2 kan ikke læses. |
+| Lyd | De første 2 minutter læses. Udsnittet kan starte i det første minut og vare 30 sekunder. Optagelse stopper efter 30 sekunder. | Klip først den del ud, du vil tegne. |
+| Kortfil (GPX, OSM eller GeoJSON) | Ingen fast grænse for filen. Stedet skal ligge i Skandinavien, og kortet viser højst 30 km radius. | Vælg et lille område, og tag kun de data med, du har brug for. |
+
+### Råd om 3D-modeller {#stlrad}
+
+- **Binær STL:** En STL gemt som tekst er næsten fire gange så stor, og tegningen bliver den samme.
+- **Færre trekanter:** Forenkl til under 200.000 trekanter i Blender eller i det program, du 3D-printer med. På A4 kan forskellen sjældent ses.
+- **Mens du prøver:** Brug en forenklet model, indtil vinkel, lys og størrelse er på plads, og upload så den fine.
+
+### Hvor lang tid store filer tager {#filtid}
+
+Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og iPad er ikke målt og bruger sandsynligvis længere tid.
+
+| Fil | Indhold | Tid |
+|---|---|---|
+| STL, 10 MB | 200.000 trekanter | 1 sekund |
+| STL, 50 MB | 1 million trekanter | 5 sekunder |
+| STL, 100 MB | 2 millioner trekanter | 9 sekunder |
+| STL, 200 MB | 4 millioner trekanter | 22 sekunder |
+| SVG, 10 MB | 32.000 linjer | 4 sekunder |
+| SVG, 29 MB | 92.000 linjer | 10 sekunder |
+| Foto | 108 megapixels | 2 sekunder |
+| GPX, 48 MB | 500.000 punkter | 4 sekunder |
+| GeoJSON, 30 MB | 100.000 gader | 5 sekunder |
+
+### Andre grænser {#andregrenser}
+
+| Hvad | Grænse | Tips |
+|---|---|---|
+| Eget papirformat | 30 til 1000 mm pr. side | Del større motiver på flere ark. |
+| Lag i filen | 12 | Er der flere, havner resten i det sidste lag. |
+| Antal punkter | 30.000 i [[gen:stippling]] og 60.000 i [[gen:tspArt]] | Brug få punkter, mens du prøver dig frem. |
+| [[PNG]] | 12.000 pixels på den længste side. Større ark får lavere opløsning, end du valgte. | 300 dpi er nok til udskrift. Bliver billedet tomt på iPhone eller iPad, så vælg færre dpi. |
+| [[Hent kartdata]] | Gader hentes for højst 15 km radius, og bygninger når radius er 4 km eller mindre. | Brug en mindre radius for at få alle gaderne med. |
+| JEF-fil til broderi | 200 × 200 mm | Vælg PES eller DST til større rammer. |
+| [[QR-kode (PNG)]] | Omkring 2300 tegn i linket | Brug [[Del lenke]] eller [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. |
+| [[Versjoner]] | 60 for hvert design. Derefter slettes den ældste. | Eksportér vigtige versioner som fil. |
+| Lagerplads | Omkring 5 MB i alt til opsætninger, versioner, skrifter og håndskrift | Bliver det fyldt, så slet gamle opsætninger og versioner, eller brug [[Eksporter som fil]]. |
+
+> Safari kan slette det gemte, når du ikke har brugt siden i syv dage. Gem vigtige opsætninger som fil.
+
 ## Fejlsøgning {#feil}
 
 | Problem | Prøv dette |
 |---|---|
 | Arket er tomt | Læs beskeden på arket. Nogle algoritmer kræver et billede, en kortfil eller en lydfil. Tjek også, at lagene ikke er skjult. |
-| Beregningen tager lang tid | Sænk indstillinger mærket ⚠, eller tryk på [[Avbryt]]. Brug få detaljer, mens du prøver dig frem. |
+| Beregningen tager lang tid | Sænk indstillinger mærket ⚠, eller tryk på [[Avbryt]]. Brug få detaljer, mens du prøver dig frem. Store filer, se [Filer og grænser](#grenser). |
 | Plottet tager for lang tid | Se [Gør plottet kortere](#optimaliser). |
 | Tegningen er for mørk eller for tæt | Øg afstanden mellem linjerne, eller brug [[− Demp]] på området. |
 | Lyse områder bliver tomme | Brug [[✚ Forsterk]], eller øg [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

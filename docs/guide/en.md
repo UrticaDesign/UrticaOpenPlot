@@ -327,7 +327,7 @@ If [[Hent kartdata]] does not work, you can download a file and use that:
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
-3. Download the file `map.osm`. If the area is too large, choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Download the file `map.osm`. If the area is too large (more than 50,000 points), choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. In Urtica OpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
 5. Press [[Last opp kartfil (.gpx, .osm, .geojson)]] and choose the file.
 
@@ -697,12 +697,66 @@ Good places to look, where you must check the licence of each image: [Wikimedia 
 
 The drawings you make are yours.
 
+## Files and limits {#grenser}
+
+The files you upload are read in the browser. Most have no fixed size limit, but the memory in your device sets one. Phones and tablets can handle less than a computer. If the page reloads by itself when you open a large file, the memory is probably full. Use a smaller file instead.
+
+### Files you upload {#filgrenser}
+
+| File | Limit | Tips |
+|---|---|---|
+| Image | No fixed limit. The image is reduced to 1600 pixels on the longest side. | If the subject is small, crop the image before you upload it. The subject then gets more pixels. |
+| 3D model (STL or OBJ) | No fixed limit. Above 200,000 triangles you are told that it may take a while. | Save as binary STL, and simplify the model. See the advice below. |
+| SVG, DXF, G-code, HPGL and embroidery files, also designs in the calendar | 30 MB | Delete layers you do not need, and simplify the lines in Inkscape. |
+| Font file | 15 MB | Use TTF, OTF or WOFF. WOFF2 cannot be read. |
+| Sound | The first 2 minutes are read. The excerpt can start within the first minute and last 30 seconds. Recording stops after 30 seconds. | Cut out the part you want to draw first. |
+| Map file (GPX, OSM or GeoJSON) | No fixed limit for the file. The place must be in Scandinavia, and the map shows a radius of at most 30 km. | Choose a small area, and include only the data you need. |
+
+### Advice on 3D models {#stlrad}
+
+- **Binary STL:** An STL saved as text is almost four times as large, and the drawing is the same.
+- **Fewer triangles:** Simplify to less than 200,000 triangles in Blender or in the program you use for 3D printing. The difference is rarely visible on A4.
+- **While you experiment:** Use a simplified model until the angle, light and size are right, and then upload the detailed one.
+
+### How long large files take {#filtid}
+
+The times were measured with simple test files in Chrome on a powerful machine. iPhone and iPad have not been measured and probably take longer.
+
+| File | Content | Time |
+|---|---|---|
+| STL, 10 MB | 200,000 triangles | 1 second |
+| STL, 50 MB | 1 million triangles | 5 seconds |
+| STL, 100 MB | 2 million triangles | 9 seconds |
+| STL, 200 MB | 4 million triangles | 22 seconds |
+| SVG, 10 MB | 32,000 lines | 4 seconds |
+| SVG, 29 MB | 92,000 lines | 10 seconds |
+| Photo | 108 megapixels | 2 seconds |
+| GPX, 48 MB | 500,000 points | 4 seconds |
+| GeoJSON, 30 MB | 100,000 streets | 5 seconds |
+
+### Other limits {#andregrenser}
+
+| What | Limit | Tips |
+|---|---|---|
+| Custom paper size | 30 to 1000 mm per side | Split larger designs over several sheets. |
+| Layers in the file | 12 | If there are more, the rest end up in the last layer. |
+| Number of points | 30,000 in [[gen:stippling]] and 60,000 in [[gen:tspArt]] | Use few points while you experiment. |
+| [[PNG]] | 12,000 pixels on the longest side. Larger sheets get a lower resolution than you chose. | 300 dpi is enough for printing. If the picture is empty on iPhone or iPad, choose a lower dpi. |
+| [[Hent kartdata]] | Streets are fetched for a radius of at most 15 km, and buildings when the radius is 4 km or less. | Use a smaller radius to include all the streets. |
+| JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
+| [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
+| Storage space | About 5 MB in total for setups, versions, fonts and handwriting | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
+
+> Safari can delete what is stored when you have not used the page for seven days. Keep important setups as files.
+
 ## Troubleshooting {#feil}
 
 | Problem | Try this |
 |---|---|
 | The sheet is empty | Read the message on the sheet. Some algorithms need an image, a map file or an audio file. Also check that the layers are not hidden. |
-| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. |
+| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. For large files, see [Files and limits](#grenser). |
 | The plot takes too long | See [Make the plot shorter](#optimaliser). |
 | The drawing is too dark or too dense | Increase the distance between the lines, or use [[− Demp]] on the area. |
 | Light areas are empty | Use [[✚ Forsterk]], or increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
