@@ -121,3 +121,94 @@ export function trimToCrossings(pl) {
   out.push(endPt || pl[n - 1]);
   return out.length >= 2 ? out : pl;
 }
+
+/** Største felles divisor av to hele tall. */
+export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+
+/** Hvor mange runder bordet må gå før tannhjulene står likt igjen. gears: [tenner på bordet, tenner på hjulet]. */
+export function turnsToClose(gears) {
+  return gears.reduce((n, [table, wheel]) => {
+    const t = wheel / gcd(table, wheel);
+    return (n * t) / gcd(n, t);
+  }, 1);
+}
+
+/** Der sirklene om A (radius ra) og B (radius rb) møtes, på den siden der `side` er +1 eller −1. Null når de ikke når hverandre. */
+export function joint(A, B, ra, rb, side = 1) {
+  const [dx, dy] = [B[0] - A[0], B[1] - A[1]];
+  const d = Math.hypot(dx, dy);
+  if (!d || d > ra + rb || d < Math.abs(ra - rb)) return null;
+  const a = (ra * ra - rb * rb + d * d) / (2 * d);
+  const h = side * Math.sqrt(Math.max(0, ra * ra - a * a));
+  return [A[0] + (a * dx - h * dy) / d, A[1] + (a * dy + h * dx) / d];
+}
+
+/** Dreier et punkt om origo. */
+export const spin = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+
+/** En sirkel som lukket linje. */
+export function ring(cx, cy, r, n = Math.max(24, Math.ceil(r * 5))) {
+  return Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos((i / n) * TAU), cy + r * Math.sin((i / n) * TAU)]);
+}
+
+/** Beholder det av linjene som ligger inni en sirkel, og skjærer dem rent av i kanten. */
+export function clipToCircle(polylines, cx, cy, r) {
+  const out = [];
+  const inside = ([x, y]) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+  const cut = (a, b) => {
+    const [dx, dy, ex, ey] = [b[0] - a[0], b[1] - a[1], a[0] - cx, a[1] - cy];
+    const [qa, qb, qc] = [dx * dx + dy * dy, 2 * (ex * dx + ey * dy), ex * ex + ey * ey - r * r];
+    const root = Math.sqrt(Math.max(0, qb * qb - 4 * qa * qc));
+    const t = [(-qb - root) / (2 * qa), (-qb + root) / (2 * qa)].find((v) => v >= 0 && v <= 1) ?? 0;
+    return [a[0] + dx * t, a[1] + dy * t];
+  };
+  for (const pl of polylines) {
+    let run = [];
+    pl.forEach((q, i) => {
+      const now = inside(q);
+      if (i && now !== inside(pl[i - 1])) {
+        run.push(cut(pl[i - 1], q));
+        if (!now) {
+          if (run.length > 1) out.push(run);
+          run = [];
+        }
+      }
+      if (now) run.push(q);
+    });
+    if (run.length > 1) out.push(run);
+  }
+  return out;
+}
+
+/** Legger figurer (én liste med linjer per figur) på hvert sitt lag, opptil `max` lag. */
+export function onLayers(figures, separate, name, max = 6) {
+  const layers = new Map();
+  figures.forEach((lines, i) => {
+    const k = separate ? i % max : 0;
+    if (!layers.has(k)) layers.set(k, { layerIndex: k, name: separate && figures.length > 1 ? `${name} ${k + 1}` : name, polylines: [] });
+    layers.get(k).polylines.push(...lines);
+  });
+  // En figur som er én eneste linje, skal ikke deles der den går over sitt eget spor
+  return [...layers.values()].filter((l) => l.polylines.length).map((l) => (l.polylines.length === 1 ? { ...l, keepRetrace: true } : l));
+}
+
+/** Rader med like mange punkter, bakerst først: det som ligger lavere enn noe foran, skjules (y går nedover). */
+export function hideBehind(rows) {
+  const n = rows[0].length;
+  const horizon = new Float64Array(n).fill(Infinity);
+  const out = [];
+  for (let k = rows.length - 1; k >= 0; k--) {
+    let run = [];
+    rows[k].forEach(([x, y], i) => {
+      if (y < horizon[i] - 1e-6) {
+        run.push([x, y]);
+        horizon[i] = y;
+      } else {
+        if (run.length > 1) out.push(run);
+        run = [];
+      }
+    });
+    if (run.length > 1) out.push(run);
+  }
+  return out;
+}
