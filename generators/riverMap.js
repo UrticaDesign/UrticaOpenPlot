@@ -17,7 +17,7 @@ export const meta = {
   usesMap: true,
   needs: ['dem'],
   params: [
-    { key: 'source', label: 'Elver fra', type: 'select', options: ['dem', 'osm', 'both'], labels: { dem: 'Høydedata (regnet ut)', osm: 'Kartdata (OpenStreetMap)', both: 'Begge' }, default: 'dem', help: 'Kartdata må lastes opp eller hentes under «Kart». Uten dem brukes høydedataene.' },
+    { key: 'source', noRandom: true, label: 'Elver fra', type: 'select', options: ['dem', 'osm', 'both'], labels: { dem: 'Høydedata (regnet ut)', osm: 'Kartdata (OpenStreetMap)', both: 'Begge' }, default: 'dem', help: 'Kartdata må lastes opp eller hentes under «Kart». Uten dem brukes høydedataene.' },
     { key: 'threshold', label: 'Bekker fra nedbørfelt på (km², 0 = automatisk)', type: 'range', min: 0, max: 50, step: 0.05, default: 0, help: 'Lavere tall gir flere og mindre bekker. Automatisk tilpasser seg kartets størrelse.' },
     { key: 'widthLines', label: 'Bredde: flere streker for store elver', type: 'range', min: 1, max: 5, step: 1, default: 3 },
     { key: 'lakeDepthM', label: 'Innsjøer der gropene er dypere enn (m, 0 = av)', type: 'range', min: 0, max: 20, step: 0.5, default: 2 },

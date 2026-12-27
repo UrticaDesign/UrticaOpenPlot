@@ -13,7 +13,7 @@ export const meta = {
   seedless: true,
   usesModel: true,
   params: [
-    { key: 'source', label: 'Modell', type: 'select', options: ['builtin', 'upload'], labels: { builtin: 'Innebygd legeme', upload: 'Opplastet STL eller OBJ' }, default: 'builtin', help: 'Last opp en STL fra 3D-printing (Tinkercad, Printables) i seksjonen «3D-modell» i panelet.' },
+    { key: 'source', label: 'Modell', type: 'select', options: ['builtin', 'upload'], labels: { builtin: 'Innebygd legeme', upload: 'Opplastet STL eller OBJ' }, default: 'builtin', noRandom: true, help: 'Last opp en STL fra 3D-printing (Tinkercad, Printables) i seksjonen «3D-modell» i panelet.' },
     { key: 'model', label: 'Legeme', type: 'select', options: MODEL_IDS, labels: MODEL_LABELS, default: 'truncatedIcosahedron', showIf: { source: 'builtin' } },
     { key: 'detail', label: 'Detalj (fin ← → grov; geodetisk kule, Menger, edelsten)', type: 'range', flip: true, min: 1, max: 4, step: 1, default: 2, showIf: { source: 'builtin', model: ['geodesic', 'menger', 'roundedCube', 'gem'] } },
     { key: 'yawDeg', label: 'Dreiing (°)', type: 'range', min: -180, max: 180, step: 1, default: 30 },
