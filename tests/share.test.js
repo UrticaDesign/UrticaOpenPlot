@@ -7,6 +7,8 @@ import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { MAP_SECTION } from '../core/mapContext.js';
 import { compactPreset, decodeCode, encodeCode, expandPreset } from '../core/shareCode.js';
 import { EXTRA_GLOBAL_KEYS, MAX_LAYERS, cleanSetup } from '../core/safePreset.js';
+import { makePreset } from '../core/presetManager.js';
+import { HAND_STYLES } from '../core/handDrawn.js';
 import { TECHNICAL_TEXT, prepareShare, privateFields } from '../core/shareInfo.js';
 
 const defaults = (id) => defaultParams(getGenerator(id));
@@ -153,4 +155,13 @@ test('alt sketch.js legger i de felles innstillingene, er kjent for kontrollen',
   const keys = new Set([...sketch.matchAll(/\bstate\.globals\.([A-Za-z]\w*)/g)].map((m) => m[1]));
   const known = new Set([...Object.keys(defaultGlobals()), ...EXTRA_GLOBAL_KEYS]);
   assert.deepEqual([...keys].filter((k) => !known.has(k)), []);
+});
+
+test('alt et lag i stabelen har, overlever kontrollen', () => {
+  // makePreset() bestemmer hva et lag består av. Får det et nytt felt, må cleanSetup() kjenne det
+  const e = { generatorId: 'schotter', params: {}, enabled: false, shapeArea: 'inside', color: '#00ff00', hand: HAND_STYLES.at(-1) };
+  const made = makePreset({ generatorId: 'schotter', params: {}, globals: {}, stack: [e, e] });
+  assert.deepEqual(Object.keys(made.stack[0]).filter((k) => !(k in e)), [], 'legg det nye feltet i testen');
+  assert.deepEqual(cleanSetup(made, getGenerator).stack[0], e);
+  assert.equal(cleanSetup({ ...made, stack: [{ ...e, hand: '<b>' }, e] }, getGenerator).stack[0].hand, undefined);
 });

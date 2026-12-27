@@ -9,6 +9,7 @@ import { MAP_SECTION } from './mapContext.js';
 import { LAYER_FILL_DEFS } from './layerFill.js';
 import { SHAPES } from './shapes.js';
 import { cleanWidth } from './penInfo.js';
+import { HAND_STYLES } from './handDrawn.js';
 
 export const isHexColor = (c) => typeof c === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
 
@@ -165,7 +166,7 @@ export function cleanSetup(preset, getGenerator) {
   if (Array.isArray(preset.stack)) {
     const stack = preset.stack.slice(0, MAX_LAYERS).map(movedDesign).filter((e) => known(e?.generatorId));
     if (stack.length > 1) {
-      out.stack = stack.map((e) => ({ generatorId: e.generatorId, params: cleanParams(getGenerator(e.generatorId), e.params), enabled: e.enabled !== false, shapeArea: cleanArea(e.shapeArea), color: isHexColor(e.color) ? e.color : undefined }));
+      out.stack = stack.map((e) => ({ generatorId: e.generatorId, params: cleanParams(getGenerator(e.generatorId), e.params), enabled: e.enabled !== false, shapeArea: cleanArea(e.shapeArea), color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined }));
     }
   }
   return out;

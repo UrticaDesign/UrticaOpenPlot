@@ -9,6 +9,7 @@ import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './gen
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
+import { HAND_LABELS, HAND_STYLES, handPreset, randomHand } from './core/handDrawn.js';
 import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
 import * as Maker from './core/makerspace.js';
 import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.js';
@@ -405,11 +406,24 @@ function renderStack() {
         scheduleRecompute();
       });
     }
+    // Hver algoritme på arket kan ha sin egen hånd (modulet «Håndtegnet uttrykk»)
+    const hand = document.createElement('select');
+    hand.className = 'stack-area stack-hand';
+    hand.title = 'Hvilken hånd som tegner dette laget';
+    for (const [v, t] of [['global', '✍ Som valgt i Velg hånd'], ...HAND_STYLES.map((k) => [k, k === 'none' ? 'Ikke håndtegnet' : HAND_LABELS[k]])]) hand.append(new Option(t, v));
+    hand.value = e.hand || 'global';
+    hand.addEventListener('click', (ev) => ev.stopPropagation());
+    hand.addEventListener('change', () => {
+      e.hand = hand.value;
+      saveState();
+      scheduleRecompute();
+    });
     li.append(
       on,
       stackColorInput(e),
       name,
       ...(area ? [area] : []),
+      hand,
       mk('▨', 'Endre fyllet i dette laget', () => {
         if (i !== state.activeLayer) activateLayer(i);
         const it = fillItems().find((q) => q.index === i);
@@ -607,7 +621,7 @@ async function recompute() {
     stack: multi
       ? enabledStack().map((e) => {
           const g = getGenerator(e.generatorId);
-          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color };
+          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color, hand: e.hand };
         })
       : null,
     globals: { ...state.globals, uiLang: getLang() },
@@ -2203,6 +2217,7 @@ function buildGlobalPanel() {
       if (def.key === 'penInkMeters') box.append(buildPenUsageList());
       if (def.key === 'showPenUpTravel') box.append(buildTravelStatus());
       if (def.key === 'showNodes') box.append(buildMarksOffRow());
+      if (def.key === 'handParts') box.append(buildHandRow());
       if (def.key === 'simMode') box.append(buildSimRow());
     }
     const rs = document.createElement('button');
@@ -2212,6 +2227,9 @@ function buildGlobalPanel() {
     rs.addEventListener('click', () => {
       const defs = defaultGlobals();
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
+      // Feltene for hånden går tilbake til hånden som er valgt, ikke til en annen hånd
+      const hand = handPreset(state.globals.handStyle);
+      for (const def of section.params) if (def.key in hand) setGlobal(def.key, hand[def.key]);
       if (section.params.some((d) => d.key === 'fillShow')) linkFill();
       if (section.params.some((d) => d.key === 'shapeType')) state.globals.customShape = null;
       if (section.params.some((d) => d.key === 'layerDistribution')) {
@@ -2331,6 +2349,7 @@ function buildGlobalPanel() {
 const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penner og lag', 'Harmoniske proporsjoner'] },
   { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
+  { id: 'hand', title: 'Håndtegnet uttrykk', sections: ['Velg hånd', 'Hånden: strekens liv', 'Hånden: hjørner og ender', 'Hånden: luft og gjentakelser', 'Hånden: krøller og påfunn'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
@@ -2634,6 +2653,7 @@ function onGlobalChange(key, value) {
   if (/^fxCenter[XY]Pct$/.test(key)) showFocusCross({ key, type: 'range', min: 0 }, value, state.globals);
   favControls.get(key)?._set?.(value);
   zoomControls.get(key)?._set?.(value);
+  if (key === 'handStyle') useHand(handPreset(value));
   if (key === 'fileNamePreset' && value !== 'custom' && FILENAME_PRESETS[value]) setGlobal('fileNameTemplate', FILENAME_PRESETS[value]);
   if (key === 'fileNameTemplate' || key === 'fileNamePreset' || key === 'fileTitle' || key === 'designVersions') updateFilenamePreview();
   if (key === 'layerCount') refreshGenRelevance();
@@ -5680,6 +5700,31 @@ function markColor(key, fallback, alpha) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 /** Knapp som slår av alle merker på skjermen på én gang: marg-guide, luftbevegelser og noder. */
+/** Skriver verdiene for en hånd inn i feltene i modulet «Håndtegnet uttrykk». */
+function useHand(values) {
+  for (const [key, v] of Object.entries(values)) setGlobal(key, v);
+}
+/** Knappene i «Velg hånd»: en tilfeldig hånd, og tilbake til hånden slik den var. */
+function buildHandRow() {
+  const row = document.createElement('div');
+  row.className = 'marks-off-row hand-row';
+  const add = (text, title, values) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.title = title;
+    b.addEventListener('click', () => {
+      useHand(values());
+      saveState();
+      scheduleRecompute();
+    });
+    row.append(b);
+  };
+  add('🎲 Overrask meg', 'Lager en tilfeldig hånd ved å blande to av hendene. Selve tegningen er den samme.', () => randomHand(Math.random));
+  add('↺ Hånden slik den var', 'Setter alle feltene for hånden tilbake til hånden som er valgt', () => ({ ...handPreset(state.globals.handStyle), handAmountPct: 100, handVariant: 1 }));
+  return row;
+}
+
 function buildMarksOffRow() {
   const row = document.createElement('div');
   row.className = 'marks-off-row';
@@ -5779,7 +5824,7 @@ function exportMeta() {
     generator: state.generatorId,
     seed: g.seed,
     params: currentParams(),
-    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color })) : undefined,
+    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand })) : undefined,
     globals: g,
     created: new Date().toISOString(),
     app: 'penplotter-generator',
@@ -7633,7 +7678,7 @@ function applyPreset(saved, opts = {}) {
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;
