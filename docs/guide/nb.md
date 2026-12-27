@@ -202,7 +202,7 @@ Bildet blir til kryss som i broderi, med ett lag per farge. Hver farge kan ha si
 - **Beskjær** til motivet, så det fyller arket.
 - **Bakgrunn:** [[Fjern bakgrunn (papirtone, skygger)]] hjelper når bakgrunnen er lys og jevn.
 - **Tone:** Mørke områder får mange streker. Er tegningen for mørk, øk [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for blek, øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontroll:** [[Vis bildet under (kun skjerm)]] viser fotoet svakt under strekene. Det kommer ikke med i filen.
+- **Kontroll:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bak strekene av og på. Det samme gjør [[Vis bildet under (kun skjerm)]] i innstillingene. Tegningen endres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Inverter** gir hvite streker på svart papir. Bruk da en hvit gelpenn eller en annen dekkende penn.
 
 ### Rett opp et skjevt foto {#rettopp}
@@ -594,6 +594,8 @@ Denne delen er eksperimentell. Test alltid i luft eller på en prøvebit først.
 | Silhouette Cameo | DXF eller SVG | Gratisutgaven av Silhouette Studio leser DXF. |
 | CNC-fres | G-code eller DXF | Hvert lag kan ha sin egen dybde. |
 | Broderimaskin | PES, JEF, DST eller EXP | Enkle linjetegninger blir best. |
+
+**Sting og trådender:** Under [[Sting]] velges enkelt løpesting, bean stitch med 3, 5 eller 7 tråder i hvert sting, eller satengsting med egen bredde og avstand. [[Feste av trådender]] bestemmer hvordan tråden låses i starten og slutten av hver linje: ett helt sting fram og tilbake, små festesting, en liten stjerne eller uten feste. Satengsting passer best til enkle linjer med god plass rundt.
 
 **Broderimaskin fra Janome eller Elna:** Velg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]] som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen bare liggende, dreies den 90° i filen. Sy en prøve først. Trenger maskinen et annet format, kan en PES-fil gjøres om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis utvidelse til Inkscape.
 

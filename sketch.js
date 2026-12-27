@@ -5080,7 +5080,7 @@ async function downloadMaker() {
       return makerStatus(`G-code for fres: dybder ${stats.depths.map((d) => fmt(d, 2)).join(', ')} mm, omtrent ${fmt(stats.cutMm / 1000, 1)} m fresing, cirka ${fmt(Math.max(1, stats.minutes))} min uten flytting.`);
     }
     if (g.makerMachine === 'embroidery') {
-      const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
+      const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, passes: Number(g.embBeanPasses) || 3, satinMm: g.embSatinMm, satinGapMm: g.embSatinGapMm, tie: g.embTie, tieCount: g.embTieCount, tieMm: g.embTieMm, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
       const name = (state.globals.fileTitle || currentGenerator().meta.id || 'design').slice(0, 16);
       const bytes = g.embFormat === 'dst' ? Maker.exportDST(pat, name) : g.embFormat === 'exp' ? Maker.exportEXP(pat) : g.embFormat === 'jef' ? Maker.exportJEF(pat) : Maker.exportPES(pat, name);
       const mime = 'application/octet-stream';
@@ -6562,7 +6562,10 @@ function createSketch(holder) {
       ctx.restore();
 
       // Bilde-underlag (kun skjerm): ligger nøyaktig der bildemotoren sampler
-      if ((g.showImageUnderlay || imageToolActive()) && imageCanvas && stackUsesImage()) {
+      // Med bildet slått av vises bare merkene til viskelæret og penselen
+      const photo = imageShown();
+      const eraserTool = tool === 'erase' || tool === 'restore';
+      if ((photo || eraserTool || toneTool()) && imageCanvas && stackUsesImage()) {
         const b = paper.boundsMm;
         const cr = cropRect(imageCanvas.width, imageCanvas.height, g);
         const pl = woodReading()?.place ?? computePlacement(cr.w, cr.h, b, g);
@@ -6577,11 +6580,11 @@ function createSketch(holder) {
         } else {
           ctx.translate(pl.x, pl.y);
         }
-        ctx.drawImage(imageCanvas, cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
+        if (photo) ctx.drawImage(imageCanvas, cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
         // Visket område: rødt mens viskelæret er i bruk, ellers papirfarget (som resultatet)
-        if (eraser.mask && eraser.mask.count > 0) {
-          ctx.globalAlpha = tool === 'erase' || tool === 'restore' ? 0.55 : 1;
-          ctx.drawImage(tool === 'erase' || tool === 'restore' ? eraser.canvas : eraser.paperCanvas(g), cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
+        if ((photo || eraserTool) && eraser.mask && eraser.mask.count > 0) {
+          ctx.globalAlpha = eraserTool ? 0.55 : 1;
+          ctx.drawImage(eraserTool ? eraser.canvas : eraser.paperCanvas(g), cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
         }
         // Penselen: blått = forsterket, gult = dempet (bare mens penselen er valgt)
         if (toneTool() && tone.mask && tone.mask.count > 0) {
@@ -7112,6 +7115,17 @@ function updateZoomLabel() {
 }
 
 const imageToolActive = () => tool !== 'view' && !!currentImage && stackUsesImage();
+/** Verktøyene viser bildet av seg selv. Slås det av mens et verktøy er i bruk, er det av til «Visning» velges. */
+let imageOffInTool = false;
+const imageShown = () => (imageToolActive() ? !imageOffInTool : !!state.globals.showImageUnderlay);
+function toggleImageShown() {
+  const on = !imageShown();
+  imageOffInTool = !on && imageToolActive();
+  setGlobal('showImageUnderlay', on);
+  saveState();
+  syncViewToggles();
+  requestRedraw();
+}
 
 // --- viskelær
 const eraser = {
@@ -7425,6 +7439,7 @@ function bindToneControls() {
 
 function setTool(t) {
   tool = t;
+  if (t === 'view') imageOffInTool = false;
   if (t === 'light') openLight();
   for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
   document.getElementById('stage-tools').dataset.tool = t;
@@ -7436,14 +7451,15 @@ function setTool(t) {
 }
 
 /** Keltiske knuter med rutenett: kryssene kan slås av og på ved å trykke på arket. */
-let viewToggleState = null;
-/** Knappen «• Noder» på tegningen viser om nodene er på. */
+const viewToggleState = {};
+/** Knappene «• Noder» og «🖼 Vis bildet» på tegningen viser om nodene og bildet er på. */
 function syncViewToggles() {
-  const on = !!state.globals.showNodes;
-  if (on === viewToggleState) return;
-  viewToggleState = on;
-  const b = document.getElementById('btn-show-nodes');
-  if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  for (const [id, on] of [['btn-show-nodes', !!state.globals.showNodes], ['btn-show-image', imageShown()]]) {
+    if (on === viewToggleState[id]) continue;
+    viewToggleState[id] = on;
+    const b = document.getElementById(id);
+    if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+  }
 }
 
 // ---------------------------------------------------------------- tråder i «Sammenhengende skisse»
@@ -8336,6 +8352,7 @@ function bindStageTools() {
     syncViewToggles();
     requestRedraw();
   });
+  document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
   document.getElementById('btn-stage-sim')?.addEventListener('click', () => (simRun.playing ? simPause() : simPlay()));
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');

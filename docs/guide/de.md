@@ -202,7 +202,7 @@ Aus dem Bild werden Kreuze wie in der Stickerei, mit einer Ebene pro Farbe. Jede
 - **Zuschneiden:** Schneide das Bild auf das Motiv zu, damit es das Blatt füllt.
 - **Hintergrund:** [[Fjern bakgrunn (papirtone, skygger)]] hilft, wenn der Hintergrund hell und gleichmäßig ist.
 - **Ton:** Dunkle Bereiche bekommen viele Striche. Ist die Zeichnung zu dunkel, erhöhe [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Ist sie zu blass, erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontrolle:** [[Vis bildet under (kun skjerm)]] zeigt das Foto schwach unter den Strichen. Es kommt nicht mit in die Datei.
+- **Kontrolle:** Der Knopf [[🖼 Vis bildet]] bei der Zeichnung blendet das Foto hinter den Strichen ein und aus. Das macht auch [[Vis bildet under (kun skjerm)]] in den Einstellungen. Die Zeichnung ändert sich nicht, und das Foto kommt nicht mit in die SVG-Datei.
 - **Umkehren** ergibt weiße Striche auf schwarzem Papier. Nimm dafür einen weißen Gelstift oder einen anderen deckenden Stift.
 
 ### Ein schräges Foto entzerren {#rettopp}
@@ -594,6 +594,8 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | Silhouette Cameo | DXF oder SVG | Die kostenlose Version von Silhouette Studio liest DXF. |
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
 | Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
+
+**Stiche und Fadenenden:** Unter [[Sting]] wählst du einfachen Laufstich, Bean Stitch mit 3, 5 oder 7 Fäden pro Stich oder Satinstich mit eigener Breite und eigenem Abstand. [[Feste av trådender]] bestimmt, wie der Faden am Anfang und Ende jeder Linie gesichert wird: ein ganzer Stich hin und zurück, kleine Vernähstiche, ein kleiner Stern oder ohne Vernähen. Satinstich passt am besten zu einfachen Linien mit viel Platz ringsum.
 
 **Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
 
