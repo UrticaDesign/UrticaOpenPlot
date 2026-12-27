@@ -690,7 +690,8 @@ The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, 
 
 - **Save on the device:** Type a name under [[Lagrede oppsett]] and press [[Lagre]]. Choose the setup and press [[Bruk]] to load it.
 - **Move to another computer:** Press [[Eksporter som fil]], and import the file on the other computer. An SVG from Urtica OpenPlot can also be imported.
-- **Share with others:** [[Del lenke]] copies a link that opens the program with the same settings. [[QR-kode (PNG)]] gives the same as an image.
+- **Share with others:** Press [[🔗 Del]] at the top. [[Kopier lenken]] gives a link that opens the program with the same settings. On phones and tablets, [[Del lenken …]] opens the device's own share menu. [[Last ned QR-kode]] gives the same as an image.
+- **See what is included:** The window shows places, dates and text that whoever gets the link can see. Untick anything you want to leave out. It also tells you when an image or something else you have uploaded is not included.
 - **Use a code:** Paste the settings code from a PDF and press [[Bruk koden]].
 
 The setups are only saved in the browser you use. Keep important setups as a file. Images are not included in links and codes.

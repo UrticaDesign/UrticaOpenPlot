@@ -690,7 +690,8 @@ Lagren heter till exempel `1 Lag 1`. Använder du paus eller fart per lager får
 
 - **Spara på enheten:** Skriv ett namn under [[Lagrede oppsett]] och tryck på [[Lagre]]. Välj inställningen och tryck på [[Bruk]] för att hämta den.
 - **Flytta till en annan dator:** Tryck på [[Eksporter som fil]], och importera filen på den andra datorn. En SVG från Urtica OpenPlot kan också importeras.
-- **Dela med andra:** [[Del lenke]] kopierar en länk som öppnar programmet med samma inställningar. [[QR-kode (PNG)]] ger samma sak som bild.
+- **Dela med andra:** Tryck på [[🔗 Del]] högst upp. [[Kopier lenken]] ger en länk som öppnar programmet med samma inställningar. På mobil och surfplatta öppnar [[Del lenken …]] enhetens egen delningsmeny. [[Last ned QR-kode]] ger samma sak som bild.
+- **Se vad som följer med:** Fönstret visar platser, datum och text som den som får länken kan se. Avmarkera det som inte ska följa med. Det säger också till när en bild eller något annat du har laddat upp inte följer med.
 - **Använd en kod:** Klistra in inställningskoden från en PDF och tryck på [[Bruk koden]].
 
 Det du sparar finns bara i den webbläsare du använder. Spara det viktiga som fil också. Bilder följer inte med i länkar och koder.

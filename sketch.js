@@ -82,7 +82,8 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
-import { isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
+import { cleanSetup, isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
+import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
@@ -6382,7 +6383,7 @@ async function handleDesignFile(file) {
     if (/\.json$/i.test(file.name) || text.trimStart().startsWith('{')) {
       let preset;
       try {
-        preset = parsePresetText(text);
+        preset = cleanSetup(parsePresetText(text), getGenerator);
       } catch {
         throw new Error('Filen er ikke et gyldig oppsett');
       }
@@ -7042,26 +7043,138 @@ function bindShareControls() {
     }
   };
   document.getElementById('btn-code-copy')?.addEventListener('click', async () => copy(await currentCode(), 'Innstillingskoden er kopiert.'));
-  document.getElementById('btn-share-link')?.addEventListener('click', async () => {
-    const link = await currentShareLink();
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try {
-        await navigator.share({ title: 'Penplotter-design', url: link });
-        return status('Lenken er delt.');
-      } catch { /* avbrutt: kopier i stedet */ }
+  // Deling går alltid gjennom vinduet, så det synes hva som følger med
+  for (const id of ['btn-share-link', 'btn-share-qr', 'btn-share']) document.getElementById(id).addEventListener('click', openShare);
+  bindShareDialog();
+}
+
+// ---------------------------------------------------------------- del tegningen
+const PRIVATE_LABELS = { place: 'Sted og koordinater', date: 'Dato og klokkeslett', text: 'Navn og tekst du har skrevet' };
+/** Lenken lages når vinduet åpnes. Safari åpner bare delemenyen når den er klar med en gang man trykker. */
+const share = { drop: [], link: '', job: 0, from: null };
+
+/** Det i tegningen som ikke ligger i innstillingene, og derfor ikke kan bli med i en lenke. */
+function notInLink(left) {
+  const out = [];
+  if (stackUsesImage() && currentImage && currentImage.name !== 'demo' && !WOOD_TESTS.some((t) => t.name === currentImage.name)) out.push('Bildet. Send det ved siden av. Uten det vises et eksempelbilde.');
+  if (stackUsesMap() && (mapFile || (liveMap && state.globals.mapPreset === 'custom'))) out.push('Kartdata du har hentet eller lastet opp. De må hentes på nytt.');
+  if (stackUsesAudio() && currentAudio && currentAudio.name !== 'demo') out.push('Lyden. Send den ved siden av.');
+  if (stackUsesModel() && currentModel) out.push('3D-modellen. Send den ved siden av.');
+  if (stackUsesVector() && currentVector) out.push('Tegningen du har lastet opp. Send den ved siden av.');
+  if (stackUsesDesign() && calendarDesign) out.push('Designet i kalenderen. Send det ved siden av.');
+  if (currentFontData() && [currentParams(), ...enabledStack().map((e) => e.params)].some((p) => ['uploaded', 'hand'].includes(p.fontStyle))) out.push('Din egen skrift. En innebygd skrift brukes i stedet.');
+  if (left.length) out.push('Egne former, viskede streker eller tekster som er for store for en lenke. De blir med i filen.');
+  return out;
+}
+
+const shareStatus = (msg) => { document.getElementById('share-status').textContent = msg; };
+
+/** Lager lenken på nytt og viser hva som følger med. */
+async function refreshShare() {
+  const job = ++share.job;
+  share.link = '';
+  const buttons = ['btn-share-send', 'btn-share-copy', 'btn-share-qr-save'].map((id) => document.getElementById(id));
+  for (const b of buttons) b.disabled = true;
+  document.getElementById('qr-preview').hidden = true;
+  document.getElementById('share-link').hidden = true;
+  shareStatus('');
+
+  const source = sharedPreset();
+  // Listen viser alt som finnes, også det som er krysset bort
+  const { found } = prepareShare(source, getGenerator);
+  const left = [];
+  compactPreset(prepareShare(source, getGenerator, share.drop).preset, genDefaults, defaultGlobals(), left);
+  const missing = notInLink(left);
+  document.getElementById('share-missing').hidden = !missing.length;
+  document.getElementById('btn-share-file').hidden = !left.length;
+  document.getElementById('share-missing-list').replaceChildren(...missing.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  document.getElementById('share-private').hidden = !found.length;
+  const list = document.getElementById('share-private-list');
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
+  list.replaceChildren(...Object.keys(PRIVATE_LABELS).filter((k) => found.some((f) => f.kind === k)).map((kind) => {
+    const row = document.createElement('label');
+    row.className = 'share-kind';
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !share.drop.includes(kind) });
+    box.dataset.kind = kind;
+    box.addEventListener('change', () => {
+      share.drop = box.checked ? share.drop.filter((k) => k !== kind) : [...share.drop, kind];
+      refreshShare();
+    });
+    const text = document.createElement('span');
+    const values = document.createElement('small');
+    values.className = 'muted no-i18n';
+    values.textContent = found.filter((f) => f.kind === kind).map((f) => `${tr(f.label)}: ${shortText(tr(f.value))}`).join('\n');
+    text.append(Object.assign(document.createElement('span'), { textContent: PRIVATE_LABELS[kind] }), values);
+    row.append(box, text);
+    return row;
+  }));
+  if (focused) list.querySelector(`[data-kind="${focused}"]`)?.focus();
+
+  try {
+    const link = await currentShareLink(share.drop);
+    if (job !== share.job) return;
+    share.link = link;
+    for (const b of buttons) b.disabled = false;
+  } catch (err) {
+    console.warn(err);
+    if (job === share.job) shareStatus('Lenken kunne ikke lages. Bruk «Eksporter som fil» under «Lagrede oppsett».');
+  }
+}
+const shortText = (t) => (t.length > 80 ? `${t.slice(0, 80)}…` : t).replace(/\s+/g, ' ');
+
+function openShare(e) {
+  share.drop = [];
+  share.from = e?.currentTarget || null;
+  // På mobil og nettbrett åpnes enhetens egen delemeny. På PC er det enklere å lime inn lenken
+  const menu = !!navigator.share && matchMedia('(pointer: coarse)').matches;
+  document.getElementById('btn-share-send').hidden = !menu;
+  document.getElementById('btn-share-copy').classList.toggle('primary', !menu);
+  document.getElementById('share-modal').hidden = false;
+  document.getElementById('btn-share-close').focus();
+  refreshShare();
+}
+
+function closeShare() {
+  document.getElementById('share-modal').hidden = true;
+  share.job++;
+  share.from?.focus();
+}
+
+function bindShareDialog() {
+  const modal = document.getElementById('share-modal');
+  document.getElementById('btn-share-close').addEventListener('click', closeShare);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeShare(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeShare(); });
+  document.getElementById('btn-share-file').addEventListener('click', () => document.getElementById('btn-preset-export').click());
+  document.getElementById('btn-share-send').addEventListener('click', async () => {
+    try {
+      await navigator.share({ title: 'Urtica OpenPlot', url: share.link });
+      shareStatus('Lenken er delt.');
+    } catch (err) {
+      if (err?.name !== 'AbortError') shareStatus('Delemenyen kunne ikke åpnes. Bruk «Kopier lenken».');
     }
-    copy(link, 'Lenken er kopiert. Den åpner generatoren med de samme innstillingene.');
   });
-  document.getElementById('btn-share-qr')?.addEventListener('click', async () => {
-    const link = await currentShareLink();
-    const c = qrCanvas(link);
-    if (!c) return status('Innstillingene er for mange til én QR-kode. Bruk lenken eller «Eksporter som fil».');
+  document.getElementById('btn-share-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(share.link);
+      shareStatus('Lenken er kopiert. Lim den inn der du vil dele den.');
+    } catch {
+      const field = document.getElementById('share-link');
+      field.value = share.link;
+      field.hidden = false;
+      field.select();
+      shareStatus('Lenken kunne ikke kopieres automatisk. Den står i feltet under: kopier den selv.');
+    }
+  });
+  document.getElementById('btn-share-qr-save').addEventListener('click', async () => {
+    const c = qrCanvas(share.link);
+    if (!c) return shareStatus('Innstillingene er for mange til én QR-kode. Bruk lenken i stedet.');
     const img = document.getElementById('qr-preview');
     img.src = c.toDataURL('image/png');
     img.hidden = false;
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     save(filename('png').replace(/\.png$/, '_qr.png'), blob, 'image/png');
-    status('QR-koden er lastet ned. Den åpner generatoren med de samme innstillingene.');
+    shareStatus('QR-koden er lastet ned. Den åpner den samme tegningen.');
   });
 }
 
@@ -7074,6 +7187,7 @@ async function applyCodeFromLink() {
     presetStatus('Innstillingene fra lenken er brukt.');
   } catch (err) {
     console.warn(err);
+    flashStage('Lenken kunne ikke åpnes. Den er kanskje ikke kopiert i sin helhet.');
   }
   window.history.replaceState?.(null, '', location.href.split('#')[0]);
 }
@@ -7177,30 +7291,35 @@ function thumbnailDataUrl(maxPx = 140) {
 
 const genDefaults = (id) => defaultParams(getGenerator(id));
 
-/** Innstillingskoden for det som vises nå (bare det som er endret fra standard). */
-async function currentCode() {
+/** Oppsettet slik det deles, før det private er tatt bort. */
+function sharedPreset() {
   const preset = currentPreset();
   // Hvor langt avspillingen er kommet, hører ikke til designet (og ga ny QR-kode for hvert steg)
   preset.globals = { ...preset.globals, playbackProgress: defaultGlobals().playbackProgress };
-  return encodeCode(compactPreset(preset, genDefaults, defaultGlobals()));
+  return preset;
+}
+
+/** Innstillingskoden for det som vises nå (bare det som er endret fra standard). drop: se core/shareInfo.js. */
+async function currentCode(drop = []) {
+  return encodeCode(compactPreset(prepareShare(sharedPreset(), getGenerator, drop).preset, genDefaults, defaultGlobals()));
 }
 
 /** Lenke som åpner generatoren med de samme innstillingene. */
-async function currentShareLink() {
+async function currentShareLink(drop = []) {
   // Lenken skal virke for andre: den offentlige adressen, med mindre siden allerede åpnes derfra
   const here = location.href.split('#')[0];
   const base = PUBLIC_URL && !here.startsWith(PUBLIC_URL) && !/^https?:\/\/(localhost|127\.)/.test(here) ? PUBLIC_URL : here;
-  return `${base}#k=${(await currentCode()).slice(5)}`;
+  return `${base}#k=${(await currentCode(drop)).slice(5)}`;
 }
 
 /** Bruker en innstillingskode (fra PDF, lenke eller QR-kode). */
 async function applyCode(text) {
   const c = await decodeCode(text);
-  if (getGenerator(c.g).meta.id !== c.g) throw new Error(`Ukjent algoritme: ${c.g}`);
+  const preset = cleanSetup(expandPreset(c, genDefaults, defaultGlobals()), getGenerator);
   const keep = document.getElementById('preset-keep-seed');
   const was = keep?.checked;
   if (keep) keep.checked = false;
-  applyPreset(expandPreset(c, genDefaults, defaultGlobals()));
+  applyPreset(preset);
   if (keep) keep.checked = was;
 }
 
@@ -7545,8 +7664,9 @@ function bindPresetControls() {
     imp.value = '';
     if (!file) return;
     try {
-      const preset = parsePresetText(await file.text());
-      const name = preset.name || file.name.replace(/\.[^.]+$/, '');
+      const read = parsePresetText(await file.text());
+      const preset = cleanSetup(read, getGenerator);
+      const name = String(read.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 120);
       savePreset(name, preset);
       refreshPresetList(name);
       useTemplate('preset', () => applyPreset(preset));

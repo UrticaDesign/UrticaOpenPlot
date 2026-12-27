@@ -690,7 +690,8 @@ Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigk
 
 - **Auf dem Gerät speichern:** Schreibe einen Namen unter [[Lagrede oppsett]] und drücke auf [[Lagre]]. Wähle den Eintrag und drücke auf [[Bruk]], um ihn zu laden.
 - **Auf einen anderen Rechner übertragen:** Drücke auf [[Eksporter som fil]], und importiere die Datei auf dem anderen Rechner. Eine SVG aus Urtica OpenPlot kann auch importiert werden.
-- **Mit anderen teilen:** [[Del lenke]] kopiert einen Link, der das Programm mit denselben Einstellungen öffnet. [[QR-kode (PNG)]] liefert dasselbe als Bild.
+- **Mit anderen teilen:** Tippe oben auf [[🔗 Del]]. [[Kopier lenken]] liefert einen Link, der das Programm mit denselben Einstellungen öffnet. Auf Handy und Tablet öffnet [[Del lenken …]] das Teilen-Menü des Geräts. [[Last ned QR-kode]] liefert dasselbe als Bild.
+- **Sehen, was dabei ist:** Das Fenster zeigt Orte, Daten und Texte, die sehen kann, wer den Link bekommt. Entferne das Häkchen bei allem, was nicht dabei sein soll. Es sagt auch Bescheid, wenn ein Bild oder etwas anderes, das du hochgeladen hast, nicht enthalten ist.
 - **Einen Code verwenden:** Füge den Einstellungscode aus einer PDF ein und drücke auf [[Bruk koden]].
 
 Gespeichertes liegt nur in dem Browser, den du verwendest. Bewahre Wichtiges auch als Datei auf. Bilder sind in Links und Codes nicht enthalten.
