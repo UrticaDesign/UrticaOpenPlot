@@ -1065,7 +1065,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 /* ---------------------------------------------------------------- Mobil (Urtica 27. des.)
    compact = mobil og nettbrett, stacked = stående mobil, side = panelet ved siden av (liggende mobil og
    nettbrett), tablet = nettbrett. Klassene settes i index.html.
-   Én topplinje, tegningen uten noe oppå, og faner som viser én del av innstillingene om gangen. */
+   Én topplinje, tegningen uten noe oppå, og alle innstillingene under hverandre med fanene som snarveier. */
 .stage-size, .phone-bar, .panel-tabs, .phone-more { display: none; }
 body.side { grid-template-columns: var(--panel-user, minmax(240px, 42%)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'top top' 'panel stage'; overflow: hidden; }
 html:has(> body.side), body.side { height: 100%; overflow: hidden; }
@@ -1142,21 +1142,18 @@ body.compact .panel-tabs { display: grid; grid-template-columns: repeat(5, 1fr);
 .panel-tabs i { font-style: normal; font-size: 16px; line-height: 1.15; }
 .panel-tabs button[aria-current='true'] { border-top-color: #2a7f4a; background: color-mix(in srgb, #2e9d58 14%, var(--panel)); color: var(--text); font-weight: 700; }
 body.side .panel-tabs { position: sticky; top: 0; z-index: 12; margin: 0 -14px 6px; border-top: none; border-bottom: 1px solid var(--line); }
-body.compact[data-ptab='pick']:not(.searching) #panel [data-tab]:not([data-tab='pick']),
-body.compact[data-ptab='adjust']:not(.searching) #panel [data-tab]:not([data-tab='adjust']),
-body.compact[data-ptab='form']:not(.searching) #panel [data-tab]:not([data-tab='form']),
-body.compact[data-ptab='paper']:not(.searching) #panel [data-tab]:not([data-tab='paper']),
-body.compact[data-ptab='more']:not(.searching) #panel [data-tab]:not([data-tab='more']),
-body.compact.searching #panel > [data-tab='pick'],
-body.compact.searching #phone-more,
-body.compact:not([data-ptab='more']) .made-by { display: none !important; }
-body.compact #panel section.theme { margin-top: 6px; }
-body.compact .phone-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+/* Lukkede seksjoner ligger tett, så det er lett å se hele listen */
+body.compact #panel details.group:not([open]) { padding: 0; border-bottom: none; }
+body.compact #panel details.group > summary { margin: 5px 0; padding: 11px 10px; }
+body.compact #panel section.theme { margin-top: 12px; }
+body.compact .phone-more > .theme-head { flex: 1 1 100%; margin: 0; }
+body.compact .phone-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 6px; }
 body.compact .phone-more .stats { order: 0; display: flex; flex: 1 1 100%; max-height: none; gap: 2px 14px; white-space: normal; }
 .phone-more button, .phone-more select { min-height: 40px; }
 body.side #panel { overflow-y: auto; border-right: 1px solid var(--line); padding: 0 14px 40px; }
 body.stacked #panel { overflow: visible; min-height: calc(100svh - var(--stage-h)); padding-top: 6px; }
-body.stacked #panel :is(details, section, #stack) { scroll-margin-top: calc(var(--stage-h) + 8px); }
+body.stacked #panel :is(details, section, #stack, .phone-more) { scroll-margin-top: calc(var(--stage-h) + 4px); }
+body.side #panel :is(details, section, #stack, .phone-more) { scroll-margin-top: 58px; }
 body.compact .to-drawing.show { display: none; }
 
 /* Nettbrett: som liggende mobil, men med plass til en fast panelbredde, skillelinjen og et lavere ark */

@@ -30,7 +30,7 @@ Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne ka
 | 5 | Tal om plottet | Antal linjer og penløft, meter streg og beregnet plottetid. |
 | 6 | Download | SVG, PDF og PNG. [[Mer ▾]] viser alle formaterne. |
 
-Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer mod det sted, hvor musemarkøren er. Når udsnittet er, som du vil have det, trykker du på [[🔓 Lås zoom]]. Så ændres zoomen ikke ved et uheld, men arket kan stadig flyttes. Tryk på knappen igen for at låse op. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde. Under tegningen er der fem faner: [[Velg]], [[Juster]], [[Form]], [[Papir]] og [[Mer]]. Hver fane viser sin del af indstillingerne. Værktøjerne på arket ligger bag [[🛠 Verktøy]], og [[Lag]] viser lagene, når tegningen har flere. Alle filformater ligger under [[⬇ Last ned]]. Sprog, tal om plottet, gemte opsætninger og hjælp står under [[Mer]]. På tablet står de samme faner i panelet ved siden af tegningen.
+Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer mod det sted, hvor musemarkøren er. Når udsnittet er, som du vil have det, trykker du på [[🔓 Lås zoom]]. Så ændres zoomen ikke ved et uheld, men arket kan stadig flyttes. Tryk på knappen igen for at låse op. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde. Alle indstillingerne ligger under hinanden, som på PC. De fem faner under tegningen er genveje: [[Velg]], [[Juster]], [[Papir]], [[Form]] og [[Mer]] hopper til hver sin del, og den markerede fane viser, hvor du er. Værktøjerne på arket ligger bag [[🛠 Verktøy]], og [[Lag]] viser lagene, når tegningen har flere. Alle filformater ligger under [[⬇ Last ned]]. Sprog, tal om plottet, gemte opsætninger og hjælp står under [[Mer]]. På tablet står de samme faner i panelet ved siden af tegningen.
 
 ### Enkel eller alle indstillinger {#niva}
 
@@ -350,12 +350,23 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 | Kort | Data, det kræver |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Højdedata, følger med de færdige områder |
-| [[gen:streetMap]], [[gen:figureGround]] | Gadedata, følger med de færdige områder |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Gadedata, følger med de færdige områder |
 | [[gen:gpxTrack]] | En GPX-fil fra en tur |
 | [[gen:qgisMap]] | Et eller flere lag fra QGIS |
 | [[gen:orienteeringMap]] | Højdedata og gadedata, følger med de færdige områder |
 | [[gen:seaChart]] | Et kystområde. Ikke til navigation |
 | [[gen:worldMap]] | Ingenting, alt følger med |
+
+### Brug kortet som grundlag for mønstre {#kartgrunnlag}
+
+[[gen:mapFill]] fylder hvert område på et ægte kort med sit eget mønster: hav, søer, skov, mark, eng, mose, sand, bygninger og resten af landet. Kysten, husene og vejene ligger altid der, hvor kortet siger. Kun mønstrene ændres, når du trykker på terningen.
+
+1. Vælg stedet under [[Kart]].
+2. Vælg [[Mønster]] og [[Mønsterstørrelse (mm; fin ← → grov)|short]] for hvert område. Elleve af mønstrene er sashiko, traditionelt japansk broderi. De findes også i [[Fyll og skravering]] og i andre algoritmer med fyld.
+3. [[Sy mønstrene med sting]] deler stregerne i korte sting. Slå det fra for hele streger, som er meget hurtigere at tegne.
+4. Slå [[🔒 Lås kartet som grunnlag]] til, når kortet ligger, som du vil have det. Så kan stedet og størrelsen ikke ændres ved et uheld.
+
+Du kan også lægge en hvilken som helst anden tegning i kortet: tryk [[+ Legg til lag oppå]], vælg algoritmen, og vælg området under [[I et område på kartet]] ved laget. Strømlinjer kan for eksempel ligge kun i havet. Sæt mønsteret i samme område til [[Ingen (åpent)]] først.
 
 ### Hent selv gadedata {#osm}
 

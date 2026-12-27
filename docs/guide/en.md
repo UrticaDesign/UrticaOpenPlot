@@ -30,7 +30,7 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. Below the drawing there are five tabs: [[Velg]], [[Juster]], [[Form]], [[Papir]] and [[Mer]]. Each tab shows its own part of the settings. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
 
 ### Simple or all settings {#niva}
 
@@ -350,12 +350,23 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 | Map | Data it needs |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Elevation data, included with the ready-made areas |
-| [[gen:streetMap]], [[gen:figureGround]] | Street data, included with the ready-made areas |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Street data, included with the ready-made areas |
 | [[gen:gpxTrack]] | A GPX file from a trip |
 | [[gen:qgisMap]] | One or more layers from QGIS |
 | [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
+
+### Use the map as a base for patterns {#kartgrunnlag}
+
+[[gen:mapFill]] fills each area of a real map with its own pattern: sea, lakes, forest, fields, meadow, marsh, sand, buildings and the rest of the land. The coast, houses and roads always stay where the map says. Only the patterns change when you press the dice.
+
+1. Choose the place under [[Kart]].
+2. Choose [[Mønster]] and [[Mønsterstørrelse (mm; fin ← → grov)|short]] for each area. Eleven of the patterns are sashiko, traditional Japanese embroidery. They are also in [[Fyll og skravering]] and in other algorithms with fill.
+3. [[Sy mønstrene med sting]] splits the lines into short stitches. Turn it off for unbroken lines, which are much faster to draw.
+4. Turn on [[🔒 Lås kartet som grunnlag]] when the map sits the way you want. Then the place and size cannot be changed by accident.
+
+You can also put any other drawing into the map: press [[+ Legg til lag oppå]], choose the algorithm, and choose the area under [[I et område på kartet]] next to the layer. Flow lines can, for example, lie only in the sea. First set the pattern in the same area to [[Ingen (åpent)]].
 
 ### Get street data yourself {#osm}
 

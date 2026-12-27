@@ -153,6 +153,7 @@ export const BASIC_FIELDS = {
   terrainJoy: F('lineCount verticalExaggeration viewAngleDeg skipSeaLevel smoothingPasses hiddenLineRemoval'),
   coastline: F('waterRippleCount rippleSpacingMm rippleGrowthFactor hatchLand hatchWater hatchSpacingMm hatchAngleDeg includeLakes'),
   streetMap: F('includeMotorways includePrimaryRoads includeResidential includeFootpaths includeRailways includeWater includeBuildings includeNature'),
+  mapFill: F('seaPattern forestPattern fieldPattern openPattern landPattern buildingPattern stitches penMode'),
   figureGround: F('fillBuildingsWithHatch hatchSpacingMm buildingFillPattern hatchAngleMode hatchAngleDeg includeStreetCenterlines'),
   gpxTrack: F('backgroundMode contourIntervalM doubleTrackLine showStartEndMarkers showElevationProfile'),
   qgisMap: F('layerColors oneLayer sharedOnce showPoints pointMarker pointNames sourceText'),
