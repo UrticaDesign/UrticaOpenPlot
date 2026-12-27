@@ -46,7 +46,7 @@ Förklaringarna är stängda från start. Tryck på ”?” vid namnet på en in
 
 ### Hitta rätt algoritm {#finn}
 
-Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Då visas algoritmerna i området med en bild av varje. Knapparna överst visar bara en grupp i taget. Sökningen hittar algoritmer efter namn eller efter vad de gör. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
+Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Välj sedan en grupp och till sist en teckning. Raden överst visar de tre nivåerna [[Område]], [[Gruppe]] och [[Tegning]], och [[Bytt]] tar dig tillbaka till en nivå. [[Vis alle i området]] visar alla grupper samlat. Tryck på bilden av den valda teckningen för att se andra i samma grupp. Sökningen hittar algoritmer efter namn eller efter vad de gör. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
 
 | Du vill ha | Prova |
 |---|---|
@@ -158,7 +158,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Mjuka övergångar | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Platta, grå bilder |
 | Tydliga färgytor eller logotyp | [[gen:vectorize]], [[gen:connectedSketch]] | Många nästan lika färger |
 | Enkelt motiv med mörka konturer | [[gen:stringArt]], [[gen:greedyLines]] | Många små detaljer |
-| Ikon eller litet motiv med få toner | [[gen:crossStitch]] | Detaljrika foton |
+| Ett tydligt motiv med klara färger | [[gen:crossStitch]] | Detaljrika foton |
 
 ### Färglägg ett foto i flera lager {#fargelag}
 
@@ -177,6 +177,23 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
 
 Ett skarpt foto med jämn bakgrund ger bäst resultat. Plotta ljusa färger först och strecket sist.
+
+### Gör korsstygn i färger från bilden {#korssting}
+
+Bilden blir till kors som i broderi, med ett lager per färg. Varje färg kan ha sin egen penna.
+
+1. Välj [[gen:crossStitch]] och läs in bilden.
+2. Välj [[Antall farger fra bildet (lag)]]. Färgerna hämtas från bilden, och var och en kan bytas under pennfärger.
+3. Dra i [[Forstør bildet (ganger)]] om motivet är litet. Med [[Flytt bildet]] drar du det på plats på arket, och [[Vis hele bildet]] går tillbaka.
+4. Välj [[Størrelse på kryssene (mm)]] och [[Avstand mellom kryssene (mm)]]. Vid 0 möts korsen i samma punkt.
+
+| Du vill ha | Ändra detta |
+|---|---|
+| Fler detaljer | Mindre [[Størrelse på kryssene (mm)]] eller större [[Forstør bildet (ganger)]] |
+| Mer luft och snabbare plottning | [[Avstand mellom kryssene (mm)]] |
+| Färre lösa kors | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halva och dubbla kors efter ljuset | [[Kryssene i hver farge]] |
+| En penna | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Förbered bilden {#bildeklar}
 

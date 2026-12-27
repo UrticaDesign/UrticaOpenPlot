@@ -46,7 +46,7 @@ Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen
 
 ### Den richtigen Algorithmus finden {#finn}
 
-Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Dann werden die Algorithmen des Bereichs mit je einem Bild gezeigt. Die Knöpfe oben zeigen nur eine Gruppe auf einmal. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
+Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe und zuletzt eine Zeichnung. Die Zeile oben zeigt die drei Ebenen [[Område]], [[Gruppe]] und [[Tegning]], und [[Bytt]] bringt dich zu einer Ebene zurück. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
 
 | Du möchtest | Probiere |
 |---|---|
@@ -158,7 +158,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
-| Symbol oder kleines Motiv mit wenigen Tönen | [[gen:crossStitch]] | Detailreiche Fotos |
+| Ein deutliches Motiv mit klaren Farben | [[gen:crossStitch]] | Detailreiche Fotos |
 
 ### Ein Foto in mehreren Ebenen ausmalen {#fargelag}
 
@@ -177,6 +177,23 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+### Kreuzstich in Farben aus dem Bild {#korssting}
+
+Aus dem Bild werden Kreuze wie in der Stickerei, mit einer Ebene pro Farbe. Jede Farbe kann einen eigenen Stift haben.
+
+1. Wähle [[gen:crossStitch]] und lade das Bild.
+2. Stelle [[Antall farger fra bildet (lag)]] ein. Die Farben kommen aus dem Bild, und jede lässt sich unter den Stiftfarben ändern.
+3. Ziehe an [[Forstør bildet (ganger)]], wenn das Motiv klein ist. Mit [[Flytt bildet]] ziehst du es auf dem Blatt an seinen Platz, und [[Vis hele bildet]] führt zurück.
+4. Stelle [[Størrelse på kryssene (mm)]] und [[Avstand mellom kryssene (mm)]] ein. Bei 0 treffen sich die Kreuze im selben Punkt.
+
+| Du möchtest | Ändere das |
+|---|---|
+| Mehr Details | Kleinere [[Størrelse på kryssene (mm)]] oder größeres [[Forstør bildet (ganger)]] |
+| Mehr Luft und schnelleres Plotten | [[Avstand mellom kryssene (mm)]] |
+| Weniger einzelne Kreuze | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halbe und doppelte Kreuze nach dem Licht | [[Kryssene i hver farge]] |
+| Einen Stift | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Das Bild vorbereiten {#bildeklar}
 

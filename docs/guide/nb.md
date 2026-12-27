@@ -46,7 +46,7 @@ Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Da vises algoritmene i området med et bilde av hver. Knappene øverst viser bare én gruppe om gangen. Søket finner algoritmer etter navn eller etter det de gjør. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, og til slutt en tegning. Raden øverst viser de tre lagene [[Område]], [[Gruppe]] og [[Tegning]], og [[Bytt]] tar deg tilbake til et lag. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
@@ -158,7 +158,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 | Myke overganger | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flate, grå bilder |
 | Klare fargeflater eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange nesten like farger |
 | Enkelt motiv med mørke omriss | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
-| Ikon eller lite motiv med få toner | [[gen:crossStitch]] | Detaljrike foto |
+| Ett tydelig motiv med klare farger | [[gen:crossStitch]] | Detaljrike foto |
 
 ### Fargelegg et foto i flere lag {#fargelag}
 
@@ -177,6 +177,23 @@ Et foto kan bli en presis strektegning med løse farger under, ett lag per farge
 | Farge som ligger litt ved siden av streken | [[Forskyv fargen sidelengs (mm)]] |
 
 Best resultat gir et skarpt foto med jevn bakgrunn. Plott lyse farger først og streken til slutt.
+
+### Lag korssting i farger fra bildet {#korssting}
+
+Bildet blir til kryss som i broderi, med ett lag per farge. Hver farge kan ha sin egen penn.
+
+1. Velg [[gen:crossStitch]] og last inn bildet.
+2. Velg [[Antall farger fra bildet (lag)]]. Fargene hentes fra bildet, og hver av dem kan byttes under pennefarger.
+3. Dra i [[Forstør bildet (ganger)]] hvis motivet er lite. [[Flytt bildet]] lar deg dra det på plass på arket, og [[Vis hele bildet]] går tilbake.
+4. Velg [[Størrelse på kryssene (mm)]] og [[Avstand mellom kryssene (mm)]]. Ved 0 møtes kryssene i samme punkt.
+
+| Du vil ha | Endre dette |
+|---|---|
+| Flere detaljer | Mindre [[Størrelse på kryssene (mm)]] eller større [[Forstør bildet (ganger)]] |
+| Mer luft og raskere plotting | [[Avstand mellom kryssene (mm)]] |
+| Færre løse kryss | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halve og doble kryss etter lyset | [[Kryssene i hver farge]] |
+| Én penn | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Gjør bildet klart {#bildeklar}
 
