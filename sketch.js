@@ -78,6 +78,7 @@ import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } fr
 import { MAP_SECTION } from './core/mapContext.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM } from './core/geoProjection.js';
+import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
@@ -542,6 +543,7 @@ async function recompute() {
   busyTimer = setTimeout(() => setBusy(true, 0), 150);
   try {
     rawResult = await client.run(request, (v) => setBusy(true, v));
+    if (rerollIfUgly(request)) return;
     sheetQr = state.globals.qrOnSheet ? await buildSheetQr() : null;
     deriveResult();
   } catch (err) {
@@ -2193,14 +2195,33 @@ function heavyNote(wrap, def, v) {
   } else if (!heavy && note) note.remove();
 }
 
-/** Terningen: nye harmoniske innstillinger. Låste og egne endringer beholdes. */
-function rollDice() {
+// Forrige kast (så samme oppskrift ikke kommer to ganger på rad), og hvor mange ganger programmet selv kan kaste på nytt
+let lastRoll = { id: null, recipe: null };
+let diceCheck = null;
+
+/** Ble tegningen etter et kast nesten tom, en liten klatt eller svart? Da kastes terningen på nytt, høyst tre ganger. */
+function rerollIfUgly(request) {
+  const check = diceCheck;
+  diceCheck = null;
+  if (!check || request.stack || check.params !== state.paramsByGenerator[request.generatorId] || !rawResult?.paper) return false;
+  if (check.left < 1 || !designProblem(rawResult.layers, rawResult.paper.boundsMm)) return false;
+  rollDice(check.left - 1);
+  return true;
+}
+
+/** Terningen: et nytt design fra oppskriftene i core/diceRecipes.js. Låste og egne endringer beholdes. */
+function rollDice(retries = 3) {
   const gen = currentGenerator();
   const id = gen.meta.id;
   const keep = new Set([...keySet(state.locks, id), ...keySet(state.userSet, id)]);
   const hidden = beginner() && !revealed.has(document.getElementById('gen-params')) ? advancedKeys(gen.meta) : new Set();
   const rule = state.globals.propDice !== false && state.globals.propRule && state.globals.propRule !== 'none' ? state.globals.propRule : null;
-  const res = harmonize(gen.meta, currentParams(), { keep, hidden, rule });
+  const avoid = lastRoll.id === id ? lastRoll.recipe : null;
+  // En opplastet skrift er brukerens eget valg, også når den ble valgt av opplastingen
+  if (currentParams().fontStyle === 'uploaded') keep.add('fontStyle');
+  const res = harmonize(gen.meta, currentParams(), { keep, hidden, rule, avoid });
+  lastRoll = { id, recipe: res.recipe };
+  diceCheck = { params: res.params, left: retries };
   state.paramsByGenerator[id] = res.params;
   buildGeneratorPanel();
   const note = document.getElementById('dice-note');
@@ -2297,7 +2318,7 @@ function buildDiceRow() {
   dice.className = 'dice-btn';
   dice.textContent = '🎲 Tilfeldig design';
   dice.title = 'Nye, harmoniske innstillinger. Det du har låst (🔒) eller endret selv, beholdes.';
-  dice.addEventListener('click', rollDice);
+  dice.addEventListener('click', () => rollDice());
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.textContent = '↺ Nullstill';
