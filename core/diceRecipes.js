@@ -970,6 +970,13 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
+  oldPlates: { sets: [
+    { motif: 'nodosaria', nodoChambers: [5, 7], plateRibs: of(14, 16, 18) },
+    { motif: 'globigerina', globChambers: of(3, 4), globSpines: [180, 320], globSpinePct: [120, 180] },
+    { motif: 'lagena', plateRibs: of(14, 16, 18) },
+    { motif: 'forams' },
+    { motif: 'fish', fishRows: [9, 13], fishRayMm: [1.2, 2] },
+  ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
     { species: 'edible', spines: 'bare', count: 1, shade: 'form', ...LIGHT },

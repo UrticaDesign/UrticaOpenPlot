@@ -72,6 +72,7 @@ export const BASIC_FIELDS = {
   rockArt: F('source figure look detail count rockVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   coins: F('source coin legend detail count coinVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   woodCarving: F('source carving shape detail sizeMm carvingVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
+  oldPlates: F('motif detail plateSizePct nodoChambers plateRibs globSpines fishRows fishRayMm'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
   skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation skewPct localPct fiction photoPct sensitivity leafFill'),

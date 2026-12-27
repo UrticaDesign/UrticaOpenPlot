@@ -170,6 +170,15 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
     ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
   ],
+  oldPlates: [
+    ['Ernst Haeckel: «Kunstformen der Natur» (1904), tavle 2, «Thalamophora», litografert av Adolf Giltsch. Originalbildet er skannet av University of Illinois Urbana-Champaign for Biodiversity Heritage Library og merket «Public domain». Fig. 1, 10 og 18 er tegnet på nytt som streker. Ingen del av bildet følger med programmet.', 'https://www.biodiversitylibrary.org/page/33543284'],
+    ['Samme bok i Internet Archive, med plansjen i full oppløsning.', 'https://archive.org/details/kunstformenderna00haec/page/n20/mode/1up'],
+    ['Marcus Elieser Bloch: «Naturgeschichte der Fische» (1782–1795), plansje CCCCIII, «Clupea cyprinoides», tegnet av Charles Plumier og stukket av J. F. Hennig. Originalbildet er skannet av Ernst Mayr Library ved Harvard for Biodiversity Heritage Library og merket «Public domain». Omrisset følger plansjen. Skjell og finnestråler er regnet ut.', 'https://www.biodiversitylibrary.org/page/48187141'],
+    ['Om Haeckel: Tegningene hans er forskjønnet og mer symmetriske enn naturen. Haeckel fremmet også ideer om rase og eugenikk. Zoologene i Jena, der han arbeidet, tok avstand fra dem i Jena-erklæringen (2019).', 'https://en.wikipedia.org/wiki/Jena_Declaration'],
+    ['WoRMS, World Register of Marine Species: artsnavnene som er gyldige i dag. «Nodosaria spinicosta» på Haeckels tavle heter nå Amphicoryna spinicosta. Globigerina bulloides og Lagena interrupta heter det samme som på tavlen.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=1462134'],
+    ['WoRMS: «Clupea cyprinoides» på Blochs plansje heter i dag Megalops cyprinoides, indopasifisk tarpon.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=212253'],
+    ['Wikipedia: Indo-Pacific tarpon (CC BY-SA). Fakta: Fisken på Blochs plansje heter i dag Megalops cyprinoides, og den siste strålen i ryggfinnen er mye lengre enn de andre.', 'https://en.wikipedia.org/wiki/Indo-Pacific_tarpon'],
+  ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],
     ['Naturalis: Marine Species Identification Portal, pigghuder i Nordsjøen. Fakta: porer hos grønn kråkebolle, furen hos sjømus, armer og pigger hos korstroll, slangestjerne og fjærstjerne.', 'https://ns-echinodermata.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=122112'],

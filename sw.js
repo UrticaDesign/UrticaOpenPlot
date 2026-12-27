@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '13d77e3e5d26';
+const VERSION = 'bc6b63b7be7a';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -24,6 +24,8 @@ const FILES = ["./",
   "core/bark.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
+  "core/blochFish.js",
+  "core/blochFishData.js",
   "core/boneShade.js",
   "core/borders.js",
   "core/bulbCut.js",
@@ -75,6 +77,7 @@ const FILES = ["./",
   "core/glyphText.js",
   "core/graining.js",
   "core/gridSpots.js",
+  "core/haeckelForams.js",
   "core/harmonize.js",
   "core/harmony.js",
   "core/hatching.js",
@@ -326,6 +329,7 @@ const FILES = ["./",
   "generators/mondrian.js",
   "generators/morseCode.js",
   "generators/noiseTopo.js",
+  "generators/oldPlates.js",
   "generators/opArt.js",
   "generators/orienteeringMap.js",
   "generators/paintByNumber.js",
@@ -486,6 +490,7 @@ const FILES = ["./",
   "docs/guide/thumbs/mondrian.jpg",
   "docs/guide/thumbs/morseCode.jpg",
   "docs/guide/thumbs/noiseTopo.jpg",
+  "docs/guide/thumbs/oldPlates.jpg",
   "docs/guide/thumbs/opArt.jpg",
   "docs/guide/thumbs/orienteeringMap.jpg",
   "docs/guide/thumbs/paintByNumber.jpg",
