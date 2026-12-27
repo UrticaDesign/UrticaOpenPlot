@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '08d7f6eec331';
+const VERSION = '2d7b219f7812';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-8fcc4fa1c9b0';
+const GUIDE = 'urtica-openplot-guide-44126fb1fd31';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -70,6 +70,7 @@ const FILES = ["./",
   "core/glyphText.js",
   "core/graining.js",
   "core/gridSpots.js",
+  "core/halo.js",
   "core/harmonize.js",
   "core/harmony.js",
   "core/hatching.js",
@@ -137,6 +138,7 @@ const FILES = ["./",
   "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
+  "core/plotCheck.js",
   "core/plotExtras.js",
   "core/plotSim.js",
   "core/pngDpi.js",
@@ -188,6 +190,8 @@ const FILES = ["./",
   "core/surfaceDemo.js",
   "core/svgExporter.js",
   "core/symmetry.js",
+  "core/textDemo.js",
+  "core/textImage.js",
   "core/themes.js",
   "core/thinDemo.js",
   "core/thinSection.js",
@@ -216,6 +220,7 @@ const FILES = ["./",
   "core/woodDetails.js",
   "core/woodFiction.js",
   "core/woodGrain.js",
+  "core/wordPack.js",
   "core/worker.js",
   "core/workerClient.js",
   "core/worldData.js",
@@ -350,6 +355,7 @@ const FILES = ["./",
   "generators/terrainJoy.js",
   "generators/tessellation.js",
   "generators/textFrame.js",
+  "generators/textImage.js",
   "generators/tideMachine.js",
   "generators/topoContours.js",
   "generators/torusKnot.js",
@@ -365,6 +371,7 @@ const FILES = ["./",
   "generators/wood.js",
   "generators/woodCarving.js",
   "generators/woodPhoto.js",
+  "generators/wordPattern.js",
   "generators/worldMap.js",
   "i18n/da.js",
   "i18n/de.js",
@@ -503,6 +510,7 @@ const FILES = ["./",
   "docs/guide/thumbs/terrainJoy.jpg",
   "docs/guide/thumbs/tessellation.jpg",
   "docs/guide/thumbs/textFrame.jpg",
+  "docs/guide/thumbs/textImage.jpg",
   "docs/guide/thumbs/tideMachine.jpg",
   "docs/guide/thumbs/topoContours.jpg",
   "docs/guide/thumbs/torusKnot.jpg",
@@ -517,6 +525,7 @@ const FILES = ["./",
   "docs/guide/thumbs/wireframe3d.jpg",
   "docs/guide/thumbs/wood.jpg",
   "docs/guide/thumbs/woodCarving.jpg",
+  "docs/guide/thumbs/wordPattern.jpg",
   "docs/guide/thumbs/worldMap.jpg",
   "assets/urtica-design-logo.png",
   "assets/demo-ammonite.jpg"];
@@ -540,7 +549,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=8fcc4fa1c9b0', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=44126fb1fd31', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

@@ -726,6 +726,15 @@ export const DICE_RECIPES = {
     { fontStyle: 'broadnib', border: of('single', 'double'), sizeMm: [15, 19], borderGapMm: [3, 5] },
     { fontStyle: 'duplex', border: 'corner-ticks', sizeMm: [14, 18], letterSpacingMm: [1, 2] },
   ] },
+  textImage: { base: { sizePct: 100 }, sets: [
+    { look: 'outline', layout: 'page' },
+    { look: 'fill', layout: 'page', letterFill: of('parallel', 'cross', 'wavy'), letterFillSpacingMm: [0.5, 0.8], letterFillAngleDeg: of(-45, 20, 45) },
+    { look: 'strokes', layout: of('spiral', 'rings', 'lines'), penMm: [0.35, 0.5] },
+    { look: 'single', layout: of('page', 'spiral', 'lines') },
+    { look: 'outline', layout: 'page', shadowMm: [2, 5], shadowDeg: of(45, 135), shadowGapMm: [0.5, 0.8] },
+    { look: 'none', layout: 'page', groundFill: 'parallel', groundMm: [0.5, 0.7], groundDeg: of(-35, 0, 35), groundAirMm: 0.3 },
+    { look: 'fill', layout: 'arch', archPct: [30, 60], letterFill: 'parallel', letterFillSpacingMm: [0.5, 0.8] },
+  ] },
   wordPattern: { base: { shape: 'sheet', side: 'inside', handPct: 0 }, sets: [
     { pattern: 'cloud', maxMm: [26, 36], minMm: [3.5, 4.5], angles: of('level', 'cross'), turnedPct: [20, 40], fontStyle: of('simplex', 'duplex') },
     { pattern: 'cloud', shape: of('heart', 'circle', 'egg'), maxMm: [18, 26], minMm: [2.6, 3.4], repeat: [280, 360], angles: 'cross', turnedPct: [25, 45] },

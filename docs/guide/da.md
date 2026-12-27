@@ -182,6 +182,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Dit billede | Algoritmer, der passer | Undgå |
 |---|---|---|
 | Stregtegning, gravure eller håndskrift | [[gen:centerline]] | Uskarpe fotos og støj |
+| Tekst: bogside, gotisk skrift, skærmbillede | [[gen:textImage]] | Billeder, hvor motivet er mere end tekst |
 | Portræt eller motiv midt i billedet | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer langt fra midten |
 | Tydeligt lys og skygge | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå baggrund med meget struktur |
 | Bløde overgange | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flade, grå billeder |
@@ -442,6 +443,18 @@ Vælg en [[Mal]]. Udfyld afsender, modtager og hilsen, så placeres de rigtigt. 
 4. Prøv [[Variant av mønsteret]], til ordene ligger, som du kan lide det.
 
 Et helt digt kan også sættes ind. I ordskyen bliver de ord, der gentages, størst. I de andre mønstre står ordene i samme rækkefølge som i digtet, igen og igen, til fladen er fuld. Store, mellemstore og små ord ligger i hvert sit lag, så de kan få hver sin pen. Er teksten skrevet af en anden, skal du have lov til at bruge den.
+
+### Gør et billede af tekst til linjer {#tekstfrabilde}
+
+1. Vælg [[gen:textImage]], og upload et foto af en bogside, gammel skrift, et skærmbillede eller håndskrift. Du kan også trykke på et af testbillederne.
+2. Er siden fotograferet på skrå, så tryk først på [[📐 Rett opp bildet …]] under billedet. Små skævheder rettes af sig selv.
+3. Har siden flere spalter, så vælg den, du vil have, med [[Spalte (0 = hele siden)]].
+4. Vælg [[Bokstavene tegnes som]]: omrids, fyld, flere strøg, én streg, bølger eller hvid skrift i et mønster.
+5. Vælg [[Teksten står]]. Siden kan være, som den er, eller bøjes i en bue, og ordene kan lægges i nye linjer, ringe eller en spiral.
+
+Er blækket svagt eller slidt, hjælper [[Hjelp til svake streker (%)]] og [[Lapp slitte bokstaver (%)]]. Gror løkkerne i e og a til, så flyt [[Grense mellom blekk og papir]] mod højre.
+
+Bogstaverne er figurer. Programmet læser ikke, hvad der står, og billedet sendes ingen steder. En tekst eller en skrift, som andre har lavet, kan være beskyttet, selv om den er tegnet på ny. Underskrifter og håndskrift kan vise, hvem nogen er, så tænk over det, før du deler tegningen.
 
 ## Papir, pen og farver {#papir}
 

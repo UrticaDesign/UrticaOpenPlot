@@ -107,6 +107,7 @@ export const BASIC_FIELDS = {
   photoSketch: F('sketchPreset enableOutlinePass enableShadingPass edgeSensitivity shadingStyle toneLevels hatchSpacingMinMm handJitterMm'),
   vectorize: F('mode thresholdLevel levels colorCount ignoreLightest edgeSensitivity drawOutlines fillMode fillPattern hatchSpacingMm hatchAngleDeg minAreaMm2'),
   centerline: F('imageType autoThreshold threshold lineSensitivity spurLengthMm minSpeckMm2 smoothCurves thickLines shadingMode shadeAmount shadeContrast hatchSpacingMinMm angleJitterDeg handJitterMm curvatureAmount'),
+  textImage: F('look layout heightMm archPct threshold mendPct letterFill letterFillSpacingMm penMm shadowMm groundFill groundMm'),
   squiggleCam: F('lineCount lineAngleDeg modulation maxFreq lineFill toneCurve waveShape penLiftOnWhite'),
   spiralPortrait: F('spiralType centerXRatio centerYRatio spiralSpacingMm modulationMode lineFill toneCurve penLiftOnWhite'),
   concentricRings: F('centerXRatio centerYRatio ringSpacingMm mode lineFill waveFreq toneCurve penLiftOnWhite'),

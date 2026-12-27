@@ -182,6 +182,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 | Bildet ditt | Algoritmer som passer | Unngå |
 |---|---|---|
 | Strektegning, gravyr eller håndskrift | [[gen:centerline]] | Uskarpe foto og støy |
+| Tekst: bokside, gotisk skrift, skjermbilde | [[gen:textImage]] | Bilder der motivet er mer enn tekst |
 | Portrett eller motiv midt i bildet | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer langt fra midten |
 | Tydelig lys og skygge | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå bakgrunn med mye struktur |
 | Myke overganger | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flate, grå bilder |
@@ -442,6 +443,18 @@ Velg en [[Mal]]. Fyll ut avsender, mottaker og hilsen, så plasseres de riktig. 
 4. Prøv [[Variant av mønsteret]] til ordene ligger slik du liker.
 
 Et helt dikt kan også limes inn. I ordskyen blir ordene som gjentas, størst. I de andre mønstrene står ordene i samme rekkefølge som i diktet, om igjen til flaten er full. Store, middels og små ord ligger i hvert sitt lag, så de kan få hver sin penn. Er tekst laget av en annen, trenger du lov til å bruke den.
+
+### Gjør et bilde av tekst til linjer {#tekstfrabilde}
+
+1. Velg [[gen:textImage]], og last opp et foto av en bokside, gammel skrift, et skjermbilde eller håndskrift. Du kan også trykke på et av testbildene.
+2. Er siden fotografert på skrå, trykk [[📐 Rett opp bildet …]] under bildet først. Små skjevheter rettes av seg selv.
+3. Har siden flere spalter, velg den du vil ha med [[Spalte (0 = hele siden)]].
+4. Velg [[Bokstavene tegnes som]]: omriss, fyll, flere strøk, én strek, bølger eller hvit skrift i et mønster.
+5. Velg [[Teksten står]]. Siden kan være som den er eller bøyes i en bue, og ordene kan legges i nye linjer, ringer eller en spiral.
+
+Er blekket svakt eller slitt, hjelper [[Hjelp til svake streker (%)]] og [[Lapp slitte bokstaver (%)]]. Gror løkkene i e og a igjen, flytt [[Grense mellom blekk og papir]] mot høyre.
+
+Bokstavene er figurer. Programmet leser ikke hva som står der, og bildet sendes ikke noe sted. En tekst eller en skrift som andre har laget, kan være vernet selv om den er tegnet på nytt. Signaturer og håndskrift kan vise hvem noen er, så tenk over det før du deler tegningen.
 
 ## Papir, penn og farger {#papir}
 

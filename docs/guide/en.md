@@ -182,6 +182,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Your image | Algorithms that fit | Avoid |
 |---|---|---|
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
+| Text: book page, blackletter, screenshot | [[gen:textImage]] | Images where the subject is more than text |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
@@ -442,6 +443,18 @@ Choose a [[Mal]]. Fill in the sender, recipient and greeting, and they are place
 4. Try [[Variant av mønsteret]] until the words are placed the way you like.
 
 You can also paste in a whole poem. In the word cloud, words that are repeated become the largest. In the other patterns the words stand in the same order as in the poem, over and over until the area is full. Large, medium and small words are in separate layers, so each can have its own pen. If someone else wrote the text, you need permission to use it.
+
+### Turn an image of text into lines {#tekstfrabilde}
+
+1. Choose [[gen:textImage]], and upload a photo of a book page, old lettering, a screenshot or handwriting. You can also press one of the test images.
+2. If the page was photographed at an angle, press [[📐 Rett opp bildet …]] under the image first. Small tilts are corrected automatically.
+3. If the page has several columns, choose the one you want with [[Spalte (0 = hele siden)]].
+4. Choose [[Bokstavene tegnes som]]: outlines, fill, several strokes, one line, waves or white lettering in a pattern.
+5. Choose [[Teksten står]]. The page can stay as it is or bend into an arch, and the words can be laid out in new lines, rings or a spiral.
+
+If the ink is faint or worn, [[Hjelp til svake streker (%)]] and [[Lapp slitte bokstaver (%)]] help. If the loops in e and a fill in, move [[Grense mellom blekk og papir]] to the right.
+
+The letters are shapes. The program does not read what the text says, and the image is not sent anywhere. A text or a typeface made by others may be protected even when it is drawn again. Signatures and handwriting can show who someone is, so think about that before you share the drawing.
 
 ## Paper, pen and colours {#papir}
 

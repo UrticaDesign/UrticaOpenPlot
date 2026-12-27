@@ -182,6 +182,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Din bild | Algoritmer som passar | Undvik |
 |---|---|---|
 | Streckteckning, gravyr eller handstil | [[gen:centerline]] | Oskarpa foton och brus |
+| Text: boksida, gotisk skrift, skärmbild | [[gen:textImage]] | Bilder där motivet är mer än text |
 | Porträtt eller motiv mitt i bilden | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer långt från mitten |
 | Tydligt ljus och skugga | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå bakgrund med mycket struktur |
 | Mjuka övergångar | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Platta, grå bilder |
@@ -442,6 +443,18 @@ Välj en [[Mal]]. Fyll i avsändare, mottagare och hälsning, så placeras de r�
 4. Prova [[Variant av mønsteret]] tills orden ligger som du vill ha dem.
 
 En hel dikt kan också klistras in. I ordmolnet blir ord som upprepas störst. I de andra mönstren står orden i samma ordning som i dikten, om och om igen tills ytan är full. Stora, medelstora och små ord ligger i varsitt lager, så de kan få varsin penna. Har någon annan skrivit texten behöver du tillåtelse att använda den.
+
+### Gör en bild av text till linjer {#tekstfrabilde}
+
+1. Välj [[gen:textImage]] och ladda upp ett foto av en boksida, gammal skrift, en skärmbild eller handstil. Du kan också trycka på en av testbilderna.
+2. Är sidan fotograferad snett trycker du först på [[📐 Rett opp bildet …]] under bilden. Små snedheter rättas av sig själva.
+3. Har sidan flera spalter väljer du den du vill ha med [[Spalte (0 = hele siden)]].
+4. Välj [[Bokstavene tegnes som]]: konturer, fyllning, flera streck, ett streck, vågor eller vit skrift i ett mönster.
+5. Välj [[Teksten står]]. Sidan kan vara som den är eller böjas i en båge, och orden kan läggas i nya rader, ringar eller en spiral.
+
+Är bläcket svagt eller slitet hjälper [[Hjelp til svake streker (%)]] och [[Lapp slitte bokstaver (%)]]. Växer öglorna i e och a igen flyttar du [[Grense mellom blekk og papir]] åt höger.
+
+Bokstäverna är figurer. Programmet läser inte vad det står, och bilden skickas ingenstans. En text eller en skrift som andra har gjort kan vara skyddad även om den är ritad på nytt. Namnteckningar och handstil kan visa vem någon är, så tänk på det innan du delar teckningen.
 
 ## Papper, penna och färger {#papir}
 

@@ -182,6 +182,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Dein Bild | Passende Algorithmen | Vermeide |
 |---|---|---|
 | Strichzeichnung, Stich oder Handschrift | [[gen:centerline]] | Unscharfe Fotos und Rauschen |
+| Text: Buchseite, Fraktur, Bildschirmfoto | [[gen:textImage]] | Bilder, deren Motiv mehr als Text ist |
 | Porträt oder Motiv in der Bildmitte | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Kleine Details weit weg von der Mitte |
 | Deutliches Licht und Schatten | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grauer Hintergrund mit viel Struktur |
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
@@ -442,6 +443,18 @@ Wähle eine [[Mal]]. Trage Absender, Empfänger und Gruß ein, dann werden sie r
 4. Probiere [[Variant av mønsteret]], bis die Wörter so liegen, wie es dir gefällt.
 
 Auch ein ganzes Gedicht kann eingefügt werden. In der Wortwolke werden Wörter, die sich wiederholen, am größten. In den anderen Mustern stehen die Wörter in der gleichen Reihenfolge wie im Gedicht, immer wieder, bis die Fläche voll ist. Große, mittlere und kleine Wörter liegen in eigenen Ebenen und können so je einen eigenen Stift bekommen. Hat jemand anderes den Text geschrieben, brauchst du die Erlaubnis, ihn zu verwenden.
+
+### Ein Bild von Text in Linien verwandeln {#tekstfrabilde}
+
+1. Wähle [[gen:textImage]] und lade ein Foto einer Buchseite, alter Schrift, ein Bildschirmfoto oder eine Handschrift hoch. Du kannst auch auf eines der Testbilder drücken.
+2. Ist die Seite schräg fotografiert, drücke zuerst [[📐 Rett opp bildet …]] unter dem Bild. Kleine Schieflagen werden von selbst gerichtet.
+3. Hat die Seite mehrere Spalten, wähle die gewünschte mit [[Spalte (0 = hele siden)]].
+4. Wähle [[Bokstavene tegnes som]]: Umrisse, Füllung, mehrere Striche, eine Linie, Wellen oder weiße Schrift in einem Muster.
+5. Wähle [[Teksten står]]. Die Seite kann bleiben, wie sie ist, oder sich zu einem Bogen biegen, und die Wörter können in neuen Zeilen, Ringen oder einer Spirale stehen.
+
+Ist die Tinte schwach oder abgenutzt, helfen [[Hjelp til svake streker (%)]] und [[Lapp slitte bokstaver (%)]]. Wachsen die Schlaufen in e und a zu, verschiebe [[Grense mellom blekk og papir]] nach rechts.
+
+Die Buchstaben sind Figuren. Das Programm liest nicht, was dort steht, und das Bild wird nirgendwohin gesendet. Ein Text oder eine Schrift von anderen kann geschützt sein, auch wenn sie neu gezeichnet ist. Unterschriften und Handschrift können zeigen, wer jemand ist. Denke daran, bevor du die Zeichnung teilst.
 
 ## Papier, Stift und Farben {#papir}
 
