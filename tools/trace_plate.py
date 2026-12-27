@@ -18,15 +18,19 @@ from skimage import filters, measure, morphology
 N8 = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
 
-def ink_mask(rgb, light, low, high, size, keep=None, speck=40, thick=11, blur=0.8):
+def ink_hat(rgb, light, size, blur=0.8):
+    """Hvor mye mørkere hvert punkt er enn omgivelsene (0–255): tynne streker står igjen, fargelagte flater forsvinner."""
     a = np.asarray(rgb).astype(np.float32)
     g = a.max(axis=2) if light else a.min(axis=2)
     if light:
         g = 255 - g
     g = ndi.gaussian_filter(g, blur)
-    # Hvor mye mørkere et punkt er enn omgivelsene: tynne streker står igjen, fargelagte flater forsvinner
     bg = ndi.grey_closing(g, size=(size, size))
-    hat = (bg - g) * 255 / (bg + 60)  # i forhold til bunnen, så streker i mørke partier også kommer med
+    return (bg - g) * 255 / (bg + 60)  # i forhold til bunnen, så streker i mørke partier også kommer med
+
+
+def ink_mask(rgb, light, low, high, size, keep=None, speck=40, thick=11, blur=0.8):
+    hat = ink_hat(rgb, light, size, blur)
     ink = filters.apply_hysteresis_threshold(hat, low, high)
     if keep is not None:
         ink &= keep
@@ -145,9 +149,91 @@ def outline(mask, smooth=2.0, tol=0.9, least=200):
     return [np.round(measure.approximate_polygon(c[:, ::-1], tol)).astype(int) for c in rings if len(c) >= least]
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11):
+def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85):
+    """Løse ender skal møte en annen strek, ende mot ende eller ende mot strek (Urtica 27. des.).
+    En ende som ligger nærmere enn `snap` bildepunkter fra en annen strek, flyttes inntil den. En ende som peker mot
+    en strek innen `gap`, forlenges dit, men bare når skannet viser blekk i mellomrommet (`hat`): en skravering som
+    står for seg selv i originalen, blir stående for seg selv.
+    `cone` er hvor rett fram enden må peke (cosinus), `proof` hvor mye blekk som kreves, som andel av terskelen `low`.
+    Gir også hvilken sammenhengende gruppe hver strek er i."""
+    from scipy.spatial import cKDTree
+    n = len(strokes)
+    parent = list(range(n))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    pts, owner, along = [], [], []
+    total = []
+    for k, st in enumerate(strokes):
+        seg = np.hypot(*np.diff(st, axis=0).T)
+        cum = np.concatenate([[0], np.cumsum(seg)])
+        total.append(cum[-1])
+        for a in range(len(st) - 1):
+            m = max(1, int(np.ceil(seg[a] / 1.5)))
+            t = np.arange(m)[:, None] / m
+            pts.append(st[a] + (st[a + 1] - st[a]) * t)
+            owner.append(np.full(m, k))
+            along.append(cum[a] + seg[a] * t[:, 0])
+        pts.append(st[-1:])
+        owner.append([k])
+        along.append([cum[-1]])
+    pts, owner, along = np.vstack(pts), np.concatenate(owner), np.concatenate(along)
+    tree = cKDTree(pts)
+    h, w = hat.shape
+
+    def inked(a, b):
+        m = max(2, int(np.hypot(*(b - a))))
+        q = a + (b - a) * (np.arange(1, m)[:, None] / m)
+        v = hat[np.clip(np.round(q[:, 1]).astype(int), 0, h - 1), np.clip(np.round(q[:, 0]).astype(int), 0, w - 1)]
+        return len(v) == 0 or (v.mean() >= proof * low and v.min() >= 0.6 * proof * low)
+
+    for k, st in enumerate(strokes):
+        if len(st) > 2 and np.hypot(*(st[0] - st[-1])) < 1.5:  # lukket ring
+            continue
+        for end in (0, -1):
+            e = st[end]
+            back = st[1] if end == 0 else st[-2]
+            for b in (st[min(3, len(st) - 1)] if end == 0 else st[max(-4, -len(st))],):
+                back = b if np.hypot(*(e - b)) > 1 else back
+            d = e - back
+            d = d / (np.hypot(*d) or 1)
+            here = 0.0 if end == 0 else total[k]
+            best = None
+            for i in tree.query_ball_point(e, gap):
+                o = owner[i]
+                if o == k and abs(along[i] - here) < 3 * gap:
+                    continue
+                v = pts[i] - e
+                dist = float(np.hypot(*v))
+                if dist > snap and (v @ d) / dist < cone:
+                    continue
+                if best is None or dist < best[0]:
+                    best = (dist, i)
+            if best is None:
+                continue
+            dist, i = best
+            target = pts[i]
+            if dist > snap and not inked(e, target):
+                continue
+            if dist <= snap:
+                st[end] = target
+            elif end == 0:
+                strokes[k] = st = np.vstack([target[None], st])
+            else:
+                strokes[k] = st = np.vstack([st, target[None]])
+            parent[find(k)] = find(int(owner[i]))
+    return strokes, [find(k) for k in range(n)]
+
+
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, groups=False):
     """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
-    forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120 og `thick` rundt 25."""
+    forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120, `thick` rundt 25 og dobbel `snap` og `gap`.
+    Tette skraveringer (kobberstikk) trenger streng `cone` og `proof`, ellers hektes nabostreker sammen i endene.
+    Med `groups` gis også gruppen hver strek hører til (streker som møtes, er i samme gruppe)."""
     ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
@@ -166,9 +252,11 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
             sm[2:-2, 0] = np.convolve(arr[:, 0], k, 'valid')
             sm[2:-2, 1] = np.convolve(arr[:, 1], k, 'valid')
             arr = sm
-        out.append((length, np.round(measure.approximate_polygon(arr, tol)).astype(int)))
+        out.append((length, measure.approximate_polygon(arr, tol)))
     out.sort(key=lambda t: -t[0])
-    return [s for _, s in out]
+    strokes, group = meet([s for _, s in out], ink_hat(rgb, light, size, blur), low, snap, gap, cone, proof)
+    strokes = [np.round(s).astype(int) for s in strokes]
+    return (strokes, group) if groups else strokes
 
 
 if __name__ == '__main__':

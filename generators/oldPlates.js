@@ -14,7 +14,7 @@ import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
 import sphyraena from '../core/plates/sphyraena.js';
 
-const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, limosa };
+export const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, limosa };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
@@ -32,8 +32,8 @@ const LABELS = {
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
 const OLD_NAMES = { fish: 'megalops', nodosaria: 'amphicoryna', forams: 'globigerina' };
-// Detaljnivå: hvor lang en strek minst må være, i promille av motivets lengste side
-const SHORTEST = { 1: 30, 2: 9, 3: 0 };
+// Detaljnivå: hvor lang en gruppe av sammenhengende streker minst må være, i promille av motivets lengste side
+const SHORTEST = { 1: 150, 2: 25, 3: 0 };
 
 export const meta = {
   id: 'oldPlates',
@@ -58,8 +58,8 @@ export const meta = {
     { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'megalops', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen».' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
-      labels: { 1: 'Nivå 1: bare de lange strekene', 2: 'Nivå 2: også de mellomlange', 3: 'Nivå 3: alle strekene fra plansjen' }, default: '2', noRandom: true,
-      help: 'Ingen strek flyttes eller forenkles. Nivået bestemmer bare hvor korte streker som tas med. Nivå 3 trenger en tynn penn og et stort ark.',
+      labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra plansjen' }, default: '2', noRandom: true,
+      help: 'Strekene møtes ende mot ende eller ende mot strek, slik som i originalen. Nivået tar bort små, løse grupper av streker, aldri en strek som andre henger i. Nivå 3 trenger en tynn penn og et stort ark.',
     },
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
     { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
@@ -71,17 +71,19 @@ export const meta = {
 export const upgradeParams = (p) => (OLD_NAMES[p.motif] ? { ...p, motif: OLD_NAMES[p.motif] } : p);
 
 const lengths = new Map();
-/** Lengden av hver strek i bildepunkter, regnet én gang per motiv. */
-function strokeLengths(motif, list) {
-  const key = motif + list.length;
-  if (!lengths.has(key)) {
-    lengths.set(key, list.map((s) => {
+/** Lengden av hver strek, lagt sammen for gruppen den hører til (streker som møtes). Regnet én gang per motiv. */
+function groupLengths(motif, d) {
+  if (!lengths.has(motif)) {
+    const own = d.lines.map((s) => {
       let sum = 0;
       for (let i = 2; i < s.length; i += 2) sum += Math.hypot(s[i] - s[i - 2], s[i + 1] - s[i - 1]);
       return sum;
-    }));
+    });
+    const total = [];
+    own.forEach((len, i) => { total[d.groups[i]] = (total[d.groups[i]] || 0) + len; });
+    lengths.set(motif, own.map((_, i) => total[d.groups[i]]));
   }
-  return lengths.get(key);
+  return lengths.get(motif);
 }
 
 export function generate({ boundsMm: b, params: p }) {
@@ -96,8 +98,10 @@ export function generate({ boundsMm: b, params: p }) {
     return pl;
   };
   const least = ((SHORTEST[p.detail] ?? SHORTEST[2]) / 1000) * Math.max(d.w, d.h);
-  const strokes = [...d.lines, ...d.rays];
-  const len = strokeLengths(motif, strokes);
+  // Strekene møtes ende mot ende eller ende mot strek (Urtica 27. des.). Derfor velges hele grupper av streker som
+  // henger sammen: ingen ende blir hengende løst fordi streken den møtte, er tatt bort.
+  const strokes = d.lines;
+  const len = groupLengths(motif, d);
   const hasOutline = p.plateOutline !== false && d.outline.length > 0;
   const lines = hasOutline && p.plateStrokes === false ? [] : strokes.filter((_, i) => len[i] >= least).map(place);
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med

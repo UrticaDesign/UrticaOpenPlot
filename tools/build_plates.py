@@ -79,24 +79,26 @@ def build_key(pid, cfg, scans, root):
         near = (xx - cx) ** 2 + (yy - cy) ** 2 < r * r
     else:
         near = ndi.binary_dilation(key_mask(rgb, *t), iterations=14)
-    lines = trace(rgb, False, *t, near, shortest=cfg.get('shortest', 24), tol=1.2, speck=160, blur=1.6, thick=25)
+    lines, groups = trace(rgb, False, *t, near, shortest=cfg.get('shortest', 24), tol=1.2, speck=160, blur=1.6, thick=25, snap=6, gap=cfg.get('gap', 32), cone=0.5, proof=0.5, groups=True)
     rays = []
-    write(pid, cfg, root, rgb, small, [], lines, rays)
+    write(pid, cfg, root, rgb, small, [], lines, rays, groups)
 
 
-def write(pid, cfg, root, rgb, picture, edge, lines, rays):
+def write(pid, cfg, root, rgb, picture, edge, lines, rays, groups):
     flat = lambda group: [s.flatten().tolist() for s in group]
-    data = {'w': rgb.width, 'h': rgb.height, 'outline': flat(edge), 'lines': flat(lines), 'rays': flat(rays)}
+    ids = {}
+    data = {'w': rgb.width, 'h': rgb.height, 'outline': flat(edge), 'lines': flat(lines), 'rays': flat(rays), 'groups': [ids.setdefault(g, len(ids)) for g in groups]}
     os.makedirs(os.path.join(root, 'core/plates'), exist_ok=True)
     os.makedirs(os.path.join(root, 'assets/plates'), exist_ok=True)
     with open(os.path.join(root, f'core/plates/{pid}.js'), 'w') as f:
         f.write(f'// core/plates/{pid}.js\n// Laget av tools/build_plates.py fra skannet {IIIF.format(*cfg["scan"])}\n'
-                f'// (utsnitt {cfg["crop"]}). Hver linje er [x, y, x, y, …] i bildepunkter, i et rutenett på w × h. Lengste først. Ikke rediger for hånd.\n'
+                f'// (utsnitt {cfg["crop"]}). Hver linje er [x, y, x, y, …] i bildepunkter, i et rutenett på w × h. Lengste først.\n'
+                f'// groups: hvilken sammenhengende gruppe hver strek i lines hører til (streker som møtes). Ikke rediger for hånd.\n'
                 f'export default {json.dumps(data, separators=(",", ":"))};\n')
     small = picture.copy()
     small.thumbnail((cfg.get('picture', 1400),) * 2, Image.LANCZOS)
     small.save(os.path.join(root, f'assets/plates/{pid}.jpg'), quality=72, optimize=True)
-    print(pid, rgb.size, 'omriss', len(edge), 'streker', len(lines), 'nåler', len(rays), 'punkter', sum(len(s) for s in edge + lines + rays))
+    print(pid, rgb.size, 'omriss', len(edge), 'streker', len(lines), 'nåler', len(rays), 'grupper', len(ids), 'punkter', sum(len(s) for s in edge + lines + rays))
 
 
 def ink_region(rgb, cfg):
@@ -124,9 +126,9 @@ def build(pid, cfg, scans, root):
     mask = ink_region(rgb, cfg) if cfg.get('mask') == 'ink' else motif_mask(rgb, cfg['kind'])
     edge = outline(mask) if cfg.get('outline', True) else []
     inside = ndi.binary_erosion(mask, iterations=4)
-    lines = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside)
+    lines, groups = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside, gap=cfg.get('gap', 10), groups=True)
     rays = trace(rgb, True, 18, 34, 11, ~ndi.binary_dilation(mask, iterations=3), shortest=40) if cfg.get('rays') else []
-    write(pid, cfg, root, rgb, rgb, edge, lines, rays)
+    write(pid, cfg, root, rgb, rgb, edge, lines, rays, groups)
 
 
 if __name__ == '__main__':

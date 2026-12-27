@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import megalops from '../core/plates/megalops.js';
-import { generate, meta, PLATE_MOTIFS, plateImage, upgradeParams } from '../generators/oldPlates.js';
+import { DATA, generate, meta, PLATE_MOTIFS, plateImage, upgradeParams } from '../generators/oldPlates.js';
 
 const b = { x: 10, y: 10, w: 277, h: 190 };
 const defaults = Object.fromEntries(meta.params.filter((p) => p.key).map((p) => [p.key, p.default]));
@@ -27,7 +27,7 @@ test('alle motivene gir streker innenfor tegneområdet, og hvert har et bilde av
 test('strekene er de sporede, bare skalert: samme antall punkter og samme forhold som i dataene', () => {
   const layers = run({ motif: 'megalops', detail: '3', plateSizePct: 100 });
   const lines = layers.find((l) => l.layerIndex === 1).polylines;
-  assert.equal(lines.length, megalops.lines.length + megalops.rays.length);
+  assert.equal(lines.length, megalops.lines.length);
   const k = Math.min(b.w / megalops.w, b.h / megalops.h);
   const first = megalops.lines[0], drawn = lines[0];
   assert.equal(drawn.length, first.length / 2);
@@ -37,7 +37,7 @@ test('strekene er de sporede, bare skalert: samme antall punkter og samme forhol
   }
 });
 
-test('detaljnivået tar bare bort korte streker, og flytter ingen', () => {
+test('detaljnivået tar bort hele grupper av streker som henger sammen, og flytter ingen', () => {
   const all = run({ detail: '3' })[1].polylines, some = run({ detail: '2' })[1].polylines, few = run({ detail: '1' })[1].polylines;
   assert.ok(few.length < some.length && some.length < all.length);
   const key = (pl) => pl.map(([x, y]) => x.toFixed(4) + ',' + y.toFixed(4)).join(' ');
@@ -58,4 +58,12 @@ test('oppsett fra den første prøven åpnes med motivet som svarer til det gaml
   assert.equal(upgradeParams({ motif: 'fish' }).motif, 'megalops');
   assert.equal(upgradeParams({ motif: 'nodosaria' }).motif, 'amphicoryna');
   assert.equal(upgradeParams({ motif: 'lagena' }).motif, 'lagena');
+});
+
+test('løse ender møter en annen strek: de fleste strekene henger sammen med andre', () => {
+  for (const motif of PLATE_MOTIFS) {
+    const d = DATA[motif];
+    assert.equal(d.groups.length, d.lines.length, motif);
+    assert.ok(new Set(d.groups).size < d.lines.length / 2, motif);
+  }
 });
