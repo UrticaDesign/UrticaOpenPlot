@@ -6651,4 +6651,5 @@ export const DA = [
 "Fjerner billedet fra arket og fra lageret på denne enhed. Din billedfil røres ikke.",
 "Der er ikke valgt noget billede.",
 "Der er ikke valgt noget billede. Vælg et billede i panelet, eller brug demobilledet.",
+"Alt om pennene ét sted: hvor brede de er, hvilke farver de har, og hvor langt blækket rækker. Vælg bredden først. Hver pen bliver et eget lag i filen.",
 ];

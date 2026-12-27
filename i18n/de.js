@@ -6651,4 +6651,5 @@ export const DE = [
 "Entfernt das Bild vom Blatt und aus dem Speicher dieses Geräts. Deine Bilddatei bleibt unberührt.",
 "Es ist kein Bild ausgewählt.",
 "Es ist kein Bild ausgewählt. Wähle ein Bild im Panel oder nimm das Demobild.",
+"Alles über die Stifte an einem Ort: wie breit sie sind, welche Farben sie haben und wie weit die Tinte reicht. Wähle zuerst die Breite. Jeder Stift wird eine eigene Ebene in der Datei.",
 ];

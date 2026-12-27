@@ -213,6 +213,7 @@ export const GLOBAL_SECTIONS = [
   },
   {
     title: 'Penner og lag',
+    about: 'Alt om pennene på ett sted: hvor brede de er, hvilke farger de har, og hvor langt blekket rekker. Velg bredden først. Hver penn blir et eget lag i filen.',
     params: [
       { type: 'part', label: 'Pennen', open: true },
       { key: 'penType', label: 'Penntype', type: 'select', options: PEN_TYPE_IDS, labels: PEN_TYPE_LABELS, helpByValue: PEN_TYPE_HELP, default: 'none' },

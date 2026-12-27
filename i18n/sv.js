@@ -6651,4 +6651,5 @@ export const SV = [
 "Tar bort bilden från arket och från lagringen på den här enheten. Din bildfil rörs inte.",
 "Ingen bild är vald.",
 "Ingen bild är vald. Välj en bild i panelen, eller använd demobilden.",
+"Allt om pennorna på ett ställe: hur breda de är, vilka färger de har och hur långt bläcket räcker. Välj bredden först. Varje penna blir ett eget lager i filen.",
 ];

@@ -6651,4 +6651,5 @@ export const EN = [
 "Removes the image from the sheet and from the storage on this device. Your image file is not touched.",
 "No image is selected.",
 "No image is selected. Choose an image in the panel, or use the demo image.",
+"Everything about the pens in one place: how wide they are, which colours they have and how far the ink lasts. Choose the width first. Each pen becomes its own layer in the file.",
 ];

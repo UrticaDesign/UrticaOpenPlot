@@ -6652,4 +6652,5 @@ export const KEYS = [
 "Fjerner bildet fra arket og fra lageret på denne enheten. Bildefilen din røres ikke.",
 "Ingen bilde er valgt.",
 "Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.",
+"Alt om pennene på ett sted: hvor brede de er, hvilke farger de har, og hvor langt blekket rekker. Velg bredden først. Hver penn blir et eget lag i filen.",
 ];
