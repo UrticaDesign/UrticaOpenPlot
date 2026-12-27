@@ -3,6 +3,8 @@
 // Lagres i nettleserens localStorage og kan eksporteres/importeres som JSON.
 // Import godtar også SVG-filer laget av appen (innstillingene ligger i <metadata>).
 
+import { APP_NAME } from './appName.js';
+
 const KEY = 'penplotter-generator:presets:v1';
 export const PRESET_VERSION = 1;
 
@@ -46,7 +48,7 @@ export function deletePreset(name) {
 
 /** Lager et oppsett fra gjeldende tilstand. */
 export function makePreset({ generatorId, params, globals, stack = null }) {
-  const out = { app: 'penplotter-generator', version: PRESET_VERSION, generatorId, params: { ...params }, globals: { ...globals } };
+  const out = { app: APP_NAME, version: PRESET_VERSION, generatorId, params: { ...params }, globals: { ...globals } };
   // Lagstabel (flere generatorer oppå hverandre) tas med når den har mer enn ett lag
   if (stack && stack.length > 1) out.stack = stack.map((e) => ({ generatorId: e.generatorId, params: { ...e.params }, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color }));
   return out;
@@ -65,7 +67,7 @@ export function parsePresetText(text) {
     obj = JSON.parse(t);
   }
   if (!obj || !obj.generatorId || typeof obj.params !== 'object') throw new Error('Filen er ikke et gyldig oppsett');
-  const out = { app: 'penplotter-generator', version: PRESET_VERSION, generatorId: obj.generatorId, params: obj.params, globals: obj.globals || {}, name: obj.name };
+  const out = { app: APP_NAME, version: PRESET_VERSION, generatorId: obj.generatorId, params: obj.params, globals: obj.globals || {}, name: obj.name };
   if (Array.isArray(obj.stack) && obj.stack.length > 1) out.stack = obj.stack;
   return out;
 }

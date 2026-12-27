@@ -2,6 +2,8 @@
 // Kort innstillingskode: bare det som er endret fra standard, pakket (deflate) og skrevet som
 // base64url. Brukes i PDF-en, i delingslenker og i QR-koder, og kan limes inn igjen i generatoren.
 
+import { APP_NAME } from './appName.js';
+
 const PREFIX = 'PPG1-';
 // Store tekstverdier (bilder, opplastede former, håndskrevne signaturer) tas ikke med i koden
 const MAX_TEXT = 400;
@@ -43,7 +45,7 @@ export function compactPreset(preset, getDefaults, globalDefaults) {
 /** Tilbake til et vanlig oppsett (samme form som presetManager.makePreset). */
 export function expandPreset(c, getDefaults, globalDefaults) {
   const preset = {
-    app: 'penplotter-generator',
+    app: APP_NAME,
     generatorId: c.g,
     params: { ...getDefaults(c.g), ...(c.p || {}) },
     globals: { ...globalDefaults, ...(c.G || {}) },

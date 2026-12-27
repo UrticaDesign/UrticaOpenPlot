@@ -96,6 +96,7 @@ import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
+import { APP_NAME } from './core/appName.js';
 import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
 import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
 import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFiles } from './core/mapFetcher.js';
@@ -5772,7 +5773,7 @@ function showFocusCross(def, v, all) {
 function exportMeta() {
   const g = state.globals;
   // Personvern: uten metadata får filen bare tittel og appnavn (ingen steder, tekster eller innstillinger).
-  if (g.exportMetadata === false) return { title: 'penplotter', app: 'penplotter-generator' };
+  if (g.exportMetadata === false) return { title: APP_NAME, app: APP_NAME };
   return {
     title: `${state.generatorId} ${g.paperFormat} seed ${g.seed}`,
     generator: state.generatorId,
@@ -5781,7 +5782,7 @@ function exportMeta() {
     stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color })) : undefined,
     globals: g,
     created: new Date().toISOString(),
-    app: 'penplotter-generator',
+    app: APP_NAME,
   };
 }
 
@@ -7098,7 +7099,7 @@ function bindShareControls() {
     const link = await currentShareLink();
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
-        await navigator.share({ title: 'Penplotter-design', url: link });
+        await navigator.share({ title: APP_NAME, url: link });
         return status('Lenken er delt.');
       } catch { /* avbrutt: kopier i stedet */ }
     }

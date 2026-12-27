@@ -29,7 +29,7 @@ export const meta = {
   usesFont: true,
   params: [
     { key: 'template', noRandom: true, label: 'Mal', type: 'select', options: TEMPLATES, labels: TEMPLATE_LABELS, default: 'free', onPick: { free: { sizeMm: 14, align: 'center' }, letter: { sizeMm: 4.5, lineSpacing: 1.5, align: 'left', border: 'none', text: 'Kjære {mottaker}!\n\nHer kommer brevteksten. Lange linjer brytes av seg selv.' }, card: { sizeMm: 12, align: 'center', text: 'God jul' }, envelope: { sizeMm: 6, lineSpacing: 1.4, border: 'none', text: 'Navn Navnesen\nGateveien 1\n0000 Sted' } } },
-    { key: 'text', label: 'Tekst (flere linjer går fint)', type: 'text', default: 'PENPLOTTER\nSVG-GENERATOR', speech: true, drafts: true },
+    { key: 'text', label: 'Tekst (flere linjer går fint)', type: 'text', default: 'URTICA\nOPENPLOT', speech: true, drafts: true },
     { key: 'sender', label: 'Avsender (flettefelt {avsender})', type: 'text', default: '', showIf: { template: ['letter', 'envelope'] }, drafts: true },
     { key: 'recipient', label: 'Mottaker (flettefelt {mottaker})', type: 'text', default: '', showIf: { template: 'letter' }, drafts: true },
     { key: 'signOff', label: 'Hilsen nederst', type: 'text', default: '', showIf: { template: 'letter' } },

@@ -8,6 +8,7 @@
 // Med drawingOnly har filen bare tegningen, i full størrelse.
 // DOM-fri: bildet sendes inn som JPEG-bytes.
 
+import { APP_NAME } from './appName.js';
 import { widthOf } from './penInfo.js';
 
 const MM = 72 / 25.4; // punkter per mm
@@ -282,7 +283,7 @@ function latin1(str) {
  * @param o.image  { jpeg: Uint8Array, width, height } | null
  * @returns Uint8Array (application/pdf)
  */
-export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter', subtitle = '', sections = [], image = null, drawingOnly = false, background = null, coverLabel = '', logo = null, tr = (s) => s }) {
+export function exportPDF({ layers, paper, penWidthMm = 0.4, title = APP_NAME, subtitle = '', sections = [], image = null, drawingOnly = false, background = null, coverLabel = '', logo = null, tr = (s) => s }) {
   const drawing = drawingPage(layers, paper, penWidthMm, drawingOnly);
   if (background) {
     const [r, g, b] = hexToRgb(background);

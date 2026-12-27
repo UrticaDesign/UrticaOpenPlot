@@ -1,6 +1,6 @@
 {
   "name": "Urtica OpenPlot",
-  "short_name": "OpenPlot",
+  "short_name": "Urtica OpenPlot",
   "description": "SVG-generator for penplottere: tegninger i millimeter, klare for Inkscape og iDraw/AxiDraw. Virker uten nett etter installasjon.",
   "lang": "nb",
   "start_url": "./",

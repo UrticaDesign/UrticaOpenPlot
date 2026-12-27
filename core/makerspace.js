@@ -8,6 +8,7 @@
 // Formatene for brodering (DST/Tajima, EXP/Melco og PES/PEC fra Brother) følger beskrivelsen i
 // pyembroidery (MIT-lisens, https://github.com/EmbroidePy/pyembroidery). Koden her er skrevet på nytt.
 
+import { APP_NAME } from './appName.js';
 import { isolines, polygonArea } from './marchingSquares.js';
 import { chaikin, simplify } from './polyline.js';
 
@@ -798,7 +799,7 @@ function dstRecord(dx, dy, kind) {
 const ascii = (s) => Array.from(s, (c) => c.charCodeAt(0) & 0x7f);
 
 /** Tajima DST: 512 byte topptekst + 3 byte per sting, 0,1 mm, trådkutt som tre korte hopp. */
-export function exportDST(pattern, name = 'Penplotter') {
+export function exportDST(pattern, name = APP_NAME) {
   const st = expand(pattern.stitches, 121);
   const recs = [];
   let cx = 0;
@@ -980,7 +981,7 @@ function pecBlock(pattern, name) {
 }
 
 /** Brother PES versjon 1 (kort form: PES-hode som peker rett til PEC-delen, slik maskinene leser). */
-export function exportPES(pattern, name = 'Penplotter') {
+export function exportPES(pattern, name = APP_NAME) {
   const head = [...ascii('#PES0001'), 0x16, 0, 0, 0, ...new Array(10).fill(0)];
   return new Uint8Array([...head, ...pecBlock(pattern, name)]);
 }
