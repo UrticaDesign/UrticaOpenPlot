@@ -12,6 +12,7 @@ export const meta = {
     { key: 'lineCount', label: 'Antall linjer', type: 'range', min: 25, max: 150, step: 1, default: 70 },
     { key: 'xStepMm', label: 'Punktavstand langs linjen (mm)', type: 'range', min: 0.4, max: 2, step: 0.05, default: 0.6 },
     { key: 'verticalExaggeration', label: 'Høydeoverdrivelse', type: 'range', min: 0.5, max: 8, step: 0.1, default: 2.5 },
+    { key: 'liftFlat', label: 'Hev flatt terreng, så det synes', type: 'checkbox', default: true, help: 'Flate steder blir ellers bare rette streker. Bratt terreng endres ikke.' },
     { key: 'viewAngleDeg', label: 'Se fra retning (°, 0 = sør)', type: 'range', min: 0, max: 360, step: 1, default: 0 },
     { key: 'skipSeaLevel', label: 'Skjul hav (bare fjellsilhuett)', type: 'checkbox', default: false },
     { key: 'seaLevelThresholdM', label: 'Havnivå (m)', type: 'range', min: 0, max: 10, step: 0.5, default: 1, showIf: { skipSeaLevel: true } },
@@ -31,7 +32,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
   const ca = Math.cos(a);
   const sa = Math.sin(a);
   // Hvor høyt en meter blir på arket: kartets mm per meter × overdrivelse
-  const k = map.view.mmPerMeter * p.verticalExaggeration;
+  let k = map.view.mmPerMeter * p.verticalExaggeration;
   const rows = [];
   let maxE = 1;
   for (let r = 0; r < n; r++) {
@@ -49,6 +50,9 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
     for (let s = 0; s < p.smoothingPasses; s++) for (let i = 1; i < steps; i++) row[i] = (row[i - 1] + 2 * row[i] + row[i + 1]) / 4;
     rows.push({ v, row });
   }
+  // Høyeste punkt skal rage minst 12 mm opp på et A4-ark, ellers ser flatt land ut som rette streker
+  const wantMm = Math.min(b.w, b.h) * 0.07;
+  if (p.liftFlat !== false && maxE * k < wantMm) k = wantMm / maxE;
   progress?.(0.6);
   // Tegn forfra (nederst) og bakover; horisonten er det høyeste (minste y) som er tegnet så langt
   const horizon = new Float32Array(steps + 1).fill(Infinity);

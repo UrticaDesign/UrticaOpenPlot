@@ -16,7 +16,7 @@ export const meta = {
     { key: 'sizeVariation', label: 'Variasjon i størrelse', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0.45 },
     { key: 'shape', label: 'Grunnform', type: 'select', options: ['round', 'oval', 'polygon', 'band'], labels: { round: 'Rund', oval: 'Oval', polygon: 'Mangekant', band: 'Bånd på tvers' }, default: 'round' },
     { key: 'deform', label: 'Hvor mye kanten brytes opp', type: 'range', min: 0, max: 1.5, step: 0.01, default: 0.6 },
-    { key: 'deformDepth', label: 'Finhet i kanten', type: 'range', min: 1, max: 7, step: 1, default: 5 },
+    { key: 'deformDepth', label: 'Kanten (fin ← → grov)', type: 'range', flip: true, min: 1, max: 7, step: 1, default: 5 },
     { key: 'glazes', label: 'Lag med maling (glasering)', type: 'range', min: 1, max: 8, step: 1, default: 3 },
     { key: 'glazeShrink', label: 'Hvert lag litt mindre', type: 'range', min: 0, max: 0.5, step: 0.01, default: 0.12 },
     { type: 'heading', label: 'Penselstrøk i flaten' },

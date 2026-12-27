@@ -24,7 +24,7 @@ export const meta = {
     { key: 'levels', label: 'Antall toner eller farger', type: 'range', min: 1, max: 8, step: 1, default: 4, help: 'Tone 1 er lysest og tegnes med lett hånd. Den høyeste er mørkest og tegnes med hardt trykk. Med kritt er hvert tall én farge.' },
     { key: 'paperPct', label: 'Hvor mye av det lyse som blir stående som papir (%)', type: 'range', min: 0, max: 80, step: 1, default: 25, showIf: { colorMode: 'tone' } },
     { key: 'skipPaper', label: 'Lyseste farge er papiret (tegnes ikke)', type: 'checkbox', default: true, showIf: { colorMode: 'color' } },
-    { key: 'detail', label: 'Detaljer fra bildet (få ← → mange)', type: 'range', min: 0, max: 1, step: 0.05, default: 0.7, help: 'Tydeligere forskjell mellom lyst og mørkt, og små, smale streker der de brede ikke får med øyne, kanter og mønster. 0 gir bare de store flatene.' },
+    { key: 'detail', label: 'Detaljer fra bildet (mange ← → få)', flip: true, type: 'range', min: 0, max: 1, step: 0.05, default: 0.7, help: 'Tydeligere forskjell mellom lyst og mørkt, og små, smale streker der de brede ikke får med øyne, kanter og mønster. Helt til høyre er bare de store flatene med.' },
     { key: 'detailWidthMm', label: 'Bredde på detaljstrekene (mm)', type: 'range', min: 0.8, max: 6, step: 0.1, default: 1.5, help: 'Tegnes med spissen eller kanten av kullstiften.', showIf: { detail: (v) => v > 0 } },
     { key: 'smoothMm', label: 'Forenkle bildet (mm)', type: 'range', min: 0, max: 8, step: 0.1, default: 1.5, help: 'Høyere verdi gir større og roligere flater og færre streker.' },
     { key: 'minAreaMm2', label: 'Minste flate (mm²)', type: 'range', min: 5, max: 600, step: 5, default: 60 },
@@ -39,7 +39,7 @@ export const meta = {
     { key: 'follow', label: 'Følg formene i bildet (rette strøk ← → langs formen)', type: 'range', min: 0, max: 1, step: 0.05, default: 0.8 },
     { key: 'angleDeg', label: 'Vinkel for strøkene (°)', type: 'range', min: -90, max: 90, step: 1, default: -50 },
     { key: 'contours', label: 'Egne konturstreker i mørkeste tone', type: 'checkbox', default: true },
-    { key: 'contourDetail', label: 'Hvor mange konturer', type: 'range', min: 0, max: 1, step: 0.05, default: 0.35, showIf: { contours: true } },
+    { key: 'contourDetail', label: 'Konturer (mange ← → få)', flip: true, type: 'range', min: 0, max: 1, step: 0.05, default: 0.35, showIf: { contours: true } },
     { key: 'contourWidthMm', label: 'Bredde på konturstrekene (mm)', type: 'range', min: 1, max: 15, step: 0.5, default: 1.5, showIf: { contours: true } },
 
     { type: 'heading', label: 'Tegne på skift: grupper' },

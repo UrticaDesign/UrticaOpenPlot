@@ -6,6 +6,7 @@
 // hver på sitt eget lag, så rastrene ikke danner moaré.
 
 import { TONE_PARAMS, makeTone } from '../core/toneControls.js';
+import { INK, INK_NAMES as NAMES } from '../core/printColors.js';
 
 export const meta = {
   id: 'halftone',
@@ -27,7 +28,7 @@ export const meta = {
     { key: 'minSizeRatio', label: 'Minste størrelse (andel av cellen)', type: 'range', min: 0, max: 0.5, step: 0.01, default: 0.04 },
     { key: 'maxSizeRatio', label: 'Største størrelse (andel av cellen)', type: 'range', min: 0.3, max: 1.5, step: 0.01, default: 0.95 },
     { key: 'ringSpacingMm', label: 'Linjeavstand inne i symbolet (mm)', type: 'range', min: 0.15, max: 2, step: 0.05, default: 0.4, showIf: (p) => p.gridType === 'line-raster' || ['concentric-circles', 'spiral', 'spiral-circle'].includes(p.shape) },
-    { key: 'toneCurve', label: 'Midttoner (lysere ← → mørkere)', reverse: true, type: 'range', min: 0.1, max: 5, step: 0.01, default: 1 },
+    { key: 'toneCurve', label: 'Midttoner (mørkere ← → lysere)', type: 'range', min: 0.1, max: 5, step: 0.01, default: 1 },
     { key: 'whiteThreshold', label: 'Hopp over lyse celler (mørkhet under)', type: 'range', min: 0, max: 0.5, step: 0.005, default: 0.04 },
     { key: 'staggerRows', label: 'Forskyv annenhver rad (kvadratisk)', type: 'checkbox', default: false, showIf: { gridType: 'square' } },
     ...TONE_PARAMS,
@@ -95,8 +96,6 @@ function symbol(shape, cx, cy, r, spacing, angle) {
   return out;
 }
 
-const INK = { c: '#00a3e0', m: '#e6007e', y: '#f2c500', k: '#000000' };
-const NAMES = { c: 'Cyan', m: 'Magenta', y: 'Gul', k: 'Sort' };
 const CLASSIC = { c: 15, m: 75, y: 0, k: 45 };
 
 export function generate({ boundsMm: b, params: p, imageSampler: img, progress }) {

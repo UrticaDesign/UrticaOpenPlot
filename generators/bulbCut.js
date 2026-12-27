@@ -28,7 +28,7 @@ const LABELS = { cabbage: 'Rødkål, delt på langs', cabbageCross: 'Rødkål, d
 export const meta = {
   id: 'bulbCut',
   name: 'Løk og kål i snitt',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av snittet» bestemmer i stedet
   usesImage: photo,
@@ -66,7 +66,7 @@ export const meta = {
     { key: 'airPct', label: 'Luft mellom snittene (%)', type: 'range', min: 0, max: 60, step: 1, default: 8, showIf: (p) => drawn(p) && p.count > 1 },
 
     { type: 'heading', label: 'Lese snittet i fotoet' },
-    { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
+    { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2, showIf: photo },
     { key: 'tone', label: 'Linjene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn resten', dark: 'Mørkere enn resten' }, default: 'auto', showIf: photo },
     { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Hele motivet mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: 'auto', showIf: photo },
@@ -111,7 +111,9 @@ function oneCut(p, kind, { x, y, w, h }, i) {
     kind, center: [x, y - (kind === 'onionLong' ? radius * 0.16 : 0)], radius, level: Number(p.detail), layers: p.layersPct / 100, foldMm: p.foldMm, centers: p.centers, thick: p.thickPct / 100,
     folds: (p.foldPct / 100) * (1 + fantasy * (kind.startsWith('cabbage') ? 0.8 : 9)), twist: fantasy * 3.5, rng: createRng(seed), noise: createNoise(seed),
   });
-  const [rim, core, lines, fine] = keepApart([cut.rim, cut.core, cut.lines, cut.fine], p.minGapMm, Math.max(0.8, radius * 0.035));
+  // Årene og ledningsstrengene på nivå 4 er korte, og skal ikke fjernes som løse biter
+  const least = Math.max(0.8, radius * 0.035);
+  const [rim, core, lines, fine] = keepApart([cut.rim, cut.core, cut.lines, cut.fine], p.minGapMm, [least, least, least, Number(p.detail) > 3 ? 0.3 : least]);
   return { rim, core, lines, fine, bands: cut.bands,
     // Til skyggen: løkskjellene er brede nok til å bue hver for seg, mens kålbladene er furer i ett snitt
     plates: kind.startsWith('cabbage') ? [{ rings: [around([...rim, ...lines], [x, y])], furrows: [...lines, ...rim] }, ...cut.core.map((q) => ({ rings: [q] }))] : cut.bands.map((rings) => ({ rings })) };

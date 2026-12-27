@@ -27,7 +27,7 @@ export const meta = {
     { key: 'preset', label: 'Mønster', type: 'select', options: Object.keys(PRESETS), labels: { coral: 'Korall', mitosis: 'Celledeling', maze: 'Labyrint', spots: 'Flekker', stripes: 'Striper', worms: 'Ormer', fingerprints: 'Fingeravtrykk' }, default: 'coral', preset: true },
     { key: 'feedRate', label: 'Tilførsel (feed)', type: 'range', min: 0.01, max: 0.09, step: 0.0005, default: 0.0545 },
     { key: 'killRate', label: 'Fjerning (kill)', type: 'range', min: 0.03, max: 0.075, step: 0.0005, default: 0.062 },
-    { key: 'gridWidth', label: 'Rutenett (celler i bredden)', type: 'range', min: 60, max: 260, step: 5, default: 140 },
+    { key: 'gridWidth', label: 'Rutenett (fin ← → grov; % av bredden per rute)', type: 'range', flip: 100, min: 60, max: 260, step: 5, default: 140 },
     { key: 'iterations', label: 'Iterasjoner', type: 'range', min: 300, max: 8000, step: 100, default: 3000 },
     { key: 'seedPattern', label: 'Start', type: 'select', options: ['center-circle', 'random-spots', 'ring', 'line', 'noise'], labels: { 'center-circle': 'Sirkel i midten', 'random-spots': 'Tilfeldige flekker', ring: 'Ring', line: 'Linje', noise: 'Støy' }, default: 'random-spots' },
     { key: 'contourLevels', label: 'Antall konturer', type: 'range', min: 1, max: 6, step: 1, default: 2 },

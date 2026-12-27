@@ -24,7 +24,7 @@ const fictive = (p) => (p.fiction ?? 'none') !== 'none';
 export const meta = {
   id: 'woodPhoto',
   name: 'Årringer fra foto',
-  category: 'Natur og kultur',
+  category: 'Natur',
   usesImage: true,
   seedless: true,
   // En fiktiv del trenger plass utenfor fotoet, så tegneområdet krympes ikke til bildets format
@@ -79,7 +79,7 @@ export const meta = {
       labels: { 1: 'Nivå 1: bare de tydeligste årringene', 2: 'Nivå 2: alle tydelige årringer', 3: 'Nivå 3: også svake årringer', 4: 'Nivå 4: også sommerved og fibrer som tynne streker' },
       default: '2',
     },
-    { key: 'sensitivity', label: 'Følsomhet for svake årringer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, help: 'Høyere verdi tar med svakere grenser. For høy verdi kan gi ringer som ikke er årringer.' },
+    { key: 'sensitivity', label: 'Svake årringer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, help: 'Til venstre tas også svakere grenser med. Helt til venstre kan gi ringer som ikke er årringer.' },
     { key: 'minGapMm', label: 'Minste avstand mellom årringene (mm)', type: 'range', min: 0.3, max: 10, step: 0.05, default: 0.9 },
     { key: 'everyRing', label: 'Tegn hver … årring', type: 'range', min: 1, max: 10, step: 1, default: 1, showIf: { cut: 'end' } },
     { key: 'latewoodLines', label: 'Streker i sommerveden', type: 'range', min: 1, max: 8, step: 1, default: 3, showIf: { cut: 'end', detail: '4' }, help: 'Strekene tegnes bare der bildet er mørkt, så tettheten følger veden i bildet.' },

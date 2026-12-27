@@ -1,4 +1,4 @@
-// «Kom i gang» i «Natur og kultur»: ett trykk gir et ferdig resultat, og «Alle innstillinger» bygger på «Enkel».
+// «Kom i gang» i «Natur» og «Kultur og håndverk»: ett trykk gir et ferdig resultat, og «Alle innstillinger» bygger på «Enkel».
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyStart } from '../core/starts.js';
@@ -6,10 +6,10 @@ import { isAdvanced } from '../core/uiLevel.js';
 import { GROUPS, THEMES } from '../generators/catalog.js';
 import { PLACEMENT_PARAMS, defaultParams, getGenerator } from '../generators/index.js';
 
-const nature = GROUPS.filter(([name]) => THEMES.find(([area]) => area === 'Natur og kultur')[1].includes(name)).flatMap(([, ids]) => ids);
+const nature = GROUPS.filter(([name]) => THEMES.some(([area, groups]) => ['Natur', 'Kultur og håndverk'].includes(area) && groups.includes(name))).flatMap(([, ids]) => ids);
 const placement = new Set(PLACEMENT_PARAMS.map((d) => d.key));
 
-test('alle algoritmene i «Natur og kultur» har utgangspunkt med gyldige verdier', () => {
+test('alle algoritmene i «Natur» og «Kultur og håndverk» har utgangspunkt med gyldige verdier', () => {
   assert.ok(nature.length >= 4);
   for (const id of nature) {
     const { meta } = getGenerator(id);

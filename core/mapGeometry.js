@@ -114,7 +114,8 @@ export function mapDecorations(view, paper, b, o) {
     y += size * 0.9 + 2;
   }
   if (o.showCoordinates) {
-    out.push(...textPolylines(formatLatLon(view.center[0], view.center[1], 4, o.uiLang), b.x + b.w / 2, y, size * 0.55, { align: 'center' }));
+    const own = String(o.mapSubtitleText || '').trim();
+    out.push(...textPolylines(own || formatLatLon(view.center[0], view.center[1], 4, o.uiLang), b.x + b.w / 2, y, size * 0.55, { align: 'center', keepCase: !!own }));
   }
   if (o.showScaleBar) {
     // Under kartet til venstre på koordinatlinjen når det er plass, ellers nederst i kartet

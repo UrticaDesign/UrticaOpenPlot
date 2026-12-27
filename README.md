@@ -25,16 +25,17 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 
 ## Hva programmet gjør
 
-- **133 algoritmer i 33 grupper og 8 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
+- **155 algoritmer i 37 grupper og 9 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
   fliser (blant annet Schotter, Truchet, keltiske knuter og labyrinter), optiske effekter, støy og flyt,
-  vekst og naturprosesser, naturmønstre (treverk, blader, skjell, stein, vann og mer), fysikk, 3D-former, bilde til strek (konturer, skravering, punkter, én
+  vekst og naturprosesser, naturmønstre (treverk, blader, bregner, skjell, dyremønstre, stein, vann og mer), kulturmønstre (helleristninger, mynter og treskjæring), fysikk, 3D-former, bilde til strek (konturer, skravering, punkter, én
   sammenhengende linje, sammenhengende skisse der hver farge er én linje), kart og stjernehimmel fra ekte data (blant annet verdenskart, orienteringskart,
   sjøkart, relieffkart, elver og «by i sirkel»), fiktive verdener, pensel og maling, tekst og lyd
   (også kalender og puslespill), og en eksperimentell gruppe for andre makerspace-maskiner.
 - **Bilde til tegning:** last opp et foto eller en tegning. Knappen «Foreslå innstillinger» tilpasser
   algoritmen til bildet.
 - **Felles verktøy for alle algoritmer:** former og maler, fyll og skravering, forstyrrelser og avrundede
-  hjørner, rammer og registreringsmerker, signatur, flere kopier på ett ark, utstillingsoppsett,
+  hjørner, rammer og registreringsmerker, signatur, flere kopier på ett ark (også gradvis
+  mindre, dreid eller endret, i spiral eller inni hverandre), utstillingsoppsett,
   harmoniske proporsjoner (det gylne snitt og 12 andre regler) og fargehjelp.
 - **Skrift og brev:** énstreksskrifter for plotter, hvilken som helst skriftfil (TTF, OTF, WOFF) med kant
   rundt bokstavene og fyll etter valg, egen håndskrift som du tegner selv (enkeltbokstaver eller
@@ -227,7 +228,7 @@ ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs
 ## English summary
 
 **Urtica OpenPlot** is a browser app that makes plot-ready SVG files for pen plotters in real
-millimetres. It has 133 algorithms in 33 groups and 8 areas (mathematical curves, drawing machines, tiles and Celtic
+millimetres. It has 155 algorithms in 37 groups and 9 areas (mathematical curves, drawing machines, tiles and Celtic
 knots, op art, flow fields, growth, 3D, image to line art (including a connected sketch where each colour is one line), maps from real data (world, orienteering, sea charts, relief, rivers, city in a circle) and star maps, calendars and jigsaw puzzles, brush and
 paint, text and sound) and shared tools for shapes, fills, stroke effects, frames, proportions and colour.
 The interface is in Norwegian, Danish and English (🌐 menu at the top).

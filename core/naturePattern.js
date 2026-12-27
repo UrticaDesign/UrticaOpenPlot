@@ -32,7 +32,7 @@ export function withHoles(rings) {
 /** Feltene for å lese et foto. heading: overskriften. area og tone: standardvalg. */
 export const photoFields = ({ heading, area = 'whole', tone = 'auto', grow = 'Fiktiv del: mønsteret fortsetter utenfor fotoet', photoPct = 65 }) => [
   { type: 'heading', label: heading },
-  { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: isPhoto },
+  { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: isPhoto },
   { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, showIf: isPhoto },
   { key: 'tone', label: 'Linjene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn resten', dark: 'Mørkere enn resten' }, default: tone, showIf: isPhoto },
   { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Hele motivet mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: area, showIf: isPhoto },
@@ -60,12 +60,14 @@ export const fillFields = (key, { share = false, when = () => true } = {}) => {
  * Lager generate(ctx) for et mønster.
  * @param {object} o
  *   parts: lagene i tegningen, [[nøkkel, navn, farge], …]. Det første er hovedlaget.
- *   make(p, b, { size, alone }): tegner i rammen b og gir { [nøkkel]: polylines, cells }. alone: ett motiv som fyller rammen.
+ *   make(p, b, { size, alone, avoid }): tegner i rammen b og gir { [nøkkel]: polylines, cells }. alone: ett motiv som fyller rammen.
+ *   avoid: { x, y, w, h } der fotoet ligger, så hele figurer kan legges utenom.
  *   Med feltene fra lightFields gir make også solids: legemene som skyggelegges (core/shade.js), og eventuelt shadow: ferdige skyggestreker.
  *   photoRelief: valg til relief() for feltene som er lest i et foto, så de også kan skyggelegges.
+ *   read: egen lesing av fotoet, med samme svar som readSurface (core/culturePhoto.js).
  *   kind: navnet på det som leses, til info-boksen. fillKey, seedKey: navnene på parametrene. minCell: minste felt i fotoet (mm). joined: se subjectMask
  */
-export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2.5, joined = false, photoRelief = null }) {
+export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2.5, joined = false, photoRelief = null, read = readSurface }) {
   return function generate(ctx) {
     const p = ctx.params;
     const b = ctx.boundsMm;
@@ -88,7 +90,7 @@ export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2
         shade[last] = [...(q.shadow ?? []), ...shade[last]];
       }
     } else {
-      const got = readSurface(p, b, ctx.imageSampler, { kind, gap: 0.4, minSize: minCell, cells: p[fillKey] !== 'none' || (photoRelief && isLit(p)), joined, progress: ctx.progress });
+      const got = read(p, b, ctx.imageSampler, { kind, gap: 0.4, minSize: minCell, cells: p[fillKey] !== 'none' || (photoRelief && isLit(p)), joined, progress: ctx.progress });
       info = got.info;
       lists = [[...got.rims, ...got.main], got.side, got.fine];
       if (p.fiction !== 'split') cells = withHoles(got.cells);
@@ -97,7 +99,7 @@ export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2
         // Den fiktive halvdelen legges over motivet i fotoet, så de to sidene møtes
         const split = p.fiction === 'split';
         const [x0, y0, x1, y1] = split ? subjectBox(got) : [box.x, box.y, box.x + box.w, box.y + box.h];
-        const q = make(p, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, { size: got.size, alone: split });
+        const q = make(p, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, { size: got.size, alone: split, avoid: split ? null : got.place });
         return divide(parts.flatMap(([key]) => q[key] ?? []), (x, y) => x >= box.x && y >= box.y && x <= box.x + box.w && y <= box.y + box.h, 0.6).yes;
       }));
     }

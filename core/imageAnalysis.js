@@ -287,6 +287,13 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       p.whiteThreshold = Math.max(paperDark, st.highKey ? 0.02 : 0.04);
       notes.push(`Rutestørrelse ${num(p.cellSizeMm)} mm.`);
       break;
+    case 'photoTiles':
+      p.minCellMm = round(clamp(short / (st.edgeDensity > 0.15 ? 75 : 60), 1.8, 5), 0.1);
+      p.splitAt = round(st.flat ? 0.07 : 0.12, 0.005);
+      p.toneCurve = toneCurve;
+      p.whiteThreshold = Math.max(paperDark, st.highKey ? 0.02 : 0.05);
+      notes.push(`Rutestørrelse ${num(p.minCellMm)} mm.`);
+      break;
     case 'stippling':
     case 'tspArt': {
       // Omtrent 1 punkt per mm² helt sort flate
@@ -428,6 +435,7 @@ export function rankAlgorithms(st) {
     set('tspArt', k * (clean ? 0.75 : 0.45), 'én sammenhengende linje');
     set('charcoalGuide', k * (clean ? 0.65 : 0.5), 'tynne streker du tegner over med kull');
     set('halftone', k * (st.flat ? 0.85 : 0.65), st.flat ? 'lite kontrast: tydelige prikker i raster' : 'prikker i raster');
+    set('photoTiles', k * 0.6, 'ruter eller fliser etter tonen');
     set('squiggleCam', k * (st.std > 0.2 ? 0.7 : 0.5), 'bølgelinjer etter tonen');
     set('photoSketch', k * (st.edgeDensity > 0.05 ? 0.75 : 0.55), 'tegner kontur og skygge');
     set('imageTopography', k * (st.flat ? 0.6 : 0.45), 'høydekurver etter tonen');
@@ -456,15 +464,26 @@ export const IMAGE_NEEDS = {
   cracks: 'Beste bilde: tørr leire eller is, tatt rett mot flaten. Lavt lys fra siden får fram sprekkene.',
   cobbles: 'Beste bilde: brostein tatt rett ovenfra. Lavt lys fra siden, eller mørke og fuktige fuger, gjør dem tydelige.',
   stone: 'Beste bilde: ren stein tatt rett mot flaten, i jevnt lys. Våt stein viser årene tydeligst.',
+  paintedMarble: 'Beste bilde: en marmorplate, en søyle eller en marmorert flate, tatt rett forfra i jevnt lys uten gjenskinn.',
+  inkBlot: 'Beste bilde: en svart form på hvit bunn, tegnet i Krita eller Procreate, eller tusj på hvitt papir i jevnt lys.',
+  graining: 'Beste bilde: en ådret dør, et møbel eller en planke, tatt rett forfra i jevnt lys uten gjenskinn i lakken.',
+  marbling: 'Beste bilde: marmorert papir, suminagashi eller stoff, tatt rett ovenfra i jevnt lys, med tydelig forskjell på fargene.',
   water: 'Beste bilde: vann med tydelige lyse og mørke felt, skarpt og uten mye annet i bildet.',
   beetleTracks: 'Beste bilde: innsiden av barken eller veden under, tatt rett mot flaten i lavt lys fra siden.',
   lichen: 'Beste bilde: stein med lav, tatt rett mot flaten i jevnt lys. Tørr lav skiller seg best fra steinen.',
   shells: 'Beste bilde: ett skjell mot en rolig bakgrunn, i lavt lys fra siden, så ribbene kaster skygge.',
   feathers: 'Beste bilde: én fjær mot en rolig bakgrunn med en annen farge, tatt rett ovenfra i jevnt lys.',
+  rockArt: 'Beste bilde: tatt rett mot berget i lavt lys fra siden, morgen eller kveld, så furene får skygge. Gå aldri på ristningene.',
+  coins: 'Beste bilde: én mynt rett ovenfra, uten blits, med mykt lys fra siden og en rolig bakgrunn.',
+  woodCarving: 'Beste bilde: rett forfra, med mykt lys fra siden, så snittene får skygge. Unngå blits.',
   seaUrchins: 'Beste bilde: ett dyr rett ovenfra mot en rolig bakgrunn i en annen tone. Skall uten pigger leses best, i skrått lys.',
   skeletons: 'Beste bilde: lyse knokler mot en mørk og rolig bakgrunn, skarpt og i jevnt lys.',
   cones: 'Beste bilde: én kongle mot en rolig bakgrunn, i jevnt lys, tatt rett fra siden eller rett på stilken.',
   leafVeins: 'Beste bilde: ett blad holdt mot lyset, rett forfra, eller lagt på et lysbord eller hvitt papir.',
+  bark: 'Beste bilde: bark tatt rett mot stammen, skarpt og nært. Lavt lys fra siden får fram sprekkene.',
+  succulents: 'Beste bilde: én plante rett ovenfra mot en rolig bakgrunn, i jevnt lys uten harde skygger.',
+  gills: 'Beste bilde: undersiden av én sopp mot en mørk, rolig bakgrunn, i lavt lys fra siden.',
+  ferns: 'Beste bilde: ett bregneblad lagt flatt på hvitt papir eller et lysbord, tatt rett ovenfra.',
   seedHeads: 'Beste bilde: tørre planter mot lys himmel eller snø, skarpt og uten rot bak.',
   centerline: 'Beste bilde: strektegning, gravyr eller håndskrift med mørke linjer på lys bakgrunn.',
   vectorize: 'Beste bilde: tydelige flater og kanter, få farger. Logoer, silhuetter og illustrasjoner.',
@@ -472,6 +491,7 @@ export const IMAGE_NEEDS = {
   stippling: 'Beste bilde: tydelig lys og skygge og ren hvit bakgrunn. Grå, strukturert bakgrunn gir prikker overalt (bruk rens av løse prikker).',
   tspArt: 'Beste bilde: sterk kontrast og ren bakgrunn. Motivet bør fylle bildet.',
   halftone: 'Beste bilde: myke overganger med både mørke og lyse partier. Bleke bilder: hev svartpunktet i tonekurven.',
+  photoTiles: 'Beste bilde: tydelig motiv og rolig bakgrunn. Mye struktur i hele bildet gir bare små ruter.',
   spiralPortrait: 'Beste bilde: ansikt eller motiv midt i bildet, sterk kontrast.',
   concentricRings: 'Beste bilde: motiv midt i bildet, sterk kontrast.',
   squiggleCam: 'Beste bilde: portrett eller motiv med store mørke og lyse felt.',

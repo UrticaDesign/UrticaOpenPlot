@@ -151,7 +151,7 @@ export function withShade(request, change, metaOf, bare = false) {
   const list = request.stack ?? [{ generatorId: request.generatorId, params: request.params }];
   const entries = list.map((e) => ({ ...e, meta: metaOf(e.generatorId), active: false }));
   const { params } = linkShade(globals, entries, 'globals');
-  const next = entries.map((e) => ({ ...e.params, ...params.get(e), ...(bare && hasOwnShade(e.meta, e.params) && { shade: 'none' }) }));
+  const next = entries.map((e) => ({ ...e.params, ...params.get(e), ...(bare && { layerFills: undefined }), ...(bare && hasOwnShade(e.meta, e.params) && { shade: 'none' }) }));
   return {
     ...request,
     globals,

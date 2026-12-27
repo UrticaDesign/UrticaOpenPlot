@@ -30,7 +30,7 @@ const rime = (p) => shaped(p) && p.kind === 'frost';
 export const meta = {
   id: 'cracks',
   name: 'Sprekker i leire og is',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av sprekkene» bestemmer i stedet
   usesImage: photo,
   wholeSheet: surfaceGrows,
@@ -76,7 +76,7 @@ export const meta = {
 
     { type: 'heading', label: 'Lese sprekkene i fotoet' },
     { key: 'cellsFromPhoto', label: 'Tegn det som er lest, som', type: 'select', options: ['lines', 'cells'], labels: { lines: 'Sprekkene, som enkle streker', cells: 'Flakene, som lukkede former' }, default: 'lines', showIf: photo },
-    { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
+    { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, showIf: photo },
     { key: 'tone', label: 'Linjene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn resten', dark: 'Mørkere enn resten' }, default: 'auto', showIf: photo },
     { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Hele motivet mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: 'whole', showIf: photo },

@@ -33,7 +33,7 @@ export const meta = {
     { key: 'minPatchMm2', label: 'Minste fargeklatt (mm²)', type: 'range', min: 0.2, max: 400, step: 0.2, default: 20, help: 'Mindre klatter slås sammen med naboen, så det blir færre tråder.' },
 
     { type: 'heading', label: 'Fine detaljer' },
-    { key: 'fineLines', label: 'Fine streker fra bildet', type: 'range', min: 0, max: 1, step: 0.01, default: 0, help: 'Tar med øyne, hår, sprekker og mønster som fargeklattene ikke viser. Hver strek henger fast i laget med en kort bro, og linjen går tilbake over streken. 0 gir ingen.' },
+    { key: 'fineLines', label: 'Fine streker fra bildet (alle ← → ingen)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0, help: 'Tar med øyne, hår, sprekker og mønster som fargeklattene ikke viser. Hver strek henger fast i laget med en kort bro, og linjen går tilbake over streken. 0 gir ingen.' },
     { key: 'fineLineMm', label: 'Korteste fine strek (mm)', type: 'range', min: 0.3, max: 10, step: 0.1, default: 1.2, showIf: { fineLines: (v) => v > 0 } },
     { key: 'fineReachMm', label: 'Lengste bro til en fin strek (mm)', type: 'range', min: 0.5, max: 15, step: 0.1, default: 3, showIf: { fineLines: (v) => v > 0 }, help: 'Streker som ligger lenger unna enn dette, tas ikke med.' },
     { key: 'toneFollow', label: 'Linjene følger lys og skygge i klatten', type: 'range', min: 0, max: 1, step: 0.01, default: 0, help: 'Linjene ligger tettere der motivet er mørkt og mer åpent der det er lyst, også innenfor samme farge.' },
