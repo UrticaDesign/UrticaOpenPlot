@@ -236,7 +236,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       }
     }
     // Håndtegnet uttrykk legges på når alt annet er på plass (av som standard)
-    copies.push(applyHandDrawn(layers, globals, runSeed));
+    copies.push(applyHandDrawn(layers, globals, runSeed, { bounds: wholeBounds, hands: entries.map((e) => e.hand) }));
   }
   if (shaped && !tiles) fit.shapeBox = extentOf([{ polylines: shapeWallFor(globals, wholeBounds, seed, true)?.rings || [] }]);
   // Etikettene og den rå tegningen får egne lag, med samme nummer i alle kopiene
@@ -245,7 +245,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     lists.forEach((polylines, c) => copies[c].push({ layerIndex: idx, color: colors[idx % colors.length], ...props, polylines }));
   };
   // Etiketter og ramme tegnes med samme hånd
-  const byHand = (polylines) => (handOn(globals) ? applyHandDrawn([{ layerIndex: 0, polylines }], { ...globals, handLayers: 'all' }, hashSeed(seed, 77))[0].polylines : polylines);
+  const byHand = (polylines) => (handOn(globals) ? applyHandDrawn([{ layerIndex: 0, polylines }], { ...globals, handLayers: 'all', handParts: 'all', handFade: 'all', handGuides: false }, hashSeed(seed, 77))[0].polylines : polylines);
   if (labels.length) extraLayer(labels.map(byHand), { name: 'Etiketter' });
   if (tiles && globals.tileEdges) extraLayer(copies.map(() => tileEdges(tiles)), { name: 'Kanten på flisene (bare på skjermen)', color: '#c9a227', screenOnly: true });
   if (raws.length) extraLayer(raws, { name: 'Rå tegning (bare på skjermen)', color: '#c4c4c4', screenOnly: true });

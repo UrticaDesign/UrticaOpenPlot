@@ -435,21 +435,30 @@ You can use your own shape from an SVG file or an image. A black shape on a whit
 
 ### Make it look hand-drawn {#handtegnet}
 
-[[Håndtegnet uttrykk]] works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
+[[Håndtegnet uttrykk]] is a module of its own in the panel. It works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
 
-1. Open [[Håndtegnet uttrykk]] and choose a hand under [[Tegnet med]].
-2. Adjust [[Hvor håndtegnet (%)]].
-3. Under [[🛠 Alle innstillinger]] you can control wobble, corners, gaps and curls separately, and choose which layer it applies to.
+1. Open [[Velg hånd]] and choose under [[Tegnet med]].
+2. Adjust [[Hvor håndtegnet (%)]]. [[Variant av hånden]] gives the same lines in a slightly different way, and [[🎲 Overrask meg]] mixes two hands.
+3. Under [[🛠 Alle innstillinger]] everything can be adjusted separately.
 
 | Hand | What the lines look like |
 |---|---|
 | [[Rolig hånd]] | A little life, and the corners almost meet |
 | [[Rask skisse]] | Run past the corners, and many are drawn twice |
 | [[Leken og løs]] | Sway, have gaps where the pen lifts, and get a curl here and there |
+| [[Arkitektskisse]] | Straight, cross at the corners, with thin construction lines in their own layer |
+| [[Rask gest]] | Round corners, fewer details and a hook where the pen lifts |
+| [[Barnetegning]] | Big wobbles and shapes that do not quite close |
+| [[Skjelvende hånd]] | Tight, fine tremor and short strokes |
+| [[Fjærpenn og blekk]] | Widest in the middle of the stroke |
+
+The other parts of the module are [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] and [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] can be everything, only the lines, or only fill and shading. With [[Hvor det er løsest]] the drawing can go from precise to loose across the sheet.
+
+When several drawings lie on top of each other, each can have its own hand. Choose it in the list of layers.
 
 Loose, open shading is a separate choice. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] and [[Lekne løkker og krøller]] are found both under [[Skyggelegging]] in the nature patterns and under [[Fyllmønster]] in [[Fyll og skravering]].
 
-> A quick sketch uses more ink and takes longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
+> Quick sketch and quill use more ink and take longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
 
 ### Change the strokes {#streker}
 

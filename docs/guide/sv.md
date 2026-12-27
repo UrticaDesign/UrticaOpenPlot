@@ -435,21 +435,30 @@ Du kan använda en egen form från en SVG-fil eller en bild. En svart form på v
 
 ### Få det att se handritat ut {#handtegnet}
 
-[[Håndtegnet uttrykk]] fungerar på allt som ritas, oavsett algoritm: mönster, fyllning, skugga, text och ram.
+[[Håndtegnet uttrykk]] är en egen modul i panelen. Den fungerar på allt som ritas, oavsett algoritm: mönster, fyllning, skugga, text och ram.
 
-1. Öppna [[Håndtegnet uttrykk]] och välj en hand under [[Tegnet med]].
-2. Justera [[Hvor håndtegnet (%)]].
-3. Under [[🛠 Alle innstillinger]] kan du styra darrning, hörn, luft och krusiduller var för sig och välja vilket lager det gäller för.
+1. Öppna [[Velg hånd]] och välj under [[Tegnet med]].
+2. Justera [[Hvor håndtegnet (%)]]. [[Variant av hånden]] ger samma streck på ett lite annat sätt, och [[🎲 Overrask meg]] blandar två händer.
+3. Under [[🛠 Alle innstillinger]] kan allt justeras var för sig.
 
 | Hand | Så blir strecken |
 |---|---|
 | [[Rolig hånd]] | Lever lite, och hörnen möts nästan |
 | [[Rask skisse]] | Går förbi hörnen, och många ritas två gånger |
 | [[Leken og løs]] | Svänger, har luft där pennan lyfts och får en krusidull här och där |
+| [[Arkitektskisse]] | Raka, korsar varandra i hörnen och har tunna hjälpstreck i ett eget lager |
+| [[Rask gest]] | Runda hörn, färre detaljer och en krok där pennan lyfts |
+| [[Barnetegning]] | Stora svängar och former som inte riktigt går ihop |
+| [[Skjelvende hånd]] | Tät, fin darrning och korta drag |
+| [[Fjærpenn og blekk]] | Bredast mitt i draget |
+
+Modulens andra delar är [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] och [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kan vara allt, bara strecken eller bara fyllning och skugga. Med [[Hvor det er løsest]] kan teckningen gå från precis till lös över arket.
+
+Ligger flera teckningar ovanpå varandra kan var och en få sin egen hand. Välj den i listan över lagren.
 
 Lös och öppen skugga väljer du för sig. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] och [[Lekne løkker og krøller]] finns både under [[Skyggelegging]] i naturmönstren och under [[Fyllmønster]] i [[Fyll og skravering]].
 
-> En snabb skiss använder mer bläck och tar längre tid, eftersom många streck ritas två gånger. Använd [[Rolig hånd]] eller [[Av]] när linjerna ska skäras eller passa ihop exakt.
+> Snabb skiss och fjäderpenna använder mer bläck och tar längre tid, eftersom många streck ritas två gånger. Använd [[Rolig hånd]] eller [[Av]] när linjerna ska skäras eller passa ihop exakt.
 
 ### Ändra strecken {#streker}
 
