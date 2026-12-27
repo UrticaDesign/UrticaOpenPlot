@@ -89,6 +89,7 @@ export const OWN_FILLS = {
   turtleShell: plain('shellFill', 'shellFillSpacingMm', 'shellFillAngleDeg'),
   combs: plain('combFill', 'combFillSpacingMm', 'combFillAngleDeg'),
   corals: plain('coralFill', 'coralFillSpacingMm', 'coralFillAngleDeg'),
+  jellyfish: plain('jellyFill', 'jellyFillSpacingMm', 'jellyFillAngleDeg'),
   rockArt: plain('rockFill', 'rockFillSpacingMm', 'rockFillAngleDeg'),
   coins: plain('coinFill', 'coinFillSpacingMm', 'coinFillAngleDeg'),
   woodCarving: plain('carvingFill', 'carvingFillSpacingMm', 'carvingFillAngleDeg'),

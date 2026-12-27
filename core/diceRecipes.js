@@ -948,6 +948,16 @@ export const DICE_RECIPES = {
     { kind: 'seafan', form: 'whole', sizeMm: [4, 6] },
     { kind: 'lophelia', form: 'whole', sizeMm: [15, 21], strokeMm: [0.9, 1.1] },
   ] },
+  jellyfish: { base: { jellyVariation: [1, 99] }, sets: [
+    { species: 'moon', count: 1, pulsePct: [10, 60], strokeMm: [0.9, 1.1] },
+    { species: 'moon', view: 'top', count: 1, strokeMm: [0.9, 1.1] },
+    { species: of('lion', 'blue'), count: 1, detail: '2', pulsePct: [15, 55], driftDeg: [-20, 20] },
+    { species: 'compass', count: 1, pulsePct: [15, 60], driftDeg: [-20, 20] },
+    { species: of('barrel', 'crown'), count: 1, pulsePct: [10, 50], driftDeg: [-15, 15] },
+    { species: 'gooseberry', count: 1, driftDeg: [-20, 20] },
+    { species: 'moon', count: of(5, 7, 9), detail: '2', pulsePct: [30, 60] },
+    { species: 'mixed', count: of(6, 8), detail: '2', pulsePct: [25, 50] },
+  ] },
   rockArt: { base: { rockVariation: [1, 99] }, sets: [
     { figure: of('farmers', 'hunters'), count: [12, 18], look: of('peck', 'outline') },
     { figure: of('ship', 'lateShip'), count: 1, look: 'peck' },

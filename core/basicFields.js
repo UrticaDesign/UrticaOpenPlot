@@ -78,6 +78,7 @@ export const BASIC_FIELDS = {
   turtleShell: F('species detail count marks ringMm shellVariation fantasy shade'),
   combs: F('kind form detail cellMm filledPct combVariation fantasy shade'),
   corals: F('kind form detail sizeMm densePct coralVariation fantasy shade'),
+  jellyfish: F('species view detail count pulsePct reachPct jellyVariation fantasy shade'),
   skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation natural unfold fantasy fantasyForm fiction photoPct sensitivity leafFill'),
   seedHeads: F('source species detail count seedVariation fantasy fiction photoPct threshold thickMm seedFill dew'),

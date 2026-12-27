@@ -57,6 +57,7 @@ for (const [id, key, kinds] of [
   ['turtleShell', 'species', ['hermann', 'radiated', 'slider', 'green', 'loggerhead', 'leatherback']],
   ['combs', 'kind', ['bee', 'waspcomb', 'waspnest', 'waspcut', 'bumble']],
   ['corals', 'kind', ['brain', 'star', 'mushroom', 'staghorn', 'seafan', 'lophelia']],
+  ['jellyfish', 'species', ['moon', 'lion', 'blue', 'compass', 'barrel', 'crown', 'gooseberry']],
 ])
   test(`${id}: hvert detaljnivå gir en egen tegning`, () => {
     for (const kind of kinds) {

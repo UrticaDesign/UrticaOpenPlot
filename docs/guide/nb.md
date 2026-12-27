@@ -87,6 +87,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Skilpaddeskall | [[gen:turtleShell]] |
 | Bikaker, vepsebol og humlebol | [[gen:combs]] |
 | Koraller, fra hjernekorall til øyekorall | [[gen:corals]] |
+| Vannmenn og andre maneter (gopler) | [[gen:jellyfish]] |
 | Helleristninger: skip, dyr, hjul og fotsåler | [[gen:rockArt]] |
 | Gamle mynter og gullbrakteater | [[gen:coins]] |
 | Karveskurd, akantus og dyr i slyng | [[gen:woodCarving]] |
@@ -159,6 +160,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 - **[[gen:turtleShell]]:** Velg [[Art]], eller en samling. Hver plate har ringer etter som den har vokst, og [[Avstand mellom vekstringene (mm)]] bestemmer hvor tett de ligger. Høyre og venstre side blir aldri helt like.
 - **[[gen:combs]]:** Velg [[Slags bol]]. I bikaken ligger yngelen i midten, så pollen og så honning. [[Celler med innhold (%)]] på 0 gir en tom kake. Under [[🛠 Alle innstillinger]] styrer [[Andel store celler (%)]] hvor mange femkantede og sjukantede celler det blir.
 - **[[gen:corals]]:** Velg [[Slags korall]], og [[Størrelse på daler, kopper og greiner (mm)]]. Hjernekorall, stjernekorall og soppkorall er runde, mens hjortehornkorall, sjøvifte og øyekorall vokser oppover. [[Hvor tett den vokser (%)]] gir flere greiner eller kopper.
+- **[[gen:jellyfish]]:** Velg [[Art]]: glassmanet (vannmann), rød eller blå brennmanet, kompassmanet, lungemanet, kronemanet eller sjøstikkelsbær. Under [[Sett]] velger du om maneten vises fra siden mens den svømmer, eller rett ovenfra. [[Hvor sammentrukket klokka er (%)]] viser den utslått eller midt i et svømmetak, og [[Lengde på tentakler og munnarmer (%)]] gjør det som henger under, kortere eller lengre. Med [[Antall maneter]] får du en hel stim. Under [[🛠 Alle innstillinger]] kan du la strømmen dra tentaklene til siden. Tentaklene ligger i et eget lag, så de kan plottes med en tynnere penn.
 - **[[gen:rockArt]]:** Velg [[Motiv]]: bronsealderens bønder, steinalderens jegere, eller én figur alene. Under [[Slik er de laget]] velger du hugget, omriss, én strek per fure eller malt med rødt. [[Slitasje (%)]] lar vær og vind ta deler av figurene, og [[Slags fantasi]] gir spiraler, gjentatte omriss eller skip med bein. Med et foto velger du [[Fotoet viser]]: i skrått lys blir hver fure én strek, og malte figurer leses som flater. Helleristninger er fredet, så gå ikke på dem og bruk ikke kritt.
 - **[[gen:coins]]:** Velg [[Type]], og skriv din egen [[Tekst rundt kanten]]. [[Bord rundt motivet]] gir perler, tvunnet snor eller stemplede trekanter. Under [[🛠 Alle innstillinger]] kan du slite myntene, dele dem i to eller fire og dreie dem. Har du et foto av en mynt, velger du under [[Formene tegnes som]] om du vil ha omriss eller én strek langs midten.
 - **[[gen:woodCarving]]:** Velg [[Slags skjæring]]. Karveskurd kan ligge på en fjøl, et langt mangletre eller et rundt lokk, valgt under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestemmer hvor mange rosetter eller spiraler det blir plass til. [[Slags fantasi]] speiler mønsteret som i et kaleidoskop, virvler det eller får treet til å bølge.

@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '07c4ab324ece';
+const VERSION = 'dfb3ebb32689';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -89,6 +89,7 @@ const FILES = ["./",
   "core/imageShading.js",
   "core/imageStore.js",
   "core/inkBlot.js",
+  "core/jellyfish.js",
   "core/keyProfiles.js",
   "core/knockout.js",
   "core/knotFill.js",
@@ -293,6 +294,7 @@ const FILES = ["./",
   "generators/index.js",
   "generators/inkBlot.js",
   "generators/isometric.js",
+  "generators/jellyfish.js",
   "generators/jigsaw.js",
   "generators/joyPlot.js",
   "generators/lSystem.js",
@@ -454,6 +456,7 @@ const FILES = ["./",
   "docs/guide/thumbs/imageTopography.jpg",
   "docs/guide/thumbs/inkBlot.jpg",
   "docs/guide/thumbs/isometric.jpg",
+  "docs/guide/thumbs/jellyfish.jpg",
   "docs/guide/thumbs/jigsaw.jpg",
   "docs/guide/thumbs/joyPlot.jpg",
   "docs/guide/thumbs/lSystem.jpg",
