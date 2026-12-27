@@ -42,7 +42,7 @@ Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
-Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Das Feld öffnet sich nur, wenn du darauf drückst, und schließt sich wieder, wenn du den Algorithmus wechselst. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
 
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 
@@ -70,10 +70,15 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Pflastersteine in Bögen und Fächern | [[gen:cobbles]] |
 | Stein: Gneis, Marmor und Granit | [[gen:stone]] |
 | Ringe, Wellen und Spiegelung im Wasser | [[gen:water]] |
+| Ein Erdbeben, gemessen von einem echten Seismografen | [[gen:seismograph]] |
 | Gänge von Borkenkäfern | [[gen:beetleTracks]] |
 | Flechten auf Stein | [[gen:lichen]] |
 | Muscheln, Schnecken und Nautilus | [[gen:shells]] |
 | Tusche auf Wasser in Ringen, wie Suminagashi | [[gen:suminagashi]] |
+| Marmoriertes Papier mit gekämmten Wellen, Fächern und Schnörkeln | [[gen:marbling]] |
+| Gemalte Maserung auf Türen, Kommoden und Furnier | [[gen:graining]] |
+| Marmor auf Säulen, Böden, Wänden und Tischplatten gemalt | [[gen:paintedMarble]] |
+| Tintenkleckse, Spritzer, Tropfen und gefaltete Kleckse | [[gen:inkBlot]] |
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
 | Seeigel, Sanddollars und Seesterne | [[gen:seaUrchins]] |
@@ -132,13 +137,18 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:cobbles]]:** Wähle [[Leggemønster]] und [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] lässt die Steine alt aussehen, und [[Gress i fugene (%)]] setzt kleine Büschel in eine eigene Ebene. Ziehe an [[Fra virkelighet til fantasi (%)]], damit sich die Steine nach oben hin auflösen. Eigene Fotos gerade von oben bei flachem Seitenlicht aufnehmen.
 - **[[gen:stone]]:** Unter [[Slags stein]] wählst du Gneis, Quarzadern, glatten Fels, Marmor, Granit oder Kieselsteine. Im Gneis steuert [[Folder (%)]], wie stark sich die Lagen biegen, und [[Antall øyne av feltspat]] fügt große Kristalle ein. [[Fyll]] gibt den dunklen Lagen Ton. In eigenen Fotos von gebändertem Stein werden die Grenzen zwischen Hell und Dunkel gelesen; für Marmor wählst du Adern unter [[Tegn det som er lest, som]]. Unter [[Steinen sees]] lässt sich der Stein im Mikroskop zeigen, als Dünnschliff. Wähle [[Bergart i tynnslipet]], mische die Minerale selbst oder zeichne Proben jedes Minerals mit Namen. [[Drei bordet i mikroskopet (°)]] macht einige Körner dunkel und andere hell, und jede Farbe liegt in einer eigenen Ebene. In eigenen Mikroskopfotos werden die Körner nach der Farbe gelesen.
 - **[[gen:water]]:** Unter [[Vannet viser]] wählst du Ringe von Tropfen, Kräuselwellen, eine Spiegelung oder das Lichtmuster am Grund. Wo sich Ringe treffen, addieren sich die Wellen. In der Spiegelung löst [[Uro i vannet (%)]] die Stämme stärker auf. [[Fyll]] schraffiert die Wellenberge. Eigene Fotos wirken am besten, wenn das Wasser deutliche helle und dunkle Felder hat.
+- **[[gen:seismograph]]:** Wähle ein bekanntes Erdbeben unter [[Jordskjelv]], dann geht es auch ohne Internet. Für ein eigenes Datum wählst du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] und [[Lengde]] und drückst [[Hent målinger]]. [[Nyeste dag]] holt den letzten ganzen Tag, den die Station geliefert hat, meist einige Tage alt, und [[Finn jordskjelv denne dagen]] zeigt, was geschehen ist. Die Messungen reichen bis 1988 zurück. Unter [[Tegnes som]] wählst du Papiertrommel, Kammlinien, Spirale, drei Richtungen oder den Weg des Bodens. Die Quelle wird von selbst auf das Blatt geschrieben und sollte stehen bleiben, wenn die Zeichnung geteilt oder verkauft wird.
 - **[[gen:beetleTracks]]:** Unter [[Slags barkbille]] wird die Art gewählt. Jede hat ihr eigenes Muster: Stern, Spazierstock, Möwe oder Fächer. [[Lengde på larvegangene (%)]] und [[Antall larver (%)]] machen das Muster dichter. Stufe 4 zeichnet auch die Holzfasern, auf einer eigenen Ebene. Eigene Fotos gerade auf die Rinde und in flachem Seitenlicht aufnehmen.
 - **[[gen:lichen]]:** Unter [[Slags lav]] stehen Landkartenflechte, Ringflechte und Blattflechte zur Wahl. [[Hvor mye av steinen som er dekket (%)]] bestimmt, ob die Flecken zu einer Karte zusammenwachsen. [[Bredde på den svarte kanten (mm)]] macht die Grenzen dicker. Geschlossene Flecken lassen sich mit [[Fyll]] füllen.
-- **[[gen:shells]]:** Unter [[Slags skjell]] wird die Art gewählt, oder verschiedene Muscheln auf einem Blatt. [[Alder (%)]], [[Bredde (%)]] und [[Slitt av havet (%)]] ergeben natürliche Unterschiede, und [[Slags fantasi]] ergibt Stacheln, lose Spiralen und gekräuselte Ränder. Mit [[Skyggelegging]] lässt sich die Lichtquelle frei verschieben: „☀ Licht“ auf der Zeichnung drücken. [[Plassering]] legt sie in Reihen oder verstreut wie am Strand. [[Antall vekstlinjer]] ergibt einen hellen oder dunklen Ton. Eigene Fotos gelingen am besten mit einer Muschel vor ruhigem Hintergrund.
+- **[[gen:shells]]:** Unter [[Slags skjell]] wird die Art gewählt, oder verschiedene Muscheln auf einem Blatt. [[Tegnemåte]] wechselt zwischen naturgetreuen Muscheln, mit kurzen Strichen nach Licht und Farbe, und einfachen, klaren Linien. [[Alder (%)]], [[Bredde (%)]] und [[Slitt av havet (%)]] ergeben natürliche Unterschiede, und [[Slags fantasi]] ergibt Stacheln, lose Spiralen und gekräuselte Ränder. Mit [[Skyggelegging]] lässt sich die Lichtquelle frei verschieben: „☀ Licht“ auf der Zeichnung drücken. [[Plassering]] legt sie in Reihen oder verstreut wie am Strand. [[Antall vekstlinjer]] ergibt einen hellen oder dunklen Ton. Eigene Fotos gelingen am besten mit einer Muschel vor ruhigem Hintergrund.
 - **[[gen:suminagashi]]:** Wähle die Anzahl der [[Steder det dryppes blekk]] und [[Blekkringer på hvert sted]]. [[Pust over vannet (%)]] biegt die Ringe, und [[Drag gjennom ringene]] zieht sie aus wie mit einem Haar oder einem Fächer. Die Ringe kreuzen sich nie. Wähle das Foto unter [[Ringene viser]], dann gibt es mehr Striche, wo das Bild dunkel ist.
-- **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
+- **[[gen:marbling]]:** Unter [[Mønster]] ein benanntes Muster wählen, zum Beispiel Nonpareil, Pfau oder Schnörkel. [[Størrelse på dråpene (mm)]] und [[Avstand mellom tennene i kammen (mm)]] ergeben grobe oder feine Muster, und [[Hvor langt kammen drar fargen (%)]] macht die Bögen tiefer. Jede Farbe bekommt eine eigene Ebene. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von marmoriertem Papier lesen, oder ein eigenes Foto wird mit den Linien gezeichnet.
+- **[[gen:graining]]:** [[Treslag eller pynt]] wählen und worauf [[Ådringen ligger på]], zum Beispiel eine Tür, eine Kommode oder gespiegeltes Furnier. [[Avstand mellom årene (mm)]] ergibt grobe oder feine Maserung, und [[Slitt kam (%)]] lässt kleine Lücken in den Linien. Unter [[Ådringen kommer fra]] lässt sich die Maserung aus einem Foto einer bemalten Fläche lesen, oder ein eigenes Foto wird mit der Maserung gezeichnet.
+- **[[gen:paintedMarble]]:** [[Slags marmor]] wählen und worauf [[Marmoren er malt på]], zum Beispiel Säulen, ein Schachbrettboden oder eine Tischplatte. [[Den andre marmoren]] kommt in Sockeln, Rahmen und jeder zweiten Fliese vor. [[Slør i bunnen (%)]] macht den Grund heller oder dunkler. Unter [[Marmoren kommer fra]] lassen sich die Adern aus einem Foto von Marmor lesen, oder ein eigenes Foto wird im Marmor gezeichnet.
+- **[[gen:inkBlot]]:** [[Slags klatt]] wählen, zum Beispiel Tropfen, laufende Tinte oder gefaltetes Papier. [[Fyll i klatten]] kann der Tiefe der Tinte folgen, mit den meisten Strichen dort, wo sie dunkel ist. [[Ringer rundt klatten]] und [[Mønster i bakgrunnen]] ergeben den Rest des Bildes, auch um einen ganz weißen Klecks. Unter [[Klatten kommer fra]] wird eine eigene Form aus Krita, Procreate, von Papier oder aus einem Foto gelesen, und [[Grense mellom blekk og papir]] bestimmt, wie viel dazugehört. [[Bruk klatten som form for et annet mønster]] macht den Klecks zum Rahmen für alles andere.
+- **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Tegnemåte]] wechselt zwischen einer naturgetreuen Feder, mit Fahne in kleinen Büscheln und weichen Daunen, und einer einfachen mit geschlossenem Umriss. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
 - **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln.
-- **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
+- **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Am Anfang ist die Schale ohne Stacheln. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
 - **[[gen:rockArt]]:** [[Motiv]] wählen: Bauern der Bronzezeit, Jäger der Steinzeit oder eine einzelne Figur. Unter [[Slik er de laget]] stehen gepickt, Umriss, eine Linie pro Rille oder rot bemalt zur Wahl. [[Slitasje (%)]] lässt Wind und Wetter Teile der Figuren abtragen, und [[Slags fantasi]] ergibt Spiralen, wiederholte Umrisse oder Schiffe mit Beinen. Bei einem Foto [[Fotoet viser]] wählen: Bei seitlichem Licht wird jede Rille eine Linie, gemalte Figuren werden als Flächen gelesen. Felsritzungen stehen unter Schutz, also nicht betreten und keine Kreide verwenden.
 - **[[gen:coins]]:** [[Type]] wählen und einen eigenen [[Tekst rundt kanten]] schreiben. [[Bord rundt motivet]] ergibt Perlen, eine gedrehte Schnur oder gestempelte Dreiecke. Unter [[🛠 Alle innstillinger]] lassen sich die Münzen abnutzen, halbieren oder vierteln und drehen. Bei einem Foto einer Münze unter [[Formene tegnes som]] wählen, ob Umrisse oder eine Linie entlang der Mitte entstehen.
 - **[[gen:woodCarving]]:** [[Slags skjæring]] wählen. Kerbschnitt liegt auf einem Brett, einem langen Mangelbrett oder einem runden Deckel, wählbar unter [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestimmt, wie viele Rosetten oder Spiralen Platz haben. [[Slags fantasi]] spiegelt das Muster wie in einem Kaleidoskop, verwirbelt es oder lässt das Holz sich wellen.
@@ -431,16 +441,21 @@ Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und P
 
 ### Stift wählen {#pennvalg}
 
-Unter [[Penntype, pensel og maling]] wählst du, was im Plotter steckt. Die Wahl setzt passende Werte und gibt Ratschläge. [[Pennetykkelse (mm)]] wählst du unter [[Penn, lag & forhåndsvisning]]. Miss am besten an einem Probestrich.
+Unter [[Penner og lag]] findest du alles über die Stifte an einem Ort. Wähle zuerst unter [[Penntype]], was im Plotter steckt. Die Wahl setzt passende Werte und gibt Ratschläge. Gib dann die Breite in [[Pennetykkelse (mm)]] ein, von 0,001 bis 100 mm mit bis zu drei Dezimalstellen. Miss am besten an einem Probestrich.
+
+Die Taste [[⇢ Luft]] bei der Zeichnung zeigt, wo sich der Stift bewegt, ohne zu zeichnen. Sie ist derselbe Schalter wie [[Vis luftbevegelser (pen-up)]] in [[Penner og lag]], du musst sie also nur an einer Stelle ein- oder ausschalten.
+
+Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]] ein. Dann siehst du, wie viel von jedem Stift die Zeichnung verbraucht.
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
 
 ### Mehrere Farben verwenden {#farger}
 
-1. Erhöhe [[Antall lag]] unter [[Penn, lag & forhåndsvisning]].
+1. Erhöhe [[Antall lag]] unter [[Penner og lag]].
 2. Wähle für jede Ebene eine Farbe, oder wähle ein fertiges Stiftset.
-3. Wähle [[Lagfordeling (hvilken penn tegner hva)]], wenn die Farben anders verteilt werden sollen, zum Beispiel jede zweite Linie oder in Zonen.
-4. Schalte [[Registreringsmerker (på hvert lag)]] unter [[Ramme & merker]] ein, wenn die Stifte genau treffen müssen.
+3. Sind die Stifte unterschiedlich breit, gib die Breite neben der Farbe ein. Ein leeres Feld bedeutet dieselbe Breite wie in [[Pennetykkelse (mm)]].
+4. Wähle [[Lagfordeling (hvilken penn tegner hva)]], wenn die Farben anders verteilt werden sollen, zum Beispiel jede zweite Linie oder in Zonen.
+5. Schalte [[Registreringsmerker (på hvert lag)]] unter [[Ramme & merker]] ein, wenn die Stifte genau treffen müssen.
 
 Drücke in der Übersicht auf dem Blatt auf eine Ebene, um sie auf dem Bildschirm auszublenden. Die Datei enthält immer alle Ebenen.
 
@@ -500,6 +515,8 @@ Bei [[gen:celticKnot]] kannst du [[Inni båndet]], [[Rommene mellom båndene]] o
 
 Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] und [[gen:lowPoly]]. Schalte die Füllung im Panel des Musters ein und klicke auf [[Flere valg for fyllet]], um Luft zum Rand zu lassen, die Dichte zu variieren oder nur einige Felder zu füllen. [[Hva fylles]] steht dann auf [[Mønsterets egne felt (fliser, ruter, celler …)]].
 
+Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene in der Zeichnung an, oder wähle sie unter [[Fyllet gjelder]] oben in [[Fyll og skravering]]. Klicke auf [[▨ Endre fyllet]], dann gelten die Optionen nur für diese Ebene. Ebenen mit eigener Füllung sind mit ✎ markiert. [[↺ Bruk samme fyll som alle lag]] holt die gemeinsame Füllung zurück. Bei [[gen:celticKnot]] können das Band und die Räume zwischen den Bändern verschiedene Füllungen haben.
+
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
@@ -516,7 +533,7 @@ Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]],
 
 ## Pinsel und Farbe {#maling}
 
-1. Wähle Pinsel, Pinselstift oder Tauchfeder als [[Penntype]] unter [[Penntype, pensel og maling]].
+1. Wähle Pinsel, Pinselstift oder Tauchfeder als [[Penntype]] unter [[Penner og lag]].
 2. Schalte [[Dypp pennen i kar med maling eller blekk]] ein.
 3. Wähle, wie oft der Plotter eintauchen soll. 40 bis 80 mm Strich passen für eine Tauchfeder, 100 bis 250 mm für einen Pinsel mit Aquarellfarbe.
 4. Wähle, wo die Näpfe stehen. Sie müssen in Reichweite des Plotters, aber außerhalb der Zeichnung stehen. [[⇲ Gjør plass til karene i margen]] vergrößert den Rand gerade genug.
@@ -556,7 +573,7 @@ Drücke auf [[▶ Simuler]]. Der Punkt zeigt den Stift: rot, wenn er zeichnet, u
 | Taste | Knopf | Wofür |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotten aus Inkscape. Richtige Maße in Millimetern und eine Ebene pro Stift. |
-| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt steht groß „PDF“, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
+| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt stehen der Name Urtica OpenPlot, das Logo und „PDF“ auf einem orangen Feld, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
 | 3 | [[PNG]] | Zeigen oder teilen. |
 
 [[Mer ▾]] bietet weitere Formate: PDF nur mit der Zeichnung, eine SVG pro Ebene, G-code, HPGL, DXF und mehrere Dateien zusammen in einer Zip-Datei. Die Einstellungen dafür stehen unter [[Eksport til andre formater]].
@@ -670,6 +687,7 @@ Drücke oben auf [[📲 Installer]]. Dort stehen die Schritte für deinen Browse
 Das Programm hat keine Anmeldung und keine Nachverfolgung. Bilder, Ton, Schriften und Einstellungen bleiben im Browser. Es gibt zwei Ausnahmen:
 
 - Die Ortssuche und [[Hent kartdata]] senden das Suchwort oder den Kartenausschnitt an OpenStreetMap.
+- [[Hent målinger]] und [[Nyeste dag]] senden Station und Datum an den offenen Speicher von EarthScope bei Amazon. [[Finn jordskjelv denne dagen]] sendet das Datum an den USGS.
 - [[🎤 Snakk inn]] kann den Ton je nach Browser an Google, Microsoft oder Apple senden.
 
 ### Bevor du eine Datei teilst {#delefil}

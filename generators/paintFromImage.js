@@ -2,7 +2,7 @@
 // Mal fra bilde: bildet deles i 3–8 malingsfarger, én per lag. Lyse, store flater males først
 // (også under de mørkere, så det ikke blir hvite glipper), mørke detaljer til slutt med en
 // smalere pensel. Strøkene følger formene, følger bildet eller ligger parallelt.
-// Dypping, skylling og tørkepauser styres av «Penntype, pensel og maling».
+// Dypping, skylling og tørkepauser styres av «Penner og lag».
 
 import { segmentImage, brushFill, boundaryPolylines, mixHint } from '../core/paintSegment.js';
 import { gaussianBlur } from '../core/imageFilters.js';

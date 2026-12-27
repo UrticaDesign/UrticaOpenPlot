@@ -42,7 +42,7 @@ At the bottom of each section you see how many settings are hidden. Click there 
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
 
-The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The blue “?” button on the drawing explains the buttons there.
+The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The box only opens when you press it, and closes again when you switch algorithm. The blue “?” button on the drawing explains the buttons there.
 
 ## Choose and adjust an algorithm {#algoritme}
 
@@ -70,10 +70,15 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Cobblestones in arches and fans | [[gen:cobbles]] |
 | Stone: gneiss, marble and granite | [[gen:stone]] |
 | Rings, waves and reflections in water | [[gen:water]] |
+| An earthquake, recorded by a real seismograph | [[gen:seismograph]] |
 | Galleries left by bark beetles | [[gen:beetleTracks]] |
 | Lichen on stone | [[gen:lichen]] |
 | Shells, snails and nautilus | [[gen:shells]] |
 | Ink on water in rings, as in suminagashi | [[gen:suminagashi]] |
+| Marbled paper with combed waves, fans and curls | [[gen:marbling]] |
+| Painted wood grain on doors, chests and veneer | [[gen:graining]] |
+| Marble painted on columns, floors, walls and table tops | [[gen:paintedMarble]] |
+| Ink blots, splashes, drips and folded blots | [[gen:inkBlot]] |
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
 | Sea urchins, sand dollars and starfish | [[gen:seaUrchins]] |
@@ -132,13 +137,18 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:cobbles]]:** Choose [[Leggemønster]] and [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] makes the stones old, and [[Gress i fugene (%)]] adds small tufts in their own layer. Drag [[Fra virkelighet til fantasi (%)]] to let the stones dissolve towards the top. Take your own photos straight from above in low light from the side.
 - **[[gen:stone]]:** Under [[Slags stein]] you choose gneiss, quartz veins, bare rock, marble, granite or pebbles. In gneiss, [[Folder (%)]] controls how much the layers bend, and [[Antall øyne av feltspat]] adds large crystals. [[Fyll]] gives the dark layers tone. In your own photos of banded stone, the borders between light and dark are read; for marble, choose veins under [[Tegn det som er lest, som]]. Under [[Steinen sees]] the stone can be shown in a microscope, as a thin section. Choose [[Bergart i tynnslipet]], mix the minerals yourself or draw named samples of each mineral. [[Drei bordet i mikroskopet (°)]] makes some grains dark and others light, and each colour is in its own layer. In your own microscope photos, the grains are read by colour.
 - **[[gen:water]]:** Under [[Vannet viser]] you choose rings from drops, ripples, a reflection or the light pattern on the bottom. Where rings meet, the waves add up. In the reflection, [[Uro i vannet (%)]] breaks up the trunks. [[Fyll]] hatches the wave crests. Your own photos work best when the water has clear light and dark areas.
+- **[[gen:seismograph]]:** Choose a well-known earthquake under [[Jordskjelv]], and it works offline too. For your own date, choose [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] and [[Lengde]] and press [[Hent målinger]]. [[Nyeste dag]] gets the latest full day the station has delivered, usually a few days old, and [[Finn jordskjelv denne dagen]] shows what happened. The recordings go back to 1988. Under [[Tegnes som]] you choose a paper drum, ridge lines, a spiral, three directions or the path of the ground. The source is written on the sheet by itself and should stay there when the drawing is shared or sold.
 - **[[gen:beetleTracks]]:** Choose [[Slags barkbille]]. Each species has its own pattern: a star, a walking stick, a gull or a fan. [[Lengde på larvegangene (%)]] and [[Antall larver (%)]] make the pattern denser. Level 4 also draws the wood grain, on a layer of its own. Take your own photos straight towards the bark in low light from the side.
 - **[[gen:lichen]]:** Under [[Slags lav]] you choose map lichen, ring lichen or leafy lichen. [[Hvor mye av steinen som er dekket (%)]] decides whether the patches grow together into a map. [[Bredde på den svarte kanten (mm)]] makes the borders thicker. Closed patches can be filled with [[Fyll]].
-- **[[gen:shells]]:** Choose [[Slags skjell]], or different shells on the same sheet. [[Alder (%)]], [[Bredde (%)]] and [[Slitt av havet (%)]] give natural differences, and [[Slags fantasi]] gives spikes, loose spirals and frilled edges. With [[Skyggelegging]] you can drag the light source where you want it: press “☀ Light” on the drawing. [[Plassering]] puts them in rows or scattered as on a beach. [[Antall vekstlinjer]] gives a light or dark tone. Your own photos work best with one shell against a calm background.
+- **[[gen:shells]]:** Choose [[Slags skjell]], or different shells on the same sheet. [[Tegnemåte]] switches between lifelike shells, with short strokes that follow light and colour, and simple, clean lines. [[Alder (%)]], [[Bredde (%)]] and [[Slitt av havet (%)]] give natural differences, and [[Slags fantasi]] gives spikes, loose spirals and frilled edges. With [[Skyggelegging]] you can drag the light source where you want it: press “☀ Light” on the drawing. [[Plassering]] puts them in rows or scattered as on a beach. [[Antall vekstlinjer]] gives a light or dark tone. Your own photos work best with one shell against a calm background.
 - **[[gen:suminagashi]]:** Choose the number of [[Steder det dryppes blekk]] and [[Blekkringer på hvert sted]]. [[Pust over vannet (%)]] bends the rings, and [[Drag gjennom ringene]] pulls them out as with a hair or a fan. The rings never cross each other. Choose the photo under [[Ringene viser]] to get more lines where the picture is dark.
-- **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
+- **[[gen:marbling]]:** Choose a named pattern under [[Mønster]], such as nonpareil, peacock or French curl. [[Størrelse på dråpene (mm)]] and [[Avstand mellom tennene i kammen (mm)]] give coarse or fine patterns, and [[Hvor langt kammen drar fargen (%)]] makes the arches deeper. Each colour gets its own layer. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of marbled paper, or your own photo can be drawn with the lines.
+- **[[gen:graining]]:** Choose [[Treslag eller pynt]] and what [[Ådringen ligger på]], such as a door, a chest of drawers or mirrored veneer. [[Avstand mellom årene (mm)]] gives coarse or fine graining, and [[Slitt kam (%)]] leaves small gaps in the lines. Under [[Ådringen kommer fra]] the grain can be read from a photo of a grained surface, or your own photo can be drawn with the grain.
+- **[[gen:paintedMarble]]:** Choose [[Slags marmor]] and what [[Marmoren er malt på]], such as columns, a chequered floor or a table top. [[Den andre marmoren]] is used in plinths, frames and every other tile. [[Slør i bunnen (%)]] makes the ground lighter or darker. Under [[Marmoren kommer fra]] the veins can be read from a photo of marble, or your own photo can be drawn in the marble.
+- **[[gen:inkBlot]]:** Choose [[Slags klatt]], such as a drop, running ink or folded paper. [[Fyll i klatten]] can follow the depth of the ink, with most lines where it is dark. [[Ringer rundt klatten]] and [[Mønster i bakgrunnen]] make the rest of the picture, also around a completely white blot. Under [[Klatten kommer fra]] your own shape is read from Krita, Procreate, paper or a photo, and [[Grense mellom blekk og papir]] decides how much is included. [[Bruk klatten som form for et annet mønster]] turns the blot into a frame for anything else.
+- **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
-- **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
 - **[[gen:rockArt]]:** Choose a [[Motiv]]: Bronze Age farmers, Stone Age hunters, or one figure alone. Under [[Slik er de laget]] you choose pecked, outline, one line per groove or painted in red. [[Slitasje (%)]] lets wind and weather take parts of the figures, and [[Slags fantasi]] gives spirals, repeated outlines or ships with legs. With a photo you choose [[Fotoet viser]]: in side light every groove becomes one line, and painted figures are read as areas. Rock carvings are protected, so do not walk on them and do not use chalk.
 - **[[gen:coins]]:** Choose a [[Type]], and write your own [[Tekst rundt kanten]]. [[Bord rundt motivet]] gives beads, a twisted cord or stamped triangles. Under [[🛠 Alle innstillinger]] you can wear the coins down, cut them in two or four and turn them. If you have a photo of a coin, choose under [[Formene tegnes som]] whether you want outlines or one line along the middle.
 - **[[gen:woodCarving]]:** Choose the [[Slags skjæring]]. Chip carving can sit on a board, a long mangle board or a round lid, chosen under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] decides how many rosettes or spirals there is room for. [[Slags fantasi]] mirrors the pattern as in a kaleidoscope, swirls it or makes the wood ripple.
@@ -431,16 +441,21 @@ Under [[Papir & layout]] you choose the format, portrait or landscape, margins a
 
 ### Choose a pen {#pennvalg}
 
-Under [[Penntype, pensel og maling]] you choose what is in the plotter. The choice sets suitable values and gives advice. You choose [[Pennetykkelse (mm)]] under [[Penn, lag & forhåndsvisning]]. It is a good idea to measure a test line.
+Everything about the pens is gathered under [[Penner og lag]]. First choose what is in the plotter under [[Penntype]]. The choice sets suitable values and gives advice. Then type the width in [[Pennetykkelse (mm)]], from 0.001 to 100 mm with up to three decimals. It is a good idea to measure a test line.
+
+The [[⇢ Luft]] button by the drawing shows where the pen moves without drawing. It is the same switch as [[Vis luftbevegelser (pen-up)]] in [[Penner og lag]], so you only need to turn it on or off in one place.
+
+If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. You then see how much of each pen the drawing uses.
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
 ### Use several colours {#farger}
 
-1. Increase [[Antall lag]] under [[Penn, lag & forhåndsvisning]].
+1. Increase [[Antall lag]] under [[Penner og lag]].
 2. Choose a colour for each layer, or choose a ready-made pen set.
-3. Choose [[Lagfordeling (hvilken penn tegner hva)]] if the colours should be divided in another way, for example every other line or in zones.
-4. Turn on [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] if the pens must line up exactly.
+3. If the pens have different widths, type the width next to the colour. An empty box means the same width as in [[Pennetykkelse (mm)]].
+4. Choose [[Lagfordeling (hvilken penn tegner hva)]] if the colours should be divided in another way, for example every other line or in zones.
+5. Turn on [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] if the pens must line up exactly.
 
 Press a layer in the overview on the sheet to hide it on screen. The file always includes all the layers.
 
@@ -500,6 +515,8 @@ In [[gen:celticKnot]] you can choose [[Inni båndet]], [[Rommene mellom båndene
 
 Patterns with their own fill work the same way, for example [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] and [[gen:lowPoly]]. Turn on the fill in the panel for the pattern, and press [[Flere valg for fyllet]] to leave a gap towards the edge, vary the density or fill only some of the areas. [[Hva fylles]] is then set to [[Mønsterets egne felt (fliser, ruter, celler …)]].
 
+If there are several layers, each layer can have its own fill. Click the layer in the drawing, or choose it under [[Fyllet gjelder]] at the top of [[Fyll og skravering]]. Press [[▨ Endre fyllet]], and the options apply to that layer only. Layers with their own fill are marked with ✎. [[↺ Bruk samme fyll som alle lag]] brings back the shared fill. In [[gen:celticKnot]] the band and the spaces between the bands can have different fills.
+
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
 ## Frame, marks, signature and copies {#ramme}
@@ -516,7 +533,7 @@ Patterns with their own fill work the same way, for example [[gen:truchet]], [[g
 
 ## Brush and paint {#maling}
 
-1. Choose brush, brush pen or dip pen as [[Penntype]] under [[Penntype, pensel og maling]].
+1. Choose brush, brush pen or dip pen as [[Penntype]] under [[Penner og lag]].
 2. Turn on [[Dypp pennen i kar med maling eller blekk]].
 3. Choose how often the plotter should dip. 40 to 80 mm of line suits a dip pen, and 100 to 250 mm a brush with watercolour.
 4. Choose where the wells stand. They must be within reach of the plotter but outside the drawing. [[⇲ Gjør plass til karene i margen]] increases the margin just enough.
@@ -556,7 +573,7 @@ Press [[▶ Simuler]]. The dot shows the pen: red when it is drawing and white w
 | Key | Button | Use it for |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotting from Inkscape. Correct size in millimetres and one layer per pen. |
-| 2 | [[PDF med innstillinger]] | Archive. The cover has «PDF» in large letters, so the file is easy to find among the small pictures in the folder. The drawing is on page 2, followed by all the settings and a settings code. |
+| 2 | [[PDF med innstillinger]] | Archive. The cover has the name Urtica OpenPlot, the logo and «PDF» on an orange field, so the file is easy to find among the small pictures in the folder. The drawing is on page 2, followed by all the settings and a settings code. |
 | 3 | [[PNG]] | Showing or sharing. |
 
 [[Mer ▾]] has more formats: PDF with only the drawing, one SVG per layer, G-code, HPGL, DXF and several files together in a zip. The settings for these are under [[Eksport til andre formater]].
@@ -670,6 +687,7 @@ Press [[📲 Installer]] at the top. It shows the steps for the browser you use.
 The program has no login and no tracking. Images, sound, fonts and settings stay in the browser. There are two exceptions:
 
 - Place search and [[Hent kartdata]] send the search word or the map area to OpenStreetMap.
+- [[Hent målinger]] and [[Nyeste dag]] send the station and date to EarthScope's open storage at Amazon. [[Finn jordskjelv denne dagen]] sends the date to USGS.
 - [[🎤 Snakk inn]] may send the sound to Google, Microsoft or Apple, depending on the browser.
 
 ### Before you share a file {#delefil}

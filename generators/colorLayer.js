@@ -5,11 +5,20 @@
 
 import { sampleGrid } from '../core/edgeTrace.js';
 import { gaussianBlur } from '../core/imageFilters.js';
+import { FILL_LABELS, FILL_PATTERNS, fillRings } from '../core/fillEngine.js';
 import { hatchRegion } from '../core/hatching.js';
 import { isolines } from '../core/marchingSquares.js';
+import { withHoles } from '../core/naturePattern.js';
+import { ownFiller } from '../core/ownFill.js';
 import { distanceInside } from '../core/paintSegment.js';
 import { length, resample, simplify } from '../core/polyline.js';
 import { backgroundMask, findBackground, findPalette, paletteIndex, toLab } from '../core/imagePalette.js';
+
+// Strøkene med håndpreg er laget her; resten av mønstrene kommer fra fyllmotoren
+const HAND = ['zigzag', 'hatch', 'cross', 'follow'];
+const ENGINE = FILL_PATTERNS.filter((k) => !['parallel', 'cross', 'concentric'].includes(k)).map((k) => (k === 'zigzag' ? 'zigzagLine' : k));
+const engineName = (k) => ({ hatch: 'parallel', follow: 'concentric', zigzagLine: 'zigzag' }[k] || k);
+const isHand = (p) => HAND.includes(p.strokeStyle);
 
 export const meta = {
   id: 'colorLayer',
@@ -22,9 +31,9 @@ export const meta = {
     { key: 'skipBackground', label: 'La jevn bakgrunn stå tom', type: 'checkbox', default: true, noRandom: true, stackShared: true },
 
     { type: 'heading', label: 'Fargeleggingen' },
-    { key: 'strokeStyle', label: 'Strøkene', type: 'select', options: ['zigzag', 'hatch', 'cross', 'follow'], labels: { zigzag: 'Frem og tilbake uten løft (tusj)', hatch: 'Parallelle strøk', cross: 'Kryssede strøk', follow: 'Følger formen (konturer innover)' }, default: 'zigzag' },
-    { key: 'spacingMm', label: 'Avstand mellom strøkene (mm)', type: 'range', min: 0.3, max: 8, step: 0.05, default: 1.1 },
-    { key: 'angleDeg', label: 'Vinkel (°)', type: 'range', min: -90, max: 90, step: 1, default: -52, showIf: { strokeStyle: '!follow' } },
+    { key: 'strokeStyle', label: 'Strøkene', type: 'select', options: [...HAND, ...ENGINE, 'outline'], labels: { ...Object.fromEntries(ENGINE.map((k) => [k, FILL_LABELS[engineName(k)]])), zigzag: 'Frem og tilbake uten løft (tusj)', hatch: 'Parallelle strøk', cross: 'Kryssede strøk', follow: 'Følger formen (konturer innover)', outline: 'Bare omriss (ingen fyll)' }, default: 'zigzag' },
+    { key: 'spacingMm', label: 'Avstand mellom strøkene (mm)', type: 'range', min: 0.3, max: 8, step: 0.05, default: 1.1, showIf: { strokeStyle: '!outline' } },
+    { key: 'angleDeg', label: 'Vinkel (°)', type: 'range', min: -90, max: 90, step: 1, default: -52, showIf: (p) => !['follow', 'outline'].includes(p.strokeStyle) },
     { key: 'looseness', label: 'Hvor løst det fargelegges (presist ← → løst)', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, help: 'Løst: kantene forenkles, og strøkene bommer litt, går over kanten eller slutter før den.' },
     { key: 'spillMm', label: 'Over kanten (+) eller innenfor (−) (mm)', type: 'range', min: -4, max: 6, step: 0.1, default: 0.4 },
     { key: 'shiftXMm', label: 'Forskyv fargen sidelengs (mm)', type: 'range', min: -10, max: 10, step: 0.1, default: 0, help: 'Som et trykk der fargen ikke treffer streken helt.' },
@@ -32,12 +41,14 @@ export const meta = {
 
     { type: 'heading', label: 'Lys og skygge' },
     { key: 'highlights', label: 'La gjenskinn stå åpne', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },
-    { key: 'shade', label: 'Ekstra strøk i skyggene', type: 'range', min: 0, max: 1, step: 0.01, default: 0.4 },
+    { key: 'shade', label: 'Ekstra strøk i skyggene', type: 'range', min: 0, max: 1, step: 0.01, default: 0.4, showIf: { strokeStyle: '!outline' } },
     { key: 'minPatchMm2', label: 'Minste fargeklatt (mm²)', type: 'range', min: 0, max: 200, step: 1, default: 6 },
   ],
 };
 
-export function generate({ boundsMm, params: p, imageSampler: img, rng, noise, progress }) {
+export function generate(ctx) {
+  const { boundsMm, params: p, imageSampler: img, rng, noise, progress } = ctx;
+  const own = ownFiller(ctx);
   const loose = Math.max(0, Math.min(1, p.looseness));
   const res = 0.5;
   const ch = (c) => sampleGrid(boundsMm, res, (x, y) => img.sampleChannel(x, y, c));
@@ -100,22 +111,49 @@ export function generate({ boundsMm, params: p, imageSampler: img, rng, noise, p
   };
   const rad = (p.angleDeg * Math.PI) / 180;
   const sp = Math.max(0.2, p.spacingMm);
-  let out;
-  if (p.strokeStyle === 'follow') out = followRings({ cols: W, rows: H, cellMm: res, x0: x0 + dx, y0: y0 + dy, data: dist }, sp, -p.spillMm, inside);
-  else {
-    out = hatch(boundsMm, rad, sp, inside, loose, rng, noise, p.strokeStyle === 'zigzag');
-    if (p.strokeStyle === 'cross') out = out.concat(hatch(boundsMm, rad + 1.2, sp, inside, loose, rng, noise, false));
-  }
-  progress?.(0.8);
-  if (p.shade > 0) {
-    const limit = q(0.55 * p.shade);
-    const dark = (x, y) => inside(x, y) && at(softL, x - dx, y - dy) < limit;
-    out = out.concat(hatch(boundsMm, rad + (p.strokeStyle === 'cross' ? 0.6 : 0.45), sp * 1.1, dark, loose, rng, noise, p.strokeStyle === 'zigzag'));
-  }
-  progress?.(1);
+  // Feltene fargen dekker, som lukkede ringer: til omrisset, fyllmotoren og «Fyll og skravering»
+  const patches = (limit) => {
+    const data = new Float32Array(n);
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const k = j * W + i, wave = loose * 0.9 * noise.simplex2((x0 + dx + (i + 0.5) * res) * 0.09 + mine * 13, (y0 + dy + (j + 0.5) * res) * 0.09);
+        data[k] = Math.max(-2, Math.min(2, dist[k] + p.spillMm - wave, (hiLimit - softL[k]) * 0.25, (limit - softL[k]) * 0.25 - 0.02));
+      }
+    const rings = isolines({ cols: W, rows: H, cellMm: res, x0: x0 + dx, y0: y0 + dy, data }, 0, { padValue: -2 }).map((r) => simplify(r, 0.06)).filter((r) => r.length >= 4);
+    return withHoles(rings);
+  };
   // Helt svart betyr «standardfarge» i lagstabelen, derfor nesten svart
   const color = palette[mine].hex === '#000000' ? '#010101' : palette[mine].hex;
-  return [{ layerIndex: 0, name: `Farge ${mine + 1}`, color, polylines: out }];
+  const name = `Farge ${mine + 1}`;
+  const out = [];
+  // Strøkene i ett område (limit: bare det som er mørkere). draw: strøkene med håndpreg
+  const lay = (limit, angle, spacing, draw) => {
+    const hand = isHand(p);
+    const pattern = engineName(p.strokeStyle);
+    const extra = { waveAmpMm: spacing * 0.45, waveLenMm: spacing * 4, dotSizeMm: pattern === 'circles' ? spacing * 0.6 : Math.min(0.5, spacing * 0.35), tileMm: spacing * 5 };
+    const fields = !hand || own.collects(0) ? patches(limit) : [[]];
+    // Strøkene med håndpreg går på tvers av feltene, så det første feltet har alle når de skal stå som de er
+    fields.forEach((rings, i) => own.fill({
+      to: out, layer: 0, name, color, rings, pattern, spacing, angle, extra, special: p.strokeStyle === 'zigzag',
+      draw: () => (!hand ? fillRings(rings, { pattern, spacingMm: spacing, angleDeg: (angle * 180) / Math.PI, ...extra }, rng, noise) : i ? [] : draw()),
+    }));
+  };
+  if (p.strokeStyle === 'outline') for (const rings of patches(Infinity)) out.push(...rings);
+  else {
+    lay(Infinity, rad, sp, () => {
+      if (p.strokeStyle === 'follow') return followRings({ cols: W, rows: H, cellMm: res, x0: x0 + dx, y0: y0 + dy, data: dist }, sp, -p.spillMm, inside);
+      const lines = hatch(boundsMm, rad, sp, inside, loose, rng, noise, p.strokeStyle === 'zigzag');
+      return p.strokeStyle === 'cross' ? lines.concat(hatch(boundsMm, rad + 1.2, sp, inside, loose, rng, noise, false)) : lines;
+    });
+    progress?.(0.8);
+    if (p.shade > 0) {
+      const limit = q(0.55 * p.shade), turn = rad + (p.strokeStyle === 'cross' ? 0.6 : 0.45);
+      const dark = (x, y) => inside(x, y) && at(softL, x - dx, y - dy) < limit;
+      lay(limit, turn, sp * 1.1, () => hatch(boundsMm, turn, sp * 1.1, dark, loose, rng, noise, p.strokeStyle === 'zigzag'));
+    }
+  }
+  progress?.(1);
+  return [{ layerIndex: 0, name, color, polylines: out }, ...own.guides];
 }
 
 /** Skravering med håndpreg; zigzag kobler nabostrøk til én strek uten løft. */
