@@ -45,7 +45,7 @@ export const meta = {
     { name: 'Egen klatt fra bilde', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Klatten kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et bilde: Krita, Procreate, papir eller foto' }, default: 'drawn' },
+    { key: 'source', label: 'Klatten kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et bilde: Krita, Procreate, papir eller foto' }, default: 'drawn', noRandom: true },
     {
       key: 'blot', label: 'Slags klatt', type: 'select', options: BLOTS,
       labels: { drop: 'Dråpe som traff papiret', pool: 'Søl: en stor, rolig flekk', throw: 'Kast: sprut i én retning', run: 'Rennende blekk', fold: 'Klekksografi: brettet papir', blown: 'Blåst med sugerør', ring: 'Ringer etter et glass', speckle: 'Fine sprut fra en børste' },

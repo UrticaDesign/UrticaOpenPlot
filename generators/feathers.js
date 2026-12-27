@@ -50,7 +50,7 @@ export const meta = {
     { name: 'Eget foto av en fjær', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Fjærene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn' },
+    { key: 'source', label: 'Fjærene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
     { key: 'species', label: 'Art', type: 'select', options: [...FEATHER_KINDS, 'mixed'], labels: LABELS, default: 'jay', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'Formen og mønsteret følger beskrivelser av arten. Målene er anslag, og fargene på dinosaurene er bare delvis kjent.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

@@ -61,7 +61,7 @@ export const BASIC_FIELDS = {
   treeCrown: F('source species style detail count treeVariation fantasy fantasyForm addOn threshold fiction leafMm'),
   rhythm: F('rule ratio count motif layout gapRatio repeatRows alternate echo rotateStepDeg'),
   jigsaw: F('kind cols rows tabStyle tabSize jitter drawFrame numbers'),
-  calendar: F('layout year month lang showTitle weekNumbers grid fontStyle'),
+  calendar: F('layout year month week lang weekNumbers grid fontStyle border artPlace artSharePct artRecompute'),
 
   // Støy, vekst og natur
   joyPlot: F('lineCount amplitudeMm noiseType noiseScaleX baselineEnvelope edgeFalloff hiddenLineRemoval perspectiveTilt'),

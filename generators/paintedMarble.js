@@ -38,7 +38,7 @@ export const meta = {
     { name: 'Eget foto i marmoren', params: { source: 'motif', lineMm: 1.6, strokes: 4 } },
   ],
   params: [
-    { key: 'source', label: 'Marmoren kommer fra', type: 'select', options: ['drawn', 'motif', 'photo'], labels: { drawn: 'Regnes ut', motif: 'Regnes ut, med flere streker der fotoet er mørkt', photo: 'Leses fra et foto av marmor eller malt marmor' }, default: 'drawn' },
+    { key: 'source', label: 'Marmoren kommer fra', type: 'select', options: ['drawn', 'motif', 'photo'], labels: { drawn: 'Regnes ut', motif: 'Regnes ut, med flere streker der fotoet er mørkt', photo: 'Leses fra et foto av marmor eller malt marmor' }, default: 'drawn', noRandom: true },
     { key: 'marble', label: 'Slags marmor', type: 'select', options: MARBLES, labels: STONES, default: 'white', showIf: drawn, help: 'Marmoren etterlignes slik malerne gjorde med pensel, svamp og fjær. Mønstrene er tegnet for programmet, og er forenklet.' },
     { key: 'layout', label: 'Marmoren er malt på', type: 'select', options: MARBLE_LAYOUTS, labels: { sheet: 'Hele arket', slabs: 'Plater ved siden av hverandre', mirrored: 'Speilstilte plater', blocks: 'Mur av steinblokker', tiles: 'Rutete gulv', columns: 'Søyler', panels: 'Dør eller veggpanel', table: 'Rund bordplate med stjerne' }, default: 'sheet', showIf: drawn },
     { key: 'count', label: 'Antall plater, fliser, søyler eller spisser', type: 'range', min: 1, max: 12, step: 1, default: 3, showIf: (p) => drawn(p) && p.layout !== 'sheet' },

@@ -37,7 +37,7 @@ export const meta = {
     { name: 'Eget foto i årene', params: { source: 'motif', layout: 'sheet', wood: 'oak', lineMm: 1.8, strokes: 4 } },
   ],
   params: [
-    { key: 'source', label: 'Ådringen kommer fra', type: 'select', options: ['drawn', 'motif', 'photo'], labels: { drawn: 'Regnes ut', motif: 'Regnes ut, med flere streker der fotoet er mørkt', photo: 'Leses fra et foto av en ådret flate eller treverk' }, default: 'drawn' },
+    { key: 'source', label: 'Ådringen kommer fra', type: 'select', options: ['drawn', 'motif', 'photo'], labels: { drawn: 'Regnes ut', motif: 'Regnes ut, med flere streker der fotoet er mørkt', photo: 'Leses fra et foto av en ådret flate eller treverk' }, default: 'drawn', noRandom: true },
     { key: 'wood', label: 'Treslag eller pynt', type: 'select', options: GRAINS, labels: WOODS, default: 'pine', showIf: drawn, help: 'Ådringen etterligner treslaget, slik malerne gjorde med kam, pensel og klut. Mønstrene er tegnet for programmet, og er forenklet.' },
     { key: 'layout', label: 'Ådringen ligger på', type: 'select', options: GRAIN_LAYOUTS, labels: { sheet: 'Hele arket', boards: 'Bord ved siden av hverandre', mirrored: 'Speilstilt finér', door: 'Fyllingsdør', chest: 'Kommode', diamond: 'Ruter', rosette: 'Rosett' }, default: 'door', showIf: drawn },
     { key: 'count', label: 'Antall bord, fyllinger eller skuffer', type: 'range', min: 1, max: 12, step: 1, default: 2, showIf: (p) => drawn(p) && p.layout !== 'sheet' },

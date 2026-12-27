@@ -18,6 +18,7 @@ import { applyGlobalFill, applyOwnFill, fillActive } from './globalFill.js';
 import { ownFillExtended } from './ownFill.js';
 import { isKnotSource } from './knotFill.js';
 import { applySymmetry } from './symmetry.js';
+import { extentOf, growth } from './fitMargins.js';
 import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTime } from './plotExtras.js';
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
@@ -28,6 +29,8 @@ import { buildMapContext } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
+import { applyEraseMarks } from './lineEraser.js';
+import { fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
 import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
 
 // Bufrer siste bildemotor: forbehandling (blur, skarphet) skal ikke kjøres på nytt
@@ -55,10 +58,11 @@ export const DEFAULT_LAYER_COLORS = ['#111111', '#d6336c', '#1c7ed6', '#2b8a3e',
  * @param {{ generate: Function, meta: object }} o.generator
  * @param {object} o.params      Generatorens egne parametere
  * @param {object} o.globals     Globale innstillinger (papir, seed, optimalisering ...)
- * @param {object} [o.inputs]    { image: {id,data,width,height}, mapData, audioData }
+ * @param {object} [o.inputs]    { image: {id,data,width,height}, mapData, audioData, designData }
+ * @param {Function} [o.getGenerator]  finner en generator fra id (til oppsett lagt inn i kalenderen)
  * @param {Function} [o.onProgress]  kalles med 0..1 (generatorer rapporterer via ctx.progress)
  */
-export function runPipeline({ generator, params, globals, inputs = {}, onProgress = null, stack = null }) {
+export function runPipeline({ generator, params, globals, inputs = {}, onProgress = null, stack = null, getGenerator = null }) {
   // Lagstabel: flere generatorer oppå hverandre, hver med egne innstillinger og egne lag.
   // Uten stabel er det én oppføring (generator + params).
   const entries = (stack && stack.length ? stack : [{ generator, params }]).filter((e) => e && e.generator);
@@ -149,6 +153,11 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const variants = grid.cells.length > 1 && (series || !!globals.multiUpVariants);
   const runs = variants ? grid.cells.length : 1;
   const copies = [];
+  // Til «Pass inn i margene»: hvor langt lagene og formen går før noe klippes ved margen
+  const fit = { bounds: drawBounds, extents: [], growMm: 0, shapeBox: null };
+  const shaped = !!globals.shapeType && globals.shapeType !== 'none';
+  // Fliser og former kutter mønsteret med vilje, så der måles ikke lagene
+  const measure = !tiles && !shaped;
   const labels = [];
   const raws = [];
   for (let c = 0; c < runs; c++) {
@@ -168,7 +177,9 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       colors,
       imageSampler,
       inputs,
+      renderSetup: setupRenderer(inputs, getGenerator, globals.uiLang || 'nb'),
       mapCtx,
+      extents: c === 0 && measure ? fit.extents : null,
       progress: (f) => report((c + f) / runs),
       collectOwnFill: ownFill,
       fillGuides: fillActive(globals) && isKnotSource(globals.fillSource),
@@ -182,7 +193,9 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     // Fyll: lukkede former, formen eller hele området (design, fyll eller begge)
     layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null);
     // Streffekter (forstyrrelser, avrunding, noder, doble streker) for alle algoritmer
+    const beforeFx = c === 0 && measure && !usesImage && !usesMap && hasStrokeEffects(globals) ? extentOf(layers) : null;
     layers = applyStrokeEffects(layers, globals, drawBounds, runSeed, colors, { audio: inputs?.audioData });
+    if (beforeFx) fit.growMm = growth(beforeFx, extentOf(layers));
     if (tiles) layers = layTiles(tiles.mode === 'mirror' ? clipLayers(layers, drawBounds) : layers, tiles);
     else if (globals.enableClipping !== false) layers = clipLayers(layers, drawBounds);
     // Kartmaske: sirkel eller sekskant
@@ -214,6 +227,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     }
     copies.push(layers);
   }
+  if (shaped && !tiles) fit.shapeBox = extentOf([{ polylines: shapeWallFor(globals, wholeBounds, seed, true)?.rings || [] }]);
   // Etikettene og den rå tegningen får egne lag, med samme nummer i alle kopiene
   const extraLayer = (lists, props) => {
     const idx = Math.min(MAX_LAYERS - 1, Math.max(-1, ...copies.flatMap((ls) => ls.map((l) => l.layerIndex))) + 1);
@@ -352,6 +366,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     layers,
     stats,
     notes: pen.notes,
+    fit,
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
   };
 }
@@ -614,8 +629,38 @@ function needsImage(e) {
   return typeof u === 'function' ? !!u(e.params || {}) : !!u;
 }
 
+// Siste utregnede oppsett: kalenderen tegnes på nytt ved hver endring, men designet i den er ofte det samme
+let setupCache = { key: null, layers: null };
+
+/**
+ * Et oppsett (JSON) som skal inn i et felt i en annen tegning: gir en funksjon (w, h) => lag i mm fra (0, 0).
+ * Uten mål regnes det ut på sitt eget ark, slik det er lagret.
+ */
+function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLang) {
+  if (data?.kind !== 'setup' || !getGenerator) return null;
+  return (w = 0, h = 0) => {
+    const key = [data.id, w.toFixed(3), h.toFixed(3), uiLang, fontData?.id].join('|');
+    if (setupCache.key === key) return setupCache.layers;
+    const { preset } = data;
+    // Et ark er minst 30 mm: et mindre felt regnes ut større og krympes
+    const up = w && h ? Math.max(1, 30 / Math.min(w, h)) : 1;
+    const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
+    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, color: e.color }));
+    let { layers } = runPipeline({ generator: getGenerator(preset.generatorId), params: preset.params, stack, globals, inputs: { fontData } });
+    if (!w && preset.globals.eraseMarks?.length) layers = applyEraseMarks(layers, preset.globals.eraseMarks);
+    layers = layers.filter((l) => !l.screenOnly).map((l) => ({
+      layerIndex: l.layerIndex,
+      name: l.name,
+      color: preset.globals.penColors?.[l.layerIndex] || l.color,
+      polylines: up === 1 ? l.polylines : l.polylines.map((pl) => pl.map(([x, y]) => [x / up, y / up])),
+    }));
+    setupCache = { key, layers };
+    return layers;
+  };
+}
+
 /** Kjører alle generatorene i stabelen i ett tegneområde og slår sammen lagene. */
-function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false }) {
+function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false, extents = null, renderSetup = null }) {
   const rng = createRng(seed);
   const noise = createNoise(hashSeed(seed, 99));
   const byIndex = new Map();
@@ -643,6 +688,8 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
       modelData: entry.generator.meta.usesModel ? inputs.modelData ?? null : null,
       vectorData: entry.generator.meta.usesVector ? inputs.vectorData ?? null : null,
+      designData: entry.generator.meta.usesDesign ? inputs.designData ?? null : null,
+      renderSetup: entry.generator.meta.usesDesign ? renderSetup : null,
       fontData: entry.generator.meta.usesFont ? inputs.fontData ?? null : null,
       uiLang,
       fillGuides,
@@ -651,6 +698,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       // Lag med egen formregel (lagstabelen) får ikke veggen
       shapeWall: exactWalls[k] ? exactWalls[k] : entry.shapeArea && entry.shapeArea !== 'global' ? null : entry.generator.meta.shapeAware ? shapeOutline : shapeWall,
     });
+    extents?.push(placedExtent(entry, raw || [], eb, boundsMm, recompute));
     let maxIdx = -1;
     const turned = recompute
       ? clipDesign(rotateDesign(raw || [], eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
@@ -747,6 +795,23 @@ export function placeDesign(layers, b, p = {}) {
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const move = ([x, y]) => [cx + (x - cx) * k + dx, cy + (y - cy) * k + dy];
   return layers.map((l) => ({ ...l, polylines: isOwn(l) ? l.polylines.map((pl) => pl.map(move)) : l.polylines.flatMap((pl) => clipPolyline(pl.map(move), b)) }));
+}
+
+/**
+ * Hvor langt et lag går med plasseringen sin, før det klippes ved margen. Kart og bilder fyller alltid hele
+ * området sitt og kuttes ved kanten med vilje (meta.bleeds for andre motiver som gjør det samme), så der er det området som teller, ikke linjene.
+ */
+function placedExtent(entry, raw, eb, b, recompute) {
+  const p = entry.params || {};
+  if (needsImage(entry) || entry.generator.meta.usesMap || entry.generator.meta.bleeds) {
+    const w = designBounds(b, p);
+    return { x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + w.h };
+  }
+  const e = extentOf(rotateDesign(raw, eb, p.designRotateDeg, p.designRotateFit !== false));
+  if (!e || recompute) return e;
+  const w = designBounds(b, p);
+  const k = w.w / b.w;
+  return { x0: w.x + (e.x0 - b.x) * k, y0: w.y + (e.y0 - b.y) * k, x1: w.x + (e.x1 - b.x) * k, y1: w.y + (e.y1 - b.y) * k };
 }
 
 /** Deler tegneområdet i kolonner × rader med mellomrom. */

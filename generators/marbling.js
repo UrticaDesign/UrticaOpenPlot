@@ -37,7 +37,7 @@ export const meta = {
     { name: 'Eget foto i mønsteret', params: { source: 'motif', dropMm: 12, combMm: 6, strokes: 3, minGapMm: 0.5 } },
   ],
   params: [
-    { key: 'source', label: 'Mønsteret kommer fra', type: 'select', options: ['drawn', 'motif', 'photo'], labels: { drawn: 'Regnes ut', motif: 'Regnes ut, med flere streker der fotoet er mørkt', photo: 'Leses fra et foto av marmorert papir eller stoff' }, default: 'drawn' },
+    { key: 'source', label: 'Mønsteret kommer fra', type: 'select', options: ['drawn', 'motif', 'photo'], labels: { drawn: 'Regnes ut', motif: 'Regnes ut, med flere streker der fotoet er mørkt', photo: 'Leses fra et foto av marmorert papir eller stoff' }, default: 'drawn', noRandom: true },
     {
       key: 'pattern', label: 'Mønster', type: 'select', options: MARBLE_PATTERNS,
       labels: {
