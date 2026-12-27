@@ -27,7 +27,7 @@ export const meta = {
     { key: 'waveShape', label: 'Bølgeform', type: 'select', options: ['sine', 'triangle', 'sawtooth', 'square'], labels: { sine: 'Sinus', triangle: 'Trekant', sawtooth: 'Sagtann', square: 'Firkant (myk)' }, default: 'sine', showIf: { modulationMode: '!dashed' } },
     { key: 'toneCurve', label: 'Tonekurve', type: 'range', min: 0.1, max: 5, step: 0.01, default: 1 },
     { key: 'smoothingMm', label: 'Utjevning langs linjen (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 1 },
-    { key: 'penLiftOnWhite', label: 'Løft pennen på hvitt', type: 'checkbox', default: false },
+    { key: 'penLiftOnWhite', label: 'Løft pennen på hvitt', type: 'checkbox', default: false, showIf: { colorMode: 'mono' } },
     { key: 'whiteThreshold', label: 'Hvitt under (mørkhet)', type: 'range', min: 0, max: 0.5, step: 0.005, default: 0.05 },
     { key: 'minSegmentMm', label: 'Min. segment (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 1 },
     { type: 'heading', label: 'Trykkfarger' },
@@ -101,7 +101,9 @@ function turnGuide(g, cx, cy, angle) {
 }
 
 export function generate(ctx) {
-  return drawInks(ctx, 'Spiral', (one, ink) => drawSpiral(one, (ink.index / ink.count) * Math.PI * 2));
+  // Med flere farger løftes pennen alltid på hvitt: ellers ville alle fargene gått over det hvite og gjort det grått
+  const params = (ctx.params.colorMode || 'mono') === 'mono' ? ctx.params : { ...ctx.params, penLiftOnWhite: true };
+  return drawInks({ ...ctx, params }, 'Spiral', (one, ink) => drawSpiral(one, (ink.index / ink.count) * Math.PI * 2));
 }
 
 function drawSpiral({ boundsMm: b, params: p, imageSampler: img, progress }, turn) {
