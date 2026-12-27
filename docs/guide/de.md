@@ -42,7 +42,7 @@ Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
-Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Das Feld öffnet sich nur, wenn du darauf drückst, und schließt sich wieder, wenn du den Algorithmus wechselst. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
 
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 

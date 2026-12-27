@@ -2203,7 +2203,7 @@ function bindUiLevel() {
 }
 
 /** Hjelpetekster under innstillingene: kan skjules for et mer kompakt panel. Huskes på enheten. */
-/** ❔ øverst åpner eller lukker alle forklaringene. */
+/** ❔ øverst åpner eller lukker alle forklaringene, unntatt «Om algoritmen», som bare lukkes. */
 function bindHelpToggle() {
   const btn = document.getElementById('btn-help-toggle');
   if (!btn) return;
@@ -2212,7 +2212,8 @@ function bindHelpToggle() {
     btn.setAttribute('aria-pressed', String(allHelpOpen));
     btn.title = allHelpOpen ? 'Skjul alle forklaringene' : 'Vis alle forklaringene';
     for (const b of document.querySelectorAll('.help-btn')) b._setOpen(allHelpOpen);
-    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen;
+    // «Om algoritmen» åpnes bare med et trykk på den selv
+    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen && d.id !== 'about-algo';
   });
 }
 
@@ -2797,6 +2798,12 @@ function buildGeneratorPanel() {
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
   paintHowTo(gen);
+  // Lukket igjen for hver ny algoritme, også når den forrige sto åpen
+  const about = document.getElementById('about-algo');
+  if (about && about.dataset.gen !== id) {
+    about.open = false;
+    about.dataset.gen = id;
+  }
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
