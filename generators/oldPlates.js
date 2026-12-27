@@ -18,8 +18,11 @@ import limosa from '../core/plates/limosa.js';
 import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
 import sphyraena from '../core/plates/sphyraena.js';
+import eucyrtidium from '../core/plates/eucyrtidium.js';
+import theopilium from '../core/plates/theopilium.js';
+import theopiliumTop from '../core/plates/theopiliumTop.js';
 
-export const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, limosa };
+export const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, theopilium, theopiliumTop, eucyrtidium, limosa };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
@@ -33,6 +36,9 @@ const LABELS = {
   amphicoryna: 'Amphicoryna spinicosta, på plansjen «Nodosaria spinicosta» (Haeckel, tavle 2, fig. 1)',
   globigerina: 'Globigerina bulloides (Haeckel, tavle 2, fig. 10)',
   lagena: 'Lagena interrupta (Haeckel, tavle 2, fig. 18)',
+  theopilium: 'Theopilium cranoides, på plansjen «Eucyrtidium cranoides» (Haeckel 1862, tavle VII, fig. 2)',
+  theopiliumTop: 'Theopilium cranoides sett ovenfra, på plansjen «Eucyrtidium cranoides» (Haeckel 1862, tavle VII, fig. 3)',
+  eucyrtidium: 'Eucyrtidium carinatum, navnet på plansjen (Haeckel 1862, tavle VII, fig. 4)',
   limosa: 'Limosa lapponica, skjelett, på plansjen «Limosa rufa» (Eyton, bind 2)',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene

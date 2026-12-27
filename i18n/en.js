@@ -8969,4 +8969,9 @@ export const EN = [
 "Distance between the shadow lines (mm, dense ← → sparse)",
 "Connections across gaps",
 "Shadows",
+"Theopilium cranoides, on the plate “Eucyrtidium cranoides” (Haeckel #, plate VII, fig. #)",
+"Theopilium cranoides seen from above, on the plate “Eucyrtidium cranoides” (Haeckel #, plate VII, fig. #)",
+"Eucyrtidium carinatum, the name on the plate (Haeckel #, plate VII, fig. #)",
+"Ernst Haeckel: “Die Radiolarien (Rhizopoda radiaria)” (#), the atlas, plate VII, “Eucyrtidium”, drawn by Haeckel and engraved in copper by Wagenschieber. Figs. #, # and # are traced stroke by stroke from the scan made by the Ernst Mayr Library at Harvard for the Biodiversity Heritage Library, marked “Not in copyright”. The tone of the engraving is not drawn. A small picture of each figure comes with the program and can be shown behind the drawing.",
+"GBIF: “Eucyrtidium cranoides” on Haeckel’s plate is listed today as Theopilium cranoides in a checklist in GBIF. For “Eucyrtidium carinatum” no newer name was found in WoRMS or GBIF, so the name on the plate is used.",
 ];

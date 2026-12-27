@@ -8969,4 +8969,9 @@ export const DE = [
 "Abstand zwischen den Schattenstrichen (mm, dicht ← → locker)",
 "Verbindungen über Lücken",
 "Schatten",
+"Theopilium cranoides, auf der Tafel „Eucyrtidium cranoides“ (Haeckel #, Tafel VII, Fig. #)",
+"Theopilium cranoides von oben gesehen, auf der Tafel „Eucyrtidium cranoides“ (Haeckel #, Tafel VII, Fig. #)",
+"Eucyrtidium carinatum, der Name auf der Tafel (Haeckel #, Tafel VII, Fig. #)",
+"Ernst Haeckel: „Die Radiolarien (Rhizopoda radiaria)“ (#), der Atlas, Tafel VII, „Eucyrtidium“, gezeichnet von Haeckel und in Kupfer gestochen von Wagenschieber. Fig. #, # und # sind Strich für Strich vom Scan abgepaust, den die Ernst Mayr Library in Harvard für die Biodiversity Heritage Library angefertigt hat, gekennzeichnet als „Not in copyright“. Der Ton des Stichs ist nicht gezeichnet. Ein kleines Bild jeder Figur liegt dem Programm bei und kann hinter der Zeichnung gezeigt werden.",
+"GBIF: „Eucyrtidium cranoides“ auf Haeckels Tafel steht heute als Theopilium cranoides in einer Checkliste in GBIF. Für „Eucyrtidium carinatum“ wurde in WoRMS und GBIF kein neuerer Name gefunden, daher wird der Name auf der Tafel verwendet.",
 ];

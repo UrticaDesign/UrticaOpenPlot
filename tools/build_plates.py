@@ -27,6 +27,7 @@ IIIF = 'https://iiif.archive.org/iiif/3/{}%24{}/full/max/0/default.jpg'  # (Inte
 # skip: rektangler i skannet som ikke hører til motivet
 # clean: strekarket har grå, kornet bunn og sylskarpe tagger (Amphicoryna, Lagena): blekket måles mot bunnens median og
 #   spores i tre ganger størrelse, og bare streker innenfor skallet tas med, se build_clean(). skip = figurnummeret og nabofigurens nål.
+#   open = hvor tykke utstikkere fra skallet som regnes med (lavt tall beholder en tynn pigg).
 # needles: kalknåler (bare Globigerina). Verdien er skallets kuler (x, y, radius) i utsnittet; utenfor dem tegnes bare
 #   de rette nålene som skannet viser, se needles().
 # crop: utsnitt i skannet · rays: også lyse, tynne streker utenfor motivet (kalknåler)
@@ -40,6 +41,9 @@ PLATES = {
     'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True, clean=True, skip=[(206, 246, 234, 290)]),
     'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900,
                         needles=[(710, 700, 330), (510, 260, 190), (910, 250, 190)]),
+    'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(150, 345, 680, 1172), clean=True, open=3),
+    'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3),
+    'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 3848), shade=True, clean=True, skip=[(226, 570, 277, 620), (150, 0, 196, 48)]),
 }
 
@@ -93,7 +97,7 @@ def build_clean(pid, cfg, scans, root, up=3, low=15, high=45):
     d, hat = ink_flat(small, up)
     ink = morphology.remove_small_objects(filters.apply_hysteresis_threshold(ndi.gaussian_filter(d, 0.5), low, high), max_size=16)
     # Skallet: flaten strekene lukker inne. Tynne utstikkere (nabofigurens nåler) forsvinner i åpningen.
-    solid = ndi.binary_opening(ndi.binary_fill_holes(ndi.binary_closing(np.pad(ink, 60), iterations=30)[60:-60, 60:-60]), iterations=17)
+    solid = ndi.binary_opening(ndi.binary_fill_holes(ndi.binary_closing(np.pad(ink, 60), iterations=30)[60:-60, 60:-60]), iterations=cfg.get('open', 17))
     lab, n = ndi.label(solid)
     shell = lab == 1 + int(np.argmax(ndi.sum(solid, lab, range(1, n + 1))))
     keep = ndi.binary_dilation(shell, iterations=5)

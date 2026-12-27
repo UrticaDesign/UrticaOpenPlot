@@ -66,7 +66,12 @@ test('løse ender møter en annen strek: de fleste strekene henger sammen med an
   for (const motif of PLATE_MOTIFS) {
     const d = DATA[motif];
     assert.equal(d.groups.length, d.lines.length, motif);
-    assert.ok(new Set(d.groups).size < d.lines.length / 2, motif);
+    // En pore i et gitterskall er en lukket ring for seg selv og har ingen løse ender
+    const size = new Map();
+    for (const g of d.groups) size.set(g, (size.get(g) || 0) + 1);
+    const closed = (l) => Math.hypot(l[0] - l[l.length - 2], l[1] - l[l.length - 1]) < d.w * 0.01;
+    const alone = d.lines.filter((l, i) => size.get(d.groups[i]) === 1 && !closed(l)).length;
+    assert.ok(alone < d.lines.length / 2, `${motif}: ${alone} av ${d.lines.length}`);
   }
 });
 

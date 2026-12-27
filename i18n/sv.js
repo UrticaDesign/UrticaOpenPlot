@@ -8969,4 +8969,9 @@ export const SV = [
 "Avstånd mellan skuggstrecken (mm, tätt ← → glest)",
 "Förbindelser över glapp",
 "Skuggor",
+"Theopilium cranoides, på planschen ”Eucyrtidium cranoides” (Haeckel #, tavla VII, fig. #)",
+"Theopilium cranoides sedd uppifrån, på planschen ”Eucyrtidium cranoides” (Haeckel #, tavla VII, fig. #)",
+"Eucyrtidium carinatum, namnet på planschen (Haeckel #, tavla VII, fig. #)",
+"Ernst Haeckel: ”Die Radiolarien (Rhizopoda radiaria)” (#), atlasen, tavla VII, ”Eucyrtidium”, tecknad av Haeckel och stucken i koppar av Wagenschieber. Fig. #, # och # är kalkerade streck för streck från den skanning som Ernst Mayr Library vid Harvard har gjort för Biodiversity Heritage Library, märkt ”Not in copyright”. Tonen i sticket är inte ritad. En liten bild av varje figur följer med programmet och kan visas bakom teckningen.",
+"GBIF: ”Eucyrtidium cranoides” på Haeckels tavla står i dag som Theopilium cranoides i en checklista i GBIF. För ”Eucyrtidium carinatum” hittades inget nyare namn i WoRMS eller GBIF, så namnet på tavlan används.",
 ];
