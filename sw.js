@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '406279aaf6e5';
+const VERSION = 'fc88613e587b';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -75,6 +75,7 @@ const FILES = ["./",
   "core/knotFill.js",
   "core/layerDistribution.js",
   "core/leafDemo.js",
+  "core/leafSheet.js",
   "core/leafVeins.js",
   "core/lichens.js",
   "core/light.js",
@@ -225,6 +226,7 @@ const FILES = ["./",
   "generators/epicycles.js",
   "generators/fantasyMap.js",
   "generators/feathers.js",
+  "generators/ferns.js",
   "generators/fieldLines.js",
   "generators/figureGround.js",
   "generators/flowField.js",
@@ -360,6 +362,7 @@ const FILES = ["./",
   "docs/guide/thumbs/epicycles.jpg",
   "docs/guide/thumbs/fantasyMap.jpg",
   "docs/guide/thumbs/feathers.jpg",
+  "docs/guide/thumbs/ferns.jpg",
   "docs/guide/thumbs/fieldLines.jpg",
   "docs/guide/thumbs/flowField.jpg",
   "docs/guide/thumbs/flowHatching.jpg",

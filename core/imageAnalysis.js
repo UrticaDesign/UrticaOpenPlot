@@ -458,6 +458,7 @@ export const IMAGE_NEEDS = {
   skeletons: 'Beste bilde: lyse knokler mot en mørk og rolig bakgrunn, skarpt og i jevnt lys.',
   cones: 'Beste bilde: én kongle mot en rolig bakgrunn, i jevnt lys, tatt rett fra siden eller rett på stilken.',
   leafVeins: 'Beste bilde: ett blad holdt mot lyset, rett forfra, eller lagt på et lysbord eller hvitt papir.',
+  ferns: 'Beste bilde: ett bregneblad lagt flatt på hvitt papir eller et lysbord, tatt rett ovenfra.',
   seedHeads: 'Beste bilde: tørre planter mot lys himmel eller snø, skarpt og uten rot bak.',
   centerline: 'Beste bilde: strektegning, gravyr eller håndskrift med mørke linjer på lys bakgrunn.',
   vectorize: 'Beste bilde: tydelige flater og kanter, få farger. Logoer, silhuetter og illustrasjoner.',

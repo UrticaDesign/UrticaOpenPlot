@@ -13,6 +13,7 @@ import { createNoise } from '../core/noise.js';
 import { isClosed, length, resample } from '../core/polyline.js';
 import { createRng } from '../core/prng.js';
 import { runPipeline } from '../core/pipeline.js';
+import { movedDesign } from '../core/safePreset.js';
 import { defaultGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 
@@ -31,7 +32,8 @@ test('blader: nervene holder seg innenfor kanten hos alle artene', () => {
     let [out, all] = [0, 0];
     for (const pl of [...leaf.side, ...leaf.fine, ...leaf.net]) for (const q of pl) {
       all++;
-      if (!insideRings([leaf.rim], ...q)) out++;
+      // Nervene går helt ut til kanten, så et punkt på selve kanten er ikke utenfor
+      if (!insideRings(leaf.rims, ...q) && !leaf.rims.some((g) => g.some((e) => Math.hypot(e[0] - q[0], e[1] - q[1]) < 0.012))) out++;
     }
     assert.ok(out / all < 0.01, `${species}: ${out} av ${all} punkter utenfor`);
   }
@@ -116,13 +118,13 @@ test('bregner: hver art har sine egne kjennetegn', () => {
 test('bregner: utrulling, slitasje og fantasi endrer bladet, og alt blir på arket', () => {
   const top = (unfold) => Math.max(...makeFern({ species: 'maleFern', mm: 230, unfold, rng: createRng(3), noise: createNoise(3) }).main[0].map((q) => q[1]));
   assert.ok(top(0.3) < top(0.7) && top(0.7) < top(1));
-  for (const species of [...FERN_KINDS, 'rowan', 'ash', 'mixedFerns']) for (const o of [{ unfold: 40, fantasy: 70 }, { count: 7, layout: 'rosette', damage: 60, detail: '2' }]) onSheet(draw('leafVeins', { species, ...o }), species);
+  for (const species of [...FERN_KINDS, 'mixedFerns']) for (const o of [{ unfold: 40, fantasy: 70 }, { count: 7, layout: 'rosette', damage: 60, detail: '2' }]) onSheet(draw('ferns', { species, ...o }), species);
   for (const species of Object.keys(LEAVES)) for (const fantasyForm of ['curl', 'spikes', 'frill', 'lobes']) onSheet(draw('leafVeins', { species, fantasy: 100, fantasyForm, natural: 100, damage: 50, leafFill: 'parallel' }), `${species} ${fantasyForm}`);
 });
 
 test('blader: gnag og hull gir lukkede ringer, og ulikheter gir ulike blader', () => {
   const own = (k) => ({ rng: createRng(k), noise: createNoise(k) });
-  for (const species of Object.keys(LEAVES)) {
+  for (const species of Object.keys(LEAVES).filter((k) => !LEAVES[k].compound)) {
     const leaf = makeLeaf({ species, natural: 0.8, ...own(4) });
     const holes = bites(leaf.rims, 0.6, own(5));
     const rings = subtract(leaf.rim, holes);
@@ -151,11 +153,38 @@ test('vinterstander: en skjult kapsel går helt bort, uten lokk eller stilk igje
 });
 
 test('blader: det som er gnagd løs, faller av, og stilken sitter fast', () => {
-  for (const species of Object.keys(LEAVES)) for (const leafVariation of [1, 2, 3]) {
+  for (const species of Object.keys(LEAVES).filter((k) => !LEAVES[k].compound)) for (const leafVariation of [1, 2, 3]) {
     const all = lines(draw('leafVeins', { species, damage: 100, leafVariation, detail: '2' }), 0);
     const big = all.reduce((m, pl) => (isClosed(pl, 1.5) && length(pl) > length(m) ? pl : m), [[0, 0]]);
     // Alle strekene ligger helt eller delvis i det største stykket, eller i enden av stilken
     const alone = all.filter((pl) => pl !== big && !pl.some((q) => insideRings([big], ...q) || big.some((r) => Math.hypot(r[0] - q[0], r[1] - q[1]) < 1.5)));
     assert.equal(alone.length, 0, `${species} ${leafVariation}`);
   }
+});
+
+test('blader: uten skjevhet er halvdelene like, og med skjevhet er de ulike', () => {
+  // Hvor langt det er fra kanten på den ene siden til speilbildet av den andre
+  const uneven = (o) => {
+    const { rim } = makeLeaf({ species: 'lime', level: 1, rng: createRng(4), noise: createNoise(4), ...o });
+    return Math.max(...rim.map(([x, y]) => Math.min(...rim.map(([a, b]) => Math.hypot(a + x, b - y)))));
+  };
+  for (const species of Object.keys(LEAVES).filter((k) => !LEAVES[k].compound && !LEAVES[k].sickle)) {
+    assert.ok(uneven({ species, skew: 0, local: 0 }) < 0.004, species);
+    assert.ok(uneven({ species }) > 0.012, species);
+  }
+  assert.ok(uneven({ skew: 2, local: 0 }) > uneven({ skew: 0.5, local: 0 }) * 1.5);
+});
+
+test('blader: sidenervene går ut til tennene eller flikene', () => {
+  for (const species of ['birch', 'beech', 'oak', 'hazel', 'alder', 'lime', 'maple', 'elm']) {
+    const leaf = makeLeaf({ species, level: 2, rng: createRng(2), noise: createNoise(2) });
+    const ends = leaf.side.slice(0, leaf.strong).map((pl) => pl.at(-1));
+    const reach = ends.filter((e) => leaf.rim.some((q) => Math.hypot(q[0] - e[0], q[1] - e[1]) < 0.03));
+    assert.ok(reach.length > ends.length * 0.9, `${species}: ${reach.length} av ${ends.length}`);
+  }
+});
+
+test('bregner: gamle oppsett med en bregne i «Blader og bregner» åpnes i «Bregner»', () => {
+  for (const species of [...FERN_KINDS, 'mixedFerns']) assert.equal(movedDesign({ generatorId: 'leafVeins', params: { species } }).generatorId, 'ferns');
+  for (const species of [...Object.keys(LEAVES), 'mixed']) assert.equal(movedDesign({ generatorId: 'leafVeins', params: { species } }).generatorId, 'leafVeins');
 });
