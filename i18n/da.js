@@ -7040,5 +7040,17 @@ export const DA = [
 "Fjern designet",
 "Vælg placeringen med «Plads til et design» i indstillingerne nedenfor. En opsætning (JSON) laves med «Eksportér som fil» under «Gemte opsætninger» og tegnes på ny i feltet. Bygger designet på et foto, et kort, lyd eller en anden fil, gemmer du det som SVG i stedet. Designet bliver i browseren og sendes ikke nogen steder. Det følger ikke med, når kalenderen gemmes som opsætning eller deles.",
 "Designet bygger på et foto, et kort, lyd eller en anden fil. Åbn det, download det som SVG, og indlæs SVG-filen her.",
-"Års-, måneds- og ugekalender i ni opsætninger, med kanter og plads til et eget design. På fem sprog."
+"Års-, måneds- og ugekalender i ni opsætninger, med kanter og plads til et eget design. På fem sprog.",
+"Et rigtigt sted i Norge",
+"Samme målestok for alle stederne",
+"Rigtige steder er beregnet ud fra Kartverkets tal. De andre er eksempler. Må ikke bruges til søs.",
+"Forskellen mellem flod og ebbe er lille i Oslo og stor i Lofoten. Slå til for at sammenligne stederne.",
+"Flod og ebbe fra månen og solen, for de datoer du vælger. Steder i Norge og eksempler. Ikke til søs.",
+"Tidevandstal for steder i Norge: © Kartverket (CC BY #.#)",
+"Lofoten, dag for dag",
+"Et år i Oslo",
+"Stavanger",
+"Lofoten",
+"Nordkap",
+"Svalbard"
 ];

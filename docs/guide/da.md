@@ -138,7 +138,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:harmonograph]]:** Vælg [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] for at få løkker som en roset. Små ændringer i afstemningen giver helt nye figurer.
 - **[[gen:hootNanny]]:** Hver maskine har de samme dele som den ægte. Skift [[Tenner på hjul 1]] og [[Tenner på hjul 2]] for at få en ny figur. Nogle tandhjul kræver mange omgange, før linjen lukker sig. Øg [[Flest runder]], hvis linjen stopper for tidligt.
 - **[[gen:roseEngine]]:** Vælg [[Kamhjul]] først, og træk så i [[Bølger på kamhjulet]]. [[Rosetten vris]] bestemmer, om ringene danner ternet mønster, hvirvel eller buer.
-- **[[gen:tideMachine]]:** Vælg [[Slags tidevann]] og [[Fra dato (år-måned-dag)]]. Højderne er eksempler og gælder ikke en bestemt havn. Brug dem aldrig til søs.
+- **[[gen:tideMachine]]:** Vælg [[Slags tidevann]] og [[Fra dato (år-måned-dag)]]. Med [[Et ekte sted i Norge]] vælger du [[Sted]], fra Oslo til Svalbard. De andre valg er eksempler. Brug aldrig tegningen til søs.
 - **[[gen:eidophone]]:** Skriv [[Toner]] som A4 C5 E5, eller vælg [[Leses fra lyden]] og upload en lyd. Høje toner giver flere blade.
 - **[[gen:sandTable]]:** Hele tegningen er én linje uden penneløft. Øg [[Avstand mellom sporene (mm)]], hvis midten bliver for mørk.
 - **[[gen:landscape]] og de andre fiktive verdener:** Skift seed, til du kan lide stedet. Bagefter justerer du detaljerne.

@@ -7040,5 +7040,17 @@ export const DE = [
 "Design entfernen",
 "Wähle die Position mit „Platz für ein Design“ in den Einstellungen darunter. Ein Setup (JSON) entsteht mit „Als Datei exportieren“ unter „Gespeicherte Setups“ und wird im Feld neu gezeichnet. Beruht das Design auf einem Foto, einer Karte, Ton oder einer anderen Datei, speicherst du es stattdessen als SVG. Das Design bleibt im Browser und wird nirgendwohin gesendet. Es ist nicht dabei, wenn der Kalender als Setup gespeichert oder geteilt wird.",
 "Das Design beruht auf einem Foto, einer Karte, Ton oder einer anderen Datei. Öffne es, lade es als SVG herunter und lade die SVG-Datei hier.",
-"Jahres-, Monats- und Wochenkalender in neun Anordnungen, mit Rändern und Platz für ein eigenes Design. In fünf Sprachen."
+"Jahres-, Monats- und Wochenkalender in neun Anordnungen, mit Rändern und Platz für ein eigenes Design. In fünf Sprachen.",
+"Ein echter Ort in Norwegen",
+"Gleicher Maßstab für alle Orte",
+"Echte Orte sind aus den Zahlen von Kartverket berechnet. Die anderen sind Beispiele. Nicht für die Seefahrt.",
+"Der Unterschied zwischen Flut und Ebbe ist in Oslo klein und auf den Lofoten groß. Einschalten, um die Orte zu vergleichen.",
+"Flut und Ebbe durch Mond und Sonne, für deine Daten. Orte in Norwegen und Beispiele. Nicht für die Seefahrt.",
+"Gezeitenzahlen für Orte in Norwegen: © Kartverket (CC BY #.#)",
+"Lofoten, Tag für Tag",
+"Ein Jahr in Oslo",
+"Stavanger",
+"Lofoten",
+"Nordkap",
+"Spitzbergen"
 ];

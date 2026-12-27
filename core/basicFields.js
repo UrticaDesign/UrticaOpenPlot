@@ -19,7 +19,7 @@ export const BASIC_FIELDS = {
   pantograph: F('motif text copies scalePct spreadPct turnDeg flip machine'),
   curveTracer: F('machine curve periods times between layout profile lines'),
   harmonicSynth: F('wave waves periods build rows heightMm layout'),
-  tideMachine: F('tide startDate days layout rows perTurn heightMm m2 s2 n2 k1 o1 m4'),
+  tideMachine: F('tide harbour sameScale startDate days layout rows perTurn heightMm m2 s2 n2 k1 o1 m4'),
   faraday: F('pattern dish waveMm levels edge second secondRatio'),
   eidophone: F('source tones count layout baseHz levels petalPct'),
   sandTable: F('form points deepPct grooveMm twistDeg loops loopMm back'),

@@ -7041,5 +7041,17 @@ export const KEYS = [
 "Fjern designet",
 "Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.",
 "Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.",
-"Års-, måneds- og ukekalender i ni oppsett, med kanter og plass til et eget design. På fem språk."
+"Års-, måneds- og ukekalender i ni oppsett, med kanter og plass til et eget design. På fem språk.",
+"Et ekte sted i Norge",
+"Samme målestokk for alle stedene",
+"Ekte steder er regnet ut fra Kartverkets tall. De andre er eksempler. Må ikke brukes til sjøs.",
+"Forskjellen mellom flo og fjære er liten i Oslo og stor i Lofoten. Slå på for å sammenligne stedene.",
+"Flo og fjære fra månen og solen, for datoene du velger. Steder i Norge og eksempler. Ikke til sjøs.",
+"Tidevannstall for steder i Norge: © Kartverket (CC BY #.#)",
+"Lofoten, dag for dag",
+"Et år i Oslo",
+"Stavanger",
+"Lofoten",
+"Nordkapp",
+"Svalbard"
 ];
