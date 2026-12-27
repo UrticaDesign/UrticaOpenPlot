@@ -429,6 +429,15 @@ input[type='search'] { font: inherit; background: var(--panel-2); color: var(--t
 /* Takk og kilder */
 details.explain > .gen-desc { font-size: 13.5px; line-height: 1.45; }
 .gen-credits { font-size: 12px; line-height: 1.4; }
+.gen-how { font-size: 13px; line-height: 1.45; margin: 6px 0; }
+.gen-how ol { margin: 2px 0 0; padding-left: 20px; }
+.gen-how .how-field:not(:last-child)::after { content: ', '; }
+#stage-tools .stage-help-btn { background: var(--head-blue); border-color: var(--head-blue); color: #fff; font-weight: 700; }
+.stage-help { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); }
+.stage-help::backdrop { background: rgba(0, 0, 0, 0.45); }
+.stage-help dl { margin: 0; line-height: 1.45; }
+.stage-help dt { font-weight: 600; margin-top: 10px; }
+.stage-help dd { margin: 0; color: var(--text-2); }
 .gen-credits a, .credits-list a, .privacy-list a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--muted); }
 .credits-intro { font-size: 0.86em; line-height: 1.4; }
 .credits-list h3 { font-size: 0.78em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
@@ -439,10 +448,6 @@ details.explain > .gen-desc { font-size: 13.5px; line-height: 1.45; }
 #stage-tools.has-image .line-tools .line-done { display: none; }
 #stage-tools[data-tool='erase-lines'] .brush-tools,
 #stage-tools[data-tool='erase-whole'] .brush-tools { display: flex; }
-/* Snudd glidebryter (lav verdi = mer): fyllingen går fra høyre */
-input[type='range'].reversed::-webkit-slider-runnable-track {
-  background: linear-gradient(to left, var(--accent) 0 var(--fill), var(--track) var(--fill) 100%);
-}
 /* Angre, gjør om og nullstill alt øverst */
 .history-actions { display: flex; gap: 6px; margin-left: auto; margin-right: 12px; }
 .history-actions button { padding: 6px 10px; }
@@ -691,7 +696,11 @@ body.searching .level-more { display: none; }
 .photofix-tools button.link { border: 0; background: none; }
 #photofix-modal .compare-foot { position: sticky; bottom: -12px; background: var(--panel, #fff); padding: 8px 0 10px; margin-bottom: -10px; }
 .photofix-tools { margin: 10px 0; flex-wrap: wrap; }
-#btn-photofix { width: 100%; margin: 6px 0 4px; }
+#btn-photofix, #btn-photoclean { width: 100%; margin: 6px 0 4px; }
+#btn-photoclean { margin-top: 0; }
+.photofix-spot { margin: 8px 0; }
+.photofix-spot figcaption { font-size: 12px; margin-bottom: 4px; }
+.photofix-spot canvas { display: block; width: 100%; max-width: 648px; border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 640px) { #photofix-out { max-height: 28vh; } }
 @media (max-width: 640px) { .compare-panes { grid-template-columns: 1fr; } .compare-pane img { max-height: 40vh; } }
 
@@ -1022,6 +1031,10 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .wood-box .wood-found { margin: 0 0 4px; font-weight: 600; }
 .wood-box .hint.warn { color: #b3261e; }
 /* Sammenhengende skisse: trådene mellom klattene */
+#stage-tools .coal-tools { display: none; }
+#stage-tools.has-coal .coal-tools { display: flex; order: -1; }
+#stage-tools .coal-view { display: inline-flex; gap: 2px; }
+#stage-tools .coal-info { min-width: 14em; text-align: center; color: var(--muted); }
 #stage-tools .thread-tools { display: none; }
 #stage-tools.has-threads .thread-tools { display: flex; }
 #stage-tools .thread-tools button:not([data-tool]) { display: none; }

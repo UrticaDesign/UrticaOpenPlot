@@ -73,7 +73,7 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
     ...overlapFields({ shown: (p) => many(p) && p.layout !== 'plate', min: 35 }),
 
     { type: 'heading', label: 'Lese bladet i fotoet' },
-    { key: 'sensitivity', label: 'Følsomhet for svake nerver', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: isPhoto },
+    { key: 'sensitivity', label: 'Svake nerver (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: isPhoto },
     { key: 'finePx', label: 'Tykkelse på de fineste nervene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2, showIf: isPhoto },
     { key: 'tone', label: 'Nervene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn bladet', dark: 'Mørkere enn bladet' }, default: 'auto', showIf: isPhoto },
     { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Et helt blad mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: 'auto', showIf: isPhoto },

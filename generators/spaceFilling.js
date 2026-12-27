@@ -43,7 +43,7 @@ export const meta = {
     { key: 'cornerRounding', label: 'Avrunding av hjørner', type: 'range', min: 0, max: 3, step: 1, default: 1 },
     { key: 'jitterMm', label: 'Tilfeldig skjelving (mm)', type: 'range', min: 0, max: 2, step: 0.05, default: 0 },
     { key: 'noiseDisplaceMm', label: 'Støyforskyvning (mm)', type: 'range', min: 0, max: 8, step: 0.1, default: 0 },
-    { key: 'noiseScale', label: 'Støyskala', type: 'range', min: 0.005, max: 0.08, step: 0.001, default: 0.02, showIf: (p) => p.noiseDisplaceMm > 0 },
+    { key: 'noiseScale', label: 'Formstørrelse (små ← → store; mm)', type: 'range', flip: 1, min: 0.005, max: 0.08, step: 0.001, default: 0.02, showIf: (p) => p.noiseDisplaceMm > 0 },
     { key: 'parallelLines', label: 'Parallelle linjer (bånd)', type: 'range', min: 1, max: 5, step: 1, default: 1 },
     { key: 'parallelGapPct', label: 'Avstand i båndet (% av steget)', type: 'range', min: 5, max: 45, step: 1, default: 20, showIf: (p) => p.parallelLines > 1 },
     { key: 'splitIntoLayers', label: 'Pennelag', type: 'range', min: 1, max: 4, step: 1, default: 1 },

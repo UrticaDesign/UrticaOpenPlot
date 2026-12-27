@@ -17,7 +17,7 @@ export const meta = {
     { key: 'mode', label: 'Hvem maler', type: 'select', options: ['manual', 'plotter', 'both'], labels: { manual: 'Du maler for hånd (plotteren tegner omriss og tall)', plotter: 'Plotteren maler flatene', both: 'Plotteren maler, og tegner omriss til slutt' }, default: 'manual' },
     { key: 'colorCount', label: 'Antall farger', type: 'range', min: 3, max: 24, step: 1, default: 10 },
     { key: 'skipPaper', label: 'Lyseste farge er papiret (males ikke)', type: 'checkbox', default: true, showIf: (p) => p.mode !== 'manual' },
-    { key: 'resolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2.5, step: 0.05, default: 0.7 },
+    { key: 'resolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2.5, step: 0.05, default: 0.7 },
     { key: 'presmoothing', label: 'Utjevning av bildet (blur)', type: 'range', min: 0, max: 6, step: 0.1, default: 1.5 },
     { key: 'cleanupRadius', label: 'Rydd bort små flekker (ruter)', type: 'range', min: 0, max: 6, step: 1, default: 2 },
     { key: 'minAreaMm2', label: 'Minste flate (mm²)', type: 'range', min: 4, max: 400, step: 1, default: 25, help: 'Mindre flater slås sammen med naboen, så hver flate får plass til et tall og en pensel.' },
