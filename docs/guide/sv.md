@@ -30,25 +30,25 @@ Om du är ny kan du läsa kapitel 1 och göra den första teckningen. Resten av 
 | 5 | Siffror om plotten | Antal linjer och pennlyft, meter streck och beräknad plottid. |
 | 6 | Nedladdning | SVG, PDF och PNG. [[Mer ▾]] visar alla format. |
 
-Nyp med två fingrar eller använd mushjulet för att zooma. Tangenterna + och − zoomar mot platsen där muspekaren är. När utsnittet är som du vill ha det trycker du på [[🔓 Lås zoom]]. Då ändras inte zoomen av misstag, men arket kan fortfarande flyttas. Tryck på knappen igen för att låsa upp. [[Hele arket]] visar hela papperet igen. Dra i skiljelinjen mellan panelen och arket för att ändra panelens bredd, och dubbelklicka på den för att få tillbaka den vanliga bredden. På mobilen står teckningen högst upp, och knappen ⇕ ändrar höjden på den.
+Nyp med två fingrar eller använd mushjulet för att zooma. Tangenterna + och − zoomar mot platsen där muspekaren är. När utsnittet är som du vill ha det trycker du på [[🔓 Lås zoom]]. Då ändras inte zoomen av misstag, men arket kan fortfarande flyttas. Tryck på knappen igen för att låsa upp. [[Hele arket]] visar hela papperet igen. Dra i skiljelinjen mellan panelen och arket för att ändra panelens bredd, och dubbelklicka på den för att få tillbaka den vanliga bredden. På mobilen står teckningen högst upp, och knappen ⇕ ändrar höjden på den. Under teckningen finns fem flikar: [[Velg]], [[Juster]], [[Form]], [[Papir]] och [[Mer]]. Varje flik visar sin del av inställningarna. Verktygen på arket ligger bakom [[🛠 Verktøy]], och [[Lag]] visar lagren när teckningen har flera. Alla filformat ligger under [[⬇ Last ned]]. Språk, siffror om plotten, sparade uppsättningar och hjälp finns under [[Mer]]. På surfplatta finns samma flikar i panelen bredvid teckningen.
 
 ### Enkel eller alla inställningar {#niva}
 
 Högst upp i panelen väljer du [[🌱 Enkel]] eller [[🛠 Alle innstillinger]]. Enkel visar de viktigaste inställningarna för varje algoritm och [[Plassering på arket]] med rotation, storlek och flyttning. Teckningen är densamma, och inget går förlorat när du byter.
 
-Algoritmerna i ”Natur och kultur” har också [[Kom i gang]] överst: Tryck på en utgångspunkt, så ställs alla fält in åt dig. Ändra sedan det du vill. [[🛠 Alle innstillinger]] har samma fält som [[🌱 Enkel]], och alla de andra.
+Algoritmerna i ”Natur och kultur” har också [[Kom i gang]] överst: Tryck på en utgångspunkt, så ställs alla fält in åt dig. Ändra sedan det du vill. [[🛠 Alle innstillinger]] har samma fält som [[🌱 Enkel]], och alla de andra. Gillar du inte resultatet hämtar [[‹ Tilbake til det du hadde]] teckningen från innan. Knappen visas också när du använder en sparad uppsättning.
 
 Längst ner i varje sektion står det hur många inställningar som är dolda. Tryck där för att visa dem utan att byta visning. Hittar du inte en inställning från bruksanvisningen, tryck där, sök efter den eller byt till [[🛠 Alle innstillinger]]. Tärningen kan också ändra dolda inställningar, men aldrig dem du har låst eller ändrat själv.
 
 Förklaringarna är stängda från start. Tryck på ”?” vid namnet på en inställning för att läsa förklaringen, och tryck igen för att stänga den. Knappen ❔ högst upp öppnar eller stänger alla på en gång. Letar du efter något särskilt, skriv det i fältet [[Søk i innstillingene]]. Sökningen hittar även inställningar som är dolda.
 
-Rutan [[Om algoritmen]] berättar också hur algoritmen används och vilka inställningar du bör prova först. Den blå knappen ”?” på teckningen förklarar knapparna där.
+Rutan [[Om algoritmen]] berättar också hur algoritmen används och vilka inställningar du bör prova först. Rutan öppnas bara när du trycker på den och stängs igen när du byter algoritm. Den blå knappen ”?” på teckningen förklarar knapparna där.
 
 ## Välj och justera en algoritm {#algoritme}
 
 ### Hitta rätt algoritm {#finn}
 
-Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Välj sedan en grupp och till sist en teckning. Raden överst visar de tre nivåerna [[Område]], [[Gruppe]] och [[Tegning]], och [[Bytt]] tar dig tillbaka till en nivå. [[Vis alle i området]] visar alla grupper samlat. Tryck på bilden av den valda teckningen för att se andra i samma grupp. Sökningen hittar algoritmer efter namn eller efter vad de gör. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
+Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Välj sedan en grupp och till sist en teckning. Raden överst visar de tre nivåerna [[Område]], [[Gruppe]] och [[Tegning]], och [[Bytt]] tar dig tillbaka till en nivå. [[‹ Tilbake]] går ett steg tillbaka, både i översikten och ovanför teckningen. [[Vis alle i området]] visar alla grupper samlat. Tryck på bilden av den valda teckningen för att se andra i samma grupp. Sökningen hittar algoritmer efter namn eller efter vad de gör. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
 
 | Du vill ha | Prova |
 |---|---|

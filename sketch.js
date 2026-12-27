@@ -71,6 +71,7 @@ import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
+import { setupMobileLayout } from './core/mobileLayout.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
@@ -502,6 +503,7 @@ async function buildImageLayers() {
   renderStack();
   applyAutoOrientation();
   scheduleRecompute();
+  mobile?.reveal(document.getElementById('stack'));
   document.getElementById('stack').scrollIntoView({ block: 'nearest' });
 }
 
@@ -2203,7 +2205,7 @@ function bindUiLevel() {
 }
 
 /** Hjelpetekster under innstillingene: kan skjules for et mer kompakt panel. Huskes på enheten. */
-/** ❔ øverst åpner eller lukker alle forklaringene. */
+/** ❔ øverst åpner eller lukker alle forklaringene, unntatt «Om algoritmen», som bare lukkes. */
 function bindHelpToggle() {
   const btn = document.getElementById('btn-help-toggle');
   if (!btn) return;
@@ -2212,7 +2214,8 @@ function bindHelpToggle() {
     btn.setAttribute('aria-pressed', String(allHelpOpen));
     btn.title = allHelpOpen ? 'Skjul alle forklaringene' : 'Vis alle forklaringene';
     for (const b of document.querySelectorAll('.help-btn')) b._setOpen(allHelpOpen);
-    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen;
+    // «Om algoritmen» åpnes bare med et trykk på den selv
+    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen && d.id !== 'about-algo';
   });
 }
 
@@ -2277,6 +2280,7 @@ function bindSettingsSearch() {
         ms.value = input.value.trim();
         input.value = '';
         run();
+        mobile?.reveal(mapSec);
         mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         searchMap();
       });
@@ -2619,6 +2623,47 @@ function resetGenerator() {
 
 const PLACEMENT_KEYS = new Set(PLACEMENT_PARAMS.map((d) => d.key));
 
+// Veien tilbake fra en mal (et utgangspunkt i «Kom i gang» eller et lagret oppsett): { kind, snap, userSet, after }.
+let templateBack = null;
+
+/** Tegningen som brukeren har valgt den. Det aktive laget i stabelen følger først etter neste beregning, så det holdes utenfor. */
+const templateSignature = () =>
+  JSON.stringify([state.generatorId, currentParams(), state.globals, state.activeLayer, state.stack.map((e, i) => (i === state.activeLayer ? e.generatorId : e))]);
+
+/** Bruker en mal og husker tegningen fra før. Prøves flere maler etter hverandre uten endringer, huskes den første. */
+function useTemplate(kind, apply) {
+  const snap = snapState();
+  const browsing = templateBack?.kind === kind && templateBack.after === templateSignature();
+  const before = browsing ? templateBack : { kind, snap, userSet: JSON.stringify(state.userSet) };
+  templateBack = before;
+  apply();
+  before.after = templateSignature();
+  showTemplateBack();
+}
+
+/** Tilbake til tegningen fra før malen ble valgt. Kan angres med «Angre». */
+function leaveTemplate() {
+  const from = templateBack;
+  if (!from) return;
+  templateBack = null;
+  clearTimeout(history.timer);
+  history.past.push(snapState());
+  history.future.length = 0;
+  state.userSet = JSON.parse(from.userSet);
+  restoreSnapshot(from.snap);
+  if (from.kind === 'preset') {
+    document.getElementById('preset-select').value = '';
+    presetStatus('');
+  }
+  showTemplateBack();
+}
+
+function showTemplateBack() {
+  document.getElementById('btn-preset-back').hidden = templateBack?.kind !== 'preset';
+  const start = document.querySelector('#gen-section .start-box .template-back');
+  if (start) start.hidden = templateBack?.kind !== `start:${state.generatorId}`;
+}
+
 /** «Kom i gang»: ferdige utgangspunkt med ett trykk (bare algoritmer som har meta.starts). */
 function buildStartRow(gen) {
   const id = gen.meta.id;
@@ -2634,17 +2679,25 @@ function buildStartRow(gen) {
     b.type = 'button';
     b.textContent = start.name;
     b.addEventListener('click', () => {
-      Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
-      state.userSet[id] = [];
-      buildGeneratorPanel();
-      scheduleRecompute();
+      useTemplate(`start:${id}`, () => {
+        Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
+        state.userSet[id] = [];
+        buildGeneratorPanel();
+        scheduleRecompute();
+      });
     });
     row.append(b);
   }
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'back-btn template-back';
+  back.textContent = '‹ Tilbake til det du hadde';
+  back.hidden = templateBack?.kind !== `start:${id}`;
+  back.addEventListener('click', leaveTemplate);
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent = 'Velg et utgangspunkt, og endre det du vil i feltene under. «Alle innstillinger» har de samme feltene og alle de andre.';
-  box.append(head, row, explainBox(hint));
+  box.append(head, row, back, explainBox(hint));
   return box;
 }
 
@@ -2797,6 +2850,12 @@ function buildGeneratorPanel() {
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
   paintHowTo(gen);
+  // Lukket igjen for hver ny algoritme, også når den forrige sto åpen
+  const about = document.getElementById('about-algo');
+  if (about && about.dataset.gen !== id) {
+    about.open = false;
+    about.dataset.gen = id;
+  }
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -3146,6 +3205,7 @@ const selectedFillItem = () => (fillSub === null ? null : fillItems().find((it) 
 function openFillSection() {
   const det = globalControls.get('fillShow').closest('details');
   det.open = true;
+  mobile?.reveal(det);
   // På mobil står tegningen fast øverst og ville dekket listen over lag
   const stage = document.getElementById('stage');
   det.style.scrollMarginTop = getComputedStyle(stage).position === 'sticky' ? `${stage.offsetHeight + 8}px` : '';
@@ -3569,6 +3629,7 @@ function paintGenFav() {
 }
 
 let algoPicker = null;
+let mobile = null; // mobilvisningen (core/mobileLayout.js)
 /** Første gang programmet åpnes på en enhet, vises velgeren som startside. Ikke når en lenke åpner en ferdig tegning. */
 const START_KEY = 'penplotter-generator:start-shown:v1';
 function showStartPage() {
@@ -3599,11 +3660,13 @@ function buildGeneratorSelect() {
     choose: (id) => {
       sel.value = id;
       switchGenerator(id);
+      mobile?.setTab('adjust'); // neste steg på mobil
     },
   });
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
+  document.getElementById('btn-stage-back').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
   const keep = document.getElementById('keep-on-switch');
   keep.checked = !!state.keepOnSwitch;
@@ -4407,6 +4470,7 @@ function openInstallSection() {
   showInstallHere();
   const how = document.getElementById('install-how');
   if (how && !installPrompt) how.open = true;
+  mobile?.reveal(sec);
   sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Brukerveiledningen som PDF (Urtica 25. des.): én fil per språk i assets/guide, lagret i appen for bruk uten nett
@@ -5267,6 +5331,7 @@ function updateLegend() {
   updateZoomBox();
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
+  mobile?.setLayerCount(result?.layers.length ?? 0);
   if (!result || result.layers.length < 2) return;
   for (const idx of [...hiddenLayers]) if (!result.layers.some((l) => l.layerIndex === idx)) hiddenLayers.delete(idx);
   for (const layer of result.layers) {
@@ -6736,7 +6801,7 @@ function renderPresetGallery() {
     b.addEventListener('click', () => {
       if (!p) return;
       document.getElementById('preset-select').value = name;
-      applyPreset(p);
+      useTemplate('preset', () => applyPreset(p));
       presetStatus(`Bruker «${name}».`);
     });
     box.append(b);
@@ -7099,6 +7164,7 @@ function applyPreset(preset, opts = {}) {
 }
 
 function bindPresetControls() {
+  document.getElementById('btn-preset-back').addEventListener('click', leaveTemplate);
   refreshPresetList();
   bindShareControls();
   const sel = document.getElementById('preset-select');
@@ -7127,7 +7193,7 @@ function bindPresetControls() {
   document.getElementById('btn-preset-load').addEventListener('click', () => {
     const p = sel.value && getPreset(sel.value);
     if (!p) return presetStatus('Velg et oppsett i listen.');
-    applyPreset(p);
+    useTemplate('preset', () => applyPreset(p));
     presetStatus(`Bruker «${sel.value}».`);
   });
   sel.addEventListener('change', () => {
@@ -7155,7 +7221,7 @@ function bindPresetControls() {
       const name = preset.name || file.name.replace(/\.[^.]+$/, '');
       savePreset(name, preset);
       refreshPresetList(name);
-      applyPreset(preset);
+      useTemplate('preset', () => applyPreset(preset));
       presetStatus(`Importerte og bruker «${name}».`);
     } catch (err) {
       presetStatus(`Kunne ikke importere: ${err.message}`);
@@ -8120,12 +8186,12 @@ function requestRedraw() {
   });
 }
 
-/** Skjerm <-> mm. Uten zoom er arket sentrert med 28 px luft rundt. */
+/** Skjerm <-> mm. Uten zoom er arket sentrert med 28 px luft rundt (10 på mobil). */
 function viewTransform() {
   const p = p5inst;
   const paper = result?.paper;
   if (!p || !paper) return { s: 1, ox: 0, oy: 0 };
-  const pad = 28;
+  const pad = document.body.classList.contains('compact') ? 10 : 28;
   const s0 = Math.min((p.width - pad * 2) / paper.widthMm, (p.height - pad * 2) / paper.heightMm);
   const ox0 = (p.width - paper.widthMm * s0) / 2;
   const oy0 = (p.height - paper.heightMm * s0) / 2;
@@ -9664,6 +9730,7 @@ function init() {
   bindFirefoxPdfNote();
   bindDesignName();
   bindPanelResizer();
+  mobile = setupMobileLayout();
   if (typeof window.p5 === 'function') p5inst = createSketch(document.getElementById('canvas-holder'));
   recompute();
 }

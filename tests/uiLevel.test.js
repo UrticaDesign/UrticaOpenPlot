@@ -95,10 +95,17 @@ test('forklaringer: alle er lukket fra start, vises i begge visninger, og kan ik
 
 test('«Om algoritmen»: kort tekst og kilder i samme lukkede boks', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /<details class="explain"><summary>Om algoritmen<\/summary><p id="generator-desc"[^>]*><\/p><div id="generator-how"[^>]*><\/div><p id="generator-credits"[^>]*><\/p><\/details>/);
+  assert.match(html, /<details class="explain" id="about-algo"><summary>Om algoritmen<\/summary><p id="generator-desc"[^>]*><\/p><div id="generator-how"[^>]*><\/div><p id="generator-credits"[^>]*><\/p><\/details>/);
   for (const g of GENERATORS) {
     const d = DESCRIPTIONS[g.meta.id];
     assert.ok(d, `${g.meta.id} mangler tekst`);
     assert.ok(d.length <= 125, `${g.meta.id}: ${d.length} tegn, høyst 125`);
   }
+});
+
+test('«Om algoritmen» lukkes for hver ny algoritme, og ❔ åpner den ikke', () => {
+  const js = readFileSync(new URL('../sketch.js', import.meta.url), 'utf8');
+  assert.match(js, /d\.open = allHelpOpen && d\.id !== 'about-algo'/);
+  assert.match(js, /about\.dataset\.gen !== id\) \{\s+about\.open = false;/);
+  assert.doesNotMatch(js, /about\.open = true/);
 });
