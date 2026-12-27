@@ -594,6 +594,8 @@ Den här delen är experimentell. Testa alltid i luften eller på en provbit fö
 | CNC-fräs | G-code eller DXF | Varje lager kan ha sitt eget djup. |
 | Broderimaskin | PES, JEF, DST eller EXP | Enkla linjeteckningar blir bäst. |
 
+**Stygn och trådändar:** Under [[Sting]] väljs enkelt förstygn, bean stitch med 3, 5 eller 7 trådar i varje stygn, eller satinstygn med egen bredd och eget avstånd. [[Feste av trådender]] avgör hur tråden låses i början och slutet av varje linje: ett helt stygn fram och tillbaka, små fäststygn, en liten stjärna eller utan fästning. Satinstygn passar bäst till enkla linjer med gott om plats runt om.
+
 **Broderimaskin från Janome eller Elna:** Välj JEF som [[Filformat]] och en [[Broderiramme (mm)|short]] som maskinen har, till exempel 126 × 110 eller 140 × 200 mm. Om teckningen bara passar liggande vrids den 90° i filen. Sy ett prov först. Behöver maskinen ett annat format kan en PES-fil göras om med [Ink/Stitch](https://inkstitch.org/docs/import-export), ett gratis tillägg till Inkscape.
 
 Vill du gå åt andra hållet öppnar [[gen:vectorImport]] en fil från en annan maskin eller ett ritprogram och ritar den med penna. Gör om text till kurvor först. Styr du plottern utan Inkscape finns G-code för GRBL, Marlin och Klipper under [[Eksport til andre formater]].
