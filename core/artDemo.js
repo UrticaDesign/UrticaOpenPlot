@@ -5,6 +5,7 @@ import { paint } from './cutDemo.js';
 import { darkness, lightFrom } from './light.js';
 import { createNoise } from './noise.js';
 import { createRng } from './prng.js';
+import { rasterScene, SCENES } from './paintScenes.js';
 import { bodyOf, sculpt } from './sculpt.js';
 import { STATUES, statueSkin } from './statues.js';
 
@@ -23,6 +24,21 @@ export const ART_DEMOS = {
       if (!q) return [46 + y / 40, 54 + y / 40, 62 + y / 40];
       const l = 1.12 - darkness(q.n, light) * 0.86 - q.deep * 6;
       return [206 * l, 200 * l, 188 * l];
+    }, {});
+  },
+  /** Stilleben i maling, med synlige penselstrøk */
+  paintedStill(W, H) {
+    const rng = createRng(12);
+    const noise = createNoise(12);
+    const b = { x: 0, y: 0, w: W, h: H };
+    const v = (m, s) => m + s * rng.range(-0.7, 0.7);
+    const g = rasterScene(SCENES.still(b, { v, rng, noise }), b, 1, 0.2);
+    return paint('art-paintedStill', { seed: 12, grain: 4 }, W, H, (p, x, y) => {
+      // Strøkene drar fargen litt sidelengs, og lerretet er ikke helt jevnt
+      const [u, w] = [x + 2.5 * noise.simplex2(x / 14, y / 5), y + 2.5 * noise.simplex2(x / 5 + 30, y / 14)].map((q, k) => Math.max(0, Math.min((k ? H : W) - 1, Math.round(q))));
+      const o = w * g.W + u;
+      const s = 255 * (1 + 0.05 * noise.simplex2(x / 26, y / 3.5) + 0.05 * noise.simplex2(x / 190, y / 190));
+      return [g.R[o] * s, g.G[o] * s, g.B[o] * s];
     }, {});
   },
 };
