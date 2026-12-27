@@ -30,7 +30,7 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height.
 
 ### Simple or all settings {#niva}
 
@@ -84,6 +84,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
 - [[↶ Angre]] goes one step back, ↷ goes forward again, and [[⟲ Nullstill]] sets everything back to the start. A reset can also be undone.
+- [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
 ### The dice and the seed {#seed}
 
@@ -204,6 +205,7 @@ Open [[Bildejustering (beskjæring, bakgrunn, tone …)]] below the image.
 - **Tone:** Dark areas get many lines. If the drawing is too dark, increase [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. If it is too pale, increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
 - **Check:** The [[🖼 Vis bildet]] button by the drawing turns the photo behind the lines on and off. So does [[Vis bildet under (kun skjerm)]] in the settings. The drawing does not change, and the photo is not included in the SVG file.
 - **Inverting** gives white lines on black paper. Use a white gel pen or another opaque pen.
+- **Remove:** [[✕ Fjern bildet]] takes the image off the sheet and out of the storage on the device. Your image file is not touched.
 
 ### Straighten a slanted photo {#rettopp}
 
