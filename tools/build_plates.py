@@ -29,6 +29,8 @@ PLATES = {
     'caranx': dict(source='bloch-340', scan=('DMarcusElieserBplatBlocB', 38), kind='engraving', crop=(165, 526, 4100, 2230), low=22, high=36, size=13, mask='ink', skip=[(130, 1897, 1440, 2240)]),
     'sphyraena': dict(source='bloch-389', scan=('DMarcusElieserBplatBlocB', 136), kind='engraving', crop=(162, 960, 4135, 1790), low=22, high=36, size=13, mask='ink'),
     'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink'),
+    # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
+    'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False),
     'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540)),
     'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 4020)),
@@ -120,7 +122,7 @@ def build(pid, cfg, scans, root):
         return build_key(pid, cfg, scans, root)
     rgb = Image.open(os.path.join(scans, cfg['source'] + '.jpg')).convert('RGB').crop(cfg['crop'])
     mask = ink_region(rgb, cfg) if cfg.get('mask') == 'ink' else motif_mask(rgb, cfg['kind'])
-    edge = outline(mask)
+    edge = outline(mask) if cfg.get('outline', True) else []
     inside = ndi.binary_erosion(mask, iterations=4)
     lines = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside)
     rays = trace(rgb, True, 18, 34, 11, ~ndi.binary_dilation(mask, iterations=3), shortest=40) if cfg.get('rays') else []

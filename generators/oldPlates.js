@@ -9,11 +9,12 @@ import amphicoryna from '../core/plates/amphicoryna.js';
 import caranx from '../core/plates/caranx.js';
 import globigerina from '../core/plates/globigerina.js';
 import lagena from '../core/plates/lagena.js';
+import limosa from '../core/plates/limosa.js';
 import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
 import sphyraena from '../core/plates/sphyraena.js';
 
-const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena };
+const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, limosa };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
@@ -27,6 +28,7 @@ const LABELS = {
   amphicoryna: 'Amphicoryna spinicosta, på plansjen «Nodosaria spinicosta» (Haeckel, tavle 2, fig. 1)',
   globigerina: 'Globigerina bulloides (Haeckel, tavle 2, fig. 10)',
   lagena: 'Lagena interrupta (Haeckel, tavle 2, fig. 18)',
+  limosa: 'Limosa lapponica, skjelett, på plansjen «Limosa rufa» (Eyton, bind 2)',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
 const OLD_NAMES = { fish: 'megalops', nodosaria: 'amphicoryna', forams: 'globigerina' };
@@ -45,12 +47,12 @@ export const meta = {
   plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)
   starts: [
     { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
-    { name: 'Blochs tarpon, de lange strekene', params: { detail: '1' } },
     { name: 'Blochs barrakuda', params: { motif: 'sphyraena', detail: '3' } },
     { name: 'Blochs hestemakrell', params: { motif: 'caranx', detail: '2' } },
     { name: 'Amphicoryna fra Haeckels strekark', params: { motif: 'amphicoryna', detail: '3' } },
     { name: 'Globigerina med kalknåler', params: { motif: 'globigerina', detail: '2' } },
     { name: 'Lagena, flasken', params: { motif: 'lagena', detail: '3' } },
+    { name: 'Eytons spoveskjelett', params: { motif: 'limosa', detail: '3' } },
   ],
   params: [
     { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'megalops', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen».' },

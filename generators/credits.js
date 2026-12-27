@@ -234,6 +234,8 @@ export const ALGO_CREDITS = {
     ['WoRMS: «Clupea cyprinoides» på Blochs plansje heter i dag Megalops cyprinoides, indopasifisk tarpon.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=212253'],
       ['WoRMS: «Scomber carangus» på Blochs plansje heter i dag Caranx hippos, og «Esox sphyraena» heter Sphyraena sphyraena.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=126803'],
     ['GBIF: «Mugil plumieri» på Blochs plansje regnes i dag som Mugil cephalus, stripet multe.', 'https://www.gbif.org/species/9015797'],
+    ['Thomas Campbell Eyton: «Osteologia avium» (1867), bind 2, plansjen «Limosa rufa». Skannet av Smithsonian Libraries for Biodiversity Heritage Library og merket «Not in copyright». Strekene er sporet fra skannet. Et lite bilde av plansjen følger med programmet og kan vises bak tegningen.', 'https://archive.org/details/OsteologiaaviumIIEyto/page/n120/mode/1up'],
+    ['GBIF: «Limosa rufa» på Eytons plansje heter i dag Limosa lapponica, lappspove.', 'https://www.gbif.org/species/11284466'],
   ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],

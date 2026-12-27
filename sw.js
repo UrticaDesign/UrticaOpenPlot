@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'da0753f09d84';
+const VERSION = '1db486fef054';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -162,6 +162,7 @@ const FILES = ["./",
   "core/plates/caranx.js",
   "core/plates/globigerina.js",
   "core/plates/lagena.js",
+  "core/plates/limosa.js",
   "core/plates/megalops.js",
   "core/plates/mugil.js",
   "core/plates/sphyraena.js",
