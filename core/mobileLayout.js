@@ -6,7 +6,7 @@
 /** Hvilken fane hver del av panelet hører til. Deler som ikke står her, vises alltid. */
 export const PANEL_TABS = {
   pick: ['algo-pick'],
-  adjust: ['image-section', 'design-section', 'theme-algo'],
+  adjust: ['map-section', 'image-section', 'design-section', 'theme-algo'],
   form: ['theme-lines', 'theme-frame'],
   paper: ['theme-paper'],
   more: ['phone-more', 'theme-plot', 'theme-save', 'theme-help', 'guide-section'],

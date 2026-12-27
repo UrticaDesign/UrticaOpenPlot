@@ -340,23 +340,25 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 ### Lag et kart {#kartlag}
 
 1. Velg området [[Kart og landskap]] og en kartalgoritme.
-2. Velg et sted under [[Område]] i seksjonen [[Kart]]. Til de ferdige områdene følger det med høydedata.
-3. Åpne [[Område, målestokk, form og pynt]] og still inn radius eller målestokk, form og hva som skal skrives på kartet.
-4. Vil du ha et annet sted, søk etter det og trykk [[Hent kartdata]]. Søket dekker Norge, Sverige og Danmark.
+2. Velg et sted under [[Område]] i seksjonen [[Kart]]. Til de ferdige områdene følger det med høydedata, veier, vann, bygninger, natur og stedsnavn.
+3. Under [[Tekst på kartet]] skriver du din egen overskrift og velger hvor mange stedsnavn som vises. Åpne [[Målestokk, form og pynt]] for målestokk, form og målestav.
+4. Vil du ha et annet sted, åpne [[Andre steder: søk, hent eller last opp]], søk etter det og trykk [[Hent kartdata]]. Søket dekker Norge, Sverige og Danmark.
+
+**Rediger stedsnavnene:** Velg [[De viktigste]], [[Flere]] eller [[Alle]] under [[Stedsnavn på kartet]]. Da kan du dra et navn i tegningen for å flytte det, og skrive om, ta bort eller legge til navn under [[Rediger stedsnavnene]]. Kilden til navnene er OpenStreetMap, og den står på kartet.
 
 | Kart | Data det trenger |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Høydedata, følger med de ferdige områdene |
-| [[gen:streetMap]], [[gen:figureGround]] | Gatedata, hentes på nett eller fra en fil |
+| [[gen:streetMap]], [[gen:figureGround]] | Gatedata, følger med de ferdige områdene |
 | [[gen:gpxTrack]] | En GPX-fil fra en tur |
 | [[gen:qgisMap]] | Et eller flere lag fra QGIS |
-| [[gen:orienteeringMap]] | Høydedata. Stier og åpen mark trenger også gatedata |
+| [[gen:orienteeringMap]] | Høydedata og gatedata, følger med de ferdige områdene |
 | [[gen:seaChart]] | Et kystområde. Ikke til navigasjon |
 | [[gen:worldMap]] | Ingenting, alt følger med |
 
 ### Hent gatedata selv {#osm}
 
-Virker ikke [[Hent kartdata]], kan du laste ned en fil og bruke den:
+De ferdige områdene har gatedata fra før. For andre steder, når [[Hent kartdata]] ikke virker, kan du laste ned en fil og bruke den:
 
 1. Gå til [openstreetmap.org](https://www.openstreetmap.org/) og finn stedet.
 2. Velg eksport i menyen øverst, og velg området manuelt om nødvendig.
@@ -781,7 +783,7 @@ Tegningene du lager, er dine.
 | Strekene blir delt opp i små biter | Øk [[Hold svake streker sammen]] og [[Lukk glipper opp til (mm)|short]] i [[gen:centerline]]. |
 | Mange små flekker | Øk [[Fjern flekker mindre enn (mm²)|short]]. |
 | Seed endrer ingenting | Algoritmen bruker ikke tilfeldighet. Endre innstillingene i stedet. |
-| Kartet mangler gater | Hent gatedata, se [Hent gatedata selv](#osm). |
+| Kartet mangler gater | Velg et ferdig område, eller hent gatedata, se [Hent gatedata selv](#osm). |
 | Tegningen har feil størrelse i Inkscape | Sjekk papirformatet i begge programmene, og at filen ikke er skalert ved import. |
 | Fargene treffer ikke hverandre | Slå på registreringsmerker, og ikke flytt arket mellom lagene. |
 | Kulepennen starter uten blekk | Bruk [[Prøvestrek i margen før hvert lag]] eller [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |
