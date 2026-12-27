@@ -291,7 +291,7 @@ export const DESCRIPTIONS = {
   morseCode: 'Tekst som morsekode i rader, ringer eller spiral; teksten kan snakkes inn.',
   penTest: 'Testark for nye penner og papir.',
   jigsaw: 'Puslespillbrikker med knotter, til å tegne på et bilde eller skjære med laser eller kniv.',
-  calendar: 'Årskalender eller månedskalender med ukenummer, på norsk, dansk, svensk, tysk eller engelsk.',
+  calendar: 'Års-, måneds- og ukekalender i ni oppsett, med kanter og plass til et eget design. På fem språk.',
   hootNanny: 'En skive og to armer som møtes i pennen, som leken Hoot-Nanny (Magic Designer) fra 1930-årene.',
   meccanograph: 'Bordet går rundt mens to veiver svinger, som i meccanografen (Meccanograph) fra byggesettet Meccano.',
   cycloidotrope: 'Flettede rosetter risset i en rund glassplate, som i cycloidotropen til gamle lysbildeapparater.',
