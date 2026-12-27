@@ -8542,4 +8542,5 @@ export const EN = [
 "Mapterhorn by Oliver Wipfli and contributors: collects the countries’ open terrain models as map tiles. Used for Denmark and for your own areas: Klimadatastyrelsen (CC BY #), Kartverket (CC BY #), Lantmäteriet (CC#) and Copernicus GLO-#",
 "PMTiles by Protomaps: the open format the map tiles are stored in (the specification is free, CC#)",
 "Overture Maps Foundation: the roads, water, buildings, nature and place names on the maps are OpenStreetMap data obtained through Overture Maps (ODbL). A few sights are placed from open place data from the same source (CDLA-Permissive-#).",
+"There are so many streets here that only the main roads were fetched. Choose a smaller radius to get them all.",
 ];

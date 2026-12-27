@@ -365,7 +365,7 @@ Du kan lage kart over hvilket som helst sted i Norge, Sverige og Danmark. Du tre
 3. Skriv `Råbjerg Mile` i søkefeltet, trykk [[Søk]] og velg treffet i listen.
 4. Vent noen sekunder. Høydedata, veier, vann, bygninger, natur og stedsnavn hentes av seg selv.
 5. Juster [[Radius (km)]] til stedet fyller arket. Går du mye utenfor det som er hentet, hentes nye data av seg selv.
-6. Bytt gjerne til [[gen:streetMap]] eller et annet kart. Dataene følger med.
+6. Bytt gjerne til [[gen:streetMap]] eller et annet kart. Dataene følger med. I store byer hentes bare hovedveiene når radiusen er stor, så velg en mindre radius hvis du vil ha alle gatene.
 
 **Finnes ikke stedet i søket?** Søk etter en by i nærheten, eller åpne [[Målestokk, form og pynt]] og skriv inn breddegrad og lengdegrad. Kartdataene hentes når du slutter å flytte kartet.
 

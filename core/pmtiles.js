@@ -93,19 +93,49 @@ export async function openPmtiles(url, fetchFn = fetch) {
     if (!leaves.has(e.offset)) leaves.set(e.offset, read(leafAt + e.offset, e.length).then(gunzip).then(parseDirectory));
     return leaves.get(e.offset);
   };
+  /** Hvor flisen ligger i arkivet: { offset, length }, eller null. */
+  const locate = async (z, x, y) => {
+    const id = tileId(z, x, y);
+    let dir = root;
+    for (let depth = 0; depth < 4; depth++) {
+      const e = findEntry(dir, id);
+      if (!e || e.run) return e;
+      dir = await leaf(e);
+    }
+    return null;
+  };
   return {
     minZoom: head[100],
     maxZoom: head[101],
     async tile(z, x, y) {
-      const id = tileId(z, x, y);
-      let dir = root;
-      for (let depth = 0; depth < 4; depth++) {
-        const e = findEntry(dir, id);
-        if (!e) return null;
-        if (e.run) return gunzip(await read(dataAt + e.offset, e.length));
-        dir = await leaf(e);
+      const e = await locate(z, x, y);
+      return e && gunzip(await read(dataAt + e.offset, e.length));
+    },
+    /** Hvor mye som må lastes ned for å få flisene (bytes, pakket). Innholdsfortegnelsene hentes først. */
+    async size(list) {
+      const all = await inTurn(list, 8, (t) => locate(t.z, t.x, t.y));
+      return all.reduce((sum, e) => sum + (e?.length || 0), 0);
+    },
+    /** Mange fliser på én gang. Naboer ligger ofte etter hverandre i arkivet, og hentes da i samme forespørsel.
+     * fn gjør om hver flis med en gang, så ikke alt ligger utpakket i minnet samtidig. */
+    async tiles(list, fn = (bytes) => bytes) {
+      const found = await inTurn(list, 8, (t) => locate(t.z, t.x, t.y));
+      const out = new Array(list.length).fill(null);
+      const order = found.map((e, i) => ({ e, i })).filter(({ e }) => e).sort((a, b) => a.e.offset - b.e.offset);
+      const runs = [];
+      for (const { e, i } of order) {
+        const last = runs[runs.length - 1];
+        const end = e.offset + e.length;
+        if (last && e.offset - last.end < 32768 && end - last.start < 2e6) {
+          last.end = Math.max(last.end, end);
+          last.parts.push({ e, i });
+        } else runs.push({ start: e.offset, end, parts: [{ e, i }] });
       }
-      return null;
+      await inTurn(runs, 6, async (r) => {
+        const bytes = await read(dataAt + r.start, r.end - r.start);
+        for (const { e, i } of r.parts) out[i] = fn(await gunzip(bytes.subarray(e.offset - r.start, e.offset - r.start + e.length)));
+      });
+      return out;
     },
   };
 }

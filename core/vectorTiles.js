@@ -200,22 +200,78 @@ function stitch(chains, tol) {
   return out;
 }
 
-/** Setter sammen ringer fra flere fliser: kanter langs en skjøt, og kanter to flater deler, tas bort.
- * parts: [{ tx, ty, ring }] der ringen er i 0–1 over flisen. Svaret er i flisenheter. */
+const insideRings = (rings, x, y) => {
+  let c = false;
+  for (const r of rings)
+    r.forEach(([x1, y1], i) => {
+      const [x0, y0] = r[(i || r.length) - 1];
+      if (y1 > y !== y0 > y && x < ((x0 - x1) * (y - y1)) / (y0 - y1) + x1) c = !c;
+    });
+  return c;
+};
+const edgesOf = (ring) => ring.map((b, i) => [ring[(i || ring.length) - 1], b]);
+
+/** Landet er delt i biter som overlapper litt langs rette snitt. Kantene som ligger inne i en annen bit, tas bort.
+ * land: én liste med ringer per bit, i 0–1 over flisen. Gir kantene av alt landet samlet. */
+export function landEdges(land) {
+  const polys = land.map((rings) => {
+    const own = rings.map(clipRing).filter((r) => r.length > 2);
+    const all = own.flat();
+    return { own, box: [0, 1].map((k) => [Math.min(...all.map((p) => p[k])), Math.max(...all.map((p) => p[k]))]), edges: own.flatMap(edgesOf) };
+  }).filter((p) => p.own.length);
+  const border = (a, b) => [0, 1].find((k) => a[k] === b[k] && (a[k] === 0 || a[k] === 1));
+  const out = [];
+  polys.forEach((poly, i) => {
+    for (const [a, b] of poly.edges) {
+      const near = polys.map((q, j) => ({ q, j })).filter(({ q, j }) => j !== i && [0, 1].every((k) => Math.max(a[k], b[k]) >= q.box[k][0] && Math.min(a[k], b[k]) <= q.box[k][1]));
+      if (!near.length) {
+        out.push([a, b]);
+        continue;
+      }
+      const d = [b[0] - a[0], b[1] - a[1]];
+      const side = border(a, b);
+      const cuts = [0, 1];
+      for (const { q } of near)
+        for (const [c, e] of q.edges) {
+          if (side !== undefined) {
+            // Langs fliskanten deles det der den andre biten har hjørner
+            if (c[side] === a[side]) cuts.push((c[1 - side] - a[1 - side]) / d[1 - side]);
+            continue;
+          }
+          const f = [e[0] - c[0], e[1] - c[1]];
+          const den = d[0] * f[1] - d[1] * f[0];
+          if (!den) continue;
+          const t = ((c[0] - a[0]) * f[1] - (c[1] - a[1]) * f[0]) / den;
+          const u = ((c[0] - a[0]) * d[1] - (c[1] - a[1]) * d[0]) / den;
+          if (t > 0 && t < 1 && u >= 0 && u <= 1) cuts.push(t);
+        }
+      const ts = cuts.filter((t) => t >= 0 && t <= 1).sort((x, y) => x - y);
+      const at = (t) => (t === 0 ? a : t === 1 ? b : [a[0] + d[0] * t, a[1] + d[1] * t]);
+      for (let k = 1; k < ts.length; k++) {
+        if (ts[k] - ts[k - 1] < 1e-12) continue;
+        const m = at((ts[k] + ts[k - 1]) / 2).slice();
+        if (side !== undefined) m[side] += m[side] === 0 ? 1e-5 : -1e-5;
+        if (!near.some(({ q, j }) => (side === undefined || j < i) && insideRings(q.own, m[0], m[1]))) out.push([at(ts[k - 1]), at(ts[k])]);
+      }
+    }
+  });
+  return out;
+}
+
+/** Setter sammen flater fra flere fliser: kanter langs en skjøt, og kanter to flater deler, tas bort.
+ * parts: [{ tx, ty, ring }] eller [{ tx, ty, edges }] i 0–1 over flisen. Svaret er i flisenheter. */
 export function dissolve(parts, [x0, y0, x1, y1], tol = 1 / 600) {
   const edges = new Map();
-  for (const { tx, ty, ring } of parts) {
-    const pts = clipRing(ring).map(([x, y]) => [Math.round((tx + x) * 65536) / 65536, Math.round((ty + y) * 65536) / 65536]);
-    pts.forEach((b, i) => {
-      const a = pts[(i || pts.length) - 1];
-      if (a[0] === b[0] && a[1] === b[1]) return;
-      for (const [axis, lo, hi] of [[0, x0, x1], [1, y0, y1]]) {
-        if (a[axis] === b[axis] && Number.isInteger(a[axis]) && a[axis] > lo && a[axis] < hi) return;
-      }
+  for (const { tx, ty, ring, edges: own } of parts) {
+    const put = ([x, y]) => [Math.round((tx + x) * 65536) / 65536, Math.round((ty + y) * 65536) / 65536];
+    for (const [from, to] of own || edgesOf(clipRing(ring))) {
+      const [a, b] = [put(from), put(to)];
+      if (a[0] === b[0] && a[1] === b[1]) continue;
+      if ([[0, x0, x1], [1, y0, y1]].some(([k, lo, hi]) => a[k] === b[k] && Number.isInteger(a[k]) && a[k] > lo && a[k] < hi)) continue;
       const k = key(a) < key(b) ? `${key(a)}|${key(b)}` : `${key(b)}|${key(a)}`;
       if (edges.has(k)) edges.delete(k);
       else edges.set(k, [a, b]);
-    });
+    }
   }
   // Først nøyaktige skjøter, så de som er forskjøvet litt mellom flisene
   return stitch(stitch([...edges.values()], 1e-9), tol).filter((l) => l.length > 2);
@@ -258,10 +314,17 @@ function nameKind(layer, { class: c, subtype: s }) {
 }
 
 export const LAYERS = { base: ['land', 'land_use', 'water', 'infrastructure'], transportation: ['segment'], buildings: ['building'], divisions: ['division'] };
-const PROPS = ['id', 'class', 'subtype', 'subclass', '@name'];
+export const PROPS = ['id', 'class', 'subtype', 'subclass', '@name'];
 
-/** Flisene [{ theme, z, x, y, bytes }] (samme utsnitt for alle temaene) blir til kartdata. */
-export function tilesToMapData(tiles, frame) {
+const MAIN_ROADS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
+/** De grovere flisene mangler korte biter av veiene. Hull i hovedveiene opp til så mange meter tettes. */
+const ROAD_GAP_M = 130;
+
+export const decodeTheme = (theme, bytes) => decodeTile(bytes, LAYERS[theme], PROPS);
+
+/** Flisene [{ theme, z, x, y, layers }] (layers fra decodeTheme) blir til kartdata. frame: [sør, vest, nord, øst].
+ * mainRoads: flisene er for grove til småveiene, så bare hovedveiene og jernbanen tas med. */
+export function tilesToMapData(tiles, frame, { mainRoads = false } = {}) {
   const toLatLon = (z) => ([x, y]) => [(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI, (x / 2 ** z) * 360 - 180];
   const areas = new Map();
   const lines = [];
@@ -279,16 +342,18 @@ export function tilesToMapData(tiles, frame) {
     b[3] = Math.max(b[3], t.y + 1);
     if (t.theme === 'base') [baseBox, baseZ] = [b, t.z];
   }
-  for (const { theme, z, x: tx, y: ty, bytes } of tiles) {
-    if (!bytes) continue;
+  const roads = new Map();
+  for (const { theme, z, x: tx, y: ty, layers } of tiles) {
+    if (!layers) continue;
+    const land = [];
     const ll = toLatLon(z);
     const at = (p) => ll([tx + p[0], ty + p[1]]);
-    for (const [layer, feats] of Object.entries(decodeTile(bytes, LAYERS[theme], PROPS))) {
+    for (const [layer, feats] of Object.entries(layers)) {
       for (const f of feats) {
         const p = f.props;
         // «land/land» er hele landet. Øyer med navn ligger der i tillegg, og må ikke telles to ganger
         if (layer === 'land' && p.subtype === 'land' && p.class === 'land' && f.type === 3) {
-          for (const ring of f.lines) if (ring.length > 3) ground.push({ tx, ty, ring });
+          land.push(f.lines.filter((ring) => ring.length > 3));
         }
         if (layer === 'land' && p.class === 'tree' && f.type === 1) {
           for (const [q] of f.lines) if (q[0] >= 0 && q[0] < 1 && q[1] >= 0 && q[1] < 1) trees.push(...at(q));
@@ -307,6 +372,13 @@ export function tilesToMapData(tiles, frame) {
         }
         const tags = tagsFor(layer, p);
         if (!tags || f.type === 1) continue;
+        if (mainRoads && layer === 'segment') {
+          if (tags.highway && !MAIN_ROADS.has(tags.highway)) continue;
+          const k = `${tags.highway || tags.railway}|${z}`;
+          const r = roads.get(k) || roads.set(k, { tags, z, lines: [] }).get(k);
+          r.lines.push(...f.lines.flatMap(clipLine).map((l) => l.map((q) => [tx + q[0], ty + q[1]])));
+          continue;
+        }
         const props = tags.water ? (f.type === 3 ? { natural: 'water' } : { waterway: tags.cls || 'stream' }) : { ...tags };
         if (name) props.name = name;
         if (f.type === 2) for (const l of f.lines.flatMap(clipLine)) lines.push({ props, l: l.map(at) });
@@ -317,6 +389,11 @@ export function tilesToMapData(tiles, frame) {
         }
       }
     }
+    if (land.length) ground.push({ tx, ty, edges: landEdges(land) });
+  }
+  for (const { tags, z, lines: bits } of roads.values()) {
+    const tileM = (40075017 * Math.cos((((frame[0] + frame[2]) / 2) * Math.PI) / 180)) / 2 ** z;
+    for (const l of stitch(stitch(bits, 1e-9), ROAD_GAP_M / tileM)) lines.push({ props: tags, l: l.map(toLatLon(z)) });
   }
   const way = (tags, l) => ({ type: 'way', tags, g: l.flat() });
   const elements = lines.map(({ props, l }) => way(props, l));

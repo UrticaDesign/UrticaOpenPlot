@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { openPmtiles, tileId, parseDirectory, findEntry } from '../core/pmtiles.js';
-import { tilesToMapData, dissolve } from '../core/vectorTiles.js';
+import { tilesToMapData, decodeTheme, dissolve } from '../core/vectorTiles.js';
 import { demPlan, placeTile, addDepths, demCountries, MAX_DEM_TILES } from '../core/demTiles.js';
 import { mapCreditText } from '../core/mapGeometry.js';
 import { lonLatToPixel } from '../core/geoProjection.js';
@@ -84,6 +84,11 @@ test('kartfliser: et arkiv leses i biter, også gjennom en underkatalog', async 
   const n = calls;
   await a.tile(2, 0, 0);
   assert.equal(calls, n + 1, 'katalogen huskes');
+  const list = [[1, 0, 0], [2, 0, 0], [2, 0, 1]].map(([z, x, y]) => ({ z, x, y }));
+  const before = calls;
+  assert.deepEqual((await a.tiles(list)).map((t) => t && [...t]), [null, [1, 2, 3], null]);
+  assert.equal(calls, before + 1);
+  assert.equal(await a.size(list), tileA.length);
   assert.equal(findEntry([{ id: 5, run: 2 }], 7), null);
   await assert.rejects(openPmtiles('x', async () => ({ status: 200 })), /200/);
 });
@@ -96,7 +101,7 @@ test('kartfliser: en flate over to fliser blir én flate, uten strek i skjøten'
   const [tx, ty] = lonLatToPixel(9.09, 56.89, 13).map((v) => Math.floor(v / 256));
   const west = mvt('land', [{ type: 3, props, rings: [box(2000, 1000, 4160, 2000)] }, { type: 3, props: sea, rings: [box(1000, 500, 4160, 3000)] }, { type: 3, props: island, rings: [box(1000, 500, 4160, 3000)] }]);
   const east = mvt('land', [{ type: 3, props, rings: [box(-64, 1000, 1000, 2000)] }, { type: 3, props: sea, rings: [box(-64, 500, 1500, 3000)] }]);
-  const d = tilesToMapData([{ theme: 'base', z: 13, x: tx, y: ty, bytes: west }, { theme: 'base', z: 13, x: tx + 1, y: ty, bytes: east }]);
+  const d = tilesToMapData([{ theme: 'base', z: 13, x: tx, y: ty, layers: decodeTheme('base', west) }, { theme: 'base', z: 13, x: tx + 1, y: ty, layers: decodeTheme('base', east) }]);
   const heath = d.ways.filter((w) => w.cover === 'heath');
   assert.equal(heath.length, 1);
   assert.ok(heath[0].closed);
@@ -114,9 +119,9 @@ test('kartfliser: land over hele utsnittet får ingen kystlinje, og veier skjøt
   const road = (rings) => mvt('segment', [{ type: 2, props: { id: 'r', class: 'primary', subtype: 'road' }, rings }]);
   const at = { z: 13, y: 2500 };
   const d = tilesToMapData([
-    ...[4300, 4301].map((x) => ({ theme: 'base', ...at, x, bytes: land })),
-    { theme: 'transportation', ...at, x: 4300, bytes: road([[[1000, 1000], [4160, 1050]]]) },
-    { theme: 'transportation', ...at, x: 4301, bytes: road([[[-3096, 1000], [64, 1050], [900, 900]]]) },
+    ...[4300, 4301].map((x) => ({ theme: 'base', ...at, x, layers: decodeTheme('base', land) })),
+    { theme: 'transportation', ...at, x: 4300, layers: decodeTheme('transportation', road([[[1000, 1000], [4160, 1050]]])) },
+    { theme: 'transportation', ...at, x: 4301, layers: decodeTheme('transportation', road([[[-3096, 1000], [64, 1050], [900, 900]]])) },
   ]);
   assert.equal(d.ways.filter((w) => w.kind === 'coastline').length, 0);
   assert.equal(d.land.rings.length, 1);
@@ -153,4 +158,29 @@ test('høydefliser: kilden på kartet følger landet', () => {
   assert.match(mapCreditText(new Set(['dem:dk'])), /KLIMADATASTYRELSEN/);
   assert.doesNotMatch(mapCreditText(new Set(['dem:dk'])), /KARTVERKET/);
   assert.equal(mapCreditText(new Set(['dem:no'])), 'HØYDEDATA: KARTVERKET');
+});
+
+test('kartfliser: på grove fliser tas bare hovedveiene med, og små hull i dem tettes', () => {
+  const seg = (cls, rings) => ({ type: 2, props: { id: cls + rings[0][0], class: cls, subtype: 'road' }, rings });
+  const layers = decodeTheme('transportation', mvt('segment', [seg('primary', [[[100, 100], [1000, 100]]]), seg('primary', [[[1080, 100], [2000, 100]]]), seg('primary', [[[3000, 100], [3500, 100]]]), seg('residential', [[[100, 900], [2000, 900]]])]));
+  const d = tilesToMapData([{ theme: 'transportation', z: 13, x: 4300, y: 2500, layers }], [57, 9, 58, 10], { mainRoads: true });
+  assert.deepEqual(d.ways.map((w) => w.kind), ['primary', 'primary']);
+});
+
+test('kartfliser: landet er delt med litt overlapp, og snittet blir ikke en kystlinje', () => {
+  const id = (i) => ({ id: `l${i}`, class: 'land', subtype: 'land' });
+  const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const tile = (feats) => decodeTheme('base', mvt('land', feats.map((r, i) => ({ type: 3, props: id(i), rings: [r] }))));
+  // Snittet går rett ned gjennom begge flisene, og videre ut av utsnittet nederst
+  const d = tilesToMapData([
+    { theme: 'base', z: 13, x: 4300, y: 2500, layers: tile([box(500, 1000, 2010, 4160), box(1990, 1000, 3000, 4160), box(3300, 200, 3500, 400)]) },
+    { theme: 'base', z: 13, x: 4300, y: 2501, layers: tile([box(500, -64, 2010, 4160), box(1990, -64, 3000, 4160)]) },
+  ]);
+  const coast = d.ways.filter((w) => w.kind === 'coastline');
+  assert.ok(coast.length >= 2);
+  assert.equal(d.land.rings.length, 2);
+  const lon = (x) => ((4300 + x / 4096) / 2 ** 13) * 360 - 180;
+  for (const { coords } of coast)
+    for (const [i, c] of coords.entries())
+      if (i && Math.abs(c[1] - coords[i - 1][1]) < 1e-7) assert.ok([500, 3000, 3300, 3500].some((x) => Math.abs(c[1] - lon(x)) < 1e-5), `strek ved ${c[1]}`);
 });

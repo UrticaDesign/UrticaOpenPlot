@@ -8543,4 +8543,5 @@ export const KEYS = [
 "Mapterhorn av Oliver Wipfli og bidragsytere: samler landenes åpne terrengmodeller som kartfliser. Brukt til Danmark og til egne områder: Klimadatastyrelsen (CC BY #), Kartverket (CC BY #), Lantmäteriet (CC#) og Copernicus GLO-#",
 "PMTiles av Protomaps: det åpne formatet kartflisene er lagret i (spesifikasjonen er fri, CC#)",
 "Overture Maps Foundation: veiene, vannet, bygningene, naturen og stedsnavnene på kartene er OpenStreetMap-data hentet gjennom Overture Maps (ODbL). Noen få severdigheter er plassert etter åpne stedsdata samme sted (CDLA-Permissive-#).",
+"Her er det så tett med gater at bare hovedveiene er hentet. Velg en mindre radius for å få alle.",
 ];

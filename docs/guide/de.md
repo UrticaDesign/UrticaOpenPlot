@@ -365,7 +365,7 @@ Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. D
 3. Gib `Råbjerg Mile` in das Suchfeld ein, drücke auf [[Søk]] und wähle den Treffer in der Liste.
 4. Warte einige Sekunden. Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen werden von selbst geholt.
 5. Passe [[Radius (km)]] an, bis der Ort das Blatt füllt. Gehst du weit über das Geholte hinaus, werden neue Daten von selbst geholt.
-6. Wechsle gern zu [[gen:streetMap]] oder einer anderen Karte. Die Daten kommen mit.
+6. Wechsle gern zu [[gen:streetMap]] oder einer anderen Karte. Die Daten kommen mit. In großen Städten werden bei großem Radius nur die Hauptstraßen geholt. Wähle einen kleineren Radius, wenn du alle Straßen willst.
 
 **Findet die Suche den Ort nicht?** Suche nach einer Stadt in der Nähe, oder öffne [[Målestokk, form og pynt]] und gib Breitengrad und Längengrad ein. Die Kartendaten werden geholt, wenn du die Karte nicht mehr verschiebst.
 

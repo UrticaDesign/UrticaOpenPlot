@@ -365,7 +365,7 @@ You can make a map of any place in Norway, Sweden and Denmark. You need no accou
 3. Type `Råbjerg Mile` in the search box, press [[Søk]] and choose the result in the list.
 4. Wait a few seconds. Elevation data, roads, water, buildings, nature and place names are fetched automatically.
 5. Adjust [[Radius (km)]] until the place fills the sheet. If you go far outside what has been fetched, new data is fetched automatically.
-6. Switch to [[gen:streetMap]] or another map if you like. The data comes along.
+6. Switch to [[gen:streetMap]] or another map if you like. The data comes along. In large cities only the main roads are fetched when the radius is large, so choose a smaller radius if you want every street.
 
 **Is the place not in the search?** Search for a town nearby, or open [[Målestokk, form og pynt]] and enter the latitude and longitude. The map data is fetched when you stop moving the map.
 

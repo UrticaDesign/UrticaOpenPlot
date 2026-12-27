@@ -1455,6 +1455,7 @@ function updateMapStatus() {
     if (d.names?.length) parts.push(`${d.names.length} stedsnavn`);
     if (d.tracks.length) parts.push(`${d.tracks.length} spor`);
     msgs.push(parts.join(' · '));
+    if (d.mainRoads && needs.has('osm')) msgs.push('Her er det så tett med gater at bare hovedveiene er hentet. Velg en mindre radius for å få alle.');
   }
   mapStatus(msgs.join(' '), warn);
   updateMapNames();
@@ -1538,7 +1539,7 @@ function queueLiveMap() {
   const g = state.globals;
   if (mapFile) return;
   const live = g.mapPreset === 'custom' && liveMap;
-  if (live ? live.dem && mapRadiusKm() > live.radiusKm / 3 && demReaches(live.dem, g.mapLat, g.mapLon, mapRadiusKm()) : presetCovering(g.mapLat, g.mapLon)) return;
+  if (live ? live.dem && mapRadiusKm() > live.radiusKm * (live.extra?.mainRoads ? 0.8 : 1 / 3) && demReaches(live.dem, g.mapLat, g.mapLon, mapRadiusKm()) : presetCovering(g.mapLat, g.mapLon)) return;
   autoMapTimer = setTimeout(() => {
     if (mapFile) return;
     // Et helt annet sted skal ikke hete det samme som det forrige

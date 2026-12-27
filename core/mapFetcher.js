@@ -7,7 +7,7 @@
 import { decodeTerrarium, tilesFor } from './elevation.js';
 import { demPlan, placeTile, addDepths, demCountries } from './demTiles.js';
 import { openPmtiles, inTurn } from './pmtiles.js';
-import { tilesToMapData, LAYERS } from './vectorTiles.js';
+import { tilesToMapData, decodeTheme, LAYERS } from './vectorTiles.js';
 import { overpassQuery, parseOverpassJson } from './osmData.js';
 import { readGisFiles } from './gisImport.js';
 import { SCANDINAVIA, inScandinavia, lonLatToPixel } from './geoProjection.js';
@@ -127,7 +127,10 @@ const overtureRelease = () =>
     return found[found.length - 1];
   });
 
-const MAX_MAP_TILES = 30;
+/** Høyst så mange MB lastes ned for hvert tema. Spredt bebyggelse trenger 1–3 MB, midt i en storby blir det fort 20. */
+const MAX_MB = { base: 12, transportation: 26, buildings: 12, divisions: 4 };
+/** Og høyst så mange fliser. Naturen blir grovere på kart over store områder, men veiene må ha alle bitene. */
+const MAX_TILES = { base: 200, transportation: 1500, buildings: 200, divisions: 200 };
 
 /** Veier, vann, natur, kyst, navn og (valgfritt) bygninger fra Overture Maps. */
 export function fetchMapData(lat, lon, radiusKm, { buildings = radiusKm <= 4 } = {}) {
@@ -143,13 +146,17 @@ export function fetchMapData(lat, lon, radiusKm, { buildings = radiusKm <= 4 } =
       return out;
     };
     const themes = Object.keys(LAYERS).filter((t) => t !== 'buildings' || buildings);
+    let mainRoads = false;
     const parts = await Promise.all(themes.map(async (theme) => {
       const a = await archive(`${OVERTURE}/tiles/${release}/${theme}.pmtiles`);
       let z = a.maxZoom;
-      while (z > 6 && box(z).length > MAX_MAP_TILES) z--;
-      return inTurn(box(z), 4, async (t) => ({ theme, ...t, bytes: await a.tile(t.z, t.x, t.y) }));
+      while (z > 6 && (box(z).length > MAX_TILES[theme] || (await a.size(box(z))) > MAX_MB[theme] * 1e6)) z--;
+      if (theme === 'transportation') mainRoads = z < a.maxZoom;
+      const list = box(z);
+      const read = await a.tiles(list, (bytes) => decodeTheme(theme, bytes));
+      return list.map((t, i) => ({ theme, ...t, layers: read[i] }));
     }));
-    return tilesToMapData(parts.flat(), [lat - dy, lon - dx, lat + dy, lon + dx]);
+    return { ...tilesToMapData(parts.flat(), [lat - dy, lon - dx, lat + dy, lon + dx], { mainRoads }), mainRoads };
   });
 }
 

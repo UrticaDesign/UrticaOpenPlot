@@ -8542,4 +8542,5 @@ export const DE = [
 "Mapterhorn von Oliver Wipfli und Mitwirkenden: sammelt die offenen Geländemodelle der Länder als Kartenkacheln. Verwendet für Dänemark und für eigene Gebiete: Klimadatastyrelsen (CC BY #), Kartverket (CC BY #), Lantmäteriet (CC#) und Copernicus GLO-#",
 "PMTiles von Protomaps: das offene Format, in dem die Kartenkacheln gespeichert sind (die Spezifikation ist frei, CC#)",
 "Overture Maps Foundation: Straßen, Gewässer, Gebäude, Natur und Ortsnamen auf den Karten sind OpenStreetMap-Daten, bezogen über Overture Maps (ODbL). Einige wenige Sehenswürdigkeiten sind nach offenen Ortsdaten aus derselben Quelle platziert (CDLA-Permissive-#).",
+"Hier gibt es so viele Straßen, dass nur die Hauptstraßen geholt wurden. Wähle einen kleineren Radius, um alle zu bekommen.",
 ];
