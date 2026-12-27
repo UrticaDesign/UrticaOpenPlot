@@ -194,7 +194,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 
 1. Velg området [[Foto til tegning]] og en algoritme.
 2. Trykk på feltet under [[Bilde]] og velg et bilde, eller dra bildet dit. Det siste bildet huskes på enheten din.
-3. Trykk [[✨ Foreslå innstillinger ut fra bildet]]. Programmet leser bildet og setter passende startverdier. Under knappen står det hvorfor, og hvilke andre algoritmer som også passer.
+3. Trykk [[✨ Foreslå innstillinger ut fra bildet]]. Programmet leser bildet og setter passende startverdier. Under knappen står det hvorfor, og hvilke andre algoritmer som også passer. Er bildet en strektegning, blir bare strekene tegnet, uten skravering over dem. Innstillinger du har låst, blir ikke endret.
 4. Finjuster med glidebryterne.
 5. Zoom inn og se på strekene, og sjekk plottetiden øverst.
 6. Last ned SVG.
@@ -323,6 +323,8 @@ Algoritmen tegner området på nytt i samme stil som resten. Still inn [[Større
 - Velg skravering eller kryss-skravering under [[Skravering]].
 - [[Mengde skravering]] og [[Tonekontrast]] bestemmer hvor mørkt det blir.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] og [[Bue i strøkene]] gjør skraveringen mer håndtegnet. Med verdien 0 blir den jevn og mekanisk.
+
+Korte streker som hører til et mønster, blir med selv om de er kortere enn [[Min. linjelengde (mm)|short]]. Prikker og støv som ligger alene, blir fjernet. Ta bort haken ved [[Behold korte streker nær andre (fjern bare de løse)]] for å fjerne alt som er kortere enn grensen.
 
 ### Kulltegning på skift med plotteren {#kulltegning}
 

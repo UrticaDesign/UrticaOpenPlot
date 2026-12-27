@@ -194,7 +194,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 
 1. Välj området [[Foto til tegning]] och en algoritm.
 2. Tryck på fältet under [[Bilde]] och välj en bild, eller dra dit bilden. Den senaste bilden sparas på din enhet.
-3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar.
+3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Inställningar som du har låst ändras inte.
 4. Finjustera med reglagen.
 5. Zooma in och titta på strecken, och kontrollera plottiden högst upp.
 6. Ladda ner SVG.
@@ -323,6 +323,8 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 - Välj skuggning eller korsskuggning under [[Skravering]].
 - [[Mengde skravering]] och [[Tonekontrast]] bestämmer hur mörkt det blir.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] och [[Bue i strøkene]] gör skuggningen mer handritad. Med värdet 0 blir den jämn och mekanisk.
+
+Korta streck som hör till ett mönster kommer med även om de är kortare än [[Min. linjelengde (mm)|short]]. Prickar och damm som ligger ensamma tas bort. Ta bort bocken vid [[Behold korte streker nær andre (fjern bare de løse)]] för att ta bort allt som är kortare än gränsen.
 
 ### Kolteckning turvis med plottern {#kulltegning}
 

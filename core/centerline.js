@@ -382,6 +382,23 @@ function approachLine(poly, fromStart, r) {
   return { p, d: [dx / l, dy / l], idx: iFar };
 }
 
+/** Lukket kurve: start midt på det lengste rette stykket, så også hjørnet der kurven begynte, kan gjøres skarpt. */
+function startOnStraight(pl) {
+  const n = pl.length - 1;
+  if (n < 3 || Math.hypot(pl[0][0] - pl[n][0], pl[0][1] - pl[n][1]) > 1e-6) return pl;
+  let at = 0;
+  let best = 0;
+  for (let i = 0; i < n; i++) {
+    const l = Math.hypot(pl[i + 1][0] - pl[i][0], pl[i + 1][1] - pl[i][1]);
+    if (l > best) {
+      best = l;
+      at = i;
+    }
+  }
+  const mid = [(pl[at][0] + pl[at + 1][0]) / 2, (pl[at][1] + pl[at + 1][1]) / 2];
+  return [mid, ...pl.slice(at + 1, n), ...pl.slice(0, at + 1), mid.slice()];
+}
+
 /** Gjenoppretter skarpe hjørner: korte avfasinger mellom to knekker erstattes av skjæringspunktet. */
 function sharpenCorners(pl, maxChamfer, minTurnDeg) {
   if (pl.length < 4) return pl;
@@ -400,28 +417,33 @@ function sharpenCorners(pl, maxChamfer, minTurnDeg) {
   while (changed && guard++ < 3) {
     changed = false;
     for (let i = 1; i < pts.length - 2; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
-      const c = pts[i + 1];
-      const d = pts[i + 2];
-      const seg = Math.hypot(c[0] - b[0], c[1] - b[1]);
-      if (seg > maxChamfer) continue;
-      // Ekte hjørner har rette armer som er lengre enn avfasingen. På en sirkel er alle
-      // segmentene like korte, og da skal ingenting gjøres om til hjørner.
-      const armA = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const armD = Math.hypot(d[0] - c[0], d[1] - c[1]);
-      if (Math.min(armA, armD) < Math.max(seg * 1.6, maxChamfer * 0.8)) continue;
-      const t1 = turn(a, b, c);
-      const t2 = turn(b, c, d);
-      // Begge knekker samme vei, og sammen utgjør de et tydelig hjørne
-      if (Math.sign(t1) !== Math.sign(t2) || Math.abs(t1 + t2) < minTurn) continue;
-      const ip = intersectLines([
-        { p: b, d: norm([b[0] - a[0], b[1] - a[1]]) },
-        { p: c, d: norm([d[0] - c[0], d[1] - c[1]]) },
-      ]);
-      if (!ip || Math.hypot(ip[0] - b[0], ip[1] - b[1]) > maxChamfer * 2) continue;
-      pts.splice(i, 2, ip);
-      changed = true;
+      // Avfasingen kan bestå av flere korte biter, for uttynningen runder hjørnene litt
+      for (let m = 1; m <= 4 && i + m < pts.length - 1; m++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const c = pts[i + m];
+        const d = pts[i + m + 1];
+        const seg = Math.hypot(c[0] - b[0], c[1] - b[1]);
+        if (seg > maxChamfer) break;
+        // Ekte hjørner har rette armer som er lengre enn avfasingen. På en sirkel er alle
+        // segmentene like korte, og da skal ingenting gjøres om til hjørner.
+        const armA = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const armD = Math.hypot(d[0] - c[0], d[1] - c[1]);
+        if (Math.min(armA, armD) < Math.max(seg * 1.6, maxChamfer * 0.8)) continue;
+        // Alle knekkene går samme vei, og sammen utgjør de et tydelig hjørne
+        const turns = [];
+        for (let k = i; k <= i + m; k++) turns.push(turn(pts[k - 1], pts[k], pts[k + 1]));
+        const sum = turns.reduce((x, y) => x + y, 0);
+        if (turns.some((x) => Math.sign(x) !== Math.sign(sum)) || Math.abs(sum) < minTurn) continue;
+        const ip = intersectLines([
+          { p: b, d: norm([b[0] - a[0], b[1] - a[1]]) },
+          { p: c, d: norm([d[0] - c[0], d[1] - c[1]]) },
+        ]);
+        if (!ip || Math.hypot(ip[0] - b[0], ip[1] - b[1]) > maxChamfer * 2) continue;
+        pts.splice(i, m + 1, ip);
+        changed = true;
+        break;
+      }
     }
   }
   return pts;
@@ -639,6 +661,7 @@ export function traceCenterlines(grid, o) {
   let lines = polys.map((pl) => {
     let pts = relaxStairs(pl.pts.map(toMm), pl.a >= 0 && pl.a === pl.b ? false : true);
     pts = simplify(pts, Math.max(o.simplifyToleranceMm, cellMm * 0.4));
+    if (o.cornerRecovery) pts = startOnStraight(pts);
     if (o.cornerRecovery) pts = sharpenCorners(pts, Math.max(cellMm * 2, halfW * cellMm * 2.2), o.cornerAngleDeg);
     pts = smoothBetweenCorners(pts, o.smoothCurves, o.cornerAngleDeg);
     return { pts, a: pl.a, b: pl.b, width: halfW * 2 * cellMm };

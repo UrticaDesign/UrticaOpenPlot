@@ -118,7 +118,7 @@ export function generate({ boundsMm, params: p, imageSampler: img, progress, rng
   const eps = res * 0.01;
   const inX = (x) => Math.min(x, boundsMm.x + boundsMm.w - eps);
   const inY = (y) => Math.min(y, boundsMm.y + boundsMm.h - eps);
-  const darkAt = p.source === 'photo' ? (x, y) => img.sampleDarkness(inX(x), inY(y)) : (x, y) => img.sampleDarkness(x, y);
+  const darkAt = p.source === 'photo' || imgInverted || p.invertLines ? (x, y) => img.sampleDarkness(inX(x), inY(y)) : (x, y) => img.sampleDarkness(x, y);
   let grid = sampleGrid(boundsMm, res, (x, y) => (imgInverted ? 1 - darkAt(x, y) : darkAt(x, y)));
   const opts = { ...p };
   let fillOutlines = [];

@@ -125,7 +125,7 @@ test('midtlinje med forslaget: strekene kommer med, arket blir tomt', () => {
     return [name, res.layers.flatMap((l) => l.polylines).reduce((sum, l) => sum + len(l), 0)];
   });
   const base = lengths[0][1];
-  assert.ok(base > 1500, `${base} mm`);
+  assert.ok(base > 1200, `${base} mm`); // rammen, buene og de korte strekene er omtrent 1400 mm
   for (const [name, mm] of lengths) assert.ok(Math.abs(mm / base - 1) < 0.2, `${name}: ${mm} mm mot ${base} mm på hvitt ark`);
 });
 

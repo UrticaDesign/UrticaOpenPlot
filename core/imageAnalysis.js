@@ -171,7 +171,7 @@ export function describeBits(st) {
   const detail = st.edgeDensity > 0.15 ? 'mange detaljer' : st.edgeDensity > 0.05 ? 'middels detaljer' : 'få detaljer';
   const bits = [`${KIND_TEXT[st.kind]}`, `lyshet ${pct(st.mean)}`, `toneomfang ${pct(st.range)}`, `hvitt ${pct(st.whiteFrac)}`, detail];
   if (st.straightness > 0.45) bits.push('mange rette linjer');
-  if (st.paperTone) bits.push('papirtone i bakgrunnen');
+  if (st.paperTone && !st.drawing?.inverted) bits.push('papirtone i bakgrunnen');
   if (st.colorful) bits.push('mye farge');
   return bits;
 }
@@ -267,7 +267,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       Object.assign(p, gen.meta.presets?.[style] || {}, { sketchPreset: style });
       p.focusCenterX = fcx;
       p.focusCenterY = fcy;
-      notes.push(`Stil: «${labelOf(gen, 'sketchPreset', style)}».`);
+      notes.push(`Stilen er satt til «${labelOf(gen, 'sketchPreset', style)}».`);
       if (st.lineArt) {
         // Strekene er alt tegnet: bare konturpasset, uten ny skravering over dem
         p.enableShadingPass = false;
@@ -326,6 +326,15 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
         p.maxLineWidthMm = 2;
         notes.push('Svarte former: de brede flatene får omriss, og tynne streker får én linje.');
       } else if (type) {
+        if (st.lineArt) {
+          // Fint rutenett og lite utjevning, så to streker tett ved siden av hverandre ikke smelter sammen til én
+          p.resolutionMm = 0.12;
+          p.presmoothing = 0.25;
+          p.hysteresis = 0.2;
+          p.snapGapMm = 0.4;
+          p.paperRadiusMm = 3;
+          if (!st.drawing.shaded) p.minSpeckMm2 = 0.3;
+        }
         notes.push(`Bildetype «${labelOf(gen, 'imageType', kind)}».`);
       } else {
         // Foto: linjene trekkes ut av bildet, og det legges ikke skravering over

@@ -111,7 +111,35 @@ function hysteresis(nms, W, H, low, high) {
   return out;
 }
 
-/** Zhang-Suen tynning av binærkart (1 = linje). Endrer og returnerer `img`. */
+/**
+ * Tynner trappetrinnene i skrå streker til én piksel. Uttynningen kan la en skråstrek stå igjen med hjørnepiksler,
+ * og da teller hver piksel som et kryss: hele streken faller sammen til ett punkt, og nabostrekene trekkes dit.
+ * Et ekte hjørne, med to rette armer som i et rektangel, beholder pikselen sin.
+ */
+function dropStairs(skel, W, H) {
+  const sides = [-W, 1, W, -1];
+  for (let y = 2; y < H - 2; y++)
+    for (let x = 2; x < W - 2; x++) {
+      const i = y * W + x;
+      if (!skel[i]) continue;
+      // Naboene rundt pikselen: nord, nordøst, øst …
+      const n = [skel[i - W], skel[i - W + 1], skel[i + 1], skel[i + W + 1], skel[i + W], skel[i + W - 1], skel[i - 1], skel[i - W - 1]];
+      let step = false;
+      let groups = 0; // hvor mange biter naboene deler seg i uten denne pikselen
+      for (let k = 0; k < 8; k += 2) {
+        const next = (k + 2) % 8;
+        if (n[k] && n[next] && !(skel[i + 2 * sides[k / 2]] && skel[i + 2 * sides[next / 2]])) step = true;
+        if (!n[k] && (n[k + 1] || n[next])) groups++;
+      }
+      if (step && groups === 1) skel[i] = 0;
+    }
+  return skel;
+}
+
+/**
+ * Zhang-Suen tynning av binærkart (1 = linje), med rettelsen til Lü og Wang (1986): minst tre naboer, ellers
+ * forsvinner skrå streker som er to piksler brede. Endrer og returnerer `img`.
+ */
 export function thin(img, W, H) {
   const del = [];
   let changed = true;
@@ -127,7 +155,7 @@ export function thin(img, W, H) {
           const p2 = img[i - W], p3 = img[i - W + 1], p4 = img[i + 1], p5 = img[i + W + 1];
           const p6 = img[i + W], p7 = img[i + W - 1], p8 = img[i - 1], p9 = img[i - W - 1];
           const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
-          if (B < 2 || B > 6) continue;
+          if (B < 3 || B > 6) continue;
           const A =
             (!p2 && p3) + (!p3 && p4) + (!p4 && p5) + (!p5 && p6) +
             (!p6 && p7) + (!p7 && p8) + (!p8 && p9) + (!p9 && p2);
@@ -144,7 +172,7 @@ export function thin(img, W, H) {
       }
     }
   }
-  return img;
+  return dropStairs(img, W, H);
 }
 
 const NB = [
