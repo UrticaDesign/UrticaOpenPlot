@@ -7421,7 +7421,7 @@ function runPlotCheck() {
   clearTimeout(plotCheck.timer);
   if (!result) return null;
   const g = state.globals;
-  const key = `${g.checkMaxMinutes}|${g.checkMaxLifts}|${g.penWidthMm}|${g.profileCheck}`;
+  const key = `${g.checkMaxMinutes}|${g.checkMaxLifts}|${g.penWidthMm}|${g.profileCheck}|${g.plotMachine}|${g.plotReachXMm}|${g.plotReachYMm}|${g.layerCodes}`;
   if (plotCheck.of === result && plotCheck.key === key) return plotCheck.report;
   const seconds = result.stats?.total?.seconds || 0;
   const profile = g.profileCheck === false ? null : evaluateProfile(analyzeDrawing(result.layers, result.paper, g.penWidthMm), g, currentGenerator(), currentParams(), seconds);

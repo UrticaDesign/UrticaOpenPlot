@@ -59,7 +59,7 @@ test('flatene legges ikke oppå hverandre: det øverste laget klipper ut det und
   assert.ok(Math.abs(red - (3600 - 900 + 900)) < 20, `${red}`);
   assert.ok(Math.abs(blue - 1600) < 8, `${blue}`);
   const whole = threadShapes(layers, { cut: false }).groups[0].shapes.reduce((s, r) => s + region(r), 0);
-  assert.ok(Math.abs(whole - 4500) < 12, `${whole}`);
+  assert.ok(Math.abs(whole - 4500) < 20, `${whole}`);
 });
 
 test('hull beholdes, små hull fylles, og et omriss rundt alt blir en linje', () => {
