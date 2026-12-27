@@ -439,16 +439,21 @@ Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und P
 
 ### Stift wählen {#pennvalg}
 
-Unter [[Penntype, pensel og maling]] wählst du, was im Plotter steckt. Die Wahl setzt passende Werte und gibt Ratschläge. [[Pennetykkelse (mm)]] wählst du unter [[Penn, lag & forhåndsvisning]]. Miss am besten an einem Probestrich.
+Unter [[Penner og lag]] findest du alles über die Stifte an einem Ort. Wähle zuerst unter [[Penntype]], was im Plotter steckt. Die Wahl setzt passende Werte und gibt Ratschläge. Gib dann die Breite in [[Pennetykkelse (mm)]] ein, von 0,001 bis 100 mm mit bis zu drei Dezimalstellen. Miss am besten an einem Probestrich.
+
+Die Taste [[⇢ Luft]] bei der Zeichnung zeigt, wo sich der Stift bewegt, ohne zu zeichnen. Sie ist derselbe Schalter wie [[Vis luftbevegelser (pen-up)]] in [[Penner og lag]], du musst sie also nur an einer Stelle ein- oder ausschalten.
+
+Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]] ein. Dann siehst du, wie viel von jedem Stift die Zeichnung verbraucht.
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
 
 ### Mehrere Farben verwenden {#farger}
 
-1. Erhöhe [[Antall lag]] unter [[Penn, lag & forhåndsvisning]].
+1. Erhöhe [[Antall lag]] unter [[Penner og lag]].
 2. Wähle für jede Ebene eine Farbe, oder wähle ein fertiges Stiftset.
-3. Wähle [[Lagfordeling (hvilken penn tegner hva)]], wenn die Farben anders verteilt werden sollen, zum Beispiel jede zweite Linie oder in Zonen.
-4. Schalte [[Registreringsmerker (på hvert lag)]] unter [[Ramme & merker]] ein, wenn die Stifte genau treffen müssen.
+3. Sind die Stifte unterschiedlich breit, gib die Breite neben der Farbe ein. Ein leeres Feld bedeutet dieselbe Breite wie in [[Pennetykkelse (mm)]].
+4. Wähle [[Lagfordeling (hvilken penn tegner hva)]], wenn die Farben anders verteilt werden sollen, zum Beispiel jede zweite Linie oder in Zonen.
+5. Schalte [[Registreringsmerker (på hvert lag)]] unter [[Ramme & merker]] ein, wenn die Stifte genau treffen müssen.
 
 Drücke in der Übersicht auf dem Blatt auf eine Ebene, um sie auf dem Bildschirm auszublenden. Die Datei enthält immer alle Ebenen.
 
@@ -526,7 +531,7 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 
 ## Pinsel und Farbe {#maling}
 
-1. Wähle Pinsel, Pinselstift oder Tauchfeder als [[Penntype]] unter [[Penntype, pensel og maling]].
+1. Wähle Pinsel, Pinselstift oder Tauchfeder als [[Penntype]] unter [[Penner og lag]].
 2. Schalte [[Dypp pennen i kar med maling eller blekk]] ein.
 3. Wähle, wie oft der Plotter eintauchen soll. 40 bis 80 mm Strich passen für eine Tauchfeder, 100 bis 250 mm für einen Pinsel mit Aquarellfarbe.
 4. Wähle, wo die Näpfe stehen. Sie müssen in Reichweite des Plotters, aber außerhalb der Zeichnung stehen. [[⇲ Gjør plass til karene i margen]] vergrößert den Rand gerade genug.

@@ -5,6 +5,8 @@
 // Kilder: Johannes Itten «Kunst der Farbe» (1961), Josef Albers «Interaction of Color» (1963),
 // CIE L*a*b* og ΔE (CIE 1976), WCAG-kontrast (W3C). Se Kreditering.
 
+import { widthOf } from './penInfo.js';
+
 export function hexToRgb(hex) {
   let h = String(hex || '#000000').replace('#', '');
   if (h.length === 3) h = h.split('').map((c) => c + c).join('');
@@ -178,7 +180,7 @@ export function analyzeColors(layers, { paperHex = '#ffffff', penWidthMm = 0.4, 
   const area = boundsMm ? Math.max(1, boundsMm.w * boundsMm.h) : 1;
   const res = used.map((l) => {
     const len = l.polylines.reduce((s, pl) => s + strokeLength(pl), 0);
-    const coverage = Math.min(1, (len * penWidthMm) / area);
+    const coverage = Math.min(1, (len * widthOf(l, penWidthMm)) / area);
     const contrast = contrastRatio(l.color || '#111111', paperHex);
     // Tone: hvor mye laget mørkner (eller lysner) arket, 0–1
     const lp = toLab(paperHex)[0], lc = toLab(l.color || '#111111')[0];
