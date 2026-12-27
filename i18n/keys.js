@@ -7933,7 +7933,7 @@ export const KEYS = [
 "Størrelse på figurene (mm)",
 "Avstand mellom sprekkene (mm)",
 "Sprekkene bøyer seg i buer.",
-"0 gir én enkel strek for hver sprekk. De eldste sprekkene blir bredest.",
+"De eldste sprekkene blir bredest. De smaleste blir én enkel strek.",
 "Fine sprekker mellom de store (%)",
 "Ulik størrelse på rutene (%)",
 "Uro i sprekkene (%)",

@@ -7932,7 +7932,7 @@ export const DA = [
 "Størrelse på figurerne (mm)",
 "Afstand mellem revnerne (mm)",
 "Revnerne bøjer sig i buer.",
-"0 giver én enkelt streg for hver revne. De ældste revner bliver bredest.",
+"De ældste revner bliver bredest. De smalleste bliver én enkelt streg.",
 "Fine revner mellem de store (%)",
 "Forskellig størrelse på felterne (%)",
 "Uro i revnerne (%)",

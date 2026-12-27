@@ -970,7 +970,7 @@ export const DICE_RECIPES = {
   crazing: { base: { crazeVariation: [1, 99] }, sets: [
     { when: { source: 'drawn' }, kind: 'two', object: of('vase', 'jar'), sizeMm: [18, 26], smallPct: [55, 70] },
     { when: { source: 'drawn' }, kind: 'fine', object: of('plate', 'bowl'), sizeMm: [9, 14] },
-    { when: { source: 'drawn' }, kind: 'raku', object: of('jar', 'bowl', 'vase'), sizeMm: [22, 32], crackMm: [0.8, 1.4], shade: 'form' },
+    { when: { source: 'drawn' }, kind: 'raku', object: of('jar', 'bowl', 'vase'), sizeMm: [22, 32], crackMm: [1.2, 1.8], shade: 'form' },
     { when: { source: 'drawn' }, kind: 'snow', object: of('sheet', 'plate'), sizeMm: [22, 34], smallPct: [45, 70] },
     { when: { source: 'drawn' }, kind: 'batik', motif: of('flowers', 'leaves'), motifMm: [40, 62], sizeMm: [14, 20], dyeFill: 'parallel' },
     { when: { source: 'drawn' }, kind: 'batik', motif: 'none', pullPct: [55, 85], sizeMm: [18, 28] },

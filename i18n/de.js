@@ -7932,7 +7932,7 @@ export const DE = [
 "Größe der Figuren (mm)",
 "Abstand zwischen den Rissen (mm)",
 "Die Risse biegen sich zu Bögen.",
-"0 ergibt eine einzelne Linie je Riss. Die ältesten Risse werden am breitesten.",
+"Die ältesten Risse werden am breitesten. Die schmalsten werden zu einer einzelnen Linie.",
 "Feine Risse zwischen den großen (%)",
 "Unterschiedliche Größe der Felder (%)",
 "Unruhe in den Rissen (%)",

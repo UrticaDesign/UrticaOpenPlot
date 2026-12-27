@@ -47,7 +47,7 @@ export const meta = {
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped, help: 'Sprekkene bøyer seg i buer.' },
 
     { type: 'heading', label: 'Form på sprekkene' },
-    { key: 'crackMm', label: 'Bredde på sprekkene (mm)', type: 'range', min: 0, max: 5, step: 0.1, default: 0.8, showIf: (p) => isShaped(p) && p.kind !== 'snow', help: '0 gir én enkel strek for hver sprekk. De eldste sprekkene blir bredest.' },
+    { key: 'crackMm', label: 'Bredde på sprekkene (mm)', type: 'range', min: 0, max: 5, step: 0.1, default: 1.4, showIf: (p) => isShaped(p) && p.kind !== 'snow', help: 'De eldste sprekkene blir bredest. De smaleste blir én enkel strek.' },
     { key: 'smallPct', label: 'Fine sprekker mellom de store (%)', type: 'range', min: 0, max: 100, step: 1, default: 60, showIf: isShaped },
     { key: 'unevenPct', label: 'Ulik størrelse på rutene (%)', type: 'range', min: 0, max: 100, step: 1, default: 40, showIf: isShaped },
     { key: 'wigglePct', label: 'Uro i sprekkene (%)', type: 'range', min: 0, max: 100, step: 1, default: 30, showIf: isShaped },
@@ -101,7 +101,8 @@ function make(p, b, { size: read }) {
     const field = crackField(edge.box, { inside: waxed, pull: batik ? p.pullPct / 100 : 0, angle: (p.pullDeg * Math.PI) / 180 });
     const o = { uneven, wiggle: (p.wigglePct / 100) * k.wiggle, curl, rng, noise };
     const draw = (list, wide) => list.flatMap(({ pts, age }, i) => {
-      if (wide <= 0.12) return [pts];
+      // Er sprekken smalere enn en vanlig penn, flyter de to kantene sammen. Da blir den én strek
+      if (wide * (0.35 + 0.65 * age) < 0.75) return [pts];
       const path = resample(pts, 0.6);
       return path.length > 2 ? [simplify(ribbon(path, (u) => crackWidth(age, wide, u, i, noise)).outline, 0.02)] : [pts];
     });

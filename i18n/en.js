@@ -7932,7 +7932,7 @@ export const EN = [
 "Size of the figures (mm)",
 "Distance between the cracks (mm)",
 "The cracks bend into curves.",
-"0 gives a single line for each crack. The oldest cracks become the widest.",
+"The oldest cracks become the widest. The narrowest become a single line.",
 "Fine cracks between the large ones (%)",
 "Varying size of the cells (%)",
 "Unrest in the cracks (%)",

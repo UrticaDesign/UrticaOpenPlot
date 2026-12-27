@@ -7932,7 +7932,7 @@ export const SV = [
 "Storlek på figurerna (mm)",
 "Avstånd mellan sprickorna (mm)",
 "Sprickorna böjer sig i bågar.",
-"0 ger ett enda streck för varje spricka. De äldsta sprickorna blir bredast.",
+"De äldsta sprickorna blir bredast. De smalaste blir ett enda streck.",
 "Fina sprickor mellan de stora (%)",
 "Olika storlek på rutorna (%)",
 "Oro i sprickorna (%)",
