@@ -50,7 +50,7 @@ export const meta = {
     { name: 'Eget foto av en kråkebolle', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Dyrene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn' },
+    { key: 'source', label: 'Dyrene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
     { key: 'species', label: 'Art', type: 'select', options: [...SEA_KINDS, ...Object.keys(MIXES)], labels: LABELS, default: 'green', onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
     { key: 'spines', label: 'Pigger på skallet', type: 'select', options: ['species', 'full', 'some', 'bare'], labels: { species: 'Slik arten kjennes best igjen', full: 'Med pigger', some: 'Pigger på den ene siden', bare: 'Uten pigger' }, default: 'species', showIf: hasTest, help: 'Tomme skall på stranda har mistet piggene. Da synes platene, knutene og porene.' },
     {

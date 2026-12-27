@@ -38,9 +38,11 @@ At the top of the panel you choose [[🌱 Enkel]] or [[🛠 Alle innstillinger]]
 
 The algorithms in “Nature and culture” also have [[Kom i gang]] at the top: Press a starting point, and all the fields are set for you. Then change what you like. [[🛠 Alle innstillinger]] has the same fields as [[🌱 Enkel]], and all the others.
 
-At the bottom of each section you see how many settings are hidden. Click there to show them without switching view. If you cannot find a setting mentioned in this guide, click there, search for it or switch to [[🛠 Alle innstillinger]]. The dice leaves hidden settings alone, but a new style can have its own values for them.
+At the bottom of each section you see how many settings are hidden. Click there to show them without switching view. If you cannot find a setting mentioned in this guide, click there, search for it or switch to [[🛠 Alle innstillinger]]. The dice can also change hidden settings, but never the ones you have locked or changed yourself.
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
+
+The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The blue “?” button on the drawing explains the buttons there.
 
 ## Choose and adjust an algorithm {#algoritme}
 
@@ -51,6 +53,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | You want | Try |
 |---|---|
 | A calm, mathematical figure | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosettes and bands from old drawing machines | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
@@ -90,7 +95,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 
 Many algorithms use randomness, and you can control it in two ways:
 
-- **The dice** ([[🎲 Tilfeldig design]]) chooses new settings. Whatever you have locked with 🔒 or changed yourself is kept. [[Glem mine endringer]] releases them again, except for the locked ones.
+- **The dice** ([[🎲 Tilfeldig design]]) gives a new design. Every tool has several tried and tested combinations, and the dice picks one of them and varies the numbers within what goes together. If the drawing comes out almost empty or completely black, the program rolls again by itself. Whatever you have locked with 🔒 or changed yourself is kept. [[Glem mine endringer]] releases them again, except for the locked ones.
 - **The seed** is the number that starts the randomness. A new number gives a new variant in the same style. The same seed and the same settings always give exactly the same drawing.
 
 Some algorithms are pure mathematics or follow an image. There the seed changes nothing, and the program tells you so.
@@ -132,11 +137,17 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
-- **[[gen:harmonograph]]:** Small changes in the tuning give completely new figures.
+- **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
+- **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
+- **[[gen:roseEngine]]:** Choose [[Kamhjul]] first, then drag [[Bølger på kamhjulet]]. [[Rosetten vris]] decides whether the rings form a basket pattern, a swirl or arcs.
+- **[[gen:tideMachine]]:** Choose [[Slags tidevann]] and [[Fra dato (år-måned-dag)]]. The heights are examples and do not belong to a particular harbour. Never use them at sea.
+- **[[gen:eidophone]]:** Type [[Toner]] such as A4 C5 E5, or choose [[Leses fra lyden]] and upload a sound. High notes give more petals.
+- **[[gen:sandTable]]:** The whole drawing is one line with no pen lifts. Increase [[Avstand mellom sporene (mm)]] if the centre becomes too dark.
 - **[[gen:landscape]] and the other fictional worlds:** Change the seed until you like the place. Then adjust the details.
 - **[[gen:physarum]] and [[gen:reactionDiffusion]]:** These take a while to calculate. Find the look with low detail, and increase the detail at the end.
 - **[[gen:jigsaw]] and [[gen:calendar]]:** Can be placed as a layer on top of another design.
 - **[[gen:jigsaw]]:** Choose a shape under [[Form]] and the pieces follow it: the edge of the shape becomes the edge of the puzzle, and several shapes give several puzzles. If you rotate, move or scale the design itself, the rectangular puzzle is cut off by the shape instead. So use the settings for the shape to rotate and move it.
+- **[[gen:calendar]]:** Choose a [[Oppsett]], for example [[Rund årskalender]] or [[Ukeplan]], and a [[Kant rundt kalenderen]]. Add a design of your own in [[Design i kalenderen]] as an SVG file or a saved setup (JSON). Under [[Plass til et design]] you choose where it goes. Without a file the area stays empty, so you can draw in it by hand. A design based on a photo or a map has to be loaded as SVG.
 
 ## From image to drawing {#bilde}
 
@@ -249,6 +260,18 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 - Choose hatching or cross-hatching under [[Skravering]].
 - [[Mengde skravering]] and [[Tonekontrast]] decide how dark it gets.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] and [[Bue i strøkene]] make the hatching look more hand-drawn. With the value 0 it is even and mechanical.
+
+### Charcoal drawing in turns with the plotter {#kulltegning}
+
+[[gen:charcoalGuide]] turns an image into thin pencil lines. Each line stands for a thick charcoal stroke that you draw over by hand. The number at the line is the tone: 1 is the lightest, and the highest is the darkest.
+
+1. Try the charcoal stick on a loose sheet, and set [[Bredeste kullstrek (mm)|short]] and [[Smaleste kullstrek (mm)|short]] to what you measure.
+2. Choose [[Antall toner eller farger]]. With [[Fargede kritt (farger fra bildet)]], each number is a colour. [[Detaljer fra bildet (få ← → mange)|short]] sets how much of eyes, edges and patterns is included. More detail gives more small strokes.
+3. Choose [[Antall grupper]]. The smallest strokes come first, and the strokes in a group are as far apart as there is room for. The list in the panel shows the distance. More groups give more space.
+4. Switch between [[● Kulltegningen]], [[✎ Strekene under]] and [[◐ Begge]] below the drawing. Press [[▶ Tur for tur]] to see how you take turns.
+5. Download the SVG. Each group is a separate layer. Plot layer 1, fill the strokes with charcoal, and plot the next layer on the same sheet. Keep the sheet fixed until all the groups are done.
+
+The charcoal is only shown on the screen. The file only has the pencil lines. [[Pause før hver gruppe]] works in the AxiDraw extension. Test it on a loose sheet if you use another plotter.
 
 ### One connected line {#sammenhengende}
 

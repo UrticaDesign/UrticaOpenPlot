@@ -65,6 +65,7 @@ test('algoritmer, innstillinger, grupper, beskrivelser og kilder er oversatt', (
   params(PLACEMENT_PARAMS, 'plassering');
   for (const s of [...settings.GLOBAL_SECTIONS, settings.EXPORT_SECTION, settings.MAKER_SECTION]) {
     see(s.title, 'seksjon');
+    see(s.about, 'seksjon');
     see(s.help, 'seksjon');
     params(s.params, s.title);
   }

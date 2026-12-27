@@ -30,7 +30,7 @@ export const meta = {
     { name: 'Eget foto i ringene', params: { source: 'motif', places: 1, rings: 70, ringMm: 2.4, inkPct: 90, strokes: 4, unrestPct: 40, waveMm: 90, palePct: 100 } },
   ],
   params: [
-    { key: 'source', label: 'Ringene viser', type: 'select', options: ['drawn', 'motif'], labels: { drawn: 'Bare blekk på vann', motif: 'Et foto, med flere streker der det er mørkt' }, default: 'drawn' },
+    { key: 'source', label: 'Ringene viser', type: 'select', options: ['drawn', 'motif'], labels: { drawn: 'Bare blekk på vann', motif: 'Et foto, med flere streker der det er mørkt' }, default: 'drawn', noRandom: true },
     { key: 'places', label: 'Steder det dryppes blekk', type: 'range', min: 1, max: 24, step: 1, default: 3 },
     { key: 'rings', label: 'Blekkringer på hvert sted', type: 'range', min: 1, max: 80, step: 1, default: 15 },
     { key: 'ringMm', label: 'Avstand mellom ringene (mm)', type: 'range', min: 1, max: 20, step: 0.1, default: 3.8, help: 'Målt før ringene skyver på hverandre. Der flere steder møtes, blir det trangere.' },
