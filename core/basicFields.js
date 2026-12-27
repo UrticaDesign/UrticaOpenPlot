@@ -57,7 +57,7 @@ export const BASIC_FIELDS = {
   bulbCut: F('source kind detail count cutVariation fantasy fiction photoPct sensitivity cutFill'),
   cracks: F('source kind detail sizeMm cycles crackCount frostFrom crackVariation fantasy fiction photoPct sensitivity cellsFromPhoto flakeFill'),
   cobbles: F('source laying detail stoneMm stoneVariation fantasy shade fiction photoPct sensitivity cellsFromPhoto stoneFill'),
-  stone: F('source kind detail bandMm foldPct veinGapMm veinMm grainMm darkPct pebbleMm markedPct stoneVariation fantasy fiction photoPct sensitivity readAs rockFill'),
+  stone: F('source look thinRock thinGrainMm thinColour thinTurnDeg mixQuartz mixPlagioclase mixMicrocline mixBiotite mixMuscovite mixHornblende mixAugite mixOlivine mixGarnet mixCalcite mixOpaque kind detail bandMm veinGapMm veinMm grainMm darkPct pebbleMm markedPct stoneVariation fantasy fiction photoPct sensitivity readAs rockFill'),
   water: F('source kind detail dropCount ringMm waveMm windDeg mirrored roughPct lightMm depthPct waterVariation fantasy fiction photoPct sensitivity readAs waterFill'),
   beetleTracks: F('source species detail count reachPct trackVariation fantasy fiction photoPct sensitivity trackFill'),
   lichen: F('source kind detail patchMm coverPct lichenVariation fantasy fiction photoPct sensitivity lichenFill'),
@@ -65,6 +65,9 @@ export const BASIC_FIELDS = {
   cones: F('source species detail count openPct tiltDeg naturalPct fantasy fiction photoPct sensitivity'),
   suminagashi: F('source places rings ringMm unrestPct drag sumiVariation fantasy'),
   feathers: F('source species detail count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),
+  rockArt: F('source figure look detail count rockVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
+  coins: F('source coin legend detail count coinVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
+  woodCarving: F('source carving shape detail sizeMm carvingVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
   skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation natural unfold fantasy fantasyForm fiction photoPct sensitivity leafFill'),
@@ -97,6 +100,7 @@ export const BASIC_FIELDS = {
   isometric: F('mode cols rows maxHeight emptyChance rounding shadeRightMm shadeLeftMm'),
 
   // Bilde
+  charcoalGuide: F('colorMode levels detail paperPct maxWidthMm groups groupGapMm layerBy'),
   photoSketch: F('sketchPreset enableOutlinePass enableShadingPass edgeSensitivity shadingStyle toneLevels hatchSpacingMinMm handJitterMm'),
   vectorize: F('mode thresholdLevel levels colorCount ignoreLightest edgeSensitivity drawOutlines fillMode fillPattern hatchSpacingMm hatchAngleDeg minAreaMm2'),
   centerline: F('imageType autoThreshold threshold lineSensitivity spurLengthMm minSpeckMm2 smoothCurves thickLines shadingMode shadeAmount shadeContrast hatchSpacingMinMm angleJitterDeg handJitterMm curvatureAmount'),

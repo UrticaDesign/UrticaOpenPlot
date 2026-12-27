@@ -131,7 +131,12 @@ export function seedHead(kind, { at, height, lean = 0, level = 3, head = 1, curl
       const t = 0.1 + (i / 10) * 0.8;
       return put(t, (k / 3) * (0.1 + 0.36 * Math.sin(Math.PI * t) ** 0.8));
     }));
-    if (level > 2) for (let i = 0; i < 12; i++) lines.push([put(1.06, 0), put(1.06 + 0.055 * Math.sin((i / 12) * TAU), 0.38 * Math.cos((i / 12) * TAU))]);
+    // Fine linjer mellom ribbene
+    if (level > 3) for (let k = -2.5; k <= 2.5; k++) lines.push(Array.from({ length: 11 }, (_, i) => {
+      const t = 0.2 + (i / 10) * 0.6;
+      return put(t, (k / 3) * (0.1 + 0.36 * Math.sin(Math.PI * t) ** 0.8));
+    }));
+    if (level > 2) for (let i = 0; i < (level > 3 ? 20 : 12); i++) lines.push([put(1.06, 0), put(1.06 + 0.055 * Math.sin((i / (level > 3 ? 20 : 12)) * TAU), 0.38 * Math.cos((i / (level > 3 ? 20 : 12)) * TAU))]);
     tips.push(put(1.12, 0));
     unit(0, 0, true);
   } else if (kind === 'oat') {

@@ -69,7 +69,7 @@ export const meta = {
     { type: 'heading', label: 'Lese vannet i fotoet' },
     { key: 'readAs', label: 'Tegn det som er lest, som', type: 'select', options: ['bands', 'flow', 'veins'], labels: { bands: 'Grensene mellom lyst og mørkt', flow: 'Strømlinjer langs bølgene', veins: 'Lyse eller mørke linjer, som enkle streker' }, default: 'bands', showIf: photo },
     { key: 'flowMm', label: 'Avstand mellom strømlinjene (mm)', type: 'range', min: 0.8, max: 12, step: 0.1, default: 3, showIf: (p) => photo(p) && p.readAs === 'flow' },
-    { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
+    { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, showIf: photo },
     { key: 'minLengthMm', label: 'Korteste linje (mm)', type: 'range', min: 0.5, max: 20, step: 0.1, default: 2, showIf: photo },
 
