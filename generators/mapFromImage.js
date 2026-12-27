@@ -57,7 +57,7 @@ export const meta = {
   params: [
     { key: 'imageType', label: 'Bildetype', type: 'select', options: Object.keys(PRESETS), labels: PRESET_LABELS, default: 'oldMap', preset: true },
     { key: 'source', label: 'Kilde', type: 'select', options: ['oldMap', 'aerial'], labels: { oldMap: 'Kart (tegnet eller trykt)', aerial: 'Flyfoto eller satellittbilde' }, default: 'oldMap', advanced: true },
-    { key: 'resolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.12, max: 1.2, step: 0.01, default: 0.3 },
+    { key: 'resolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.12, max: 1.2, step: 0.01, default: 0.3 },
 
     { type: 'heading', label: 'Farger' },
     { key: 'colorCount', label: 'Antall farger (med papiret)', type: 'range', min: 2, max: 8, step: 1, default: 6, help: 'Hver farge blir et eget lag med egen penn. Papiret regnes som én farge.' },
@@ -65,7 +65,7 @@ export const meta = {
     { key: 'flattenPaper', label: 'Jevn ut gulnet papir og skygger', type: 'checkbox', default: true, showIf: { source: 'oldMap' } },
     { key: 'presmoothing', label: 'Utjevning av fargene (blur)', type: 'range', min: 0, max: 6, step: 0.1, default: 0.6 },
     { key: 'cleanupRadius', label: 'Rydd bort fargestøy (ruter)', type: 'range', min: 0, max: 5, step: 1, default: 1, help: 'Hver rute får fargen de fleste naboene har. Høyere gir rolige flater, men tynne streker kan forsvinne.' },
-    { key: 'layerColors', label: 'Lagfarger', type: 'select', options: ['auto', 'distinct', 'deep', 'original', 'black'], labels: { auto: 'Automatisk (tydelige farger når bildets farger er like)', distinct: 'Tydelig ulike pennefarger', deep: 'Som i bildet, men mørkere (synlig på papir)', original: 'Som i bildet', black: 'Alt sort' }, default: 'auto', help: 'Flyfoto har ofte bare grønne og grå toner, så lagene blir vanskelige å skille. «Tydelig ulike pennefarger» gir hvert lag den nærmeste ledige fargen fra en kontrastrik pennepalett. Egne farger per lag og ferdige paletter velges under «Penn, lag & forhåndsvisning» (Pennefarger og Fargehjelp); de går foran fargene her.' },
+    { key: 'layerColors', label: 'Lagfarger', type: 'select', options: ['auto', 'distinct', 'deep', 'original', 'black'], labels: { auto: 'Automatisk (tydelige farger når bildets farger er like)', distinct: 'Tydelig ulike pennefarger', deep: 'Som i bildet, men mørkere (synlig på papir)', original: 'Som i bildet', black: 'Alt sort' }, default: 'auto', help: 'Flyfoto har ofte bare grønne og grå toner, så lagene blir vanskelige å skille. «Tydelig ulike pennefarger» gir hvert lag den nærmeste ledige fargen fra en kontrastrik pennepalett. Egne farger per lag og ferdige paletter velges under «Penner og lag» (Pennefarger og Fargehjelp); de går foran fargene her.' },
 
     { type: 'heading', label: 'Streker og flater' },
     { key: 'maxLineWidthMm', label: 'Bredeste strek (mm), bredere = flate', type: 'range', min: 0.3, max: 5, step: 0.05, default: 1.2, help: 'Veier, kystlinjer, høydekurver og tekst er smalere enn dette og blir én strek. Hav, skog og åkre er bredere og blir flater.' },

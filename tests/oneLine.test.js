@@ -83,6 +83,7 @@ test('lag med samme farge samles, også når fargen er valgt som pennefarge', ()
   ];
   assert.deepEqual(mergeLayersByColor(layers, {}).map((l) => [l.layerIndex, l.polylines.length]), [[0, 2], [1, 1], [3, 1]]);
   assert.deepEqual(mergeLayersByColor(layers, { penColors: ['', '#111111'] }).map((l) => [l.layerIndex, l.polylines.length]), [[0, 3], [3, 1]]);
+  assert.equal(mergeLayersByColor(layers, { penWidths: [null, null, 0.8], penWidthMm: 0.4 }).length, 4, 'ulik pennebredde samles ikke');
   const one = mergeLayersByColor(layers, { singleColor: true, singleColorHex: '#1c7ed6' });
   assert.deepEqual(one.map((l) => [l.layerIndex, l.polylines.length, l.color]), [[0, 3, '#1c7ed6'], [3, 1, '#111111']]);
   assert.equal(layers[0].polylines.length, 1, 'lagene inn er ikke endret');

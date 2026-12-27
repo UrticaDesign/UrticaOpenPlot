@@ -24,10 +24,11 @@ export function mergesColors(g, allowReverse = true) {
 
 /**
  * Samler lag med samme farge i det første av dem. Pennefargene brukeren har valgt (penColors) går foran
- * fargene fra algoritmen. Med «Ensfarget design» samles alt i ett lag. Lag som bare vises på skjermen, røres ikke.
+ * fargene fra algoritmen, og penner med ulik bredde (penWidths) holdes fra hverandre. Med «Ensfarget design» samles alt i ett lag. Lag som bare vises på skjermen, røres ikke.
  */
 export function mergeLayersByColor(layers, g) {
   const pens = Array.isArray(g.penColors) ? g.penColors : [];
+  const widths = Array.isArray(g.penWidths) ? g.penWidths : [];
   const byColor = new Map();
   const out = [];
   // Hvilke lag linjene kom fra, så panelet fortsatt kan vise penn og farge for hvert av dem
@@ -37,7 +38,7 @@ export function mergeLayersByColor(layers, g) {
       if (!g.singleColor || l.screenOnly) out.push(l);
       continue;
     }
-    const key = g.singleColor ? 'one' : String(pens[l.layerIndex] || l.color || '').toLowerCase();
+    const key = g.singleColor ? 'one' : `${String(pens[l.layerIndex] || l.color || '').toLowerCase()}|${widths[l.layerIndex] || g.penWidthMm || ''}`;
     const to = byColor.get(key);
     if (!to) {
       const first = { ...l, mergedFrom: [source(l)] };
