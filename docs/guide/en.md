@@ -36,19 +36,19 @@ Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom t
 
 At the top of the panel you choose [[🌱 Enkel]] or [[🛠 Alle innstillinger]]. Simple shows the most important settings for each algorithm, and [[Plassering på arket]] with rotation, size and position. The drawing is the same, and nothing is lost when you switch.
 
-The algorithms in “Nature and culture” also have [[Kom i gang]] at the top: Press a starting point, and all the fields are set for you. Then change what you like. [[🛠 Alle innstillinger]] has the same fields as [[🌱 Enkel]], and all the others.
+The algorithms in “Nature and culture” also have [[Kom i gang]] at the top: Press a starting point, and all the fields are set for you. Then change what you like. [[🛠 Alle innstillinger]] has the same fields as [[🌱 Enkel]], and all the others. If you do not like the result, [[‹ Tilbake til det du hadde]] brings back the drawing from before. The button also appears when you use a saved setup.
 
 At the bottom of each section you see how many settings are hidden. Click there to show them without switching view. If you cannot find a setting mentioned in this guide, click there, search for it or switch to [[🛠 Alle innstillinger]]. The dice can also change hidden settings, but never the ones you have locked or changed yourself.
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
 
-The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The blue “?” button on the drawing explains the buttons there.
+The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The box only opens when you press it, and closes again when you switch algorithm. The blue “?” button on the drawing explains the buttons there.
 
 ## Choose and adjust an algorithm {#algoritme}
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, and finally a drawing. The row at the top shows the three levels [[Område]], [[Gruppe]] and [[Tegning]], and [[Bytt]] takes you back to a level. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, and finally a drawing. The row at the top shows the three levels [[Område]], [[Gruppe]] and [[Tegning]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|

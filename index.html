@@ -89,7 +89,7 @@
           <button type="button" data-uilevel="expert" title="Viser alle innstillinger">🛠 Alle innstillinger</button>
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
-        <details class="explain"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
+        <details class="explain" id="about-algo"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -430,6 +430,7 @@
           <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
         </div>
         <p id="preset-status" class="muted status"></p>
+        <button id="btn-preset-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
         <div id="preset-gallery" class="preset-gallery" hidden></div>
       </details>
       <button id="btn-panel-top" type="button" class="panel-top" title="Tilbake til toppen av panelet">↑ Til toppen</button>
@@ -443,6 +444,7 @@
     <main id="stage">
       <div id="panel-resizer" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Dra for å endre bredden på panelet" title="Dra for å endre bredden på panelet. Dobbeltklikk for vanlig bredde."><span></span></div>
       <div class="stage-head">
+        <button id="btn-stage-back" type="button" class="back-btn" aria-haspopup="dialog" title="Tilbake til gruppen denne tegningen ligger i">‹ Tilbake</button>
         <button id="btn-home" type="button" class="home-btn" aria-haspopup="dialog" title="Til hovedsiden, der du velger hva du vil tegne">🏠 Hovedside</button>
         <div id="stage-title" class="stage-title" aria-live="polite"></div>
       </div>
@@ -554,7 +556,10 @@
     <dialog id="algo-dialog" class="algo-dialog" aria-labelledby="algo-dialog-title">
       <div class="algo-dialog-box">
         <div class="algo-dialog-head">
-          <button id="btn-algo-back" type="button" class="home-btn" hidden>🏠 Hovedside</button>
+          <div class="algo-nav">
+            <button id="btn-algo-up" type="button" class="back-btn" hidden>‹ Tilbake</button>
+            <button id="btn-algo-back" type="button" class="home-btn" hidden>🏠 Hovedside</button>
+          </div>
           <h2 id="algo-dialog-title" tabindex="-1">Hva vil du tegne?</h2>
           <button id="btn-algo-close" type="button" title="Lukk" aria-label="Lukk">✕</button>
           <input id="generator-search" type="search" placeholder="Søk etter algoritme …" autocomplete="off" aria-label="Søk etter algoritme" />

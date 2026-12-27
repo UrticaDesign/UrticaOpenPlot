@@ -557,7 +557,9 @@ async function turnPaper(request, first) {
   const turned = await client.run({ ...request, globals }, (v) => setBusy(true, v));
   if (paperTurn(turned, globals)) return first; // tegningen retter seg etter arket og passer like dårlig begge veier
   const before = snapState();
+  const sameTemplate = templateBack?.after === templateSignature();
   setGlobal('orientation', orientation);
+  if (sameTemplate) templateBack.after = templateSignature(); // malen er fortsatt urørt av brukeren
   if (history.last === before) history.last = snapState(); // ikke et eget steg å angre
   flashStage(orientation === 'landscape' ? 'Papiret er snudd til liggende, så tegningen får bedre plass.' : 'Papiret er snudd til stående, så tegningen får bedre plass.');
   return turned;
@@ -2235,7 +2237,7 @@ function bindUiLevel() {
 }
 
 /** Hjelpetekster under innstillingene: kan skjules for et mer kompakt panel. Huskes på enheten. */
-/** ❔ øverst åpner eller lukker alle forklaringene. */
+/** ❔ øverst åpner eller lukker alle forklaringene, unntatt «Om algoritmen», som bare lukkes. */
 function bindHelpToggle() {
   const btn = document.getElementById('btn-help-toggle');
   if (!btn) return;
@@ -2244,7 +2246,8 @@ function bindHelpToggle() {
     btn.setAttribute('aria-pressed', String(allHelpOpen));
     btn.title = allHelpOpen ? 'Skjul alle forklaringene' : 'Vis alle forklaringene';
     for (const b of document.querySelectorAll('.help-btn')) b._setOpen(allHelpOpen);
-    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen;
+    // «Om algoritmen» åpnes bare med et trykk på den selv
+    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen && d.id !== 'about-algo';
   });
 }
 
@@ -2655,6 +2658,47 @@ function resetGenerator() {
 
 const PLACEMENT_KEYS = new Set(PLACEMENT_PARAMS.map((d) => d.key));
 
+// Veien tilbake fra en mal (et utgangspunkt i «Kom i gang» eller et lagret oppsett): { kind, snap, userSet, after }.
+let templateBack = null;
+
+/** Tegningen som brukeren har valgt den. Det aktive laget i stabelen følger først etter neste beregning, så det holdes utenfor. */
+const templateSignature = () =>
+  JSON.stringify([state.generatorId, currentParams(), state.globals, state.activeLayer, state.stack.map((e, i) => (i === state.activeLayer ? e.generatorId : e))]);
+
+/** Bruker en mal og husker tegningen fra før. Prøves flere maler etter hverandre uten endringer, huskes den første. */
+function useTemplate(kind, apply) {
+  const snap = snapState();
+  const browsing = templateBack?.kind === kind && templateBack.after === templateSignature();
+  const before = browsing ? templateBack : { kind, snap, userSet: JSON.stringify(state.userSet) };
+  templateBack = before;
+  apply();
+  before.after = templateSignature();
+  showTemplateBack();
+}
+
+/** Tilbake til tegningen fra før malen ble valgt. Kan angres med «Angre». */
+function leaveTemplate() {
+  const from = templateBack;
+  if (!from) return;
+  templateBack = null;
+  clearTimeout(history.timer);
+  history.past.push(snapState());
+  history.future.length = 0;
+  state.userSet = JSON.parse(from.userSet);
+  restoreSnapshot(from.snap);
+  if (from.kind === 'preset') {
+    document.getElementById('preset-select').value = '';
+    presetStatus('');
+  }
+  showTemplateBack();
+}
+
+function showTemplateBack() {
+  document.getElementById('btn-preset-back').hidden = templateBack?.kind !== 'preset';
+  const start = document.querySelector('#gen-section .start-box .template-back');
+  if (start) start.hidden = templateBack?.kind !== `start:${state.generatorId}`;
+}
+
 /** «Kom i gang»: ferdige utgangspunkt med ett trykk (bare algoritmer som har meta.starts). */
 function buildStartRow(gen) {
   const id = gen.meta.id;
@@ -2670,19 +2714,27 @@ function buildStartRow(gen) {
     b.type = 'button';
     b.textContent = start.name;
     b.addEventListener('click', () => {
-      Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
-      state.userSet[id] = [];
-      syncActiveLayer();
-      restPaper();
-      buildGeneratorPanel();
-      scheduleRecompute();
+      useTemplate(`start:${id}`, () => {
+        Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
+        state.userSet[id] = [];
+        syncActiveLayer();
+        restPaper();
+        buildGeneratorPanel();
+        scheduleRecompute();
+      });
     });
     row.append(b);
   }
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'back-btn template-back';
+  back.textContent = '‹ Tilbake til det du hadde';
+  back.hidden = templateBack?.kind !== `start:${id}`;
+  back.addEventListener('click', leaveTemplate);
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent = 'Velg et utgangspunkt, og endre det du vil i feltene under. «Alle innstillinger» har de samme feltene og alle de andre.';
-  box.append(head, row, explainBox(hint));
+  box.append(head, row, back, explainBox(hint));
   return box;
 }
 
@@ -2835,6 +2887,12 @@ function buildGeneratorPanel() {
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
   paintHowTo(gen);
+  // Lukket igjen for hver ny algoritme, også når den forrige sto åpen
+  const about = document.getElementById('about-algo');
+  if (about && about.dataset.gen !== id) {
+    about.open = false;
+    about.dataset.gen = id;
+  }
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -3643,6 +3701,7 @@ function buildGeneratorSelect() {
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
+  document.getElementById('btn-stage-back').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
   const keep = document.getElementById('keep-on-switch');
   keep.checked = !!state.keepOnSwitch;
@@ -6777,7 +6836,7 @@ function renderPresetGallery() {
     b.addEventListener('click', () => {
       if (!p) return;
       document.getElementById('preset-select').value = name;
-      applyPreset(p);
+      useTemplate('preset', () => applyPreset(p));
       presetStatus(`Bruker «${name}».`);
     });
     box.append(b);
@@ -7140,6 +7199,7 @@ function applyPreset(preset, opts = {}) {
 }
 
 function bindPresetControls() {
+  document.getElementById('btn-preset-back').addEventListener('click', leaveTemplate);
   refreshPresetList();
   bindShareControls();
   const sel = document.getElementById('preset-select');
@@ -7168,7 +7228,7 @@ function bindPresetControls() {
   document.getElementById('btn-preset-load').addEventListener('click', () => {
     const p = sel.value && getPreset(sel.value);
     if (!p) return presetStatus('Velg et oppsett i listen.');
-    applyPreset(p);
+    useTemplate('preset', () => applyPreset(p));
     presetStatus(`Bruker «${sel.value}».`);
   });
   sel.addEventListener('change', () => {
@@ -7196,7 +7256,7 @@ function bindPresetControls() {
       const name = preset.name || file.name.replace(/\.[^.]+$/, '');
       savePreset(name, preset);
       refreshPresetList(name);
-      applyPreset(preset);
+      useTemplate('preset', () => applyPreset(preset));
       presetStatus(`Importerte og bruker «${name}».`);
     } catch (err) {
       presetStatus(`Kunne ikke importere: ${err.message}`);
