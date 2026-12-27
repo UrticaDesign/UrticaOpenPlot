@@ -30,7 +30,7 @@ Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne ka
 | 5 | Tal om plottet | Antal linjer og penløft, meter streg og beregnet plottetid. |
 | 6 | Download | SVG, PDF og PNG. [[Mer ▾]] viser alle formaterne. |
 
-Knib med to fingre, eller brug musehjulet for at zoome. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde.
+Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer mod det sted, hvor musemarkøren er. Når udsnittet er, som du vil have det, trykker du på [[🔓 Lås zoom]]. Så ændres zoomen ikke ved et uheld, men arket kan stadig flyttes. Tryk på knappen igen for at låse op. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde.
 
 ### Enkel eller alle indstillinger {#niva}
 
@@ -84,6 +84,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].
 - [[↶ Angre]] går ét trin tilbage, ↷ går frem igen, og [[⟲ Nullstill]] sætter alt tilbage til start. Også en nulstilling kan fortrydes.
+- [[⤢ Pass inn i margene]] under tegningen gør hele designet så stort, det kan være, uden at noget skæres af ved margenen. Er billedet forstørret eller flyttet, lægges hele billedet på plads igen. [[↶ Angre]] henter det gamle tilbage.
 
 ### Terningen og seed {#seed}
 
@@ -204,6 +205,7 @@ Billedet bliver til krydser som i broderi, med ét lag pr. farve. Hver farve kan
 - **Tone:** Mørke områder får mange streger. Er tegningen for mørk, så øg [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for bleg, så øg [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
 - **Kontrol:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bag stregerne til og fra. Det samme gør [[Vis bildet under (kun skjerm)]] i indstillingerne. Tegningen ændres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Invertering** giver hvide streger på sort papir. Brug så en hvid gelpen eller en anden dækkende pen.
+- **Fjern:** [[✕ Fjern bildet]] tager billedet væk fra arket og fra lageret på enheden. Din billedfil røres ikke.
 
 ### Ret et skævt foto op {#rettopp}
 

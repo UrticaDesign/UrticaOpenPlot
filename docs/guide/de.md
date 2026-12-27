@@ -30,7 +30,7 @@ Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapi
 | 5 | Zahlen zum Plot | Anzahl der Linien und Stifthebungen, Meter Strich und geschätzte Plotzeit. |
 | 6 | Herunterladen | SVG, PDF und PNG. [[Mer ▾]] zeigt alle Formate. |
 
-Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe.
+Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe.
 
 ### Einfach oder alle Einstellungen {#niva}
 
@@ -84,6 +84,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
 - [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor, und [[⟲ Nullstill]] setzt alles auf den Anfang zurück. Auch das Zurücksetzen lässt sich rückgängig machen.
+- [[⤢ Pass inn i margene]] unter der Zeichnung macht das ganze Design so groß wie möglich, ohne dass am Rand etwas abgeschnitten wird. Ist das Bild vergrößert oder verschoben, wird das ganze Bild wieder an seinen Platz gesetzt. [[↶ Angre]] holt den alten Stand zurück.
 
 ### Der Würfel und der Seed {#seed}
 
@@ -204,6 +205,7 @@ Aus dem Bild werden Kreuze wie in der Stickerei, mit einer Ebene pro Farbe. Jede
 - **Ton:** Dunkle Bereiche bekommen viele Striche. Ist die Zeichnung zu dunkel, erhöhe [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Ist sie zu blass, erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
 - **Kontrolle:** Der Knopf [[🖼 Vis bildet]] bei der Zeichnung blendet das Foto hinter den Strichen ein und aus. Das macht auch [[Vis bildet under (kun skjerm)]] in den Einstellungen. Die Zeichnung ändert sich nicht, und das Foto kommt nicht mit in die SVG-Datei.
 - **Umkehren** ergibt weiße Striche auf schwarzem Papier. Nimm dafür einen weißen Gelstift oder einen anderen deckenden Stift.
+- **Entfernen:** [[✕ Fjern bildet]] nimmt das Bild vom Blatt und aus dem Speicher des Geräts. Deine Bilddatei bleibt unberührt.
 
 ### Ein schräges Foto entzerren {#rettopp}
 
