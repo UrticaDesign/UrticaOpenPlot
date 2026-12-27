@@ -57,6 +57,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Dicke Bänder, die über- und untereinander verlaufen | [[gen:noodles]] |
 | Etwas Organisches | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Jahresringe in einem Baumstamm oder einem Brett | [[gen:wood]] |
 | Die Jahresringe eines Stamms oder Bretts, das du fotografiert hast | [[gen:wood]] |
@@ -134,6 +135,8 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 ### Tipps zu einigen Algorithmen {#tips}
 
 - **[[gen:celticKnot]]:** Wähle zuerst einen [[Stil]]. Drücke unter der Zeichnung auf [[✂ Endre knuten]] und dann auf eine Kreuzung, um sie in eine Kehre zu verwandeln. Drücke noch einmal, um es rückgängig zu machen.
+- **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin.
+- **[[gen:maze]]:** Wähle [[Sekskantede ruter]] oder [[Trekantede ruter]] unter [[Form]] im Bereich für das Labyrinth. Ist für die ganze Zeichnung eine Form wie Herz oder Kreis gewählt, wird das Labyrinth darin gebaut. [[Tegn løsningen på eget lag]] zeigt den Weg in einer eigenen Farbe.
 - **[[gen:spaceFilling]]:** Beginne mit wenigen Stufen. Jede Stufe macht die Linie viel länger.
 - **[[gen:wood]]:** Wähle zuerst [[Treslag]] und [[Detaljgrad]]. Mit [[Kreativt: fyll valgte deler med mønster]] kannst du zum Beispiel nur das Kernholz füllen. Erhöhe [[Minste avstand mellom linjene (mm)]], wenn die Tinte ineinanderläuft. Mit [[Snitt]] wählst du Hirnholz oder Brett. Beim Brett steuern [[Lengde på buene]] und [[Avstand fra margen]] das Fladermuster, und die Jahresringe biegen sich um die Äste. [[Stående årringer (skåret gjennom margen)]] ergibt gerade Linien, bei Eiche und Buche mit Spiegeln. Unter [[Tørkesprekker]] kannst du die Jahresringe unterbrechen lassen, und [[Etikett med latinsk navn og antall årringer]] schreibt den Namen unten auf das Blatt.
 - **[[gen:wood]] von einem Foto:** Wähle [[Leses fra et foto]] unter [[Årringene kommer fra]] und lade ein Foto von Hirnholz hoch, gerade von oben bei gleichmäßigem Licht aufgenommen. Das Programm findet Mark, Rinde und Jahresringe und zeigt, wie deutlich sie sind. Sitzt das Mark falsch, drücke [[◎ Marg]] auf der Zeichnung und tippe in seine Mitte. Mit [[◌ Bark]] setzt du Punkte knapp innerhalb der Rinde. Ziehe [[Foto / tegning]], um Bild und Zeichnung zu vergleichen. Wähle unter [[Les årringene i]] den blauen Kanal, wenn die Ringe schwach sind. Zeigt das Bild ein Brett, wähle das unter [[Bildet viser]]. Dann werden die Jahresringe entlang der Fasern verfolgt, auch um Äste herum. Mit [[Jevne linjer langs fibrene]] sehen auch schwach gezeichnete Hölzer gut aus. Unter [[Tegningen viser]] wählst du, ob nur das Foto gezeichnet wird oder ob das Holz in einem fiktiven Teil weitergeht. Der fiktive Teil verwendet die Ringbreiten aus dem Foto und liegt in eigenen Ebenen. Ziehe [[Fra virkelighet til fantasi (%)]], um ihn wilder zu machen.
@@ -203,6 +206,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Strichzeichnung, Stich oder Handschrift | [[gen:centerline]] | Unscharfe Fotos und Rauschen |
 | Porträt oder Motiv in der Bildmitte | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Kleine Details weit weg von der Mitte |
 | Deutliches Licht und Schatten | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grauer Hintergrund mit viel Struktur |
+| Großes, klares Motiv für ein Muster | [[gen:photoTiles]] | Unruhe im ganzen Bild |
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
@@ -225,6 +229,17 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
+
+Vier Stifte können alle Farben im Bild mischen, wie es eine Zeitung macht: Cyan, Magenta, Gelb und Schwarz.
+
+1. Wähle [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] oder [[gen:photoTiles]] und lade das Bild.
+2. Wähle [[CMYK: fire penner (cyan, magenta, gul, sort)]] unter [[Farger]]. Hast du nur zwei Stifte, wähle [[Sort + én farge]].
+3. Passe [[Farger: styrke]] und [[Sort: styrke]] an, bis das Bild richtig aussieht.
+4. Plotte zuerst Gelb, dann Cyan und Magenta und zuletzt Schwarz. Jede Farbe ist eine eigene Ebene.
+
+In [[gen:photoTiles]] wählst du [[Stil]]: Quadrate, die bei Details kleiner werden, oder Fliesen mit verbundenen Linien.
 
 ### Kreuzstich in Farben aus dem Bild {#korssting}
 
@@ -373,7 +388,7 @@ Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
-3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß, wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß (über 50.000 Punkte), wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Wähle in Urtica OpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
 5. Drücke auf [[Last opp kartfil (QGIS, GPX, OSM)]] und wähle die Datei.
 
@@ -453,6 +468,8 @@ Wähle [[gen:starMap]] und gib Ort, Datum, Uhrzeit und Zeitzone an. Die Karte ze
 2. Lade unter [[Lyd]] eine Tondatei hoch, oder drücke auf [[● Ta opp]].
 3. Wähle [[Uttrykk]], zum Beispiel Schallwelle, Spirale, Spektrogramm oder Rhythmuspunkte.
 4. Wähle mit [[Start (sekunder)|short]] und [[Lengde (sekunder)|short]], welcher Teil des Klangs gezeichnet werden soll.
+
+[[Del lyden i farger (1 = hele lyden i én)|short]] teilt eine Schallwelle, eine Vinylwelle oder radiale Balken zum Beispiel in Bass, Mitten und Höhen. Jede Farbe bekommt eine eigene Ebene und kann mit einem eigenen Stift gezeichnet werden. Wähle unter [[Fargene ligger]], ob die Farben über-, in- oder nebeneinander liegen.
 
 Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den Typ Klang unter [[Streker: forstyrrelser, hjørner og noder]].
 
@@ -609,6 +626,8 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 - **Signatur:** Schalte [[Skriv signatur i margen]] unter [[Signatur]] ein. `{år}`, `{dato}` und `{seed}` werden ausgefüllt. Du kannst auch deine eigene Unterschrift als SVG hochladen.
 - **Mehrere Kopien:** [[Flere kopier på arket]] verteilt die Zeichnung in Reihen und Spalten, zum Beispiel für Karten. Jede Kopie kann gleich oder eine neue Variante sein. Die Schneidemarken liegen auf einer eigenen Ebene.
 - **Serie auf einem Blatt:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] macht für jeden Schritt ein Feld: immer mehr Fantasie, neue Arten, neue Varianten oder neue Detailstufen. Der Name des Schritts steht unter jeder Zeichnung, auf einer eigenen Ebene.
+- **Nach und nach:** Die Kopien in [[Flere kopier på arket]] können allmählich kleiner werden und sich jedes Mal etwas mehr drehen. Wähle [[Størrelse på den siste kopien (%)]] und [[Den siste kopien er dreid (°)]]. Unter [[Oppstilling]] gibt es auch [[Spiral inn mot midten]] und [[Inni hverandre]], wobei jede Kopie in einer Öffnung der vorigen liegt.
+- **Probeblatt mit Einstellungen:** Wähle [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. Das Blatt zeigt dann dasselbe Design mit verschiedenen Werten, und der Wert steht unter jeder Zeichnung. Wähle auch [[Enda en innstilling som endres]], um alle Mischungen von zweien zu sehen.
 - **Zeichnung harmonisieren:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gibt weichere Kurven, gleichmäßigeres Gewicht und klare Hauptlinien. Zum Vergleichen [[Vis den rå tegningen bak (bare på skjermen)]] einschalten. Mit [[Rå tegning, uendret]] ist alles wie vorher.
 - **Kacheln:** [[Lag en flis]] in [[Flere kopier på arket]] macht aus dem Muster eine Kachel, die sich ohne sichtbare Naht wiederholen lässt. Die Anzahl steht in [[Fliser i bredden]]: eine, um die Kachel in einem anderen Programm zu verwenden, mehrere, um sie zusammen zu sehen.
 - **Dicke und dünne Striche:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] kann dicke Hauptlinien und dünne kleine Striche geben, oder einen Strich, der wie von Hand gezeichnet schwankt. Zuerst [[Strektykkelse (mm, 0 = pennens egen)]] einstellen.
@@ -808,12 +827,63 @@ Gute Fundorte, bei denen du die Lizenz jedes Bildes prüfen musst: [Wikimedia Co
 
 Die Zeichnungen, die du machst, gehören dir.
 
+## Dateien und Grenzen {#grenser}
+
+Die Dateien, die du hochlädst, werden im Browser gelesen. Die meisten haben keine feste Größengrenze, aber der Speicher im Gerät setzt eine Grenze. Handy und Tablet schaffen weniger als ein Computer. Lädt sich die Seite beim Öffnen einer großen Datei von selbst neu, ist der Speicher wahrscheinlich voll. Nimm dann eine kleinere Datei.
+
+### Dateien, die du hochlädst {#filgrenser}
+
+| Datei | Grenze | Tipps |
+|---|---|---|
+| Bild | Keine feste Grenze. Das Bild wird auf 1600 Pixel an der längsten Seite verkleinert. | Ist das Motiv klein, schneide das Bild vor dem Hochladen zu. Dann bekommt das Motiv mehr Pixel. |
+| 3D-Modell (STL oder OBJ) | Keine feste Grenze. Über 200.000 Dreiecken erscheint ein Hinweis, dass es dauern kann. | Speichere als binäre STL und vereinfache das Modell. Siehe die Tipps unten. |
+| SVG, DXF, G-code, HPGL und Stickdateien, auch Designs im Kalender | 30 MB | Lösche Ebenen, die du nicht brauchst, und vereinfache die Linien in Inkscape. |
+| Schriftdatei | 15 MB | Nimm TTF, OTF oder WOFF. WOFF2 kann nicht gelesen werden. |
+| Ton | Die ersten 2 Minuten werden gelesen. Der Ausschnitt kann in der ersten Minute beginnen und 30 Sekunden dauern. Die Aufnahme stoppt nach 30 Sekunden. | Schneide zuerst den Teil aus, den du zeichnen willst. |
+| Kartendatei (QGIS, GPX, OSM, GeoTIFF) | Keine feste Grenze für die Dateien. Der Ort muss in Skandinavien liegen, und die Karte zeigt höchstens 30 km Radius. BigTIFF kann nicht gelesen werden. | Wähle einen kleinen Bereich und nimm nur die Daten mit, die du brauchst. |
+
+### Tipps zu 3D-Modellen {#stlrad}
+
+- **Binäre STL:** Eine als Text gespeicherte STL ist fast viermal so groß, und die Zeichnung bleibt gleich.
+- **Weniger Dreiecke:** Vereinfache auf unter 200.000 Dreiecke in Blender oder in deinem Programm für den 3D-Druck. Auf A4 ist der Unterschied selten sichtbar.
+- **Beim Ausprobieren:** Nimm ein vereinfachtes Modell, bis Winkel, Licht und Größe stimmen, und lade dann das feine hoch.
+
+### Wie lange große Dateien brauchen {#filtid}
+
+Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken Rechner gemessen. iPhone und iPad wurden nicht gemessen und brauchen wahrscheinlich länger.
+
+| Datei | Inhalt | Zeit |
+|---|---|---|
+| STL, 10 MB | 200.000 Dreiecke | 1 Sekunde |
+| STL, 100 MB | 2 Millionen Dreiecke | 9 Sekunden |
+| STL, 200 MB | 4 Millionen Dreiecke | 22 Sekunden |
+| SVG, 29 MB | 92.000 Linien | 10 Sekunden |
+| Foto | 108 Megapixel | 2 Sekunden |
+| GPX, 48 MB | 500.000 Punkte | 4 Sekunden |
+| GeoJSON, 30 MB | 100.000 Straßen | 5 Sekunden |
+
+### Weitere Grenzen {#andregrenser}
+
+| Was | Grenze | Tipps |
+|---|---|---|
+| Eigenes Papierformat | 30 bis 1000 mm pro Seite | Verteile größere Motive auf mehrere Blätter. |
+| Ebenen in der Datei | 12 | Sind es mehr, landet der Rest in der letzten Ebene. |
+| Anzahl der Punkte | 30.000 in [[gen:stippling]] und 60.000 in [[gen:tspArt]] | Nimm wenige Punkte, während du ausprobierst. |
+| [[PNG]] | 12.000 Pixel an der längsten Seite. Größere Blätter bekommen eine niedrigere Auflösung als gewählt. | 300 dpi reichen für den Druck. Bleibt das Bild auf iPhone oder iPad leer, wähle weniger dpi. |
+| [[Hent kartdata]] | Straßen werden für höchstens 15 km Radius geholt, Gebäude bei einem Radius von 4 km oder weniger. | Nimm einen kleineren Radius, um alle Straßen zu bekommen. |
+| Eigene Namen auf der Karte | 200 Namen mit höchstens 80 Zeichen | Nimm kurze Namen, damit sie Platz haben. |
+| JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
+| [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
+| Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
+
 ## Fehlersuche {#feil}
 
 | Problem | Probiere das |
 |---|---|
 | Das Blatt ist leer | Lies die Meldung auf dem Blatt. Manche Algorithmen brauchen ein Bild, eine Kartendatei oder eine Tondatei. Prüfe auch, ob die Ebenen ausgeblendet sind. |
-| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. |
+| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. Zu großen Dateien siehe [Dateien und Grenzen](#grenser). |
 | Der Plot dauert zu lange | Siehe [Den Plot verkürzen](#optimaliser). |
 | Die Zeichnung ist zu dunkel oder zu dicht | Vergrößere den Abstand zwischen den Linien, oder nimm [[− Demp]] für den Bereich. |
 | Helle Bereiche bleiben leer | Nimm [[✚ Forsterk]], oder erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

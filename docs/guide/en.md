@@ -57,6 +57,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
 | The rings of a log or board you have photographed | [[gen:wood]] |
@@ -134,6 +135,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 ### Tips for some algorithms {#tips}
 
 - **[[gen:celticKnot]]:** Choose a [[Stil]] first. Press [[✂ Endre knuten]] below the drawing, and press a crossing to turn it into a bend. Press once more to undo it.
+- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it.
+- **[[gen:maze]]:** Choose [[Sekskantede ruter]] or [[Trekantede ruter]] under [[Form]] in the panel for the maze. If a shape such as a heart or circle is chosen for the whole drawing, the maze is built inside it. [[Tegn løsningen på eget lag]] shows the way in a colour of its own.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
 - **[[gen:wood]] from a photo:** Choose [[Leses fra et foto]] under [[Årringene kommer fra]], and upload a photo of end grain, taken straight from above in even light. The program finds the pith, the bark and the rings, and tells you how clear they are. If the pith is in the wrong place, press [[◎ Marg]] on the drawing and tap the middle of it. With [[◌ Bark]] you set points just inside the bark. Drag [[Foto / tegning]] to compare the image with the drawing. Choose the blue channel under [[Les årringene i]] if the rings are faint. If the image shows a board, choose that under [[Bildet viser]]. The rings are then followed along the grain, also around knots. [[Jevne linjer langs fibrene]] makes faint woods look good too. Under [[Tegningen viser]] you choose whether only the photo is drawn, or whether the wood continues in a fictional part. The fictional part uses the ring widths from the photo and lies in its own layers. Drag [[Fra virkelighet til fantasi (%)]] to make it wilder.
@@ -203,6 +206,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
+| A large, clear subject for a pattern | [[gen:photoTiles]] | Busy pictures |
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
@@ -225,6 +229,17 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+### Draw a photo with four printing colours {#trykkfarger}
+
+Four pens can mix every colour in the picture, as a newspaper does: cyan, magenta, yellow and black.
+
+1. Choose [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] or [[gen:photoTiles]], and load the picture.
+2. Choose [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. If you only have two pens, choose [[Sort + én farge]].
+3. Adjust [[Farger: styrke]] and [[Sort: styrke]] until the picture looks right.
+4. Plot yellow first, then cyan and magenta, and black last. Each colour is a layer of its own.
+
+In [[gen:photoTiles]] you choose [[Stil]]: squares that get smaller where the picture has detail, or tiles with lines that join up.
 
 ### Make cross-stitch in colours from the image {#korssting}
 
@@ -373,7 +388,7 @@ The ready-made areas already have street data. For other places, when [[Hent kar
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
-3. Download the file `map.osm`. If the area is too large, choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Download the file `map.osm`. If the area is too large (more than 50,000 points), choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. In Urtica OpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
 5. Press [[Last opp kartfil (QGIS, GPX, OSM)]] and choose the file.
 
@@ -453,6 +468,8 @@ Choose [[gen:starMap]] and set the place, date, time and time zone. The map show
 2. Upload an audio file under [[Lyd]], or press [[● Ta opp]].
 3. Choose [[Uttrykk]], for example sound wave, spiral, spectrogram or rhythm dots.
 4. Choose which part of the sound to draw with [[Start (sekunder)|short]] and [[Lengde (sekunder)|short]].
+
+[[Del lyden i farger (1 = hele lyden i én)|short]] splits a sound wave, a vinyl wave or radial bars into, for example, bass, midrange and treble. Each colour gets its own layer and can be drawn with its own pen. Under [[Fargene ligger]], choose whether the colours lie on top of, between or beside each other.
 
 Sound can also make waves in the lines of other algorithms. Choose the sound type under [[Streker: forstyrrelser, hjørner og noder]].
 
@@ -609,6 +626,8 @@ If there are several layers, each layer can have its own fill. Click the layer i
 - **Signature:** Turn on [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` and `{seed}` are filled in. You can also upload your own signature as SVG.
 - **Several copies:** [[Flere kopier på arket]] arranges the drawing in rows and columns, for example for cards. Each copy can be the same or a new variant. The cutting marks are on a layer of their own.
 - **A series on one sheet:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] makes one cell for each step: more and more fantasy, new species, new variants or new levels of detail. The name of the step is written under each drawing, on a layer of its own.
+- **Little by little:** the copies in [[Flere kopier på arket]] can become gradually smaller and turn a little more each time. Choose [[Størrelse på den siste kopien (%)]] and [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] you also find [[Spiral inn mot midten]] and [[Inni hverandre]], where each copy sits in an opening in the one before.
+- **A sample sheet of settings:** choose [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. The sheet then shows the same design with different values, and the value is written under each drawing. Choose [[Enda en innstilling som endres]] as well to see every combination of two.
 - **Harmonise the drawing:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gives softer curves, more even weight and clear main lines. Turn on [[Vis den rå tegningen bak (bare på skjermen)]] to compare. With [[Rå tegning, uendret]] everything is as before.
 - **Tiles:** [[Lag en flis]] in [[Flere kopier på arket]] turns the pattern into a tile that can be repeated without the seam showing. Choose the number in [[Fliser i bredden]]: one to use the tile in another program, more to see them together.
 - **Thick and thin strokes:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] can give thick main lines and thin small strokes, or a line that varies as if drawn by hand. Set [[Strektykkelse (mm, 0 = pennens egen)]] first.
@@ -808,12 +827,63 @@ Good places to look, where you must check the licence of each image: [Wikimedia 
 
 The drawings you make are yours.
 
+## Files and limits {#grenser}
+
+The files you upload are read in the browser. Most have no fixed size limit, but the memory in your device sets one. Phones and tablets can handle less than a computer. If the page reloads by itself when you open a large file, the memory is probably full. Use a smaller file instead.
+
+### Files you upload {#filgrenser}
+
+| File | Limit | Tips |
+|---|---|---|
+| Image | No fixed limit. The image is reduced to 1600 pixels on the longest side. | If the subject is small, crop the image before you upload it. The subject then gets more pixels. |
+| 3D model (STL or OBJ) | No fixed limit. Above 200,000 triangles you are told that it may take a while. | Save as binary STL, and simplify the model. See the advice below. |
+| SVG, DXF, G-code, HPGL and embroidery files, also designs in the calendar | 30 MB | Delete layers you do not need, and simplify the lines in Inkscape. |
+| Font file | 15 MB | Use TTF, OTF or WOFF. WOFF2 cannot be read. |
+| Sound | The first 2 minutes are read. The excerpt can start within the first minute and last 30 seconds. Recording stops after 30 seconds. | Cut out the part you want to draw first. |
+| Map file (QGIS, GPX, OSM, GeoTIFF) | No fixed limit for the files. The place must be in Scandinavia, and the map shows a radius of at most 30 km. BigTIFF cannot be read. | Choose a small area, and include only the data you need. |
+
+### Advice on 3D models {#stlrad}
+
+- **Binary STL:** An STL saved as text is almost four times as large, and the drawing is the same.
+- **Fewer triangles:** Simplify to less than 200,000 triangles in Blender or in the program you use for 3D printing. The difference is rarely visible on A4.
+- **While you experiment:** Use a simplified model until the angle, light and size are right, and then upload the detailed one.
+
+### How long large files take {#filtid}
+
+The times were measured with simple test files in Chrome on a powerful machine. iPhone and iPad have not been measured and probably take longer.
+
+| File | Content | Time |
+|---|---|---|
+| STL, 10 MB | 200,000 triangles | 1 second |
+| STL, 100 MB | 2 million triangles | 9 seconds |
+| STL, 200 MB | 4 million triangles | 22 seconds |
+| SVG, 29 MB | 92,000 lines | 10 seconds |
+| Photo | 108 megapixels | 2 seconds |
+| GPX, 48 MB | 500,000 points | 4 seconds |
+| GeoJSON, 30 MB | 100,000 streets | 5 seconds |
+
+### Other limits {#andregrenser}
+
+| What | Limit | Tips |
+|---|---|---|
+| Custom paper size | 30 to 1000 mm per side | Split larger designs over several sheets. |
+| Layers in the file | 12 | If there are more, the rest end up in the last layer. |
+| Number of points | 30,000 in [[gen:stippling]] and 60,000 in [[gen:tspArt]] | Use few points while you experiment. |
+| [[PNG]] | 12,000 pixels on the longest side. Larger sheets get a lower resolution than you chose. | 300 dpi is enough for printing. If the picture is empty on iPhone or iPad, choose a lower dpi. |
+| [[Hent kartdata]] | Streets are fetched for a radius of at most 15 km, and buildings when the radius is 4 km or less. | Use a smaller radius to include all the streets. |
+| Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
+| JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
+| [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
+| Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
+
 ## Troubleshooting {#feil}
 
 | Problem | Try this |
 |---|---|
 | The sheet is empty | Read the message on the sheet. Some algorithms need an image, a map file or an audio file. Also check that the layers are not hidden. |
-| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. |
+| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. For large files, see [Files and limits](#grenser). |
 | The plot takes too long | See [Make the plot shorter](#optimaliser). |
 | The drawing is too dark or too dense | Increase the distance between the lines, or use [[− Demp]] on the area. |
 | Light areas are empty | Use [[✚ Forsterk]], or increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
