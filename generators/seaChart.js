@@ -4,6 +4,8 @@
 // (havbunnen er med der dataene har den, for eksempel Livø).
 // IKKE til navigasjon.
 
+import { SHEET_PATTERNS, patternParam, patternWhere } from '../core/areaPattern.js';
+import { createRng } from '../core/prng.js';
 import { elevationGrid } from './topoContours.js';
 import { isolines } from '../core/marchingSquares.js';
 import { simplify, chaikin } from '../core/polyline.js';
@@ -25,10 +27,12 @@ export const meta = {
     { key: 'depthStepM', label: 'Steg (m)', type: 'range', min: 1, max: 100, step: 1, default: 5, showIf: { depthSet: 'even' } },
     { key: 'shallowM', label: 'Grunt vann skravert ned til (m, 0 = av)', type: 'range', min: 0, max: 50, step: 1, default: 5 },
     { key: 'shallowSpacingMm', label: 'Skravering i grunt vann (mm mellom)', type: 'range', min: 0.5, max: 4, step: 0.1, default: 1.2, showIf: (p) => p.shallowM > 0 },
+    patternParam('shallowPattern', { options: SHEET_PATTERNS, label: 'Mønster i grunt vann', showIf: (p) => p.shallowM > 0 }),
     { key: 'soundings', label: 'Dybdetall (omtrent antall)', type: 'range', min: 0, max: 200, step: 5, default: 40 },
     { key: 'soundingSizeMm', label: 'Størrelse på dybdetall (mm)', type: 'range', min: 1, max: 5, step: 0.1, default: 1.8, showIf: (p) => p.soundings > 0 },
     { key: 'labelContours', label: 'Tall på dybdekurvene', type: 'checkbox', default: true },
     { key: 'land', label: 'Land', type: 'select', options: ['blank', 'hatch', 'contours'], labels: { blank: 'Tomt (bare strandlinje)', hatch: 'Skravert', contours: 'Høydekoter' }, default: 'hatch' },
+    patternParam('landPattern', { options: SHEET_PATTERNS, label: 'Mønster på land', showIf: { land: 'hatch' } }),
     { key: 'compass', label: 'Kompassrose', type: 'select', options: ['none', 'simple', 'full'], labels: { none: 'Ingen', simple: 'Enkel (nordpil og ring)', full: 'Full (360°-skala)' }, default: 'full' },
     { key: 'compassMm', label: 'Kompassrose: diameter (mm)', type: 'range', min: 20, max: 120, step: 1, default: 50, showIf: (p) => p.compass !== 'none' },
     { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
@@ -64,7 +68,7 @@ export function compassRose(cx, cy, d, full = true) {
   return out;
 }
 
-export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }) {
+export function generate({ boundsMm: b, params: p, mapData: map, rng, noise, progress }) {
   if (!map?.elevation) return [];
   const R = typeof rng === 'function' ? rng : () => rng.random();
   const grid = elevationGrid(map, b, p.gridResolutionMm ?? 0.6, p.smoothing ?? 2);
@@ -108,7 +112,8 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
 
   const sea = (x, y) => sampleAt(grid, x, y) < 0.2;
   const shallow = [];
-  if (p.shallowM > 0) shallow.push(...hatchArea(b, 0, p.shallowSpacingMm ?? 1.2, (x, y) => { const v = sampleAt(grid, x, y); return v < -0.3 && v > -p.shallowM; }));
+  const hatch = (pattern, angleDeg, spacingMm, test) => (!pattern || pattern === 'parallel' ? hatchArea(b, angleDeg, spacingMm, test) : patternWhere(b, { pattern, spacingMm, angleDeg }, test, createRng(1), noise));
+  if (p.shallowM > 0) shallow.push(...hatch(p.shallowPattern, 0, p.shallowSpacingMm ?? 1.2, (x, y) => { const v = sampleAt(grid, x, y); return v < -0.3 && v > -p.shallowM; }));
 
   // Dybdetall på et rutenett med litt tilfeldighet, bare i sjøen og ikke oppå tallene på kurvene
   const sound = [];
@@ -133,7 +138,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
 
   // Land
   const land = [];
-  if (p.land === 'hatch') land.push(...hatchArea(b, 45, 1.6, (x, y) => !sea(x, y)));
+  if (p.land === 'hatch') land.push(...hatch(p.landPattern, 45, 1.6, (x, y) => !sea(x, y)));
   else if (p.land === 'contours') {
     const step = niceStep(hi / 10);
     for (let lev = step; lev < hi; lev += step) land.push(...isolines(grid, lev, { padValue: -1e9 }).flatMap(tidy));

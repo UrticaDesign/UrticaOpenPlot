@@ -11,7 +11,7 @@ import { distanceInside } from './fillEngine.js';
 import { clipPolyline } from './clipper.js';
 
 /** Områdene i den rekkefølgen de dekker hverandre, øverst først. */
-export const AREAS = ['building', 'road', 'lake', 'sea', 'sand', 'marsh', 'field', 'forest', 'open', 'land'];
+export const AREAS = ['building', 'road', 'lake', 'sea', 'sand', 'marsh', 'field', 'scrub', 'forest', 'open', 'land'];
 /** Områdene som kan fylles (veiene er bare åpne striper). */
 export const FILL_AREAS = ['sea', 'lake', 'forest', 'field', 'open', 'marsh', 'sand', 'building', 'land'];
 export const AREA_LABELS = {
@@ -48,8 +48,10 @@ export const mapPlaceOf = (shapeArea) => {
 };
 
 const COVER = { forest: 'forest', scrub: 'forest', field: 'field', meadow: 'open', heath: 'open', park: 'open', marsh: 'marsh', sand: 'sand', rock: 'sand' };
+// Marktypen fra opplastede kartfiler, som ikke har naturtype
+const LAND = { forest: 'forest', scrub: 'scrub', open: 'open', marsh: 'marsh', rock: 'sand' };
 const ROADS = { main: ['motorway', 'primary', 'railway'], streets: ['motorway', 'primary', 'railway', 'residential'], all: ['motorway', 'primary', 'railway', 'residential', 'track', 'path'] };
-const COVER_AREAS = new Set(Object.values(COVER));
+const COVER_AREAS = new Set([...Object.values(COVER), 'scrub']);
 const CELL = 1.5;
 
 const inRing = (ring, x, y) => {
@@ -76,10 +78,11 @@ export function groupRings(rings) {
 }
 
 /**
- * o: { roads: 'none'|'main'|'streets'|'all', roadMm, minBuildingMm, minAreaMm2 (mindre naturflater hører til landet rundt) }
+ * o: { roads: 'none'|'main'|'streets'|'all', roadMm, minBuildingMm, minAreaMm2 (mindre naturflater hører til landet rundt),
+ *      scrubApart (kratt er et eget område, ikke en del av skogen) }
  * Returnerer { has(area), clip(polylines, areas), at(x, y), depth(areas, cell) }.
  */
-export function buildMapAreas(map, b, { roads = 'none', roadMm = 0.8, minBuildingMm = 0, minAreaMm2 = 0 } = {}) {
+export function buildMapAreas(map, b, { roads = 'none', roadMm = 0.8, minBuildingMm = 0, minAreaMm2 = 0, scrubApart = false } = {}) {
   const polys = []; // området hver flate hører til
   const edges = []; // [x0, y0, x1, y1, flate]
   const x1 = b.x + b.w, y1 = b.y + b.h;
@@ -124,10 +127,11 @@ export function buildMapAreas(map, b, { roads = 'none', roadMm = 0.8, minBuildin
     }
   }
 
+  const coverOf = (w) => (scrubApart && (w.cover || w.land) === 'scrub' ? 'scrub' : COVER[w.cover] || LAND[w.land] || (w.kind === 'park' ? 'open' : null));
   const surfaces = [];
   for (const w of map.ways) {
     if (!w.closed || w.coords.length < 4) continue;
-    const cls = w.kind === 'building' ? 'building' : w.kind === 'water' ? 'lake' : w.kind === 'nature' || w.kind === 'park' ? COVER[w.cover] || (w.kind === 'park' ? 'open' : null) : null;
+    const cls = w.kind === 'building' ? 'building' : w.kind === 'water' ? 'lake' : w.kind === 'nature' || w.kind === 'park' || w.kind === 'other' ? coverOf(w) : null;
     if (cls) surfaces.push({ kind: cls, cover: w.cover, name: w.name, pl: w.coords.map(([lat, lon]) => map.view.project(lat, lon)) });
   }
   for (const g of groupRings(surfaces)) {
@@ -208,7 +212,7 @@ export function buildMapAreas(map, b, { roads = 'none', roadMm = 0.8, minBuildin
     if (count.road) return 'road';
     if (count.lake) return 'lake';
     if (seaKnown && !count.ground) return !hasFrame || count.frame ? 'sea' : null; // utenfor kartdataene vet vi ikke
-    for (const k of ['sand', 'marsh', 'field', 'forest', 'open']) if (count[k]) return k;
+    for (const k of ['sand', 'marsh', 'field', 'scrub', 'forest', 'open']) if (count[k]) return k;
     return 'land';
   };
   // Neste startpunkt ligger som regel tett ved forrige: da holder det å se hva som krysses på veien dit.

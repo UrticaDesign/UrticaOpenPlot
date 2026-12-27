@@ -91,6 +91,7 @@ import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM, makeMapView } from './core/geoProjection.js';
+import { fitObject, mainObject, objectAt } from './core/mapZoom.js';
 import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
@@ -1563,6 +1564,7 @@ function queueLiveMap() {
 
 function goToPlace(r) {
   clearTimeout(autoMapTimer);
+  mapBeforeZoom = null;
   mapNotice = '';
   document.getElementById('map-results').innerHTML = '';
   if (r.preset) {
@@ -1808,7 +1810,7 @@ const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'scaleMode',
 function refreshMapLock() {
   const on = !!state.globals.mapLocked;
   document.getElementById('map-section').classList.toggle('map-locked', on);
-  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places')];
+  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
   for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
 }
 
@@ -1847,6 +1849,68 @@ function downloadQgis() {
   return saveFile(`${base}_qgis.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
 }
 
+/** Utsnittet før kartet ble zoomet inn, for «Hele området» i et eget område. */
+let mapBeforeZoom = null;
+
+/** Zoomer kartet inn, så formen (en ring med lat/lon) fyller arket. */
+function zoomMapTo(ring) {
+  const g = state.globals;
+  const gen = getGenerator(state.generatorId);
+  const b = mapBounds();
+  const disc = gen.meta.labelArea?.(b, state.params);
+  const fit = fitObject(ring, {
+    boundsMm: b,
+    rotationDeg: g.rotationDeg,
+    round: !!disc || g.maskShape !== 'rectangle',
+    roundMm: disc?.r ?? (Math.min(b.w, b.h) / 2) * (g.maskShape === 'hexagon' ? 0.86 : 1),
+  });
+  mapBeforeZoom ||= { mapLat: g.mapLat, mapLon: g.mapLon, radiusKm: mapRadiusKm() };
+  setGlobal('scaleMode', 'radius');
+  setGlobal('mapLat', +fit.lat.toFixed(5));
+  setGlobal('mapLon', +fit.lon.toFixed(5));
+  setGlobal('radiusKm', +fit.radiusKm.toFixed(3));
+  onGlobalChange('radiusKm', state.globals.radiusKm);
+  refreshGlobalRelevance();
+}
+
+/** «Pek ut noe i kartet»: neste trykk på tegningen velger det som skal fylle arket. */
+let mapPick = false;
+function setMapPick(on) {
+  mapPick = on;
+  const btn = document.getElementById('btn-map-pick');
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', String(on));
+  document.getElementById('canvas-holder').classList.toggle('picking', on);
+  if (!on) clearStageFlash();
+  else flashStage('Trykk på det i kartet som skal fylle arket.');
+}
+function pickInMap(mm) {
+  setMapPick(false);
+  const b = mapBounds();
+  const inside = mm[0] >= b.x && mm[0] <= b.x + b.w && mm[1] >= b.y && mm[1] <= b.y + b.h;
+  const ring = inside && objectAt(mapData, ...currentMapView().unproject(mm[0], mm[1]));
+  if (ring) zoomMapTo(ring);
+  else flashStage('Her fant kartet ingen avgrenset ting. Prøv en øy, innsjø, skog, park eller bygning.');
+}
+function fillWithPlace() {
+  const g = state.globals;
+  const ring = mainObject(mapData, g.mapLat, g.mapLon, mapRadiusKm());
+  // En liten holme midt i et stort kart er ikke stedet kartet viser
+  if (ring && fitObject(ring, { boundsMm: mapBounds(), rotationDeg: g.rotationDeg }).radiusKm > mapRadiusKm() * 0.15) zoomMapTo(ring);
+  else setMapPick(true);
+}
+/** Tilbake til hele det ferdige området, eller til utsnittet før zoomen i et eget område. */
+function wholeMapArea() {
+  setMapPick(false);
+  const g = state.globals;
+  if (g.mapPreset !== 'custom') return onGlobalChange('mapPreset', g.mapPreset);
+  if (!mapBeforeZoom) return flashStage('Bruk skyveren for radius for å zoome ut.');
+  for (const [k, v] of Object.entries(mapBeforeZoom)) setGlobal(k, v);
+  mapBeforeZoom = null;
+  setGlobal('scaleMode', 'radius');
+  onGlobalChange('radiusKm', state.globals.radiusKm);
+}
+
 function buildMapPanel() {
   const boxes = { place: document.getElementById('map-place'), text: document.getElementById('map-text'), more: document.getElementById('map-params') };
   for (const b of Object.values(boxes)) b.innerHTML = '';
@@ -1861,6 +1925,9 @@ function buildMapPanel() {
   }
   refreshGlobalRelevance();
   refreshMapLock();
+  document.getElementById('btn-map-fill').addEventListener('click', fillWithPlace);
+  document.getElementById('btn-map-pick').addEventListener('click', () => setMapPick(!mapPick));
+  document.getElementById('btn-map-whole').addEventListener('click', wholeMapArea);
   document.getElementById('btn-map-search').addEventListener('click', searchMap);
   document.getElementById('map-search').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') searchMap();
@@ -2709,6 +2776,7 @@ function onGlobalChange(key, value) {
   // Ferdig område: midtpunkt og radius følger området
   if (key === 'mapPreset' && value !== 'custom') {
     liveMapTurn++;
+    mapBeforeZoom = null;
     setGlobal('mapPlaceName', '');
     const p = getMapPreset(value);
     if (p) {
@@ -9730,6 +9798,10 @@ function bindStageTools() {
 
   const startSingle = (pt, e) => {
     const panButton = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2);
+    if (mapPick && !panButton) {
+      gesture = { type: 'map-pick', start: pt, last: pt };
+      return;
+    }
     const label = tool === 'view' && !panButton ? mapLabelAt(screenToMm(pt[0], pt[1])) : null;
     if (label) {
       gesture = { type: 'label-drag', start: pt, label, moved: false };
@@ -9847,7 +9919,7 @@ function bindStageTools() {
     if (gesture?.type === 'pending' && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 10) commitPending();
     if (!gesture || gesture.type === 'pending') return;
     const { s } = viewTransform();
-    if ((gesture.type === 'knot-tap' || gesture.type === 'thread-relink') && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 8) {
+    if (['knot-tap', 'thread-relink', 'map-pick'].includes(gesture.type) && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 8) {
       gesture = { type: 'pan', last: gesture.last };
     }
     if (gesture.type === 'light') {
@@ -9957,6 +10029,7 @@ function bindStageTools() {
       gesture = null;
       if (e.type === 'pointerup') startSingle(start, { pointerType: 'touch', button: 0 });
     }
+    if (gesture?.type === 'map-pick' && e.type === 'pointerup') pickInMap(screenToMm(gesture.start[0], gesture.start[1]));
     if (gesture?.type === 'knot-tap') {
       if (gesture.threads) {
         threadSel = null;

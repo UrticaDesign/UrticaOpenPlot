@@ -356,6 +356,14 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
 
+### Zoom in, and choose what the map shows {#kartinnhold}
+
+**Fill the whole sheet:** Press [[🔍 Fyll arket med stedet]] in the [[Kart]] section. The island on the map becomes as large as there is room for. With [[👆 Pek ut noe i kartet]] you tap a lake, forest, park or building, and it fills the sheet. [[↺ Hele området]] goes back.
+
+**Remove or change what is drawn:** In [[gen:orienteeringMap]] everything has its own setting. Turn off [[Fyll i havet (blå bakgrunn)]] to remove the blue lines. Under forest, open land, scrub, marsh, water and buildings you choose [[Mønster]], for example lines, dots or sashiko. The blue vertical lines are north lines. Set [[Nordlinjer (mm mellom, 0 = av)]] to 0 to remove them.
+
+The forest is shown with small trees. If you want it white, as on ordinary orienteering maps, turn off [[Skog (trær)]]. Patterns can also be chosen in [[gen:coastline]], [[gen:seaChart]] and [[gen:circleMap]].
+
 ### A map of another place {#andresteder}
 
 You can make a map of any place in Norway, Sweden and Denmark. You need no account, but the computer must be online. This is how to do it with Råbjerg Mile, the large moving dune in northern Jutland:

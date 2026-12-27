@@ -356,6 +356,14 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
 
+### Hineinzoomen und wählen, was die Karte zeigt {#kartinnhold}
+
+**Das ganze Blatt füllen:** Drücken Sie [[🔍 Fyll arket med stedet]] im Abschnitt [[Kart]]. Die Insel auf der Karte wird so groß, wie Platz ist. Mit [[👆 Pek ut noe i kartet]] tippen Sie auf einen See, Wald, Park oder ein Gebäude, und es füllt das Blatt. [[↺ Hele området]] geht zurück.
+
+**Gezeichnetes entfernen oder ändern:** In [[gen:orienteeringMap]] hat alles seine eigene Einstellung. Schalten Sie [[Fyll i havet (blå bakgrunn)]] aus, um die blauen Linien zu entfernen. Bei Wald, offenem Land, Gebüsch, Moor, Wasser und Gebäuden wählen Sie [[Mønster]], zum Beispiel Linien, Punkte oder Sashiko. Die blauen senkrechten Linien sind Nordlinien. Setzen Sie [[Nordlinjer (mm mellom, 0 = av)]] auf 0, um sie zu entfernen.
+
+Der Wald wird mit kleinen Bäumen gezeigt. Soll er weiß sein, wie auf üblichen Orientierungslaufkarten, schalten Sie [[Skog (trær)]] aus. Muster lassen sich auch in [[gen:coastline]], [[gen:seaChart]] und [[gen:circleMap]] wählen.
+
 ### Eine Karte von einem anderen Ort {#andresteder}
 
 Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. Du brauchst kein Konto, aber das Gerät muss online sein. So geht es mit Råbjerg Mile, der großen Wanderdüne in Nordjütland:

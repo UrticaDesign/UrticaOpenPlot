@@ -356,6 +356,14 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:seaChart]] | Et kystområde. Ikke til navigasjon |
 | [[gen:worldMap]] | Ingenting, alt følger med |
 
+### Zoom inn, og velg hva kartet viser {#kartinnhold}
+
+**Fyll hele arket:** Trykk [[🔍 Fyll arket med stedet]] i seksjonen [[Kart]]. Øya på kartet blir så stor som det er plass til. Med [[👆 Pek ut noe i kartet]] trykker du på en innsjø, skog, park eller bygning, og den fyller arket. [[↺ Hele området]] går tilbake.
+
+**Ta bort eller endre det som er tegnet:** I [[gen:orienteeringMap]] har alt sitt eget valg. Slå av [[Fyll i havet (blå bakgrunn)]] for å få bort de blå strekene. Under skog, åpen mark, kratt, myr, vann og bygninger velger du [[Mønster]], for eksempel streker, prikker eller sashiko. De blå loddrette strekene er nordlinjer. Sett [[Nordlinjer (mm mellom, 0 = av)]] til 0 for å få dem bort.
+
+Skogen vises med små trær. Vil du ha den hvit, slik den er på vanlige orienteringskart, slår du av [[Skog (trær)]]. Mønstre kan også velges i [[gen:coastline]], [[gen:seaChart]] og [[gen:circleMap]].
+
 ### Kart over et annet sted {#andresteder}
 
 Du kan lage kart over hvilket som helst sted i Norge, Sverige og Danmark. Du trenger ingen konto, men maskinen må være på nett. Slik gjør du det med Råbjerg Mile, den store vandreklitten i Nordjylland:

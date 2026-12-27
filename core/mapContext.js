@@ -15,7 +15,7 @@ export const MAP_SECTION = {
     // group: 'place' og 'text' står øverst i kartdelen av panelet, resten under «Målestokk, form og pynt»
     { key: 'mapLocked', group: 'place', label: '🔒 Lås kartet som grunnlag', type: 'checkbox', default: false, help: 'Stedet, størrelsen og dreiningen står fast. Flytting, symmetri, harmonisering og streffekter endrer bare det du legger i kartet, ikke selve kartet. Stedsnavn, farger og fyll kan fortsatt endres.' },
     { key: 'mapPreset', group: 'place', label: 'Område', type: 'select', options: [...MAP_PRESETS.map((p) => p.id), 'custom'], labels: { ...Object.fromEntries(MAP_PRESETS.map((p) => [p.id, p.name])), custom: 'Eget område (koordinater, søk eller fil)' }, default: 'lysefjorden' },
-    { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.5, max: 30, step: 0.1, default: 12 },
+    { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.1, max: 30, step: 0.1, default: 12 },
     { key: 'showTitle', group: 'text', label: 'Overskrift under kartet', type: 'checkbox', default: true },
     { key: 'mapTitleText', group: 'text', label: 'Egen overskrift (tom = stedets navn)', type: 'text', singleLine: true, default: '', showIf: { showTitle: true } },
     { key: 'showCoordinates', group: 'text', label: 'Koordinater eller egen tekst under overskriften', type: 'checkbox', default: true },
