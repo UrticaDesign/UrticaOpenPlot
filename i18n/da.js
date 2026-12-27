@@ -6842,5 +6842,15 @@ export const DA = [
 "Fjern designet",
 "Vælg placeringen med «Plads til et design» i indstillingerne nedenfor. En opsætning (JSON) laves med «Eksportér som fil» under «Gemte opsætninger» og tegnes på ny i feltet. Bygger designet på et foto, et kort, lyd eller en anden fil, gemmer du det som SVG i stedet. Designet bliver i browseren og sendes ikke nogen steder. Det følger ikke med, når kalenderen gemmes som opsætning eller deles.",
 "Designet bygger på et foto, et kort, lyd eller en anden fil. Åbn det, download det som SVG, og indlæs SVG-filen her.",
-"Års-, måneds- og ugekalender i ni opsætninger, med kanter og plads til et eget design. På fem sprog."
+"Års-, måneds- og ugekalender i ni opsætninger, med kanter og plads til et eget design. På fem sprog.",
+"✨ Foreslå skygge til designet",
+"Måler fladerne i tegningen og viser flere varianter, hvor afstand og strøg er tilpasset dem. Du vælger den, du kan lide.",
+"Skygge til dette design",
+"Vis flere forslag",
+"Måler fladerne i tegningen …",
+"Tegner forslag, der passer til designet …",
+"Cirka # min. at tegne",
+"Tryk på den, du vil bruge. Lyset, afstanden og strøgene kan justeres bagefter, og Fortryd fører dig tilbage.",
+"Fandt ingen skygge, der passer. Prøv «Hele tegneområdet» under «Læg skygge på».",
+"Forslagene kunne ikke laves. Prøv igen.",
 ];

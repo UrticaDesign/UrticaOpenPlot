@@ -164,6 +164,13 @@ export function addLayers(layers, more) {
 }
 
 function solidsOf(input, g, b, seed, sampler) {
+  if (g.advSource === 'image') return sampler ? [imageSolid(sampler, b)] : [];
+  if (g.advSource === 'area' && !['edge', 'facet'].includes(g.advBody)) return [dome(b, ((g.advHeightPct ?? 100) / 100) * (g.advBody === 'hollow' ? -1 : 1))];
+  return bodies(shadePlates(input, g, b, seed), g, seed);
+}
+
+/** Flatene som skyggen legges på, som ringer. */
+export function shadePlates(input, g, b, seed = 1) {
   const least = g.advMinAreaMm2 ?? 10;
   const sheet = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]];
   const guides = g.advSource === 'auto' ? input.filter((l) => l.guide) : [];
@@ -176,8 +183,6 @@ function solidsOf(input, g, b, seed, sampler) {
   };
   const faces = () => faceRegions(layers, null, b, { fillMinAreaMm2: least, fillBackground: !!g.advBackground }).filter((r) => g.advBackground || !around(r)).map((r) => r.rings);
   let plates;
-  if (g.advSource === 'image') return sampler ? [imageSolid(sampler, b)] : [];
-  if (g.advSource === 'area' && !['edge', 'facet'].includes(g.advBody)) return [dome(b, ((g.advHeightPct ?? 100) / 100) * (g.advBody === 'hollow' ? -1 : 1))];
   if (g.advSource === 'area') plates = [[sheet]];
   else if (g.advSource === 'shape') plates = [(g.shapeType && g.shapeType !== 'none' && shapeRings(g, b, seed, 0)) || [sheet]];
   else if (g.advSource === 'faces') plates = faces();
@@ -197,7 +202,7 @@ function solidsOf(input, g, b, seed, sampler) {
     const rng = createRng(hashSeed(seed, 7301));
     plates = plates.filter(() => rng.random() < share);
   }
-  return bodies(plates.slice(0, MAX_PLATES), g, seed);
+  return plates.slice(0, MAX_PLATES);
 }
 
 const areaOf = (ring) => Math.abs(ring.reduce((s, [x, y], i) => s + x * ring[(i + 1) % ring.length][1] - y * ring[(i + 1) % ring.length][0], 0)) / 2;

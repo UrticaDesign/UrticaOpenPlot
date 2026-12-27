@@ -6842,5 +6842,15 @@ export const DE = [
 "Design entfernen",
 "Wähle die Position mit „Platz für ein Design“ in den Einstellungen darunter. Ein Setup (JSON) entsteht mit „Als Datei exportieren“ unter „Gespeicherte Setups“ und wird im Feld neu gezeichnet. Beruht das Design auf einem Foto, einer Karte, Ton oder einer anderen Datei, speicherst du es stattdessen als SVG. Das Design bleibt im Browser und wird nirgendwohin gesendet. Es ist nicht dabei, wenn der Kalender als Setup gespeichert oder geteilt wird.",
 "Das Design beruht auf einem Foto, einer Karte, Ton oder einer anderen Datei. Öffne es, lade es als SVG herunter und lade die SVG-Datei hier.",
-"Jahres-, Monats- und Wochenkalender in neun Anordnungen, mit Rändern und Platz für ein eigenes Design. In fünf Sprachen."
+"Jahres-, Monats- und Wochenkalender in neun Anordnungen, mit Rändern und Platz für ein eigenes Design. In fünf Sprachen.",
+"✨ Schatten für das Design vorschlagen",
+"Misst die Flächen der Zeichnung und zeigt mehrere Varianten mit passenden Abständen und Strichen. Du wählst die, die dir gefällt.",
+"Schatten für dieses Design",
+"Weitere Vorschläge zeigen",
+"Flächen der Zeichnung werden gemessen …",
+"Passende Vorschläge werden gezeichnet …",
+"Etwa # Min. Zeichenzeit",
+"Tippe auf die Variante, die du verwenden möchtest. Licht, Abstand und Striche lassen sich danach anpassen, und mit Rückgängig kommst du zurück.",
+"Kein passender Schatten gefunden. Versuche „Der ganze Zeichenbereich“ unter „Schatten legen auf“.",
+"Die Vorschläge konnten nicht erstellt werden. Versuche es noch einmal.",
 ];

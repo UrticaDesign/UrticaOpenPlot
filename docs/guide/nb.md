@@ -495,6 +495,8 @@ Mønstre med eget fyll virker på samme måte, for eksempel [[gen:truchet]], [[g
 
 [[Avansert skyggelegging]] gir skygge til alle tegninger, også dem som ikke har [[Lys og skygge]] selv.
 
+Vil du slippe å velge selv, trykker du [[✨ Foreslå skygge til designet]]. Programmet måler flatene i tegningen og viser seks varianter der avstand og strøk passer til dem, med omtrentlig tegnetid. Trykk på den du liker.
+
 1. Åpne [[Avansert skyggelegging]], og velg [[Finn det ut av tegningen]] under [[Legg skygge på]].
 2. Velg et [[Ferdig uttrykk]], for eksempel [[Myk blyant]] eller [[Radering med krysskravering]].
 3. Trykk [[☀ Lys]] på tegningen, og dra sola dit lyset skal komme fra.

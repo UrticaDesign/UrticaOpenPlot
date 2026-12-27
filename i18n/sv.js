@@ -6842,5 +6842,15 @@ export const SV = [
 "Ta bort designen",
 "Välj placeringen med ”Plats för en design” i inställningarna nedanför. En uppsättning (JSON) görs med ”Exportera som fil” under ”Sparade uppsättningar” och ritas på nytt i fältet. Bygger designen på ett foto, en karta, ljud eller en annan fil sparar du den som SVG i stället. Designen stannar i webbläsaren och skickas ingenstans. Den följer inte med när kalendern sparas som uppsättning eller delas.",
 "Designen bygger på ett foto, en karta, ljud eller en annan fil. Öppna den, ladda ner den som SVG och läs in SVG-filen här.",
-"Års-, månads- och veckokalender i nio uppställningar, med kanter och plats för en egen design. På fem språk."
+"Års-, månads- och veckokalender i nio uppställningar, med kanter och plats för en egen design. På fem språk.",
+"✨ Föreslå skugga till designen",
+"Mäter ytorna i teckningen och visar flera varianter där avstånd och penndrag är anpassade till dem. Du väljer den du gillar.",
+"Skugga till den här designen",
+"Visa fler förslag",
+"Mäter ytorna i teckningen …",
+"Ritar förslag som passar designen …",
+"Ungefär # min att rita",
+"Tryck på den du vill använda. Ljuset, avståndet och penndragen kan justeras efteråt, och Ångra tar dig tillbaka.",
+"Hittade ingen skugga som passar. Prova ”Hela ritområdet” under ”Lägg skugga på”.",
+"Förslagen kunde inte skapas. Försök igen.",
 ];

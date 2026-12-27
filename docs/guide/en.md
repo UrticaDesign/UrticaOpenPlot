@@ -495,6 +495,8 @@ Patterns with their own fill work the same way, for example [[gen:truchet]], [[g
 
 [[Avansert skyggelegging]] shades any drawing, including those that have no [[Lys og skygge]] of their own.
 
+If you would rather not choose everything yourself, press [[✨ Foreslå skygge til designet]]. The program measures the surfaces in the drawing and shows six versions with spacing and strokes to suit them, with the approximate drawing time. Press the one you like.
+
 1. Open [[Avansert skyggelegging]] and choose [[Finn det ut av tegningen]] under [[Legg skygge på]].
 2. Choose a [[Ferdig uttrykk]], for example [[Myk blyant]] or [[Radering med krysskravering]].
 3. Press [[☀ Lys]] on the drawing and drag the sun to where the light should come from.

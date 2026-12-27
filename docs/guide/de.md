@@ -495,6 +495,8 @@ Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]],
 
 [[Avansert skyggelegging]] gibt allen Zeichnungen Schatten, auch denen, die selbst kein [[Lys og skygge]] haben.
 
+Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til designet]]. Das Programm misst die Flächen der Zeichnung und zeigt sechs Varianten mit passenden Abständen und Strichen sowie der ungefähren Zeichenzeit. Tippe auf die, die dir gefällt.
+
 1. Öffne [[Avansert skyggelegging]] und wähle [[Finn det ut av tegningen]] unter [[Legg skygge på]].
 2. Wähle unter [[Ferdig uttrykk]] zum Beispiel [[Myk blyant]] oder [[Radering med krysskravering]].
 3. Tippe auf der Zeichnung auf [[☀ Lys]] und ziehe die Sonne dorthin, wo das Licht herkommen soll.

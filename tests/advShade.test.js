@@ -7,6 +7,7 @@ import { runPipeline } from '../core/pipeline.js';
 import { length } from '../core/polyline.js';
 import { GLOBAL_SECTIONS, defaultGlobals } from '../core/settings.js';
 import { CRAFT_STYLES, STROKE_DEFAULTS, usesStroke } from '../core/shadeStyles.js';
+import { inkOf, judgeIdea, measureDesign, shadeIdeas, withShade } from '../core/shadeIdeas.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 
 const b = { x: 20, y: 20, w: 160, h: 160 };
@@ -154,4 +155,44 @@ test('ferdige uttrykk setter gyldige verdier og alltid de samme feltene', () => 
     assert.ok(shadeMoreOf(g(change), b), id);
     assert.ok(lines(change).length > 5, id);
   }
+});
+
+test('forslag til skygge: målene følger størrelsen på flatene, og alle verdier er gyldige', () => {
+  const grid = (r) => {
+    const out = [];
+    for (let y = b.y + r; y <= b.y + b.h - r; y += 2.2 * r) for (let x = b.x + r; x <= b.x + b.w - r; x += 2.2 * r) out.push(circle(x, y, r));
+    return [{ layerIndex: 0, stackIndex: 0, polylines: out }];
+  };
+  const [small, large] = [measureDesign(grid(4), g(), b), measureDesign(grid(20), g(), b)];
+  assert.ok(Math.abs(small.sizeMm - 8) < 0.3 && Math.abs(large.sizeMm - 40) < 0.5);
+  const [few, many] = [shadeIdeas(large, g()), shadeIdeas(small, g())];
+  const copper = (list) => list.find((i) => i.look === 'copper').globals;
+  assert.ok(copper(few).advSpacingMm > copper(many).advSpacingMm);
+  const defs = Object.fromEntries(GLOBAL_SECTIONS.flatMap((s) => s.params).filter((d) => d.key).map((d) => [d.key, d]));
+  const none = shadeIdeas(measureDesign([{ layerIndex: 0, polylines: [[[30, 30], [90, 40]]] }], g(), b), g());
+  assert.ok(none.every((i) => i.globals.advSource === 'area'));
+  for (const { look, globals } of [...few, ...many, ...none]) {
+    for (const [k, v] of Object.entries(globals)) {
+      if (defs[k].type === 'range') assert.ok(v >= defs[k].min && v <= defs[k].max, `${look} ${k} ${v}`);
+      if (defs[k].type === 'select') assert.ok(defs[k].options.includes(v), `${look} ${k} ${v}`);
+    }
+  }
+  assert.ok(few.every((i) => i.globals.advLightDeg === undefined), 'lyset som er valgt, røres ikke');
+  // For tett skygge får større avstand, og en tom skygge vrakes
+  const dense = judgeIdea(few[0], large, large.cover * b.w * b.h * 1.8, b);
+  assert.ok(dense.ok && dense.retry.globals.advSpacingMm > few[0].globals.advSpacingMm * 1.5);
+  assert.equal(judgeIdea(few[0], large, 1, b).ok, false);
+});
+
+test('forslagene tegnes også av mønstre med egen skygge, og målingen er uten skygge', () => {
+  const G = getGenerator('cobbles');
+  const req = { generatorId: 'cobbles', params: { ...defaultParams(G), shade: 'form' }, globals: { ...defaultGlobals(), seed: 4 }, stack: null };
+  const metaOf = (id) => getGenerator(id).meta;
+  assert.equal(withShade(req, {}, metaOf, true).params.shade, 'none');
+  const change = shadeIdeas({ count: 100, sizeMm: 20, cover: 0.7, straight: 0, ink: 0.1 }, req.globals)[1].globals;
+  const next = withShade(req, change, metaOf);
+  assert.equal(next.params.shade, change.advStyle);
+  assert.equal(next.params.shadeSpacingMm, change.advSpacingMm);
+  assert.equal(req.params.shade, 'form');
+  assert.ok(inkOf([{ polylines: [[[0, 0], [3, 4]]] }, { screenOnly: true, polylines: [[[0, 0], [9, 0]]] }]) === 5);
 });

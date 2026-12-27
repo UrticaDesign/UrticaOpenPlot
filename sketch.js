@@ -43,6 +43,7 @@ import { designHash, peekVersion, registerVersion, listVersions, removeVersion, 
 import qrcode from './vendor/qrcode.mjs';
 import { FEEDBACK_EMAIL, PUBLIC_URL } from './feedback.config.js';
 import { exportPDF, describeImage, dataUrlToBytes } from './core/pdfExporter.js';
+import { createShadeIdeas } from './core/shadeIdeasDialog.js';
 import { PlotWorkerClient } from './core/workerClient.js';
 import { motifCrop, paletteOfImage } from './core/imagePalette.js';
 import { IMAGE_SECTION, computePlacement, cropRect } from './core/imageSampler.js';
@@ -531,6 +532,7 @@ function scheduleRecompute() {
   });
 }
 
+let lastRequest = null; // det siste oppdraget til workeren, som forslagene til skygge bygger på
 async function recompute() {
   syncActiveLayer();
   const needsImage = stackUsesImage();
@@ -541,7 +543,7 @@ async function recompute() {
   const needsAudio = stackUsesAudio();
   if (needsAudio && !currentAudio) setAudio(createDemoAudio());
   const multi = state.stack.length > 1;
-  const request = {
+  const request = lastRequest = {
     generatorId: state.generatorId,
     params: { ...currentParams() },
     // Flere lag oppå hverandre: alle synlige lag beregnes, hvert med sine egne innstillinger
@@ -1652,6 +1654,7 @@ function buildGlobalPanel() {
       note.hidden = true;
       note.textContent = 'Fant ingen flater å legge skygge på. Velg «Hele tegneområdet», eller en form under «Form».';
       det.insertBefore(note, det.querySelector('.field')?.nextSibling || rs);
+      det.insertBefore(buildShadeIdeasRow(), det.querySelector('.field'));
     }
     if (section.title.startsWith('Penntype')) {
       const pn = document.createElement('p');
@@ -2757,6 +2760,37 @@ function advShadeChanged(key, value, was) {
   syncShade(key === 'advSource' && !advOn({ advSource: was }) ? 'params' : 'globals');
   if (key === 'advSource') updateImagePanelVisibility();
   refreshGenRelevance();
+}
+
+/** Knappen som foreslår skygge tilpasset det valgte designet. */
+let shadeIdeasBox = null;
+function buildShadeIdeasRow() {
+  const row = document.createElement('div');
+  row.className = 'marks-off-row';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'btn-shade-ideas';
+  b.textContent = '✨ Foreslå skygge til designet';
+  b.title = 'Måler flatene i tegningen og viser flere varianter der avstand og strøk er tilpasset dem. Du velger den du liker.';
+  b.addEventListener('click', () => {
+    shadeIdeasBox ??= createShadeIdeas({
+      request: () => (result ? lastRequest : null),
+      metaOf: (id) => getGenerator(id).meta,
+      draw: (layers, paper) => renderLayersCanvas(layers.map((l) => ({ ...l, color: layerColor(l.layerIndex) })), paper, 640 / Math.max(paper.widthMm, paper.heightMm), paperHex(), Math.max(0.3, Number(state.globals.penWidthMm) || 0.4)),
+      apply: useShadeIdea,
+    });
+    shadeIdeasBox.open();
+  });
+  row.append(b);
+  return row;
+}
+function useShadeIdea(globals) {
+  for (const [k, v] of Object.entries(globals)) if (state.globals[k] !== v) setGlobal(k, v);
+  syncShade('globals');
+  updateImagePanelVisibility();
+  refreshGenRelevance();
+  saveState();
+  scheduleRecompute();
 }
 
 /** Et valg i mønsteret er endret. Slås skyggen av der, slås den av begge steder. */

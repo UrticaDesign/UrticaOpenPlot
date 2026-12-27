@@ -6842,5 +6842,15 @@ export const EN = [
 "Remove the design",
 "Choose the position with “Room for a design” in the settings below. A setup (JSON) is made with “Export as file” under “Saved setups” and is drawn again in the area. If the design is based on a photo, a map, sound or another file, save it as SVG instead. The design stays in the browser and is not sent anywhere. It is not included when the calendar is saved as a setup or shared.",
 "The design is based on a photo, a map, sound or another file. Open it, download it as SVG, and load the SVG file here.",
-"Year, month and week calendars in nine layouts, with borders and room for a design of your own. In five languages."
+"Year, month and week calendars in nine layouts, with borders and room for a design of your own. In five languages.",
+"✨ Suggest shading for this design",
+"Measures the surfaces in the drawing and shows several versions with spacing and strokes to suit them. You choose the one you like.",
+"Shading for this design",
+"Show more suggestions",
+"Measuring the surfaces in the drawing …",
+"Drawing suggestions that suit the design …",
+"About # min to draw",
+"Press the one you want to use. The light, spacing and strokes can be adjusted afterwards, and Undo takes you back.",
+"Found no shading that fits. Try “The whole drawing area” under “Add shading to”.",
+"The suggestions could not be made. Try again.",
 ];
