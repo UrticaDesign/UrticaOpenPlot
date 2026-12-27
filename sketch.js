@@ -6,6 +6,7 @@ import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './co
 import { translateDocument } from './core/i18nDom.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
+import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
 import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
 import * as Maker from './core/makerspace.js';
@@ -265,12 +266,14 @@ function stackUsesImage() {
 /** Det globale fyllet kan følge et bilde (tetthet etter mørke). */
 function fillUsesImage() {
   const g = state.globals;
-  return !!g.fillShow && g.fillShow !== 'design' && g.fillDensityVariation === 'image';
+  return (!!g.fillShow && g.fillShow !== 'design' && g.fillDensityVariation === 'image') || layerFillsUseImage(currentParams()) || enabledStack().some((e) => layerFillsUseImage(e.params));
 }
 
 function activateLayer(i) {
   syncActiveLayer();
   state.activeLayer = Math.max(0, Math.min(state.stack.length - 1, i));
+  // Er et lag valgt i «Fyll og skravering», følger valget med til det nye laget
+  if (fillSub !== null) fillSub = fillItems().find((it) => it.index === state.activeLayer)?.sub ?? null;
   const e = state.stack[state.activeLayer];
   const g = getGenerator(e.generatorId);
   state.generatorId = g.meta.id;
@@ -279,6 +282,7 @@ function activateLayer(i) {
   buildGeneratorPanel();
   updateImagePanelVisibility();
   renderStack();
+  renderFillLayers();
 }
 
 /** Former et lag i stabelen kan ha for seg selv. */
@@ -367,6 +371,12 @@ function renderStack() {
       stackColorInput(e),
       name,
       ...(area ? [area] : []),
+      mk('▨', 'Endre fyllet i dette laget', () => {
+        if (i !== state.activeLayer) activateLayer(i);
+        const it = fillItems().find((q) => q.index === i);
+        if (it) selectFillLayer(it);
+        openFillSection();
+      }, e.enabled === false),
       mk('▲', 'Flytt opp (plottes tidligere)', () => move(-1), i === 0),
       mk('▼', 'Flytt ned (plottes senere)', () => move(1), i === state.stack.length - 1),
       mk('✕', 'Fjern laget', () => {
@@ -572,6 +582,8 @@ async function recompute() {
   updateStats();
   scheduleProfileCheck();
   updateLegend();
+  followOwnFill();
+  renderFillLayers();
   updateFilenamePreview();
   if (needsMap) updateMapStatus();
   else renderStageNotice();
@@ -1731,6 +1743,7 @@ function buildGlobalPanel() {
       about.textContent = section.about;
       det.append(explainBox(about));
     }
+    if (section.params.some((d) => d.key === 'fillShow')) det.append(buildFillLayerBox());
     for (const def of section.params) {
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
         onGlobalChange(def.key, v);
@@ -2614,6 +2627,7 @@ function bindStageHelp() {
 
 function buildGeneratorPanel() {
   linkFill();
+  if (fillBoxGen !== state.generatorId) queueMicrotask(renderFillLayers);
   updateSeedNote();
   const gen = currentGenerator();
   const id = gen.meta.id;
@@ -2681,7 +2695,11 @@ function buildGeneratorPanel() {
         buildGeneratorPanel();
       } else {
         // Fyllet i mønsteret vises også i «Fyll og skravering»
-        if (OWN_FILLS[id]) linkFill(!filled && ownFillOn(id, params));
+        if (OWN_FILLS[id]) {
+          panelFillChanged(id, params, def.key);
+          linkFill(!filled && ownFillOn(id, params));
+          renderFillLayers();
+        }
         refreshGenRelevance();
       }
       scheduleRecompute();
@@ -2861,11 +2879,7 @@ function moreFillButton(def) {
   more.className = 'link shared-fill-more';
   more.textContent = 'Flere valg for fyllet';
   more._def = def;
-  more.addEventListener('click', () => {
-    const det = globalControls.get('fillShow').closest('details');
-    det.open = true;
-    det.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
+  more.addEventListener('click', openFillSection);
   return more;
 }
 
@@ -2874,9 +2888,16 @@ const genControls = new Map();
 /** Lagene i stabelen, der det aktive er det som redigeres nå. */
 const fillEntries = () => state.stack.map((e, i) => (i === state.activeLayer ? { generatorId: state.generatorId, params: currentParams(), enabled: e.enabled } : e));
 
+/** Alle lagene i mønsteret som har eget fyll, har sitt eget valg (core/layerFill.js): det felles fyllet rører dem ikke. */
+function keepsOwnFill(e, i) {
+  if (!Object.keys(e.params?.layerFills || {}).some((sub) => layerFillOf(e.params, sub)?.fillSource === 'own')) return false;
+  return fillItems().filter((it) => it.index === i && it.own).every((it) => layerFillOf(e.params, it.sub));
+}
+const sharedEntries = () => fillEntries().map((e, i) => (keepsOwnFill(e, i) ? { ...e, params: {}, enabled: false } : e));
+
 /** Får «Fyll og skravering» til å vise fyllet i mønsteret. was: verdier fra før siste endring. */
 function linkFill(force = false, was = {}) {
-  const entries = fillEntries();
+  const entries = sharedEntries();
   const change = linkOwnFill(entries, entries[state.activeLayer], { ...state.globals, ...was }, force);
   for (const [k, v] of Object.entries(change)) if (state.globals[k] !== v) setGlobal(k, v);
   if ('fillShow' in change || 'fillDensityVariation' in change) updateImagePanelVisibility();
@@ -2893,8 +2914,8 @@ function linkFill(force = false, was = {}) {
 
 /** Et valg i «Fyll og skravering» er endret: det skrives til mønsteret når fyllet er mønsterets eget. */
 function ownFillChanged(key, value, was) {
-  const entries = fillEntries();
-  const res = ownFillFromShared(key, value, was, state.globals, entries, entries[state.activeLayer]);
+  const entries = sharedEntries();
+  const res = ownFillFromShared(key, value, was, state.globals, entries, entries[state.activeLayer], fillItems().length > 1);
   const wasLinked = ownFillLinked({ ...state.globals, [key]: was });
   for (const [k, v] of Object.entries(res.globals)) setGlobal(k, v);
   entries.forEach((e, i) => {
@@ -2914,6 +2935,225 @@ function ownFillChanged(key, value, was) {
   else if (wasLinked) linkFill(false, { [key]: was });
   else linkFill('keep', { fillSource: 'faces' });
   refreshGenRelevance();
+}
+
+// ---------------------------------------------------------------- eget fyll i hvert lag (core/layerFill.js)
+// Laget velges i «Fyll og skravering», med ▨ i lagstabelen eller ved å trykke på det i tegningen. Det
+// valgte laget er alltid i det aktive laget i stabelen, så bare nummeret inne i mønsteret huskes her.
+let fillSub = null; // null: alle lag
+let fillFlash = 0;
+let fillBox = null;
+let fillBoxGen = null; // mønsteret feltene er bygget for
+let fillFields = null; // { sub, controls }
+
+/** Lagene i tegningen som kan få sitt eget fyll: { key, sub, index (plass i stabelen), name, color, own, ownCount }. */
+function fillItems() {
+  const stack = enabledStack();
+  const entries = fillEntries();
+  const out = [];
+  for (const it of rawResult?.fillLayers || []) {
+    const index = state.stack.indexOf(stack[it.stackIndex]);
+    if (index < 0) continue;
+    const e = entries[index];
+    out.push({ ...it, index });
+    // Keltisk knute: båndet og rommene mellom kan ha hvert sitt fyll
+    if (e.generatorId !== 'celticKnot') continue;
+    const v = layerFillValues(e, it.sub, state.globals, it.own);
+    if (it.sub === '0' && v.fillShow !== 'design' && v.fillSource === 'bandholes')
+      for (const [sub, name] of [['band', 'Fyll i båndet'], ['holes', 'Fyll mellom båndene']]) out.push({ ...it, key: `${it.stackIndex}:${sub}`, sub, name, color: null, index, own: false });
+  }
+  // Er knuten det eneste laget, er det bare båndet og rommene som skiller seg
+  const lone = out.filter((it) => !isPart(it.sub));
+  if (out.length > 1 && lone.length === 1 && !layerFillOf(entries[lone[0].index].params, lone[0].sub)) return out.filter((it) => isPart(it.sub));
+  return out;
+}
+const hasOwnChoice = (it) => !!layerFillOf(fillEntries()[it.index].params, it.sub);
+const selectedFillItem = () => (fillSub === null ? null : fillItems().find((it) => it.index === state.activeLayer && it.sub === fillSub) || null);
+
+function openFillSection() {
+  const det = globalControls.get('fillShow').closest('details');
+  det.open = true;
+  // På mobil står tegningen fast øverst og ville dekket listen over lag
+  const stage = document.getElementById('stage');
+  det.style.scrollMarginTop = getComputedStyle(stage).position === 'sticky' ? `${stage.offsetHeight + 8}px` : '';
+  det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function selectFillLayer(it) {
+  if (it && it.index !== state.activeLayer) activateLayer(it.index);
+  fillSub = it ? it.sub : null;
+  clearTimeout(fillFlash);
+  fillFlash = it ? setTimeout(() => { fillFlash = 0; requestRedraw(); }, 1400) : 0;
+  renderFillLayers();
+  if (it) document.getElementById('stage-tools').scrollLeft = 0; // på mobil ligger verktøyene på én rad
+  requestRedraw();
+}
+
+/** Trykk på tegningen: laget med den nærmeste streken velges. Et trykk utenfor tegningen velger alle lag. */
+function pickFillLayer(mm) {
+  const items = fillItems();
+  if (!result || items.length < 2 || simActive()) return;
+  const { s } = viewTransform();
+  let best = null, bd = 30 / s;
+  for (const l of result.layers) {
+    if (l.screenOnly || hiddenLayers.has(l.layerIndex)) continue;
+    for (const pl of l.polylines) {
+      for (let i = pl.length > 1 ? 1 : 0; i < pl.length; i++) {
+        const d = segDist(mm, pl[Math.max(0, i - 1)], pl[i]);
+        // Like nær: laget som ligger øverst
+        if (d < bd || (best && d < 2 / s && d <= bd + 1 / s && l !== best)) { bd = Math.min(d, bd); best = l; }
+      }
+    }
+  }
+  if (best && !best.fillKey) setStageNotice('Pennene er fordelt på nytt, så laget kan ikke finnes i tegningen. Velg det i «Fyll og skravering».');
+  selectFillLayer(best ? items.find((it) => it.key === best.fillKey) || null : null);
+}
+
+/** Mønsteret la fyllet sitt i et annet lag enn strekene: valget flyttes dit fyllet er. */
+function followOwnFill() {
+  const it = selectedFillItem();
+  if (!it || it.own || isPart(it.sub)) return;
+  const params = currentParams();
+  const fill = layerFillOf(params, it.sub);
+  const to = fill?.fillSource === 'own' && fillItems().find((q) => q.index === it.index && q.own && !layerFillOf(params, q.sub));
+  if (!to) return;
+  params.layerFills = withLayerFill({ layerFills: withLayerFill(params, it.sub, null) }, to.sub, fill);
+  fillSub = to.sub;
+  syncActiveLayer();
+  if (Object.keys(fill).length > 2) scheduleRecompute();
+}
+
+function fillLayerColor(it) {
+  const own = result?.layers.find((l) => l.fillKey === it.key);
+  return own ? layerColor(own.layerIndex) : it.color || null;
+}
+
+/** Endrer fyllet i det valgte laget. value null: tilbake til det felles fyllet. */
+function setLayerFill(key, value) {
+  const it = selectedFillItem();
+  if (!it) return;
+  const params = currentParams();
+  if (key === null) params.layerFills = withLayerFill(params, it.sub, null);
+  else {
+    const items = fillItems().filter((q) => q.index === it.index && !isPart(q.sub));
+    const res = changeLayerFill({ generatorId: state.generatorId, params }, it.sub, key, value, state.globals, { own: it.own, single: !it.own || it.ownCount === 1, solo: items.length === 1 });
+    Object.assign(params, res.params);
+    params.layerFills = withLayerFill(params, it.sub, res.fill);
+    for (const [k, v] of Object.entries(res.params)) {
+      setKey(state.userSet, state.generatorId, k, true);
+      genControls.get(k)?._set?.(v);
+      genControls.get(k)?.classList.add('user-set');
+    }
+  }
+  linkFill();
+  refreshGenRelevance();
+  updateImagePanelVisibility();
+  renderFillLayers();
+  saveState();
+  scheduleRecompute();
+}
+
+function buildFillLayerBox() {
+  fillBox = document.createElement('div');
+  fillBox.id = 'fill-layers';
+  fillBox.hidden = true;
+  const title = document.createElement('strong');
+  title.textContent = 'Fyllet gjelder';
+  const list = document.createElement('div');
+  list.className = 'fill-layer-list';
+  const help = document.createElement('p');
+  help.className = 'muted';
+  help.textContent = 'Velg et lag her, eller trykk på det i tegningen, for å gi det sitt eget fyll. Et lag med eget fyll (✎) følger ikke det som velges for alle lag.';
+  const fields = document.createElement('div');
+  fields.className = 'fill-layer-fields';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'link';
+  back.textContent = '↺ Bruk samme fyll som alle lag';
+  back.addEventListener('click', () => setLayerFill(null));
+  fillBox.append(title, list, explainBox(help), fields, back);
+  Object.assign(fillBox, { _list: list, _fields: fields, _back: back });
+  fillFields = null;
+  return fillBox;
+}
+
+/** Viser lagene og feltene for det som er valgt, og merket på tegningen. */
+function renderFillLayers() {
+  if (!fillBox) return;
+  fillBoxGen = state.generatorId;
+  const items = fillItems();
+  const it = selectedFillItem();
+  const shown = items.length > 1 || items.some(hasOwnChoice);
+  fillBox.hidden = !shown;
+  fillBox.closest('details')?.classList.toggle('one-layer', shown && !!it);
+  const button = (text, on, color, mark, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+    if (color) {
+      const sw = document.createElement('i');
+      sw.className = 'swatch';
+      sw.style.background = color;
+      b.append(sw);
+    }
+    const name = document.createElement('span');
+    name.textContent = text;
+    b.append(name);
+    if (mark) {
+      const m = document.createElement('span');
+      m.textContent = '✎';
+      m.title = 'Laget har sitt eget fyll';
+      b.append(m);
+    }
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const focus = [...fillBox._list.children].indexOf(document.activeElement);
+  const label = (q) => `${(result?.layers.find((l) => l.fillKey === q.key)?.layerIndex ?? q.layerIndex) + 1}. ${tr(q.name || getGenerator(state.stack[q.index].generatorId).meta.name).replace(/ \([^)]*\)/g, '')}`;
+  fillBox._list.replaceChildren(button('Alle lag', !it, null, false, () => selectFillLayer(null)), ...items.map((q) => button(label(q), q.key === it?.key, fillLayerColor(q), hasOwnChoice(q), () => selectFillLayer(q))));
+  if (focus >= 0) fillBox._list.children[focus]?.focus();
+  // Merket på tegningen
+  const tools = document.getElementById('stage-tools');
+  tools?.classList.toggle('has-fill-layer', !!it);
+  if (it) document.getElementById('fill-layer-name').textContent = label(it);
+
+  fillBox._back.hidden = !it || !hasOwnChoice(it);
+  if (!it) {
+    fillBox._fields.replaceChildren();
+    fillFields = null;
+    return;
+  }
+  const entry = fillEntries()[it.index];
+  const values = layerFillValues(entry, it.sub, state.globals, it.own);
+  if (!fillFields || fillFields.sub !== it.key || fillFields.id !== entry.generatorId) {
+    const controls = new Map();
+    fillBox._fields.replaceChildren(...(isPart(it.sub) ? PART_DEFS : LAYER_FILL_DEFS).map((def) => {
+      const ctrl = buildControl(def, () => values[def.key], (v) => setLayerFill(def.key, v));
+      if (def.key) controls.set(def.key, ctrl);
+      return ctrl;
+    }));
+    fillFields = { sub: it.key, id: entry.generatorId, controls };
+  } else for (const [k, ctrl] of fillFields.controls) if (!ctrl.contains(document.activeElement) || ctrl.querySelector('select, [type="checkbox"]')) ctrl._set?.(values[k]);
+  const option = (key, value, on) => {
+    const opt = fillFields.controls.get(key)?.querySelector(`option[value="${value}"]`);
+    if (opt) opt.hidden = opt.disabled = !on;
+  };
+  const solo = items.filter((q) => q.index === it.index && !isPart(q.sub)).length === 1;
+  option('fillSource', 'own', values.fillSource === 'own' || (!!ownFillOf(entry.generatorId, entry.params) && (it.own || solo)));
+  for (const k of ['faces', 'closed', 'shape', 'area']) option('fillSource', k, !it.fillOnly || values.fillSource === k);
+  for (const k of ['band', 'holes', 'bandholes']) option('fillSource', k, entry.generatorId === 'celticKnot');
+  option('fillPattern', 'own', values.fillPattern === 'own' || (values.fillSource === 'own' && it.ownCount > 1 && ownFillOf(entry.generatorId, entry.params)?.pattern(entry.params) === 'own'));
+  refreshRelevance(fillBox._fields, values, beginner() && !revealed.has(fillBox.closest('details')) ? (d) => isAdvanced(d) : null);
+}
+
+/** Fyllet i hvert lag til PDF-en med innstillinger. */
+function layerFillSections(i) {
+  const e = fillEntries()[i];
+  return fillItems().filter((it) => it.index === i && hasOwnChoice(it)).map((it) => ({
+    title: `Fyll i laget: ${tr(it.name || getGenerator(e.generatorId).meta.name)}`,
+    rows: paramRows(isPart(it.sub) ? PART_DEFS : LAYER_FILL_DEFS, layerFillValues(e, it.sub, state.globals, it.own)),
+  }));
 }
 
 function refreshGenRelevance() {
@@ -2951,6 +3191,7 @@ function switchGenerator(newId) {
     scheduleRecompute();
     return;
   }
+  fillSub = null;
   state.generatorId = newId;
   // Mitt standardoppsett brukes når algoritmen ikke er endret ennå
   {
@@ -6078,9 +6319,11 @@ async function downloadPDF() {
       const sg = getGenerator(e.generatorId);
       const off = e.enabled === false ? ' (skjult)' : '';
       sections.push({ title: `Stabel-lag ${i + 1}${off}: ${sg.meta.name}`, rows: paramRows(sg.meta.params, { ...defaultParams(sg), ...e.params }) });
+      sections.push(...layerFillSections(i));
     });
   } else {
     sections.push({ title: `Parametere: ${gen.meta.name}`, rows: paramRows(gen.meta.params, currentParams()) });
+    sections.push(...layerFillSections(0));
   }
   for (const sec of GLOBAL_SECTIONS) sections.push({ title: sec.title, rows: paramRows(sec.params, g) });
 
@@ -6482,6 +6725,7 @@ function refreshAllFromState() {
   buildGeneratorPanel();
   renderStack();
   for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
+  renderFillLayers();
   refreshGlobalRelevance();
   updateImagePanelVisibility();
   deriveResult();
@@ -6558,6 +6802,7 @@ function applyPreset(preset, opts = {}) {
   const designName = state.globals.designName;
   state.generatorId = gen.meta.id;
   const own = defaultParams(gen);
+  fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
   const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
@@ -7054,9 +7299,11 @@ function createSketch(holder) {
 
       if (simActive()) drawSimulation(p, ctx, layers, g, s);
       else {
+        const lit = fillFlash && selectedFillItem()?.key;
         for (const layer of layers) {
           const c = p.color(layerColor(layer.layerIndex));
-          c.setAlpha(225);
+          // Laget som nettopp er valgt, vises tydelig et øyeblikk
+          c.setAlpha(lit && layer.fillKey !== lit ? 40 : 225);
           p.stroke(c);
           for (const pl of layer.polylines) {
             p.beginShape();
@@ -8560,7 +8807,8 @@ function bindStageTools() {
       return;
     }
     if (tool === 'view' || panButton) {
-      gesture = { type: 'pan', last: pt };
+      // Et kort trykk uten å dra velger laget (se pickFillLayer)
+      gesture = { type: 'pan', last: pt, start: pt, tap: !panButton };
     } else if (tool === 'threads') {
       const mm = screenToMm(pt[0], pt[1]);
       const { s: sc } = viewTransform();
@@ -8704,6 +8952,8 @@ function bindStageTools() {
       return;
     }
     if (gesture.type === 'pan') {
+      if (gesture.tap && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) <= 6) return;
+      gesture.tap = false;
       view.panX += pt[0] - gesture.last[0];
       view.panY += pt[1] - gesture.last[1];
       gesture.last = pt;
@@ -8791,6 +9041,7 @@ function bindStageTools() {
       labelDrag = null;
       requestRedraw();
     }
+    if (gesture?.type === 'pan' && gesture.tap && e.type === 'pointerup') pickFillLayer(screenToMm(gesture.start[0], gesture.start[1]));
     if (gesture?.type === 'light') endLight();
     if (gesture?.type === 'wood-point') {
       if (woodDrag) woodMove(woodDrag.mm, woodDrag.i);
@@ -8952,6 +9203,8 @@ function bindStageTools() {
     currentParams().tapEdits = '';
     scheduleRecompute();
   });
+  document.getElementById('btn-fill-layer')?.addEventListener('click', openFillSection);
+  document.getElementById('btn-fill-all')?.addEventListener('click', () => selectFillLayer(null));
   updateZoomLabel();
   updateEraserButtons();
   updateStageToolsVisibility();

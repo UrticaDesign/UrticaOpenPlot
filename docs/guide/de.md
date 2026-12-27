@@ -474,6 +474,8 @@ Bei [[gen:celticKnot]] kannst du [[Inni båndet]], [[Rommene mellom båndene]] o
 
 Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] und [[gen:lowPoly]]. Schalte die Füllung im Panel des Musters ein und klicke auf [[Flere valg for fyllet]], um Luft zum Rand zu lassen, die Dichte zu variieren oder nur einige Felder zu füllen. [[Hva fylles]] steht dann auf [[Mønsterets egne felt (fliser, ruter, celler …)]].
 
+Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene in der Zeichnung an, oder wähle sie unter [[Fyllet gjelder]] oben in [[Fyll og skravering]]. Klicke auf [[▨ Endre fyllet]], dann gelten die Optionen nur für diese Ebene. Ebenen mit eigener Füllung sind mit ✎ markiert. [[↺ Bruk samme fyll som alle lag]] holt die gemeinsame Füllung zurück. Bei [[gen:celticKnot]] können das Band und die Räume zwischen den Bändern verschiedene Füllungen haben.
+
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
 ## Rahmen, Marken, Signatur und Kopien {#ramme}

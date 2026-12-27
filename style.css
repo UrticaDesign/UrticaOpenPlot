@@ -289,6 +289,16 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 #stage-tools.has-image[data-tool^='tone-'] .tone-tools { display: flex; }
 #stage-tools button.tone-btn[data-tool='tone-up'].on { background: #1c6ed6; color: #fff; }
 #stage-tools button.tone-btn[data-tool='tone-down'].on { background: #e08a00; color: #fff; }
+#stage-tools .fill-layer-tools { display: none; order: -1; font-size: 13px; padding-left: 10px; }
+#stage-tools.has-fill-layer .fill-layer-tools { display: flex; }
+#fill-layer-name { max-width: min(220px, 34vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#fill-layers:not([hidden]) { display: grid; gap: 8px; margin: 8px 0; }
+#fill-layers > .link { justify-self: start; }
+.fill-layer-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.fill-layer-list button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; }
+.fill-layer-list button.on { background: var(--accent); color: var(--on-accent); }
+.fill-layer-list .swatch { flex: none; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--line); }
+body:not(.searching) .one-layer > :not(summary):not(#fill-layers) { display: none !important; }
 #stage-tools .knot-tools { display: none; }
 #stage-tools.has-knot .knot-tools { display: flex; }
 #stage-tools[data-tool='knot'] .line-tools .line-done { display: none; }
