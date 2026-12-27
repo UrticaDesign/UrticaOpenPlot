@@ -79,7 +79,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 
 ### Justér med skyderne {#glidebrytere}
 
-- Skyderne går fra lidt til venstre til meget til højre.
+- Skyderne har det fine, detaljerede og de lave tal til venstre, og det grove, enkle og de høje tal til højre. Hvor tallet er et antal, for eksempel linjer eller punkter, er der få til venstre og mange til højre.
 - Tryk på tallet for at skrive en værdi. Den må gerne ligge uden for skyderens område.
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].
@@ -171,7 +171,7 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 
 | Du vil have | Ændr dette |
 |---|---|
-| Flere eller færre detaljer i stregen | [[Hvor mange detaljer]] og [[Fineste detalj (grov ← → fin; mm)]] |
+| Flere eller færre detaljer i stregen | [[Detaljer (mange ← → få)|short]] og [[Fineste detalj (fin ← → grov; mm)]] |
 | Løsere eller strammere farve | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Tættere farve | [[Avstand mellom strøkene (mm)]] |
 | Farve, der ligger lidt ved siden af stregen | [[Forskyv fargen sidelengs (mm)]] |
@@ -259,7 +259,7 @@ Algoritmen tegner området på ny i samme stil som resten. Indstil [[Størrelse]
 
 Panelet viser, om hvert lag er én sammenhængende linje. Resultatet downloades som SVG. Vil du have hele billedet som én linje uden krydsninger, så brug [[gen:tspArt]].
 
-I [[gen:tspArt]] bestemmer [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]], hvor tæt linjen ligger. Omkring 1,5 gange pennens bredde passer ofte. [[Tydelige kanter og detaljer]] får øjne og konturer frem. Med [[✚ Forsterk]] og [[− Demp]] øverst i indstillingerne maler du dele af tegningen stærkere eller svagere. Resten beholder sin tæthed.
+I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], hvor tæt linjen ligger. Omkring 1,5 gange pennens bredde passer ofte. [[Kanter og detaljer (tydelige ← → som ellers)|short]] får øjne og konturer frem. Med [[✚ Forsterk]] og [[− Demp]] øverst i indstillingerne maler du dele af tegningen stærkere eller svagere. Resten beholder sin tæthed.
 
 ## Kort og ture {#kart}
 

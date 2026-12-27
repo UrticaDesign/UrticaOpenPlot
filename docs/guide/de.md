@@ -79,7 +79,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 
 ### Mit den Reglern anpassen {#glidebrytere}
 
-- Die Regler gehen von wenig (links) bis viel (rechts).
+- Bei den Reglern liegen das Feine, Detaillierte und die niedrigen Zahlen links, das Grobe, Einfache und die hohen Zahlen rechts. Ist die Zahl eine Anzahl, zum Beispiel Linien oder Punkte, sind es links wenige und rechts viele.
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
@@ -171,7 +171,7 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 
 | Du möchtest | Ändere das |
 |---|---|
-| Mehr oder weniger Details im Strich | [[Hvor mange detaljer]] und [[Fineste detalj (grov ← → fin; mm)]] |
+| Mehr oder weniger Details im Strich | [[Detaljer (mange ← → få)|short]] und [[Fineste detalj (fin ← → grov; mm)]] |
 | Lockerere oder strengere Farbe | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Dichtere Farbe | [[Avstand mellom strøkene (mm)]] |
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
@@ -259,7 +259,7 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 
 Das Panel zeigt, ob jede Ebene eine zusammenhängende Linie ist. Das Ergebnis wird als SVG heruntergeladen. Möchtest du das ganze Bild als eine Linie ohne Kreuzungen, nimm [[gen:tspArt]].
 
-In [[gen:tspArt]] bestimmt [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Tydelige kanter og detaljer]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
+In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
 
 ## Karten und Touren {#kart}
 

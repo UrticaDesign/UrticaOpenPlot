@@ -79,7 +79,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 
 ### Justera med reglagen {#glidebrytere}
 
-- Reglagen går från lite till vänster till mycket till höger.
+- Reglagen har det fina, detaljerade och de låga talen till vänster, och det grova, enkla och de höga talen till höger. Där talet är ett antal, till exempel linjer eller punkter, är det få till vänster och många till höger.
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
@@ -171,7 +171,7 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 
 | Du vill ha | Ändra detta |
 |---|---|
-| Fler eller färre detaljer i strecket | [[Hvor mange detaljer]] och [[Fineste detalj (grov ← → fin; mm)]] |
+| Fler eller färre detaljer i strecket | [[Detaljer (mange ← → få)|short]] och [[Fineste detalj (fin ← → grov; mm)]] |
 | Lösare eller stramare färg | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Tätare färg | [[Avstand mellom strøkene (mm)]] |
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
@@ -259,7 +259,7 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 
 Panelen visar om varje lager är en sammanhängande linje. Resultatet laddas ner som SVG. Vill du ha hela bilden som en linje utan korsningar, använd [[gen:tspArt]].
 
-I [[gen:tspArt]] bestämmer [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Tydelige kanter og detaljer]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
+I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
 
 ## Kartor och turer {#kart}
 

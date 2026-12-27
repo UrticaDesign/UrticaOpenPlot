@@ -79,7 +79,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 
 ### Adjust with the sliders {#glidebrytere}
 
-- The sliders go from a little on the left to a lot on the right.
+- The sliders have fine, detailed and low numbers on the left, and coarse, simple and high numbers on the right. Where the number is a count, such as lines or points, there are few on the left and many on the right.
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
@@ -171,7 +171,7 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 
 | You want | Change this |
 |---|---|
-| More or less detail in the line | [[Hvor mange detaljer]] and [[Fineste detalj (grov ← → fin; mm)]] |
+| More or less detail in the line | [[Detaljer (mange ← → få)|short]] and [[Fineste detalj (fin ← → grov; mm)]] |
 | Looser or tighter colour | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Denser colour | [[Avstand mellom strøkene (mm)]] |
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
@@ -259,7 +259,7 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 
-In [[gen:tspArt]], [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Tydelige kanter og detaljer]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
+In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
 
 ## Maps and trips {#kart}
 

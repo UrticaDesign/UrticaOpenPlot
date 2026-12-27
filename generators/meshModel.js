@@ -15,7 +15,7 @@ export const meta = {
   params: [
     { key: 'source', label: 'Modell', type: 'select', options: ['builtin', 'upload'], labels: { builtin: 'Innebygd legeme', upload: 'Opplastet STL eller OBJ' }, default: 'builtin', help: 'Last opp en STL fra 3D-printing (Tinkercad, Printables) i seksjonen «3D-modell» i panelet.' },
     { key: 'model', label: 'Legeme', type: 'select', options: MODEL_IDS, labels: MODEL_LABELS, default: 'truncatedIcosahedron', showIf: { source: 'builtin' } },
-    { key: 'detail', label: 'Detalj (geodetisk kule, Menger, edelsten)', type: 'range', min: 1, max: 4, step: 1, default: 2, showIf: { source: 'builtin', model: ['geodesic', 'menger', 'roundedCube', 'gem'] } },
+    { key: 'detail', label: 'Detalj (fin ← → grov; geodetisk kule, Menger, edelsten)', type: 'range', flip: true, min: 1, max: 4, step: 1, default: 2, showIf: { source: 'builtin', model: ['geodesic', 'menger', 'roundedCube', 'gem'] } },
     { key: 'yawDeg', label: 'Dreiing (°)', type: 'range', min: -180, max: 180, step: 1, default: 30 },
     { key: 'elevationDeg', label: 'Kamerahøyde (°)', type: 'range', min: -90, max: 90, step: 1, default: 25 },
     { key: 'rollDeg', label: 'Rull (°)', type: 'range', min: -180, max: 180, step: 1, default: 0 },
@@ -27,7 +27,7 @@ export const meta = {
     { type: 'heading', label: 'Skygge' },
     { key: 'hatchOn', label: 'Skyggeskravering', type: 'checkbox', default: true },
     { key: 'hatchLevels', label: 'Antall tonetrinn (kryss)', type: 'range', min: 1, max: 5, step: 1, default: 3, showIf: { hatchOn: true } },
-    { key: 'hatchSpacingMm', label: 'Linjetetthet', type: 'range', min: 0.3, max: 4, step: 0.05, default: 1.2, reverse: true, showIf: { hatchOn: true } },
+    { key: 'hatchSpacingMm', label: 'Linjeavstand (tett ← → åpen; mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 1.2, showIf: { hatchOn: true } },
     { key: 'hatchAngleDeg', label: 'Vinkel på skraveringen (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: { hatchOn: true } },
     { key: 'lightYawDeg', label: 'Lyset fra siden (°)', type: 'range', min: -180, max: 180, step: 1, default: -45, showIf: { hatchOn: true } },
     { key: 'lightElevDeg', label: 'Lyset ovenfra (°)', type: 'range', min: -80, max: 80, step: 1, default: 35, showIf: { hatchOn: true } },

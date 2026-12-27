@@ -4,6 +4,7 @@
 
 import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './core/i18n.js';
 import { translateDocument } from './core/i18nDom.js';
+import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
@@ -1292,20 +1293,22 @@ function buildControl(def, getValue, onChange) {
     const out = document.createElement('output');
     input = document.createElement('input');
     input.type = 'range';
-    input.min = def.min;
-    input.max = def.max;
-    input.step = def.step;
-    input.value = value;
-    // Konsekvent: lite til venstre, mye til høyre. Der en lav verdi betyr «mer» (f.eks. finere
-    // oppløsning i mm), snus glidebryteren.
-    if (def.reverse) {
-      input.dir = 'rtl';
-      input.classList.add('reversed');
-    }
-    out.textContent = formatValue(value, def.step);
+    // Fint og lave tall til venstre, grovt og høye tall til høyre. Se core/sliderScale.js for dem som er lagret motsatt.
+    const scale = sliderScale(def);
+    let current = value;
+    const show = (v) => {
+      current = v;
+      out.textContent = formatShown(def, v);
+      if (def.flip) input.setAttribute('aria-valuetext', out.textContent);
+    };
+    input.min = scale.min;
+    input.max = scale.max;
+    input.step = scale.step;
+    input.value = scale.toPos(value);
+    show(value);
     input.addEventListener('input', () => {
-      const v = parseFloat(input.value);
-      out.textContent = formatValue(v, def.step);
+      const v = scale.fromPos(parseFloat(input.value));
+      show(v);
       onChange(v);
     });
     wrap.append(title, out, input);
@@ -1317,13 +1320,14 @@ function buildControl(def, getValue, onChange) {
     input.addEventListener('input', fill);
     const extend = (v) => {
       // Verdier utenfor spennet utvider slideren, så den fortsatt kan brukes
-      if (v < parseFloat(input.min)) input.min = v;
-      if (v > parseFloat(input.max)) input.max = v;
+      const at = scale.toPos(v);
+      if (at < parseFloat(input.min)) input.min = at;
+      if (at > parseFloat(input.max)) input.max = at;
     };
     wrap._set = (v) => {
       extend(v);
-      input.value = v;
-      out.textContent = formatValue(v, def.step);
+      input.value = scale.toPos(v);
+      show(v);
       fill();
     };
     // Trykk på tallet for å skrive inn en eksakt verdi (også utenfor slider-spennet)
@@ -1337,7 +1341,8 @@ function buildControl(def, getValue, onChange) {
       ed.className = 'value-edit';
       ed.step = 'any';
       ed.inputMode = 'decimal';
-      ed.value = input.value;
+      ed.value = def.flip ? formatShown(def, current) : input.value;
+      const before = ed.value;
       out.hidden = true;
       wrap.insertBefore(ed, input);
       ed.focus();
@@ -1346,10 +1351,11 @@ function buildControl(def, getValue, onChange) {
       const commit = (save) => {
         if (done) return;
         done = true;
-        const v = parseFloat(String(ed.value).replace(',', '.'));
+        const v = fromShown(def, parseFloat(String(ed.value).replace(',', '.')));
         ed.remove();
         out.hidden = false;
-        if (!save || !Number.isFinite(v)) return;
+        // Et vist tall kan være avrundet. Er det ikke endret, skal den lagrede verdien stå.
+        if (!save || !Number.isFinite(v) || (def.flip && ed.value === before)) return;
         wrap._set(v);
         onChange(v);
       };
@@ -1361,7 +1367,7 @@ function buildControl(def, getValue, onChange) {
     });
     if (value < def.min || value > def.max) {
       extend(value);
-      input.value = value;
+      input.value = scale.toPos(value);
     }
     fill();
   } else if (def.type === 'select') {
@@ -1483,11 +1489,6 @@ function explainBox(el, title = 'Forklaring') {
   sm.textContent = title;
   d.append(sm, el);
   return d;
-}
-
-function formatValue(v, step) {
-  const decimals = step && step < 1 ? Math.min(3, String(step).split('.')[1]?.length || 0) : 0;
-  return Number(v).toFixed(decimals);
 }
 
 const globalControls = new Map();
@@ -2129,7 +2130,7 @@ function heavyNote(wrap, def, v) {
   if (heavy && !note) {
     note = document.createElement('small');
     note.className = 'heavy-note';
-    note.textContent = '⚠ Høy verdi: beregningen kan ta tid';
+    note.textContent = '⚠ Krevende verdi: beregningen kan ta tid';
     wrap.append(note);
   } else if (!heavy && note) note.remove();
 }
@@ -5579,7 +5580,7 @@ function draftTools(input, onChange) {
 function formatParam(def, value) {
   if (def.type === 'checkbox') return tr(value ? 'Ja' : 'Nei');
   if (def.type === 'select') return tr(String(def.labels?.[value] ?? value));
-  if (typeof value === 'number') return formatValue(value, def.step);
+  if (typeof value === 'number') return formatShown(def, value);
   return String(value ?? '');
 }
 
@@ -7883,10 +7884,10 @@ function updateWoodBox() {
     const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);
     if (read.leaf) note.textContent = weak
-      ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller øk følsomheten.'
+      ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller dra «Svake nerver» mot venstre.'
       : 'Mangler det fine nettet, velges nivå 4. Rusk fjernes med «Viskelær» på tegningen.';
     else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) note.textContent = weak
-      ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller øk følsomheten.'
+      ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller dra «Svake linjer» mot venstre.'
       : 'Dra «Foto / tegning» for å se bildet mot tegningen. Skygger og flekker fjernes med «Viskelær» på tegningen.';
     else note.textContent = weak
       ? 'Plantene skiller seg lite fra bakgrunnen. Et foto mot lys himmel eller snø virker best.'

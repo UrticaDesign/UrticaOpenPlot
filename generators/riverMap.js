@@ -23,7 +23,7 @@ export const meta = {
     { key: 'lakeDepthM', label: 'Innsjøer der gropene er dypere enn (m, 0 = av)', type: 'range', min: 0, max: 20, step: 0.5, default: 2 },
     { key: 'showCoast', label: 'Strandlinje', type: 'checkbox', default: true },
     { key: 'faintContours', label: 'Svake høydekoter i bakgrunnen', type: 'checkbox', default: false },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.8 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.8 },
     { key: 'smoothing', label: 'Utjevning', type: 'range', min: 0, max: 3, step: 1, default: 1 },
   ],
 };
