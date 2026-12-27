@@ -10,8 +10,8 @@ import { createRng } from '../core/prng.js';
 import { relief } from '../core/relief.js';
 
 const LABELS = {
-  moon: 'Glassmanet (vannmann): fire ringer i en klar klokke', lion: 'Rød brennmanet: lange tråder og foldete munnarmer', blue: 'Blå brennmanet: mindre, med færre tråder', compass: 'Kompassmanet: 16 brune V-er på klokka',
-  barrel: 'Lungemanet: høy klokke og åtte tykke armer', crown: 'Kronemanet: spiss klokke og tolv stive tentakler', gooseberry: 'Sjøstikkelsbær: en ribbemanet med to lange tentakler', mixed: 'Ulike arter på samme ark',
+  moon: 'Glassmanet eller vannmann (Aurelia aurita): fire ringer i en klar klokke', lion: 'Rød brennmanet (Cyanea capillata): lange tråder og foldete munnarmer', blue: 'Blå brennmanet (Cyanea lamarckii): mindre, med færre tråder', compass: 'Kompassmanet (Chrysaora hysoscella): 16 brune V-er på klokka',
+  barrel: 'Lungemanet (Rhizostoma octopus): høy klokke og åtte tykke armer', crown: 'Kronemanet (Periphylla periphylla): spiss klokke og tolv stive tentakler', gooseberry: 'Sjøstikkelsbær (Pleurobrachia pileus): en ribbemanet med to lange tentakler', mixed: 'Ulike arter på samme ark',
 };
 const COLOR = { moon: '#6a63b5', lion: '#a8472e', blue: '#3a62b0', compass: '#8a4f2a', barrel: '#4a5fa8', crown: '#9c3524', gooseberry: '#3f8f8a', mixed: '#6a63b5' };
 const TRAIL = { moon: '#7d8fb0', lion: '#b5652f', blue: '#5a78c0', compass: '#a35a3a', barrel: '#7d8fb0', crown: '#c2582a', gooseberry: '#5aa39c', mixed: '#7d8fb0' };
