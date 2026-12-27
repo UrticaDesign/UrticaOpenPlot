@@ -52,6 +52,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 |---|---|
 | En lugn, matematisk figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
 | Ett mönster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Tjocka band som går över och under varandra | [[gen:noodles]] |
 | Något organiskt | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årsringar i en trädstam eller en planka | [[gen:wood]] |
 | Årsringarna i en stock eller planka du har fotograferat | [[gen:wood]] |
@@ -110,6 +111,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 ### Tips för några algoritmer {#tips}
 
 - **[[gen:celticKnot]]:** Välj en [[Stil]] först. Tryck på [[✂ Endre knuten]] under teckningen, och tryck på en korsning för att göra den till en vändning. Tryck en gång till för att ångra.
+- **[[gen:noodles]]:** Välj en [[Stil]], till exempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestämmer hur stora banden blir, och [[Lengste bånd (ruter)]] hur långt de kan växa. Välj en form under [[Form]], så håller sig banden inuti den.
 - **[[gen:spaceFilling]]:** Börja med få nivåer. Varje nivå gör linjen mycket längre.
 - **[[gen:wood]]:** Välj [[Treslag]] och [[Detaljgrad]] först. Med [[Kreativt: fyll valgte deler med mønster]] kan du till exempel fylla bara kärnveden. Öka [[Minste avstand mellom linjene (mm)]] om bläcket flyter ihop. Med [[Snitt]] väljer du ändträ eller planka. I en planka styr [[Lengde på buene]] och [[Avstand fra margen]] katedralmönstret, och årsringarna böjer sig runt kvistarna. [[Stående årringer (skåret gjennom margen)]] ger raka linjer, och i ek och bok syns speglar. Under [[Tørkesprekker]] kan du låta årsringarna brytas, och [[Etikett med latinsk navn og antall årringer]] skriver namnet längst ned på arket.
 - **[[gen:wood]] från foto:** Välj [[Leses fra et foto]] under [[Årringene kommer fra]] och ladda upp ett foto av ändträ, taget rakt uppifrån i jämnt ljus. Programmet hittar märgen, barken och årsringarna och skriver hur tydliga de är. Sitter märgen fel trycker du på [[◎ Marg]] på ritningen och trycker mitt i den. Med [[◌ Bark]] sätter du punkter precis innanför barken. Dra i [[Foto / tegning]] för att se bilden mot ritningen. Välj blå kanal under [[Les årringene i]] om de är svaga. Visar bilden en planka väljer du det under [[Bildet viser]]. Då följs årsringarna längs fibrerna, även runt kvistar. Med [[Jevne linjer langs fibrene]] blir även svaga träslag fina. Under [[Tegningen viser]] väljer du om bara fotot ska ritas eller om träet ska fortsätta i en fiktiv del. Den fiktiva delen använder årsringarnas bredder från fotot och ligger i egna lager. Dra i [[Fra virkelighet til fantasi (%)]] för att göra den vildare.

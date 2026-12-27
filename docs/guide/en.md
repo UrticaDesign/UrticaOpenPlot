@@ -52,6 +52,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 |---|---|
 | A calm, mathematical figure | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
 | The rings of a log or board you have photographed | [[gen:wood]] |
@@ -110,6 +111,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 ### Tips for some algorithms {#tips}
 
 - **[[gen:celticKnot]]:** Choose a [[Stil]] first. Press [[✂ Endre knuten]] below the drawing, and press a crossing to turn it into a bend. Press once more to undo it.
+- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
 - **[[gen:wood]] from a photo:** Choose [[Leses fra et foto]] under [[Årringene kommer fra]], and upload a photo of end grain, taken straight from above in even light. The program finds the pith, the bark and the rings, and tells you how clear they are. If the pith is in the wrong place, press [[◎ Marg]] on the drawing and tap the middle of it. With [[◌ Bark]] you set points just inside the bark. Drag [[Foto / tegning]] to compare the image with the drawing. Choose the blue channel under [[Les årringene i]] if the rings are faint. If the image shows a board, choose that under [[Bildet viser]]. The rings are then followed along the grain, also around knots. [[Jevne linjer langs fibrene]] makes faint woods look good too. Under [[Tegningen viser]] you choose whether only the photo is drawn, or whether the wood continues in a fictional part. The fictional part uses the ring widths from the photo and lies in its own layers. Drag [[Fra virkelighet til fantasi (%)]] to make it wilder.

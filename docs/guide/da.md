@@ -52,6 +52,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 |---|---|
 | En rolig, matematisk figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
 | Et mønster, der fylder arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Tykke bånd, der går over og under hinanden | [[gen:noodles]] |
 | Noget organisk | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årringe i en træstamme eller en planke | [[gen:wood]] |
 | Årringene i en stamme eller planke, du har taget billede af | [[gen:wood]] |
@@ -110,6 +111,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 ### Tips til nogle algoritmer {#tips}
 
 - **[[gen:celticKnot]]:** Vælg en [[Stil]] først. Tryk på [[✂ Endre knuten]] under tegningen, og tryk på et kryds for at gøre det til en vending. Tryk en gang til for at fortryde.
+- **[[gen:noodles]]:** Vælg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer, hvor store båndene bliver, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Vælg en form under [[Form]], så holder båndene sig inde i den.
 - **[[gen:spaceFilling]]:** Start med få niveauer. Hvert niveau gør linjen meget længere.
 - **[[gen:wood]]:** Vælg [[Treslag]] og [[Detaljgrad]] først. Med [[Kreativt: fyll valgte deler med mønster]] kan du for eksempel kun fylde kerneveddet. Øg [[Minste avstand mellom linjene (mm)]], hvis blækket flyder sammen. Med [[Snitt]] vælger du endetræ eller planke. I en planke styrer [[Lengde på buene]] og [[Avstand fra margen]] katedralmønstret, og årringene bøjer sig rundt om knasterne. [[Stående årringer (skåret gjennom margen)]] giver lige linjer, og i eg og bøg vises spejl. Under [[Tørkesprekker]] kan du lade årringene brydes, og [[Etikett med latinsk navn og antall årringer]] skriver navnet nederst på arket.
 - **[[gen:wood]] fra foto:** Vælg [[Leses fra et foto]] under [[Årringene kommer fra]], og upload et foto af endetræ, taget lige ovenfra i jævnt lys. Programmet finder marven, barken og årringene og skriver, hvor tydelige de er. Sidder marven forkert, trykker du [[◎ Marg]] på tegningen og trykker midt i den. Med [[◌ Bark]] sætter du punkter lige inden for barken. Træk i [[Foto / tegning]] for at se billedet mod tegningen. Vælg blå kanal under [[Les årringene i]], hvis de er svage. Er billedet af en planke, vælger du det under [[Bildet viser]]. Så følges årringene langs fibrene, også rundt om knaster. Med [[Jevne linjer langs fibrene]] bliver også svage træsorter pæne. Under [[Tegningen viser]] vælger du, om kun fotoet skal tegnes, eller om træet skal fortsætte i en fiktiv del. Den fiktive del bruger årringenes bredder fra fotoet og ligger i egne lag. Træk i [[Fra virkelighet til fantasi (%)]] for at gøre den vildere.

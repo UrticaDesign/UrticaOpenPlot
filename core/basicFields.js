@@ -35,6 +35,7 @@ export const BASIC_FIELDS = {
   opArt: F('style pattern lineSpacingMm cellSizeMm zigzagMm rays strength radius wavelengthMm amplitudeMm lobes waveAngleDeg points noiseScaleMm'),
   tessellation: F('type generations hatchSpacingMm tileSizeMm contactAngleDeg rotationDeg layerMode'),
   celticKnot: F('style layout panelShape motifN motifKind spiralArms spiralTurns keyDepth keyRows cols rows sectors rings bandWidth linesInBand knotFillArea fillPattern fillSpacingMm fillAngleDeg'),
+  noodles: F('style cellMm maxCells straightness crossing thicknessPct pattern pens'),
   maze: F('shape cellMm straightness showSolution wallStyle'),
   cellularAutomaton: F('kind rule start cellMm cellStyle density generations'),
   phyllotaxis: F('style count angleDeg element elementSize sizeMode polygonSides rings spirals'),

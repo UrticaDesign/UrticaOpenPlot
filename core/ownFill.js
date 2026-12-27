@@ -70,6 +70,7 @@ export const OWN_FILLS = {
     setAngle: (v) => ({ hatchAngleDeg: v }),
   },
   treeCrown: plain('treeFill', 'treeFillSpacingMm', 'treeFillAngleDeg'),
+  noodles: plain('noodleFill', 'noodleFillSpacingMm', 'noodleFillAngleDeg'),
   leafVeins: plain('leafFill', 'leafFillSpacingMm', 'leafFillAngleDeg'),
   bulbCut: plain('cutFill', 'cutFillSpacingMm', 'cutFillAngleDeg'),
   cracks: plain('flakeFill', 'flakeFillSpacingMm', 'flakeFillAngleDeg'),

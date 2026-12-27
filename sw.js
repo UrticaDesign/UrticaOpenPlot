@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '200ab5f1d613';
+const VERSION = '74cee334a91b';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -259,6 +259,7 @@ const FILES = ["./",
   "generators/mondrian.js",
   "generators/morseCode.js",
   "generators/noiseTopo.js",
+  "generators/noodles.js",
   "generators/opArt.js",
   "generators/orienteeringMap.js",
   "generators/paintByNumber.js",
@@ -390,6 +391,7 @@ const FILES = ["./",
   "docs/guide/thumbs/mondrian.jpg",
   "docs/guide/thumbs/morseCode.jpg",
   "docs/guide/thumbs/noiseTopo.jpg",
+  "docs/guide/thumbs/noodles.jpg",
   "docs/guide/thumbs/opArt.jpg",
   "docs/guide/thumbs/orienteeringMap.jpg",
   "docs/guide/thumbs/paintByNumber.jpg",
