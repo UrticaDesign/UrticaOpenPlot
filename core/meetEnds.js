@@ -9,9 +9,11 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
  * @param reach  lengste glippe som lukkes (samme enhet som punktene)
  * @param also   andre streker endene kan møte, som omrisset. De endres ikke
  * @param tight  så nær regnes som at strekene allerede møtes
- * @returns {{ lines, loose, met }} de nye linjene, antall ender som fortsatt er løse, og antall som ble forlenget
+ * @param mode   'nearest': rett til nærmeste ende eller strek. 'direction': enden forlenges i sin egen retning til den treffer noe
+ * @returns {{ lines, loose, met, free }} de nye linjene, antall ender som fortsatt er løse, antall som ble forlenget, og for hver
+ *   linje om den ikke møter noe i noen av endene
  */
-export function meetEnds(lines, reach, also = [], tight = reach * 0.02) {
+export function meetEnds(lines, reach, also = [], tight = reach * 0.02, mode = 'nearest') {
   const all = [...lines, ...also];
   const cell = reach;
   const grid = new Map();
@@ -44,17 +46,36 @@ export function meetEnds(lines, reach, also = [], tight = reach * 0.02) {
     }
     return best;
   };
+  // I strekens retning: det letes langs en rett linje ut fra enden
+  const ahead = (l, n, end) => {
+    const p = end ? l.at(-1) : l[0];
+    const here = nearest(p, n, end);
+    if (here && here.d <= tight) return here;
+    let from = p;
+    for (let i = 1; i < l.length && far(from, p) < reach * 0.6; i++) from = end ? l[l.length - 1 - i] : l[i];
+    const len = far(from, p) || 1;
+    const d = [(p[0] - from[0]) / len, (p[1] - from[1]) / len];
+    const step = reach / 24;
+    for (let t = step; t <= reach; t += step) {
+      const hit = nearest([p[0] + d[0] * t, p[1] + d[1] * t], n, end);
+      if (hit && hit.d <= step * 0.75) return { ...hit, d: t };
+    }
+    return null;
+  };
   const done = new Set();
   let [loose, met] = [0, 0];
   const out = lines.map((l) => l.slice());
+  const free = lines.map(() => false);
   lines.forEach((l, n) => {
     if (l.length < 2 || far(l[0], l.at(-1)) <= tight) return;
+    let alone = 0;
     for (const end of [0, 1]) {
       if (done.has(`${n}:${end}`)) continue;
       const p = end ? l.at(-1) : l[0];
-      const hit = nearest(p, n, end ? 1 : 0);
+      const hit = mode === 'direction' ? ahead(l, n, end) : nearest(p, n, end);
       if (!hit) {
         loose++;
+        alone++;
         continue;
       }
       if (hit.d <= tight) continue;
@@ -68,6 +89,7 @@ export function meetEnds(lines, reach, also = [], tight = reach * 0.02) {
         if (far(hit.q, other.at(-1)) <= tight) done.add(`${hit.n}:1`);
       }
     }
+    free[n] = alone === 2;
   });
-  return { lines: out, loose, met };
+  return { lines: out, loose, met, free };
 }

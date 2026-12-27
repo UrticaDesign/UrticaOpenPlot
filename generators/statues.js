@@ -2,6 +2,7 @@
 // Statuer tegnet med streker som i et kobberstikk. De innebygde er tegnet fra frie foto (CC0) av ekte skulpturer
 // (core/realStatues.js), og et eget foto leses på samme måte: trekkene fra kantene i fotoet, og strekene fra lys og skygge.
 
+import { clipPolyline } from '../core/clipper.js';
 import { engrave } from '../core/engrave.js';
 import { gridSpots } from '../core/gridSpots.js';
 import { gaussianBlur } from '../core/imageFilters.js';
@@ -57,6 +58,17 @@ export const meta = {
     { key: 'statueVariation', label: 'Hvilken statue som står først', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: (p) => isShaped(p) && p.statue === 'all' },
     { key: 'mirror', label: 'Speilvend statuen', type: 'checkbox', default: false, showIf: isShaped },
 
+    { type: 'heading', label: 'Gå videre fra den sporede tegningen' },
+    { key: 'gapClose', label: 'Hull mellom streker', type: 'select', options: ['off', 'nearest', 'direction'], labels: { off: 'Som lest fra fotoet: ingen hull lukkes', nearest: 'Lukk til nærmeste ende eller strek', direction: 'Lukk der en ende peker mot en strek like ved' }, default: 'nearest', help: 'En strek som stopper like ved en annen, trekkes helt bort til den, så konturene henger sammen.' },
+    { key: 'gapMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.3, max: 8, step: 0.1, default: 2.5, showIf: (p) => p.gapClose !== 'off' },
+    { key: 'looseEnds', label: 'Løse streker', type: 'select', options: ['keep', 'drop'], labels: { keep: 'Behold', drop: 'Ta bort dem som ikke møter noe' }, default: 'keep', showIf: (p) => p.gapClose !== 'off', help: 'En enslig fold eller rynke møter ingen andre streker. Ta dem bort for en renere tegning.' },
+    { key: 'zoomPct', label: 'Utsnitt: forstørr (%)', type: 'range', min: 100, max: 400, step: 5, default: 100, showIf: isShaped, help: 'Over 100 fyller en del av statuen ruten, for eksempel bare ansiktet.' },
+    { key: 'focusX', label: 'Utsnittet ligger mot venstre eller høyre (%)', type: 'range', min: 0, max: 100, step: 1, default: 50, showIf: (p) => isShaped(p) && p.zoomPct > 100 },
+    { key: 'focusY', label: 'Utsnittet ligger mot toppen eller bunnen (%)', type: 'range', min: 0, max: 100, step: 1, default: 30, showIf: (p) => isShaped(p) && p.zoomPct > 100 },
+    { key: 'ownLight', label: 'Legg til eget lys', type: 'checkbox', default: false, showIf: (p) => isShaped(p) && isLit(p), help: 'Av: lys og skygge er som i fotoet. På: det legges skygge på den siden som vender bort fra lyset du velger.' },
+    { key: 'lightDeg', label: 'Lyset kommer fra (°)', type: 'range', min: 0, max: 359, step: 1, default: 315, showIf: (p) => isShaped(p) && isLit(p) && p.ownLight, help: '0 er rett ovenfra på arket, 90 er fra høyre, 180 er nedenfra og 270 er fra venstre.' },
+    { key: 'ownLightPct', label: 'Styrke på det egne lyset (%)', type: 'range', min: 10, max: 200, step: 5, default: 100, showIf: (p) => isShaped(p) && isLit(p) && p.ownLight },
+
     ...lightFields(undefined, { shade: 'form' }).filter((f) => !['castShadow', 'lightDeg', 'lightHeightDeg'].includes(f.key)).map((f) => {
       if (f.key === 'shade') return { ...f, label: 'Tegnes med', options: Object.keys(STYLES), labels: STYLES, help: 'Lys og skygge er som i fotoet av skulpturen. Der det er mørkt, blir strekene tettere.' };
       if (f.key === 'shadeSpacingMm') return { ...f, default: 0.5 };
@@ -104,30 +116,58 @@ function make(p, b, { alone, avoid = null }) {
     if (avoid && spot.x + spot.w / 2 > avoid.x && spot.x - spot.w / 2 < avoid.x + avoid.w && spot.y + spot.h / 2 > avoid.y && spot.y - spot.h / 2 < avoid.y + avoid.h) continue;
     i++;
     const s = only ?? realStatue(STATUE_KINDS[(i + first) % STATUE_KINDS.length]);
-    const k = Math.min(spot.h, spot.w / s.w); // høyden på statuen i mm
+    const zoom = Math.max(1, p.zoomPct / 100);
+    const k = Math.min(spot.h, spot.w / s.w) * zoom; // høyden på statuen i mm
     if (k < 8) continue;
-    const [x0, y0] = [spot.x - (k * s.w) / 2, spot.y - k / 2];
+    // Utsnitt: ruten er et vindu, og statuen flyttes så det valgte stedet ligger i den
+    const view = { x: spot.x - Math.min(spot.w, k * s.w) / 2, y: spot.y - Math.min(spot.h, k) / 2, w: Math.min(spot.w, k * s.w), h: Math.min(spot.h, k) };
+    const slide = (size, room, share) => (size > room ? -(size - room) * share : (room - size) / 2);
+    const [x0, y0] = [view.x + slide(k * s.w, view.w, p.focusX / 100), view.y + slide(k, view.h, p.focusY / 100)];
     const u = (x) => (p.mirror ? s.w - (x - x0) / k : (x - x0) / k);
+    const inView = (x, y) => x >= view.x && y >= view.y && x <= view.x + view.w && y <= view.y + view.h;
     const move = (l) => l.map(([a, c]) => [x0 + (p.mirror ? s.w - a : a) * k, y0 + c * k]);
+    const cut = (lists) => (zoom > 1 ? lists.flatMap((l) => clipPolyline(l, view)) : lists);
     // Små statuer får bare de lange trekkene, ellers gror de igjen
     const worth = (l) => l.length > 1 && (k > 150 || long(l) * k > 1.6 * (150 / k));
-    const rim = s.rim.map(move);
+    const rim = cut(s.rim.map(move));
     if (p.edges || !isLit(p)) {
+      const got = traits(s, p, k, level > 2);
       out.main.push(...rim);
-      out.inner.push(...s.lines.filter(worth).map(move));
-      if (level > 2) out.inner.push(...s.fine.filter(worth).map(move));
+      if (zoom > 1) out.main.push([[view.x, view.y], [view.x + view.w, view.y], [view.x + view.w, view.y + view.h], [view.x, view.y + view.h], [view.x, view.y]]);
+      out.inner.push(...cut(got.filter(worth).map(move)));
     }
-    const rings = rim.filter((l) => l.length > 8);
+    const rings = zoom > 1 ? [] : rim.filter((l) => l.length > 8);
     if (rings.length) out.cells.push(...wholes(rings));
-    const box = { x: x0, y: y0, w: k * s.w, h: k };
     const facing = (x, y) => {
+      if (!inView(x, y)) return null;
       const t = s.tone(u(x), (y - y0) / k);
       return t < 0 ? null : { n: [0, 0, 1], z: s.form(u(x), (y - y0) / k) * k * 0.1, id: 0, hollow: false, tone: t };
     };
-    strokes(out, p, { box, facing }, (q) => q.tone, createRng(first * 61 + i * 17 + 3));
-    if (p.backdrop !== 'none') out.back.push(...backdrop(p, { x: spot.x, y: spot.y }, k / 2, Math.max(k * 0.35, k * s.w * 0.56), facing));
+    // Eget lys: flaten heller som formen sier, og siden som vender bort fra lyset, blir mørkere
+    const a = (p.lightDeg * Math.PI) / 180;
+    const [lx, ly] = [Math.sin(a), -Math.cos(a)];
+    const e = k * 0.012;
+    const rise = (x, y) => s.form(u(x), (y - y0) / k);
+    const away = (x, y) => Math.max(0, Math.min(0.75, (((rise(x + e, y) - rise(x - e, y)) * lx + (rise(x, y + e) - rise(x, y - e)) * ly) / 0.024) * 0.12 * (p.ownLightPct / 100)));
+    strokes(out, p, { box: view, facing }, (q, x, y) => q.tone + (p.ownLight ? away(x, y) : 0), createRng(first * 61 + i * 17 + 3));
+    if (p.backdrop !== 'none') out.back.push(...backdrop(p, { x: spot.x, y: spot.y }, view.h / 2, Math.max(view.h * 0.35, view.w * 0.56), facing));
   }
   return out;
+}
+
+// Trekkene med glippene lukket slik det er valgt. De siste som er regnet ut, huskes
+const kept = new Map();
+function traits(s, p, k, fine) {
+  const key = [s.w, p.gapClose, p.gapMm, p.looseEnds, Math.round(k), fine].join();
+  if (kept.has(key)) return kept.get(key);
+  let lines = fine ? [...s.lines, ...s.fine] : s.lines;
+  if (p.gapClose !== 'off') {
+    const got = meetEnds(lines, p.gapMm / k, s.rim, 0.0002, p.gapClose);
+    lines = p.looseEnds === 'drop' ? got.lines.filter((l, n) => !got.free[n]) : got.lines;
+  }
+  kept.set(key, lines);
+  if (kept.size > 12) kept.delete(kept.keys().next().value);
+  return lines;
 }
 
 const long = (l) => l.reduce((sum, q, j) => sum + (j ? Math.hypot(q[0] - l[j - 1][0], q[1] - l[j - 1][1]) : 0), 0);
@@ -191,10 +231,13 @@ function readStatue(p, b, img, o) {
   const base = Object.fromEntries(preciseMeta.params.filter((q) => q.key).map((q) => [q.key, q.default]));
   const from = img.placement;
   const there = (l) => l.map(([x, y]) => place.toMm((x - from.x) / img.mmPerPx, (y - from.y) / img.mmPerPx));
-  const traits = (sensitivity, minLengthMm) => preciseLines(img, from, { ...base, sensitivity, minLengthMm }).map(there).filter((l) => l.filter(([x, y]) => on(x, y)).length > l.length * 0.7);
+  const found = (sensitivity, minLengthMm) => preciseLines(img, from, { ...base, sensitivity, minLengthMm }).map(there).filter((l) => l.filter(([x, y]) => on(x, y)).length > l.length * 0.7);
   const lines = p.edges || !isLit(p);
-  // Strekene skal møtes: en løs ende like ved en annen ende eller strek forlenges bort til den
-  const inner = lines ? meetEnds(traits(level > 2 ? 0.74 : 0.6, level > 2 ? 1.6 : 2.2), Math.max(1, Math.max(place.w, place.h) * 0.01), got.rims).lines : [];
+  let inner = lines ? found(level > 2 ? 0.74 : 0.6, level > 2 ? 1.6 : 2.2) : [];
+  if (p.gapClose !== 'off' && inner.length) {
+    const met = meetEnds(inner, p.gapMm, got.rims, 0.03, p.gapClose);
+    inner = p.looseEnds === 'drop' ? met.lines.filter((l, n) => !met.free[n]) : met.lines;
+  }
   got.lists = [lines ? got.rims : [], inner, out.cut1, out.cut2, out.cut3, out.cut4, []];
   got.sets = got.rims.length ? wholes(got.rims) : [];
   got.info.culture = 'statue';

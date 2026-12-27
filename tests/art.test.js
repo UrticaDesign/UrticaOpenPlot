@@ -110,9 +110,24 @@ test('statuene: strekender møter en annen ende eller en strek, uten små glippe
   assert.deepEqual(got.lines[0].at(-1), [10.8, 0]);
   assert.deepEqual(got.lines[2][0], [5, 0]);
   assert.equal(got.loose, 5);
-  // I de innebygde skulpturene er det ingen glipper igjen mellom en kvart og halvannen millimeter på en statue på 250 mm
+  // Hullene lukkes når statuen tegnes: nesten ingen små hull står igjen (en ende kan møte seg selv), og valget «ingen hull lukkes» lar strekene stå
   for (const id of REAL_STATUES) {
     const s = realStatue(id);
-    assert.equal(meetEnds(s.lines, 0.006, s.rim, 0.001).met, 0, id);
+    const closed = meetEnds(s.lines, 0.01, s.rim, 0.0002).lines;
+    assert.ok(meetEnds(closed, 0.006, s.rim, 0.0002).met <= 2, id);
   }
+  const ends = (o) => total(named(draw('statues', { shade: 'none', ...o }), 'Trekk'));
+  assert.ok(ends({ gapClose: 'nearest' }) > ends({ gapClose: 'off' }));
+  assert.ok(ends({ gapClose: 'direction', gapMm: 4 }) > ends({ gapClose: 'off' }));
+  assert.ok(ends({ looseEnds: 'drop' }) < ends({}));
+});
+
+test('statuene: utsnitt holder seg i ruten, og eget lys flytter skyggen', () => {
+  onSheet(draw('statues', { zoomPct: 300, focusX: 40, focusY: 22 }), 'utsnitt');
+  const middle = (lightDeg) => {
+    const cuts = draw('statues', { statue: 'head', ownLight: true, lightDeg, ownLightPct: 200 }).layers.filter((l) => l.name.startsWith('Strekretning')).flatMap((l) => l.polylines);
+    return cuts.reduce((sum, pl) => sum + long(pl) * (pl[0][0] + pl.at(-1)[0]) / 2, 0) / total(cuts);
+  };
+  // Lys fra høyre legger skyggen til venstre
+  assert.ok(middle(90) < middle(270) - 1, `${middle(90)} ${middle(270)}`);
 });
