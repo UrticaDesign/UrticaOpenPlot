@@ -89,7 +89,7 @@
           <button type="button" data-uilevel="expert" title="Viser alle innstillinger">🛠 Alle innstillinger</button>
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
-        <details class="explain"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><p id="generator-credits" class="muted gen-credits"></p></details>
+        <details class="explain"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -116,6 +116,7 @@
 
       <section class="group image-first" id="image-section" hidden>
         <h2>Bilde</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Last opp et foto eller en tegning som skal bli til streker. Tydelige motiver med god forskjell på lyst og mørkt gir best resultat.</p></details>
         <label id="image-drop" class="drop">
           <img id="image-thumb" alt="" />
           <span id="image-name">Ingen bilde</span>
@@ -225,6 +226,7 @@
 
       <section class="group" id="audio-section" hidden>
         <h2>Lyd</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Lyden blir til en tegning. Velg en lydfil eller ta opp selv. Korte og tydelige lyder er enklest å kjenne igjen.</p></details>
         <label class="drop" id="audio-drop">
           <span id="audio-name">Demolyd (en kort melodi)</span>
           <span class="muted">Trykk for å velge en lydfil (MP3, WAV, M4A, OGG), eller dra den hit</span>
@@ -240,6 +242,7 @@
 
       <section class="group" id="map-section" hidden>
         <h2>Kart</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, eller søk etter et sted. Hent så kartdata, og vent til kartet tegnes. Du kan også laste opp din egen kartfil.</p></details>
         <div id="map-preset-row"></div>
         <div class="preset-row">
           <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
@@ -378,6 +381,7 @@
       </details>
       <details class="group" id="preset-section">
         <summary>Lagrede oppsett</summary>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Ta vare på alle innstillingene, så du kan lage samme tegning igjen senere. Oppsettet lagres på denne enheten, eller som en fil du kan dele.</p></details>
         <div class="preset-row">
           <select id="preset-select" aria-label="Lagrede oppsett"><option value="">Velg oppsett …</option></select>
           <button id="btn-preset-load" type="button">Bruk</button>
@@ -435,6 +439,7 @@
       <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       <div id="stage-tools" data-tool="view">
         <div class="tool-row">
+          <button id="btn-stage-help" type="button" class="stage-help-btn" aria-haspopup="dialog" title="Hva gjør knappene?" aria-label="Hva gjør knappene?">?</button>
           <button id="btn-zoom-out" type="button" title="Zoom ut (tasten −, mot musepekeren)">−</button>
           <span id="zoom-level" class="zoom-level">100 %</span>
           <button id="btn-zoom-in" type="button" title="Zoom inn (tasten +, mot musepekeren)">+</button>
@@ -445,6 +450,17 @@
           <button id="btn-stage-sim" type="button" class="view-toggle" title="Spill av plottet: se pennen tegne i riktig rekkefølge. Innstillinger under «Simulering av plottet».">▶ Simuler</button>
           <button id="btn-show-nodes" type="button" class="view-toggle" title="Vis eller skjul nodene (grønn = start, rød = slutt). Bare på skjermen.">• Noder</button>
           <button id="btn-compare" type="button" class="view-toggle" title="Lagre denne varianten som A, endre noe, og trykk igjen for å se A og den nye ved siden av hverandre">⇄ Sammenlign</button>
+        </div>
+        <div class="tool-row coal-tools">
+          <span id="coal-view" class="coal-view" role="group" aria-label="Hva som vises på tegningen">
+            <button type="button" class="view-toggle" data-coal-view="coal" title="Vis bare den ferdige kulltegningen">● Kulltegningen</button>
+            <button type="button" class="view-toggle" data-coal-view="lines" title="Vis bare de tynne strekene plotteren tegner">✎ Strekene under</button>
+            <button type="button" class="view-toggle" data-coal-view="both" title="Vis strekene oppå kulltegningen">◐ Begge</button>
+          </span>
+          <button id="btn-coal-play" type="button" title="Se plotteren og deg tegne annenhver gang, gruppe for gruppe">▶ Tur for tur</button>
+          <button id="btn-coal-prev" type="button" title="Forrige tur" aria-label="Forrige tur">◀</button>
+          <span id="coal-info" class="coal-info no-i18n"></span>
+          <button id="btn-coal-next" type="button" title="Neste tur" aria-label="Neste tur">▶</button>
         </div>
         <div class="tool-row image-tools">
           <button id="btn-show-image" type="button" class="view-toggle" aria-pressed="false" title="Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke.">🖼 Vis bildet</button>
@@ -502,8 +518,8 @@
         </div>
         <div class="tool-row brush-tools">
           <label>Pensel <input id="eraser-size" type="range" min="1" max="40" step="0.5" /> <output id="eraser-size-out"></output></label>
-          <button id="btn-erase-undo" type="button">Angre</button>
-          <button id="btn-erase-clear" type="button">Nullstill</button>
+          <button id="btn-erase-undo" type="button" title="Angre siste penselstrøk på bildet">Angre</button>
+          <button id="btn-erase-clear" type="button" title="Ta bort all visking, så hele bildet kommer tilbake">Nullstill</button>
           <button id="btn-erase-shrink" type="button" title="Beskjærer bildet til det som ikke er visket bort, så tegneområdet krymper til motivet">⤡ Krymp til det som er igjen</button>
         </div>
       </div>
@@ -526,6 +542,11 @@
         <ol id="algo-path" class="algo-path" aria-label="Lagene i oversikten"></ol>
         <div id="algo-view"></div>
       </div>
+    </dialog>
+
+    <dialog id="stage-help" class="stage-help" aria-labelledby="stage-help-title">
+      <div class="compare-head"><strong id="stage-help-title">Hva gjør knappene?</strong><button id="btn-stage-help-close" type="button" title="Lukk" aria-label="Lukk">✕</button></div>
+      <dl id="stage-help-list"></dl>
     </dialog>
 
     <div id="hand-modal" class="compare-modal" hidden>

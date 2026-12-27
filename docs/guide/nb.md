@@ -42,6 +42,8 @@ Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk d
 
 Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling for å lese forklaringen, og trykk igjen for å lukke den. Knappen ❔ øverst åpner eller lukker alle på en gang. Leter du etter noe bestemt, skriv det i feltet [[Søk i innstillingene]]. Søket finner også innstillinger som er skjult.
 
+Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstillinger du bør prøve først. Den blå knappen «?» på tegningen forklarer knappene der.
+
 ## Velg og juster en algoritme {#algoritme}
 
 ### Finn riktig algoritme {#finn}
@@ -258,6 +260,18 @@ Algoritmen tegner området på nytt i samme stil som resten. Still inn [[Større
 - Velg skravering eller kryss-skravering under [[Skravering]].
 - [[Mengde skravering]] og [[Tonekontrast]] bestemmer hvor mørkt det blir.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] og [[Bue i strøkene]] gjør skraveringen mer håndtegnet. Med verdien 0 blir den jevn og mekanisk.
+
+### Kulltegning på skift med plotteren {#kulltegning}
+
+[[gen:charcoalGuide]] gjør et bilde om til tynne blyantstreker. Hver strek står for en tykk kullstrek som du tegner over for hånd. Tallet ved streken er tonen: 1 er lysest, og det høyeste er mørkest.
+
+1. Prøv kullstiften på et løst ark, og still [[Bredeste kullstrek (mm)|short]] og [[Smaleste kullstrek (mm)|short]] etter det du måler.
+2. Velg [[Antall toner eller farger]]. Med [[Fargede kritt (farger fra bildet)]] er hvert tall en farge. Med [[Detaljer fra bildet (få ← → mange)|short]] velger du hvor mye av øyne, kanter og mønster som blir med. Flere detaljer gir flere små streker.
+3. Velg [[Antall grupper]]. De minste strekene kommer først, og strekene i en gruppe ligger så langt fra hverandre som det er plass til. Listen i panelet viser avstanden. Flere grupper gir mer luft.
+4. Bytt mellom [[● Kulltegningen]], [[✎ Strekene under]] og [[◐ Begge]] under tegningen. Trykk [[▶ Tur for tur]] for å se hvordan dere bytter på.
+5. Last ned SVG. Hver gruppe er et eget lag. Plott lag 1, fyll strekene med kull, og plott neste lag på samme ark. La arket ligge fast til alle gruppene er ferdige.
+
+Kullet vises bare på skjermen. Filen har bare blyantstrekene. [[Pause før hver gruppe]] virker i AxiDraw-utvidelsen. Prøv den på et løst ark om du bruker en annen plotter.
 
 ### Én sammenhengende linje {#sammenhengende}
 

@@ -42,6 +42,8 @@ At the bottom of each section you see how many settings are hidden. Click there 
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
 
+The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The blue “?” button on the drawing explains the buttons there.
+
 ## Choose and adjust an algorithm {#algoritme}
 
 ### Find the right algorithm {#finn}
@@ -258,6 +260,18 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 - Choose hatching or cross-hatching under [[Skravering]].
 - [[Mengde skravering]] and [[Tonekontrast]] decide how dark it gets.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] and [[Bue i strøkene]] make the hatching look more hand-drawn. With the value 0 it is even and mechanical.
+
+### Charcoal drawing in turns with the plotter {#kulltegning}
+
+[[gen:charcoalGuide]] turns an image into thin pencil lines. Each line stands for a thick charcoal stroke that you draw over by hand. The number at the line is the tone: 1 is the lightest, and the highest is the darkest.
+
+1. Try the charcoal stick on a loose sheet, and set [[Bredeste kullstrek (mm)|short]] and [[Smaleste kullstrek (mm)|short]] to what you measure.
+2. Choose [[Antall toner eller farger]]. With [[Fargede kritt (farger fra bildet)]], each number is a colour. [[Detaljer fra bildet (få ← → mange)|short]] sets how much of eyes, edges and patterns is included. More detail gives more small strokes.
+3. Choose [[Antall grupper]]. The smallest strokes come first, and the strokes in a group are as far apart as there is room for. The list in the panel shows the distance. More groups give more space.
+4. Switch between [[● Kulltegningen]], [[✎ Strekene under]] and [[◐ Begge]] below the drawing. Press [[▶ Tur for tur]] to see how you take turns.
+5. Download the SVG. Each group is a separate layer. Plot layer 1, fill the strokes with charcoal, and plot the next layer on the same sheet. Keep the sheet fixed until all the groups are done.
+
+The charcoal is only shown on the screen. The file only has the pencil lines. [[Pause før hver gruppe]] works in the AxiDraw extension. Test it on a loose sheet if you use another plotter.
 
 ### One connected line {#sammenhengende}
 

@@ -42,6 +42,8 @@ Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 
 ### Den richtigen Algorithmus finden {#finn}
@@ -258,6 +260,18 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 - Wähle Schraffur oder Kreuzschraffur unter [[Skravering]].
 - [[Mengde skravering]] und [[Tonekontrast]] bestimmen, wie dunkel es wird.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] und [[Bue i strøkene]] lassen die Schraffur handgezeichneter wirken. Mit dem Wert 0 wird sie gleichmäßig und mechanisch.
+
+### Kohlezeichnung im Wechsel mit dem Plotter {#kulltegning}
+
+[[gen:charcoalGuide]] macht aus einem Bild dünne Bleistiftstriche. Jeder Strich steht für einen dicken Kohlestrich, den du von Hand darüber zeichnest. Die Zahl am Strich ist der Ton: 1 ist der hellste, und der höchste ist der dunkelste.
+
+1. Probiere den Kohlestift auf einem losen Blatt aus, und stelle [[Bredeste kullstrek (mm)|short]] und [[Smaleste kullstrek (mm)|short]] nach deiner Messung ein.
+2. Wähle [[Antall toner eller farger]]. Mit [[Fargede kritt (farger fra bildet)]] ist jede Zahl eine Farbe. Mit [[Detaljer fra bildet (få ← → mange)|short]] wählst du, wie viel von Augen, Kanten und Mustern dabei ist. Mehr Details ergeben mehr kleine Striche.
+3. Wähle [[Antall grupper]]. Die kleinsten Striche kommen zuerst, und die Striche einer Gruppe liegen so weit auseinander, wie Platz ist. Die Liste im Panel zeigt den Abstand. Mehr Gruppen ergeben mehr Luft.
+4. Wechsle unter der Zeichnung zwischen [[● Kulltegningen]], [[✎ Strekene under]] und [[◐ Begge]]. Drücke [[▶ Tur for tur]], um zu sehen, wie ihr euch abwechselt.
+5. Lade die SVG herunter. Jede Gruppe ist eine eigene Ebene. Plotte Ebene 1, fülle die Striche mit Kohle, und plotte die nächste Ebene auf demselben Blatt. Lass das Blatt fest liegen, bis alle Gruppen fertig sind.
+
+Die Kohle erscheint nur auf dem Bildschirm. Die Datei enthält nur die Bleistiftstriche. [[Pause før hver gruppe]] funktioniert in der AxiDraw-Erweiterung. Teste sie auf einem losen Blatt, wenn du einen anderen Plotter benutzt.
 
 ### Eine zusammenhängende Linie {#sammenhengende}
 

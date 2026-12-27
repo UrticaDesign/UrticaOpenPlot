@@ -907,4 +907,9 @@ export const DICE_RECIPES = {
     { species: 'asterias', count: [7, 9], naturalPct: [90, 120], detail: '2' },
     ...PHOTO,
   ] },
+  charcoalGuide: { sets: [
+    { levels: 4, detail: [0.6, 0.75], maxWidthMm: [9, 12], minWidthMm: [3, 4], angleDeg: of(-50, -40, 45) },
+    { levels: 3, detail: [0.5, 0.65], maxWidthMm: [12, 15], minWidthMm: [4, 5], groups: [4, 5], angleDeg: of(-50, 45) },
+    { levels: 5, detail: [0.7, 0.85], maxWidthMm: [7, 9], minWidthMm: [2.5, 3], follow: [0.85, 1] },
+  ] },
 };

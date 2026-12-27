@@ -35,6 +35,7 @@ import { compactPreset, expandPreset, encodeCode, decodeCode, chunkCode } from '
 import { createPhotoDialog } from './core/photoDialog.js';
 import { cleanFix, straighten } from './core/straighten.js';
 import { installColorWheel } from './core/colorWheel.js';
+import { charcoalCanvas, turnCount, turnOf, shownAt } from './core/charcoalView.js';
 import { parseEdits as parseThreadEdits, formatEdit as formatThreadEdit } from './generators/connectedSketch.js';
 import { canvasToPng } from './core/pngDpi.js';
 import { variantSlug } from './core/moduleName.js';
@@ -67,6 +68,7 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
+import { howToUse } from './core/toolHelp.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
@@ -1592,6 +1594,12 @@ function buildGlobalPanel() {
     det.append(sum);
     det._section = section;
     globalSections.push(det);
+    if (section.about) {
+      const about = document.createElement('p');
+      about.className = 'muted';
+      about.textContent = section.about;
+      det.append(explainBox(about));
+    }
     for (const def of section.params) {
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
         onGlobalChange(def.key, v);
@@ -2432,6 +2440,63 @@ function aboutBox({ title, items }) {
   return d;
 }
 
+/** «Slik bruker du den» i «Om algoritmen». Trinnene regnes ut (core/toolHelp.js), så nye algoritmer får dem også. */
+function paintHowTo(gen = currentGenerator()) {
+  const root = document.getElementById('generator-how');
+  if (!root) return;
+  const { source, fields } = howToUse(gen, currentParams(), needsImage(gen, currentParams()));
+  const head = document.createElement('strong');
+  head.textContent = 'Slik bruker du den';
+  const ol = document.createElement('ol');
+  const step = (text) => {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.textContent = text;
+    li.append(s);
+    ol.append(li);
+    return li;
+  };
+  if (source) step(source);
+  if (fields.length) {
+    const li = step('Prøv disse innstillingene først:');
+    li.append(' ');
+    for (const f of fields) {
+      const s = document.createElement('span');
+      s.className = 'how-field';
+      s.textContent = f;
+      li.append(s);
+    }
+  }
+  step('Trykk på terningen for å få et tilfeldig forslag.');
+  root.replaceChildren(head, ol);
+}
+
+/** «?» på tegningen: hva knappene som vises nå, gjør. Teksten er knappens egen title, som ikke kan leses på en berøringsskjerm. */
+function bindStageHelp() {
+  const dlg = document.getElementById('stage-help');
+  const list = document.getElementById('stage-help-list');
+  document.getElementById('btn-stage-help')?.addEventListener('click', () => {
+    list.replaceChildren();
+    const seen = new Set();
+    for (const b of document.querySelectorAll('#stage-tools button')) {
+      const text = b.dataset.tip || b.title;
+      const name = b.textContent.trim();
+      if (b.id === 'btn-stage-help' || !text || !b.getClientRects().length || seen.has(name)) continue;
+      seen.add(name);
+      const dt = document.createElement('dt');
+      dt.textContent = name;
+      const dd = document.createElement('dd');
+      dd.textContent = text;
+      list.append(dt, dd);
+    }
+    dlg.showModal();
+  });
+  document.getElementById('btn-stage-help-close')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
 function buildGeneratorPanel() {
   linkFill();
   syncShade();
@@ -2445,6 +2510,7 @@ function buildGeneratorPanel() {
   refreshPresetNameSuggestion();
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
+  paintHowTo(gen);
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -2805,6 +2871,7 @@ function ownShadeChanged(key, value) {
 }
 
 function refreshGenRelevance() {
+  paintHowTo();
   const root = document.getElementById('gen-params');
   const gid = state.generatorId;
   const hide = uiLevel === 'beginner' ? (d) => isAdvanced(d, gid) : null;
@@ -4700,6 +4767,7 @@ function updateLegend() {
   updateColorAdvice();
   updatePaintKey();
   updateThreadBox();
+  updateCoalBox();
   updateWoodBox();
   updateBrushBox();
   updateZoomBox();
@@ -6968,9 +7036,12 @@ function createSketch(holder) {
 
       if (simActive()) drawSimulation(p, ctx, layers, g, s);
       else {
+        const shown = drawCharcoal(ctx, paper);
         for (const layer of layers) {
+          // Støttet kulltegning, tur for tur: gruppene plotteren ikke har kommet til, er skjult
+          if (layer.turn > shown.lines || shown.own || shown.hide) continue;
           const c = p.color(layerColor(layer.layerIndex));
-          c.setAlpha(225);
+          c.setAlpha(shown.dim(layer) ? 90 : 225);
           p.stroke(c);
           for (const pl of layer.polylines) {
             p.beginShape();
@@ -7145,6 +7216,128 @@ function createSketch(holder) {
   }, holder);
 }
 
+// ---------------------------------------------------------------- kull på skjermen (Støttet kulltegning)
+// Viser de brede kullstrekene under blyantlinjene, og spiller av turene: plotteren tegner en gruppe,
+// du fyller den med kull, plotteren tegner neste.
+// view: 'coal' = bare den ferdige kulltegningen, 'lines' = bare strekene plotteren tegner, 'both' = begge
+const coalRun = { view: 'coal', turn: null, timer: null };
+const coalData = () => (result?.charcoal?.length ? result.charcoal : null);
+/** Tegner kullet, og gir hvilke grupper som vises nå. */
+function drawCharcoal(ctx, paper) {
+  const coal = coalData();
+  if (!coal) return { lines: Infinity, dim: () => false };
+  const { view } = coalRun;
+  // Der kullet er lagt på, er blyanten svakere, så tegningen kan bedømmes
+  const now = { ...shownAt(coalRun.turn), dim: (l) => view === 'both' && l.turn <= now.coal };
+  now.hide = view === 'coal';
+  if (view !== 'lines' && now.coal > 0) ctx.drawImage(charcoalCanvas(coal, paper, now.coal), 0, 0, paper.widthMm, paper.heightMm);
+  // Lag etter tone har alle gruppene i seg: vis da midten av strekene i gruppene plotteren har kommet til
+  now.own = coalRun.turn != null && !result.layers.some((l) => l.turn);
+  if (now.own && !now.hide) {
+    ctx.beginPath();
+    for (const c of coal) if (c.group <= now.lines) for (const pl of c.polylines) pl.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.save();
+    ctx.strokeStyle = '#1c7ed6';
+    ctx.stroke();
+    ctx.restore();
+  }
+  return now;
+}
+function setCoalTurn(t) {
+  const coal = coalData();
+  const max = coal ? turnCount(coal) : 0;
+  coalRun.turn = t == null || t > max ? null : Math.max(1, t);
+  // Turene viser både strekene og kullet
+  if (coalRun.turn != null) coalRun.view = 'both';
+  if (coalRun.turn == null) stopCoal();
+  updateCoalTools();
+  requestRedraw();
+}
+function stopCoal() {
+  clearInterval(coalRun.timer);
+  coalRun.timer = null;
+}
+function playCoal() {
+  if (coalRun.timer) stopCoal();
+  else {
+    if (simRun.on) simStop();
+    setCoalTurn(coalRun.turn ?? 1);
+    coalRun.timer = setInterval(() => setCoalTurn(coalRun.turn + 1), 1400);
+  }
+  updateCoalTools();
+}
+function updateCoalTools() {
+  const coal = coalData();
+  document.getElementById('stage-tools').classList.toggle('has-coal', !!coal);
+  if (!coal) {
+    stopCoal();
+    coalRun.turn = null;
+    return;
+  }
+  const max = turnCount(coal);
+  if (coalRun.turn > max) coalRun.turn = null;
+  for (const b of document.querySelectorAll('[data-coal-view]')) {
+    b.classList.toggle('on', b.dataset.coalView === coalRun.view);
+    b.setAttribute('aria-pressed', String(b.dataset.coalView === coalRun.view));
+  }
+  document.getElementById('btn-coal-play').textContent = coalRun.timer ? tr('⏸ Pause') : tr('▶ Tur for tur');
+  const t = coalRun.turn == null ? null : turnOf(coalRun.turn);
+  document.getElementById('coal-info').textContent = !t
+    ? tr('Ferdig tegning')
+    : tr(t.plotter ? `Plotteren tegner gruppe ${t.group}` : `Du tegner gruppe ${t.group} med kull`);
+}
+
+/** Liste i panelet: hver gruppe med antall streker, bredde og hvor langt det er mellom dem. */
+function updateCoalBox() {
+  let box = document.getElementById('coal-box');
+  const layers = (result?.layers || []).filter((l) => l.turnInfo);
+  if (!layers.length) {
+    box?.remove();
+    return;
+  }
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'coal-box';
+    box.className = 'paint-key thread-box';
+    document.getElementById('gen-params')?.after(box);
+  }
+  box.innerHTML = '';
+  const h = document.createElement('div');
+  h.className = 'param-heading';
+  h.textContent = tr('Gruppene');
+  const ul = document.createElement('ul');
+  const mm = (v) => (Math.round(v * 10) / 10).toLocaleString(LANG_LOCALES[getLang()]);
+  for (const l of layers) {
+    const q = l.turnInfo;
+    const li = document.createElement('li');
+    const sw = document.createElement('i');
+    sw.className = 'swatch';
+    sw.style.background = l.color;
+    const b = document.createElement('b');
+    b.textContent = ` ${tr(`Gruppe ${l.turn}`)} `;
+    const txt = document.createElement('span');
+    txt.textContent = [
+      tr(`${q.count} streker`),
+      tr(q.minWidth === q.maxWidth ? `${mm(q.minWidth)} mm brede` : `${mm(q.minWidth)}–${mm(q.maxWidth)} mm brede`),
+      tr(q.gapTypical >= q.wantMm ? `vanligvis over ${mm(q.wantMm)} mm mellom dem` : `vanligvis ${mm(q.gapTypical)} mm mellom dem`),
+    ].join(' · ');
+    li.append(sw, b, txt);
+    ul.append(li);
+  }
+  box.append(h, ul);
+  const total = layers.reduce((a, l) => a + l.turnInfo.count, 0), crowded = layers.reduce((a, l) => a + l.turnInfo.crowded, 0);
+  if (total && crowded / total > 0.5) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = tr('Mange streker ligger nærmere hverandre enn du ønsker. Flere grupper, bredere streker eller et enklere bilde gir større avstand.');
+    box.append(p);
+  }
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = tr('Trykk «▶ Tur for tur» under tegningen for å se hvordan dere bytter på. Kullet vises bare på skjermen. Filen har bare de tynne blyantlinjene.');
+  box.append(explainBox(note));
+}
+
 // ---------------------------------------------------------------- simulering av plottet (steg 8)
 const simRun = { on: false, playing: false, last: 0, key: null, tl: null, dKey: null, density: null };
 const simActive = () => !!result && (simRun.on || (state.globals.playbackProgress ?? 100) < 100);
@@ -7298,6 +7491,9 @@ function simTick(ts) {
 }
 function simPlay() {
   if (!result) return;
+  stopCoal();
+  if (coalRun.turn != null) setCoalTurn(null);
+  updateCoalTools();
   simRun.on = true;
   if ((state.globals.playbackProgress ?? 100) >= 100) simSetProgress(0);
   simRun.playing = true;
@@ -8426,6 +8622,7 @@ function updateStageToolsVisibility() {
   el.classList.toggle('has-threads', thr);
   if (!thr && tool === 'threads') setTool('view');
   if (thr) updateThreadTools();
+  updateCoalTools();
   const lit = lightHome();
   el.classList.toggle('has-light', !!lit);
   if (!lit && tool === 'light') setTool('view');
@@ -8887,9 +9084,28 @@ function init() {
   bindHistoryControls();
   bindUiLevel();
   bindHelpToggle();
+  bindStageHelp();
   bindSettingsSearch();
   bindStackControls();
   bindStageTools();
+  document.getElementById('coal-view').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-coal-view]');
+    if (!b) return;
+    if (simRun.on) simStop();
+    coalRun.view = b.dataset.coalView;
+    updateCoalTools();
+    requestRedraw();
+  });
+  document.getElementById('btn-coal-prev').addEventListener('click', () => {
+    stopCoal();
+    const coal = coalData();
+    if (coal) setCoalTurn(coalRun.turn == null ? turnCount(coal) : coalRun.turn - 1);
+  });
+  document.getElementById('btn-coal-next').addEventListener('click', () => {
+    stopCoal();
+    setCoalTurn(coalRun.turn == null ? 1 : coalRun.turn + 1);
+  });
+  document.getElementById('btn-coal-play').addEventListener('click', playCoal);
   bindLanguage();
   bindPanelTop();
   bindTooltipToggle();
@@ -8937,6 +9153,10 @@ function applyLanguage(lang) {
   setLang(lang);
   document.documentElement.lang = lang;
   translateDocument();
+  if (result) {
+    updateCoalTools();
+    updateCoalBox();
+  }
   markGuideLang();
   showInstallHere();
   paintAlgoPlace();
