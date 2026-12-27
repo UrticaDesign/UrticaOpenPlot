@@ -3,6 +3,7 @@
 // prosjektfil (.qgs) som viser alt med riktige farger på riktig sted. Den samme zip-filen, eller lagene etter at de
 // er endret i QGIS, kan lastes opp igjen i Urtica OpenPlot og havner på samme sted på arket. DOM-fri.
 
+import { widthOf } from './penInfo.js';
 import { makeMapView } from './geoProjection.js';
 import { crsFromEpsg, utmEpsgFor } from './crs.js';
 import { slugify } from './moduleName.js';
@@ -122,7 +123,7 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
     const color = /^#[0-9a-f]{6}$/i.test(l.color || '') ? l.color.toLowerCase() : '#000000';
     const props = { urtica: isDecor ? 'pynt' : 'tegning', penn: l.layerIndex + 1, lag: name, farge: color };
     const features = lines.map((pl) => ({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: pl.map(lonLat) } }));
-    const o = { title: name, color, file: `${String(l.layerIndex + 1).padStart(2, '0')}_${slugify(name, 40) || 'lag'}` };
+    const o = { title: name, color, widthMm: widthOf(l, penWidthMm), file: `${String(l.layerIndex + 1).padStart(2, '0')}_${slugify(name, 40) || 'lag'}` };
     (isDecor ? decor : drawing).push(addVector(o, features));
   }
 

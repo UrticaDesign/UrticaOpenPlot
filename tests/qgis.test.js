@@ -137,6 +137,10 @@ test('tur-retur gjennom QGIS-filen: alt havner på samme sted på arket', async 
     const { result, generator, globals, mapData } = await drawn(deg);
     const files = exportQgis({ layers: result.layers, mapFrame: result.mapFrame, mapData, own: new Set(mapData.ways), title: 'Prøve', baseName: 'prove' });
     const qgs = files.find((f) => f.name === 'prove.qgs').data;
+    // Pennen med egen bredde får den bredden i QGIS også
+    const wide = exportQgis({ layers: result.layers.map((l, i) => (i ? l : { ...l, penWidthMm: 1.234 })), mapFrame: result.mapFrame, mapData, baseName: 'prove' });
+    assert.match(wide.find((f) => f.name === 'prove.qgs').data, /1\.234/);
+    assert.doesNotMatch(qgs, /1\.234/);
     for (const [, src] of qgs.matchAll(/<datasource>\.\/([^<]+)</g)) assert.ok(files.some((f) => f.name === src), src);
     for (const [, id] of qgs.matchAll(/<id>([^<]+)</g)) assert.ok(id.length > 10, 'QGIS hopper over korte id-er');
     const zip = buildZip(files);

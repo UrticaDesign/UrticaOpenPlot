@@ -2,7 +2,7 @@
 // Mal fra bilde: bildet deles i 3–8 malingsfarger, én per lag. Lyse, store flater males først
 // (også under de mørkere, så det ikke blir hvite glipper), mørke detaljer til slutt med en
 // smalere pensel. Strøkene følger formene, følger bildet eller ligger parallelt.
-// Dypping, skylling og tørkepauser styres av «Penntype, pensel og maling».
+// Dypping, skylling og tørkepauser styres av «Penner og lag».
 
 import { segmentImage, brushFill, boundaryPolylines, mixHint } from '../core/paintSegment.js';
 import { gaussianBlur } from '../core/imageFilters.js';
@@ -20,7 +20,7 @@ export const meta = {
   params: [
     { key: 'paintCount', label: 'Antall malingsfarger', type: 'range', min: 3, max: 8, step: 1, default: 5, help: 'Hver farge blir et eget lag med egen pensel og eget malingskar.' },
     { key: 'skipPaper', label: 'Lyseste farge er papiret (males ikke)', type: 'checkbox', default: true },
-    { key: 'resolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.4, max: 3, step: 0.05, default: 1 },
+    { key: 'resolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 1 },
     { key: 'presmoothing', label: 'Utjevning av bildet (blur)', type: 'range', min: 0, max: 6, step: 0.1, default: 1.5 },
     { key: 'cleanupRadius', label: 'Rydd bort små flekker (ruter)', type: 'range', min: 0, max: 6, step: 1, default: 2 },
     { key: 'minAreaMm2', label: 'Minste flate (mm²)', type: 'range', min: 0, max: 400, step: 1, default: 30 },

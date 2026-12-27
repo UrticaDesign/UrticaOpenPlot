@@ -4,6 +4,8 @@
 // Lagnavn starter med et tall ("1 Kontur") slik at iDraw/AxiDraw-utvidelsen i
 // Inkscape kan plotte ett lag om gangen med "Layers"-modus.
 
+import { widthOf } from './penInfo.js';
+
 const fmt = (v, d) => {
   const s = v.toFixed(d);
   // Fjern overflødige nuller for mindre filer
@@ -85,7 +87,7 @@ export function polylineToCurveData(pl, kind = 'smooth', decimals = 3) {
  * @param {object} o
  * @param {Array<{layerIndex:number,color:string,name?:string,polylines:Array<Array<[number,number]>>}>} o.layers
  * @param {{widthMm:number,heightMm:number,format:string,orientation:string}} o.paper
- * @param {number} [o.penWidthMm]
+ * @param {number} [o.penWidthMm]  Gjelder lag uten egen penWidthMm
  * @param {object} [o.meta]  Lagres i <metadata> som JSON for å kunne gjenskape verket.
  * @param {number} [o.decimals]
  */
@@ -126,7 +128,7 @@ export function exportSVG({ layers, paper, penWidthMm = 0.5, meta = null, decima
     const label = layer.pauseBefore ? `!${sp} ${n} ${name}` : `${n}${sp} ${name}`;
     lines.push(
       `  <g id="layer${n}" inkscape:groupmode="layer" inkscape:label="${escapeXml(label)}" ` +
-        `fill="none" stroke="${escapeXml(layer.color || '#000000')}" stroke-width="${fmt(penWidthMm, 3)}" ` +
+        `fill="none" stroke="${escapeXml(layer.color || '#000000')}" stroke-width="${fmt(widthOf(layer, penWidthMm), 3)}" ` +
         `stroke-linecap="round" stroke-linejoin="round">`
     );
     for (const pl of layer.polylines) {

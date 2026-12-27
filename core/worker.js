@@ -16,9 +16,11 @@ import { runPipeline } from './pipeline.js';
 let image = null;
 let mapData = null;
 let audioData = null;
+let seismicData = null;
 let modelData = null;
 let vectorData = null;
 let fontData = null;
+let designData = null;
 
 self.onmessage = (e) => {
   const msg = e.data;
@@ -31,16 +33,19 @@ self.onmessage = (e) => {
   if (msg.image !== undefined) image = msg.image;
   if (msg.mapData !== undefined) mapData = msg.mapData;
   if (msg.audioData !== undefined) audioData = msg.audioData;
+  if (msg.seismicData !== undefined) seismicData = msg.seismicData;
   if (msg.modelData !== undefined) modelData = msg.modelData;
   if (msg.vectorData !== undefined) vectorData = msg.vectorData;
   if (msg.fontData !== undefined) fontData = msg.fontData;
+  if (msg.designData !== undefined) designData = msg.designData;
   try {
     const result = runPipeline({
       generator: getGenerator(msg.generatorId),
       params: msg.params,
       stack: toStack(msg.stack),
       globals: msg.globals,
-      inputs: { image, mapData, audioData, modelData, vectorData, fontData },
+      inputs: { image, mapData, audioData, modelData, vectorData, fontData, designData, seismicData },
+      getGenerator,
       onProgress: (value) => self.postMessage({ type: 'progress', jobId, value }),
     });
     self.postMessage({ type: 'result', jobId, result });
