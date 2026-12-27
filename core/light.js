@@ -2,6 +2,8 @@
 // Lys og skygge: hvor mørk en flate er når lyset kommer fra en bestemt retning, og streker som viser det.
 // Brukes av mønstrene som har form i rommet. DOM-fri.
 
+import { LOOSE_LABELS, LOOSE_STYLES } from './looseStrokes.js';
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /**
@@ -29,7 +31,7 @@ export function lightFields(when = () => true, { shade = 'none' } = {}) {
   const on = (p) => when(p) && isLit(p);
   return [
     { type: 'heading', label: 'Lys og skygge' },
-    { key: 'shade', label: 'Skyggelegging', type: 'select', options: ['none', 'form', 'straight', 'cross', 'dots'], labels: { none: 'Ingen', form: 'Streker som følger formen', straight: 'Rette streker', cross: 'Krysskravering', dots: 'Prikker' }, default: shade, showIf: when, help: 'Der flaten vender bort fra lyset, blir strekene tettere. Trykk «☀ Lys» på tegningen for å dra lyskilden dit du vil.' },
+    { key: 'shade', label: 'Skyggelegging', type: 'select', options: ['none', 'form', 'straight', 'cross', 'dots', ...LOOSE_STYLES], labels: { none: 'Ingen', form: 'Streker som følger formen', straight: 'Rette streker', cross: 'Krysskravering', dots: 'Prikker', ...LOOSE_LABELS }, default: shade, showIf: when, help: 'Der flaten vender bort fra lyset, blir strekene tettere. Trykk «☀ Lys» på tegningen for å dra lyskilden dit du vil.' },
     { key: 'lightDeg', label: 'Lyset kommer fra (°)', type: 'range', min: 0, max: 359, step: 1, default: 315, showIf: on, help: '0 er rett ovenfra på arket, 90 er fra høyre, 180 er nedenfra og 270 er fra venstre.' },
     { key: 'lightHeightDeg', label: 'Høyde på lyset (°)', type: 'range', min: 5, max: 90, step: 1, default: 40, showIf: on, help: 'Lavt lys gir lange, tydelige skygger. 90 er rett mot arket.' },
     { key: 'shadePct', label: 'Styrke på skyggen (%)', type: 'range', min: 10, max: 200, step: 5, default: 100, showIf: on },
