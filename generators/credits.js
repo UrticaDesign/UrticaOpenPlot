@@ -369,7 +369,7 @@ export const ALGO_CREDITS = {
   pantograph: [['Pantograf: Christoph Scheiner (1603)', W('Pantograph')], ['Eidograf: William Wallace (1821)', W('Eidograph')]],
   curveTracer: [['Integraf: Bruno Abdank-Abakanowicz', W('Integraph')], ['mathsinstruments.me.uk: «Integraph». Fakta om hvordan den virker (Coriolis, Coradi).', 'https://mathsinstruments.me.uk/page100.html'], ['Science Museum Group: cymagrafen til Robert Willis', 'https://collection.sciencemuseumgroup.org.uk/objects/co60210/cymagraph']],
   harmonicSynth: [['Albert A. Michelson og Samuel W. Stratton: harmonisk analysator (1898)', W('Harmonic_analyser')], ['Joseph Fourier: Fourier-rekker', W('Fourier_series')]],
-  tideMachine: [['Lord Kelvin (William Thomson): tidevannsmaskin (1872)', W('Tide-predicting_machine')], ['Teorien om tidevannet og syklusene (Doodson, Schureman)', W('Theory_of_tides')], ['Jean Meeus: «Astronomical Algorithms» (månens og solens middelplass)', W('Jean_Meeus')]],
+  tideMachine: [['Tidevannstall for steder i Norge: © Kartverket (CC BY 4.0)', 'https://vannstand.kartverket.no/tideapi_no.html'], ['Lord Kelvin (William Thomson): tidevannsmaskin (1872)', W('Tide-predicting_machine')], ['Teorien om tidevannet og syklusene (Doodson, Schureman)', W('Theory_of_tides')], ['Jean Meeus: «Astronomical Algorithms» (månens og solens middelplass)', W('Jean_Meeus')]],
   faraday: [['Michael Faraday (1831): stående bølger i væsker som rister', W('Faraday_wave')], ['W. S. Edwards og S. Fauve: «Patterns and quasi-patterns in the Faraday experiment» (1994)', 'https://data-ww3.ifremer.fr/BIB/Edwards_Fauve_JFM1994.pdf'], ['Cymatikk: Hans Jenny', W('Cymatics')]],
   eidophone: [['Margaret Watts Hughes: eidofonen (1885)', W('Megan_Watts_Hughes')], ['Rob Mullender-Ross: «Picturing a Voice» (The Public Domain Review, 2019)', 'https://publicdomainreview.org/essay/picturing-a-voice-margaret-watts-hughes-and-the-eidophone'], ['Svingninger på en rund membran', W('Vibrations_of_a_circular_membrane')]],
   sandTable: [['Bruce Shapiro: kinetiske sandbord og Sisyphus', 'https://makezine.com/article/craft/gorgeous-kinetic-table-art-bruce-shapiro/'], ['Inspirasjon: Sandify (mønstre for sandbord, åpen kildekode)', 'https://github.com/jeffeb3/sandify'], ['Helge von Koch: snøfnuggkurven (1904)', W('Koch_snowflake')]],
@@ -390,6 +390,7 @@ export const ALGO_CREDITS = {
 
 /** Felles motorer som brukes av mange algoritmer. */
 export const ENGINE_CREDITS = [
+  ['Mei-Ko Kwan: postbudproblemet (1962). Brukt til «Én lang linje», som finner hvilke streker pennen må tegne to ganger', W('Chinese_postman_problem')],
   ['Tommy Ettinger: Mulberry32 tilfeldighetsgenerator (CC0, fri bruk)', 'https://gist.github.com/tommyettinger/46a874533244883189143505d203312c'],
   ['Cohen–Sutherland linjeklipping (1967)', W('Cohen%E2%80%93Sutherland_algorithm')],
   ['Ramer–Douglas–Peucker forenkling av linjer (1972–73)', W('Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm')],

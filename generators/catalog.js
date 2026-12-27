@@ -321,7 +321,7 @@ export const DESCRIPTIONS = {
   pantograph: 'Kopierer et motiv i mindre målestokk, snudd eller speilvendt. Pantograf og eidograf.',
   curveTracer: 'Følg en kurve og se den bli rundere, eller tegn profilen til lister og buer (cymograf).',
   harmonicSynth: 'Mange myke bølger legges sammen til firkanter, tagger og interferens (Fourier-synthesizer).',
-  tideMachine: 'Flo og fjære fra månen og solen, for datoene du velger. Eksempler, ikke for bruk til sjøs.',
+  tideMachine: 'Flo og fjære fra månen og solen, for datoene du velger. Steder i Norge og eksempler. Ikke til sjøs.',
   faraday: 'Ruter, sekskanter og stjerner på vann som rister av lyd (cymatikk, Faraday-bølger).',
   eidophone: 'Blomster og stjerner av toner, slik en stemme former pulver på en membran.',
   sandTable: 'En kule som ruller i sand uten å løftes. Hele tegningen er én linje.',

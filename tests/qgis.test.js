@@ -137,6 +137,9 @@ test('tur-retur gjennom QGIS-filen: alt havner på samme sted på arket', async 
     const { result, generator, globals, mapData } = await drawn(deg);
     const files = exportQgis({ layers: result.layers, mapFrame: result.mapFrame, mapData, own: new Set(mapData.ways), title: 'Prøve', baseName: 'prove' });
     const qgs = files.find((f) => f.name === 'prove.qgs').data;
+    // Kart og tekst som er samlet på én penn, er en tegning og ikke pynt som skjules i QGIS
+    const one = exportQgis({ layers: [{ ...result.layers[0], baseName: 'Kartinfo', mergedFrom: [{}, {}] }], mapFrame: result.mapFrame, mapData, baseName: 'prove' });
+    assert.match(one.find((f) => /^lag\/01_/.test(f.name)).data, /"urtica":"tegning"/);
     // Pennen med egen bredde får den bredden i QGIS også
     const wide = exportQgis({ layers: result.layers.map((l, i) => (i ? l : { ...l, penWidthMm: 1.234 })), mapFrame: result.mapFrame, mapData, baseName: 'prove' });
     assert.match(wide.find((f) => f.name === 'prove.qgs').data, /1\.234/);

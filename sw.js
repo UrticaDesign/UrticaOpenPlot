@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'f09783e42b9b';
+const VERSION = '5a70f9162cc1';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-88bfe1aeebf4';
+const GUIDE = 'urtica-openplot-guide-faacfa1dabef';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -41,6 +41,7 @@ const FILES = ["./",
   "core/connectDetails.js",
   "core/convex.js",
   "core/crackNet.js",
+  "core/crs.js",
   "core/cultureDemo.js",
   "core/culturePhoto.js",
   "core/customShape.js",
@@ -66,6 +67,8 @@ const FILES = ["./",
   "core/fontOutline.js",
   "core/frame.js",
   "core/geoProjection.js",
+  "core/gisExport.js",
+  "core/gisImport.js",
   "core/globalFill.js",
   "core/glyphText.js",
   "core/graining.js",
@@ -110,10 +113,12 @@ const FILES = ["./",
   "core/marchingSquares.js",
   "core/mesh3d.js",
   "core/miniseed.js",
+  "core/mobileLayout.js",
   "core/moduleName.js",
   "core/naturalDemo.js",
   "core/naturePattern.js",
   "core/noise.js",
+  "core/oneLine.js",
   "core/optimizer.js",
   "core/osmData.js",
   "core/overlap.js",
@@ -182,6 +187,7 @@ const FILES = ["./",
   "core/spiderWeb.js",
   "core/splitPhoto.js",
   "core/splitPlot.js",
+  "core/sqliteReader.js",
   "core/starCatalog.js",
   "core/starData.js",
   "core/starts.js",
@@ -199,6 +205,7 @@ const FILES = ["./",
   "core/thinDemo.js",
   "core/thinSection.js",
   "core/thinSlide.js",
+  "core/tideHarbours.js",
   "core/tides.js",
   "core/tiles.js",
   "core/toneBrush.js",
@@ -323,6 +330,7 @@ const FILES = ["./",
   "generators/physarum.js",
   "generators/pintograph.js",
   "generators/preciseLines.js",
+  "generators/qgisMap.js",
   "generators/reactionDiffusion.js",
   "generators/reliefMap.js",
   "generators/rhythm.js",
@@ -549,7 +557,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=88bfe1aeebf4', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=faacfa1dabef', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

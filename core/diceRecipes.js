@@ -123,6 +123,8 @@ export const DICE_RECIPES = {
     { tide: of('daily', 'shallow'), layout: 'days', days: [54, 62], heightMm: [11, 16] },
     { tide: of('mixed', 'daily'), layout: 'ring', days: 365, perTurn: 29.5 },
     { tide: of('mixed', 'semi'), layout: 'strip', days: of(45, 60), rows: of(6, 7) },
+    { when: { tide: 'harbour' }, tide: 'harbour', layout: 'days', days: [54, 62], heightMm: [11, 16] },
+    { when: { tide: 'harbour' }, tide: 'harbour', layout: 'ring', days: 365, perTurn: 29.5 },
   ] },
   guilloche: { sets: [
     { baseShape: 'circle', waveType: 'trochoid', bands: 3, strandCount: [8, 11], waveFrequency: of(36, 48, 60), bandWidthMm: [12, 16], envelopeLobes: of(6, 8, 12), loopSize: [0.5, 0.7] },

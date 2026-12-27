@@ -15,6 +15,7 @@ export const CONSTITUENTS = {
   M2: { phase: (t, a) => 2 * t + 2 * a.h - 2 * a.s, f: (N) => 1 - 0.037 * Math.cos(N), u: (N) => -2.1 * Math.sin(N) },
   S2: { phase: (t) => 2 * t },
   N2: { phase: (t, a) => 2 * t + 2 * a.h - 3 * a.s + a.p, f: (N) => 1 - 0.037 * Math.cos(N), u: (N) => -2.1 * Math.sin(N) },
+  K2: { phase: (t, a) => 2 * t + 2 * a.h, f: (N) => 1.024 + 0.286 * Math.cos(N), u: (N) => -17.7 * Math.sin(N) },
   K1: { phase: (t, a) => t + a.h + 90, f: (N) => 1.006 + 0.115 * Math.cos(N), u: (N) => -8.9 * Math.sin(N) },
   O1: { phase: (t, a) => t - 2 * a.s + a.h + 270, f: (N) => 1.009 + 0.187 * Math.cos(N), u: (N) => 10.8 * Math.sin(N) },
   M4: { phase: (t, a) => 4 * t + 4 * a.h - 4 * a.s, f: (N) => (1 - 0.037 * Math.cos(N)) ** 2, u: (N) => -4.2 * Math.sin(N) },

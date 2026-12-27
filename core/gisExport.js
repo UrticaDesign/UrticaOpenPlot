@@ -118,7 +118,8 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
     const lines = l.polylines.filter((pl) => pl.length >= 2);
     if (!lines.length) continue;
     const base = l.baseName || l.name || '';
-    const isDecor = DECOR.has(base);
+    // «Én lang linje» og «Ensfarget design» kan ha samlet kartet og teksten i ett lag: da er det en tegning
+    const isDecor = DECOR.has(base) && !(l.mergedFrom?.length > 1);
     const name = l.name || `${tr('Lag')} ${l.layerIndex + 1}`;
     const color = /^#[0-9a-f]{6}$/i.test(l.color || '') ? l.color.toLowerCase() : '#000000';
     const props = { urtica: isDecor ? 'pynt' : 'tegning', penn: l.layerIndex + 1, lag: name, farge: color };
