@@ -8976,4 +8976,6 @@ export const DE = [
 "GBIF: „Eucyrtidium cranoides“ auf Haeckels Tafel steht heute als Theopilium cranoides in einer Checkliste in GBIF. Für „Eucyrtidium carinatum“ wurde in WoRMS und GBIF kein neuerer Name gefunden, daher wird der Name auf der Tafel verwendet.",
 "Zusammenhängende Linien: ganzer Umriss und ganze Ringe",
 "Auf Haeckels Strichblatt sind die Rippen von Amphicoryna nur helle Flächen ohne Strich. Deshalb sind sie nicht gezeichnet. Die Radiolarien haben eine Wahl für zusammenhängende Linien: Dann wird der äußere Umriss als ein ganzer Strich entlang der Kante der Schale im Scan gezeichnet, und fast geschlossene Ringe werden geschlossen.",
+"Schatten als Punkte",
+"Die Punkte liegen dort, wo das Original dunkel ist, dichter je dunkler, so wie mit der Feder gepunktet wird. Sie liegen in einer eigenen Ebene. Verwende einen dünnen Stift.",
 ];

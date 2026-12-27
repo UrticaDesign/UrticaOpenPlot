@@ -8976,4 +8976,6 @@ export const EN = [
 "GBIF: “Eucyrtidium cranoides” on Haeckel’s plate is listed today as Theopilium cranoides in a checklist in GBIF. For “Eucyrtidium carinatum” no newer name was found in WoRMS or GBIF, so the name on the plate is used.",
 "Continuous lines: whole outline and whole rings",
 "On Haeckel’s line sheet the ribs of Amphicoryna are only light areas without a line. That is why they are not drawn. The radiolarians have a choice for continuous lines: the outer outline is then drawn as one whole line along the edge of the shell in the scan, and rings that are almost closed are closed.",
+"Shadow as dots",
+"The dots lie where the original is dark, denser the darker it is, the way stippling with a pen is done. They are in a layer of their own. Use a thin pen.",
 ];

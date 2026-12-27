@@ -81,6 +81,7 @@ export const meta = {
     { key: 'plateJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 8, step: 0.1, default: 1, showIf: (p) => p.plateJoin === 'near' || p.plateJoin === 'whole' },
     { key: 'plateShade', label: 'Svake skygger fra originalen', type: 'checkbox', default: true, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone, help: 'Den myke tonen i originalen tegnes som fin skravering i sitt eget lag: tettere der originalen er mørkere. Selve strekene endres ikke.' },
     { key: 'plateShadeMm', label: 'Avstand mellom skyggestrekene (mm, tett ← → glissent)', type: 'range', min: 0.3, max: 2.5, step: 0.1, default: 1, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone && p.plateShade !== false },
+    { key: 'plateDots', label: 'Skygge som prikker', type: 'checkbox', default: false, noRandom: true, showIf: (p) => !!DATA[p.motif]?.dots?.length, help: 'Prikkene ligger der originalen er mørk, tettere jo mørkere, slik prikketegning med penn gjøres. De ligger i sitt eget lag. Bruk en tynn penn.' },
     { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
     { key: 'plateStrokes', label: 'Strekene inni motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0 && p.plateOutline !== false, help: 'Uten dem tegnes bare omrisset, som en silhuett.' },
   ],
@@ -114,9 +115,17 @@ export function generate({ boundsMm: b, params: p }) {
   const edge = new Set(whole ? d.edge : []), rings = new Set(mode === 'whole' && d.rings ? d.rings : []);
   const lines = strokes.map((s, i) => (kept[i] && !edge.has(i) ? place(rings.has(i) ? [...s, s[0], s[1]] : s) : null)).filter(Boolean);
   if (whole && !(hasOutline && p.plateStrokes === false)) lines.unshift(place(d.contour));
+  // Den tykke, mørke siden av hver pore i et gitterskall, sporet som egen strek innenfor ringen
+  if (d.rims && least <= 0.025 * Math.max(d.w, d.h)) lines.push(...d.rims.map(place));
   // Forbindelsene over hull (Urtica 27. des.): der skannet viser blekk, og etter valg der en løs ende peker mot en strek
   const bridge = (j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]];
   const joins = pickJoins(d, mode === 'whole' ? 'near' : mode, kept.map((on, i) => on && !edge.has(i)), (p.plateJoinMm ?? 1) / k).map(bridge);
+  // Skygge som prikker der tonen i skannet er mørk. Hver prikk er en ørliten strek, så pennen setter et punkt.
+  const dots = [];
+  if (p.plateDots === true && d.dots) for (let i = 0; i < d.dots.length; i += 2) {
+    const x = x0 + d.dots[i] * k, y = y0 + d.dots[i + 1] * k;
+    dots.push([[x, y], [x + 0.12, y]]);
+  }
   const shade = SHADOWS_OFFERED && d.tone && p.plateShade !== false ? shadeLines(d, k, x0, y0, p.plateShadeMm ?? 1) : [];
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
   // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene
@@ -124,7 +133,7 @@ export function generate({ boundsMm: b, params: p }) {
   const outline = hasOutline ? d.outline.map(place) : [];
   const extra = [
     { layerIndex: 2, name: 'Forbindelser over hull', color: '#c0392b', polylines: joins },
-    { layerIndex: 3, name: 'Skygger', color: '#111111', polylines: shade },
+    { layerIndex: 3, name: 'Skygger', color: '#111111', polylines: shade.length ? shade : dots },
   ].filter((l) => l.polylines.length);
   if (!outline.length) return [{ layerIndex: 0, name: 'Streker fra plansjen', color: '#111111', polylines: lines, plate }, ...extra];
   return [

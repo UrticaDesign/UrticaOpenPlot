@@ -41,9 +41,9 @@ PLATES = {
     'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True, clean=True, skip=[(206, 246, 234, 290)]),
     'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900,
                         needles=[(710, 700, 330), (510, 260, 190), (910, 250, 190)]),
-    'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(128, 345, 680, 1180), clean=True, open=3, low=8, silhouette=14),
-    'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3, low=8, silhouette=14),
-    'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3, low=8, silhouette=14),
+    'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(128, 345, 680, 1180), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
+    'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
+    'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 3848), shade=True, clean=True, skip=[(226, 570, 277, 620), (150, 0, 196, 48)]),
 }
 
@@ -106,8 +106,56 @@ def build_clean(pid, cfg, scans, root, up=3, high=45):
         keep[y0:y1, x0:x1] = False
         shell[y0:y1, x0:x1] = False
     grow = lambda m: np.asarray(Image.fromarray(m).resize(rgb.size, Image.NEAREST))
-    lines, groups, joins, loose = trace(rgb, False, low, high, 0, grow(keep), far=40 * up, shortest=cfg.get('shortest', 8) * up, tol=0.35 * up, speck=18 * up * up, thick=12 * up,
-                                        snap=3 * up, gap=12 * up, cone=0.5, proof=0.5, groups=True, hat=hat, lonely=(30 * up, 9 * up))
+    args = dict(far=40 * up, shortest=cfg.get('shortest', 8) * up, tol=0.35 * up, speck=18 * up * up, thick=12 * up,
+                snap=3 * up, gap=12 * up, cone=0.5, proof=0.5, groups=True, hat=hat, lonely=(30 * up, 9 * up))
+    lines, groups, joins, loose = trace(rgb, False, low, high, 0, grow(keep), **args)
+    rims = []
+    if cfg.get('pores'):
+        # Porene i et gitterskall (koordinatoren 27. des. 22:19): hver pore har en tykk, mørk side i originalen. Den
+        # tegnes som en egen buet strek innenfor ringen, der blekket er tykkere enn ringen ellers. De svake kantene av
+        # tonen inne i porene ga korte stumper som så ut som feil: de tas bort i en ny sporing.
+        from skimage import draw
+        ink3 = filters.apply_hysteresis_threshold(hat, low, high)
+        half = ndi.distance_transform_edt(ink3)
+        inside = np.zeros(hat.shape, bool)
+        ringed = []
+        for st in lines:
+            length = float(np.hypot(*np.diff(st, axis=0).T).sum())
+            if len(st) >= 5 and np.hypot(*(st[0] - st[-1])) <= min(0.35 * length, 20 * up) and length < 260 * up:
+                rr, cc = draw.polygon(st[:, 1], st[:, 0], hat.shape)
+                inside[rr, cc] = True
+                ringed.append(st)
+        inside = ndi.binary_erosion(inside, iterations=2 * up)
+        at = lambda a, x, y: a[np.clip(np.round(y).astype(int), 0, a.shape[0] - 1), np.clip(np.round(x).astype(int), 0, a.shape[1] - 1)]
+        faint = lambda arr: bool(at(inside, arr[:, 0], arr[:, 1]).all() and at(hat, arr[:, 0], arr[:, 1]).mean() < cfg['pores'])
+        lines, groups, joins, loose = trace(rgb, False, low, high, 0, grow(keep), drop=faint, **args)
+        widths = []
+        dense = []
+        for st in ringed:
+            seg = np.hypot(*np.diff(st, axis=0).T)
+            t = np.concatenate([[0], np.cumsum(seg)])
+            u = np.linspace(0, t[-1], max(8, int(t[-1] / 2)))
+            pts = np.column_stack([np.interp(u, t, st[:, 0]), np.interp(u, t, st[:, 1])])
+            # halve bredden av blekket på tvers av streken: største verdi like ved
+            w = ndi.maximum_filter(half, size=2 * up + 1)[np.clip(pts[:, 1].round().astype(int), 0, hat.shape[0] - 1), np.clip(pts[:, 0].round().astype(int), 0, hat.shape[1] - 1)]
+            dense.append((pts, w))
+            widths.append(w)
+        base = float(np.median(np.concatenate(widths))) if widths else 0
+        for pts, w in dense:
+            mid = pts.mean(axis=0)
+            thick = ndi.binary_closing(ndi.binary_opening(w > 1.3 * base, iterations=2), iterations=3)
+            lab, n = ndi.label(thick)
+            for k in range(1, n + 1):
+                idx = np.nonzero(lab == k)[0]
+                if len(idx) < 14:
+                    continue
+                seg = pts[idx]
+                away = mid - seg
+                away /= np.maximum(np.hypot(away[:, 0], away[:, 1]), 1e-6)[:, None]
+                # tykkelsen avtar mot endene, så den indre streken møter ringen i begge ender
+                grow_in = ndi.gaussian_filter1d(np.clip(2 * (w[idx] - base), 0, None), 2)
+                grow_in[0] = grow_in[-1] = 0
+                rims.append(np.round(measure.approximate_polygon(seg + away * grow_in[:, None], 0.3 * up)).astype(int))
     # En ring som er lukket i skannet, skal være én lukket strek (Urtica: strekene skal møtes). Sporingen mister ofte et
     # lite stykke på den lyse siden av en pore. Små åpninger lukkes, større bare der skannet viser blekk i åpningen.
     for i, st in enumerate(lines):
@@ -149,7 +197,34 @@ def build_clean(pid, cfg, scans, root, up=3, high=45):
         gap = float(np.hypot(*(st[0] - st[-1])))
         if len(st) >= 4 and 1 <= gap <= min(0.35 * length, 20 * up):
             rings.append(i)
-    write(pid, cfg, root, rgb, small, [], lines, [], groups, joins, loose, tone, {'contour': contour.flatten().tolist() if contour is not None else None, 'edge': edge, 'rings': rings})
+    dots = []
+    if cfg.get('dots'):
+        # Skygge som prikker (forsøk vist til Urtica 27. des. 22:15): prikkene ligger der tonen i skannet er mørk, tettere
+        # jo mørkere, slik prikketegning med penn gjøres. Tonen leses uten strekene. Avstanden styres av en Poisson-skive.
+        g = np.asarray(small).astype(np.float32).min(axis=2)
+        inkd = ndi.binary_dilation(ink, iterations=1)
+        near_i = ndi.distance_transform_edt(inkd, return_distances=False, return_indices=True)
+        soft = ndi.gaussian_filter(g[near_i[0], near_i[1]], 1.2)
+        paper = float(np.median(g[~ndi.binary_dilation(shell, iterations=10)]))
+        darkest = float(np.percentile(soft[shell], 3))
+        t = np.clip((paper - 6 - soft) / max(paper - 6 - darkest, 1), 0, 1) * ndi.binary_erosion(shell, iterations=1)
+        t[inkd] = 0
+        rng = np.random.default_rng(5)
+        rmin, rmax, cut = 1.3, 6.0, 0.12
+        cell = rmin / math.sqrt(2)
+        grid = {}
+        cand = np.column_stack(np.nonzero(t > cut))
+        rng.shuffle(cand)
+        for _ in range(3):
+            for y, x in cand:
+                fx, fy = x + rng.random() - .5, y + rng.random() - .5
+                r = rmax - (rmax - rmin) * ((t[y, x] - cut) / (1 - cut)) ** 0.8
+                cx, cy, k = int(fx / cell), int(fy / cell), int(r / cell) + 1
+                if all((px - fx) ** 2 + (py - fy) ** 2 >= ((r + pr) / 2) ** 2
+                       for j in range(cy - k, cy + k + 1) for i in range(cx - k, cx + k + 1) for px, py, pr in grid.get((i, j), ())):
+                    grid.setdefault((cx, cy), []).append((fx, fy, r))
+                    dots += [int(round(fx * up)), int(round(fy * up))]
+    write(pid, cfg, root, rgb, small, [], lines, [], groups, joins, loose, tone, {'dots': dots, 'contour': contour.flatten().tolist() if contour is not None else None, 'edge': edge, 'rings': rings, 'rims': [r.flatten().tolist() for r in rims]})
 
 
 def build_key(pid, cfg, scans, root):
@@ -269,6 +344,8 @@ def write(pid, cfg, root, rgb, picture, edge, lines, rays, groups, joins, loose,
                 f'// groups: hvilken sammenhengende gruppe hver strek i lines hører til (streker som møtes).\n'
                 f'// joins: forbindelser der skannet viser blekk [x, y, x, y, strek, strek] · near: løse ender som peker mot en strek [.., avstand]\n'
                 f'// contour: hele det ytre omrisset som én lukket strek · edge: strekene det erstatter · rings: nesten lukkede ringer (bare noen motiver)\n'
+                f'// dots: skygge som prikker [x, y, x, y, …] der tonen i skannet er mørk\n'
+                f'// rims: den tykke, mørke siden av hver pore som egen strek innenfor ringen (bare gitterskall)\n'
                 f'// tone: de svake skyggene i motivet, et rutenett med ett siffer per rute (0 = lyst, 9 = mørkest). Ikke rediger for hånd.\n'
                 f'export default {json.dumps(data, separators=(",", ":"))};\n')
     small = picture.copy()

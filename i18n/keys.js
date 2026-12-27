@@ -8977,4 +8977,6 @@ export const KEYS = [
 "GBIF: «Eucyrtidium cranoides» på Haeckels tavle står i dag som Theopilium cranoides i en sjekkliste i GBIF. For «Eucyrtidium carinatum» ble det ikke funnet noe nyere navn i WoRMS eller GBIF, så navnet på tavlen er brukt.",
 "Sammenhengende linjer: helt omriss og hele ringer",
 "På Haeckels strekark er ribbene på Amphicoryna bare lyse felt uten strek. Derfor er de ikke tegnet. Radiolariene har et valg for sammenhengende linjer: da tegnes det ytre omrisset som én hel strek langs kanten av skallet i skannet, og ringer som nesten er lukket, lukkes.",
+"Skygge som prikker",
+"Prikkene ligger der originalen er mørk, tettere jo mørkere, slik prikketegning med penn gjøres. De ligger i sitt eget lag. Bruk en tynn penn.",
 ];
