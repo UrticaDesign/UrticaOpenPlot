@@ -5,6 +5,7 @@
 // core/plates/. Et lite bilde av originalen (assets/plates/) kan vises bak tegningen med «🖼 Vis bildet».
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
+import { groupLengths, pickJoins, shadeLines } from '../core/tracedPlate.js';
 import amphicoryna from '../core/plates/amphicoryna.js';
 import caranx from '../core/plates/caranx.js';
 import globigerina from '../core/plates/globigerina.js';
@@ -78,60 +79,6 @@ export const meta = {
 /** Oppsett fra den første prøven får motivet som svarer til det gamle navnet. */
 export const upgradeParams = (p) => (OLD_NAMES[p.motif] ? { ...p, motif: OLD_NAMES[p.motif] } : p);
 
-const lengths = new Map();
-/** Lengden av hver strek, lagt sammen for gruppen den hører til (streker som møtes). Regnet én gang per motiv. */
-function groupLengths(motif, d) {
-  if (!lengths.has(motif)) {
-    const own = d.lines.map((s) => {
-      let sum = 0;
-      for (let i = 2; i < s.length; i += 2) sum += Math.hypot(s[i] - s[i - 2], s[i + 1] - s[i - 1]);
-      return sum;
-    });
-    const total = [];
-    own.forEach((len, i) => { total[d.groups[i]] = (total[d.groups[i]] || 0) + len; });
-    lengths.set(motif, own.map((_, i) => total[d.groups[i]]));
-  }
-  return lengths.get(motif);
-}
-
-/** Tonen i motivet (0–1) i et punkt gitt i motivets bildepunkter, jevnet ut mellom rutene. */
-function toneAt(d, x, y) {
-  const t = d.tone;
-  const u = (x / d.w) * t.w - 0.5, v = (y / d.h) * t.h - 0.5;
-  const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
-  const at = (a, b) => (a < 0 || b < 0 || a >= t.w || b >= t.h ? 0 : t.levels.charCodeAt(b * t.w + a) - 48);
-  return ((at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv) / 9;
-}
-
-// Skyggene: tre sett rette streker. Det første dekker alt som har tone, det andre ligger mellom dem i mørkere
-// partier, og det tredje krysser i de mørkeste. Tonen kommer fra skannet (d.tone), ingenting er funnet på.
-const SHADES = [{ deg: 45, shift: 0, over: 0.29 }, { deg: 45, shift: 0.5, over: 0.56 }, { deg: -45, shift: 0, over: 0.8 }];
-
-function shadeLines(d, k, x0, y0, gapMm) {
-  const out = [];
-  const w = d.w * k, h = d.h * k, step = 0.25, gap = Math.max(0.2, gapMm);
-  for (const { deg, shift, over } of SHADES) {
-    const a = (deg * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
-    const reach = Math.abs(w * nx) + Math.abs(h * ny), long = Math.hypot(w, h);
-    for (let c = -reach / 2 + shift * gap; c <= reach / 2; c += gap) {
-      let run = null;
-      for (let t = -long / 2; t <= long / 2 + step; t += step) {
-        const x = w / 2 + nx * c + dx * t, y = h / 2 + ny * c + dy * t;
-        const dark = x >= 0 && y >= 0 && x <= w && y <= h && toneAt(d, x / k, y / k) > over;
-        if (dark) {
-          if (!run) run = [[x0 + x, y0 + y], null];
-          run[1] = [x0 + x, y0 + y];
-        } else if (run) {
-          if (Math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) >= 0.6) out.push(run);
-          run = null;
-        }
-      }
-      if (run && Math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) >= 0.6) out.push(run);
-    }
-  }
-  return out;
-}
-
 export function generate({ boundsMm: b, params: p }) {
   const motif = DATA[p.motif] ? p.motif : OLD_NAMES[p.motif] || 'megalops';
   const d = DATA[motif];
@@ -154,9 +101,7 @@ export function generate({ boundsMm: b, params: p }) {
   // Forbindelsene over hull (Urtica 27. des.): der skannet viser blekk, og etter valg der en løs ende peker mot en strek
   const mode = ['scan', 'ink', 'near'].includes(p.plateJoin) ? p.plateJoin : 'ink';
   const bridge = (j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]];
-  const both = (j) => kept[j[4]] && kept[j[5]];
-  const joins = mode === 'scan' ? [] : d.joins.filter(both).map(bridge);
-  if (mode === 'near') joins.push(...d.near.filter((j) => both(j) && j[6] * k <= (p.plateJoinMm ?? 1)).map(bridge));
+  const joins = pickJoins(d, mode, kept, (p.plateJoinMm ?? 1) / k).map(bridge);
   const shade = d.tone && p.plateShade !== false ? shadeLines(d, k, x0, y0, p.plateShadeMm ?? 1) : [];
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
   // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene
