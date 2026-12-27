@@ -274,7 +274,7 @@ export const DESCRIPTIONS = {
   rockArt: 'Skip, dyr, hjul og mennesker hugget eller malt på berg. Regnes ut, eller leses fra et foto.',
   coins: 'Gamle mynter og gullsmykker med motiv, perler og din egen tekst. Regnes ut, eller leses fra et foto.',
   woodCarving: 'Karveskurd, bladranker, dyr i slyng og flettede bånd. Regnes ut, eller leses fra et foto.',
-  statues: 'Byster, dyr, søyler og urner i streker som et kobberstikk. Regnes ut, eller leses fra et foto.',
+  statues: 'Ekte skulpturer i streker som et kobberstikk, tegnet fra frie foto. Eller les en statue fra ditt eget foto.',
   paintings: 'Bilder i penselstrøk, eller konturer og felt som på en vegg. Hver farge får sitt lag. Regnes ut, eller fra foto.',
   latticework: 'Porter i smijern, blyglass, rosevinduer og blonder, med farger i feltene. Regnes ut, eller fra et foto.',
   cones: 'Kongler fra gran, furu og andre trær, lukket eller åpne, sett fra siden eller fra enden.',

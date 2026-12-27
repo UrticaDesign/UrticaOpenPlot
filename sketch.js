@@ -835,7 +835,7 @@ const WOOD_TESTS = [
   { cut: 'carving', name: 'Testbilde av malte figurer', make: () => cultureDemo('paintedElk'), photoIs: 'paint' },
   { cut: 'coin', name: 'Testbilde av en mynt', make: () => cultureDemo('shipCoin') },
   { cut: 'woodcut', name: 'Testbilde av en utskjæring', make: () => cultureDemo('carvedVine') },
-  { cut: 'statue', name: 'Testbilde av et hestehode i stein', make: () => artDemo('stoneHorse') },
+  { cut: 'statue', name: 'Testbilde av et hode i marmor', make: () => artDemo('stoneHead') },
   { cut: 'painting', name: 'Testbilde av et malt stilleben', make: () => artDemo('paintedStill') },
   { cut: 'lattice', name: 'Testbilde av et vindu i blyglass', make: () => artDemo('leadedWindow') },
 ];

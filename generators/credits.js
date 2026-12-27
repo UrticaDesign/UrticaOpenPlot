@@ -149,6 +149,12 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
   ],
   statues: [
+    ['Byste av en romersk kvinne, marmor, midten av 200-tallet e.Kr. The Metropolitan Museum of Art, New York (18.145.39). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_bust_of_a_woman_MET_DP344998.jpg'],
+    ['Hode av en ung mann med horn og pannebånd, gresk marmor, 200- til 100-tallet f.Kr. The Metropolitan Museum of Art (2012.479.10). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_head_of_a_horned_youth_wearing_a_diadem_MET_DP333696.jpg'],
+    ['Kouros, gresk yngling i marmor fra Naxos, cirka 590–580 f.Kr. The Metropolitan Museum of Art (32.11.1). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_statue_of_a_kouros_(youth)_MET_DT263.jpg'],
+    ['Hest i bronse, etter Giambologna (død 1608), Firenze, tidlig på 1600-tallet. The Metropolitan Museum of Art (24.212.22). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Horse_MET_DP-214-002.jpg'],
+    ['Relieff med ansiktet til en ugle, egyptisk kalkstein, 400–30 f.Kr. The Metropolitan Museum of Art (07.228.11). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Relief_plaque_with_face_of_an_owl_hieroglyph_MET_DP243859.jpg'],
+    ['Søyle fra Artemis-tempelet i Sardis, gresk marmor, cirka 300 f.Kr. The Metropolitan Museum of Art (26.59.1). Foto: The Met, CC0. Tegningen er lest ut av fotoet, og viser toppen av søylen.', 'https://commons.wikimedia.org/wiki/File:Marble_column_from_the_Temple_of_Artemis_at_Sardis_MET_DP144130.jpg'],
     ['Store norske leksikon: kobberstikk. Fakta: linjer som smalner av, og kryssende streker som gir tone.', 'https://snl.no/kobberstikk'],
     ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
   ],

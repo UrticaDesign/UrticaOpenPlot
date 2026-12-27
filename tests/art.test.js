@@ -8,7 +8,6 @@ import { defaultGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 import { LATTICE_FANTASIES } from '../generators/latticework.js';
 import { PAINTING_FANTASIES } from '../generators/paintings.js';
-import { STATUE_FANTASIES } from '../generators/statues.js';
 
 const draw = (id, params = {}, image = null) => runPipeline({ generator: getGenerator(id), params: { ...defaultParams(getGenerator(id)), ...params }, globals: defaultGlobals(), inputs: { image } });
 const options = (id, key) => getGenerator(id).meta.params.find((f) => f.key === key).options;
@@ -33,7 +32,8 @@ for (const [id, key, seed] of [['statues', 'statue', 'statueVariation'], ['paint
       };
       const first = one(1);
       assert.equal(first, one(1), kind);
-      assert.notEqual(first, one(2), kind);
+      // Statuene er ekte skulpturer: bare rekkefølgen på «Alle på samme ark» kan varieres
+      if (id !== 'statues' || kind === 'all') assert.notEqual(first, one(2), kind);
     }
   });
 
@@ -45,7 +45,7 @@ for (const [id, key, seed] of [['statues', 'statue', 'statueVariation'], ['paint
 }
 
 test('fantasien endrer tegningen, og holder den på arket', () => {
-  for (const [id, forms] of [['statues', STATUE_FANTASIES], ['paintings', PAINTING_FANTASIES], ['latticework', LATTICE_FANTASIES]]) {
+  for (const [id, forms] of [['paintings', PAINTING_FANTASIES], ['latticework', LATTICE_FANTASIES]]) {
     const seen = forms.map((fantasyForm) => {
       const r = draw(id, { fantasy: 100, fantasyForm });
       onSheet(r, `${id} ${fantasyForm}`);
@@ -55,14 +55,14 @@ test('fantasien endrer tegningen, og holder den på arket', () => {
   }
 });
 
-test('lyset fra den andre siden flytter skyggen på statuen', () => {
-  // Søylen er lik på begge sider, så tyngden av strekene skal ligge på hver sin side
-  const middle = (lightDeg) => {
-    const r = draw('statues', { statue: 'column', lightDeg, detail: '3', naturalPct: 0 });
-    const cuts = r.layers.filter((l) => l.name.startsWith('Strekretning')).flatMap((l) => l.polylines);
-    return cuts.reduce((s, pl) => s + long(pl) * (pl[0][0] + pl.at(-1)[0]) / 2, 0) / total(cuts);
+test('statuene er ekte skulpturer: speilvending flytter strekene, og gamle valg tegnes fortsatt', () => {
+  const middle = (r) => {
+    const all = lines(r);
+    return all.reduce((sum, pl) => sum + long(pl) * (pl[0][0] + pl.at(-1)[0]) / 2, 0) / total(all);
   };
-  assert.ok(Math.abs(middle(90) - middle(270)) > 3, `${middle(90)} ${middle(270)}`);
+  // Hesten ser mot venstre, så tyngden av strekene bytter side når den speilvendes
+  assert.ok(Math.abs(middle(draw('statues', { statue: 'horse' })) - middle(draw('statues', { statue: 'horse', mirror: true }))) > 1);
+  for (const statue of ['woman', 'figure', 'cat', 'owl', 'urn', 'knot']) onSheet(draw('statues', { statue }), statue);
 });
 
 test('malerier: antall farger gir like mange lag, og papiret kan være den lyseste', () => {
@@ -80,8 +80,8 @@ test('gitterverk: fyll legges i laget til hver glassfarge', () => {
 });
 
 test('foto: testbildene blir streker, farger og glassfelt', () => {
-  const horse = draw('statues', { source: 'photo' }, artDemo('stoneHorse'));
-  onSheet(horse, 'hestehode');
+  const horse = draw('statues', { source: 'photo' }, artDemo('stoneHead'));
+  onSheet(horse, 'hode');
   assert.equal(horse.layers[0].photo.culture, 'statue');
   assert.ok(total(named(horse, 'Omriss')) > 100);
   const still = draw('paintings', { source: 'photo' }, artDemo('paintedStill'));
@@ -95,7 +95,7 @@ test('foto: testbildene blir streker, farger og glassfelt', () => {
 });
 
 test('foto: halvt foto og foto med fortsettelse tegnes i alle tre', () => {
-  for (const [id, demo] of [['statues', 'stoneHorse'], ['paintings', 'paintedStill'], ['latticework', 'leadedWindow']]) for (const fiction of ['split', 'grow']) {
+  for (const [id, demo] of [['statues', 'stoneHead'], ['paintings', 'paintedStill'], ['latticework', 'leadedWindow']]) for (const fiction of ['split', 'grow']) {
     const r = draw(id, { source: 'photo', fiction, photoPct: 50 }, artDemo(demo));
     onSheet(r, `${id} ${fiction}`);
     assert.ok(named(r, 'Fiktiv del').length > 0, `${id} ${fiction}`);

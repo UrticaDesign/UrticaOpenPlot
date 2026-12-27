@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'ff1ebdb7bd74';
+const VERSION = 'f32637277754';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-f4f7899cfbfd';
+const GUIDE = 'urtica-openplot-guide-f1779df5dc4e';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -148,6 +148,7 @@ const FILES = ["./",
   "core/proportions.js",
   "core/ranges.js",
   "core/raster.js",
+  "core/realStatues.js",
   "core/relevance.js",
   "core/relief.js",
   "core/ringTrace.js",
@@ -156,7 +157,6 @@ const FILES = ["./",
   "core/safePreset.js",
   "core/safeSvg.js",
   "core/scatter.js",
-  "core/sculpt.js",
   "core/seaStars.js",
   "core/seaUrchins.js",
   "core/seedDemo.js",
@@ -180,7 +180,13 @@ const FILES = ["./",
   "core/starCatalog.js",
   "core/starData.js",
   "core/starts.js",
-  "core/statues.js",
+  "core/statueData/bust.js",
+  "core/statueData/column.js",
+  "core/statueData/head.js",
+  "core/statueData/horse.js",
+  "core/statueData/kouros.js",
+  "core/statueData/owl.js",
+  "core/statueTone.js",
   "core/stipple.js",
   "core/stoneSlab.js",
   "core/straighten.js",
@@ -541,7 +547,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=f4f7899cfbfd', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=f1779df5dc4e', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

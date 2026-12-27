@@ -1,76 +1,72 @@
 // generators/statues.js
-// Statuer og gjenstander i rommet, tegnet med streker som i et kobberstikk. Figurene er modellert for programmet
-// (core/statues.js), eller formen leses fra lys og skygge i et foto.
+// Statuer tegnet med streker som i et kobberstikk. De innebygde er tegnet fra frie foto (CC0) av ekte skulpturer
+// (core/realStatues.js), og et eget foto leses på samme måte: trekkene fra kantene i fotoet, og strekene fra lys og skygge.
 
 import { engrave } from '../core/engrave.js';
 import { gridSpots } from '../core/gridSpots.js';
 import { gaussianBlur } from '../core/imageFilters.js';
-import { isLit, darkness, lightFields, lightFrom } from '../core/light.js';
+import { isLit, lightFields } from '../core/light.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
-import { createNoise } from '../core/noise.js';
 import { cellAt } from '../core/photoPlace.js';
 import { readSurface, surfaceGrows } from '../core/photoSurface.js';
+import { preciseLines } from '../core/preciseLines.js';
 import { createRng } from '../core/prng.js';
-import { bodyOf, edges, sculpt } from '../core/sculpt.js';
-import { STATUES, statueSkin } from '../core/statues.js';
+import { REAL_STATUES, realStatue } from '../core/realStatues.js';
+import { statueTones } from '../core/statueTone.js';
 import { divide } from '../core/woodFiction.js';
+import { meta as preciseMeta } from './preciseLines.js';
 
-export const STATUE_KINDS = ['bust', 'woman', 'figure', 'horse', 'cat', 'owl', 'column', 'urn', 'knot'];
-export const STATUE_FANTASIES = ['twist', 'slices', 'melt'];
+export const STATUE_KINDS = REAL_STATUES;
 const LABELS = {
-  bust: 'Byste med krøllete hår', woman: 'Byste med oppsatt hår', figure: 'Skikkelse i kjole med folder', horse: 'Hestehode', cat: 'Sittende katt', owl: 'Ugle på en stein',
-  column: 'Søyle med riller', urn: 'Urne med hanker', knot: 'Knute, en fri form', all: 'Alle på samme ark',
+  bust: 'Byste av en romersk kvinne, marmor', head: 'Hode av en ung mann med krøller, marmor', kouros: 'Kouros, en gresk yngling i marmor', horse: 'Hest i bronse, etter Giambologna', owl: 'Ugle, egyptisk relieff i kalkstein',
+  column: 'Toppen av en jonisk søyle fra Sardis, marmor', all: 'Alle på samme ark',
 };
-const FORMS = { twist: 'Statuen vris rundt seg selv', slices: 'Skiver som er skjøvet til siden', melt: 'Statuen smelter' };
-const STYLES = { none: 'Bare omriss', form: 'Gravyr: streker som følger formen', waves: 'Bølger som vokser i skyggen', rings: 'Vannrette skiver', dots: 'Prikker' };
-const lined = (p) => p.shade === 'form' || p.shade === 'rings';
+const STYLES = { none: 'Bare omriss og trekk', form: 'Gravyr: streker som følger formen', waves: 'Bølger som vokser i skyggen', rings: 'Vannrette skiver', dots: 'Prikker' };
 
 export const meta = {
   id: 'statues',
   name: 'Statuer',
   category: 'Natur og kultur',
-  seedless: true, // «Variant av statuen» bestemmer i stedet
+  seedless: true,
+  // En serie av kopier viser én skulptur i hver rute
+  series: () => ['statue', STATUE_KINDS],
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,
   readsRawImage: true,
   maxLayers: 12,
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
-    { name: 'Byste i kobberstikk', params: {} },
-    { name: 'Søyle med lys fra siden', params: { statue: 'column', lightDeg: 270, lightHeightDeg: 30 } },
-    { name: 'Hestehode i bølger', params: { statue: 'horse', shade: 'waves' } },
-    { name: 'Ugle med prikker', params: { statue: 'owl', shade: 'dots', shadeSpacingMm: 0.6 } },
-    { name: 'Gammel og slitt', params: { statue: 'urn', wearPct: 45 } },
-    { name: 'Fantasi: vridd byste', params: { statue: 'woman', fantasy: 60 } },
+    { name: 'Romersk byste i kobberstikk', params: {} },
+    { name: 'Hode med krøller, mange streker', params: { statue: 'head', detail: '3' } },
+    { name: 'Gresk yngling i en nisje', params: { statue: 'kouros', backdrop: 'niche' } },
+    { name: 'Bronsehest i bølger', params: { statue: 'horse', shade: 'waves' } },
+    { name: 'Egyptisk ugle', params: { statue: 'owl', detail: '3' } },
+    { name: 'Søyletopp med prikker', params: { statue: 'column', shade: 'dots', shadeSpacingMm: 0.6 } },
     { name: 'Eget foto av en statue', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Statuen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Nyere statuer er vernet til 70 år etter at kunstneren døde. Da trengs det lov for å bruke en tegning av statuen til annet enn deg selv.' },
-    { key: 'statue', label: 'Statue', type: 'select', options: [...STATUE_KINDS, 'all'], labels: LABELS, default: 'bust', onPick: { all: { count: { min: 9 } } }, showIf: isShaped, help: 'Figurene er laget for programmet. Ingen bestemt statue er tegnet av.' },
+    { key: 'source', label: 'Statuen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Ekte skulpturer som følger med', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Nyere statuer er vernet til 70 år etter at kunstneren døde. Da trengs det lov for å bruke en tegning av statuen til annet enn deg selv.' },
+    { key: 'statue', label: 'Statue', type: 'select', options: [...STATUE_KINDS, 'all'], labels: LABELS, default: 'bust', onPick: { all: { count: { min: 6 } } }, showIf: isShaped, help: 'Hver statue er tegnet fra et fritt foto av en ekte skulptur fra oldtiden eller renessansen. Kildene står under «Om algoritmen».' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
-      labels: { 1: 'Nivå 1: omriss og én strekretning', 2: 'Nivå 2: også kanter inni, to strekretninger', 3: 'Nivå 3: tre strekretninger', 4: 'Nivå 4: fire strekretninger, og tykkere strek i skyggen' }, default: '2', noRandom: true,
+      labels: { 1: 'Nivå 1: omriss, trekk og én strekretning', 2: 'Nivå 2: to strekretninger', 3: 'Nivå 3: også de fine trekkene, tre strekretninger', 4: 'Nivå 4: fire strekretninger, og tykkere strek i skyggen' }, default: '2', noRandom: true,
       help: 'Flere strekretninger gir mørkere skygger, som i et gammelt kobberstikk. Nivå 4 passer til en tynn penn.',
     },
     { key: 'count', label: 'Antall statuer', type: 'range', min: 1, max: 12, step: 1, default: 1, showIf: isShaped },
-    { key: 'statueVariation', label: 'Variant av statuen', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: isShaped },
-    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
-    { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: STATUE_FANTASIES, labels: FORMS, default: 'twist', showIf: (p) => isShaped(p) && p.fantasy > 0 },
+    { key: 'statueVariation', label: 'Hvilken statue som står først', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: (p) => isShaped(p) && p.statue === 'all' },
+    { key: 'mirror', label: 'Speilvend statuen', type: 'checkbox', default: false, showIf: isShaped },
 
-    ...lightFields(undefined, { shade: 'form' }).filter((f) => f.key !== 'castShadow').map((f) => {
-      if (f.key === 'shade') return { ...f, label: 'Tegnes med', options: Object.keys(STYLES), labels: STYLES };
-      if (f.key === 'lightDeg' || f.key === 'lightHeightDeg') return { ...f, showIf: (p) => isShaped(p) && isLit(p) };
+    ...lightFields(undefined, { shade: 'form' }).filter((f) => !['castShadow', 'lightDeg', 'lightHeightDeg'].includes(f.key)).map((f) => {
+      if (f.key === 'shade') return { ...f, label: 'Tegnes med', options: Object.keys(STYLES), labels: STYLES, help: 'Lys og skygge er som i fotoet av skulpturen. Der det er mørkt, blir strekene tettere.' };
+      if (f.key === 'shadeSpacingMm') return { ...f, default: 0.5 };
       if (f.key === 'shadeAngleDeg') return { ...f, showIf: (p) => p.shade === 'form' || p.shade === 'waves' };
       return f;
     }),
     { key: 'bulgePct', label: 'Hvor mye strekene buer med formen (%)', type: 'range', min: 0, max: 150, step: 5, default: 80, showIf: (p) => isLit(p) && p.shade !== 'dots' },
     { key: 'penMm', label: 'Pennebredde (mm)', type: 'range', min: 0.1, max: 1, step: 0.05, default: 0.3, showIf: (p) => p.shade === 'waves' || (p.shade === 'form' && p.detail === '4'), help: 'Holder bølgene fra hverandre, og legger strekene tett inntil hverandre der de skal bli tykkere.' },
 
-    { type: 'heading', label: 'Overflate, bakgrunn og størrelse' },
-    { key: 'edges', label: 'Tegn omriss', type: 'checkbox', default: true, help: 'Uten omriss er det bare strekene som viser formen.' },
-    { key: 'naturalPct', label: 'Naturlig variasjon (%)', type: 'range', min: 0, max: 200, step: 5, default: 70, showIf: isShaped },
-    { key: 'wearPct', label: 'Slitasje (%)', type: 'range', min: 0, max: 90, step: 1, default: 0, showIf: isShaped, help: 'Vær og vind gjør flaten ru, og det som stikker ut, kan være slått av.' },
-    { key: 'turnDeg', label: 'Drei statuen (°)', type: 'range', min: -80, max: 80, step: 1, default: 0, showIf: isShaped },
+    { type: 'heading', label: 'Omriss, bakgrunn og størrelse' },
+    { key: 'edges', label: 'Tegn omriss og trekk', type: 'checkbox', default: true, help: 'Uten omriss er det bare strekene som viser formen.' },
     { key: 'backdrop', label: 'Bakgrunn', type: 'select', options: ['none', 'lines', 'niche'], labels: { none: 'Ingen', lines: 'Vannrette streker', niche: 'Nisje i en vegg' }, default: 'none', showIf: isShaped },
     { key: 'airPct', label: 'Luft rundt statuene (%)', type: 'range', min: 0, max: 60, step: 1, default: 6, showIf: isShaped },
 
@@ -91,81 +87,49 @@ function strokes(out, p, body, tone, rng) {
   got.forEach((l, k) => out[`cut${k + 1}`].push(...l));
 }
 
-// Figuren er den samme når bare lyset flyttes, så de siste som er regnet ut, huskes
-const kept = new Map();
-function figure(key, build) {
-  if (kept.has(key)) return kept.get(key);
-  const g = build();
-  kept.set(key, g);
-  if (kept.size > 14) kept.delete(kept.keys().next().value);
-  return g;
-}
-
-function warpOf(p, noise) {
-  const f = p.fantasy / 100;
-  const turn = (p.turnDeg * Math.PI) / 180;
-  if (!f && !turn) return null;
-  const spun = (x, z, a) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)];
-  return (x, y, z) => {
-    let a = turn;
-    if (f && p.fantasyForm === 'twist') a += Math.min(0, y - 0.62) * -f * 4.2;
-    if (f && p.fantasyForm === 'slices' && y < 0.7) {
-      const n = Math.round(5 + f * 14);
-      const k = Math.floor(y * n);
-      x += Math.sin(k * 0.9) * 0.13 * f + noise.simplex2(k * 3.1, 7) * 0.09 * f;
-      a += Math.sin(k * 0.6) * 0.35 * f;
-    }
-    if (f && p.fantasyForm === 'melt' && y < 0.72) {
-      x += f * 0.1 * noise.simplex2(x * 1.6, y * 1.7) * (0.72 - y);
-      y -= f * 0.22 * (0.72 - y) * (0.5 + 0.7 * noise.simplex2(x * 5, 3)) ;
-    }
-    if (a) [x, z] = spun(x, z, a);
-    return [x, y, z];
-  };
-}
+// Oppsett som er lagret med de modellerte figurene, får den ekte statuen som ligner mest
+const BEFORE = { woman: 'bust', figure: 'kouros', cat: 'owl', urn: 'column', knot: 'bust' };
 
 function make(p, b, { alone, avoid = null }) {
-  const seed = Math.round(p.statueVariation) * 61;
   const out = { main: [], inner: [], cut1: [], cut2: [], cut3: [], cut4: [], back: [], cells: [] };
   const n = alone ? 1 : avoid ? Math.max(12, Math.round(p.count)) : Math.round(p.count);
-  const spots = gridSpots(b, n, 1.3, 1 - p.airPct / 100);
-  const light = lightFrom(p.lightDeg, p.lightHeightDeg);
-  const natural = p.naturalPct / 100;
+  const first = Math.round(p.statueVariation) - 1;
   const level = Number(p.detail);
+  // Hver rute får formen til statuen som skal stå der, så en bred hest og en smal yngling begge fyller arket
+  const only = p.statue === 'all' ? null : realStatue(BEFORE[p.statue] ?? p.statue);
+  const spots = gridSpots(b, n, only ? Math.max(0.4, Math.min(4, 1 / only.w)) : 1.3, 1 - p.airPct / 100);
   let i = -1;
   for (const spot of spots) {
-    const k = Math.min(spot.w / 1.56, spot.h / 2.04);
-    if (k < 4) continue;
-    if (avoid && spot.x + k * 0.8 > avoid.x && spot.x - k * 0.8 < avoid.x + avoid.w && spot.y + k > avoid.y && spot.y - k < avoid.y + avoid.h) continue;
+    if (avoid && spot.x + spot.w / 2 > avoid.x && spot.x - spot.w / 2 < avoid.x + avoid.w && spot.y + spot.h / 2 > avoid.y && spot.y - spot.h / 2 < avoid.y + avoid.h) continue;
     i++;
-    const kind = p.statue === 'all' ? STATUE_KINDS[(i + Math.round(p.statueVariation) - 1) % STATUE_KINDS.length] : p.statue;
-    const warp = p.turnDeg || p.fantasy > 0;
-    const cell = Math.max(warp ? 0.006 : 0.0048, 0.45 / k);
-    const g = figure(JSON.stringify([kind, seed + i, natural, p.wearPct, p.turnDeg, p.fantasy, p.fantasy > 0 && p.fantasyForm, cell.toFixed(5)]), () => {
-      const rng = createRng(seed + i * 17);
-      const noise = createNoise(seed + i * 17);
-      const v = (mid, spread) => mid + spread * natural * rng.range(-1, 1);
-      const forms = STATUES[kind === 'woman' ? 'bust' : kind](v, { woman: kind === 'woman', flutes: 2 * Math.round(v(10, 2)) });
-      return sculpt(forms, { box: { x: -0.8, y: -1.03, w: 1.6, h: 2.06 }, cell, warp: warpOf(p, noise), skin: statueSkin(noise, { natural, age: p.wearPct / 100 }), steps: 60 });
-    });
-    const body = bodyOf(g, { x: spot.x, y: spot.y, k });
-    const move = (l) => l.map(([x, y]) => [spot.x + x * k, spot.y + y * k]);
-    const line = edges(g, { jump: 0.04, marked: ['eye', 'iris', 'face', 'scroll'], seams: SEAMS, fine: { feather: 0.0095, wing: 0.0095 }, least: 0.03 });
+    const s = only ?? realStatue(STATUE_KINDS[(i + first) % STATUE_KINDS.length]);
+    const k = Math.min(spot.h, spot.w / s.w); // høyden på statuen i mm
+    if (k < 8) continue;
+    const [x0, y0] = [spot.x - (k * s.w) / 2, spot.y - k / 2];
+    const u = (x) => (p.mirror ? s.w - (x - x0) / k : (x - x0) / k);
+    const move = (l) => l.map(([a, c]) => [x0 + (p.mirror ? s.w - a : a) * k, y0 + c * k]);
+    // Små statuer får bare de lange trekkene, ellers gror de igjen
+    const worth = (l) => l.length > 1 && (k > 150 || long(l) * k > 1.6 * (150 / k));
+    const rim = s.rim.map(move);
     if (p.edges || !isLit(p)) {
-      out.main.push(...line.outer.map(move));
-      if (level > 1) out.inner.push(...line.inner.map(move));
+      out.main.push(...rim);
+      out.inner.push(...s.lines.filter(worth).map(move));
+      if (level > 2) out.inner.push(...s.fine.filter(worth).map(move));
     }
-    const rings = line.outer.map(move).filter((l) => l.length > 8);
+    const rings = rim.filter((l) => l.length > 8);
     if (rings.length) out.cells.push(...wholes(rings));
-    // Mellomtonene holdes lyse, som i marmor: bare det som vender bort fra lyset, og fordypningene, blir mørkt
-    strokes(out, p, body, (q) => {
-      const dark = darkness(q.n, light) ** 1.2;
-      return 0.05 + dark + q.deep * 10 * Math.min(1, 0.45 + dark);
-    }, createRng(seed + i * 17 + 3));
-    if (p.backdrop !== 'none') out.back.push(...backdrop(p, spot, k, body, light));
+    const box = { x: x0, y: y0, w: k * s.w, h: k };
+    const facing = (x, y) => {
+      const t = s.tone(u(x), (y - y0) / k);
+      return t < 0 ? null : { n: [0, 0, 1], z: s.form(u(x), (y - y0) / k) * k * 0.1, id: 0, hollow: false, tone: t };
+    };
+    strokes(out, p, { box, facing }, (q) => q.tone, createRng(first * 61 + i * 17 + 3));
+    if (p.backdrop !== 'none') out.back.push(...backdrop(p, { x: spot.x, y: spot.y }, k / 2, Math.max(k * 0.35, k * s.w * 0.56), facing));
   }
   return out;
 }
+
+const long = (l) => l.reduce((sum, q, j) => sum + (j ? Math.hypot(q[0] - l[j - 1][0], q[1] - l[j - 1][1]) : 0), 0);
 
 /** Omrisset av en statue, med åpningene i den som hull. */
 function wholes(rings) {
@@ -174,11 +138,11 @@ function wholes(rings) {
   return [[big, ...rest.filter((r) => size(r) > size(big) * 0.002)]];
 }
 
-/** Vannrette streker bak statuen, eller en nisje med rund bue. Skyggen ligger på siden lyset kommer fra. */
-function backdrop(p, spot, k, body, light) {
-  const [w, top, end] = [k * 0.7, spot.y - k * 1.01, spot.y + k * 1.01];
+/** Vannrette streker bak statuen, eller en nisje med rund bue og skygge på den ene siden. */
+function backdrop(p, spot, k, w, facing) {
+  const [top, end] = [spot.y - k * 1.01, spot.y + k * 1.01];
   const gap = Math.max(1, p.shadeSpacingMm * 2.2);
-  const free = (x, y) => !body.facing(x, y) && !body.facing(x - 0.6, y) && !body.facing(x + 0.6, y);
+  const free = (x, y) => !facing(x, y) && !facing(x - 0.6, y) && !facing(x + 0.6, y);
   const out = [];
   const niche = p.backdrop === 'niche';
   const half = (y) => (niche && y < top + w ? Math.sqrt(Math.max(0, w * w - (top + w - y) ** 2)) : w);
@@ -186,8 +150,8 @@ function backdrop(p, spot, k, body, light) {
   for (let y = top + gap; y < end; y += gap / 2, j++) {
     const h = half(y);
     const row = Array.from({ length: 80 }, (_, i) => [spot.x - h + (2 * h * i) / 79, y]);
-    // Annenhver strek er bare med i skyggen
-    const dark = (x) => (niche ? -light[0] * ((x - spot.x) / w) * -1 + 0.15 : 0);
+    // Annenhver strek er bare med i skyggen, som ligger til venstre i nisjen
+    const dark = (x) => (niche ? 0.15 - 0.7 * ((x - spot.x) / w) : 0);
     out.push(...divide([row], (x, yy) => free(x, yy) && (j % 2 === 0 || dark(x) > 0.3), 0.8).yes);
   }
   if (niche) for (const r of [w, w * 1.1]) {
@@ -197,19 +161,16 @@ function backdrop(p, spot, k, body, light) {
   return out;
 }
 
-/** Statuen i et foto: linjene følger lys og skygge, som om lyse deler lå nærmest. */
+/** Statuen i et foto, tegnet som de innebygde: trekkene fra kantene i fotoet, og strekene fra lys og skygge. */
 function readStatue(p, b, img, o) {
   const got = readSurface(p, b, img, { ...o, cells: false });
   const { W, H, place, mask } = got;
   const level = Number(p.detail);
-  const raw = gaussianBlur(img.grids.raw('grey'), W, H, 1.1);
-  // Tonene strekkes ut innenfor motivet
-  const some = [];
-  for (let i = 0; i < raw.length; i += 5) if (mask[i]) some.push(raw[i]);
-  some.sort((x, y) => x - y);
-  const [lo, hi] = [some[Math.floor(some.length * 0.02)] ?? 0, some[Math.floor(some.length * 0.98)] ?? 1];
+  const raw = img.grids.raw('grey');
+  const tones = statueTones(raw, mask, W, H);
+  // Formen: lyse flater ligger lengst frem
   const form = gaussianBlur(raw, W, H, Math.max(3, Math.min(W, H) / 70));
-  const deep = Math.min(place.w, place.h) * 0.16;
+  const deep = Math.min(place.w, place.h) * 0.1;
   const at = (g, x, y) => {
     const u = Math.max(0, Math.min(W - 1.001, (place.flip ? W - (x - place.x) / place.perPx : (x - place.x) / place.perPx) - 0.5));
     const v = Math.max(0, Math.min(H - 1.001, (y - place.y) / place.perPx - 0.5));
@@ -218,24 +179,29 @@ function readStatue(p, b, img, o) {
     const q = j * W + i;
     return (g[q] * (1 - s) + g[Math.min(q + 1, g.length - 1)] * s) * (1 - t) + (g[Math.min(q + W, g.length - 1)] * (1 - s) + g[Math.min(q + W + 1, g.length - 1)] * s) * t;
   };
-  const facing = (x, y) => {
+  const on = (x, y) => {
     const i = cellAt(place, W, H, x, y);
-    return i >= 0 && mask[i] ? { n: [0, 0, 1], z: at(form, x, y) * deep, id: 0, hollow: false } : null;
+    return i >= 0 && mask[i] > 0;
   };
+  const facing = (x, y) => (on(x, y) ? { n: [0, 0, 1], z: at(form, x, y) * deep, id: 0, hollow: false } : null);
   const out = { cut1: [], cut2: [], cut3: [], cut4: [] };
-  strokes(out, p, { box: { x: place.x, y: place.y, w: place.w, h: place.h }, facing }, (q, x, y) => 1 - (at(raw, x, y) - lo) / (hi - lo || 1), createRng(5));
+  strokes(out, p, { box: { x: place.x, y: place.y, w: place.w, h: place.h }, facing }, (q, x, y) => at(tones, x, y), createRng(5));
+  // Trekkene leses med «Presis strektegning», der fotoet ligger, og flyttes dit statuen tegnes
+  const base = Object.fromEntries(preciseMeta.params.filter((q) => q.key).map((q) => [q.key, q.default]));
+  const from = img.placement;
+  const there = (l) => l.map(([x, y]) => place.toMm((x - from.x) / img.mmPerPx, (y - from.y) / img.mmPerPx));
+  const traits = (sensitivity, minLengthMm) => preciseLines(img, from, { ...base, sensitivity, minLengthMm }).map(there).filter((l) => l.filter(([x, y]) => on(x, y)).length > l.length * 0.7);
   const lines = p.edges || !isLit(p);
-  got.lists = [lines ? got.rims : [], lines && level > 1 ? [...got.main, ...(level > 2 ? got.side : [])] : [], out.cut1, out.cut2, out.cut3, out.cut4, []];
+  const inner = lines ? traits(level > 2 ? 0.74 : 0.6, level > 2 ? 1.6 : 2.2) : [];
+  got.lists = [lines ? got.rims : [], inner, out.cut1, out.cut2, out.cut3, out.cut4, []];
   got.sets = got.rims.length ? wholes(got.rims) : [];
   got.info.culture = 'statue';
   return got;
 }
 
-// Delene som får en linje der de møtes: leppene, lokkene i hår og manke, og rillene i en søyle
-const SEAMS = [['lip', 'lip2'], ['hair', 'hair2'], ['mane', 'mane2'], ['shaft', 'shaft2']];
 const CUTS = ['Strekretning 1', 'Strekretning 2', 'Strekretning 3', 'Strekretning 4'];
 export const generate = naturePattern({
-  parts: [['main', 'Omriss'], ['inner', 'Kanter inni', '#33302c'], ['cut1', CUTS[0], '#3d3a36'], ['cut2', CUTS[1], '#5a4a3a'], ['cut3', CUTS[2], '#6b5a48'], ['cut4', CUTS[3], '#7d6d5a'], ['back', 'Bakgrunn', '#8c97a3']],
-  photoNames: ['Omriss', 'Kanter inni', ...CUTS, 'Bakgrunn'],
+  parts: [['main', 'Omriss'], ['inner', 'Trekk', '#33302c'], ['cut1', CUTS[0], '#3d3a36'], ['cut2', CUTS[1], '#5a4a3a'], ['cut3', CUTS[2], '#6b5a48'], ['cut4', CUTS[3], '#7d6d5a'], ['back', 'Bakgrunn', '#8c97a3']],
+  photoNames: ['Omriss', 'Trekk', ...CUTS, 'Bakgrunn'],
   make, read: readStatue, kind: 'statue', fillKey: 'statueFill', seedKey: 'statueVariation', minCell: 3, joined: true,
 });

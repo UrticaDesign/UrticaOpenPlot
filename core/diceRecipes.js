@@ -929,11 +929,11 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
   statues: { base: { statueVariation: [1, 99], count: 1 }, sets: [
-    { statue: of('bust', 'woman', 'horse'), shade: 'form', detail: of('2', '3'), ...LIGHT },
-    { statue: of('figure', 'column', 'urn'), shade: 'form', detail: '2', turnDeg: [-15, 15], ...LIGHT },
-    { statue: of('horse', 'cat', 'knot'), shade: 'waves', shadeSpacingMm: [1.3, 1.7] },
-    { statue: of('owl', 'cat'), shade: 'dots', shadeSpacingMm: [1, 1.3] },
-    { statue: of('bust', 'woman'), shade: 'form', fantasy: [50, 80], fantasyForm: of('twist', 'slices'), ...LIGHT },
+    { statue: of('bust', 'head', 'horse', 'owl'), shade: 'form', detail: of('2', '3'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
+    { statue: of('kouros', 'column'), shade: 'form', detail: '2', backdrop: of('none', 'niche'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
+    { statue: of('horse', 'head', 'bust'), shade: 'waves', shadeSpacingMm: [1.3, 1.7] },
+    { statue: of('column', 'owl'), shade: 'dots', shadeSpacingMm: [0.6, 0.9] },
+    { statue: of('bust', 'head', 'horse'), shade: 'form', detail: '3', mirror: true, shadeSpacingMm: [0.45, 0.6] },
     ...PHOTO,
   ] },
   paintings: { base: { paintingVariation: [1, 99] }, sets: [
