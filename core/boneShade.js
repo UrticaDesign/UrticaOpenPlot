@@ -47,9 +47,9 @@ export function edgeShade(ring, { light, spacing, tone, flat = false, rng }) {
 }
 
 /** Hulrom, som øyehulen: tette, parallelle streker på tvers av lyset. */
-export function hollowShade(ring, { light, spacing, rng, noise }) {
+export function hollowShade(ring, { light, spacing, pattern = 'parallel', rng, noise }) {
   const angleDeg = (Math.atan2(light[1], light[0]) * 180) / Math.PI + 90;
-  return fillRings([ring], { pattern: 'parallel', spacingMm: spacing, angleDeg }, rng, noise);
+  return fillRings([ring], { pattern, spacingMm: spacing, angleDeg }, rng, noise);
 }
 
 /**

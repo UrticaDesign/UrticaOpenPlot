@@ -570,13 +570,40 @@ Under [[Harmoniske proporsjoner]] kan du plassere og forme tegningen etter det g
 
 Du kan bruke en egen form fra en SVG-fil eller et bilde. En svart form på hvit bakgrunn virker best. [[Mange former på arket]] gir et rutenett eller en spredning av former.
 
+### Få det til å se håndtegnet ut {#handtegnet}
+
+[[Håndtegnet uttrykk]] er et eget modul i panelet. Det virker på alt som tegnes, uansett algoritme: mønster, fyll, skygge, tekst og ramme.
+
+1. Åpne [[Velg hånd]], og velg under [[Tegnet med]].
+2. Juster [[Hvor håndtegnet (%)]]. [[Variant av hånden]] gir de samme strekene på en litt annen måte, og [[🎲 Overrask meg]] blander to hender.
+3. Under [[🛠 Alle innstillinger]] kan alt justeres hver for seg.
+
+| Hånd | Slik blir strekene |
+|---|---|
+| [[Rolig hånd]] | Lever litt, og hjørnene møtes nesten |
+| [[Rask skisse]] | Går forbi hjørnene, og mange tegnes to ganger |
+| [[Leken og løs]] | Svinger, har luft der pennen løftes, og får en krøll her og der |
+| [[Arkitektskisse]] | Rette, krysser i hjørnene og har tynne hjelpestreker i et eget lag |
+| [[Rask gest]] | Runde hjørner, færre detaljer og en krok der pennen løftes |
+| [[Barnetegning]] | Store svinger og former som ikke helt går opp |
+| [[Skjelvende hånd]] | Tett, fin skjelving og korte strøk |
+| [[Fjærpenn og blekk]] | Bredest midt i strøket |
+
+De andre delene av modulet er [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] og [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kan være alt, bare strekene eller bare fyll og skygge. Med [[Hvor det er løsest]] kan tegningen gå fra presis til løs over arket.
+
+Ligger flere tegninger oppå hverandre, kan hver av dem få sin egen hånd. Velg den i listen over lagene.
+
+Løs og åpen skygge velger du for seg. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] og [[Lekne løkker og krøller]] står både under [[Skyggelegging]] i naturmønstrene og under [[Fyllmønster]] i [[Fyll og skravering]].
+
+> Rask skisse og fjærpenn bruker mer blekk og lengre tid, fordi mange streker tegnes to ganger. Bruk [[Rolig hånd]] eller [[Av]] når linjene skal kuttes eller passe nøyaktig sammen.
+
 ### Endre strekene {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] virker på alle algoritmene.
 
 | Du vil | Bruk |
 |---|---|
-| Få et håndtegnet preg | Håndskjelving eller støy under [[Forstyrrelse 1]] |
+| Få et håndtegnet preg | [[Håndtegnet uttrykk]] |
 | Bøye hele tegningen | Bølger, virvel, linse eller ringer i vann |
 | Runde av skarpe hjørner | [[Avrunding av hjørner]] |
 | Få en tykkere linje enn pennen gir | [[Tykkere strek]] |
