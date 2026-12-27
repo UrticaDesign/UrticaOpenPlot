@@ -57,6 +57,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Ellipser, förstorade kopior och vågor från gamla instrument | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Ljud, vibration och vätskor som mönster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ett mönster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Tjocka band som går över och under varandra | [[gen:noodles]] |
 | Något organiskt | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årsringar i en trädstam eller en planka | [[gen:wood]] |
 | Årsringarna i en stock eller planka du har fotograferat | [[gen:wood]] |
@@ -134,6 +135,8 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 ### Tips för några algoritmer {#tips}
 
 - **[[gen:celticKnot]]:** Välj en [[Stil]] först. Tryck på [[✂ Endre knuten]] under teckningen, och tryck på en korsning för att göra den till en vändning. Tryck en gång till för att ångra.
+- **[[gen:noodles]]:** Välj en [[Stil]], till exempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestämmer hur stora banden blir, och [[Lengste bånd (ruter)]] hur långt de kan växa. Välj en form under [[Form]], så håller sig banden inuti den.
+- **[[gen:maze]]:** Välj [[Sekskantede ruter]] eller [[Trekantede ruter]] under [[Form]] i panelen för labyrinten. Är en form som hjärta eller cirkel vald för hela teckningen byggs labyrinten inuti den. [[Tegn løsningen på eget lag]] visar vägen i en egen färg.
 - **[[gen:spaceFilling]]:** Börja med få nivåer. Varje nivå gör linjen mycket längre.
 - **[[gen:wood]]:** Välj [[Treslag]] och [[Detaljgrad]] först. Med [[Kreativt: fyll valgte deler med mønster]] kan du till exempel fylla bara kärnveden. Öka [[Minste avstand mellom linjene (mm)]] om bläcket flyter ihop. Med [[Snitt]] väljer du ändträ eller planka. I en planka styr [[Lengde på buene]] och [[Avstand fra margen]] katedralmönstret, och årsringarna böjer sig runt kvistarna. [[Stående årringer (skåret gjennom margen)]] ger raka linjer, och i ek och bok syns speglar. Under [[Tørkesprekker]] kan du låta årsringarna brytas, och [[Etikett med latinsk navn og antall årringer]] skriver namnet längst ned på arket.
 - **[[gen:wood]] från foto:** Välj [[Leses fra et foto]] under [[Årringene kommer fra]] och ladda upp ett foto av ändträ, taget rakt uppifrån i jämnt ljus. Programmet hittar märgen, barken och årsringarna och skriver hur tydliga de är. Sitter märgen fel trycker du på [[◎ Marg]] på ritningen och trycker mitt i den. Med [[◌ Bark]] sätter du punkter precis innanför barken. Dra i [[Foto / tegning]] för att se bilden mot ritningen. Välj blå kanal under [[Les årringene i]] om de är svaga. Visar bilden en planka väljer du det under [[Bildet viser]]. Då följs årsringarna längs fibrerna, även runt kvistar. Med [[Jevne linjer langs fibrene]] blir även svaga träslag fina. Under [[Tegningen viser]] väljer du om bara fotot ska ritas eller om träet ska fortsätta i en fiktiv del. Den fiktiva delen använder årsringarnas bredder från fotot och ligger i egna lager. Dra i [[Fra virkelighet til fantasi (%)]] för att göra den vildare.
@@ -203,6 +206,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Streckteckning, gravyr eller handstil | [[gen:centerline]] | Oskarpa foton och brus |
 | Porträtt eller motiv mitt i bilden | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer långt från mitten |
 | Tydligt ljus och skugga | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå bakgrund med mycket struktur |
+| Stort, tydligt motiv till ett mönster | [[gen:photoTiles]] | Oro i hela bilden |
 | Mjuka övergångar | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Platta, grå bilder |
 | Tydliga färgytor eller logotyp | [[gen:vectorize]], [[gen:connectedSketch]] | Många nästan lika färger |
 | Enkelt motiv med mörka konturer | [[gen:stringArt]], [[gen:greedyLines]] | Många små detaljer |
@@ -225,6 +229,17 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
 
 Ett skarpt foto med jämn bakgrund ger bäst resultat. Plotta ljusa färger först och strecket sist.
+
+### Rita ett foto med fyra tryckfärger {#trykkfarger}
+
+Fyra pennor kan blanda alla färger i bilden, som en tidning gör: cyan, magenta, gul och svart.
+
+1. Välj [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] eller [[gen:photoTiles]], och ladda bilden.
+2. Välj [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. Har du bara två pennor väljer du [[Sort + én farge]].
+3. Justera [[Farger: styrke]] och [[Sort: styrke]] tills bilden ser rätt ut.
+4. Plotta gult först, sedan cyan och magenta, och svart sist. Varje färg är ett eget lager.
+
+I [[gen:photoTiles]] väljer du [[Stil]]: rutor som blir mindre där bilden har detaljer, eller plattor med linjer som hänger ihop.
 
 ### Gör korsstygn i färger från bilden {#korssting}
 
@@ -495,6 +510,8 @@ Välj [[gen:starMap]] och ange plats, datum, klockslag och tidszon. Kartan visar
 3. Välj [[Uttrykk]], till exempel ljudvåg, spiral, spektrogram eller rytmprickar.
 4. Välj vilken del av ljudet som ska ritas med [[Start (sekunder)|short]] och [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] delar en ljudvåg, en vinylvåg eller radiella staplar i till exempel bas, mellanregister och diskant. Varje färg får ett eget lager och kan ritas med en egen penna. Välj under [[Fargene ligger]] om färgerna ska ligga ovanpå, mellan eller bredvid varandra.
+
 Ljud kan också göra vågor i strecken i andra algoritmer. Välj typen ljud under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Skriv med morse {#morse}
@@ -584,13 +601,40 @@ Under [[Harmoniske proporsjoner]] kan du placera och forma teckningen efter gyll
 
 Du kan använda en egen form från en SVG-fil eller en bild. En svart form på vit bakgrund fungerar bäst. [[Mange former på arket]] ger ett rutnät eller en spridning av former.
 
+### Få det att se handritat ut {#handtegnet}
+
+[[Håndtegnet uttrykk]] är en egen modul i panelen. Den fungerar på allt som ritas, oavsett algoritm: mönster, fyllning, skugga, text och ram.
+
+1. Öppna [[Velg hånd]] och välj under [[Tegnet med]].
+2. Justera [[Hvor håndtegnet (%)]]. [[Variant av hånden]] ger samma streck på ett lite annat sätt, och [[🎲 Overrask meg]] blandar två händer.
+3. Under [[🛠 Alle innstillinger]] kan allt justeras var för sig.
+
+| Hand | Så blir strecken |
+|---|---|
+| [[Rolig hånd]] | Lever lite, och hörnen möts nästan |
+| [[Rask skisse]] | Går förbi hörnen, och många ritas två gånger |
+| [[Leken og løs]] | Svänger, har luft där pennan lyfts och får en krusidull här och där |
+| [[Arkitektskisse]] | Raka, korsar varandra i hörnen och har tunna hjälpstreck i ett eget lager |
+| [[Rask gest]] | Runda hörn, färre detaljer och en krok där pennan lyfts |
+| [[Barnetegning]] | Stora svängar och former som inte riktigt går ihop |
+| [[Skjelvende hånd]] | Tät, fin darrning och korta drag |
+| [[Fjærpenn og blekk]] | Bredast mitt i draget |
+
+Modulens andra delar är [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] och [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kan vara allt, bara strecken eller bara fyllning och skugga. Med [[Hvor det er løsest]] kan teckningen gå från precis till lös över arket.
+
+Ligger flera teckningar ovanpå varandra kan var och en få sin egen hand. Välj den i listan över lagren.
+
+Lös och öppen skugga väljer du för sig. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] och [[Lekne løkker og krøller]] finns både under [[Skyggelegging]] i naturmönstren och under [[Fyllmønster]] i [[Fyll og skravering]].
+
+> Snabb skiss och fjäderpenna använder mer bläck och tar längre tid, eftersom många streck ritas två gånger. Använd [[Rolig hånd]] eller [[Av]] när linjerna ska skäras eller passa ihop exakt.
+
 ### Ändra strecken {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] fungerar på alla algoritmer.
 
 | Du vill | Använd |
 |---|---|
-| Få en handritad känsla | Handdarrning eller brus under [[Forstyrrelse 1]] |
+| Få en handritad känsla | [[Håndtegnet uttrykk]] |
 | Böja hela teckningen | Vågor, virvel, lins eller ringar på vatten |
 | Runda av skarpa hörn | [[Avrunding av hjørner]] |
 | Få en tjockare linje än pennan ger | [[Tykkere strek]] |
@@ -616,6 +660,37 @@ Finns det flera lager kan varje lager få en egen fyllning. Tryck på lagret i t
 
 > Avståndet mellan fyllningens streck bör inte vara mindre än pennans bredd. Annars kan papperet bli blött och slitet.
 
+### Lägg avancerad skugga på teckningen {#skygge}
+
+[[Avansert skyggelegging]] ger skugga åt alla teckningar, även dem som inte har [[Lys og skygge]] själva.
+
+Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]. Programmet mäter ytorna i teckningen och visar sex varianter där avstånd och penndrag passar dem, med ungefärlig rittid. Tryck på den du gillar.
+
+1. Öppna [[Avansert skyggelegging]] och välj [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Välj ett [[Ferdig uttrykk]], till exempel [[Myk blyant]] eller [[Radering med krysskravering]].
+3. Tryck på [[☀ Lys]] på teckningen och dra solen dit ljuset ska komma från.
+4. Justera resten: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] och [[Form på flatene]].
+
+| Du vill | Välj |
+|---|---|
+| Ge hela teckningen form som en kudde eller en figur | [[Hele tegneområdet]] eller [[Formen fra Form-seksjonen]] |
+| Skugga efter ett foto | [[Lys og mørke i et bilde]] |
+| Använda tre pennor till skuggan | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
+
+Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
+
+| Du vill ha | Välj | Justera |
+|---|---|---|
+| Kopparstick | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Sedel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Träsnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Teckning med penna | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skiss med snabba streck | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
+
 ## Ram, märken, signatur och kopior {#ramme}
 
 - **Ram:** Slå på [[Vis ramme]] under [[Ramme & merker]] och välj [[Rammestil]]. Ramen kan ligga runt motivet eller längs arkets kant.
@@ -623,6 +698,8 @@ Finns det flera lager kan varje lager få en egen fyllning. Tryck på lagret i t
 - **Signatur:** Slå på [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` och `{seed}` fylls i. Du kan också ladda upp din egen namnteckning som SVG.
 - **Flera kopior:** [[Flere kopier på arket]] fördelar teckningen i rader och kolumner, till exempel för kort. Varje kopia kan vara likadan eller en ny variant. Klippmärkena ligger på ett eget lager.
 - **Serie på ett ark:** [[Serie: hver kopi viser]] i [[Flere kopier på arket]] gör en ruta för varje steg: mer och mer fantasi, nya arter, nya varianter eller nya detaljnivåer. Stegets namn står under varje teckning, i ett eget lager.
+- **Lite i taget:** kopiorna i [[Flere kopier på arket]] kan bli gradvis mindre och vridas lite mer för varje gång. Välj [[Størrelse på den siste kopien (%)]] och [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] finns också [[Spiral inn mot midten]] och [[Inni hverandre]], där varje kopia ligger i en öppning i den förra.
+- **Provark med inställningar:** välj [[En innstilling som endres gradvis]] i [[Serie: hver kopi viser]]. Arket visar då samma design med olika värden, och värdet står under varje teckning. Välj också [[Enda en innstilling som endres]] för att se alla blandningar av två.
 - **Harmonisera teckningen:** [[Harmonisering]] i [[Harmoniske proporsjoner]] ger mjukare kurvor, jämnare tyngd och tydliga huvudlinjer. Slå på [[Vis den rå tegningen bak (bare på skjermen)]] för att jämföra. Med [[Rå tegning, uendret]] är allt som förut.
 - **Plattor:** [[Lag en flis]] i [[Flere kopier på arket]] gör mönstret till en platta som kan upprepas utan att skarven syns. Välj antal i [[Fliser i bredden]]: en för att använda plattan i ett annat program, fler för att se dem tillsammans.
 - **Tjocka och tunna streck:** [[Tykkelsen langs streken]] i [[Streker: forstyrrelser, hjørner og noder]] kan ge tjocka huvudlinjer och tunna småstreck, eller ett streck som varierar som om det är ritat för hand. Ställ in [[Strektykkelse (mm, 0 = pennens egen)]] först.

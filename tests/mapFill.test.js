@@ -92,7 +92,7 @@ test('kart med mønsterfyll: alle mønstrene holder seg i sitt område, og alle 
 
 test('kartet er uforanderlig: seed, effekter, symmetri og harmonisering endrer bare mønstrene', () => {
   const one = run([entry('mapFill', { seaPattern: 'hitomezashi' })]);
-  for (const [why, g] of Object.entries({ seed: { seed: 777 }, effekt: { fx1Type: 'noise' }, symmetri: { symMode: 'mirror-x' }, harmoni: { harmony: 'strong' } })) {
+  for (const [why, g] of Object.entries({ seed: { seed: 777 }, effekt: { fx1Type: 'noise' }, symmetri: { symMode: 'mirror-x' }, harmoni: { harmony: 'strong' }, hånd: { handStyle: 'child' }, skygge: { advSource: 'auto', advStyle: 'patches', handStyle: 'child' } })) {
     const r = run([entry('mapFill', { seaPattern: 'hitomezashi' })], g);
     assert.equal(layer(r, 'Omriss'), layer(one, 'Omriss'), why);
   }
@@ -105,6 +105,8 @@ test('låst kart: flytting og effekter virker ikke på et vanlig kart, og uten l
   const names = plain.layers.filter((l) => l.polylines.length).map((l) => l.name);
   const locked = run([entry('streetMap', moved)], { mapLocked: true, fx1Type: 'noise' });
   for (const n of names) assert.equal(layer(locked, n), layer(plain, n), n);
+  const byHand = run([entry('streetMap')], { mapLocked: true, handStyle: 'child' });
+  for (const n of names.filter((q) => q !== 'Kartinfo')) assert.equal(layer(byHand, n), layer(plain, n), `hånd: ${n}`);
   const open = run([entry('streetMap', moved)], { fx1Type: 'noise' });
   assert.notEqual(layer(open, names[0]), layer(plain, names[0]));
 });

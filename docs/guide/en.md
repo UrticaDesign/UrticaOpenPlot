@@ -57,6 +57,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
 | The rings of a log or board you have photographed | [[gen:wood]] |
@@ -134,6 +135,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 ### Tips for some algorithms {#tips}
 
 - **[[gen:celticKnot]]:** Choose a [[Stil]] first. Press [[✂ Endre knuten]] below the drawing, and press a crossing to turn it into a bend. Press once more to undo it.
+- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it.
+- **[[gen:maze]]:** Choose [[Sekskantede ruter]] or [[Trekantede ruter]] under [[Form]] in the panel for the maze. If a shape such as a heart or circle is chosen for the whole drawing, the maze is built inside it. [[Tegn løsningen på eget lag]] shows the way in a colour of its own.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
 - **[[gen:wood]] from a photo:** Choose [[Leses fra et foto]] under [[Årringene kommer fra]], and upload a photo of end grain, taken straight from above in even light. The program finds the pith, the bark and the rings, and tells you how clear they are. If the pith is in the wrong place, press [[◎ Marg]] on the drawing and tap the middle of it. With [[◌ Bark]] you set points just inside the bark. Drag [[Foto / tegning]] to compare the image with the drawing. Choose the blue channel under [[Les årringene i]] if the rings are faint. If the image shows a board, choose that under [[Bildet viser]]. The rings are then followed along the grain, also around knots. [[Jevne linjer langs fibrene]] makes faint woods look good too. Under [[Tegningen viser]] you choose whether only the photo is drawn, or whether the wood continues in a fictional part. The fictional part uses the ring widths from the photo and lies in its own layers. Drag [[Fra virkelighet til fantasi (%)]] to make it wilder.
@@ -203,6 +206,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
+| A large, clear subject for a pattern | [[gen:photoTiles]] | Busy pictures |
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
@@ -225,6 +229,17 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+### Draw a photo with four printing colours {#trykkfarger}
+
+Four pens can mix every colour in the picture, as a newspaper does: cyan, magenta, yellow and black.
+
+1. Choose [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] or [[gen:photoTiles]], and load the picture.
+2. Choose [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. If you only have two pens, choose [[Sort + én farge]].
+3. Adjust [[Farger: styrke]] and [[Sort: styrke]] until the picture looks right.
+4. Plot yellow first, then cyan and magenta, and black last. Each colour is a layer of its own.
+
+In [[gen:photoTiles]] you choose [[Stil]]: squares that get smaller where the picture has detail, or tiles with lines that join up.
 
 ### Make cross-stitch in colours from the image {#korssting}
 
@@ -495,6 +510,8 @@ Choose [[gen:starMap]] and set the place, date, time and time zone. The map show
 3. Choose [[Uttrykk]], for example sound wave, spiral, spectrogram or rhythm dots.
 4. Choose which part of the sound to draw with [[Start (sekunder)|short]] and [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] splits a sound wave, a vinyl wave or radial bars into, for example, bass, midrange and treble. Each colour gets its own layer and can be drawn with its own pen. Under [[Fargene ligger]], choose whether the colours lie on top of, between or beside each other.
+
 Sound can also make waves in the lines of other algorithms. Choose the sound type under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Write in Morse code {#morse}
@@ -584,13 +601,40 @@ Under [[Harmoniske proporsjoner]] you can place and shape the drawing by the gol
 
 You can use your own shape from an SVG file or an image. A black shape on a white background works best. [[Mange former på arket]] gives a grid or a scatter of shapes.
 
+### Make it look hand-drawn {#handtegnet}
+
+[[Håndtegnet uttrykk]] is a module of its own in the panel. It works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
+
+1. Open [[Velg hånd]] and choose under [[Tegnet med]].
+2. Adjust [[Hvor håndtegnet (%)]]. [[Variant av hånden]] gives the same lines in a slightly different way, and [[🎲 Overrask meg]] mixes two hands.
+3. Under [[🛠 Alle innstillinger]] everything can be adjusted separately.
+
+| Hand | What the lines look like |
+|---|---|
+| [[Rolig hånd]] | A little life, and the corners almost meet |
+| [[Rask skisse]] | Run past the corners, and many are drawn twice |
+| [[Leken og løs]] | Sway, have gaps where the pen lifts, and get a curl here and there |
+| [[Arkitektskisse]] | Straight, cross at the corners, with thin construction lines in their own layer |
+| [[Rask gest]] | Round corners, fewer details and a hook where the pen lifts |
+| [[Barnetegning]] | Big wobbles and shapes that do not quite close |
+| [[Skjelvende hånd]] | Tight, fine tremor and short strokes |
+| [[Fjærpenn og blekk]] | Widest in the middle of the stroke |
+
+The other parts of the module are [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] and [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] can be everything, only the lines, or only fill and shading. With [[Hvor det er løsest]] the drawing can go from precise to loose across the sheet.
+
+When several drawings lie on top of each other, each can have its own hand. Choose it in the list of layers.
+
+Loose, open shading is a separate choice. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] and [[Lekne løkker og krøller]] are found both under [[Skyggelegging]] in the nature patterns and under [[Fyllmønster]] in [[Fyll og skravering]].
+
+> Quick sketch and quill use more ink and take longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
+
 ### Change the strokes {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] works on all the algorithms.
 
 | You want to | Use |
 |---|---|
-| Get a hand-drawn look | Hand tremor or noise under [[Forstyrrelse 1]] |
+| Get a hand-drawn look | [[Håndtegnet uttrykk]] |
 | Bend the whole drawing | Waves, swirl, lens or ripples in water |
 | Round off sharp corners | [[Avrunding av hjørner]] |
 | Get a thicker line than the pen gives | [[Tykkere strek]] |
@@ -616,6 +660,37 @@ If there are several layers, each layer can have its own fill. Click the layer i
 
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
+### Add advanced shading to the drawing {#skygge}
+
+[[Avansert skyggelegging]] shades any drawing, including those that have no [[Lys og skygge]] of their own.
+
+If you would rather not choose everything yourself, press [[✨ Foreslå skygge til designet]]. The program measures the surfaces in the drawing and shows six versions with spacing and strokes to suit them, with the approximate drawing time. Press the one you like.
+
+1. Open [[Avansert skyggelegging]] and choose [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Choose a [[Ferdig uttrykk]], for example [[Myk blyant]] or [[Radering med krysskravering]].
+3. Press [[☀ Lys]] on the drawing and drag the sun to where the light should come from.
+4. Adjust the rest: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] and [[Form på flatene]].
+
+| You want to | Choose |
+|---|---|
+| Give the whole drawing the form of a cushion or a figure | [[Hele tegneområdet]] or [[Formen fra Form-seksjonen]] |
+| Shade from a photo | [[Lys og mørke i et bilde]] |
+| Use three pens for the shading | [[Tre lag: lys, mellom og mørk tone]] |
+
+Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
+
+To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
+
+| You want | Choose | Adjust |
+|---|---|---|
+| Copperplate engraving | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Banknote | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Woodcut | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Pen drawing | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Sketch with quick strokes | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] makes the shading more uneven, whichever kind of line you use. Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
+
 ## Frame, marks, signature and copies {#ramme}
 
 - **Frame:** Turn on [[Vis ramme]] under [[Ramme & merker]] and choose [[Rammestil]]. The frame can go around the design or along the edge of the sheet.
@@ -623,6 +698,8 @@ If there are several layers, each layer can have its own fill. Click the layer i
 - **Signature:** Turn on [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` and `{seed}` are filled in. You can also upload your own signature as SVG.
 - **Several copies:** [[Flere kopier på arket]] arranges the drawing in rows and columns, for example for cards. Each copy can be the same or a new variant. The cutting marks are on a layer of their own.
 - **A series on one sheet:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] makes one cell for each step: more and more fantasy, new species, new variants or new levels of detail. The name of the step is written under each drawing, on a layer of its own.
+- **Little by little:** the copies in [[Flere kopier på arket]] can become gradually smaller and turn a little more each time. Choose [[Størrelse på den siste kopien (%)]] and [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] you also find [[Spiral inn mot midten]] and [[Inni hverandre]], where each copy sits in an opening in the one before.
+- **A sample sheet of settings:** choose [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. The sheet then shows the same design with different values, and the value is written under each drawing. Choose [[Enda en innstilling som endres]] as well to see every combination of two.
 - **Harmonise the drawing:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gives softer curves, more even weight and clear main lines. Turn on [[Vis den rå tegningen bak (bare på skjermen)]] to compare. With [[Rå tegning, uendret]] everything is as before.
 - **Tiles:** [[Lag en flis]] in [[Flere kopier på arket]] turns the pattern into a tile that can be repeated without the seam showing. Choose the number in [[Fliser i bredden]]: one to use the tile in another program, more to see them together.
 - **Thick and thin strokes:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] can give thick main lines and thin small strokes, or a line that varies as if drawn by hand. Set [[Strektykkelse (mm, 0 = pennens egen)]] first.
