@@ -788,10 +788,18 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
     if (mine) for (const l of raw || []) if (!l.guide && mine.has(l.layerIndex) && l.polylines.length > mine.get(l.layerIndex)) mine.set(l.layerIndex, -1);
     extents?.push(placedExtent(entry, raw || [], eb, boundsMm, recompute));
     let maxIdx = -1;
+    // «Gamle naturplansjer»: hjørnene av originalbildet følger designet gjennom dreiing og plassering, uten å klippes
+    const framed = (raw || []).some((l) => l.plate) ? [...raw, ...raw.filter((l) => l.plate).map((l) => ({ guide: 'own', plateFrame: l.plate.src, layerIndex: l.layerIndex, polylines: [l.plate.corners] }))] : raw || [];
     const turned = recompute
-      ? clipDesign(rotateDesign(raw || [], eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
-      : placeDesign(rotateDesign(raw || [], boundsMm, entry.params.designRotateDeg, entry.params.designRotateFit !== false), boundsMm, entry.params);
+      ? clipDesign(rotateDesign(framed, eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
+      : placeDesign(rotateDesign(framed, boundsMm, entry.params.designRotateDeg, entry.params.designRotateFit !== false), boundsMm, entry.params);
     for (const layer of turned) {
+      if (layer.plateFrame) {
+        // Rammen står sist, så laget den hører til finnes allerede. Bare til skjermen.
+        const owner = byIndex.get(Math.min(MAX_LAYERS - 1, base + Math.max(0, layer.layerIndex | 0)));
+        if (owner) owner.plate = { src: layer.plateFrame, corners: layer.polylines[0] };
+        continue;
+      }
       // Vanligvis høyst 6 lag per algoritme; maling kan ha flere (én farge per lag)
       const local = Math.max(0, Math.min((entry.generator.meta.maxLayers ?? 6) - 1, layer.layerIndex | 0));
       const idx = Math.min(MAX_LAYERS - 1, base + local);

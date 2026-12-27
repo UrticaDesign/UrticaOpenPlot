@@ -1,23 +1,31 @@
 // generators/oldPlates.js
-// «Gamle naturplansjer»: motiver fra naturhistoriske plansjer som er eldre enn opphavsretten, tegnet på nytt som rene
-// streker. Hvert motiv har sin egen utregning og sine egne innstillinger (core/haeckelForams.js, core/blochFish.js).
-// Prøve (Urtica 27. des.): tre foraminiferer fra Haeckels tavle 2 og fisken på Blochs plansje 403. Originalbildene
-// følger ikke med; lenkene til dem står i generators/credits.js og vises under «Om algoritmen».
+// «Gamle naturplansjer»: motiver fra naturhistoriske plansjer som er eldre enn opphavsretten, sporet strek for strek
+// fra skannene (Urtica 27. des.: «Skal alltid være trofast mot originalen og ikke stilisert»). Ingenting regnes ut:
+// hver strek ligger der gravøren eller litografen satte den. Dataene lages av tools/build_plates.py og ligger i
+// core/plates/. Et lite bilde av originalen (assets/plates/) kan vises bak tegningen med «🖼 Vis bildet».
+// Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
-import { blochFish } from '../core/blochFish.js';
-import { globigerina, lagena, nodosaria } from '../core/haeckelForams.js';
+import amphicoryna from '../core/plates/amphicoryna.js';
+import globigerina from '../core/plates/globigerina.js';
+import lagena from '../core/plates/lagena.js';
+import megalops from '../core/plates/megalops.js';
 
-export const PLATE_MOTIFS = ['nodosaria', 'globigerina', 'lagena', 'forams', 'fish'];
+const DATA = { megalops, amphicoryna, globigerina, lagena };
+export const PLATE_MOTIFS = Object.keys(DATA);
+/** Bildet av originalen til et motiv, slik det ligger i programmet. */
+export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
+
 // Navnet som er gyldig i dag står først (WoRMS, slått opp 27. des. 2026), og navnet på plansjen etter (Urtica 27. des.)
 const LABELS = {
-  nodosaria: 'Amphicoryna spinicosta, på plansjen «Nodosaria spinicosta» (Haeckel, tavle 2, fig. 1)',
+  megalops: 'Megalops cyprinoides, på plansjen «Clupea cyprinoides» (Bloch, plansje 403)',
+  amphicoryna: 'Amphicoryna spinicosta, på plansjen «Nodosaria spinicosta» (Haeckel, tavle 2, fig. 1)',
   globigerina: 'Globigerina bulloides (Haeckel, tavle 2, fig. 10)',
   lagena: 'Lagena interrupta (Haeckel, tavle 2, fig. 18)',
-  forams: 'De tre foraminiferene på samme ark',
-  fish: 'Megalops cyprinoides, på plansjen «Clupea cyprinoides» (Bloch, plansje 403)',
 };
-const is = (...motifs) => (p) => motifs.includes(p.motif);
-const PARTS = [['main', 'Omriss'], ['second', 'Ribber, porer og skjell'], ['third', 'Pigger og finnestråler'], ['fine', 'Fine detaljer']];
+// Eldre oppsett fra den første prøven brukte andre navn på motivene
+const OLD_NAMES = { fish: 'megalops', nodosaria: 'amphicoryna', forams: 'globigerina' };
+// Detaljnivå: hvor lang en strek minst må være, i promille av motivets lengste side
+const SHORTEST = { 1: 30, 2: 9, 3: 0 };
 
 export const meta = {
   id: 'oldPlates',
@@ -26,92 +34,67 @@ export const meta = {
   seedless: true, // ingenting er tilfeldig: tegningen følger plansjen
   fileVariant: 'motif',
   // En serie viser ett motiv i hver kopi, siden ingenting er tilfeldig
-  series: () => ['motif', PLATE_MOTIFS.filter((m) => m !== 'forams')],
-  maxLayers: 4,
+  series: () => ['motif', PLATE_MOTIFS],
+  maxLayers: 2,
+  plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)
   starts: [
-    { name: 'Amphicoryna med seks kamre', params: {} },
-    { name: 'Globigerina med kalknåler', params: { motif: 'globigerina' } },
-    { name: 'Lagena, flasken', params: { motif: 'lagena' } },
-    { name: 'Blochs tarpon', params: { motif: 'fish' } },
+    { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
+    { name: 'Blochs tarpon, de lange strekene', params: { detail: '1' } },
+    { name: 'Amphicoryna fra Haeckels strekark', params: { motif: 'amphicoryna', detail: '3' } },
+    { name: 'Globigerina med kalknåler', params: { motif: 'globigerina', detail: '2' } },
+    { name: 'Lagena, flasken', params: { motif: 'lagena', detail: '3' } },
   ],
   params: [
-    { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'nodosaria', help: 'Lenke til originalbildet står under «Om algoritmen». Formene er tegnet på nytt for programmet, og er ikke kopier av plansjen.' },
+    { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'megalops', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen».' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
-      labels: { 1: 'Nivå 1: bare omriss', 2: 'Nivå 2: også ribber, porer, skjell og stråler', 3: 'Nivå 3: også de fineste strekene' }, default: '2', noRandom: true,
-      help: 'Nivå 1 passer til tykk tusj. Nivå 3 passer til en tynn penn og stort ark.',
+      labels: { 1: 'Nivå 1: bare de lange strekene', 2: 'Nivå 2: også de mellomlange', 3: 'Nivå 3: alle strekene fra plansjen' }, default: '2', noRandom: true,
+      help: 'Ingen strek flyttes eller forenkles. Nivået bestemmer bare hvor korte streker som tas med. Nivå 3 trenger en tynn penn og et stort ark.',
     },
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
-
-    { type: 'heading', label: 'Foraminiferene', showIf: is('nodosaria', 'globigerina', 'lagena', 'forams') },
-    { key: 'nodoChambers', label: 'Kamre på rad i Amphicoryna', type: 'range', min: 2, max: 10, step: 1, default: 6, showIf: is('nodosaria', 'forams'), help: 'Haeckels figur har seks. Dyret bygger et nytt og større kammer når det vokser.' },
-    { key: 'plateRibs', label: 'Ribber rundt skallet', type: 'range', min: 8, max: 32, step: 2, default: 16, showIf: is('nodosaria', 'lagena', 'forams'), help: 'Haeckel teller 16 på begge. Halvparten vender mot oss og tegnes.' },
-    { key: 'lagenaTeeth', label: 'Tagger på ribbene i Lagena', type: 'checkbox', default: true, showIf: is('lagena', 'forams') },
-    { key: 'globChambers', label: 'Kamre i Globigerina', type: 'range', min: 1, max: 5, step: 1, default: 3, showIf: is('globigerina', 'forams') },
-    { key: 'globPores', label: 'Porer på det største kammeret', type: 'range', min: 20, max: 200, step: 5, default: 70, showIf: (p) => is('globigerina', 'forams')(p) && p.detail !== '1' },
-    { key: 'globSpines', label: 'Kalknåler', type: 'range', min: 0, max: 600, step: 10, default: 220, showIf: is('globigerina', 'forams'), help: 'Det levende dyret har tusenvis. De holder det svevende i havet.' },
-    { key: 'globSpinePct', label: 'Lengde på kalknålene (%)', type: 'range', min: 20, max: 300, step: 5, default: 150, showIf: (p) => is('globigerina', 'forams')(p) && p.globSpines > 0 },
-
-    { type: 'heading', label: 'Fisken', showIf: is('fish') },
-    { key: 'fishRows', label: 'Rader med skjell fra rygg til buk', type: 'range', min: 5, max: 20, step: 1, default: 11, showIf: (p) => p.motif === 'fish' && p.detail !== '1', help: 'Plansjen har omtrent elleve. Færre rader gir større skjell.' },
-    { key: 'fishRayMm', label: 'Avstand mellom finnestrålene (mm, tett ← → glissent)', type: 'range', min: 0.5, max: 5, step: 0.1, default: 1.2, showIf: (p) => p.motif === 'fish' && p.detail !== '1' },
-    { key: 'fishLateral', label: 'Sidelinjen langs kroppen', type: 'checkbox', default: true, showIf: (p) => p.motif === 'fish' && p.detail !== '1' },
+    { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
   ],
 };
 
-const boxOf = (lists) => {
-  const m = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const pl of lists) for (const [x, y] of pl) {
-    if (x < m[0]) m[0] = x;
-    if (y < m[1]) m[1] = y;
-    if (x > m[2]) m[2] = x;
-    if (y > m[3]) m[3] = y;
-  }
-  return m;
-};
+/** Oppsett fra den første prøven får motivet som svarer til det gamle navnet. */
+export const upgradeParams = (p) => (OLD_NAMES[p.motif] ? { ...p, motif: OLD_NAMES[p.motif] } : p);
 
-/** Tegner ett motiv i sine egne enheter. `mmPerUnit` trengs bare av fisken, som har en avstand i millimeter. */
-function drawMotif(motif, p, mmPerUnit) {
-  const level = Number(p.detail);
-  if (motif === 'nodosaria') return nodosaria({ chambers: p.nodoChambers, ribs: p.plateRibs, level });
-  if (motif === 'lagena') return lagena({ ribs: p.plateRibs, teeth: p.lagenaTeeth, level });
-  if (motif === 'globigerina') return globigerina({ chambers: p.globChambers, pores: p.globPores, spines: p.globSpines, spineLen: p.globSpinePct / 100, level });
-  const got = blochFish({ rows: p.fishRows, rayGap: mmPerUnit ? p.fishRayMm / mmPerUnit : 9, level, lateral: p.fishLateral });
-  return { main: got.main, ribs: got.scales, spines: got.rays, fine: got.fine };
+const lengths = new Map();
+/** Lengden av hver strek i bildepunkter, regnet én gang per motiv. */
+function strokeLengths(motif, list) {
+  const key = motif + list.length;
+  if (!lengths.has(key)) {
+    lengths.set(key, list.map((s) => {
+      let sum = 0;
+      for (let i = 2; i < s.length; i += 2) sum += Math.hypot(s[i] - s[i - 2], s[i + 1] - s[i - 1]);
+      return sum;
+    }));
+  }
+  return lengths.get(key);
 }
 
-const KEYS = ['main', 'ribs', 'spines', 'fine'];
-
 export function generate({ boundsMm: b, params: p }) {
-  const motifs = p.motif === 'forams' ? ['nodosaria', 'globigerina', 'lagena'] : [PLATE_MOTIFS.includes(p.motif) ? p.motif : 'nodosaria'];
+  const motif = DATA[p.motif] ? p.motif : OLD_NAMES[p.motif] || 'megalops';
+  const d = DATA[motif];
   const size = Math.max(0.05, Math.min(1, p.plateSizePct / 100));
-  const out = KEYS.map(() => []);
-  // Flere motiver står ved siden av hverandre på liggende ark og under hverandre på stående, med like mye luft
-  const wide = b.w >= b.h;
-  const shares = motifs.length > 1 ? (wide ? [0.22, 0.5, 0.28] : [0.3, 0.42, 0.28]) : [1];
-  let used = 0;
-  motifs.forEach((motif, i) => {
-    const cell = wide ? { x: b.x + b.w * used, y: b.y, w: b.w * shares[i], h: b.h } : { x: b.x, y: b.y + b.h * used, w: b.w, h: b.h * shares[i] };
-    used += shares[i];
-    // Nodosaria er lang og smal: på stående ark med flere motiver legges den på tvers
-    const turn = motifs.length > 1 && !wide && motif === 'nodosaria';
-    const fit = (parts) => {
-      const all = KEYS.flatMap((k) => parts[k]);
-      const box = boxOf(all);
-      const [bw, bh] = turn ? [box[3] - box[1], box[2] - box[0]] : [box[2] - box[0], box[3] - box[1]];
-      const k = Math.min(cell.w / bw, cell.h / bh) * size * (motifs.length > 1 ? 0.94 : 1);
-      return { box, k };
-    };
-    let parts = drawMotif(motif, p, 0);
-    let { box, k } = fit(parts);
-    if (motif === 'fish') {
-      parts = drawMotif(motif, p, k);
-      ({ box, k } = fit(parts));
-    }
-    const [mx, my] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
-    const [cx, cy] = [cell.x + cell.w / 2, cell.y + cell.h / 2];
-    const place = turn ? ([x, y]) => [cx - (y - my) * k, cy + (x - mx) * k] : ([x, y]) => [cx + (x - mx) * k, cy + (y - my) * k];
-    KEYS.forEach((key, j) => out[j].push(...parts[key].map((pl) => pl.map(place))));
-  });
-  return PARTS.map(([, name], i) => ({ layerIndex: i, name, color: '#111111', polylines: out[i] })).filter((l, i) => i === 0 || l.polylines.length);
+  const k = Math.min(b.w / d.w, b.h / d.h) * size; // mm per bildepunkt
+  const x0 = b.x + (b.w - d.w * k) / 2, y0 = b.y + (b.h - d.h * k) / 2;
+  const place = (s) => {
+    const pl = new Array(s.length / 2);
+    for (let i = 0; i < pl.length; i++) pl[i] = [x0 + s[2 * i] * k, y0 + s[2 * i + 1] * k];
+    return pl;
+  };
+  const least = ((SHORTEST[p.detail] ?? SHORTEST[2]) / 1000) * Math.max(d.w, d.h);
+  const strokes = [...d.lines, ...d.rays];
+  const len = strokeLengths(motif, strokes);
+  const lines = strokes.filter((_, i) => len[i] >= least).map(place);
+  // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
+  // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene
+  const plate = { src: plateImage(motif), corners: [[x0, y0], [x0 + d.w * k, y0], [x0, y0 + d.h * k]] };
+  const outline = p.plateOutline !== false ? d.outline.map(place) : [];
+  if (!outline.length) return [{ layerIndex: 0, name: 'Streker fra plansjen', color: '#111111', polylines: lines, plate }];
+  return [
+    { layerIndex: 0, name: 'Omriss', color: '#111111', polylines: outline, plate },
+    { layerIndex: 1, name: 'Streker fra plansjen', color: '#111111', polylines: lines },
+  ];
 }

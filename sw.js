@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '9668a147ef92';
+const VERSION = 'fd433cc0c97f';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -25,8 +25,6 @@ const FILES = ["./",
   "core/bark.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
-  "core/blochFish.js",
-  "core/blochFishData.js",
   "core/boneShade.js",
   "core/borders.js",
   "core/bulbCut.js",
@@ -82,7 +80,6 @@ const FILES = ["./",
   "core/glyphText.js",
   "core/graining.js",
   "core/gridSpots.js",
-  "core/haeckelForams.js",
   "core/harmonize.js",
   "core/harmony.js",
   "core/hatching.js",

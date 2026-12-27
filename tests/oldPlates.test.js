@@ -1,82 +1,61 @@
-// «Gamle naturplansjer» (generators/oldPlates.js, core/haeckelForams.js, core/blochFish.js): hvert motiv tegnes inne på
-// arket, innstillingene styrer det de sier, og ingenting er tilfeldig.
-import { test } from 'node:test';
+// tests/oldPlates.test.js
+// «Gamle naturplansjer»: strekene er sporet fra originalen og skal ikke regnes om (Urtica 27. des.: «Skal alltid være
+// trofast mot originalen og ikke stilisert»). Testene vokter at dataene tegnes som de er, bare skalert til arket.
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { getGenerator, defaultParams } from '../generators/index.js';
-import { PLATE_MOTIFS } from '../generators/oldPlates.js';
-import { creditsFor } from '../generators/credits.js';
-import { globigerina, lagena, nodosaria } from '../core/haeckelForams.js';
-import { blochFish } from '../core/blochFish.js';
+import fs from 'node:fs';
+import megalops from '../core/plates/megalops.js';
+import { generate, meta, PLATE_MOTIFS, plateImage, upgradeParams } from '../generators/oldPlates.js';
 
-const G = getGenerator('oldPlates');
 const b = { x: 10, y: 10, w: 277, h: 190 };
-const draw = (params, bounds = b) => G.generate({ boundsMm: bounds, params: { ...defaultParams(G), ...params } });
+const defaults = Object.fromEntries(meta.params.filter((p) => p.key).map((p) => [p.key, p.default]));
+const run = (params = {}) => generate({ boundsMm: b, params: { ...defaults, ...params } });
 const count = (layers) => layers.reduce((n, l) => n + l.polylines.length, 0);
 
-test('hvert motiv gir streker inne på arket, og fyller det meste av det', () => {
-  for (const motif of PLATE_MOTIFS) for (const bounds of [b, { x: 10, y: 10, w: 190, h: 277 }]) {
-    const layers = draw({ motif, detail: '3' }, bounds);
-    assert.ok(count(layers) > 10, motif);
-    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const l of layers) for (const pl of l.polylines) {
-      assert.ok(pl.length >= 2, `${motif}: linje med ett punkt`);
-      for (const [x, y] of pl) {
-        assert.ok(Number.isFinite(x) && Number.isFinite(y), motif);
-        [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
-      }
-    }
-    assert.ok(x0 >= bounds.x - 0.01 && y0 >= bounds.y - 0.01 && x1 <= bounds.x + bounds.w + 0.01 && y1 <= bounds.y + bounds.h + 0.01, `${motif} går utenfor`);
-    assert.ok(Math.max((x1 - x0) / bounds.w, (y1 - y0) / bounds.h) > 0.85, `${motif} er for liten`);
-  }
-});
-
-test('samme innstillinger gir samme tegning, og detaljnivåene er ulike', () => {
+test('alle motivene gir streker innenfor tegneområdet, og hvert har et bilde av originalen', () => {
   for (const motif of PLATE_MOTIFS) {
-    assert.deepEqual(draw({ motif }), draw({ motif }));
-    const [one, two, three] = ['1', '2', '3'].map((detail) => count(draw({ motif, detail })));
-    assert.ok(one < two && two < three, `${motif}: ${one}, ${two}, ${three}`);
-    assert.ok(draw({ motif, detail: '1' }).every((l) => ['Omriss', 'Pigger og finnestråler'].includes(l.name)), motif);
+    const layers = run({ motif, detail: '3' });
+    assert.ok(count(layers) > 100, motif);
+    for (const l of layers) for (const pl of l.polylines) for (const [x, y] of pl) {
+      assert.ok(x >= b.x - 1e-6 && x <= b.x + b.w + 1e-6 && y >= b.y - 1e-6 && y <= b.y + b.h + 1e-6, motif);
+    }
+    assert.ok(fs.existsSync(new URL('../' + plateImage(motif), import.meta.url)), motif + ' mangler bilde');
+    assert.equal(layers[0].plate.src, plateImage(motif));
   }
 });
 
-test('Haeckels tall er utgangspunktet: seks kamre, 16 ribber, åtte lange og åtte korte', () => {
-  const d = defaultParams(G);
-  assert.deepEqual([d.nodoChambers, d.plateRibs], [6, 16]);
-  // 16 ribber: ni vender mot oss, to av dem er omrisset
-  assert.equal(lagena({}).ribs.filter((l) => l.length > 40).length, 7);
-  const sides = (n) => nodosaria({ chambers: n }).main.filter((l) => l.length === 29).length;
-  assert.equal(sides(6), 12);
-  assert.equal(sides(9), 18);
-  assert.ok(nodosaria({ ribs: 24 }).ribs.length > nodosaria({ ribs: 16 }).ribs.length);
-});
-
-test('Globigerina: kamre, porer og kalknåler følger innstillingene', () => {
-  assert.equal(globigerina({ spines: 0, level: 1 }).spines.length, 0);
-  assert.ok(globigerina({ spines: 400 }).spines.length > globigerina({ spines: 100 }).spines.length * 2);
-  assert.ok(globigerina({ pores: 140 }).ribs.length > globigerina({ pores: 70 }).ribs.length * 1.5);
-  assert.equal(globigerina({ chambers: 1, level: 1, spines: 0 }).main.length, 1);
-  const reach = (spineLen) => Math.max(...globigerina({ spineLen }).spines.flat().map(([x]) => x));
-  assert.ok(reach(2.5) > reach(1) + 200);
-});
-
-test('fisken: skjell og finnestråler følger innstillingene, og brystfinnen ligger over skjellene', () => {
-  assert.ok(blochFish({ rows: 16 }).scales.length > blochFish({ rows: 8 }).scales.length * 2);
-  assert.ok(blochFish({ rayGap: 5 }).rays.length > blochFish({ rayGap: 15 }).rays.length * 2);
-  assert.equal(blochFish({ lateral: false }).scales.length, blochFish({}).scales.length - 2);
-  // Midt i brystfinnen er det bare stråler
-  const inFin = ([x, y]) => Math.hypot(x - 1330, y - 430) < 25;
-  assert.ok(!blochFish({}).scales.flat().some(inFin));
-  // Avstanden mellom strålene er i millimeter, også når arket er lite
-  const rays = (bounds) => draw({ motif: 'fish' }, bounds)[2].polylines.length;
-  assert.ok(rays({ x: 0, y: 0, w: 140, h: 100 }) < rays(b));
-});
-
-test('kildene har lenke til originalbildene, og ingen bildefil fra plansjene følger med', () => {
-  const links = creditsFor('oldPlates').map(([, url]) => url);
-  assert.ok(links.includes('https://www.biodiversitylibrary.org/page/33543284'));
-  assert.ok(links.includes('https://www.biodiversitylibrary.org/page/48187141'));
-  for (const f of ['core/haeckelForams.js', 'core/blochFish.js', 'core/blochFishData.js', 'generators/oldPlates.js']) {
-    assert.ok(!/data:image|base64/.test(readFileSync(new URL('../' + f, import.meta.url), 'utf8')), f);
+test('strekene er de sporede, bare skalert: samme antall punkter og samme forhold som i dataene', () => {
+  const layers = run({ motif: 'megalops', detail: '3', plateSizePct: 100 });
+  const lines = layers.find((l) => l.layerIndex === 1).polylines;
+  assert.equal(lines.length, megalops.lines.length + megalops.rays.length);
+  const k = Math.min(b.w / megalops.w, b.h / megalops.h);
+  const first = megalops.lines[0], drawn = lines[0];
+  assert.equal(drawn.length, first.length / 2);
+  for (let i = 1; i < drawn.length; i++) {
+    assert.ok(Math.abs((drawn[i][0] - drawn[0][0]) / k - (first[2 * i] - first[0])) < 1e-6);
+    assert.ok(Math.abs((drawn[i][1] - drawn[0][1]) / k - (first[2 * i + 1] - first[1])) < 1e-6);
   }
+});
+
+test('detaljnivået tar bare bort korte streker, og flytter ingen', () => {
+  const all = run({ detail: '3' })[1].polylines, some = run({ detail: '2' })[1].polylines, few = run({ detail: '1' })[1].polylines;
+  assert.ok(few.length < some.length && some.length < all.length);
+  const key = (pl) => pl.map(([x, y]) => x.toFixed(4) + ',' + y.toFixed(4)).join(' ');
+  const full = new Set(all.map(key));
+  for (const pl of few) assert.ok(full.has(key(pl)));
+});
+
+test('omrisset kan slås av, og bildets hjørner ligger rundt strekene', () => {
+  const on = run(), off = run({ plateOutline: false });
+  assert.equal(on.length, 2);
+  assert.equal(off.length, 1);
+  const [[ax, ay], [bx], [, cy]] = on[0].plate.corners;
+  for (const l of on) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= ax - 1e-6 && x <= bx + 1e-6 && y >= ay - 1e-6 && y <= cy + 1e-6);
+  assert.ok(Math.abs((bx - ax) / (cy - ay) - megalops.w / megalops.h) < 1e-6);
+});
+
+test('oppsett fra den første prøven åpnes med motivet som svarer til det gamle navnet', () => {
+  assert.equal(upgradeParams({ motif: 'fish' }).motif, 'megalops');
+  assert.equal(upgradeParams({ motif: 'nodosaria' }).motif, 'amphicoryna');
+  assert.equal(upgradeParams({ motif: 'lagena' }).motif, 'lagena');
 });

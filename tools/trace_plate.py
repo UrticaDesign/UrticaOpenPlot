@@ -18,12 +18,12 @@ from skimage import filters, measure, morphology
 N8 = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
 
-def ink_mask(rgb, light, low, high, size, keep=None, speck=40, thick=11):
+def ink_mask(rgb, light, low, high, size, keep=None, speck=40, thick=11, blur=0.8):
     a = np.asarray(rgb).astype(np.float32)
     g = a.max(axis=2) if light else a.min(axis=2)
     if light:
         g = 255 - g
-    g = ndi.gaussian_filter(g, 0.8)
+    g = ndi.gaussian_filter(g, blur)
     # Hvor mye mørkere et punkt er enn omgivelsene: tynne streker står igjen, fargelagte flater forsvinner
     bg = ndi.grey_closing(g, size=(size, size))
     hat = (bg - g) * 255 / (bg + 60)  # i forhold til bunnen, så streker i mørke partier også kommer med
@@ -145,8 +145,10 @@ def outline(mask, smooth=2.0, tol=0.9, least=200):
     return [np.round(measure.approximate_polygon(c[:, ::-1], tol)).astype(int) for c in rings if len(c) >= least]
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9):
-    ink, blob = ink_mask(rgb, light, low, high, size, keep)
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11):
+    """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
+    forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120 og `thick` rundt 25."""
+    ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
     paths += rings
