@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { gaussianBlur } from '../core/imageFilters.js';
 import { createImageSampler, defaultImageSettings } from '../core/imageSampler.js';
+import { meetEnds } from '../core/meetEnds.js';
 import { isolines } from '../core/marchingSquares.js';
 import { chaikin, length, simplify } from '../core/polyline.js';
 import { preciseLines } from '../core/preciseLines.js';
@@ -126,6 +127,12 @@ for (const l of main) for (const [x, y] of l) taken.add(`${Math.round(x / 0.8)},
 const extra = all.filter((l) => l.filter(([x, y]) => taken.has(`${Math.round(x / 0.8)},${Math.round(y / 0.8)}`)).length < l.length * 0.5);
 const rim = isolines({ cols: W, rows: H, data: gaussianBlur(mask, W, H, 2), cellMm: mm, x0: 0, y0: 0 }, 0.5, { padValue: 0 }).map((l) => simplify(chaikin(l, 2), 0.05)).filter((l) => length(l) > 20);
 
+// Strekene skal møtes: en løs ende like ved en annen ende eller strek forlenges bort til den
+const REACH = 2.5; // mm, på en statue som er 250 mm høy
+const joined = meetEnds(main, REACH, rim);
+const joinedFine = meetEnds(extra, REACH, [...rim, ...joined.lines]);
+console.log('løse ender', meetEnds(main, 0.05, rim).loose + meetEnds(extra, 0.05, [...rim, ...main]).loose, '→', joined.loose + joinedFine.loose);
+
 // Alt regnes om til statuens egne mål: høyden er SIZE, og (0, 0) er øverst til venstre
 const k = SIZE / ((by1 - by0 + 1) * mm);
 const pack = (lines) => lines.map((l) => {
@@ -144,7 +151,25 @@ for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
   const o = Math.min(H - 1, Math.floor(y)) * W + Math.min(W - 1, Math.floor(x));
   tone += mask[o] ? TONE_CHARS[1 + Math.round(toneAt(o) * 62)] : '0';
 }
-const data = { w: Math.round(((bx1 - bx0 + 1) * SIZE) / (by1 - by0 + 1)), h: SIZE, tw, th, rim: pack(rim), lines: pack(main), fine: pack(extra), tone };
+// Etter avrundingen til hele tall lukkes de siste små glippene, så endene møtes helt i dataene også
+const unpack = (lists) => lists.map((l) => {
+  const out = [];
+  let [x, y] = [0, 0];
+  for (let i = 0; i < l.length; i += 2) {
+    [x, y] = i ? [x + l[i], y + l[i + 1]] : [l[0], l[1]];
+    out.push([x, y]);
+  }
+  return out;
+});
+const repack = (lines) => lines.map((l) => l.flatMap(([x, y], i) => (i ? [Math.round(x) - Math.round(l[i - 1][0]), Math.round(y) - Math.round(l[i - 1][1])] : [Math.round(x), Math.round(y)])));
+const whole = (l) => l.map(([x, y]) => [Math.round(x), Math.round(y)]);
+const rimUnits = unpack(pack(rim));
+let [mainUnits, fineUnits] = [unpack(pack(joined.lines)), unpack(pack(joinedFine.lines))];
+for (let turn = 0; turn < 3; turn++) {
+  mainUnits = meetEnds(mainUnits, (SIZE * 2) / 250, rimUnits, 1.5).lines.map(whole);
+  fineUnits = meetEnds(fineUnits, (SIZE * 2) / 250, [...rimUnits, ...mainUnits], 1.5).lines.map(whole);
+}
+const data = { w: Math.round(((bx1 - bx0 + 1) * SIZE) / (by1 - by0 + 1)), h: SIZE, tw, th, rim: pack(rim), lines: repack(mainUnits), fine: repack(fineUnits), tone };
 const to = fileURLToPath(new URL(`../core/statueData/${id}.js`, import.meta.url));
 fs.writeFileSync(to, `// core/statueData/${id}.js\n// Laget av tools/statue-from-photo.mjs. Kilde og lisens for fotoet står i generators/credits.js.\nexport default ${JSON.stringify(data)};\n`);
 console.log(id, `${data.w}×${data.h}`, 'omriss', data.rim.length, 'streker', data.lines.length, 'fine', data.fine.length, `${Math.round(fs.statSync(to).size / 1024)} kB`);

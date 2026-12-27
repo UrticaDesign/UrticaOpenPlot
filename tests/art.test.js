@@ -2,6 +2,8 @@
 // hver gang, fantasien endrer dem, hver farge får sitt lag, og testbildene leses riktig.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { meetEnds } from '../core/meetEnds.js';
+import { realStatue, REAL_STATUES } from '../core/realStatues.js';
 import { artDemo } from '../core/artDemo.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
@@ -99,5 +101,18 @@ test('foto: halvt foto og foto med fortsettelse tegnes i alle tre', () => {
     const r = draw(id, { source: 'photo', fiction, photoPct: 50 }, artDemo(demo));
     onSheet(r, `${id} ${fiction}`);
     assert.ok(named(r, 'Fiktiv del').length > 0, `${id} ${fiction}`);
+  }
+});
+
+test('statuene: strekender møter en annen ende eller en strek, uten små glipper', () => {
+  // En ende like ved en strek trekkes helt bort til den, og to ender som peker mot hverandre, møtes
+  const got = meetEnds([[[0, 0], [10, 0]], [[10.8, 0], [20, 0]], [[5, 0.9], [5, 8]], [[40, 40], [50, 40]]], 1.5);
+  assert.deepEqual(got.lines[0].at(-1), [10.8, 0]);
+  assert.deepEqual(got.lines[2][0], [5, 0]);
+  assert.equal(got.loose, 5);
+  // I de innebygde skulpturene er det ingen glipper igjen mellom en kvart og halvannen millimeter på en statue på 250 mm
+  for (const id of REAL_STATUES) {
+    const s = realStatue(id);
+    assert.equal(meetEnds(s.lines, 0.006, s.rim, 0.001).met, 0, id);
   }
 });

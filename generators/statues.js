@@ -6,6 +6,7 @@ import { engrave } from '../core/engrave.js';
 import { gridSpots } from '../core/gridSpots.js';
 import { gaussianBlur } from '../core/imageFilters.js';
 import { isLit, lightFields } from '../core/light.js';
+import { meetEnds } from '../core/meetEnds.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { cellAt } from '../core/photoPlace.js';
 import { readSurface, surfaceGrows } from '../core/photoSurface.js';
@@ -192,7 +193,8 @@ function readStatue(p, b, img, o) {
   const there = (l) => l.map(([x, y]) => place.toMm((x - from.x) / img.mmPerPx, (y - from.y) / img.mmPerPx));
   const traits = (sensitivity, minLengthMm) => preciseLines(img, from, { ...base, sensitivity, minLengthMm }).map(there).filter((l) => l.filter(([x, y]) => on(x, y)).length > l.length * 0.7);
   const lines = p.edges || !isLit(p);
-  const inner = lines ? traits(level > 2 ? 0.74 : 0.6, level > 2 ? 1.6 : 2.2) : [];
+  // Strekene skal møtes: en løs ende like ved en annen ende eller strek forlenges bort til den
+  const inner = lines ? meetEnds(traits(level > 2 ? 0.74 : 0.6, level > 2 ? 1.6 : 2.2), Math.max(1, Math.max(place.w, place.h) * 0.01), got.rims).lines : [];
   got.lists = [lines ? got.rims : [], inner, out.cut1, out.cut2, out.cut3, out.cut4, []];
   got.sets = got.rims.length ? wholes(got.rims) : [];
   got.info.culture = 'statue';
