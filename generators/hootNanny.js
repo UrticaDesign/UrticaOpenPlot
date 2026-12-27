@@ -14,6 +14,7 @@ export const meta = {
   name: 'Tegneskive med to armer',
   category: 'Tegnemaskiner',
   seedless: true,
+  series: () => ['angleDeg', [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85]],
   fileVariant: false,
   starts: [
     { name: 'Rosett i seks', params: {} },

@@ -33,6 +33,8 @@ export const meta = {
   id: 'pantograph',
   name: 'Pantograf (kopier i målestokk)',
   category: 'Tegnemaskiner',
+  seedless: (p) => !p.slack,
+  series: () => ['turnDeg', [10, 15, 20, 25, 30, 36, 45, 50, 60, 70, 80, 90]],
   fileVariant: 'motif',
   starts: [
     { name: 'Rekke av blader', params: {} },

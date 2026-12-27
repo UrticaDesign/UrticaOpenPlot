@@ -17,6 +17,7 @@ export const meta = {
   name: 'Harmonisk synthesizer (sum av bølger)',
   category: 'Tegnemaskiner',
   seedless: (p) => p.wave !== 'random',
+  series: () => ['waves', [1, 3, 5, 7, 9, 13, 17, 23, 31, 45, 61, 79]],
   fileVariant: 'wave',
   starts: [
     { name: 'Firkantbølgen vokser fram', params: {} },

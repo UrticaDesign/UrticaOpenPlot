@@ -9,6 +9,7 @@ export const meta = {
   name: 'Ellipsograf',
   category: 'Tegnemaskiner',
   seedless: true,
+  series: () => ['narrowPct', [10, 18, 26, 34, 42, 50, 58, 66, 74, 82, 90, 96]],
   fileVariant: false,
   starts: [
     { name: 'Blomst av ellipser', params: {} },

@@ -21,6 +21,7 @@ export const meta = {
   name: 'Rosettdreiebenk (gravering med kamhjul)',
   category: 'Tegnemaskiner',
   seedless: true,
+  series: () => ['cam', Object.keys(CAMS)],
   fileVariant: 'cam',
   starts: [
     { name: 'Kurvfletting', params: {} },

@@ -20,6 +20,11 @@ export const meta = {
   name: 'Tidevannsmaskin (flo og fjære)',
   category: 'Tegnemaskiner',
   seedless: true,
+  // Én kopi for hver måned framover
+  series: (p) => {
+    const from = new Date(parseDay(p.startDate) ?? Date.UTC(2027, 0, 1));
+    return ['startDate', Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + i, 1)).toISOString().slice(0, 10))];
+  },
   fileVariant: 'tide',
   starts: [
     { name: 'En måned, dag for dag', params: {} },

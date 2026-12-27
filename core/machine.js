@@ -188,7 +188,8 @@ export function onLayers(figures, separate, name, max = 6) {
     if (!layers.has(k)) layers.set(k, { layerIndex: k, name: separate && figures.length > 1 ? `${name} ${k + 1}` : name, polylines: [] });
     layers.get(k).polylines.push(...lines);
   });
-  return [...layers.values()].filter((l) => l.polylines.length);
+  // En figur som er én eneste linje, skal ikke deles der den går over sitt eget spor
+  return [...layers.values()].filter((l) => l.polylines.length).map((l) => (l.polylines.length === 1 ? { ...l, keepRetrace: true } : l));
 }
 
 /** Rader med like mange punkter, bakerst først: det som ligger lavere enn noe foran, skjules (y går nedover). */

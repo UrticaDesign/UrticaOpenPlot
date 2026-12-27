@@ -15,6 +15,7 @@ export const meta = {
   name: 'Bølger i en skål (cymatikk)',
   category: 'Fysikk og felt',
   seedless: true,
+  series: () => ['pattern', Object.keys(WAYS)],
   fileVariant: 'pattern',
   starts: [
     { name: 'Tolvtallig stjerne', params: {} },

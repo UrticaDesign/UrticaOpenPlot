@@ -70,6 +70,7 @@ export const meta = {
   category: 'Fysikk og felt',
   usesAudio: true,
   seedless: true,
+  series: () => ['baseHz', [35, 45, 55, 65, 75, 85, 95, 110, 125, 145, 170, 200]],
   fileVariant: 'layout',
   starts: [
     { name: 'Blomst av tolv toner', params: {} },

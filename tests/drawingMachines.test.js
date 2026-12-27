@@ -8,6 +8,7 @@ import { createDemoAudio } from '../core/audioSampler.js';
 import { applyStart } from '../core/starts.js';
 import { turnsToClose, joint, clipToCircle, ring, hideBehind } from '../core/machine.js';
 import { tideHeight, astro, parseDay } from '../core/tides.js';
+import { seriesStep } from '../core/series.js';
 import { parseTones, modeFor } from '../generators/eidophone.js';
 
 const B = { x: 20, y: 20, w: 170, h: 257 };
@@ -81,6 +82,9 @@ test('ellipsografen tegner en ekte ellipse, og stangen er like lang i alle still
 
 test('sandbordet er én eneste linje, også med småløkker og tur og retur', () => {
   for (const p of [{}, { back: true }, { form: 'heart' }, { form: 'snowflake' }, { loops: 12 }]) assert.equal(draw('sandTable', { ...p, border: false })[0].polylines.length, 1);
+  const gen = getGenerator('sandTable');
+  const r = runPipeline({ generator: gen, params: { ...defaultParams(gen), border: false }, globals: defaultGlobals(), inputs: {} });
+  assert.equal(r.stats.total.polylines, 1, 'linjen deles ikke av ryddingen');
 });
 
 test('tidevannet: springflo ved ny og full måne, og flo to ganger i døgnet', () => {
@@ -150,4 +154,15 @@ test('linjer skjæres rent av i en sirkel, og rader foran skjuler de bak', () =>
   const flat = (y) => [0, 1, 2, 3].map((x) => [x, y]);
   assert.equal(hideBehind([flat(5), flat(1)]).length, 1);
   assert.equal(hideBehind([flat(1), flat(5)]).length, 2);
+});
+
+test('en serie på ett ark viser ulike utgaver av hver maskin', () => {
+  for (const id of NEW) {
+    const gen = getGenerator(id);
+    const params = defaultParams(gen);
+    if (!(typeof gen.meta.seedless === 'function' ? gen.meta.seedless(params) : gen.meta.seedless)) continue;
+    const steps = [0, 1, 2, 3, 4, 5].map((k) => seriesStep({ series: 'variation' }, [{ generator: gen, params }], k, 6));
+    const drawn = new Set(steps.map((s) => JSON.stringify(gen.generate({ boundsMm: B, params: s.entries[0].params }))));
+    assert.equal(drawn.size, 6, id);
+  }
 });

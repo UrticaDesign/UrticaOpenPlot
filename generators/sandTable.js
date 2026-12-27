@@ -62,6 +62,7 @@ export const meta = {
   name: 'Kule i sand (sandbord)',
   category: 'Fysikk og felt',
   seedless: true,
+  series: () => ['form', Object.keys(FORMS)],
   fileVariant: 'form',
   starts: [
     { name: 'Vridd blomst', params: {} },
@@ -113,7 +114,7 @@ export function generate({ boundsMm: b, params: p }) {
     u += turns;
     twist += way * turns * p.twistDeg * DEG;
   }
-  const layers = [{ layerIndex: 0, name: 'Kulens spor', polylines: clipToCircle([pl], cx, cy, R) }];
+  const layers = [{ layerIndex: 0, name: 'Kulens spor', keepRetrace: true, polylines: clipToCircle([pl], cx, cy, R) }];
   if (p.border) layers.push({ layerIndex: 1, name: 'Kant', polylines: [ring(cx, cy, R)] });
   return layers;
 }

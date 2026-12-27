@@ -11,6 +11,7 @@ export const meta = {
   name: 'Integraf og cymagraf',
   category: 'Tegnemaskiner',
   seedless: (p) => p.machine === 'integraph' ? p.curve !== 'random' : p.profile !== 'random',
+  series: (p) => (p.machine === 'integraph' ? ['periods', [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20]] : ['lines', [8, 14, 20, 28, 36, 44, 52, 60, 72, 90, 120, 160]]),
   fileVariant: ['machine'],
   starts: [
     { name: 'Fra trapper til bølger', params: {} },
