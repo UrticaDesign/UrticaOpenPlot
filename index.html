@@ -122,6 +122,7 @@
           <span class="muted">Trykk for å velge bilde, eller dra det hit</span>
           <input id="image-input" type="file" accept="image/*" />
         </label>
+        <button id="btn-image-remove" type="button" title="Fjerner bildet fra arket og fra lageret på denne enheten. Bildefilen din røres ikke." hidden>✕ Fjern bildet</button>
         <button id="btn-demo-image" type="button" class="link">Bruk demobilde (ammonitt)</button>
         <button id="btn-photofix" type="button" title="For foto tatt på skrå, for eksempel en bokside, et fat eller en vegg">📐 Rett opp bildet …</button>
         <p id="photofix-status" class="muted" hidden><span>Bildet er rettet opp.</span> <button id="btn-photofix-original" type="button" class="link">Hent originalbildet</button></p>
@@ -134,7 +135,7 @@
           <label class="field checkbox"><input id="recipe-crop" type="checkbox" checked /><span>Beskjær til motivet når bakgrunnen er jevn</span></label>
           <button id="btn-image-layers" type="button" title="Erstatter lagene du har nå. Angre henter dem tilbake.">Bygg bildet i lag</button>
         </div>
-        <p class="muted privacy-note">🔒 Bildet blir i nettleseren og sendes ikke noe sted. Siste bilde huskes på denne enheten (i nettleserens lager), til du laster opp et nytt eller trykker «Glem alt som er lagret på denne enheten» under «Personvern og nettvett». Tenk over hvem som er på bildet før du deler tegningen.</p>
+        <p class="muted privacy-note">🔒 Bildet blir i nettleseren og sendes ikke noe sted. Siste bilde huskes på denne enheten (i nettleserens lager), til du laster opp et nytt, fjerner det eller trykker «Glem alt som er lagret på denne enheten» under «Personvern og nettvett». Tenk over hvem som er på bildet før du deler tegningen.</p>
         <details class="sub">
           <summary>Bildejustering (beskjæring, bakgrunn, tone …)</summary>
           <div id="image-params"></div>
@@ -262,8 +263,8 @@
       <details class="group" id="faq-section">
         <summary>Ofte stilte spørsmål</summary>
         <details class="sub faq"><summary>Hvordan kommer jeg i gang?</summary><p class="muted">Trykk på den grønne knappen «Velg hva du vil tegne», velg et område og trykk på et bilde. Endre noen få glidebrytere under «Juster tegningen» og se tegningen endre seg. Trykk «Eksporter SVG» øverst til høyre, og åpne filen i Inkscape for å plotte.</p></details>
-        <details class="sub faq"><summary>Hva er seed og terningen?</summary><p class="muted">Seed er startnummeret for tilfeldighetene: samme seed og samme innstillinger gir alltid samme tegning. 🎲 ved seed gir en ny variant av den samme tegningen. Terningen øverst i algoritmen stiller innstillingene tilfeldig; innstillinger med 🔒 endres ikke.</p></details>
-        <details class="sub faq"><summary>Hva er forskjellen på Enkel og Alle innstillinger?</summary><p class="muted">Enkel viser de viktigste innstillingene for hver algoritme, og hvor på arket designet står. Nederst i hver seksjon står det hvor mange som er skjult, og et trykk der viser dem. Søket finner også skjulte innstillinger. Terningen endrer ikke innstillinger som er skjult, men en ny stil kan ha egne verdier for dem. Alle innstillinger viser alt. Å bytte visning endrer ikke tegningen.</p></details>
+        <details class="sub faq"><summary>Hva er seed og terningen?</summary><p class="muted">Seed er startnummeret for tilfeldighetene: samme seed og samme innstillinger gir alltid samme tegning. 🎲 ved seed gir en ny variant av den samme tegningen. Terningen øverst i algoritmen gir et nytt design der innstillingene passer sammen; innstillinger med 🔒 endres ikke.</p></details>
+        <details class="sub faq"><summary>Hva er forskjellen på Enkel og Alle innstillinger?</summary><p class="muted">Enkel viser de viktigste innstillingene for hver algoritme, og hvor på arket designet står. Nederst i hver seksjon står det hvor mange som er skjult, og et trykk der viser dem. Søket finner også skjulte innstillinger. Terningen kan også stille innstillinger som er skjult, men aldri dem du har låst eller endret selv. Alle innstillinger viser alt. Å bytte visning endrer ikke tegningen.</p></details>
         <details class="sub faq"><summary>Hvorfor er arket tomt?</summary><p class="muted">Noen algoritmer trenger et bilde, kartdata, en lydfil eller en vektorfil. Da står det en beskjed på arket om hva som mangler. Sjekk også at ikke alle lag er skjult i oversikten over lagene øverst til høyre.</p></details>
         <details class="sub faq"><summary>Hvordan får jeg flere farger?</summary><p class="muted">Under «Penner og lag» velges antall lag og en farge for hvert lag. Hvert lag blir et eget lag i Inkscape, så du kan bytte penn mellom lagene.</p></details>
         <details class="sub faq"><summary>Plottingen tar for lang tid. Hva kan jeg gjøre?</summary><p class="muted">Se estimert tid øverst. Færre linjer i algoritmen, «Færre noder» og «Plotter-optimalisering» gjør plottet kortere.</p></details>
@@ -419,11 +420,13 @@
       <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       <div id="stage-tools" data-tool="view">
         <div class="tool-row">
-          <button id="btn-zoom-out" type="button" title="Zoom ut">−</button>
+          <button id="btn-zoom-out" type="button" title="Zoom ut (tasten −, mot musepekeren)">−</button>
           <span id="zoom-level" class="zoom-level">100 %</span>
-          <button id="btn-zoom-in" type="button" title="Zoom inn">+</button>
+          <button id="btn-zoom-in" type="button" title="Zoom inn (tasten +, mot musepekeren)">+</button>
+          <button id="btn-zoom-lock" type="button" aria-pressed="false" title="Lås zoomen, så musehjul, knip og taster ikke endrer den. Trykk igjen for å låse opp.">🔓 Lås zoom</button>
           <button id="btn-zoom-fit" type="button" title="Zoom til den vektoriserte tegningen">Tilpass</button>
           <button id="btn-zoom-page" type="button" title="Vis hele arket">Hele arket</button>
+          <button id="btn-fit-margins" type="button" title="Endrer størrelsen og plasseringen, så hele designet er så stort det kan være uten å kuttes ved margen">⤢ Pass inn i margene</button>
           <button id="btn-stage-sim" type="button" class="view-toggle" title="Spill av plottet: se pennen tegne i riktig rekkefølge. Innstillinger under «Simulering av plottet».">▶ Simuler</button>
           <button id="btn-show-travel" type="button" class="view-toggle" title="Vis eller skjul luftbevegelsene: der pennen flytter seg uten å tegne. Bare på skjermen.">⇢ Luft</button>
           <button id="btn-show-nodes" type="button" class="view-toggle" title="Vis eller skjul nodene (grønn = start, rød = slutt). Bare på skjermen.">• Noder</button>
