@@ -1,7 +1,7 @@
 // generators/combs.js
 // Bikake, vepsekake, vepsebol (utenpå og i snitt) og humlebol.
 
-import { COMB_KINDS, combs } from '../core/combs.js';
+import { COMB_KINDS, combs } from '../core/nestCombs.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { isLit, lightFields } from '../core/light.js';
 import { createNoise } from '../core/noise.js';

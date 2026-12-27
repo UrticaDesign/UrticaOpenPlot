@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COAT_KINDS } from '../core/coats.js';
-import { COMB_KINDS, combs } from '../core/combs.js';
+import { COMB_KINDS, combs } from '../core/nestCombs.js';
 import { CORAL_KINDS, coral } from '../core/corals.js';
 import { area } from '../core/convex.js';
 import { facesOf } from '../core/faces.js';

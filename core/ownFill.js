@@ -80,6 +80,8 @@ export const OWN_FILLS = {
   lichen: plain('lichenFill', 'lichenFillSpacingMm', 'lichenFillAngleDeg'),
   shells: plain('shellFill', 'shellFillSpacingMm', 'shellFillAngleDeg'),
   suminagashi: plain('inkFill', 'inkFillSpacingMm', 'inkFillAngleDeg', { avail: (p) => p.source !== 'motif' }),
+  marbling: plain('marbleFill', 'marbleFillSpacingMm', 'marbleFillAngleDeg', { avail: (p) => p.source !== 'motif' }),
+  inkBlot: plain('blotFill', 'blotFillSpacingMm', 'blotFillAngleDeg', { special: set('toneLines', 'toneWave', 'toneDots') }),
   feathers: plain('featherFill', 'featherFillSpacingMm', 'featherFillAngleDeg'),
   wings: plain('wingFill', 'wingFillSpacingMm', 'wingFillAngleDeg'),
   coats: plain('coatFill', 'coatFillSpacingMm', 'coatFillAngleDeg'),
