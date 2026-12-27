@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'b27cefbe7118';
+const VERSION = '29e1618e91ff';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-1de2b8bf19aa';
+const GUIDE = 'urtica-openplot-guide-7602f57c4c10';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -24,7 +24,6 @@ const FILES = ["./",
   "core/basicFields.js",
   "core/beetleTracks.js",
   "core/boneShade.js",
-  "core/borders.js",
   "core/bulbCut.js",
   "core/centerline.js",
   "core/clipper.js",
@@ -39,7 +38,9 @@ const FILES = ["./",
   "core/cutDemo.js",
   "core/delaunay.js",
   "core/demTools.js",
+  "core/designCheck.js",
   "core/designVersions.js",
+  "core/diceRecipes.js",
   "core/download.js",
   "core/echinoParts.js",
   "core/echoRings.js",
@@ -75,7 +76,6 @@ const FILES = ["./",
   "core/imageShading.js",
   "core/imageStore.js",
   "core/keyProfiles.js",
-  "core/knockout.js",
   "core/knotFill.js",
   "core/layerDistribution.js",
   "core/leafDemo.js",
@@ -119,7 +119,6 @@ const FILES = ["./",
   "core/photoPlace.js",
   "core/photoSurface.js",
   "core/pipeline.js",
-  "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
   "core/plotExtras.js",
@@ -469,7 +468,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=1de2b8bf19aa', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=7602f57c4c10', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
