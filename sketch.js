@@ -54,6 +54,7 @@ import { treeDemo } from './core/treeDemo.js';
 import { webDemo } from './core/webDemo.js';
 import { leafDemo } from './core/leafDemo.js';
 import { coneDemo, cutDemo } from './core/cutDemo.js';
+import { artDemo } from './core/artDemo.js';
 import { cultureDemo } from './core/cultureDemo.js';
 import { naturalDemo } from './core/naturalDemo.js';
 import { thinDemo } from './core/thinDemo.js';
@@ -783,7 +784,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'statues', 'paintings', 'latticework']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -834,9 +835,12 @@ const WOOD_TESTS = [
   { cut: 'carving', name: 'Testbilde av malte figurer', make: () => cultureDemo('paintedElk'), photoIs: 'paint' },
   { cut: 'coin', name: 'Testbilde av en mynt', make: () => cultureDemo('shipCoin') },
   { cut: 'woodcut', name: 'Testbilde av en utskjæring', make: () => cultureDemo('carvedVine') },
+  { cut: 'statue', name: 'Testbilde av et hestehode i stein', make: () => artDemo('stoneHorse') },
+  { cut: 'painting', name: 'Testbilde av et malt stilleben', make: () => artDemo('paintedStill') },
+  { cut: 'lattice', name: 'Testbilde av et vindu i blyglass', make: () => artDemo('leadedWindow') },
 ];
-/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut' };
+/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt, utskjæring, statue, maleri eller gitter. */
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', statues: 'statue', paintings: 'painting', latticework: 'lattice' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -8402,7 +8406,7 @@ function updateWoodBox() {
     return;
   }
   if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture) {
-    box.querySelector('.wood-found').textContent = read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+    box.querySelector('.wood-found').textContent = read.colours ? `Fant ${read.veins} farger.` : read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
     const note = box.querySelector('.wood-help');
     const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);

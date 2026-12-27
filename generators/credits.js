@@ -148,6 +148,20 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
     ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
   ],
+  statues: [
+    ['Store norske leksikon: kobberstikk. Fakta: linjer som smalner av, og kryssende streker som gir tone.', 'https://snl.no/kobberstikk'],
+    ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
+  ],
+  paintings: [
+    ['Store norske leksikon: freske. Fakta: maling på våt puss, og hvordan den eldes.', 'https://snl.no/freske'],
+    ['Lex.dk: kalkmaleri, teknikker. Fakta: konturer, få farger og ranker i kirkehvelv.', 'https://lex.dk/kalkmaleri_-_teknikker'],
+    ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
+  ],
+  latticework: [
+    ['Store norske leksikon: glassmaleri. Fakta: farget glass holdt sammen av blysprosser.', 'https://snl.no/glassmaleri'],
+    ['Store norske leksikon: smijernskunst. Fakta: porter og gitre med voluter, spyd og ringer.', 'https://snl.no/smijernskunst'],
+    ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
+  ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],
     ['Naturalis: Marine Species Identification Portal, pigghuder i Nordsjøen. Fakta: porer hos grønn kråkebolle, furen hos sjømus, armer og pigger hos korstroll, slangestjerne og fjærstjerne.', 'https://ns-echinodermata.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=122112'],
