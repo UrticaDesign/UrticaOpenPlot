@@ -367,7 +367,7 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 1. Wähle den Bereich [[Kart og landskap]] und einen Kartenalgorithmus.
 2. Wähle einen Ort unter [[Område]] im Abschnitt [[Kart]]. Zu den fertigen Gebieten gehören Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen.
 3. Unter [[Tekst på kartet]] schreibst du deine eigene Überschrift und wählst, wie viele Ortsnamen erscheinen. Öffne [[Målestokk, form og pynt]] für Maßstab, Form und Maßstabsleiste.
-4. Möchtest du einen anderen Ort, öffne [[Andre steder: søk, hent eller last opp]], suche danach und drücke auf [[Hent kartdata]]. Die Suche umfasst Norwegen, Schweden und Dänemark.
+4. Möchtest du einen anderen Ort, siehe [Eine Karte von einem anderen Ort](#andresteder).
 
 **Ortsnamen bearbeiten:** Wähle [[De viktigste]], [[Flere]] oder [[Alle]] unter [[Stedsnavn på kartet]]. Dann kannst du einen Namen in der Zeichnung ziehen, um ihn zu verschieben, und unter [[Rediger stedsnavnene]] Namen umschreiben, entfernen oder hinzufügen. Die Namen stammen aus OpenStreetMap, und die Quelle steht auf der Karte.
 
@@ -380,6 +380,47 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:orienteeringMap]] | Höhendaten und Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
+
+### Hineinzoomen und wählen, was die Karte zeigt {#kartinnhold}
+
+**Das ganze Blatt füllen:** Drücken Sie [[🔍 Fyll arket med stedet]] im Abschnitt [[Kart]]. Die Insel auf der Karte wird so groß, wie Platz ist. Mit [[👆 Pek ut noe i kartet]] tippen Sie auf einen See, Wald, Park oder ein Gebäude, und es füllt das Blatt. [[↺ Hele området]] geht zurück.
+
+**Gezeichnetes entfernen oder ändern:** In [[gen:orienteeringMap]] hat alles seine eigene Einstellung. Schalten Sie [[Fyll i havet (blå bakgrunn)]] aus, um die blauen Linien zu entfernen. Bei Wald, offenem Land, Gebüsch, Moor, Wasser und Gebäuden wählen Sie [[Mønster]], zum Beispiel Linien, Punkte oder Sashiko. Die blauen senkrechten Linien sind Nordlinien. Setzen Sie [[Nordlinjer (mm mellom, 0 = av)]] auf 0, um sie zu entfernen.
+
+Der Wald wird mit kleinen Bäumen gezeigt. Soll er weiß sein, wie auf üblichen Orientierungslaufkarten, schalten Sie [[Skog (trær)]] aus. Muster lassen sich auch in [[gen:coastline]], [[gen:seaChart]] und [[gen:circleMap]] wählen.
+
+### Eine Karte von einem anderen Ort {#andresteder}
+
+Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. Du brauchst kein Konto, aber das Gerät muss online sein. So geht es mit Råbjerg Mile, der großen Wanderdüne in Nordjütland:
+
+1. Wähle den Bereich [[Kart og landskap]] und die Zeichnung [[gen:topoContours]].
+2. Öffne [[Andre steder: søk, hent eller last opp]] im Abschnitt [[Kart]].
+3. Gib `Råbjerg Mile` in das Suchfeld ein, drücke auf [[Søk]] und wähle den Treffer in der Liste.
+4. Warte einige Sekunden. Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen werden von selbst geholt.
+5. Passe [[Radius (km)]] an, bis der Ort das Blatt füllt. Gehst du weit über das Geholte hinaus, werden neue Daten von selbst geholt.
+6. Wechsle gern zu [[gen:streetMap]] oder einer anderen Karte. Die Daten kommen mit. In großen Städten werden bei großem Radius nur die Hauptstraßen geholt. Wähle einen kleineren Radius, wenn du alle Straßen willst.
+
+**Findet die Suche den Ort nicht?** Suche nach einer Stadt in der Nähe, oder öffne [[Målestokk, form og pynt]] und gib Breitengrad und Längengrad ein. Die Kartendaten werden geholt, wenn du die Karte nicht mehr verschiebst.
+
+| Land | Höhendaten, die geholt werden | Selbst herunterladen |
+|---|---|---|
+| Dänemark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), braucht ein kostenloses Konto |
+| Norwegen | Geländedaten von Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Schweden | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Straßen, Gewässer, Gebäude, Natur und Ortsnamen kommen aus OpenStreetMap, über Overture Maps.
+
+**Wenn das Holen nicht klappt:**
+
+1. Prüfe, ob das Gerät online ist, warte ein wenig und drücke auf [[Hent kartdata]].
+2. Fehlen nur die Höhen, lade ein Höhenmodell als GeoTIFF aus der Tabelle oben herunter und lade es mit [[Last opp kartfil (QGIS, GPX, OSM)]] hoch.
+3. Fehlen nur die Straßen, siehe [Straßendaten selbst holen](#osm). Beide Dateien kannst du gleichzeitig hochladen.
+
+**Ohne Internet:** Ein Ort, den du gesucht hast, wird nicht auf dem Gerät gespeichert. Exportiere die Zeichnung, solange du online bist. Kartendateien, die du selbst hochlädst, funktionieren auch ohne Internet.
+
+**Die Quelle auf der Karte:** Die Namen derer, die die Daten gemacht haben, stehen von selbst unten. Lass den Text stehen, wenn du die Karte teilst oder verkaufst, denn das verlangen die Lizenzen. Verwendest du eine eigene Datei, schreibst du die Quelle selbst.
+
+> Die Höhen wurden an einem bestimmten Tag vom Flugzeug aus gemessen. Råbjerg Mile wandert mehrere Meter im Jahr, die Düne kann heute also etwas anders liegen.
 
 ### Die Karte als Grundlage für Muster verwenden {#kartgrunnlag}
 
@@ -394,7 +435,7 @@ Du kannst auch jede andere Zeichnung in die Karte legen: Drücke [[+ Legg til la
 
 ### Straßendaten selbst holen {#osm}
 
-Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden:
+Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden. Siehe zuerst [Eine Karte von einem anderen Ort](#andresteder).
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
@@ -652,6 +693,37 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
+### Erweiterte Schatten auf die Zeichnung legen {#skygge}
+
+[[Avansert skyggelegging]] gibt allen Zeichnungen Schatten, auch denen, die selbst kein [[Lys og skygge]] haben.
+
+Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til designet]]. Das Programm misst die Flächen der Zeichnung und zeigt sechs Varianten mit passenden Abständen und Strichen sowie der ungefähren Zeichenzeit. Tippe auf die, die dir gefällt.
+
+1. Öffne [[Avansert skyggelegging]] und wähle [[Finn det ut av tegningen]] unter [[Legg skygge på]].
+2. Wähle unter [[Ferdig uttrykk]] zum Beispiel [[Myk blyant]] oder [[Radering med krysskravering]].
+3. Tippe auf der Zeichnung auf [[☀ Lys]] und ziehe die Sonne dorthin, wo das Licht herkommen soll.
+4. Passe den Rest an: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] und [[Form på flatene]].
+
+| Du möchtest | Wähle |
+|---|---|
+| Der ganzen Zeichnung die Form eines Kissens oder einer Figur geben | [[Hele tegneområdet]] oder [[Formen fra Form-seksjonen]] |
+| Nach einem Foto schattieren | [[Lys og mørke i et bilde]] |
+| Drei Stifte für den Schatten verwenden | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
+
+Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
+
+| Du möchtest | Wähle | Passe an |
+|---|---|---|
+| Kupferstich | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Geldschein | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Holzschnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Federzeichnung | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skizze mit schnellen Strichen | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger. Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
+
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 
 - **Rahmen:** Schalte [[Vis ramme]] unter [[Ramme & merker]] ein und wähle [[Rammestil]]. Der Rahmen kann um das Motiv oder entlang der Blattkante liegen.
@@ -782,7 +854,8 @@ Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigk
 
 - **Auf dem Gerät speichern:** Schreibe einen Namen unter [[Lagrede oppsett]] und drücke auf [[Lagre]]. Wähle den Eintrag und drücke auf [[Bruk]], um ihn zu laden.
 - **Auf einen anderen Rechner übertragen:** Drücke auf [[Eksporter som fil]], und importiere die Datei auf dem anderen Rechner. Eine SVG aus Urtica OpenPlot kann auch importiert werden.
-- **Mit anderen teilen:** [[Del lenke]] kopiert einen Link, der das Programm mit denselben Einstellungen öffnet. [[QR-kode (PNG)]] liefert dasselbe als Bild.
+- **Mit anderen teilen:** Tippe oben auf [[🔗 Del]]. [[Kopier lenken]] liefert einen Link, der das Programm mit denselben Einstellungen öffnet. Auf Handy und Tablet öffnet [[Del lenken …]] das Teilen-Menü des Geräts. [[Last ned QR-kode]] liefert dasselbe als Bild.
+- **Sehen, was dabei ist:** Das Fenster zeigt Orte, Daten und Texte, die sehen kann, wer den Link bekommt. Entferne das Häkchen bei allem, was nicht dabei sein soll. Es sagt auch Bescheid, wenn ein Bild oder etwas anderes, das du hochgeladen hast, nicht enthalten ist.
 - **Einen Code verwenden:** Füge den Einstellungscode aus einer PDF ein und drücke auf [[Bruk koden]].
 
 Gespeichertes liegt nur in dem Browser, den du verwendest. Bewahre Wichtiges auch als Datei auf. Bilder sind in Links und Codes nicht enthalten.
@@ -836,7 +909,7 @@ Drücke oben auf [[📲 Installer]]. Dort stehen die Schritte für deinen Browse
 
 Das Programm hat keine Anmeldung und keine Nachverfolgung. Bilder, Ton, Schriften und Einstellungen bleiben im Browser. Es gibt zwei Ausnahmen:
 
-- Die Ortssuche und [[Hent kartdata]] senden das Suchwort oder den Kartenausschnitt an OpenStreetMap.
+- Die Ortssuche sendet das Suchwort an OpenStreetMap. Kartendaten für andere Orte kommen aus offenen Kartenkacheln bei Amazon (AWS), dort ist zu sehen, welchen Kartenausschnitt du holst.
 - [[Hent målinger]] und [[Nyeste dag]] senden Station und Datum an den offenen Speicher von EarthScope bei Amazon. [[Finn jordskjelv denne dagen]] sendet das Datum an den USGS.
 - [[🎤 Snakk inn]] kann den Ton je nach Browser an Google, Microsoft oder Apple senden.
 
@@ -929,7 +1002,7 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | Die Striche zerfallen in kleine Stücke | Erhöhe [[Hold svake streker sammen]] und [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Viele kleine Flecken | Erhöhe [[Fjern flekker mindre enn (mm²)|short]]. |
 | Der Seed ändert nichts | Der Algorithmus arbeitet nicht mit Zufall. Ändere stattdessen die Einstellungen. |
-| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Straßendaten, siehe [Straßendaten selbst holen](#osm). |
+| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Kartendaten, siehe [Eine Karte von einem anderen Ort](#andresteder). |
 | Die Zeichnung hat in Inkscape die falsche Größe | Prüfe das Papierformat in beiden Programmen, und ob die Datei beim Import skaliert wurde. |
 | Die Farben passen nicht aufeinander | Schalte Passermarken ein, und verschiebe das Blatt zwischen den Ebenen nicht. |
 | Der Kugelschreiber beginnt ohne Tinte | Nimm [[Prøvestrek i margen før hvert lag]] oder [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

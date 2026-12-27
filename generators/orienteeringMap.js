@@ -1,6 +1,6 @@
 // generators/orienteeringMap.js
 // Orienteringskart i ISOM-stil: brune høydekurver med tellekurver, blått vann, svarte stup, stier og
-// bygninger, gul åpen mark og grønn tett vegetasjon, nordlinjer og (valgfritt) en løype med post-
+// bygninger, gul åpen mark, grønn tett vegetasjon og skog med små trær, nordlinjer og (valgfritt) en løype med post-
 // sirkler i lilla. Høydedata gir terrenget; marktype, stier og bygninger trenger kartdata fra
 // OpenStreetMap (lastet opp eller hentet). Fargene og symbolene følger ISOM 2017-2 omtrent,
 // men forenklet for penn (ikke en offisiell kartstandard).
@@ -10,10 +10,23 @@ import { isolines } from '../core/marchingSquares.js';
 import { simplify, chaikin } from '../core/polyline.js';
 import { clipPolyline } from '../core/clipper.js';
 import { gradients, niceStep, hatchArea, sampleAt } from '../core/demTools.js';
-import { hatchRings } from '../core/landPattern.js';
+import { mapAreasOf } from '../core/mapAreas.js';
+import { patternParam, fillMapArea } from '../core/areaPattern.js';
+import { FILL_PATTERNS } from '../core/fillEngine.js';
+import { createRng } from '../core/prng.js';
 import { textPolylines } from '../core/strokeFont.js';
 
-export const ISOM = { brown: '#c2601e', blue: '#1d8fd6', black: '#1a1a1a', yellow: '#f2b01e', green: '#2f9e44', purple: '#b43fc9' };
+/** Flatene på land: marktypene i dem, mønsteret fra start, og hvor tett det er i forhold til «Tetthet i fargeflater». */
+const LAND_FILLS = [
+  { id: 'forest', show: 'showForest', areas: ['forest'], label: 'Skog (trær)', help: 'På vanlige orienteringskart er lettløpt skog hvit. Her får den små trær eller et annet mønster, så den synes. Slå av for hvit skog.', pattern: 'symbols', cover: 'forest', layer: 'forest', angle: 0, scale: 1 },
+  { id: 'open', show: 'showOpenLand', areas: ['field', 'open', 'sand'], label: 'Åpen mark (gul)', pattern: 'parallel', cover: 'meadow', layer: 'yellow', angle: 45, scale: 1 },
+  { id: 'scrub', show: 'showVegetation', areas: ['scrub'], label: 'Tett vegetasjon og kratt (grønn)', pattern: 'parallel', cover: 'scrub', layer: 'green', angle: -45, scale: 1 },
+  { id: 'marsh', show: 'showMarsh', areas: ['marsh'], label: 'Myr (blå streker)', pattern: 'parallel', cover: 'marsh', layer: 'blue', angle: 0, scale: 1.4 },
+];
+/** Karttegnene står lenger fra hverandre enn strekene. */
+const SYMBOL_SPACING = 4.2;
+
+export const ISOM = { brown: '#c2601e', blue: '#1d8fd6', black: '#1a1a1a', yellow: '#f2b01e', green: '#2f9e44', purple: '#b43fc9', forest: '#1f6b35' };
 
 export const meta = {
   id: 'orienteeringMap',
@@ -21,21 +34,35 @@ export const meta = {
   category: 'Kart (Skandinavia)',
   usesMap: true,
   needs: ['dem'],
-  usesBuildings: (p) => p.showTracks !== false,
+  usesBuildings: (p) => p.showBuildings !== false,
+  maxLayers: 8, // også skogen, som har sin egen penn
   params: [
-    { key: 'contourM', label: 'Ekvidistanse (m, 0 = automatisk)', type: 'range', min: 0, max: 20, step: 0.5, default: 0, help: 'Orienteringskart bruker oftest 5 m (2,5 m i flatt terreng). Automatisk velger ut fra terrenget.' },
-    { key: 'indexEvery', label: 'Tellekurve hver n-te kurve', type: 'range', min: 0, max: 10, step: 1, default: 5 },
-    { key: 'formLines', label: 'Hjelpekurver (halv ekvidistanse) i flatt terreng', type: 'checkbox', default: true },
-    { key: 'cliffDeg', label: 'Stup og bratte skrenter fra (grader)', type: 'range', min: 20, max: 80, step: 1, default: 35, help: 'Bratt terreng over denne helningen tegnes som svarte stup med tagger nedover.' },
-    { key: 'seaHatchMm', label: 'Hav og innsjøer: blå streker (mm mellom, 0 = bare strandlinje)', type: 'range', min: 0, max: 6, step: 0.1, default: 2.5 },
+    { key: 'showContours', label: 'Høydekurver (brune)', type: 'checkbox', default: true },
+    { key: 'contourM', label: 'Ekvidistanse (m, 0 = automatisk)', type: 'range', min: 0, max: 20, step: 0.5, default: 0, help: 'Orienteringskart bruker oftest 5 m (2,5 m i flatt terreng). Automatisk velger ut fra terrenget.', showIf: { showContours: true } },
+    { key: 'indexEvery', label: 'Tellekurve hver n-te kurve', type: 'range', min: 0, max: 10, step: 1, default: 5, showIf: { showContours: true } },
+    { key: 'formLines', label: 'Hjelpekurver (halv ekvidistanse) i flatt terreng', type: 'checkbox', default: true, showIf: { showContours: true } },
+    { key: 'showCliffs', label: 'Stup og bratte skrenter (svart)', type: 'checkbox', default: true },
+    { key: 'cliffDeg', label: 'Stup og bratte skrenter fra (grader)', type: 'range', min: 20, max: 80, step: 1, default: 35, help: 'Bratt terreng over denne helningen tegnes som svarte stup med tagger nedover.', showIf: { showCliffs: true } },
     { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
     { key: 'smoothing', label: 'Utjevning av kurvene', type: 'range', min: 0, max: 3, step: 1, default: 1 },
+    { type: 'heading', label: 'Hav og vann' },
+    { key: 'showSeaFill', label: 'Fyll i havet (blå bakgrunn)', type: 'checkbox', default: true },
+    patternParam('seaPattern', { showIf: { showSeaFill: true } }),
+    { key: 'showLakeFill', label: 'Fyll i innsjøer og dammer', type: 'checkbox', default: true },
+    patternParam('lakePattern', { showIf: { showLakeFill: true } }),
+    { key: 'seaHatchMm', label: 'Avstand i vannfyllet (mm; fin ← → grov, 0 = av)', type: 'range', min: 0, max: 6, step: 0.1, default: 2.5, showIf: (p) => p.showSeaFill !== false || p.showLakeFill !== false },
+    { key: 'showShore', label: 'Strandlinje', type: 'checkbox', default: true },
+    { key: 'showStreams', label: 'Omriss av innsjøer, elver og bekker', type: 'checkbox', default: true },
     { type: 'heading', label: 'Fra kartdata (OpenStreetMap)' },
-    { key: 'showOpenLand', label: 'Åpen mark (gul)', type: 'checkbox', default: true },
-    { key: 'showVegetation', label: 'Tett vegetasjon og kratt (grønn)', type: 'checkbox', default: true },
-    { key: 'showMarsh', label: 'Myr (blå streker)', type: 'checkbox', default: true },
-    { key: 'showTracks', label: 'Veier, stier og bygninger (svart)', type: 'checkbox', default: true },
+    ...LAND_FILLS.flatMap((f) => [
+      { key: f.show, label: f.label, type: 'checkbox', default: true, ...(f.help ? { help: f.help } : {}) },
+      patternParam(`${f.id}Pattern`, { symbols: true, default: f.pattern, showIf: { [f.show]: true } }),
+      { key: `${f.id}SizePct`, label: 'Mønsterstørrelse (%; fin ← → grov)', type: 'range', min: 30, max: 600, step: 5, default: 100, showIf: { [f.show]: true } },
+    ]),
     { key: 'fillSpacingMm', label: 'Tetthet i fargeflater (mm mellom strekene)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.9 },
+    { key: 'showTracks', label: 'Veier og stier (svart)', type: 'checkbox', default: true },
+    { key: 'showBuildings', label: 'Bygninger (svart)', type: 'checkbox', default: true },
+    patternParam('buildingPattern', { options: ['none', ...FILL_PATTERNS], showIf: { showBuildings: true } }),
     { type: 'heading', label: 'Nordlinjer og løype' },
     { key: 'northLinesMm', label: 'Nordlinjer (mm mellom, 0 = av)', type: 'range', min: 0, max: 60, step: 1, default: 30, help: 'Linjene peker mot nord. På ekte kart peker de mot magnetisk nord; her mot kartets nord.' },
     { key: 'controls', label: 'Løype: antall poster (0 = ingen)', type: 'range', min: 0, max: 20, step: 1, default: 0, help: 'Lager en tilfeldig løype med start (trekant), poster (sirkler med nummer) og mål (dobbel sirkel). Ny seed gir ny løype.' },
@@ -74,7 +101,7 @@ function circle(cx, cy, r, n = 40) {
   return pts;
 }
 
-export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }) {
+export function generate({ boundsMm: b, params: p, mapData: map, rng, noise, progress }) {
   if (!map?.elevation) return [];
   const res = p.gridResolutionMm ?? 0.6;
   const grid = elevationGrid(map, b, res, p.smoothing ?? 1);
@@ -89,12 +116,12 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
   // Høydekurver (brune), tellekurver og hjelpekurver
   const contours = [], index = [], form = [];
   const every = Math.round(p.indexEvery ?? 5);
-  for (let lev = Math.ceil(Math.max(step, lo) / step) * step, n = Math.round(lev / step); lev <= hi; lev += step, n++) {
+  if (p.showContours !== false) for (let lev = Math.ceil(Math.max(step, lo) / step) * step, n = Math.round(lev / step); lev <= hi; lev += step, n++) {
     const lines = isolines(grid, lev, { padValue: -1e9 }).flatMap(tidy);
     (every > 0 && n % every === 0 ? index : contours).push(...lines);
   }
   const grad = gradients(grid, mpm);
-  if (p.formLines !== false && (hi - lo) / step < 80) {
+  if (p.showContours !== false && p.formLines !== false && (hi - lo) / step < 80) {
     // Hjelpekurver bare der terrenget er flatt (kurvene ligger langt fra hverandre)
     const flatMax = Math.atan(step / (mpm * 6)) * (180 / Math.PI); // mer enn 6 mm mellom kurvene
     for (let lev = Math.ceil(lo / step) * step + step / 2; lev <= hi; lev += step) {
@@ -112,7 +139,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
   const black = [];
   const cliffDeg = p.cliffDeg ?? 45;
   const spacing = 1.6;
-  for (let y = b.y + spacing / 2; y < b.y + b.h; y += spacing)
+  if (p.showCliffs !== false) for (let y = b.y + spacing / 2; y < b.y + b.h; y += spacing)
     for (let x = b.x + spacing / 2; x < b.x + b.w; x += spacing) {
       const i = Math.floor((x - grid.x0) / grid.cellMm), j = Math.floor((y - grid.y0) / grid.cellMm);
       const k = j * grid.cols + i;
@@ -126,45 +153,52 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
 
   // Vann: havet (under 0 m) og strandlinjen
   const blue = [];
-  for (const pl of isolines(grid, 0, { padValue: -1e9 }).flatMap(tidy)) blue.push(pl);
-  const seaTest = (x, y) => sampleAt(grid, x, y) < 0;
+  if (p.showShore !== false) {
+    // Kystlinjen i kartdataene viser også smale odder som forsvinner i høydedataene
+    const coast = map.knownCoast ? map.project(['coastline']) : [];
+    blue.push(...(coast.length ? coast.flatMap((pl) => clipPolyline(pl, b)) : isolines(grid, 0, { padValue: -1e9 }).flatMap(tidy)));
+  }
+
+  // Flatene: hver med sitt eget mønster. Mønstrene har faste tilfeldige tall, så løypa ikke endres av dem.
   const fillSp = p.fillSpacingMm ?? 0.9;
-  const yellow = [], green = [];
-  if (p.seaHatchMm > 0) blue.push(...hatchArea(b, 0, p.seaHatchMm, seaTest));
+  const yellow = [], green = [], forest = [];
+  const areas = mapAreasOf({ ...map, ways: map.ways || [] }, b, { minBuildingMm: 0.6, scrubApart: true });
+  const fill = (names, o, k) => (names.some((n) => areas.has(n)) ? fillMapArea(areas, b, names, o, createRng(k + 1), noise) : []);
+  const water = { spacingMm: p.seaHatchMm, angleDeg: 0 };
+  if (p.seaHatchMm > 0) {
+    if (p.showSeaFill !== false) blue.push(...fill(['sea'], { ...water, pattern: p.seaPattern || 'parallel' }, 0));
+    if (p.showLakeFill !== false) blue.push(...fill(['lake'], { ...water, pattern: p.lakePattern || 'parallel' }, 1));
+  }
+  const target = { yellow, green, blue, forest };
+  LAND_FILLS.forEach((f, k) => {
+    if (p[f.show] === false) return;
+    const pattern = p[`${f.id}Pattern`] || f.pattern;
+    const spacingMm = (fillSp * f.scale * (p[`${f.id}SizePct`] ?? 100)) / 100;
+    const lines = fill(f.areas, { pattern, cover: f.cover, angleDeg: f.angle, spacingMm: pattern === 'symbols' ? spacingMm * (SYMBOL_SPACING / f.scale) : spacingMm }, k + 2);
+    for (const l of lines) target[f.layer].push(...(f.id === 'marsh' && pattern === 'parallel' ? dashed(l, 1.2, 0.5) : [l]));
+  });
 
   // Kartdata fra OpenStreetMap
-  const inSheet = (pls) => pls.flatMap((pl) => clipPolyline(pl, b));
   const hasOsm = map.ways && map.ways.length;
   if (hasOsm) {
-    const area = (filter) => map.project(['park', 'nature', 'other'], filter).filter((pl) => pl.closed && pl.length > 3);
-    if (p.showOpenLand !== false) {
-      const rings = area((w) => w.land === 'open');
-      if (rings.length) yellow.push(...inSheet(hatchRings(rings, 45, fillSp)));
+    if (p.showStreams !== false) {
+      for (const pl of map.project(['water'])) blue.push(...clipPolyline(pl, b));
+      for (const pl of map.project(['waterway'])) blue.push(...clipPolyline(pl, b));
     }
-    if (p.showVegetation !== false) {
-      const rings = area((w) => w.land === 'scrub');
-      if (rings.length) green.push(...inSheet(hatchRings(rings, -45, fillSp)));
-    }
-    if (p.showMarsh !== false) {
-      const rings = area((w) => w.land === 'marsh');
-      if (rings.length) blue.push(...inSheet(hatchRings(rings, 0, fillSp * 1.4)).flatMap((l) => dashed(l, 1.2, 0.5)));
-    }
-    const water = map.project(['water']);
-    for (const pl of water) blue.push(...clipPolyline(pl, b));
-    const waterRings = water.filter((pl) => pl.closed && pl.length > 3);
-    if (waterRings.length && p.seaHatchMm > 0) blue.push(...inSheet(hatchRings(waterRings, 0, p.seaHatchMm)));
-    for (const pl of map.project(['waterway'])) blue.push(...clipPolyline(pl, b));
-    for (const pl of map.project(['nature', 'other'], (w) => w.land === 'cliff')) black.push(...clipPolyline(pl, b));
+    if (p.showCliffs !== false) for (const pl of map.project(['nature', 'other'], (w) => w.land === 'cliff')) black.push(...clipPolyline(pl, b));
     if (p.showTracks !== false) {
       for (const pl of map.project(['motorway', 'primary'])) for (const q of clipPolyline(pl, b)) black.push(...offsetPair(q, 0.45));
       for (const pl of map.project(['residential'])) black.push(...clipPolyline(pl, b));
       for (const pl of map.project(['track'])) for (const q of clipPolyline(pl, b)) black.push(...dashed(q, 4, 0.6));
       for (const pl of map.project(['path'])) for (const q of clipPolyline(pl, b)) black.push(...dashed(q, 2, 0.5));
       for (const pl of map.project(['railway'])) black.push(...clipPolyline(pl, b));
+    }
+    if (p.showBuildings !== false) {
       // Hus som er mindre enn 0,6 mm på arket, blir bare prikker som fyller hele byen
       const houses = map.project(['building']).filter((pl) => pl.closed && pl.length > 3 && Math.max(...pl.map((q) => Math.hypot(q[0] - pl[0][0], q[1] - pl[0][1]))) >= 0.6);
       for (const pl of houses) black.push(...clipPolyline(pl, b));
-      if (houses.length) black.push(...inSheet(hatchRings(houses, 45, 0.3)));
+      const pattern = p.buildingPattern || 'parallel';
+      if (houses.length && pattern !== 'none') black.push(...fill(['building'], { pattern, spacingMm: pattern === 'parallel' ? 0.3 : 0.6, angleDeg: 45 }, 9));
     }
   }
   progress?.(0.75);
@@ -232,6 +266,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
   add(3, 'Åpen mark (gul)', ISOM.yellow, yellow);
   add(4, 'Tett vegetasjon (grønn)', ISOM.green, green);
   add(5, 'Løype (lilla)', ISOM.purple, course);
+  add(6, 'Skog (mørk grønn)', ISOM.forest, forest);
   return layers;
 }
 

@@ -16,6 +16,9 @@ import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
 import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
 import { HAND_CURLS, HAND_LABELS, HAND_STYLES, handOn } from './handDrawn.js';
+import { LOOK_LABELS, SHADE_LOOKS, advOn } from './advShade.js';
+import { SHADE_LABELS, SHADE_STYLES } from './light.js';
+import { STROKE_DEFAULTS, isCrafted, usesStroke } from './shadeStyles.js';
 import { PEN_WIDTH_MIN, PEN_WIDTH_MAX } from './penInfo.js';
 import { DISTURBANCES, DISTURBANCE_LABELS, NODE_TYPES, NODE_LABELS } from './strokeEffects.js';
 
@@ -33,6 +36,11 @@ const MARK_COLOR_LABELS = { green: 'Grønn', red: 'Rød', blue: 'Blå', orange: 
 
 const KNOT_SOURCE_HELP = 'Gjelder bare «Keltiske knuter og flettverk». Andre mønstre får ikke fyll med dette valget.';
 const OWN_SOURCE_HELP = 'Mønstre som har sitt eget fyll, for eksempel Truchet, Schotter, Mondrian, Voronoi, Low poly og sirkelpakking. Mønster, avstand og vinkel er de samme innstillingene som i panelet for mønsteret, og resten av valgene her legges oppå. Hvilket lag fyllet får, velges i panelet for mønsteret.';
+
+// Avansert skyggelegging: et bilde har ikke noe lys utenfra, og mønstre med egne flater bestemmer formen på dem selv
+const advLight = (g) => advOn(g) && g.advSource !== 'image';
+const stroke = (key) => (g) => advOn(g) && usesStroke(g.advStyle, key);
+const advFlats = (g) => advLight(g) && !g.advOwn;
 
 /** Er det flere kopier på arket? */
 const manyCopies = (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || (!!g.multiUpLayout && ['random', 'circle', 'cascade', ...INWARD].includes(g.multiUpLayout)) || (!!g.series && g.series !== 'none');
@@ -226,6 +234,57 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillToneSteps', label: 'Antall trinn', type: 'range', min: 2, max: 8, step: 1, default: 4, showIf: { fillShow: '!design', fillDensityVariation: ['steps', 'image'] } },
       { key: 'fillDensityRange', label: 'Hvor mye tettheten varierer', type: 'range', min: 0, max: 0.95, step: 0.01, default: 0.6, showIf: { fillShow: '!design', fillDensityVariation: '!none' } },
       { key: 'fillLayer', advanced: true, label: 'Fyllets lag', type: 'select', options: ['same', 'own'], labels: { same: 'Samme som designet', own: 'Eget lag (egen penn)' }, default: 'own', showIf: { fillShow: '!design', fillSource: '!own' } },
+    ],
+  },
+  {
+    title: 'Avansert skyggelegging',
+    about: 'Gir tegningen lys og skygge. Trykk på knappen som foreslår skygge, eller velg hva skyggen skal ligge på, og så et ferdig uttrykk.',
+    params: [
+      { key: 'advSource', label: 'Legg skygge på', type: 'select', options: ['none', 'auto', 'closed', 'faces', 'shape', 'area', 'image'], labels: { none: 'Ingenting (av)', auto: 'Finn det ut av tegningen', closed: 'Lukkede former i tegningen', faces: 'Rommene mellom strekene', shape: 'Formen fra Form-seksjonen', area: 'Hele tegneområdet', image: 'Lys og mørke i et bilde' }, default: 'none', help: 'Virker på alle tegninger. Har algoritmen egen skyggelegging under «Lys og skygge», er det den samme skyggen: endrer du den ene, følger den andre med.' },
+      { key: 'advLook', label: 'Ferdig uttrykk', type: 'select', options: ['own', ...Object.keys(SHADE_LOOKS)], labels: LOOK_LABELS, default: 'own', showIf: advOn, help: 'Setter feltene under for deg. Endre det du vil etterpå.' },
+      { type: 'heading', label: 'Streker', showIf: advOn },
+      { key: 'advStyle', label: 'Skyggelegging', type: 'select', options: SHADE_STYLES.filter((k) => k !== 'none'), labels: SHADE_LABELS, default: 'form', showIf: advOn },
+      { key: 'advSpacingMm', label: 'Tetteste avstand i skyggen (mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 0.7, showIf: advOn },
+      { key: 'advFollowLight', label: 'La strekene følge lyset', type: 'checkbox', default: false, advanced: true, showIf: (g) => advOn(g) && g.advStyle !== 'dots' },
+      { key: 'advAngleDeg', label: 'Retning på strekene (°)', type: 'range', min: -90, max: 90, step: 1, default: 30, showIf: (g) => advOn(g) && g.advStyle !== 'dots' && !g.advFollowLight },
+      { key: 'advCrossCount', label: 'Antall retninger i krysskraveringen', type: 'range', min: 2, max: 4, step: 1, default: 2, showIf: (g) => advOn(g) && g.advStyle === 'cross' },
+      { key: 'advCrossDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 15, max: 90, step: 1, default: 72, advanced: true, showIf: (g) => advOn(g) && ['cross', 'lozenge'].includes(g.advStyle) },
+      { key: 'advSoftPct', label: 'Ujevne ender på strekene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, advanced: true, showIf: (g) => advOn(g) && g.advStyle !== 'dots', help: 'Strekene slutter på litt ulike steder, så overgangen fra skygge til lys blir mykere.' },
+      { key: 'advWobblePct', label: 'Skjelving i strekene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: (g) => advOn(g) && g.advStyle !== 'dots', help: 'Gjelder bare skyggen. Hele tegningen får en hånd under «Håndtegnet uttrykk».' },
+      { type: 'heading', label: 'Strøkene', showIf: (g) => advOn(g) && isCrafted(g.advStyle) },
+      { key: 'advWeightMm', label: 'Bredeste strek (mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: STROKE_DEFAULTS.advWeightMm, showIf: stroke('advWeightMm'), help: 'Streken svulmer der det er mørkt. Den bygges av flere pennestreker tett i tett, etter pennebredden du har valgt.' },
+      { key: 'advTaperPct', label: 'Spisse ender (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advTaperPct, showIf: stroke('advTaperPct') },
+      { key: 'advDotMm', label: 'Størrelse på prikkene i rutene (mm)', type: 'range', min: 0.1, max: 1.5, step: 0.05, default: STROKE_DEFAULTS.advDotMm, showIf: stroke('advDotMm') },
+      { key: 'advWaveMm', label: 'Høyde på bølgene (mm)', type: 'range', min: 0.1, max: 4, step: 0.05, default: STROKE_DEFAULTS.advWaveMm, showIf: stroke('advWaveMm') },
+      { key: 'advWaveLenMm', label: 'Lengde på bølgene (mm)', type: 'range', min: 1, max: 40, step: 0.5, default: STROKE_DEFAULTS.advWaveLenMm, showIf: stroke('advWaveLenMm') },
+      { key: 'advStrokeMm', label: 'Lengde på strøkene (mm)', type: 'range', min: 1, max: 30, step: 0.5, default: STROKE_DEFAULTS.advStrokeMm, showIf: stroke('advStrokeMm') },
+      { key: 'advVaryPct', label: 'Variasjon i lengden (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advVaryPct, showIf: stroke('advVaryPct') },
+      { key: 'advBendPct', label: 'Bue på strøkene (%)', type: 'range', min: -100, max: 100, step: 5, default: STROKE_DEFAULTS.advBendPct, showIf: stroke('advBendPct'), help: '0 gir rette strøk. Negative tall bøyer dem den andre veien.' },
+      { key: 'advTurnDeg', label: 'Spredning i retningen (°)', type: 'range', min: 0, max: 90, step: 1, default: STROKE_DEFAULTS.advTurnDeg, showIf: stroke('advTurnDeg') },
+      { key: 'advOverlapPct', label: 'Hvor mye feltene overlapper (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advOverlapPct, showIf: stroke('advOverlapPct') },
+      { type: 'heading', label: 'Lyset', showIf: advLight },
+      { key: 'advLightDeg', label: 'Lyset kommer fra (°)', type: 'range', min: 0, max: 359, step: 1, default: 315, showIf: advLight, help: 'Trykk «☀ Lys» på tegningen for å dra lyskilden dit du vil. 0 er rett ovenfra på arket, 90 er fra høyre, 180 er nedenfra og 270 er fra venstre.' },
+      { key: 'advLightHeightDeg', label: 'Høyde på lyset (°)', type: 'range', min: 5, max: 90, step: 1, default: 40, showIf: advLight, help: 'Lavt lys gir lange, tydelige skygger. 90 er rett mot arket.' },
+      { key: 'advLamp', label: 'Lampe nær arket i stedet for sol', type: 'checkbox', default: false, showIf: advLight, help: 'Lampen henger der sola står på tegningen. Flatene får lys fra hver sin kant, og det blir mørkere langt unna.' },
+      { key: 'advLampMm', label: 'Høyde på lampen over arket (mm)', type: 'range', min: 10, max: 300, step: 1, default: 60, showIf: (g) => advLight(g) && g.advLamp },
+      { key: 'advCast', label: 'Kastet skygge på arket', type: 'checkbox', default: false, showIf: advLight },
+      { type: 'heading', label: 'Toner', showIf: advOn },
+      { key: 'advPct', label: 'Styrke på skyggen (%)', type: 'range', min: 10, max: 200, step: 5, default: 100, showIf: advOn },
+      { key: 'advMidPct', label: 'Mellomtoner (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: advOn, help: 'Legger en lett tone også på de lyse sidene, så bare høylyset står hvitt.' },
+      { key: 'advHighlightPct', label: 'Størrelse på høylyset (%)', type: 'range', min: 0, max: 100, step: 5, default: 40, showIf: (g) => advOn(g) && g.advMidPct > 0 },
+      { key: 'advReflectPct', label: 'Gjenskinn i skyggen (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: advLight, help: 'Litt lys kommer tilbake fra underlaget, så skyggen er mørkest et stykke inne på formen og lysere ytterst.' },
+      { key: 'advEdgePct', label: 'Mørkere langs kantene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: advLight },
+      { key: 'advContrastPct', label: 'Kontrast (%)', type: 'range', min: 40, max: 250, step: 5, default: 100, advanced: true, showIf: advOn },
+      { key: 'advTones', label: 'Antall toner (0 = myk overgang)', type: 'range', min: 0, max: 5, step: 1, default: 0, showIf: advOn, help: 'Få toner gir tydelige felt med skarpe grenser, som i tresnitt og tegneserier.' },
+      { type: 'heading', label: 'Flatene', showIf: advFlats },
+      { key: 'advBody', label: 'Form på flatene', type: 'select', options: ['round', 'edge', 'hollow', 'facet', 'one'], labels: { round: 'Runde, som puter', edge: 'Flate med avrundet kant', hollow: 'Groper', facet: 'Skrå, hver sin vei', one: 'Alt som én stor kropp' }, default: 'round', showIf: advFlats },
+      { key: 'advRoundMm', label: 'Bredde på den runde kanten (mm)', type: 'range', min: 0.5, max: 30, step: 0.5, default: 3, showIf: (g) => advFlats(g) && g.advBody === 'edge' },
+      { key: 'advHeightPct', label: 'Hvor mye flatene buer (%)', type: 'range', min: 20, max: 250, step: 5, default: 100, showIf: advFlats },
+      { key: 'advMinAreaMm2', label: 'Minste flate som får skygge (mm²)', type: 'range', min: 1, max: 400, step: 1, default: 10, advanced: true, showIf: advFlats },
+      { key: 'advSharePct', label: 'Andel flater som får skygge (%)', type: 'range', min: 5, max: 100, step: 5, default: 100, advanced: true, showIf: advFlats },
+      { key: 'advBackground', label: 'Skygge også i rommet rundt alt', type: 'checkbox', default: false, advanced: true, showIf: (g) => g.advSource === 'faces' },
+      { type: 'heading', label: 'Penner', showIf: advOn },
+      { key: 'advLayer', label: 'Skyggen tegnes i', type: 'select', options: ['own', 'tones', 'same'], labels: { own: 'Eget lag', tones: 'Tre lag: lys, mellom og mørk tone', same: 'Samme lag som mønsteret' }, default: 'own', showIf: advOn, help: 'Med tre lag kan hver tone få sin egen penn, for eksempel lys grå, grå og svart.' },
     ],
   },
   {
