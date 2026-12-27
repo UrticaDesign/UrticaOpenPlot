@@ -7479,4 +7479,9 @@ export const SV = [
 "Visa strecken ovanpå kolteckningen",
 "Vad som visas på ritningen",
 "Nivå #: bara konturer",
+"‹ Tillbaka",
+"‹ Tillbaka till det du hade",
+"Ett steg tillbaka",
+"Tillbaka till teckningen",
+"Tillbaka till gruppen som den här teckningen ligger i",
 ];

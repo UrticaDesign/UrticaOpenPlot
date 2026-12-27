@@ -7479,4 +7479,9 @@ export const DA = [
 "Vis stregerne oven på kultegningen",
 "Hvad der vises på tegningen",
 "Niveau #: kun omrids",
+"‹ Tilbage",
+"‹ Tilbage til det, du havde",
+"Ét trin tilbage",
+"Tilbage til tegningen",
+"Tilbage til gruppen, som denne tegning ligger i",
 ];

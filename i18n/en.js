@@ -7479,4 +7479,9 @@ export const EN = [
 "Show the lines on top of the charcoal drawing",
 "What is shown on the drawing",
 "Level #: outlines only",
+"‹ Back",
+"‹ Back to what you had",
+"One step back",
+"Back to the drawing",
+"Back to the group this drawing belongs to",
 ];

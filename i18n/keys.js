@@ -7480,4 +7480,9 @@ export const KEYS = [
 "Vis strekene oppå kulltegningen",
 "Hva som vises på tegningen",
 "Nivå #: bare omriss",
+"‹ Tilbake",
+"‹ Tilbake til det du hadde",
+"Ett steg tilbake",
+"Tilbake til tegningen",
+"Tilbake til gruppen denne tegningen ligger i",
 ];

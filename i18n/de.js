@@ -7479,4 +7479,9 @@ export const DE = [
 "Die Striche über der Kohlezeichnung zeigen",
 "Was auf der Zeichnung gezeigt wird",
 "Stufe #: nur Umrisse",
+"‹ Zurück",
+"‹ Zurück zu dem, was du hattest",
+"Einen Schritt zurück",
+"Zurück zur Zeichnung",
+"Zurück zur Gruppe, zu der diese Zeichnung gehört",
 ];
