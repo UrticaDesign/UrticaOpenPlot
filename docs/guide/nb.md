@@ -42,6 +42,8 @@ Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk d
 
 Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling for å lese forklaringen, og trykk igjen for å lukke den. Knappen ❔ øverst åpner eller lukker alle på en gang. Leter du etter noe bestemt, skriv det i feltet [[Søk i innstillingene]]. Søket finner også innstillinger som er skjult.
 
+Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstillinger du bør prøve først. Den blå knappen «?» på tegningen forklarer knappene der.
+
 ## Velg og juster en algoritme {#algoritme}
 
 ### Finn riktig algoritme {#finn}

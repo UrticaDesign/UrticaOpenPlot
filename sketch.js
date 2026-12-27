@@ -63,6 +63,7 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
+import { howToUse } from './core/toolHelp.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
@@ -1506,6 +1507,12 @@ function buildGlobalPanel() {
     det.append(sum);
     det._section = section;
     globalSections.push(det);
+    if (section.about) {
+      const about = document.createElement('p');
+      about.className = 'muted';
+      about.textContent = section.about;
+      det.append(explainBox(about));
+    }
     for (const def of section.params) {
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
         onGlobalChange(def.key, v);
@@ -2308,6 +2315,63 @@ function aboutBox({ title, items }) {
   return d;
 }
 
+/** «Slik bruker du den» i «Om algoritmen». Trinnene regnes ut (core/toolHelp.js), så nye algoritmer får dem også. */
+function paintHowTo(gen = currentGenerator()) {
+  const root = document.getElementById('generator-how');
+  if (!root) return;
+  const { source, fields } = howToUse(gen, currentParams(), needsImage(gen, currentParams()));
+  const head = document.createElement('strong');
+  head.textContent = 'Slik bruker du den';
+  const ol = document.createElement('ol');
+  const step = (text) => {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.textContent = text;
+    li.append(s);
+    ol.append(li);
+    return li;
+  };
+  if (source) step(source);
+  if (fields.length) {
+    const li = step('Prøv disse innstillingene først:');
+    li.append(' ');
+    for (const f of fields) {
+      const s = document.createElement('span');
+      s.className = 'how-field';
+      s.textContent = f;
+      li.append(s);
+    }
+  }
+  step('Trykk på terningen for å få et tilfeldig forslag.');
+  root.replaceChildren(head, ol);
+}
+
+/** «?» på tegningen: hva knappene som vises nå, gjør. Teksten er knappens egen title, som ikke kan leses på en berøringsskjerm. */
+function bindStageHelp() {
+  const dlg = document.getElementById('stage-help');
+  const list = document.getElementById('stage-help-list');
+  document.getElementById('btn-stage-help')?.addEventListener('click', () => {
+    list.replaceChildren();
+    const seen = new Set();
+    for (const b of document.querySelectorAll('#stage-tools button')) {
+      const text = b.dataset.tip || b.title;
+      const name = b.textContent.trim();
+      if (b.id === 'btn-stage-help' || !text || !b.getClientRects().length || seen.has(name)) continue;
+      seen.add(name);
+      const dt = document.createElement('dt');
+      dt.textContent = name;
+      const dd = document.createElement('dd');
+      dd.textContent = text;
+      list.append(dt, dd);
+    }
+    dlg.showModal();
+  });
+  document.getElementById('btn-stage-help-close')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
 function buildGeneratorPanel() {
   linkFill();
   updateSeedNote();
@@ -2320,6 +2384,7 @@ function buildGeneratorPanel() {
   refreshPresetNameSuggestion();
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
+  paintHowTo(gen);
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -2612,6 +2677,7 @@ function ownFillChanged(key, value, was) {
 }
 
 function refreshGenRelevance() {
+  paintHowTo();
   const root = document.getElementById('gen-params');
   const gid = state.generatorId;
   const hide = uiLevel === 'beginner' ? (d) => isAdvanced(d, gid) : null;
@@ -8427,6 +8493,7 @@ function init() {
   bindHistoryControls();
   bindUiLevel();
   bindHelpToggle();
+  bindStageHelp();
   bindSettingsSearch();
   bindStackControls();
   bindStageTools();

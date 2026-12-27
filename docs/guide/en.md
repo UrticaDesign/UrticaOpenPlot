@@ -42,6 +42,8 @@ At the bottom of each section you see how many settings are hidden. Click there 
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
 
+The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The blue “?” button on the drawing explains the buttons there.
+
 ## Choose and adjust an algorithm {#algoritme}
 
 ### Find the right algorithm {#finn}
