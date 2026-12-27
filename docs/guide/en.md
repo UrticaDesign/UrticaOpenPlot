@@ -77,6 +77,12 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
 | Sea urchins, sand dollars and starfish | [[gen:seaUrchins]] |
+| Wings of dragonflies and butterflies | [[gen:wings]] |
+| Fur of zebra, giraffe, tiger and leopard | [[gen:coats]] |
+| Skin and scales of snakes, lizards and fish | [[gen:scales]] |
+| Turtle shells | [[gen:turtleShell]] |
+| Honeycombs, wasp nests and bumblebee nests | [[gen:combs]] |
+| Corals, from brain coral to eye coral | [[gen:corals]] |
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, a letter or a card | [[gen:textFrame]] |
@@ -136,6 +142,12 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:wings]]:** Choose [[Art]], and under [[Vis]] whether you want the whole animal or a single wing. The large veins are fixed for the species, while the small cells are new for every [[Variant av vingene]], as they are in nature. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] makes the net finer or coarser.
+- **[[gen:coats]]:** Choose [[Dyr]]. The pattern is drawn with small hairs that follow the fur, or as outlines under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] controls the spots and stripes, and [[Avstand mellom hårene (mm)]] how dense it gets. Many hairs take a long time to plot.
+- **[[gen:scales]]:** Choose [[Art]]. Under [[Vis]], snakes can lie coiled or winding as whole animals, or be shown as skin across the sheet. Fish and lizards are shown as skin. [[Skyggelegging]] gives the scales depth.
+- **[[gen:turtleShell]]:** Choose [[Art]], or a collection. Every plate has rings from its growth, and [[Avstand mellom vekstringene (mm)]] sets how close they are. The right and left sides are never quite alike.
+- **[[gen:combs]]:** Choose [[Slags bol]]. In the honeycomb the brood is in the middle, then pollen and then honey. [[Celler med innhold (%)]] at 0 gives an empty comb. Under [[🛠 Alle innstillinger]], [[Andel store celler (%)]] controls how many cells get five or seven sides.
+- **[[gen:corals]]:** Choose [[Slags korall]] and [[Størrelse på daler, kopper og greiner (mm)]]. Brain, star and mushroom corals are round, while staghorn coral, sea fan and eye coral grow upwards. [[Hvor tett den vokser (%)]] gives more branches or cups.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
 - **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
 - **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.

@@ -77,6 +77,12 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Fjær fra fugler og fjærkledde dinosaurer | [[gen:feathers]] |
 | Skjeletter, hodeskaller og fossiler | [[gen:skeletons]] |
 | Kråkeboller, sanddollar og sjøstjerner | [[gen:seaUrchins]] |
+| Vinger fra øyenstikkere og sommerfugler | [[gen:wings]] |
+| Pels fra sebra, sjiraff, tiger og leopard | [[gen:coats]] |
+| Skinn og skjell fra slanger, øgler og fisk | [[gen:scales]] |
+| Skilpaddeskall | [[gen:turtleShell]] |
+| Bikaker, vepsebol og humlebol | [[gen:combs]] |
+| Koraller, fra hjernekorall til øyekorall | [[gen:corals]] |
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Et kart over et sted du kjenner | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
@@ -136,6 +142,12 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 - **[[gen:feathers]]:** Velg [[Art]], fra nøtteskrike og kattugle til påfugl og Microraptor. [[Plassering]] legger flere fjær på rekke, i vifte, i krans eller strødd utover. [[Slitasje og glipper i fanen (%)]] gjør fjæren mer brukt. Under [[Slags fantasi]] kan endene rulle seg til spiraler, eller fanen få påfugløyne.
 - **[[gen:skeletons]]:** Velg [[Art]], fra torsk og katt til Tyrannosaurus, og hele skjelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] bøyer nakke, rygg, hale og bein, og [[Avrundede knokler (%)]] gjør formene rundere. [[Skyggelegging]] gir skygge, og lyset flyttes med «☀ Lys» på tegningen. Under [[🛠 Alle innstillinger]] kan knoklene spres og legges i en steinplate, som et funn. Med [[Slags fantasi]] får dyret vinger, flere hoder eller pigger.
 - **[[gen:seaUrchins]]:** Velg [[Art]]. Listen har kråkeboller, sjømus, sanddollar, sjøstjerner, slangestjerner og sjøliljer, både nålevende og fossile. [[Pigger på skallet]] viser dyret med pigger eller som et tomt skall. Med [[Skyggelegging]] kan du flytte lyset. Under [[🛠 Alle innstillinger]] kan du velge hvordan [[Skallet sees]], og legge fossiler i en steinplate. Med [[Slags fantasi]] får dyrene andre antall stråler, kvister eller spiraler.
+- **[[gen:wings]]:** Velg [[Art]] og om du vil [[Vis]] hele dyret eller bare én vinge. De store ribbene er faste for arten, mens de små cellene blir nye for hver [[Variant av vingene]], slik de er i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gjør nettet finere eller grovere.
+- **[[gen:coats]]:** Velg [[Dyr]]. Mønsteret tegnes med små hår som følger pelsen, eller som omriss under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] styrer flekkene og stripene, og [[Avstand mellom hårene (mm)]] hvor tett det blir. Mange hår tar lang tid å plotte.
+- **[[gen:scales]]:** Velg [[Art]]. Slangene kan ligge kveilet eller bukte seg hele under [[Vis]], eller vises som skinn over arket. Fisk og øgler vises som skinn. Med [[Skyggelegging]] får skjellene dybde.
+- **[[gen:turtleShell]]:** Velg [[Art]], eller en samling. Hver plate har ringer etter som den har vokst, og [[Avstand mellom vekstringene (mm)]] bestemmer hvor tett de ligger. Høyre og venstre side blir aldri helt like.
+- **[[gen:combs]]:** Velg [[Slags bol]]. I bikaken ligger yngelen i midten, så pollen og så honning. [[Celler med innhold (%)]] på 0 gir en tom kake. Under [[🛠 Alle innstillinger]] styrer [[Andel store celler (%)]] hvor mange femkantede og sjukantede celler det blir.
+- **[[gen:corals]]:** Velg [[Slags korall]], og [[Størrelse på daler, kopper og greiner (mm)]]. Hjernekorall, stjernekorall og soppkorall er runde, mens hjortehornkorall, sjøvifte og øyekorall vokser oppover. [[Hvor tett den vokser (%)]] gir flere greiner eller kopper.
 - **Lys og skygge i naturmønstrene:** Trykk «☀ Lys» på tegningen, og dra sola dit lyset skal komme fra. Nær midten står lyset høyt, og langs sirkelen er det lavt. Skyggen får sitt eget lag. Den virker for skjell, fjær, skjeletter, kråkeboller og sjøstjerner, kongler, vinterstander, løk og kål, brostein, rullestein, tørr leire, barkbillespor, lav, blader, trær, ringer og krusninger i vann, og for egne foto av de fleste av dem.
 - **[[gen:harmonograph]]:** Velg [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] for å få løkker som en rosett. Små endringer i avstemmingen gir helt nye figurer.
 - **[[gen:hootNanny]]:** Hver maskin har de samme delene som den ekte. Bytt [[Tenner på hjul 1]] og [[Tenner på hjul 2]] for å få en ny figur. Noen tannhjul trenger mange runder før linjen lukker seg. Øk [[Flest runder]] hvis linjen stopper for tidlig.

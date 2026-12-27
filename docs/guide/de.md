@@ -77,6 +77,12 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
 | Seeigel, Sanddollars und Seesterne | [[gen:seaUrchins]] |
+| Flügel von Libellen und Schmetterlingen | [[gen:wings]] |
+| Fell von Zebra, Giraffe, Tiger und Leopard | [[gen:coats]] |
+| Haut und Schuppen von Schlangen, Echsen und Fischen | [[gen:scales]] |
+| Schildkrötenpanzer | [[gen:turtleShell]] |
+| Bienenwaben, Wespennester und Hummelnester | [[gen:combs]] |
+| Korallen, von der Hirnkoralle bis zur Augenkoralle | [[gen:corals]] |
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Eine Karte von einem Ort, den du kennst | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, Brief oder Karte | [[gen:textFrame]] |
@@ -136,6 +142,12 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
 - **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln.
 - **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
+- **[[gen:wings]]:** Wähle [[Art]] und unter [[Vis]], ob du das ganze Tier oder nur einen Flügel möchtest. Die großen Adern sind für die Art fest, die kleinen Zellen werden bei jeder [[Variant av vingene]] neu, wie in der Natur. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] macht das Netz feiner oder gröber.
+- **[[gen:coats]]:** Wähle [[Dyr]]. Das Muster wird mit kleinen Haaren gezeichnet, die dem Fell folgen, oder als Umriss unter [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] steuert Flecken und Streifen, [[Avstand mellom hårene (mm)]] die Dichte. Viele Haare brauchen beim Plotten viel Zeit.
+- **[[gen:scales]]:** Wähle [[Art]]. Unter [[Vis]] können Schlangen eingerollt oder geschlängelt als ganzes Tier liegen oder als Haut über das Blatt gezeigt werden. Fische und Echsen werden als Haut gezeigt. [[Skyggelegging]] gibt den Schuppen Tiefe.
+- **[[gen:turtleShell]]:** Wähle [[Art]] oder eine Sammlung. Jede Platte hat Ringe vom Wachsen, und [[Avstand mellom vekstringene (mm)]] bestimmt, wie dicht sie liegen. Rechte und linke Seite sind nie ganz gleich.
+- **[[gen:combs]]:** Wähle [[Slags bol]]. In der Wabe liegt die Brut in der Mitte, dann Pollen und dann Honig. [[Celler med innhold (%)]] auf 0 ergibt eine leere Wabe. Unter [[🛠 Alle innstillinger]] steuert [[Andel store celler (%)]], wie viele Zellen fünf oder sieben Ecken bekommen.
+- **[[gen:corals]]:** Wähle [[Slags korall]] und [[Størrelse på daler, kopper og greiner (mm)]]. Hirn-, Stern- und Pilzkoralle sind rund, während Hirschhornkoralle, Fächerkoralle und Augenkoralle nach oben wachsen. [[Hvor tett den vokser (%)]] ergibt mehr Äste oder Kelche.
 - **Licht und Schatten in den Naturmustern:** „☀ Licht“ auf der Zeichnung drücken und die Sonne dorthin ziehen, woher das Licht kommen soll. Nahe der Mitte steht das Licht hoch, am Kreis entlang niedrig. Der Schatten bekommt eine eigene Ebene. Er funktioniert für Muscheln und Schnecken, Federn, Skelette, Seeigel und Seesterne, Zapfen, Wintersteher, Zwiebel und Kohl, Pflastersteine, Kiesel, trockenen Lehm, Borkenkäferspuren, Flechten, Blätter, Bäume, Ringe und Kräuselungen im Wasser sowie für eigene Fotos der meisten davon.
 - **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
 - **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
