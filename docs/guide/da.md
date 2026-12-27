@@ -77,6 +77,9 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Fjer fra fugle og fjerklædte dinosaurer | [[gen:feathers]] |
 | Skeletter, kranier og fossiler | [[gen:skeletons]] |
 | Søpindsvin, sanddollars og søstjerner | [[gen:seaUrchins]] |
+| Helleristninger: skibe, dyr, hjul og fodsåler | [[gen:rockArt]] |
+| Gamle mønter og guldbrakteater | [[gen:coins]] |
+| Karvsnit, akantus og dyr i slyng | [[gen:woodCarving]] |
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Et kort over et sted, du kender | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
@@ -127,7 +130,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:cones]]:** Vælg [[Art]], og træk i [[Hvor åpen kongla er (%)]]. Med 90° i [[Se kongla fra (0° = siden, 90° = stilken)]] ser du skællene som en roset. [[Naturlige ulikheter (%)]] gør skællene forskellige, og under «Form på koglen» kan koglen bøjes, åbne sig skævt og miste skæl. [[Fantasien går mot]] giver ruller, kronblade, pigge eller en vredet kogle. [[Tegn spiralene]] viser spiralerne, der krydser hinanden, for eksempel 8 den ene vej og 13 den anden. [[Fyll i skjellene]] kan fylde hver anden spiral. Egne fotos virker bedst med én kogle mod en rolig baggrund.
 - **[[gen:cracks]]:** Under [[Slags]] vælger du tørt ler, is eller rim på rude. [[Ganger leira har vært våt og tørr]] ændrer krydsene: første gang rette vinkler, efter flere runder sekskanter. Sættes [[Bredde på sprekkene (mm)]] til 0, tegnes hver revne som én streg. Med [[Sprekkene kommer fra]] et foto kan du vælge, om revnerne tegnes som streger eller flagerne som lukkede former.
 - **[[gen:cobbles]]:** Vælg [[Leggemønster]] og [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] gør stenene gamle, og [[Gress i fugene (%)]] laver små totter i et eget lag. Træk i [[Fra virkelighet til fantasi (%)]] for at lade stenene gå i opløsning mod toppen. Egne fotos tages lige ovenfra i lavt lys fra siden.
-- **[[gen:stone]]:** Under [[Slags stein]] vælger du gnejs, kvartsårer, klippe, marmor, granit eller rullesten. I gnejs styrer [[Folder (%)]], hvor meget lagene bøjer sig, og [[Antall øyne av feltspat]] lægger store krystaller ind. Med [[Fyll]] får de mørke lag tone. I egne fotos af båndet sten læses grænserne mellem lyst og mørkt; til marmor vælger du årer under [[Tegn det som er lest, som]].
+- **[[gen:stone]]:** Under [[Slags stein]] vælger du gnejs, kvartsårer, klippe, marmor, granit eller rullesten. I gnejs styrer [[Folder (%)]], hvor meget lagene bøjer sig, og [[Antall øyne av feltspat]] lægger store krystaller ind. Med [[Fyll]] får de mørke lag tone. I egne fotos af båndet sten læses grænserne mellem lyst og mørkt; til marmor vælger du årer under [[Tegn det som er lest, som]]. Under [[Steinen sees]] kan stenen vises i mikroskop, som et tyndslib. Vælg [[Bergart i tynnslipet]], bland selv mineralerne, eller tegn prøver af hvert mineral med navn. [[Drei bordet i mikroskopet (°)]] gør nogle korn mørke og andre lyse, og hver farve ligger i sit eget lag. I egne mikroskopfotos læses kornene efter farven.
 - **[[gen:water]]:** Under [[Vannet viser]] vælger du ringe efter dråber, krusninger, spejling eller lysmønster på bunden. Hvor ringe mødes, lægges bølgerne sammen. I spejlingen gør [[Uro i vannet (%)]] stammerne mere opløste. Med [[Fyll]] skraveres bølgetoppene. Egne fotos virker bedst, når vandet har tydelige lyse og mørke felter.
 - **[[gen:beetleTracks]]:** Vælg [[Slags barkbille]]. Hver art har sit eget mønster: stjerne, spadserestok, måge eller vifte. [[Lengde på larvegangene (%)]] og [[Antall larver (%)]] gør mønstret tættere. Med niveau 4 tegnes også fibrene i veddet, i et eget lag. Egne fotos tages lige mod barken i lavt lys fra siden.
 - **[[gen:lichen]]:** Under [[Slags lav]] vælger du landkortlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] bestemmer, om pletterne vokser sammen til et kort. [[Bredde på den svarte kanten (mm)]] gør grænserne tykkere. Lukkede pletter kan fyldes med [[Fyll]].
@@ -136,6 +139,9 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:feathers]]:** Vælg [[Art]], fra skovskade og natugle til påfugl og Microraptor. [[Plassering]] lægger flere fjer på række, i vifte, i krans eller strøet ud. [[Slitasje og glipper i fanen (%)]] gør fjeren mere brugt. Under [[Slags fantasi]] kan enderne rulle sig til spiraler, eller fanen få påfugleøjne.
 - **[[gen:skeletons]]:** Vælg [[Art]], fra torsk og kat til Tyrannosaurus, og hele skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] bøjer nakke, ryg, hale og ben, og [[Avrundede knokler (%)]] gør formerne rundere. [[Skyggelegging]] giver skygge, og lyset flyttes med «☀ Lys» på tegningen. Under [[🛠 Alle innstillinger]] kan knoglerne spredes og lægges i en stenplade, som et fund. Med [[Slags fantasi]] får dyret vinger, flere hoveder eller pigge.
 - **[[gen:seaUrchins]]:** Vælg [[Art]]. Listen har søpindsvin, sømus, sanddollars, søstjerner, slangestjerner og søliljer, både nulevende og fossile. [[Pigger på skallet]] viser dyret med pigge eller som en tom skal. Med [[Skyggelegging]] kan du flytte lyset. Under [[🛠 Alle innstillinger]] kan du vælge, hvordan [[Skallet sees]], og lægge fossiler i en stenplade. Med [[Slags fantasi]] får dyrene andre antal stråler, kviste eller spiraler.
+- **[[gen:rockArt]]:** Vælg [[Motiv]]: bronzealderens bønder, stenalderens jægere, eller én figur alene. Under [[Slik er de laget]] vælger du hugget, omrids, én streg per fure eller malet med rødt. [[Slitasje (%)]] lader vejr og vind tage dele af figurerne, og [[Slags fantasi]] giver spiraler, gentagne omrids eller skibe med ben. Med et foto vælger du [[Fotoet viser]]: i skråt lys bliver hver fure én streg, og malede figurer læses som flader. Helleristninger er fredet, så gå ikke på dem, og brug ikke kridt.
+- **[[gen:coins]]:** Vælg [[Type]], og skriv din egen [[Tekst rundt kanten]]. [[Bord rundt motivet]] giver perler, snoet snor eller stemplede trekanter. Under [[🛠 Alle innstillinger]] kan du slide mønterne, dele dem i to eller fire og dreje dem. Har du et foto af en mønt, vælger du under [[Formene tegnes som]], om du vil have omrids eller én streg langs midten.
+- **[[gen:woodCarving]]:** Vælg [[Slags skjæring]]. Karvsnit kan ligge på et bræt, et langt manglebræt eller et rundt låg, valgt under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestemmer, hvor mange rosetter eller spiraler der bliver plads til. [[Slags fantasi]] spejler mønstret som i et kalejdoskop, hvirvler det eller får træet til at bølge.
 - **Lys og skygge i naturmønstrene:** Tryk på «☀ Lys» på tegningen, og træk solen derhen, hvor lyset skal komme fra. Nær midten står lyset højt, og langs cirklen er det lavt. Skyggen får sit eget lag. Den virker for muslinger og snegle, fjer, skeletter, søpindsvin og søstjerner, kogler, vinterstandere, løg og kål, brosten, rullesten, tørt ler, barkbillespor, lav, blade, træer, ringe og krusninger i vand, og for egne fotos af de fleste af dem.
 - **[[gen:harmonograph]]:** Vælg [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] for at få løkker som en roset. Små ændringer i afstemningen giver helt nye figurer.
 - **[[gen:hootNanny]]:** Hver maskine har de samme dele som den ægte. Skift [[Tenner på hjul 1]] og [[Tenner på hjul 2]] for at få en ny figur. Nogle tandhjul kræver mange omgange, før linjen lukker sig. Øg [[Flest runder]], hvis linjen stopper for tidligt.
@@ -236,6 +242,16 @@ Der findes også:
 - [[Dybde på skålen (°)]] og [[Sett midten for seg]] giver en rigtigere form på dybe skåle og nærbilleder.
 
 Hver måde har et testbillede, så den kan prøves uden eget foto. Ret billedet op, før du bruger viskelæder eller pensel, for de begynder forfra.
+
+### Rens et billede {#rensbilde}
+
+Er billedet fra en bog, bag glas eller falmet, tryk [[🧽 Rens bildet …]] under billedet. Programmet foreslår, hvad slags billede det er.
+
+- [[Fra en bok eller trykksak]] jævner trykpunkterne ud og gør papiret hvidt.
+- [[Bak glass eller av noe blankt]] fylder hvide pletter af lys med farven omkring. Det, der lå under, kan ikke hentes frem.
+- [[Svakt, falmet eller tåkete]] løfter kontrasten.
+
+Under billederne vises et udsnit i fuld størrelse, før og efter. Tryk på fotoet for at se et andet sted. Rensningen kan bruges sammen med opretning. Under [[🛠 Alle innstillinger]] kan hvert trin styres for sig.
 
 ### Fjern noget fra billedet {#viskelaer}
 

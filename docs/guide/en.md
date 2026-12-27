@@ -77,6 +77,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
 | Sea urchins, sand dollars and starfish | [[gen:seaUrchins]] |
+| Rock carvings: ships, animals, wheels and foot soles | [[gen:rockArt]] |
+| Old coins and gold bracteates | [[gen:coins]] |
+| Chip carving, acanthus and interlaced animals | [[gen:woodCarving]] |
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, a letter or a card | [[gen:textFrame]] |
@@ -127,7 +130,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:cones]]:** Choose [[Art]] and drag [[Hvor åpen kongla er (%)]]. With 90° in [[Se kongla fra (0° = siden, 90° = stilken)]] you see the scales as a rosette. [[Naturlige ulikheter (%)]] makes the scales differ, and under “Shape of the cone” the cone can bend, open unevenly and lose scales. [[Fantasien går mot]] gives curls, petals, spikes or a twisted cone. [[Tegn spiralene]] shows the crossing spirals, for example 8 one way and 13 the other. [[Fyll i skjellene]] can fill every other spiral. Your own photos work best with one cone against a calm background.
 - **[[gen:cracks]]:** Under [[Slags]] you choose dry clay, ice or frost on a window. [[Ganger leira har vært våt og tørr]] changes the junctions: right angles the first time, hexagons after more rounds. With [[Bredde på sprekkene (mm)]] at 0, each crack is drawn as one line. With [[Sprekkene kommer fra]] set to a photo, you can choose whether the cracks are drawn as lines or the flakes as closed shapes.
 - **[[gen:cobbles]]:** Choose [[Leggemønster]] and [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] makes the stones old, and [[Gress i fugene (%)]] adds small tufts in their own layer. Drag [[Fra virkelighet til fantasi (%)]] to let the stones dissolve towards the top. Take your own photos straight from above in low light from the side.
-- **[[gen:stone]]:** Under [[Slags stein]] you choose gneiss, quartz veins, bare rock, marble, granite or pebbles. In gneiss, [[Folder (%)]] controls how much the layers bend, and [[Antall øyne av feltspat]] adds large crystals. [[Fyll]] gives the dark layers tone. In your own photos of banded stone, the borders between light and dark are read; for marble, choose veins under [[Tegn det som er lest, som]].
+- **[[gen:stone]]:** Under [[Slags stein]] you choose gneiss, quartz veins, bare rock, marble, granite or pebbles. In gneiss, [[Folder (%)]] controls how much the layers bend, and [[Antall øyne av feltspat]] adds large crystals. [[Fyll]] gives the dark layers tone. In your own photos of banded stone, the borders between light and dark are read; for marble, choose veins under [[Tegn det som er lest, som]]. Under [[Steinen sees]] the stone can be shown in a microscope, as a thin section. Choose [[Bergart i tynnslipet]], mix the minerals yourself or draw named samples of each mineral. [[Drei bordet i mikroskopet (°)]] makes some grains dark and others light, and each colour is in its own layer. In your own microscope photos, the grains are read by colour.
 - **[[gen:water]]:** Under [[Vannet viser]] you choose rings from drops, ripples, a reflection or the light pattern on the bottom. Where rings meet, the waves add up. In the reflection, [[Uro i vannet (%)]] breaks up the trunks. [[Fyll]] hatches the wave crests. Your own photos work best when the water has clear light and dark areas.
 - **[[gen:beetleTracks]]:** Choose [[Slags barkbille]]. Each species has its own pattern: a star, a walking stick, a gull or a fan. [[Lengde på larvegangene (%)]] and [[Antall larver (%)]] make the pattern denser. Level 4 also draws the wood grain, on a layer of its own. Take your own photos straight towards the bark in low light from the side.
 - **[[gen:lichen]]:** Under [[Slags lav]] you choose map lichen, ring lichen or leafy lichen. [[Hvor mye av steinen som er dekket (%)]] decides whether the patches grow together into a map. [[Bredde på den svarte kanten (mm)]] makes the borders thicker. Closed patches can be filled with [[Fyll]].
@@ -136,6 +139,9 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:rockArt]]:** Choose a [[Motiv]]: Bronze Age farmers, Stone Age hunters, or one figure alone. Under [[Slik er de laget]] you choose pecked, outline, one line per groove or painted in red. [[Slitasje (%)]] lets wind and weather take parts of the figures, and [[Slags fantasi]] gives spirals, repeated outlines or ships with legs. With a photo you choose [[Fotoet viser]]: in side light every groove becomes one line, and painted figures are read as areas. Rock carvings are protected, so do not walk on them and do not use chalk.
+- **[[gen:coins]]:** Choose a [[Type]], and write your own [[Tekst rundt kanten]]. [[Bord rundt motivet]] gives beads, a twisted cord or stamped triangles. Under [[🛠 Alle innstillinger]] you can wear the coins down, cut them in two or four and turn them. If you have a photo of a coin, choose under [[Formene tegnes som]] whether you want outlines or one line along the middle.
+- **[[gen:woodCarving]]:** Choose the [[Slags skjæring]]. Chip carving can sit on a board, a long mangle board or a round lid, chosen under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] decides how many rosettes or spirals there is room for. [[Slags fantasi]] mirrors the pattern as in a kaleidoscope, swirls it or makes the wood ripple.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
 - **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
 - **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
@@ -236,6 +242,16 @@ There you will also find:
 - [[Dybde på skålen (°)]] and [[Sett midten for seg]] give a truer shape for deep bowls and close-ups.
 
 Each way has a test image, so it can be tried without your own photo. Straighten the image before you use the eraser or brush, because they start over.
+
+### Clean an image {#rensbilde}
+
+If the image is from a book, behind glass or faded, click [[🧽 Rens bildet …]] below the image. The program suggests what kind of image it is.
+
+- [[Fra en bok eller trykksak]] smooths out the print dots and makes the paper white.
+- [[Bak glass eller av noe blankt]] fills white spots of light with the colour around them. What was underneath cannot be brought back.
+- [[Svakt, falmet eller tåkete]] raises the contrast.
+
+A detail at full size, before and after, is shown below the images. Click the photo to see another spot. Cleaning can be combined with straightening. Under [[🛠 Alle innstillinger]] each step can be adjusted separately.
 
 ### Remove something from the image {#viskelaer}
 
