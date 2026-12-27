@@ -87,6 +87,7 @@ import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './cor
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { MAP_SECTION } from './core/mapContext.js';
+import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM, makeMapView } from './core/geoProjection.js';
@@ -262,17 +263,19 @@ function stackUsesModel() {
 
 /** Bruker noe i stabelen (eller det aktive laget) kart? */
 function stackUsesMap() {
-  return currentGenerator().meta.usesMap || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesMap);
+  return currentGenerator().meta.usesMap || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesMap || inMapPlace(e));
 }
+/** Er laget lagt i et område på kartet («bare i havet»)? Virker bare når det er flere lag. */
+const inMapPlace = (e) => (state.stack.length > 1 ? mapPlaceOf(e.shapeArea) : null);
 function mapNeeds() {
   const gens = [currentGenerator(), ...enabledStack().map((e) => getGenerator(e.generatorId))].filter((g) => g.meta.usesMap);
-  return new Set(gens.flatMap((g) => g.meta.needs || []));
+  return new Set([...gens.flatMap((g) => g.meta.needs || []), ...(enabledStack().some(inMapPlace) ? ['osm'] : [])]);
 }
 
 /** Skal bygninger tegnes? De ligger i egne filer og hentes bare når de trengs. */
 function mapWantsBuildings() {
   const wants = (gen, params) => (typeof gen.meta.usesBuildings === 'function' ? gen.meta.usesBuildings({ ...defaultParams(gen), ...params }) : !!gen.meta.usesBuildings);
-  return wants(currentGenerator(), currentParams()) || enabledStack().some((e) => wants(getGenerator(e.generatorId), e.params));
+  return wants(currentGenerator(), currentParams()) || enabledStack().some((e) => wants(getGenerator(e.generatorId), e.params) || inMapPlace(e) === 'building');
 }
 
 /** Bruker generatoren bilde med disse innstillingene? (usesImage kan være en funksjon av innstillingene) */
@@ -381,10 +384,21 @@ function renderStack() {
         }
         area.append(grp);
       }
+      // Kartet som grunnlag: laget tegnes bare i havet, i skogen …
+      const places = document.createElement('optgroup');
+      places.label = 'I et område på kartet';
+      for (const k of Object.keys(PLACE_AREAS)) {
+        const o = document.createElement('option');
+        o.value = `map:${k}`;
+        o.textContent = PLACE_LABELS[k];
+        places.append(o);
+      }
+      area.append(places);
       area.value = e.shapeArea || 'global';
       area.addEventListener('click', (ev) => ev.stopPropagation());
       area.addEventListener('change', () => {
         e.shapeArea = area.value;
+        updateImagePanelVisibility();
         saveState();
         scheduleRecompute();
       });
@@ -1561,6 +1575,7 @@ async function searchMap() {
 
 async function handleMapFiles(files) {
   if (!files.length) return;
+  if (state.globals.mapLocked) return flashStage('Kartet er låst. Ta bort haken ved «Lås kartet som grunnlag» for å bruke et annet kart.');
   mapStatus('Leser kartfilen …');
   try {
     const f = await readMapFiles(files);
@@ -1742,6 +1757,17 @@ function updateMapNames() {
   if (focused) [...root.querySelectorAll('input')].find((i) => i.dataset.label === focused)?.focus();
 }
 
+// Det som bestemmer hvor kartet ligger og hvor stort det er
+const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'scaleMode', 'scaleDenominator', 'rotationDeg', 'maskShape', 'simplifyToleranceMm'];
+
+/** Et låst kart kan ikke byttes, flyttes eller få ny målestokk før det låses opp. */
+function refreshMapLock() {
+  const on = !!state.globals.mapLocked;
+  document.getElementById('map-section').classList.toggle('map-locked', on);
+  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places')];
+  for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
+}
+
 /** Snarveien fra et annet kart til «Kart fra QGIS», når filen har egne lag. */
 function updateMapFileButton() {
   const btn = document.getElementById('btn-map-file-draw');
@@ -1790,6 +1816,7 @@ function buildMapPanel() {
     boxes[def.group || 'more'].append(ctrl);
   }
   refreshGlobalRelevance();
+  refreshMapLock();
   document.getElementById('btn-map-search').addEventListener('click', searchMap);
   document.getElementById('map-search').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') searchMap();
@@ -2646,6 +2673,7 @@ function onGlobalChange(key, value) {
     }
   }
 
+  if (key === 'mapLocked') refreshMapLock();
   if (key === 'shapeType') renderStack();
   if ((key === 'shapeImageThreshold' || key === 'shapeImagePart') && (shapeSourceImage || shapeSourceSvg)) {
     if (shapeSourceImage) traceShapeImage();
@@ -7374,6 +7402,7 @@ function refreshAllFromState() {
   buildGeneratorPanel();
   renderStack();
   for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
+  refreshMapLock();
   renderFillLayers();
   refreshGlobalRelevance();
   updateImagePanelVisibility();
@@ -7483,6 +7512,7 @@ function applyPreset(saved, opts = {}) {
   buildGeneratorPanel();
   renderStack();
   for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
+  refreshMapLock();
   updateImagePanelVisibility();
   scheduleRecompute();
 }

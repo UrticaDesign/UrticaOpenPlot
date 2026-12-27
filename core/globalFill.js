@@ -117,6 +117,7 @@ export function fillOptions(g, extra = {}) {
     dotSizeMm: g.fillDotSizeMm ?? 0.4,
     insetMm: g.fillInsetMm ?? 0,
     tileMm: g.fillTileMm ?? 6,
+    stitchMm: g.fillStitchMm ?? 1.5,
     contourMax: g.fillContourMax ?? 0,
     ...extra,
   };

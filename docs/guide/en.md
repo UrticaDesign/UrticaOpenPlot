@@ -349,12 +349,23 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 | Map | Data it needs |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Elevation data, included with the ready-made areas |
-| [[gen:streetMap]], [[gen:figureGround]] | Street data, included with the ready-made areas |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Street data, included with the ready-made areas |
 | [[gen:gpxTrack]] | A GPX file from a trip |
 | [[gen:qgisMap]] | One or more layers from QGIS |
 | [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
+
+### Use the map as a base for patterns {#kartgrunnlag}
+
+[[gen:mapFill]] fills each area of a real map with its own pattern: sea, lakes, forest, fields, meadow, marsh, sand, buildings and the rest of the land. The coast, houses and roads always stay where the map says. Only the patterns change when you press the dice.
+
+1. Choose the place under [[Kart]].
+2. Choose [[Mønster]] and [[Mønsterstørrelse (mm; fin ← → grov)|short]] for each area. Eleven of the patterns are sashiko, traditional Japanese embroidery. They are also in [[Fyll og skravering]] and in other algorithms with fill.
+3. [[Sy mønstrene med sting]] splits the lines into short stitches. Turn it off for unbroken lines, which are much faster to draw.
+4. Turn on [[🔒 Lås kartet som grunnlag]] when the map sits the way you want. Then the place and size cannot be changed by accident.
+
+You can also put any other drawing into the map: press [[+ Legg til lag oppå]], choose the algorithm, and choose the area under [[I et område på kartet]] next to the layer. Flow lines can, for example, lie only in the sea. First set the pattern in the same area to [[Ingen (åpent)]].
 
 ### Get street data yourself {#osm}
 
