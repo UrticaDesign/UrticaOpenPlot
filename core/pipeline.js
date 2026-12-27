@@ -16,6 +16,8 @@ import { shapeRings, shapeOutline, clipToShape, shapeTester, wallJoin } from './
 import { applyStrokeEffects, hasStrokeEffects } from './strokeEffects.js';
 import { applyGlobalFill, applyOwnFill, fillActive } from './globalFill.js';
 import { ownFillExtended } from './ownFill.js';
+import { addLayers, advOn, advUsesImage, applyAdvShade, hasOwnShade, shadeMoreOf } from './advShade.js';
+import { isLit } from './light.js';
 import { isKnotSource } from './knotFill.js';
 import { applySymmetry } from './symmetry.js';
 import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTime } from './plotExtras.js';
@@ -124,7 +126,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const colors = globals.layerColors || DEFAULT_LAYER_COLORS;
 
   const fillImage = !!globals.fillShow && globals.fillShow !== 'design' && globals.fillDensityVariation === 'image';
-  const imageSampler = usesImage || (fillImage && inputs.image) ? getSampler(inputs.image, drawBounds, globals) : null;
+  const shadeImage = advUsesImage(globals);
+  const imageSampler = usesImage || ((fillImage || shadeImage) && inputs.image) ? getSampler(inputs.image, drawBounds, globals) : null;
   if (usesImage && !imageSampler) {
     return { paper, layers: [], stats: computeStats([]), timing: { generateMs: 0, postMs: 0 }, missingImage: true };
   }
@@ -152,6 +155,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const copies = [];
   const labels = [];
   const raws = [];
+  let noShade = false; // skyggen er på, men fant ingenting å legge seg på
   for (let c = 0; c < runs; c++) {
     const step = series && runs > 1 ? seriesStep(globals, entries, c, runs) : null;
     if (labelMm) labels.push(seriesLabel(step.label, cell0.x, cell0.y + cell0.h, cell0.w, labelMm));
@@ -164,6 +168,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       uiLang: globals.uiLang || 'nb',
       boundsMm: drawBounds,
       tile: tiles?.mode === 'wrap',
+      shadeMore: shadeMoreOf(globals, drawBounds),
       seed: runSeed,
       layerCount,
       colors,
@@ -172,7 +177,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       mapCtx,
       progress: (f) => report((c + f) / runs),
       collectOwnFill: ownFill,
-      fillGuides: fillActive(globals) && isKnotSource(globals.fillSource),
+      fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || globals.advSource === 'auto',
       shapeWall: tiles ? null : shapeWallFor(globals, drawBounds, runSeed),
       shapeOutline: !tiles && entries.some((e) => e.generator.meta.shapeAware) ? shapeWallFor(globals, drawBounds, runSeed, true) : null,
     });
@@ -180,8 +185,16 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     if (ownFill) layers = applyOwnFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null);
     // Symmetri: én sektor kopieres rundt midten (speiling, rotasjon eller kalejdoskop)
     layers = applySymmetry(layers, drawBounds, globals);
+    const drawn = layers;
     // Fyll: lukkede former, formen eller hele området (design, fyll eller begge)
     layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null);
+    // Avansert skyggelegging: på flatene i tegningen, der mønsteret ikke har tegnet skyggen selv
+    if (advOn(globals)) {
+      const now = step ? step.entries : entries;
+      const ownShade = (k) => !!now[k] && isLit(now[k].params ?? {}) && hasOwnShade(now[k].generator.meta, now[k].params);
+      layers = applyAdvShade(layers, globals, drawBounds, runSeed, { drawn, ownShade, sampler: shadeImage ? imageSampler : null });
+      noShade = layers.length > 0 && globals.advLayer !== 'same' && !layers.some((l) => l.shade);
+    }
     // Streffekter (forstyrrelser, avrunding, noder, doble streker) for alle algoritmer
     layers = applyStrokeEffects(layers, globals, drawBounds, runSeed, colors, { audio: inputs?.audioData });
     if (tiles) layers = layTiles(tiles.mode === 'mirror' ? clipLayers(layers, drawBounds) : layers, tiles);
@@ -356,6 +369,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     layers,
     stats,
     notes: pen.notes,
+    noShade,
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
   };
 }
@@ -619,12 +633,13 @@ function needsImage(e) {
 }
 
 /** Kjører alle generatorene i stabelen i ett tegneområde og slår sammen lagene. */
-function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false }) {
+function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false, shadeMore = null }) {
   const rng = createRng(seed);
   const noise = createNoise(hashSeed(seed, 99));
   const byIndex = new Map();
   let base = 0;
   const guides = [];
+  const tones = new Map(); // mellomtonen og den mørke tonen i skyggen får lag etter alle de andre
   const multi = entries.length > 1;
   entries.forEach((entry, k) => {
     // Mindre design regnes ut på nytt i det mindre området (Urtica 25. des.), så strekene får
@@ -638,7 +653,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       heightMm: paper.heightMm,
       margins: paper.margins,
       boundsMm: eb,
-      params: { ...entry.params, layerCount },
+      params: { ...entry.params, layerCount, ...(shadeMore && { shadeMore }) },
       rng: k === 0 ? rng : createRng(hashSeed(seed, 1000 + k)),
       noise,
       imageSampler: needsImage(entry) ? imageSampler : null,
@@ -678,6 +693,11 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
         guides.push({ ...layer, group: k, target: target0, turnDeg: ep.designRotateDeg || 0 });
         continue;
       }
+      if (layer.tone > 0) {
+        if (!tones.has(layer.tone)) tones.set(layer.tone, { ...layer, stackIndex: k, shapeArea: entry.shapeArea, polylines: [] });
+        append(tones.get(layer.tone).polylines, layer.polylines);
+        continue;
+      }
       // Hjelpelinjer til fyllet i knuter: følger med gjennom plassering og symmetri, men er ikke et lag i tegningen
       if (layer.guide) {
         guides.push({ ...layer, group: k, fillGapMm: (layer.fillGapMm || 0) * (recompute ? 1 : Math.max(1, scaleK)) });
@@ -686,6 +706,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       maxIdx = Math.max(maxIdx, local);
       if (!byIndex.has(idx)) byIndex.set(idx, { ...target0, polylines: [] });
       const target = byIndex.get(idx);
+      if (layer.shade) target.shade = true;
       if (layer.fillGapMm) target.fillGapMm = Math.max(target.fillGapMm || 0, layer.fillGapMm);
       if (layer.shapeFree) target.shapeFree = true; // klippes ikke mot formen (tall til baksiden)
       if (layer.paintKey) target.paintKey = layer.paintKey;
@@ -700,7 +721,8 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
     }
     base += Math.max(1, maxIdx + 1);
   });
-  return [...byIndex.values()].sort((a, b) => a.layerIndex - b.layerIndex).concat(guides);
+  const main = [...byIndex.values()].sort((a, b) => a.layerIndex - b.layerIndex);
+  return addLayers(main, [...tones.values()].sort((a, b) => a.tone - b.tone)).concat(guides);
 }
 
 // Feltene som skal fylles, klippes ikke: fyllet i dem klippes når det er tegnet

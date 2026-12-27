@@ -478,6 +478,25 @@ Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]],
 
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
+### Erweiterte Schatten auf die Zeichnung legen {#skygge}
+
+[[Avansert skyggelegging]] gibt allen Zeichnungen Schatten, auch denen, die selbst kein [[Lys og skygge]] haben.
+
+1. Öffne [[Avansert skyggelegging]] und wähle [[Finn det ut av tegningen]] unter [[Legg skygge på]].
+2. Wähle unter [[Ferdig uttrykk]] zum Beispiel [[Myk blyant]] oder [[Radering med krysskravering]].
+3. Tippe auf der Zeichnung auf [[☀ Lys]] und ziehe die Sonne dorthin, wo das Licht herkommen soll.
+4. Passe den Rest an: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] und [[Form på flatene]].
+
+| Du möchtest | Wähle |
+|---|---|
+| Der ganzen Zeichnung die Form eines Kissens oder einer Figur geben | [[Hele tegneområdet]] oder [[Formen fra Form-seksjonen]] |
+| Nach einem Foto schattieren | [[Lys og mørke i et bilde]] |
+| Drei Stifte für den Schatten verwenden | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
+
+> Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
+
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 
 - **Rahmen:** Schalte [[Vis ramme]] unter [[Ramme & merker]] ein und wähle [[Rammestil]]. Der Rahmen kann um das Motiv oder entlang der Blattkante liegen.

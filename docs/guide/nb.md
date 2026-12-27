@@ -478,6 +478,25 @@ Mønstre med eget fyll virker på samme måte, for eksempel [[gen:truchet]], [[g
 
 > Avstanden mellom fyllstrekene bør ikke være mindre enn pennens bredde. Ellers kan papiret bli vått og slitt.
 
+### Legg avansert skygge på tegningen {#skygge}
+
+[[Avansert skyggelegging]] gir skygge til alle tegninger, også dem som ikke har [[Lys og skygge]] selv.
+
+1. Åpne [[Avansert skyggelegging]], og velg [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Velg et [[Ferdig uttrykk]], for eksempel [[Myk blyant]] eller [[Radering med krysskravering]].
+3. Trykk [[☀ Lys]] på tegningen, og dra sola dit lyset skal komme fra.
+4. Juster resten: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] og [[Form på flatene]].
+
+| Du vil | Velg |
+|---|---|
+| Gi hele tegningen form som en pute eller en figur | [[Hele tegneområdet]] eller [[Formen fra Form-seksjonen]] |
+| Skygge etter et foto | [[Lys og mørke i et bilde]] |
+| Bruke tre penner til skyggen | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmønstre som brostein, skjell og skjeletter har egen skyggelegging. Da er det den samme skyggen begge steder: endrer du den ene, følger den andre med.
+
+> Tett skygge tar lang tid å plotte. Øk [[Tetteste avstand i skyggen (mm)]] når det haster.
+
 ## Ramme, merker, signatur og kopier {#ramme}
 
 - **Ramme:** Slå på [[Vis ramme]] under [[Ramme & merker]], og velg [[Rammestil]]. Rammen kan ligge rundt motivet eller langs arkkanten.

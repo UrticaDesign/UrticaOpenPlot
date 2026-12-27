@@ -478,6 +478,25 @@ Patterns with their own fill work the same way, for example [[gen:truchet]], [[g
 
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
+### Add advanced shading to the drawing {#skygge}
+
+[[Avansert skyggelegging]] shades any drawing, including those that have no [[Lys og skygge]] of their own.
+
+1. Open [[Avansert skyggelegging]] and choose [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Choose a [[Ferdig uttrykk]], for example [[Myk blyant]] or [[Radering med krysskravering]].
+3. Press [[☀ Lys]] on the drawing and drag the sun to where the light should come from.
+4. Adjust the rest: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] and [[Form på flatene]].
+
+| You want to | Choose |
+|---|---|
+| Give the whole drawing the form of a cushion or a figure | [[Hele tegneområdet]] or [[Formen fra Form-seksjonen]] |
+| Shade from a photo | [[Lys og mørke i et bilde]] |
+| Use three pens for the shading | [[Tre lag: lys, mellom og mørk tone]] |
+
+Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
+
+> Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
+
 ## Frame, marks, signature and copies {#ramme}
 
 - **Frame:** Turn on [[Vis ramme]] under [[Ramme & merker]] and choose [[Rammestil]]. The frame can go around the design or along the edge of the sheet.

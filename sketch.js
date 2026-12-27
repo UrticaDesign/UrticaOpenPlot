@@ -7,6 +7,7 @@ import { translateDocument } from './core/i18nDom.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
+import { LOOK_KEYS, advOn, advUsesImage, hasOwnShade, linkShade, lookChanges } from './core/advShade.js';
 import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
 import * as Maker from './core/makerspace.js';
 import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.js';
@@ -246,10 +247,10 @@ function stackUsesImage() {
   return needsImage(currentGenerator(), currentParams()) || enabledStack().some((e) => needsImage(getGenerator(e.generatorId), e.params)) || fillUsesImage();
 }
 
-/** Det globale fyllet kan følge et bilde (tetthet etter mørke). */
+/** Det globale fyllet og skyggen kan følge et bilde (tetthet etter mørke). */
 function fillUsesImage() {
   const g = state.globals;
-  return !!g.fillShow && g.fillShow !== 'design' && g.fillDensityVariation === 'image';
+  return (!!g.fillShow && g.fillShow !== 'design' && g.fillDensityVariation === 'image') || advUsesImage(g);
 }
 
 function activateLayer(i) {
@@ -285,6 +286,7 @@ function renderStack() {
     on.addEventListener('change', () => {
       e.enabled = on.checked;
       linkFill();
+      syncShade();
       scheduleRecompute();
     });
     const name = document.createElement('span');
@@ -1528,6 +1530,7 @@ function buildGlobalPanel() {
       const defs = defaultGlobals();
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
       if (section.params.some((d) => d.key === 'fillShow')) linkFill();
+      if (section.params.some((d) => d.key === 'advSource')) syncShade('globals');
       if (section.params.some((d) => d.key === 'shapeType')) state.globals.customShape = null;
       if (section.params.some((d) => d.key === 'layerDistribution')) state.globals.penColors = [];
       applyPenColors();
@@ -1555,6 +1558,15 @@ function buildGlobalPanel() {
       det.insertBefore(buildKeyProfileBox({ store: brushStore, id: 'brush', title: 'Mine pensler og dyppepenner', placeholder: 'Navn på penselen', saveText: 'Lagre penselen', saveTitle: 'Lagrer penntype, bredde, dypping, bevegelse i karet og fart', filePrefix: 'pensel' }), rs);
     if (section.title === 'Papir & layout')
       det.insertBefore(buildKeyProfileBox({ store: paperStore, id: 'paper', title: 'Mine papirformater', placeholder: 'Navn, for eksempel «Mitt A4 med 15 mm marg»', saveText: 'Lagre papiret', saveTitle: 'Lagrer format, retning, marger og papirtype', filePrefix: 'papir' }), det.querySelector('.field') || rs);
+    if (section.title === 'Avansert skyggelegging') {
+      // Sier fra når tegningen ikke har noe å legge skygge på
+      const note = document.createElement('p');
+      note.id = 'shade-note';
+      note.className = 'pen-notes';
+      note.hidden = true;
+      note.textContent = 'Fant ingen flater å legge skygge på. Velg «Hele tegneområdet», eller en form under «Form».';
+      det.insertBefore(note, det.querySelector('.field')?.nextSibling || rs);
+    }
     if (section.title.startsWith('Penntype')) {
       const pn = document.createElement('p');
       pn.id = 'pen-notes';
@@ -1636,7 +1648,7 @@ function buildGlobalPanel() {
  *  Det viktigste står øverst; lagrede oppsett står nederst. */
 const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penn, lag & forhåndsvisning', 'Penntype, pensel og maling', 'Harmoniske proporsjoner'] },
-  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Håndtegnet uttrykk', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
+  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Håndtegnet uttrykk', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering', 'Avansert skyggelegging'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
@@ -1902,6 +1914,7 @@ function onGlobalChange(key, value) {
   const was = state.globals[key];
   state.globals[key] = value;
   if (key in FILL_DEFAULTS) ownFillChanged(key, value, was);
+  if (key.startsWith('adv')) advShadeChanged(key, value, was);
   syncSharedFill(key);
   if (/^fxCenter[XY]Pct$/.test(key)) showFocusCross({ key, type: 'range', min: 0 }, value, state.globals);
   favControls.get(key)?._set?.(value);
@@ -2310,6 +2323,7 @@ function aboutBox({ title, items }) {
 
 function buildGeneratorPanel() {
   linkFill();
+  syncShade();
   updateSeedNote();
   const gen = currentGenerator();
   const id = gen.meta.id;
@@ -2377,6 +2391,7 @@ function buildGeneratorPanel() {
       } else {
         // Fyllet i mønsteret vises også i «Fyll og skravering»
         if (OWN_FILLS[id]) linkFill(!filled && ownFillOn(id, params));
+        ownShadeChanged(def.key, v);
         refreshGenRelevance();
       }
       scheduleRecompute();
@@ -2609,6 +2624,42 @@ function ownFillChanged(key, value, was) {
   else if (wasLinked) linkFill(false, { [key]: was });
   else linkFill('keep', { fillSource: 'faces' });
   refreshGenRelevance();
+}
+
+// Avansert skyggelegging og «Lys og skygge» i mønsteret er samme skygge (se core/advShade.js)
+/** Holder de to like. from: 'globals' når endringen kom fra «Avansert skyggelegging». */
+function syncShade(from = 'params') {
+  const entries = state.stack.map((e, i) => {
+    const active = i === state.activeLayer;
+    return { meta: active ? currentGenerator().meta : getGenerator(e.generatorId).meta, params: active ? currentParams() : e.params, active };
+  });
+  const { globals, params, own } = linkShade(state.globals, entries, from);
+  for (const [k, v] of Object.entries({ ...globals, advOwn: own })) if (state.globals[k] !== v) setGlobal(k, v);
+  for (const [e, change] of params) {
+    Object.assign(e.params, change);
+    if (e.active) for (const [k, v] of Object.entries(change)) genControls.get(k)?._set?.(v);
+  }
+}
+
+/** Et valg i «Avansert skyggelegging» er endret. */
+function advShadeChanged(key, value, was) {
+  if (key === 'advLook') for (const [k, v] of Object.entries(lookChanges(value))) setGlobal(k, v);
+  else if (LOOK_KEYS.has(key) && state.globals.advLook !== 'own') setGlobal('advLook', 'own');
+  // Når skyggen slås på, beholdes den som mønsteret allerede har
+  syncShade(key === 'advSource' && !advOn({ advSource: was }) ? 'params' : 'globals');
+  if (key === 'advSource') updateImagePanelVisibility();
+  refreshGenRelevance();
+}
+
+/** Et valg i mønsteret er endret. Slås skyggen av der, slås den av begge steder. */
+function ownShadeChanged(key, value) {
+  if (state.globals.advSource === 'auto' && key === 'shade' && value === 'none') {
+    currentParams().shadeByAdv = false;
+    setGlobal('advSource', 'none');
+  }
+  const g = { ...state.globals };
+  syncShade();
+  if (state.globals.advLook !== 'own' && [...LOOK_KEYS].some((k) => g[k] !== state.globals[k])) setGlobal('advLook', 'own');
 }
 
 function refreshGenRelevance() {
@@ -3102,6 +3153,8 @@ function updateStats() {
     if (t.nodesBefore > t.nodesAfter) parts.push(`Før forenkling og sammenslåing: ${fmtN(t.nodesBefore)}.`);
     sentenceStatus(ns, parts);
   }
+  const sn = $('shade-note');
+  if (sn) sn.hidden = !result?.noShade;
   const pn = $('pen-notes');
   if (pn) {
     const notes = [...(result.notes || [])];
@@ -7638,12 +7691,11 @@ function updateZoomBox() {
 }
 
 // ---------------------------------------------------------------- lyskilden: en sol som dras på arket
-/** Feltet for skyggelegging, når algoritmen har det og det kan brukes nå (core/light.js). */
-function lightDef() {
+/** Hvor lyset bestemmes: i mønsteret (core/light.js), i «Avansert skyggelegging», eller null når ingen av dem kan brukes nå. */
+function lightHome() {
   if (!result) return null;
-  const { params } = currentGenerator().meta;
-  const def = params.some((d) => d.key === 'lightHeightDeg') && params.find((d) => d.key === 'shade');
-  return def && (typeof def.showIf !== 'function' || def.showIf(currentParams())) ? def : null;
+  if (hasOwnShade(currentGenerator().meta, currentParams())) return { own: true, p: currentParams(), deg: 'lightDeg', height: 'lightHeightDeg' };
+  return advOn(state.globals) && !advUsesImage(state.globals) ? { own: false, p: state.globals, deg: 'advLightDeg', height: 'advLightHeightDeg' } : null;
 }
 /** Midten av arket er rett mot arket. Jo lenger ut, jo lavere står lyset. */
 function lightRing() {
@@ -7651,9 +7703,9 @@ function lightRing() {
   return { x: b.x + b.w / 2, y: b.y + b.h / 2, r: Math.min(b.w, b.h) * 0.48 };
 }
 function openLight() {
-  const def = lightDef();
-  if (!def) return;
-  if (currentParams().shade === 'none') {
+  const home = lightHome();
+  if (!home) return;
+  if (home.own && currentParams().shade === 'none' && (!advOn(state.globals) || advUsesImage(state.globals))) {
     currentParams().shade = 'form';
     setKey(state.userSet, currentGenerator().meta.id, 'shade', true);
     endLight();
@@ -7662,32 +7714,36 @@ function openLight() {
 }
 function showLightInfo() {
   const info = document.getElementById('light-info');
-  const p = currentParams();
-  if (info) info.textContent = `${Math.round(p.lightDeg)}°, ${tr('høyde')} ${Math.round(p.lightHeightDeg)}°`;
+  const { p, deg, height } = lightHome();
+  if (info) info.textContent = `${Math.round(p[deg])}°, ${tr('høyde')} ${Math.round(p[height])}°`;
 }
 function moveLight([x, y]) {
   const c = lightRing();
   const [dx, dy] = [x - c.x, y - c.y];
   const far = Math.min(1, Math.hypot(dx, dy) / c.r);
-  const p = currentParams();
-  if (far > 0.02) p.lightDeg = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
-  p.lightHeightDeg = Math.max(5, Math.min(90, Math.round((Math.acos(far) * 180) / Math.PI)));
-  for (const key of ['lightDeg', 'lightHeightDeg']) setKey(state.userSet, currentGenerator().meta.id, key, true);
+  const { own, p, deg, height } = lightHome();
+  if (far > 0.02) p[deg] = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
+  p[height] = Math.max(5, Math.min(90, Math.round((Math.acos(far) * 180) / Math.PI)));
+  if (own) for (const key of ['lightDeg', 'lightHeightDeg']) setKey(state.userSet, currentGenerator().meta.id, key, true);
   showLightInfo();
   requestRedraw();
 }
 /** Når sola slippes: feltene i panelet følger med, og tegningen regnes ut på nytt. */
 function endLight() {
+  if (lightHome() && !lightHome().own) {
+    for (const key of ['advLightDeg', 'advLightHeightDeg']) setGlobal(key, state.globals[key]);
+    syncShade('globals');
+  }
   recordNow();
   buildGeneratorPanel();
   scheduleRecompute();
 }
 function drawLight(ctx, s) {
-  if (!lightDef()) return;
+  const home = lightHome();
+  if (!home) return;
   const c = lightRing();
-  const p = currentParams();
-  const far = Math.cos((p.lightHeightDeg * Math.PI) / 180) * c.r;
-  const a = (p.lightDeg * Math.PI) / 180;
+  const far = Math.cos((home.p[home.height] * Math.PI) / 180) * c.r;
+  const a = (home.p[home.deg] * Math.PI) / 180;
   const [x, y] = [c.x + Math.sin(a) * far, c.y - Math.cos(a) * far];
   ctx.save();
   ctx.lineWidth = 1.5 / s;
@@ -7984,7 +8040,7 @@ function updateStageToolsVisibility() {
   el.classList.toggle('has-threads', thr);
   if (!thr && tool === 'threads') setTool('view');
   if (thr) updateThreadTools();
-  const lit = lightDef();
+  const lit = lightHome();
   el.classList.toggle('has-light', !!lit);
   if (!lit && tool === 'light') setTool('view');
   const wood = woodPhotoOn();

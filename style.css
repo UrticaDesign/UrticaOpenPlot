@@ -133,6 +133,9 @@ summary::-webkit-details-marker { display: none; }
 .field textarea.param-text { grid-column: 1 / -1; width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, Menlo, monospace; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px; resize: vertical; }
 .field input[type='range'] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .field.checkbox { grid-template-columns: auto 1fr; }
+/* Stjernen for favoritter står til høyre, ikke mellom boksen og teksten */
+.field.checkbox:has(> .fav-star) { grid-template-columns: auto 1fr auto; }
+.field.checkbox > .fav-star { order: 1; }
 .field.checkbox input { accent-color: var(--accent); margin: 0; }
 .field.disabled { opacity: 0.4; }
 
