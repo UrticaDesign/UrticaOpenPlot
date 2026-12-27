@@ -6609,7 +6609,7 @@ export const EN = [
 "Show or hide the image behind the lines. On screen only; the drawing and the file do not change.",
 "Very fine details",
 "Calm and simple",
-"Fine strokes from the image",
+"Fine strokes from the image (all ← → none)",
 "Brings in eyes, hair, cracks and patterns that the patches of colour do not show. Each stroke is tied to the layer with a short bridge, and the line goes back over the stroke. # gives none.",
 "Shortest fine stroke (mm)",
 "Longest bridge to a fine stroke (mm)",

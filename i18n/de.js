@@ -6609,7 +6609,7 @@ export const DE = [
 "Bild hinter den Strichen ein- oder ausblenden. Nur auf dem Bildschirm; Zeichnung und Datei ändern sich nicht.",
 "Sehr feine Details",
 "Ruhig und einfach",
-"Feine Striche aus dem Bild",
+"Feine Striche aus dem Bild (alle ← → keine)",
 "Nimmt Augen, Haare, Risse und Muster mit, die die Farbflecken nicht zeigen. Jeder Strich hängt mit einer kurzen Brücke an der Ebene, und die Linie läuft über den Strich zurück. # ergibt keine.",
 "Kürzester feiner Strich (mm)",
 "Längste Brücke zu einem feinen Strich (mm)",

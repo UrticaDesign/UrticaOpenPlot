@@ -6610,7 +6610,7 @@ export const KEYS = [
 "Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke.",
 "Svært fine detaljer",
 "Rolig og enkel",
-"Fine streker fra bildet",
+"Fine streker fra bildet (alle ← → ingen)",
 "Tar med øyne, hår, sprekker og mønster som fargeklattene ikke viser. Hver strek henger fast i laget med en kort bro, og linjen går tilbake over streken. # gir ingen.",
 "Korteste fine strek (mm)",
 "Lengste bro til en fin strek (mm)",

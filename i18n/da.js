@@ -6609,7 +6609,7 @@ export const DA = [
 "Vis eller skjul billedet bag stregerne. Kun på skærmen; tegningen og filen ændres ikke.",
 "Meget fine detaljer",
 "Rolig og enkel",
-"Fine streger fra billedet",
+"Fine streger fra billedet (alle ← → ingen)",
 "Tager øjne, hår, revner og mønstre med, som farveklatterne ikke viser. Hver streg hænger fast i laget med en kort bro, og linjen går tilbage over stregen. # giver ingen.",
 "Korteste fine streg (mm)",
 "Længste bro til en fin streg (mm)",
