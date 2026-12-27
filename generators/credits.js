@@ -170,6 +170,28 @@ export const ALGO_CREDITS = {
     ['John Magne Grindeland og Øyvind Stranna Larsen i Store norske leksikon: lind. Fakta: skjevt hjerteformede blader med små sagtenner.', 'https://snl.no/lind'],
     ['Øystein Lofthus i Store norske leksikon: spisslønn. Fakta: håndflikete blader med spisse fliker.', 'https://snl.no/spissl%C3%B8nn'],
     ['Charlotte Carne og Dominic Price: «Identifying Trees in the Summer» (The Species Recovery Trust). Fakta: form og kant på bladene, og alm som er lengst på den ene siden.', 'https://www.speciesrecoverytrust.org.uk/_files/ugd/59de27_2eac4eb567f648ae9ea96979585edba7.pdf'],
+    ['University of California Museum of Paleontology: Ginkgoales. Fakta: vifteformet blad, nerver som deler seg i to uten tverrforbindelser, og hakk med ulik dybde.', 'https://ucmp.berkeley.edu/seedplants/ginkgoales/ginkgomm.html'],
+    ['Virginia Tech Dendrology: hestekastanje. Fakta: oftest sju småblader som er bredest mot spissen, med sagtannet kant.', 'https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=189'],
+    ['NC State Extension: Monstera deliciosa. Fakta: hjerteformet blad der noen av hullene når kanten og blir spalter.', 'https://plants.ces.ncsu.edu/plants/monstera-deliciosa/common-name/swiss-cheese-plant/'],
+    ['Flora of New Zealand: Nymphaea alba. Fakta: nesten rundt blad med hel kant og dyp bukt ved stilken.', 'https://floraseries.landcareresearch.co.nz/taxa/10e99758-0cc5-4c67-89db-59905a88642b'],
+  ],
+  bark: [
+    ['Michael Wojtech: «The Language of Bark» (American Forests). Fakta: hvorfor bark sprekker, korkporer, skjell, plater og ribber som krysser hverandre hos ask.', 'https://americanforests.org/article/the-language-of-bark'],
+    ['BBC Wildlife: «How to identify a tree from its bark». Fakta: furer hos eik, plater hos furu, svarte sprekker hos bjørk og glatt bark hos bøk.', 'https://discoverwildlife.com/plant-facts/plant-id/how-to-identify-a-tree-from-its-bark'],
+    ['Woodland Trust: London plane. Fakta: store flak som faller av, så barken blir et lappeteppe.', 'https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/london-plane'],
+    ['Hans-Cees Speel: bomengids.nl. Fakta: blanke bånd på tvers hos kirsebær, og arr på glatt bøkebark.', 'https://www.bomengids.nl/uk/winterbark.html'],
+  ],
+  succulents: [
+    ['Smith College: «Fibonacci Numbers and the Golden Angle». Fakta: 137,5° mellom bladene, og spiraler begge veier.', 'https://www.science.smith.edu/phyllo/About/FiboPhyllo.html'],
+    ['Exequiel Ezcurra med flere, University of California, Riverside: ribber og bladstilling hos kaktus. Fakta: 13 eller 8 ribber hos de fleste tønnekaktuser.', 'https://ezcurralab.ucr.edu/sites/g/files/rcwecm3506/files/2020-05/68.pdf'],
+    ['Flora of North America: Opuntia. Fakta: flate ledd, areoler i skrå rekker og antall torner.', 'https://floranorthamerica.org/Opuntia'],
+    ['University of Arizona, Yavapai County Extension: Carnegiea gigantea. Fakta: 12 til 30 ribber og armer som bøyer seg oppover.', 'https://yavapaiplants.extension.arizona.edu/carnegiea-gigantea'],
+  ],
+  gills: [
+    ['Store norske leksikon: kantarell. Fakta: butte, gaffelgrenede ribber i stedet for skiver, og bølget rand.', 'https://snl.no/kantarell'],
+    ['Klaus Høiland i Store norske leksikon: steinsopp. Fakta: rørlag under hatten.', 'https://snl.no/steinsopp'],
+    ['Norges sopp- og nyttevekstforbund: «Trygge matsopper og farlige giftsopper» (2019). Fakta: frie skiver og ring hos fluesopp, skiver nedover stilken hos pluggsopp, og pigger hos piggsopp.', 'https://soppognyttevekster.no/wp-content/uploads/2019/08/TryggeMatsopper-FarligeGiftsopper_190727_NO_lav.pdf'],
+    ['Michael Kuo: MushroomExpert.com, ordliste. Fakta: korte skiver som begynner i kanten og ikke når stilken.', 'https://mushroomexpert.com/glossary.html'],
   ],
   ferns: [
     ['John Magne Grindeland i Store norske leksikon: einstape. Fakta: trekantet blad, to til tre ganger finnet, sporehoper langs kanten.', 'https://snl.no/einstape'],
