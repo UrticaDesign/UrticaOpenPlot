@@ -6,18 +6,24 @@
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
 import amphicoryna from '../core/plates/amphicoryna.js';
+import caranx from '../core/plates/caranx.js';
 import globigerina from '../core/plates/globigerina.js';
 import lagena from '../core/plates/lagena.js';
 import megalops from '../core/plates/megalops.js';
+import mugil from '../core/plates/mugil.js';
+import sphyraena from '../core/plates/sphyraena.js';
 
-const DATA = { megalops, amphicoryna, globigerina, lagena };
+const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
 
-// Navnet som er gyldig i dag står først (WoRMS, slått opp 27. des. 2026), og navnet på plansjen etter (Urtica 27. des.)
+// Navnet som er gyldig i dag står først (WoRMS og GBIF, slått opp 27. des. 2026), og navnet på plansjen etter (Urtica 27. des.)
 const LABELS = {
   megalops: 'Megalops cyprinoides, på plansjen «Clupea cyprinoides» (Bloch, plansje 403)',
+  caranx: 'Caranx hippos, på plansjen «Scomber carangus» (Bloch, plansje 340)',
+  sphyraena: 'Sphyraena sphyraena, på plansjen «Esox sphyraena» (Bloch, plansje 389)',
+  mugil: 'Mugil cephalus, på plansjen «Mugil plumieri» (Bloch, plansje 396)',
   amphicoryna: 'Amphicoryna spinicosta, på plansjen «Nodosaria spinicosta» (Haeckel, tavle 2, fig. 1)',
   globigerina: 'Globigerina bulloides (Haeckel, tavle 2, fig. 10)',
   lagena: 'Lagena interrupta (Haeckel, tavle 2, fig. 18)',
@@ -40,6 +46,8 @@ export const meta = {
   starts: [
     { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
     { name: 'Blochs tarpon, de lange strekene', params: { detail: '1' } },
+    { name: 'Blochs barrakuda', params: { motif: 'sphyraena', detail: '3' } },
+    { name: 'Blochs hestemakrell', params: { motif: 'caranx', detail: '2' } },
     { name: 'Amphicoryna fra Haeckels strekark', params: { motif: 'amphicoryna', detail: '3' } },
     { name: 'Globigerina med kalknåler', params: { motif: 'globigerina', detail: '2' } },
     { name: 'Lagena, flasken', params: { motif: 'lagena', detail: '3' } },

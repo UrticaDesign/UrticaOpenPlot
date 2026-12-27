@@ -224,11 +224,16 @@ export const ALGO_CREDITS = {
   oldPlates: [
     ['Marcus Elieser Bloch: «Naturgeschichte der Fische» (1782–1795), plansje CCCCIII, «Clupea cyprinoides», tegnet av Charles Plumier og stukket av J. F. Hennig. Originalbildet er skannet av Ernst Mayr Library ved Harvard for Biodiversity Heritage Library og merket «Public domain». Strekene er sporet strek for strek fra skannet, og omrisset følger kanten av fargeleggingen. Et lite bilde av plansjen følger med programmet og kan vises bak tegningen.', 'https://www.biodiversitylibrary.org/page/48187141'],
     ['Blochs plansje i Internet Archive, i full oppløsning.', 'https://archive.org/details/DMarcusElieserBplatBlocB/page/n164/mode/1up'],
+    ['Fra samme verk av Bloch, sporet på samme måte: plansje CCCXL «Scomber carangus», CCCLXXXIX «Esox sphyraena» og CCCXCVI «Mugil plumieri», alle stukket av J. F. Hennig. Den første og den siste er tegnet av Charles Plumier.', 'https://archive.org/details/DMarcusElieserBplatBlocB/page/n38/mode/1up'],
+    ['Blochs plansje CCCLXXXIX i Internet Archive.', 'https://archive.org/details/DMarcusElieserBplatBlocB/page/n136/mode/1up'],
+    ['Blochs plansje CCCXCVI i Internet Archive.', 'https://archive.org/details/DMarcusElieserBplatBlocB/page/n150/mode/1up'],
     ['Ernst Haeckel: «Kunstformen der Natur» (1899–1904), tavle 2, «Thalamophora», litografert av Adolf Giltsch. Fig. 1, 10 og 18 er sporet strek for strek fra bokens egen strekutgave av tavlen (dekkarket med figurnumre), i eksemplaret som Smithsonian Libraries har skannet for Biodiversity Heritage Library. Skannet er merket «Public domain». Et lite utsnitt av arket følger med programmet og kan vises bak tegningen.', 'https://archive.org/details/KunstformenderN00Haec/page/n20/mode/1up'],
     ['Den fargelagte tavlen i samme verk, skannet av University of Illinois Urbana-Champaign for Biodiversity Heritage Library.', 'https://www.biodiversitylibrary.org/page/33543284'],
     ['Om Haeckel: Tegningene hans er forskjønnet og mer symmetriske enn naturen. Haeckel fremmet også ideer om rase og eugenikk. Zoologene i Jena, der han arbeidet, tok avstand fra dem i Jena-erklæringen (2019).', 'https://en.wikipedia.org/wiki/Jena_Declaration'],
     ['WoRMS, World Register of Marine Species: artsnavnene som er gyldige i dag. «Nodosaria spinicosta» på Haeckels tavle heter nå Amphicoryna spinicosta. Globigerina bulloides og Lagena interrupta heter det samme som på tavlen.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=1462134'],
     ['WoRMS: «Clupea cyprinoides» på Blochs plansje heter i dag Megalops cyprinoides, indopasifisk tarpon.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=212253'],
+      ['WoRMS: «Scomber carangus» på Blochs plansje heter i dag Caranx hippos, og «Esox sphyraena» heter Sphyraena sphyraena.', 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=126803'],
+    ['GBIF: «Mugil plumieri» på Blochs plansje regnes i dag som Mugil cephalus, stripet multe.', 'https://www.gbif.org/species/9015797'],
   ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],

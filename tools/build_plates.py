@@ -21,9 +21,14 @@ IIIF = 'https://iiif.archive.org/iiif/3/{}%24{}/full/max/0/default.jpg'  # (Inte
 # 'key' = Haeckels egen strekutgave av tavlen (dekkarket i Smithsonian-eksemplaret): svarte streker, lyst motiv på grå bunn.
 #   Strekene er så tynne at utsnittet forstørres til det dobbelte før sporingen. `circle` = (x, y, radius) i utsnittet:
 #   bare det som ligger innenfor tas med (nålene til Globigerina går bak nabofigurene, så de ytterste endene mangler).
+# mask='ink': motivet finnes der strekene ligger tett (til plansjer der papiret er for ujevnt i fargen til å skilles fra fisken)
+# skip: rektangler i skannet som ikke hører til motivet
 # crop: utsnitt i skannet · rays: også lyse, tynne streker utenfor motivet (kalknåler)
 PLATES = {
     'megalops': dict(source='bloch-403', scan=('DMarcusElieserBplatBlocB', 164), kind='engraving', crop=(180, 738, 4003, 2278), low=22, high=36, size=13),
+    'caranx': dict(source='bloch-340', scan=('DMarcusElieserBplatBlocB', 38), kind='engraving', crop=(165, 526, 4100, 2230), low=22, high=36, size=13, mask='ink', skip=[(130, 1897, 1440, 2240)]),
+    'sphyraena': dict(source='bloch-389', scan=('DMarcusElieserBplatBlocB', 136), kind='engraving', crop=(162, 960, 4135, 1790), low=22, high=36, size=13, mask='ink'),
+    'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink'),
     'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540)),
     'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 4020)),
@@ -92,11 +97,29 @@ def write(pid, cfg, root, rgb, picture, edge, lines, rays):
     print(pid, rgb.size, 'omriss', len(edge), 'streker', len(lines), 'nåler', len(rays), 'punkter', sum(len(s) for s in edge + lines + rays))
 
 
+def ink_region(rgb, cfg):
+    """Motivet som den største flaten der strekene ligger tett."""
+    ink, blob = ink_mask(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13))
+    dense = ndi.gaussian_filter((ink | blob).astype(np.float32), 14) > 0.05
+    # Fargeleggingen hjelper der strekene er få (lys rygg): punkter som er tydelig mer eller mindre mettet enn papiret
+    a = ndi.gaussian_filter(np.asarray(rgb).astype(np.float32), (4, 4, 0))
+    chroma = a.max(axis=2) - a.min(axis=2)
+    dense |= ndi.binary_opening(np.abs(chroma - np.median(chroma)) > 28, iterations=8)
+    for x0, y0, x1, y1 in cfg.get('skip', []):  # andre figurer på plansjen (øresteinen), i skannets bildepunkter
+        cx, cy = cfg['crop'][:2]
+        dense[max(0, y0 - cy):max(0, y1 - cy), max(0, x0 - cx):max(0, x1 - cx)] = False
+    lab, n = ndi.label(dense)
+    if not n:
+        return dense
+    big = lab == 1 + int(np.argmax(ndi.sum(dense, lab, range(1, n + 1))))
+    return ndi.binary_erosion(ndi.binary_fill_holes(ndi.binary_closing(np.pad(big, 30), iterations=20))[30:-30, 30:-30], iterations=12)
+
+
 def build(pid, cfg, scans, root):
     if cfg['kind'] == 'key':
         return build_key(pid, cfg, scans, root)
     rgb = Image.open(os.path.join(scans, cfg['source'] + '.jpg')).convert('RGB').crop(cfg['crop'])
-    mask = motif_mask(rgb, cfg['kind'])
+    mask = ink_region(rgb, cfg) if cfg.get('mask') == 'ink' else motif_mask(rgb, cfg['kind'])
     edge = outline(mask)
     inside = ndi.binary_erosion(mask, iterations=4)
     lines = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside)
