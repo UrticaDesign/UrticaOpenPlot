@@ -134,3 +134,14 @@ test('med hånden på kan kanten rundt formen velges for seg, og hjelpestrekene 
   assert.equal(guides(own, off), 0);
   assert.equal(guides([squares()], { handStyle: 'architect', handGuides: true, ...off }), 0);
 });
+
+test('avansert skygge kan tas bort for seg, og et lag som er tatt bort, får ingen skygge', () => {
+  const g = globals({ advSource: 'closed' });
+  const r = run([squares()], g);
+  const shade = r.layers.filter((l) => l.shade || l.name === 'Lys og skygge');
+  assert.ok(shade.length);
+  for (const l of shade) assert.deepEqual(itemsOfLayer(l, g).map((it) => it.id), ['advShade']);
+  const off = STAGE_ITEMS.find((it) => it.id === 'advShade').off();
+  assert.deepEqual(lines(run([squares()], { ...g, ...off })), lines(run([squares()])));
+  assert.equal(lines(run([squares({ removedLayers: ['0'] })], g)).length, 0);
+});

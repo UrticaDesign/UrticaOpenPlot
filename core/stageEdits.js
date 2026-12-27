@@ -89,6 +89,7 @@ const off = (...keys) => () => Object.fromEntries(keys.map((k) => [k, false]));
  */
 export const STAGE_ITEMS = [
   { id: 'fill', name: 'Fyll', layer: ['Fyll', 'Fyll i båndet', 'Fyll mellom båndene'], on: chosen('fillShow', 'design'), off: () => ({ fillShow: 'design' }), open: 'fillShow' },
+  { id: 'advShade', name: 'Skygge', layer: ['Lys og skygge', 'Skygge: lys tone', 'Skygge: mellomtone', 'Skygge: mørk tone'], on: chosen('advSource'), off: () => ({ advSource: 'none' }), open: 'advSource' },
   { id: 'fxNodes', name: 'Noder på strekene', layer: ['Noder'], on: chosen('fxNodeType'), off: () => ({ fxNodeType: 'none' }), open: 'fxNodeType' },
   { id: 'shapeOutline', name: 'Kant rundt formen', layer: ['Kant rundt formen'], on: (g) => chosen('shapeType')(g) && chosen('shapeOutline')(g), off: () => ({ shapeOutline: 'none' }), open: 'shapeOutline' },
   { id: 'shapeOutside', name: 'Bakgrunn (utenfor formen)', layer: ['Bakgrunn (utenfor formen)'], on: (g) => chosen('shapeType')(g) && g.shapeMode === 'both', off: () => ({ shapeMode: 'inside' }), open: 'shapeMode' },

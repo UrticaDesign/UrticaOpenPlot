@@ -619,6 +619,37 @@ Er der flere lag, kan hvert lag få sit eget fyld. Tryk på laget i tegningen, e
 
 > Afstanden mellem fyldstregerne bør ikke være mindre end pennens bredde. Ellers kan papiret blive vådt og slidt.
 
+### Læg avanceret skygge på tegningen {#skygge}
+
+[[Avansert skyggelegging]] giver skygge til alle tegninger, også dem, der ikke selv har [[Lys og skygge]].
+
+Vil du slippe for selv at vælge, trykker du på [[✨ Foreslå skygge til designet]]. Programmet måler fladerne i tegningen og viser seks varianter, hvor afstand og strøg passer til dem, med omtrentlig tegnetid. Tryk på den, du kan lide.
+
+1. Åbn [[Avansert skyggelegging]], og vælg [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Vælg et [[Ferdig uttrykk]], for eksempel [[Myk blyant]] eller [[Radering med krysskravering]].
+3. Tryk på [[☀ Lys]] på tegningen, og træk solen derhen, hvor lyset skal komme fra.
+4. Juster resten: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] og [[Form på flatene]].
+
+| Du vil | Vælg |
+|---|---|
+| Give hele tegningen form som en pude eller en figur | [[Hele tegneområdet]] eller [[Formen fra Form-seksjonen]] |
+| Skygge efter et foto | [[Lys og mørke i et bilde]] |
+| Bruge tre penne til skyggen | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmønstre som brosten, skaller og skeletter har deres egen skygge. Så er det den samme skygge begge steder: Ændrer du den ene, følger den anden med.
+
+Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen under [[Skyggelegging]]. Felterne under [[Strøkene]] skifter efter, hvad du vælger:
+
+| Du vil have | Vælg | Juster |
+|---|---|---|
+| Kobberstik | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Pengeseddel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Træsnit | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Tegning med pen | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skitse med hurtige strøg | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] gør skyggen mere ujævn, uanset stregtype. Tæt skygge tager lang tid at plotte. Øg [[Tetteste avstand i skyggen (mm)]], når det haster.
+
 ### Fjern og ændr det, du ser {#endrealt}
 
 Tryk på noget i tegningen for at vælge det. Rækken under tegningen viser, hvad der er valgt:

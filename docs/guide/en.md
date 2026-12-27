@@ -619,6 +619,37 @@ If there are several layers, each layer can have its own fill. Click the layer i
 
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
+### Add advanced shading to the drawing {#skygge}
+
+[[Avansert skyggelegging]] shades any drawing, including those that have no [[Lys og skygge]] of their own.
+
+If you would rather not choose everything yourself, press [[✨ Foreslå skygge til designet]]. The program measures the surfaces in the drawing and shows six versions with spacing and strokes to suit them, with the approximate drawing time. Press the one you like.
+
+1. Open [[Avansert skyggelegging]] and choose [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Choose a [[Ferdig uttrykk]], for example [[Myk blyant]] or [[Radering med krysskravering]].
+3. Press [[☀ Lys]] on the drawing and drag the sun to where the light should come from.
+4. Adjust the rest: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] and [[Form på flatene]].
+
+| You want to | Choose |
+|---|---|
+| Give the whole drawing the form of a cushion or a figure | [[Hele tegneområdet]] or [[Formen fra Form-seksjonen]] |
+| Shade from a photo | [[Lys og mørke i et bilde]] |
+| Use three pens for the shading | [[Tre lag: lys, mellom og mørk tone]] |
+
+Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
+
+To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
+
+| You want | Choose | Adjust |
+|---|---|---|
+| Copperplate engraving | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Banknote | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Woodcut | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Pen drawing | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Sketch with quick strokes | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] makes the shading more uneven, whichever kind of line you use. Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
+
 ### Remove and change what you see {#endrealt}
 
 Tap something in the drawing to select it. The row below the drawing shows what is selected:

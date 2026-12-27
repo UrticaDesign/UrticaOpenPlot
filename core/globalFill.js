@@ -408,7 +408,7 @@ export function applyOwnFill(input, g, b, seed = 1, colors = [], sampler = null,
  * Rommene i keltiske knuter, funnet fra kantlinjene til båndene. Et rom som har midtlinjen til et bånd
  * inni seg, er en del av båndet. Resten er rommene mellom båndene.
  */
-function knotRegions(guides, source, b, g) {
+export function knotRegions(guides, source, b, g) {
   const out = [];
   const spacing = Math.max(0.2, g.fillSpacingMm ?? 0.8);
   for (const group of new Set(guides.map((l) => l.group))) {
