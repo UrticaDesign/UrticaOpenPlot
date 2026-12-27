@@ -6619,5 +6619,14 @@ export const SV = [
 "För stjärnan är detta avståndet från mitten till spetsarna.",
 "Bean stitch, satinstygn och fäststygn: beskrivningarna hos Ink/Stitch (GPL-#.#). Koden här är skriven på nytt.",
 "🖼 Visa bilden",
-"Visa eller dölj bilden bakom strecken. Bara på skärmen; teckningen och filen ändras inte."
+"Visa eller dölj bilden bakom strecken. Bara på skärmen; teckningen och filen ändras inte.",
+"Mycket fina detaljer",
+"Lugn och enkel",
+"Fina streck från bilden",
+"Tar med ögon, hår, sprickor och mönster som färgfläckarna inte visar. Varje streck hänger fast i lagret med en kort bro, och linjen går tillbaka över strecket. # ger inga.",
+"Kortaste fina streck (mm)",
+"Längsta bro till ett fint streck (mm)",
+"Streck som ligger längre bort än så här tas inte med.",
+"Linjerna följer ljus och skugga i fläcken",
+"Linjerna ligger tätare där motivet är mörkt och glesare där det är ljust, även inom samma färg.",
 ];
