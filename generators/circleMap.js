@@ -4,6 +4,8 @@
 // strandlinje fra høydedataene. Valgfrie avstandsringer (for eksempel hver kilometer) og
 // himmelretninger.
 
+import { SHEET_PATTERNS, patternParam, patternWhere } from '../core/areaPattern.js';
+import { createRng } from '../core/prng.js';
 import { elevationGrid } from './topoContours.js';
 import { isolines } from '../core/marchingSquares.js';
 import { simplify, chaikin } from '../core/polyline.js';
@@ -30,6 +32,7 @@ export const meta = {
     { key: 'content', noRandom: true, label: 'Innhold', type: 'select', options: ['auto', 'streets', 'contours', 'both'], labels: { auto: 'Gater hvis kartdata finnes, ellers høydekoter', streets: 'Gater og vann', contours: 'Høydekoter og strand', both: 'Begge' }, default: 'auto' },
     { key: 'contourCount', label: 'Høydekoter: omtrent antall', type: 'range', min: 4, max: 60, step: 1, default: 20 },
     { key: 'seaHatchMm', label: 'Hav skravert (mm mellom, 0 = av)', type: 'range', min: 0, max: 5, step: 0.1, default: 1.5 },
+    patternParam('seaPattern', { options: SHEET_PATTERNS, label: 'Mønster i havet', showIf: (p) => p.seaHatchMm > 0 }),
     { key: 'rings', label: 'Avstandsringer (km mellom, 0 = av)', type: 'range', min: 0, max: 10, step: 0.25, default: 0 },
     { key: 'compassTicks', label: 'Himmelretninger (N, Ø, S, V)', type: 'checkbox', default: true },
     { key: 'doubleRing', label: 'Dobbel ring rundt kartet', type: 'checkbox', default: true },
@@ -38,7 +41,7 @@ export const meta = {
 
 const circle = (cx, cy, r, n = 180) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)]);
 
-export function generate({ boundsMm: b, params: p, mapData: map, progress, uiLang = 'nb' }) {
+export function generate({ boundsMm: b, params: p, mapData: map, noise, progress, uiLang = 'nb' }) {
   if (!map?.view) return [];
   const ts = p.textSizeMm ?? 7;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
@@ -49,6 +52,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress, uiLan
   const inner = { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R };
   const cut = (pls) => clipToShape(pls, [disc], 'inside');
   const map0 = [], water = [], frame = [], text = [];
+  const seaFill = (test) => water.push(...(!p.seaPattern || p.seaPattern === 'parallel' ? hatchArea(inner, 0, p.seaHatchMm, test) : patternWhere(inner, { pattern: p.seaPattern, spacingMm: p.seaHatchMm }, test, createRng(1), noise)));
 
   if ((content === 'contours' || content === 'both') && map.elevation) {
     const grid = elevationGrid(map, inner, 0.6, 1);
@@ -58,7 +62,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress, uiLan
     const tidy = (pl) => { const s = simplify(pl, 0.08); return s.length > 3 ? chaikin(s, 1) : s; };
     for (let lev = step; lev < hi; lev += step) map0.push(...isolines(grid, lev, { padValue: -1e9 }).map(tidy));
     water.push(...isolines(grid, 0.2, { padValue: -1e9 }).map(tidy));
-    if (p.seaHatchMm > 0) water.push(...hatchArea(inner, 0, p.seaHatchMm, (x, y) => sampleAt(grid, x, y) < 0.2));
+    if (p.seaHatchMm > 0) seaFill((x, y) => sampleAt(grid, x, y) < 0.2);
   }
   progress?.(0.4);
   if ((content === 'streets' || content === 'both') && hasOsm) {
@@ -66,7 +70,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress, uiLan
     water.push(...map.project(['water', 'waterway', 'coastline']));
     if (content === 'streets' && map.knownCoast && map.elevation && p.seaHatchMm > 0) {
       const grid = elevationGrid(map, inner, 0.6, 0);
-      water.push(...hatchArea(inner, 0, p.seaHatchMm, (x, y) => sampleAt(grid, x, y) < 0));
+      seaFill((x, y) => sampleAt(grid, x, y) < 0);
     }
   }
 

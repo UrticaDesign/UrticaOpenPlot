@@ -91,19 +91,21 @@ test('lenker, koder og filer går gjennom kontrollen før de brukes', () => {
 });
 
 test('steder følger bare med når tegningen er et kart', () => {
-  const home = { mapPreset: 'custom', mapLat: 60.1234, mapLon: 11.4321, mapTitleText: 'Hjemme', showTitle: true };
+  const home = { mapPreset: 'custom', mapLat: 60.1234, mapLon: 11.4321, mapTitleText: 'Hjemme', mapPlaceName: 'Storgata 5', radiusKm: 0.1, showTitle: true };
   const other = prepareShare(setup('schotter', {}, home), getGenerator);
   assert.deepEqual(other.found, []);
-  assert.doesNotMatch(JSON.stringify(compactPreset(other.preset, defaults, defaultGlobals())), /60\.12|11\.43|Hjemme/);
+  assert.doesNotMatch(JSON.stringify(compactPreset(other.preset, defaults, defaultGlobals())), /60\.12|11\.43|Hjemme|Storgata/);
 
   const map = prepareShare(setup('streetMap', {}, home), getGenerator);
   assert.ok(map.found.every((f) => f.kind === 'place'));
-  assert.ok(['60.1234', '11.4321', 'Hjemme'].every((v) => map.found.some((f) => f.value === v)));
+  assert.ok(['60.1234', '11.4321', 'Hjemme', 'Storgata 5'].every((v) => map.found.some((f) => f.value === v)));
   assert.equal(map.preset.globals.mapLat, 60.1234);
+  const got = cleanSetup(map.preset, getGenerator).globals;
+  assert.deepEqual([got.mapPlaceName, got.radiusKm], ['Storgata 5', 0.1]);
 
   const without = prepareShare(setup('streetMap', {}, home), getGenerator, ['place']);
   assert.deepEqual(without.found, []);
-  assert.doesNotMatch(JSON.stringify(compactPreset(without.preset, defaults, defaultGlobals())), /60\.12|11\.43|Hjemme/);
+  assert.doesNotMatch(JSON.stringify(compactPreset(without.preset, defaults, defaultGlobals())), /60\.12|11\.43|Hjemme|Storgata/);
 });
 
 test('sted, tid og tekst kan utelates hver for seg, også i lagene', () => {

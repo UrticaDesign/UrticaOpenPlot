@@ -90,6 +90,14 @@ ${all.map((l) => (l.raster ? rasterLayerXml(l) : vectorLayerXml(l))).join('\n')}
 `;
 }
 
+/** Kildene til høydedata, skrevet ut for filen som følger med til QGIS. */
+const DEM_SOURCES = [
+  ['dk', 'Danmarks Højdemodel (DHM/Terræn), Klimadatastyrelsen (CC BY 4.0): https://dataforsyningen.dk/data/930. Havdybder: ETOPO1, NOAA'],
+  ['no', 'Terrengdata © Kartverket (CC BY 4.0): https://www.kartverket.no/api-og-data/terrengdata. Havdybder: ETOPO1, NOAA'],
+  ['se', 'Markhöjdmodell, Lantmäteriet (CC0)'],
+  ['tilezen', 'Terrain Tiles (Tilezen, AWS Open Data): Norway terrain data © Kartverket (CC BY 4.0); Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; SRTM and GMTED2010 courtesy of the U.S. Geological Survey. https://registry.opendata.aws/terrain-tiles/'],
+];
+
 /**
  * mapFrame: { view, boundsMm } fra beregningen (se core/pipeline.js). own: linjene fra brukerens egen fil, som ikke
  * legges ved en gang til. Gir [{ name, data }] til en zip.
@@ -165,7 +173,9 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
     if (asc) {
       files.push({ name: 'lag/hoydemodell.asc', data: asc }, { name: 'lag/hoydemodell.prj', data: WEB_MERCATOR_WKT });
       data.push({ raster: true, id: `urtica_openplot_lag_${++n}`, title: tr('Høydemodell (meter over havet)'), file: 'lag/hoydemodell.asc' });
-      sources.push('Terrain Tiles (Tilezen, AWS Open Data): Norway terrain data © Kartverket (CC BY 4.0); Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; SRTM and GMTED2010 courtesy of the U.S. Geological Survey. https://registry.opendata.aws/terrain-tiles/');
+      const from = mapData.dem.sources || ['tilezen'];
+      for (const [id, text] of DEM_SOURCES) if (from.includes(id)) sources.push(text);
+      if (from.some((id) => id !== 'dk' && id !== 'no' && id !== 'se' && id !== 'tilezen')) sources.push('Mapterhorn: https://mapterhorn.com/attribution');
     }
   }
 

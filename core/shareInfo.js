@@ -10,14 +10,15 @@ import { isRelevant } from './relevance.js';
 /** Felt i mønstrene som kan si noe om et sted eller et tidspunkt. Alle andre tekstfelt regnes som egen tekst. */
 const PLACE_FIELDS = { starMap: ['place', 'lat', 'lon'], tideMachine: ['harbour'], circleMap: ['title', 'subtitleText'] };
 const DATE_FIELDS = { starMap: ['year', 'month', 'day', 'hour', 'minute'], tideMachine: ['startDate'], seismograph: ['day', 'startTime'] };
-const MAP_PLACE = ['mapPreset', 'mapLat', 'mapLon', 'mapTitleText', 'mapSubtitleText', 'mapLabels'];
+/** Kartet: området, midtpunktet og alle tekstfeltene, også dem som er skjult i panelet. */
+const mapPlace = (d) => ['mapPreset', 'mapLat', 'mapLon'].includes(d.key) || d.type === 'text';
 /** Tekstfelt med tekniske verdier: punkter, regler, toner og fart. De sier ikke noe om hvem som har laget tegningen. */
 export const TECHNICAL_TEXT = ['customAxiom', 'customRules', 'tapEdits', 'threadEdits', 'photoPithPoint', 'photoBarkPoints', 'tones', 'layerSpeeds'];
 
 export const PRIVATE_KINDS = ['place', 'date', 'text'];
 
 const GLOBAL_FIELDS = [
-  ...MAP_SECTION.params.filter((d) => MAP_PLACE.includes(d.key)).map((def) => ({ kind: 'place', def, map: true })),
+  ...MAP_SECTION.params.filter(mapPlace).map((def) => ({ kind: 'place', def, map: true })),
   ...GLOBAL_PARAMS.filter((d) => d.type === 'text' && !TECHNICAL_TEXT.includes(d.key)).map((def) => ({ kind: 'text', def })),
 ];
 

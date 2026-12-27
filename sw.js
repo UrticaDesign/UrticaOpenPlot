@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '20af142163e9';
+const VERSION = 'fb43b68d942c';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-252cf71ec7ba';
+const GUIDE = 'urtica-openplot-guide-c2627cfa4d00';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -18,7 +18,9 @@ const FILES = ["./",
   "feedback.config.js",
   "manifest.webmanifest",
   "LICENSE",
+  "core/advShade.js",
   "core/algoPicker.js",
+  "core/areaPattern.js",
   "core/audioLoader.js",
   "core/audioSampler.js",
   "core/backgroundCut.js",
@@ -52,6 +54,7 @@ const FILES = ["./",
   "core/customShape.js",
   "core/cutDemo.js",
   "core/delaunay.js",
+  "core/demTiles.js",
   "core/demTools.js",
   "core/designCheck.js",
   "core/designVersions.js",
@@ -123,6 +126,7 @@ const FILES = ["./",
   "core/mapGeometry.js",
   "core/mapLabels.js",
   "core/mapPresets.js",
+  "core/mapZoom.js",
   "core/marbling.js",
   "core/marchingSquares.js",
   "core/mesh3d.js",
@@ -163,6 +167,7 @@ const FILES = ["./",
   "core/plankDemo.js",
   "core/plotExtras.js",
   "core/plotSim.js",
+  "core/pmtiles.js",
   "core/pngDpi.js",
   "core/polyline.js",
   "core/preciseLines.js",
@@ -193,6 +198,9 @@ const FILES = ["./",
   "core/series.js",
   "core/settings.js",
   "core/shade.js",
+  "core/shadeIdeas.js",
+  "core/shadeIdeasDialog.js",
+  "core/shadeStyles.js",
   "core/shapePieces.js",
   "core/shapes.js",
   "core/shareCode.js",
@@ -242,6 +250,7 @@ const FILES = ["./",
   "core/turtleShell.js",
   "core/uiLevel.js",
   "core/vectorImport.js",
+  "core/vectorTiles.js",
   "core/veinPhoto.js",
   "core/version.js",
   "core/water.js",
@@ -608,7 +617,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=252cf71ec7ba', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=c2627cfa4d00', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
