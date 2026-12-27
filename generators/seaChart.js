@@ -30,7 +30,7 @@ export const meta = {
     { key: 'land', label: 'Land', type: 'select', options: ['blank', 'hatch', 'contours'], labels: { blank: 'Tomt (bare strandlinje)', hatch: 'Skravert', contours: 'Høydekoter' }, default: 'hatch' },
     { key: 'compass', label: 'Kompassrose', type: 'select', options: ['none', 'simple', 'full'], labels: { none: 'Ingen', simple: 'Enkel (nordpil og ring)', full: 'Full (360°-skala)' }, default: 'full' },
     { key: 'compassMm', label: 'Kompassrose: diameter (mm)', type: 'range', min: 20, max: 120, step: 1, default: 50, showIf: (p) => p.compass !== 'none' },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
     { key: 'smoothing', label: 'Utjevning', type: 'range', min: 0, max: 3, step: 1, default: 2 },
   ],
 };

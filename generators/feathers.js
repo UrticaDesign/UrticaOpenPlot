@@ -33,7 +33,7 @@ const mixedColors = (p) => p.species === 'mixed' && p.manyColors;
 export const meta = {
   id: 'feathers',
   name: 'Fjær',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av fjæren» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,
@@ -64,6 +64,8 @@ export const meta = {
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: FEATHER_FANTASIES, labels: FORMS, default: 'curl', showIf: (p) => isShaped(p) && p.fantasy > 0 },
 
+    { key: 'look', label: 'Tegnemåte', type: 'select', options: ['natural', 'simple'], labels: { natural: 'Naturtro: fanen i små knipper, med ujevne ender og myke dun', simple: 'Enkel: jevne stråler og helt omriss' }, default: 'natural', showIf: (p) => isShaped(p) && Number(p.detail) > 1 },
+
     ...lightFields(),
 
     { type: 'heading', label: 'Form på fjæren' },
@@ -88,6 +90,9 @@ const PARTS = ['main', 'barbs', 'dark', 'gleam', 'down'];
 const RAD = Math.PI / 180;
 const spin = (a, [x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
+/** Oppsett som er lagret før «Tegnemåte» kom, tegnes som før. */
+export const upgradeParams = (params) => (params.look === undefined ? { ...params, look: 'simple' } : params);
+
 function make(p, b, { alone }) {
   const seed = Math.round(p.featherVariation) * 59;
   const n = alone ? 1 : Math.round(p.count);
@@ -95,7 +100,7 @@ function make(p, b, { alone }) {
   const kindOf = (i) => (p.species === 'mixed' ? FEATHER_KINDS[(i * 5 + Math.round(p.featherVariation) - 1) % FEATHER_KINDS.length] : p.species);
   const one = (i, size, quick) => feather(kindOf(i), {
     size, level: quick ? 1 : Number(p.detail), barbMm: quick ? size / 25 : p.barbMm, natural: p.naturalPct / 100, worn: p.wornPct / 100, bend: p.bendDeg * RAD, wide: p.widePct / 100,
-    fluff: p.fluffPct / 100, dense: Math.round(p.dense), fantasy: p.fantasy / 100, form: p.fantasyForm, rng: createRng(seed + i * 17), noise: createNoise(seed + i * 17),
+    look: quick ? 'simple' : p.look, fluff: p.fluffPct / 100, dense: Math.round(p.dense), fantasy: p.fantasy / 100, form: p.fantasyForm, rng: createRng(seed + i * 17), noise: createNoise(seed + i * 17),
   });
   // Grove utgaver med lengde 1 sier hvor stor plass hver fjær tar. Dunene stikker litt lenger ut enn omrisset.
   const rough = Array.from({ length: n }, (_, i) => one(i, 1, true));

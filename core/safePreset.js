@@ -23,3 +23,10 @@ export function knownPlaces(values, defs) {
   }
   return values;
 }
+
+const FERN_SPECIES = ['bracken', 'maleFern', 'ladyFern', 'ostrichFern', 'oakFern', 'polypody', 'hardFern', 'spleenwort', 'hartsTongue', 'mixedFerns'];
+
+/** Bregnene fikk sin egen algoritme (Urtica 27. des.): oppsett med en bregne fra «Blader og bregner» åpnes der. */
+export function movedDesign(e) {
+  return e?.generatorId === 'leafVeins' && FERN_SPECIES.includes(e.params?.species) ? { ...e, generatorId: 'ferns' } : e;
+}

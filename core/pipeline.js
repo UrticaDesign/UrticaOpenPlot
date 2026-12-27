@@ -24,9 +24,10 @@ import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTim
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
+import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
-import { buildMapContext } from './mapContext.js';
+import { buildMapContext, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
@@ -163,6 +164,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const shaped = !!globals.shapeType && globals.shapeType !== 'none';
   // Fliser og former kutter mønsteret med vilje, så der måles ikke lagene
   const measure = !tiles && !shaped;
+  const charcoal = []; // kullstrekene i hver kopi (Støttet kulltegning)
   const labels = [];
   const raws = [];
   let fillLayers = [];
@@ -197,6 +199,12 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       shapeWall: tiles ? null : shapeWallFor(globals, drawBounds, runSeed),
       shapeOutline: !tiles && entries.some((e) => e.generator.meta.shapeAware) ? shapeWallFor(globals, drawBounds, runSeed, true) : null,
     });
+    // Støttet kulltegning: kullstrekene følger med bare til visningen på skjermen, aldri i filene
+    const coal = layers.filter((l) => l.guide === 'charcoal');
+    if (coal.length) {
+      layers = layers.filter((l) => l.guide !== 'charcoal');
+      charcoal.push(placeCharcoal(coal, globals, drawBounds, wholeBounds, tiles, runSeed, colors, exactWalls));
+    }
     // Mønsterets egne felt, når noe i «Fyll og skravering» er endret (før symmetrien, som fyllet mønstrene tegner selv)
     if (c === 0) fillLayers = listFillLayers(layers, owned);
     if (ownFill || plan) layers = applyOwnFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null, plan);
@@ -285,10 +293,12 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
 
   // Flytt kopiene på plass i hver celle
   let layers;
+  let coal = charcoal[0] || null;
   if (grid.cells.length === 1) layers = copies[0];
   else {
     const byIdx = new Map();
     const ccx = cell0.x + cell0.w / 2, ccy = cell0.y + cell0.h / 2;
+    coal = charcoal.length ? [] : null;
     grid.cells.forEach((cell, k) => {
       const t = grid.transforms?.[k];
       let move;
@@ -303,6 +313,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
           return [t.cx + u * c - v * s2, t.cy + u * s2 + v * c];
         };
       }
+      for (const l of charcoal[variants ? k : 0] || []) coal.push({ ...l, widthMm: l.widthMm * (t?.scale ?? 1), polylines: l.polylines.map((pl) => pl.map(move)) });
       for (const l of copies[variants ? k : 0]) {
         if (!byIdx.has(l.layerIndex)) byIdx.set(l.layerIndex, { ...l, polylines: [] });
         const tl = byIdx.get(l.layerIndex);
@@ -382,6 +393,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     const off = ([x, y]) => x < 0 || y < 0 || x > sheet.w || y > sheet.h;
     layers = layers.map((l) => (l.polylines.some((pl) => pl.some(off)) ? { ...l, polylines: l.polylines.flatMap((pl) => (pl.some(off) ? clipPolyline(pl, sheet) : [pl])) } : l));
   }
+  // Lag med samme farge (eller hele designet i én farge) samles, så linjene kan henge sammen på tvers av lagene
+  if (mergesColors(globals, penAllowsReverse(globals))) layers = mergeLayersByColor(layers, globals);
   // Registreringsmerker: samme kors i hvert hjørne på hvert lag, så pennene treffer hverandre
   if (globals.registrationMarks) {
     const reg = buildRegistrationMarks(paper, globals.regMarkSizeMm ?? 6, globals);
@@ -392,6 +405,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const nodesBefore = countPoints(layers);
   layers = optimizeLayers(layers, { ...globals, allowReverse: penAllowsReverse(globals), strokeDir: strokeDirectionOf(globals) });
   const nodesAfter = countPoints(layers);
+  const lineCount = layers.reduce((n, l) => n + (l.screenOnly ? 0 : l.polylines.length), 0);
   // Prøvestrek før hvert lag, akvarell-rekkefølge og gjenoppta fra en prosent (før dypping, så første dypp kommer med)
   layers = addPenTestStrokes(layers, globals, paper);
   if (globals.dipEnabled && globals.paintWetFirst) layers = markWetness(layers);
@@ -404,6 +418,11 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   stats.total.nodesBefore = nodesBefore;
   stats.total.nodesAfter = nodesAfter;
   stats.total.dips = pen.dips;
+  if (oneLineOn(globals)) {
+    const done = layers.filter((l) => l.oneLine);
+    stats.oneLine = { blocked: !penAllowsReverse(globals), before: 0, after: lineCount, retraceMm: 0 };
+    for (const l of done) { stats.oneLine.before += l.oneLine.before; stats.oneLine.retraceMm += l.oneLine.retraceMm; }
+  }
   const t2 = now();
 
   return {
@@ -412,11 +431,23 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     stats,
     fillLayers,
     notes: pen.notes,
+    // Hvor kartet ligger i terrenget, til QGIS-eksporten. exact: tegningen er ikke flyttet eller dreid etterpå
+    mapFrame: mapCtx ? { boundsMm: wholeBounds, sources: [...mapCtx.usedSources], exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
     fit,
+    ...(coal ? { charcoal: coal } : {}),
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
     // Stedsnavnene slik de ble plassert, så de kan flyttes og endres i tegningen (bare når arket har ett kart)
     ...(mapLabels.length && grid.cells.length === 1 ? { mapLabels: mapLabels.map(({ id, own, text, original, x, y, box, rank }) => ({ id, own, text, original, x, y, box, rank })) } : {}),
   };
+}
+
+/** Kullstrekene gjennom samme symmetri, marg og form som blyantlinjene. Gir [{ group, level, widthMm, color, alpha, polylines }]. */
+function placeCharcoal(coal, globals, bounds, whole, tiles, seed, colors, exact) {
+  let out = applySymmetry(coal, bounds, globals);
+  if (tiles) out = layTiles(tiles.mode === 'mirror' ? clipLayers(out, bounds) : out, tiles);
+  else if (globals.enableClipping !== false) out = clipLayers(out, bounds);
+  out = applyShape(out, { ...globals, shapeOutline: 'none' }, whole, seed, colors, { exact });
+  return out.filter((l) => l.charcoal && l.polylines.length).map((l) => ({ ...l.charcoal, polylines: l.polylines }));
 }
 
 /**
@@ -738,6 +769,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
       audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
+      seismicData: entry.generator.meta.usesSeismic ? inputs.seismicData ?? null : null,
       modelData: entry.generator.meta.usesModel ? inputs.modelData ?? null : null,
       vectorData: entry.generator.meta.usesVector ? inputs.vectorData ?? null : null,
       designData: entry.generator.meta.usesDesign ? inputs.designData ?? null : null,
@@ -780,6 +812,10 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
         continue;
       }
       // Hjelpelinjer til fyllet i knuter: følger med gjennom plassering og symmetri, men er ikke et lag i tegningen
+      if (layer.guide === 'charcoal') {
+        guides.push({ ...layer, shapeArea: entry.shapeArea, charcoal: { ...layer.charcoal, widthMm: layer.charcoal.widthMm * (recompute ? 1 : Math.max(1, scaleK)) } });
+        continue;
+      }
       if (layer.guide) {
         guides.push({ ...layer, group: k, fillGapMm: (layer.fillGapMm || 0) * (recompute ? 1 : Math.max(1, scaleK)) });
         continue;
@@ -793,9 +829,14 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (layer.paintKeys) target.paintKeys = layer.paintKeys;
       // Sammenhengende skisse: trådene mellom fargeklattene, til verktøyet «🧵 Tråder» på arket
       if (layer.keepRetrace) target.keepRetrace = true;
+      // Støttet kulltegning: hvilken gruppe laget er, og pausen før den
+      if (layer.turn) target.turn = layer.turn;
+      if (layer.turnInfo) target.turnInfo = layer.turnInfo;
+      if (layer.pauseBefore) target.pauseBefore = true;
       if (layer.threads) target.threads = layer.threads;
       if (layer.patches) target.patches = layer.patches;
       if (layer.photo) target.photo = layer.photo; // «Årringer fra foto»: avlesningen, bare til skjermen
+      if (layer.blot) target.blot = layer.blot; // «Blekk-klatt»: omrisset, så klatten kan bli form for andre mønstre
       if (layer.droppedPatches) target.droppedPatches = layer.droppedPatches;
       if (steady && layer.mapClip) {
         target.mapClip = [...new Set([...(target.mapClip || []), ...layer.mapClip])];
@@ -1035,15 +1076,15 @@ function now() {
 
 /** Noterer hvilke kartdata generatoren faktisk leser, så kildehenvisningen på kartet blir riktig. */
 function trackSources(ctx) {
-  const used = new Set();
+  const used = new Set(ctx.fileSources); // en tegning som har vært i QGIS, beholder kildene sine
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
     if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() {
-      if (ctx[k]) used.add('dem');
+      if (ctx[k] && !ctx.ownDem) used.add('dem');
       if (ctx[k] && ctx.knownCoast) used.add('osm'); // høydene er rettet etter kysten i kartdataene
       return ctx[k];
     } });
-    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length) used.add('osm'); return ctx[k]; } });
+    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length && !ctx.ownWays) used.add('osm'); return ctx[k]; } });
     else out[k] = ctx[k];
   }
   out.usedSources = used;

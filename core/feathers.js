@@ -1,6 +1,7 @@
 // core/feathers.js
 // Fjær: et skaft med stråler på hver side. Strålene regnes ut én for én fra skaftet og ut til kanten, så fanen,
 // mønsteret, glipene og dunene følger de samme linjene som i en ekte fjær. DOM-fri.
+import { chaikin } from './polyline.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -93,15 +94,19 @@ export const FEATHER_FANTASIES = ['curl', 'fern', 'flame', 'eyes'];
  * Én fjær med posen i (0, 0) og spissen rett opp, i millimeter.
  * @param {object} o  size (lengden), level 1–4, barbMm (avstand mellom strålene), natural 0–1, worn 0–1 (glipper i fanen),
  *   bend (ekstra bøy), wide (faktor på bredden), fluff (faktor på dunene), fantasy 0–1, form, rng, noise
+ *   look: 'natural' (fanen ligger i små knipper med ujevne ender) eller 'simple' (jevne stråler og helt omriss)
  *   dense (hvor mange ganger tettere strålene ligger i mørke felt og fargefelt)
  * @returns {{ main, barbs, dark, gleam, down, ring, cells, box }}  linjer per lag. ring: omrisset som dekker det bak.
  */
-export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, worn = 0, bend = 0, wide = 1, fluff = 1, dense = 3, fantasy = 0, form = 'curl', rng, noise }) {
+export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, worn = 0, bend = 0, wide = 1, fluff = 1, dense = 3, fantasy = 0, form = 'curl', rng, noise, look = 'simple' }) {
+  const lifelike = look === 'natural' && level > 1;
+  const loosen = lifelike ? 0.45 + 0.55 * Math.min(1.5, natural) : 0; // hvor løst fanen henger sammen
   const o = FEATHERS[kind];
   // Alle tilfeldige tall trekkes i samme rekkefølge, så detaljnivået ikke endrer formen
   const g = () => rng.range(-1, 1) * natural;
   const [gw, gb, ga, gm, gt] = [g(), g(), g(), g(), g()];
   const lift = rng.range(0, 50);
+  const solid = !o.loose && o.down < 1;
   const bow = o.bow * (1 + gb * 0.8) + bend;
   const downEnd = o.down >= 1 ? 1 : o.quill + (o.down - o.quill) * fluff * (1 + gt * 0.3);
   const splits = [-1, 1].map((side) => {
@@ -152,10 +157,22 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
   };
   const rachis = (s) => 0.0062 * (1 - s) ** 0.8 + 0.0007;
 
+  /** Strålene hekter seg sammen i knipper. Gir hvor i knippet strålen ligger (−1 til 1), og hvor bredt knippet er. */
+  const tuft = (s0, side) => {
+    const n = 24 + 6 * side;
+    const x = s0 * n + 1.5 * noise.simplex2(s0 * 7 + lift, side * 4);
+    return { at: 2 * (x - Math.floor(x)) - 1, no: Math.floor(x), wide: 1 / n };
+  };
+  /** Hvor langt ut strålen når: ytterst i knippet er den kortest, og ingen er helt like. */
+  const uneven = (s0, side) => {
+    const q = tuft(s0, side);
+    return 1 + loosen * (0.05 * noise.simplex2(q.no * 1.7 + lift, side * 6) - 0.035 * q.at ** 2 + 0.022 * noise.simplex2(s0 * 260, side + lift));
+  };
   // En stråle: den går ut i sin egen vinkel og bøyer seg mot spissen
   const steps = level === 1 ? 14 : 22;
   const barb = (s0, side, { loose = 0, reach = 1 } = {}) => {
     const rough = loose && o.droop;
+    const ends = lifelike && !loose ? uneven(s0, side) : 1;
     const a0 = o.angle[side < 0 ? 0 : 1] * (1 + ga * 0.12) * RAD;
     const start = (loose && o.down >= 1 ? mix(100, 16, s0 ** 0.7) * RAD : a0 * mix(1, 0.4, smooth(0.72, 1, s0))) ;
     const pts = [];
@@ -169,9 +186,9 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
       const u = w / wMax;
       const a = rough ? start * (1 + 1.5 * u) : start * (1 - 0.35 * Math.min(1, u * 1.4));
       const [ns, nw] = [s + Math.cos(a) * dl, w + Math.sin(a) * dl];
-      const lim = width(ns, side) * reach * (loose ? 1 : mix(0.62, 1, smooth(downEnd - 0.02, downEnd + 0.09, s0)));
+      const lim = width(ns, side) * reach * ends * (loose ? 1 : mix(0.62, 1, smooth(downEnd - 0.02, downEnd + 0.09, s0)));
       if (nw >= lim && (!loose || nw > rachis(s0) * 1.5 || ns > 1)) {
-        const was = width(s, side) * reach - w;
+        const was = width(s, side) * reach * ends - w;
         const now = nw - lim;
         const t = was + now > 0 ? clamp(was / (was + now), 0, 1) : 0;
         pts.push([mix(s, ns, t), mix(w, nw, t)]);
@@ -194,6 +211,11 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
   /** Glippene i fanen: strålene på hver side av en glipe trekker seg fra hverandre ytterst. */
   const pull = (s0, side, u) => {
     let d = 0;
+    if (lifelike && solid) {
+      const q = tuft(s0, side);
+      d -= q.at * q.wide * 0.4 * loosen * clamp(noise.simplex2(q.no * 2.3, lift + side) + 0.15, 0.06, 1) * u ** 2.6;
+      d += 0.006 * loosen * noise.simplex2(s0 * 5 + lift, u * 2 + side * 3) * u;
+    }
     for (const q of splits[side < 0 ? 0 : 1]) {
       if (u <= q.d) continue;
       d += Math.sign(s0 - q.s) * q.g * Math.exp(-Math.abs(s0 - q.s) / 0.07) * ((u - q.d) / (1 - q.d)) ** 1.4;
@@ -210,7 +232,6 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
 
   const out = { main: [], barbs: [], dark: [], gleam: [], down: [], ring: null, cells: [] };
   const spacing = (side, s) => Math.max(0.0012, (barbMm * [2.6, 1.7, 1, 0.65][level - 1]) / Math.sin(Math.max(0.24, o.angle[side < 0 ? 0 : 1] * RAD * mix(1, 0.6, s))) / L);
-  const solid = !o.loose && o.down < 1;
 
   // Omrisset følger endene av strålene, og går inn i hver glipe og ut igjen
   const edges = [];
@@ -237,7 +258,7 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
     const [left, right] = edges;
     const rim = [...left, at(1, 0), ...right.slice().reverse()];
     // Kanten er myk hos uglene: frynsene tegnes, og omrisset sløyfes der
-    out.main.push(...(o.fringe && level > 1 ? [] : [rim]));
+    out.main.push(...((o.fringe && level > 1) || lifelike ? [] : [rim]));
     out.ring = [at(o.quill * 0.4, 0), ...rim, at(o.quill * 0.4, 0)];
   }
 
@@ -246,18 +267,31 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
   const shaft = [-1, 1].map((side) => Array.from({ length: 61 }, (_, i) => at((i / 60) * end, side * rachis((i / 60) * end) * (i ? 1 : 0.4))));
   out.main.push([...shaft[0], ...shaft[1].reverse(), shaft[0][0]]);
 
+  if (lifelike) {
+    // Skaftet er rundt: skygge langs den ene siden, og en fure på posen
+    const M = rachis(0) * L > 0.7 ? Math.round((L * 0.55) / 0.7) : 0; // på små fjær er skaftet for smalt til skygge
+    for (let i = 0; i < M; i++) {
+      const s0 = (i / M) * Math.min(end, 0.62) + 0.012;
+      if (noise.simplex2(i * 0.31, lift) < -0.35) continue;
+      const w = rachis(s0);
+      out.main.push([at(s0, w * 0.96), at(s0 + 0.35 / L, w * mix(0.35, 0.1, clamp(0.5 + noise.simplex2(i * 0.7, lift + 5), 0, 1)))]);
+    }
+    if (o.quill > 0.05) out.main.push(Array.from({ length: 30 }, (_, i) => at(mix(0.02, o.quill * 1.5, i / 29), rachis(0.1) * (-0.35 + 0.12 * noise.simplex2(i * 0.2, lift)))));
+  }
+
   const push = (key, pl) => {
     if (pl.length > 1) out[key].push(pl);
   };
   /** Deler en stråle etter hvilket felt i mønsteret den går gjennom. */
-  const byMark = (pts, side, wanted) => {
+  const byMark = (pts, side, wanted, own = 0) => {
     const parts = [];
     let run = [];
     const fine = pts.flatMap((q, i) => (i ? [1, 2, 3].map((k) => pts[i - 1].map((v, c) => mix(v, q[c], k / 3))) : [q]));
     const eyes = form === 'eyes' && fantasy > 0;
     for (const q of fine) {
       const [s, w] = q;
-      const wob = s + (0.004 + 0.008 * natural) * noise.simplex2(s * 9 + lift, w * 14 * side) + gm * 0.02;
+      // Hver stråle har sin egen farge, så kanten av et felt følger strålene og er aldri helt skarp
+      const wob = s + own + (0.004 + 0.008 * natural) * noise.simplex2(s * 9 + lift, w * 14 * side) + gm * 0.02;
       const limit = Math.max(1e-6, width(s, side));
       let m = o.mark(wob, clamp(w / limit, 0, 1), side, w);
       if (eyes) for (const e of spots) {
@@ -295,10 +329,24 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
       for (let s0 = downEnd; s0 < 0.995; s0 += ds / rows, i++) {
         const pts = barb(s0, side);
         const base = i % rows === 0;
-        if (base && level > 1) push('barbs', place(pts, s0, side));
+        if (base && lifelike) {
+          // Fanen skinner: strålene er hele innerst og ytterst, og brutt der lyset treffer
+          const line = place(pts, s0, side);
+          let run = [];
+          line.forEach((q, j) => {
+            const u = j / (line.length - 1);
+            const shine = noise.simplex2(s0 * 16 + lift, u * 2.2 + side * 9) + 0.35 * noise.simplex2(i * 0.9, u * 5) - 1.6 * Math.abs(u - 0.5);
+            if (shine < 0.02) run.push(q);
+            else {
+              push('barbs', run);
+              run = [];
+            }
+          });
+          push('barbs', run);
+        } else if (base && level > 1) push('barbs', place(pts, s0, side));
         for (const [m, key] of [[1, 'dark'], [2, 'gleam']]) {
           if (base && level > 1) continue;
-          for (const part of byMark(pts, side, m)) push(key, place(part, s0, side));
+          for (const part of byMark(pts, side, m, lifelike ? loosen * (0.009 * noise.simplex2(i * 1.9, side + lift) + 0.006 * noise.simplex2(i * 0.17, side * 7 + lift)) : 0)) push(key, place(part, s0, side));
         }
         // Frynser langs kanten, og kammen på forkanten av ugler sine svingfjær
         if (o.fringe && level > 1 && base) {
@@ -315,20 +363,32 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
     // Dun nederst, eller hele fjæren når strålene er løse
     if (level > 1 || !solid) {
       const [from, to] = solid ? [o.quill, downEnd] : [o.quill + 0.01, o.eye ? 0.985 : 0.97];
-      const ds = spacing(side, 0) * (o.eye ? 1.7 : solid ? 1.35 : 1.15);
+      const ds = spacing(side, 0) * (o.eye ? 1.7 : solid ? (lifelike ? 0.7 : 1.35) : 1.15);
       let i = 0;
       for (let s0 = from; s0 < to; s0 += ds, i++) {
         const reach = solid ? 0.95 + 0.25 * noise.simplex2(s0 * 60, side * 3 + lift) : 1 + 0.16 * noise.simplex2(s0 * 45, side * 3 + lift);
         const pts = barb(s0, side, { loose: 1, reach });
-        const inEye = o.eye && s0 > o.eye.s - o.eye.a * 1.9;
+        const inEye = o.eye && s0 > o.eye.s - o.eye.a * (lifelike ? 1.15 : 1.9);
         let pl = place(pts, s0, side);
         if (inEye) continue;
         pl = float(pl, o.eye ? 0.5 : 1);
+        if (lifelike && !o.eye) {
+          // Dun er mykt: hver stråle bøyer seg sin egen vei, og de ytterste henger
+          const [sway, hang] = [noise.simplex2(i * 2.7, side + lift), 0.5 + 0.5 * noise.simplex2(i * 1.3 + 9, side + lift)];
+          const [x0, y0] = pl[0];
+          pl = pl.map(([x, y], j) => {
+            const u = j / (pl.length - 1);
+            const turn = side * ((solid ? 0.4 : 0.16) * sway + (solid ? 0.5 : 0.1) * hang) * u ** 1.4 + 0.1 * noise.simplex2(i * 0.6 + lift, u * 2 + side) * u;
+            const [c, n] = [Math.cos(turn), Math.sin(turn)];
+            return [x0 + (x - x0) * c - (y - y0) * n, y0 + (x - x0) * n + (y - y0) * c];
+          });
+          pl = chaikin(pl.filter((_, j) => j % 2 === 0 || j === pl.length - 1), 2);
+        }
         push(solid || o.down >= 1 ? 'down' : 'barbs', pl);
         // Bistråler: korte hår på de løse strålene
         if (level > 2 && (!solid ? true : level > 3)) {
           const hair = L * (o.eye ? 0.006 : 0.011);
-          const every = level > 3 ? 1 : 2;
+          const every = (level > 3 ? 1 : 2) * (lifelike && !o.eye ? 2 : 1); // de mykede dunene har dobbelt så mange punkter
           for (let j = 2; j < pl.length - 1; j += every) {
             const a = Math.atan2(pl[j + 1][1] - pl[j - 1][1], pl[j + 1][0] - pl[j - 1][0]);
             const q = (j + i) % 2 ? 0.8 : -0.8;
@@ -347,14 +407,18 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
       const a = (i / 72) * Math.PI * 2;
       // Den innerste flekken har et hakk nederst, som et hjerte
       const pinch = dent ? 1 - dent * Math.exp(-(((a > Math.PI ? a - 2 * Math.PI : a) + 0) ** 2) / 0.12) : 1;
-      return [cx - e.a * (k * pinch * Math.cos(a) + drop), cy + e.b * k * pinch * Math.sin(a)];
+      const r = k * pinch * (lifelike ? 1 + 0.05 * loosen * noise.simplex2(Math.cos(a) * 1.6 + lift + k * 3, Math.sin(a) * 1.6) : 1);
+      return [cx - e.a * (r * Math.cos(a) + drop), cy + e.b * r * Math.sin(a)];
     });
     const rings = [oval(1), oval(0.8), oval(0.56, 0, 0.06), oval(0.33, 0.45, 0.1)];
     const onSheet = rings.map((r) => r.map(([s, w]) => at(s, w)));
-    out.main.push(onSheet[0]);
-    if (level > 1) out.dark.push(onSheet[1]);
-    out.gleam.push(onSheet[2]);
-    out.dark.push(onSheet[3]);
+    // Naturtro: ringene er farger i strålene, ikke linjer
+    if (!lifelike) {
+      out.main.push(onSheet[0]);
+      if (level > 1) out.dark.push(onSheet[1]);
+      out.gleam.push(onSheet[2]);
+      out.dark.push(onSheet[3]);
+    }
     const inside = (r, s, w) => {
       let hit = false;
       for (let i = 1, j = 0; i < r.length; j = i++) if ((r[i][1] > w) !== (r[j][1] > w) && s < ((r[j][0] - r[i][0]) * (w - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) hit = !hit;
@@ -370,12 +434,12 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
           const u = mix(0.04, far, k / 39);
           return [cx - e.a * 0.35 * (1 - u) + e.a * u * Math.cos(a), e.b * u * Math.sin(a) + e.b * 0.1 * Math.sin(a * 2) * u * (1 - u)];
         });
-        const sort = (q) => (inside(rings[3], ...q) ? 'dark' : inside(rings[2], ...q) ? 'gleam' : 'barbs');
+        const sort = (q) => (inside(rings[3], ...q) ? 'dark' : inside(rings[2], ...q) ? 'gleam' : lifelike && inside(rings[1], ...q) ? 'bronze' : lifelike && !inside(rings[0], ...q) ? 'edge' : 'barbs');
         let run = [];
         let was = null;
         const flush = () => {
           const base = i % 3 === 0;
-          if (run.length > 1 && (base || was === 'dark' || (was === 'gleam' && i % 3 === 1))) push(was, run.map(([s, w]) => at(s, w)));
+          if (run.length > 1 && (was === 'bronze' || base || was === 'dark' || (was === 'gleam' && i % 3 === 1))) push({ bronze: 'barbs', edge: 'barbs' }[was] ?? was, run.map(([s, w]) => at(s, w)));
           run = [];
         };
         for (const q of pts.slice(i % 3)) {

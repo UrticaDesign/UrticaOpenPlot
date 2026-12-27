@@ -14,7 +14,7 @@ export const meta = {
   params: [
     { key: 'levels', label: 'Antall koter', type: 'range', min: 4, max: 60, step: 1, default: 22 },
     { key: 'noiseType', label: 'Støytype', type: 'select', options: ['simplex', 'perlin', 'ridged', 'billow'], labels: { simplex: 'Simplex', perlin: 'Perlin', ridged: 'Rygget (fjell)', billow: 'Bølget (åser)' }, default: 'simplex' },
-    { key: 'noiseScale', label: 'Støyskala', type: 'range', min: 0.002, max: 0.08, step: 0.001, default: 0.012 },
+    { key: 'noiseScale', label: 'Formstørrelse (små ← → store; mm)', type: 'range', flip: 1, min: 0.002, max: 0.08, step: 0.001, default: 0.012 },
     { key: 'octaves', label: 'Oktaver', type: 'range', min: 1, max: 7, step: 1, default: 4 },
     { key: 'persistence', label: 'Persistens', type: 'range', min: 0.2, max: 0.8, step: 0.01, default: 0.5 },
     { key: 'lacunarity', label: 'Lakunaritet', type: 'range', min: 1.5, max: 3, step: 0.05, default: 2 },
@@ -22,7 +22,7 @@ export const meta = {
     { key: 'islandMask', label: 'Øymaske (lavt mot kantene)', type: 'checkbox', default: false },
     { key: 'minThreshold', label: 'Laveste nivå', type: 'range', min: 0, max: 0.45, step: 0.01, default: 0.05 },
     { key: 'maxThreshold', label: 'Høyeste nivå', type: 'range', min: 0.55, max: 1, step: 0.01, default: 0.95 },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 4, step: 0.05, default: 0.8 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 0.8 },
     { key: 'smoothingPasses', label: 'Utjevning', type: 'range', min: 0, max: 4, step: 1, default: 2 },
     { key: 'minContourLengthMm', label: 'Fjern koter kortere enn (mm)', type: 'range', min: 0, max: 20, step: 0.5, default: 2 },
     { key: 'indexContourEvery', label: 'Tellekurve hver n-te kote (0 = av)', type: 'range', min: 0, max: 10, step: 1, default: 5, showIf: { layerMode: 'index-separate' } },

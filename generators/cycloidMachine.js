@@ -19,7 +19,7 @@ export const meta = {
     { key: 'eccentricityMm', label: 'Eksentrisitet drivhjul (mm)', type: 'range', min: 5, max: 35, step: 0.5, default: 18 },
     { key: 'eccentricity2Mm', label: 'Eksentrisitet andre hjul (mm)', type: 'range', min: 0, max: 35, step: 0.5, default: 10, showIf: { fulcrumMode: 'second-gear' } },
     { key: 'rotations', label: 'Runder (drivhjul)', type: 'range', min: 10, max: 120, step: 1, default: 60 },
-    { key: 'stepsPerRotation', label: 'Punkter per runde', type: 'range', min: 60, max: 360, step: 10, default: 240 },
+    { key: 'stepsPerRotation', label: 'Punktavstand (fin ← → grov; grader per punkt)', type: 'range', flip: 360, min: 60, max: 360, step: 10, default: 240 },
     { key: 'endsOnLine', label: 'Endene stopper på en linje de krysser', type: 'checkbox', default: true, help: 'Starten og slutten klippes der banen krysser seg selv, så ingen ender henger løst ute i luften.' },
     { key: 'splitTimeToLayers', label: 'Del i pennelag over tid', type: 'range', min: 1, max: 4, step: 1, default: 1 },
   ],

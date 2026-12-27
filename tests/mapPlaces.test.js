@@ -10,6 +10,8 @@ import { landPattern, hatchRings } from '../core/landPattern.js';
 import { makeMapView } from '../core/geoProjection.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
+import { exportQgis } from '../core/gisExport.js';
+import { readGisFiles } from '../core/gisImport.js';
 import { GENERATORS, defaultParams } from '../generators/index.js';
 
 const read = (id, part) => parseOverpassJson(JSON.parse(fs.readFileSync(new URL(`../assets/maps/${id}.${part}.json`, import.meta.url), 'utf8')));
@@ -91,4 +93,16 @@ test('karttegn og skravering holder seg inne i flatene, også når de har hull',
   const mids = h.map(([p, q]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]);
   assert.ok(mids.every(([x, y]) => !(x > 20 && x < 40 && y > 20 && y < 40)));
   assert.ok(landPattern([rings[0]], 'forest', { x: 0, y: 0, w: 60, h: 60 }, 5, 2).length > 20);
+});
+
+test('stedsnavn og naturtyper overlever turen til QGIS og tilbake', async () => {
+  const d = load(MAP_PRESETS.find((p) => p.id === 'livo'));
+  const r = run('streetMap', d);
+  const files = exportQgis({ layers: r.layers, mapFrame: r.mapFrame, mapData: d, baseName: 'x' });
+  const enc = new TextEncoder();
+  const back = await readGisFiles(files.filter((f) => f.name.endsWith('.geojson')).map((f) => ({ name: f.name, bytes: typeof f.data === 'string' ? enc.encode(f.data) : f.data })));
+  const livo = d.names.find((n) => n[2] === 'Livø');
+  assert.deepEqual(back.names.find((n) => n[2] === 'Livø').slice(2), livo.slice(2));
+  assert.equal(back.points.length, 0, 'navnene blir ikke til punktmerker');
+  assert.ok(back.ways.some((w) => w.cover === 'forest'));
 });

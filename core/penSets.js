@@ -3,6 +3,7 @@
 // Lagres i nettleseren og kan lastes ned og opp som .json. DOM-fri (bruker localStorage hvis det finnes).
 
 import { deltaE } from './colorHelp.js';
+import { cleanWidth } from './penInfo.js';
 
 export const PENSET_VERSION = 1;
 const STORE = 'penplotter-generator:pensets:v1';
@@ -38,18 +39,17 @@ const HEX = /^#[0-9a-f]{6}$/i;
 function cleanPen(p, i) {
   const color = String(p?.color || '').trim();
   if (!HEX.test(color)) return null;
-  const w = Number(p?.widthMm);
   return {
     name: String(p?.name || `Penn ${i + 1}`).slice(0, 40),
     color: color.toLowerCase(),
-    widthMm: Number.isFinite(w) && w > 0 && w <= 20 ? Math.round(w * 100) / 100 : 0.4,
+    widthMm: cleanWidth(p?.widthMm, 0.4),
   };
 }
 
-/** Lager et sett fra fargene i lagene, med navn og tykkelse. names kan være en kommaseparert tekst. */
+/** Lager et sett fra fargene i lagene, med navn og tykkelse (ett tall, eller en liste med ett per penn). names kan være en kommaseparert tekst. */
 export function makePenSet(name, colors, widthMm = 0.4, names = '') {
   const list = Array.isArray(names) ? names : String(names || '').split(',').map((s) => s.trim());
-  const pens = colors.map((c, i) => cleanPen({ name: list[i] || `Penn ${i + 1}`, color: c, widthMm }, i)).filter(Boolean);
+  const pens = colors.map((c, i) => cleanPen({ name: list[i] || `Penn ${i + 1}`, color: c, widthMm: Array.isArray(widthMm) ? widthMm[i] : widthMm }, i)).filter(Boolean);
   return { type: 'penplotter-pens', version: PENSET_VERSION, name: String(name || 'Mine penner').slice(0, 80), pens };
 }
 
