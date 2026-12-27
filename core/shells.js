@@ -113,7 +113,7 @@ function engrave(scene, surface, path, count, { mm, gap, light, tint, noise, hol
     const pts = uv.map(([u, v]) => surface.point(u, v));
     const near = next.map(([u, v]) => surface.point(u, v));
     let on = false;
-    out.push(...scene.show(pts, {
+    out.push([ORDER[k % 64], scene.show(pts, {
       least: 3,
       ok: (i, q) => {
         const f = scene.facing(q[0], q[1]);
@@ -126,9 +126,39 @@ function engrave(scene, surface, path, count, { mm, gap, light, tint, noise, hol
         // En strek som er i gang, slipper ikke taket ved første lyse flekk
         return (on = dark > (on ? at - 0.05 : at + 0.02));
       },
-    }));
+    })]);
   }
-  return out;
+  return sparePaper(out.sort((a, b) => a[0] - b[0]).flatMap((q) => q[1]), scale);
+}
+
+const FULL = 3.2; // mm strek per mm²: mer enn dette gjør ikke skyggen mørkere, men sliter på papiret
+
+/** Klipper bort strek der det alt ligger nok blekk. De viktigste strekene kommer først, så resten slutter ujevnt. */
+function sparePaper(lines, scale) {
+  const ink = new Map();
+  const cell = 1 / scale; // ruter på 1 mm
+  return lines.flatMap((pl) => {
+    const parts = [];
+    let run = [pl[0]];
+    const flush = () => {
+      if (run.length > 1) parts.push(run);
+      run = [];
+    };
+    for (let i = 1; i < pl.length; i++) {
+      const [a, b] = [pl[i - 1], pl[i]];
+      const key = `${Math.floor((a[0] + b[0]) / 2 / cell)},${Math.floor((a[1] + b[1]) / 2 / cell)}`;
+      const was = ink.get(key) ?? 0;
+      if (was > FULL) {
+        flush();
+        run = [b];
+        continue;
+      }
+      ink.set(key, was + Math.hypot(b[0] - a[0], b[1] - a[1]) * scale);
+      run.push(b);
+    }
+    flush();
+    return parts;
+  });
 }
 
 /** Tegninger på skallet, som baner i (rundt, langs): bånd, flammer, flekker eller nett. */
