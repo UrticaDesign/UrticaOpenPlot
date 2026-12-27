@@ -30,7 +30,7 @@ Er du ny, les kapittel 1 og lag den første tegningen. Resten av kapitlene kan l
 | 5 | Tall om plottet | Antall linjer og penneløft, meter strek og beregnet plottetid. |
 | 6 | Nedlasting | SVG, PDF og PNG. [[Mer ▾]] viser alle formatene. |
 
-Knip med to fingre eller bruk musehjulet for å zoome. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den.
+Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den.
 
 ### Enkel eller alle innstillinger {#niva}
 
@@ -38,7 +38,7 @@ Knip med to fingre eller bruk musehjulet for å zoome. [[Hele arket]] viser hele
 
 Algoritmene i «Natur og kultur» har også [[Kom i gang]] øverst: Trykk på et utgangspunkt, og alle feltene settes for deg. Endre så det du vil. [[🛠 Alle innstillinger]] har de samme feltene som [[🌱 Enkel]], og alle de andre.
 
-Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk der for å vise dem, uten å bytte visning. Finner du ikke en innstilling fra veiledningen, trykk der, søk etter den eller bytt til [[🛠 Alle innstillinger]]. Terningen lar skjulte innstillinger stå, men en ny stil kan ha egne verdier for dem.
+Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk der for å vise dem, uten å bytte visning. Finner du ikke en innstilling fra veiledningen, trykk der, søk etter den eller bytt til [[🛠 Alle innstillinger]]. Terningen kan også stille skjulte innstillinger, men aldri dem du har låst eller endret selv.
 
 Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling for å lese forklaringen, og trykk igjen for å lukke den. Knappen ❔ øverst åpner eller lukker alle på en gang. Leter du etter noe bestemt, skriv det i feltet [[Søk i innstillingene]]. Søket finner også innstillinger som er skjult.
 
@@ -87,12 +87,13 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 - ⚠ under en innstilling betyr at verdien gjør beregningen tung.
 - ☆ ved en innstilling samler den under [[★ Favoritter]].
 - [[↶ Angre]] går ett steg tilbake, ↷ går fram igjen, og [[⟲ Nullstill]] setter alt tilbake til start. Også nullstilling kan angres.
+- [[⤢ Pass inn i margene]] under tegningen gjør hele designet så stort det kan være uten at noe kuttes ved margen. Er bildet forstørret eller flyttet, legges hele bildet på plass igjen. [[↶ Angre]] henter det gamle tilbake.
 
 ### Terningen og seed {#seed}
 
 Mange algoritmer bruker tilfeldighet, og du kan styre den på to måter:
 
-- **Terningen** ([[🎲 Tilfeldig design]]) velger nye innstillinger. Det du har låst med 🔒 eller endret selv, beholdes. [[Glem mine endringer]] slipper dem fri igjen, bortsett fra det som er låst.
+- **Terningen** ([[🎲 Tilfeldig design]]) gir et nytt design. Hvert verktøy har flere ferdig prøvde sammensetninger, og terningen velger en av dem og varierer tallene innenfor det som passer sammen. Blir tegningen nesten tom eller helt svart, kaster programmet på nytt av seg selv. Det du har låst med 🔒 eller endret selv, beholdes. [[Glem mine endringer]] slipper dem fri igjen, bortsett fra det som er låst.
 - **Seed** er tallet som starter tilfeldigheten. Et nytt tall gir en ny variant i samme stil. Samme seed og samme innstillinger gir alltid nøyaktig samme tegning.
 
 Noen algoritmer er ren matematikk eller følger et bilde. Der endrer seed ingenting, og programmet sier fra om det.
@@ -212,6 +213,7 @@ Bildet blir til kryss som i broderi, med ett lag per farge. Hver farge kan ha si
 - **Tone:** Mørke områder får mange streker. Er tegningen for mørk, øk [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for blek, øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
 - **Kontroll:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bak strekene av og på. Det samme gjør [[Vis bildet under (kun skjerm)]] i innstillingene. Tegningen endres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Inverter** gir hvite streker på svart papir. Bruk da en hvit gelpenn eller en annen dekkende penn.
+- **Fjern:** [[✕ Fjern bildet]] tar bildet bort fra arket og fra lageret på enheten. Bildefilen din røres ikke.
 
 ### Rett opp et skjevt foto {#rettopp}
 
