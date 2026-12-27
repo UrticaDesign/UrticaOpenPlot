@@ -29,7 +29,7 @@ const PAIRS = { auto: null, '3:5': [3, 5], '5:8': [5, 8], '8:13': [8, 13], '13:2
 export const meta = {
   id: 'cones',
   name: 'Kongler',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av kongla» bestemmer i stedet
   usesImage: photo,

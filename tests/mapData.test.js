@@ -19,11 +19,11 @@ const geo = {
   ],
 };
 
-test('faste områder: bare storbyer og natur i Norge og Danmark, hver med sin høydefil', () => {
+test('faste områder: bare storbyer og natur i Norge og Danmark, hver med høyder, kartdata og bygninger', () => {
   const ids = MAP_PRESETS.map((p) => p.id).sort();
-  assert.deepEqual(ids, ['bergen', 'jotunheimen', 'kobenhavn', 'livo', 'lofoten', 'lysefjorden', 'oslo']);
-  const files = fs.readdirSync(new URL('../assets/maps/', import.meta.url)).filter((f) => f.endsWith('.dem.png')).map((f) => f.replace('.dem.png', '')).sort();
-  assert.deepEqual(files, ids);
+  assert.deepEqual(ids, ['anholt', 'bergen', 'jotunheimen', 'kobenhavn', 'laeso', 'livo', 'lofoten', 'lysefjorden', 'oslo', 'samso']);
+  const all = fs.readdirSync(new URL('../assets/maps/', import.meta.url));
+  for (const end of ['.dem.png', '.osm.json', '.byg.json']) assert.deepEqual(all.filter((f) => f.endsWith(end)).map((f) => f.replace(end, '')).sort(), ids, end);
   const place = GENERATORS.find((g) => g.meta.id === 'starMap').meta.params.find((p) => p.key === 'place');
   assert.deepEqual([...place.options].sort(), ['aarhus', 'bergen', 'custom', 'kobenhavn', 'kristiansand', 'livo', 'oslo', 'tromso', 'trondheim']);
 });
@@ -54,7 +54,7 @@ test('Gatekart tegner verneområder, data og punktmerker på egne lag', () => {
   const g = GENERATORS.find((x) => x.meta.id === 'streetMap');
   const L = g.generate({ params: defaultParams(g), mapData: map, boundsMm: b });
   const names = L.map((l) => l.name);
-  assert.ok(names.includes('Verneområder og data'), names.join());
+  assert.ok(names.includes('Natur, verneområder og data'), names.join());
   const pts = L.find((l) => l.name === 'Punkter');
   assert.equal(pts.polylines.length, 3);
   for (const kind of ['circle', 'cross', 'dot', 'square']) assert.ok(pointMarker(kind, 0, 0, 1).length >= 1);

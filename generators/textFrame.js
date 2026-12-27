@@ -73,7 +73,7 @@ export function fillVariables(str, p, lang = 'nb', date = new Date()) {
 }
 
 /** Skriftmotoren for valgt skrift: mål og polylinjer, med omriss (ringer) for skrift fra fil. */
-function fontEngine(p, fontData) {
+export function fontEngine(p, fontData) {
   const style = p.fontStyle || 'simplex';
   const fd = style === 'uploaded' ? fontData?.uploaded : style === 'hand' ? fontData?.hand : null;
   if (fd && fd.glyphs) {

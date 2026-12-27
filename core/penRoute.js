@@ -177,7 +177,7 @@ export function routeNetwork(polylines, { toleranceMm = 0.15, crossings = false,
 }
 
 /** Iterativ Hierholzer. Velger helst den kanten som svinger minst (jevnere strøk). */
-function hierholzer(start, edges, adj, used, nodes, smooth) {
+export function hierholzer(start, edges, adj, used, nodes, smooth) {
   const ptr = new Map();
   const stack = [{ v: start, e: -1, forward: true, dir: null }];
   const path = [];
@@ -239,7 +239,7 @@ function near(p, q, tol) {
   return Math.hypot(p[0] - q[0], p[1] - q[1]) <= tol;
 }
 
-function closestOnSegment(p, a, b) {
+export function closestOnSegment(p, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const L2 = dx * dx + dy * dy || 1e-12;
   const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
@@ -247,7 +247,7 @@ function closestOnSegment(p, a, b) {
   return { t, x, y, d: Math.hypot(p[0] - x, p[1] - y) };
 }
 
-function intersect(a, b, c, d) {
+export function intersect(a, b, c, d) {
   const r0 = b[0] - a[0], r1 = b[1] - a[1];
   const s0 = d[0] - c[0], s1 = d[1] - c[1];
   const den = r0 * s1 - r1 * s0;

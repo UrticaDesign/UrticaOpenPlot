@@ -16,20 +16,21 @@ const wrap = (a) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 /**
  * high og low: høyden over og under midten, i radier. box: hvor kantet profilen er (lavere er rundere). rows: plater i hver rad.
  * amb: hvor bredt porefeltet er (del av femdelen). knob: størrelsen på knutene (del av platen).
- * spines: len (radier), w (halv bredde), shape, even (like lange overalt), extra (små pigger mellom). bare: vises uten pigger fra start.
+ * spines: len (radier), w (halv bredde), shape, even (like lange overalt), lean (hvor mye naboer heller samme vei), bend, cover
+ *   (korte pigger mellom de lange: [avstand, lengde mot de lange, halv bredde]), scales (korte, flate pigger rundt hver lang). bare: vises uten pigger fra start.
  * plan: 'round', 'heart', 'oval' eller 'dollar'. petals: [lengde, bredde]. view: hvor skrått skallet sees (0 = rett ovenfra)
  */
 export const URCHINS = {
-  green: { high: 0.6, low: 0.42, box: 0.86, rows: 15, amb: 0.42, knob: 0.62, pores: 5, view: 38, spines: { len: 0.5, w: 0.022, even: true, extra: true } },
-  edible: { high: 0.88, low: 0.62, box: 0.9, rows: 21, amb: 0.4, knob: 0.5, pores: 3, view: 62, spines: { len: 0.24, w: 0.014, even: true, extra: true } },
-  diadema: { high: 0.52, low: 0.42, box: 0.86, rows: 12, amb: 0.26, knob: 0.72, pores: 3, view: 58, spines: { len: 3, w: 0.022, up: 0.25 } },
-  pencil: { high: 0.68, low: 0.6, box: 0.9, rows: 7, amb: 0.17, knob: 1.02, pores: 1, view: 56, spines: { len: 2.1, w: 0.062, shape: 'blunt', ridges: 5, one: true, extra: true } },
-  slate: { high: 0.62, low: 0.46, box: 0.88, rows: 8, amb: 0.3, knob: 1.1, pores: 4, view: 48, spines: { len: 1.5, w: 0.13, shape: 'blunt', stripes: 3, one: true, extra: true } },
-  tylocidaris: { high: 0.66, low: 0.58, box: 0.9, rows: 6, amb: 0.15, knob: 1.3, pores: 1, view: 60, fossil: true, spines: { len: 0.95, w: 0.17, shape: 'club', ridges: 6, one: true, top: true } },
-  heart: { plan: 'heart', high: 0.62, low: 0.42, box: 0.72, rows: 13, amb: 0.36, knob: 0.3, petals: [0.62, 0.15], groove: 0.13, view: 14, spines: { len: 0.3, swept: true, hair: true } },
-  micraster: { plan: 'heart', high: 0.6, low: 0.36, box: 0.76, rows: 14, amb: 0.34, knob: 0.3, petals: [0.66, 0.095], groove: 0.09, view: 16, fossil: true, plates: true, bare: true, spines: { len: 0.2, swept: true, hair: true } },
-  echinocorys: { plan: 'oval', high: 1.02, low: 0.14, box: 0.8, rows: 15, amb: 0.36, knob: 0.26, view: 64, fossil: true, plates: true, bare: true, spines: { len: 0.13, hair: true } },
-  dollar: { plan: 'dollar', high: 0.15, low: 0.03, box: 0.62, rows: 8, amb: 0.5, knob: 0.2, petals: [0.58, 0.13], holes: true, view: 10, bare: true, spines: { len: 0.05, hair: true } },
+  green: { high: 0.6, low: 0.42, box: 0.86, rows: 15, amb: 0.42, knob: 0.62, pores: 5, view: 38, spines: { len: 0.4, w: 0.021, even: true, lean: 0.55, bend: 0.05, cover: [0.115, 0.55, 0.012] } },
+  edible: { high: 0.88, low: 0.62, box: 0.9, rows: 21, amb: 0.4, knob: 0.5, pores: 3, view: 62, spines: { len: 0.17, w: 0.0135, shape: 'peg', even: true, lean: 0.22, bend: 0.03, cover: [0.075, 0.8, 0.009] } },
+  diadema: { high: 0.52, low: 0.42, box: 0.86, rows: 12, amb: 0.26, knob: 0.72, pores: 3, view: 58, spines: { len: 3, w: 0.024, up: 0.25, lean: 0.3, bend: 0.035, cover: [0.16, 0.13, 0.006] } },
+  pencil: { high: 0.68, low: 0.6, box: 0.9, rows: 7, amb: 0.17, knob: 1.02, pores: 1, view: 56, spines: { len: 2.1, w: 0.06, shape: 'blunt', thorns: 3, one: true, lean: 0.24, bend: 0.03, scales: true } },
+  slate: { high: 0.62, low: 0.46, box: 0.88, rows: 8, amb: 0.3, knob: 1.1, pores: 4, view: 48, spines: { len: 1.35, w: 0.135, shape: 'paddle', stripes: 3, facet: true, one: true, lean: 0.2, bend: 0.03, scales: true } },
+  tylocidaris: { high: 0.66, low: 0.58, box: 0.9, rows: 6, amb: 0.15, knob: 1.3, pores: 1, view: 60, fossil: true, spines: { len: 0.95, w: 0.17, shape: 'club', thorns: 5, one: true, lean: 0.16, bend: 0.03, top: true } },
+  heart: { plan: 'heart', high: 0.62, low: 0.42, box: 0.72, rows: 13, amb: 0.36, knob: 0.3, petals: [0.62, 0.15], groove: 0.13, view: 14, spines: { len: 0.3, swept: true, hair: true, lean: 0.9, bend: 0.22 } },
+  micraster: { plan: 'heart', high: 0.6, low: 0.36, box: 0.76, rows: 14, amb: 0.34, knob: 0.3, petals: [0.66, 0.095], groove: 0.09, view: 16, fossil: true, plates: true, bare: true, spines: { len: 0.17, swept: true, hair: true, lean: 0.6, bend: 0.16 } },
+  echinocorys: { plan: 'oval', high: 1.02, low: 0.14, box: 0.8, rows: 15, amb: 0.36, knob: 0.26, view: 64, fossil: true, plates: true, bare: true, spines: { len: 0.11, hair: true, lean: 0.7, bend: 0.12 } },
+  dollar: { plan: 'dollar', high: 0.15, low: 0.03, box: 0.62, rows: 8, amb: 0.5, knob: 0.2, petals: [0.58, 0.13], holes: true, view: 10, bare: true, spines: { len: 0.05, hair: true, lean: 0.8, bend: 0.1 } },
 };
 export const URCHIN_VIEWS = ['species', 'top', 'side', 'under', 'tilted'];
 const VIEWS = { top: 0, side: 90, under: 180, tilted: 42 };
@@ -269,8 +270,11 @@ export function urchin(kind, { mm = 60, level = 3, dressed = 'species', view = '
     if (gone || !dressedAt(phi, v)) return false;
     const base = point(phi, v);
     const n = normal(phi, v);
-    const loose = natural * (spines.even ? 0.42 : spines.shape === 'club' ? 0.16 : 0.13);
-    let d = [n[0] + j1 * loose, n[1] + j2 * loose, n[2]];
+    // Naboer heller samme vei, i flokker, slik piggene står når dyret lever
+    const flock = (spines.lean ?? 0) * (0.35 + 0.65 * Math.min(1.5, natural));
+    const [f1, f2] = [noise.simplex2(base[0] * 2.1 + salt, base[1] * 2.1 + base[2]), noise.simplex2(base[0] * 2.1 - base[2], base[1] * 2.1 + salt + 90)];
+    const loose = natural * (spines.even ? 0.3 : spines.shape === 'club' ? 0.16 : 0.13);
+    let d = [n[0] + j1 * loose + f1 * flock, n[1] + j2 * loose + f2 * flock, n[2]];
     // Sjømusene har piggene kjemmet bakover, og de lange piggene reiser seg litt
     if (spines.swept) d = look([0, 1.7, 0.42]).map((q, i) => q + n[i] * 0.55 + (i < 2 ? d[i] - n[i] : 0) * 2);
     if (spines.up) d = look([0, 0, spines.up]).map((q, i) => q + d[i]);
@@ -278,8 +282,21 @@ export function urchin(kind, { mm = 60, level = 3, dressed = 'species', view = '
     const far = size * (1 + (j3 - 0.5) * 0.3 * Math.min(1.5, natural));
     const tip = base.map((q, i) => q + (d[i] / l) * far);
     if (n[2] < -0.75) return true; // helt på baksiden synes de ikke
-    parts.push(...spine(base, tip, { w, z: n[2] < 0 ? base[2] - 2 : base[2] + (d[2] / l) * far * 0.4 + 2, shape: spines.shape, stripes: level > 1 ? spines.stripes : 0, ridges: level > 2 ? spines.ridges : 0, mm, fantasy: form === 'twigs' || form === 'curls' ? fantasy : 0, form, rng, ...options }));
+    parts.push(...spine(base, tip, { w, z: n[2] < 0 ? base[2] - 2 : base[2] + (d[2] / l) * far * 0.4 + 2, shape: spines.shape, stripes: level > 1 ? spines.stripes : 0, thorns: level > 2 ? spines.thorns : 0, facet: spines.facet && level > 1 ? j1 * 0.45 : 0, bend: (spines.bend ?? 0) * (f2 * 1.4 + j2 * 0.6) * (0.4 + 0.6 * Math.min(1.5, natural)), mm, fantasy: form === 'twigs' || form === 'curls' ? fantasy : 0, form, rng, ...options }));
     return true;
+  };
+  /** De korte piggene hos piggkråkeboller ligger flatt som skjell rundt festet til de lange. */
+  const scale = (k) => {
+    if (dice() < missing || !dressedAt(k.phi, k.v) || normal(k.phi, k.v)[2] < 0.05) return;
+    const r = cell * wide * 0.17 * (0.85 + 0.3 * dice());
+    if (r * mm < 0.45) return;
+    const turn = dice() * TAU;
+    const p = point(k.phi, k.v);
+    const ring = Array.from({ length: 7 }, (_, i) => {
+      const t = turn + ((i % 6) / 6) * TAU;
+      return point(k.phi + (r / wide) * Math.cos(t), k.v + (r / around(k.phi)) * Math.sin(t)).slice(0, 2);
+    });
+    parts.push({ ring, z: 1 + p[2] * 0.1, key: 'spines', lines: r * mm > 1 ? [['fine', [[mix(p[0], ring[0][0], 0.6), mix(p[1], ring[0][1], 0.6)], [mix(p[0], ring[3][0], 0.4), mix(p[1], ring[3][1], 0.4)]]]] : [] });
   };
   if (spines.hair) {
     // Korte, tynne pigger tett i tett. Avstanden på arket bestemmer hvor mange.
@@ -303,9 +320,21 @@ export function urchin(kind, { mm = 60, level = 3, dressed = 'species', view = '
         }
       }
     }
-  } else for (const k of knobs) {
+  } else {
+    const plates = wear !== 'bare' && spines.cover;
+    if (plates) {
+      // Korte pigger mellom de lange, tettest mulig uten at strekene flyter sammen
+      const [step0, size, w] = spines.cover;
+      const step = Math.max(step0, ((level > 2 ? 2.4 : 4) * gap) / mm);
+      for (let phi = first; phi < last; phi += step) {
+        const n = Math.round((TAU * around(phi)) / step);
+        for (let i = 0; i < n; i++) poke(phi + (dice() - 0.5) * step * 0.7, ((i + (dice() - 0.5) * 0.8) / n) * TAU, longest * size * (0.6 + 0.6 * dice()), w);
+      }
+    }
+    for (const k of knobs) {
     // Tette rader tynnes ut, så strekene ikke ligger oppå hverandre på arket
     const lat = 0.45 + 0.55 * Math.sin(k.phi);
+    if (k.small && spines.scales) { scale(k); continue; }
     const far = k.small ? longest * (spines.shape ? 0.09 : 0.3) + 0.09 : longest * (spines.even ? 0.72 + 0.28 * lat : lat) * (k.amb ? 0.85 : 1) * (k.big ? 1 : 0.62);
     const drop = k.small ? cell * mm < 5 || level < 3 : !k.big && (level < 2 || cell * mm < 2.2);
     const club = spines.top ? clamp((Math.PI * 0.66 - k.phi) * 2, 0.25, 1) : 1;
@@ -316,6 +345,7 @@ export function urchin(kind, { mm = 60, level = 3, dressed = 'species', view = '
       if (k.r * mm > 0.9) ring('knobs', k.phi, k.v, k.r * 0.42);
       if (k.r * mm > 2.4) ring('fine', k.phi, k.v, k.r * 0.6);
     }
+  }
   }
   parts.push({ ring: resample(outline, 0.012), z: 0, round: true, holes, lines, facing: scene.facing, body: true, base });
   return parts;

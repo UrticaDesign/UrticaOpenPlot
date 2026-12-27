@@ -12,10 +12,10 @@ import { createRng } from '../core/prng.js';
 import { cutAway } from '../core/woodDetails.js';
 
 const LABELS = {
-  jay: 'Nøtteskrike: blå, stripet dekkfjær', magpie: 'Skjære: lang håndsvingfjær med hvitt felt', woodpigeon: 'Ringdue: halefjær med mørkt bånd', woodpecker: 'Flaggspett: svart med hvite flekker',
-  greenwoodpecker: 'Grønnspett: grønn og svart med hvite bånd', goldfinch: 'Stillits: gult vingebånd', mallard: 'Stokkand: blått vingespeil', pheasant: 'Fasan: lang, spiss halefjær med tverrbånd',
-  tawnyowl: 'Kattugle: brede bånd og myk kant', eagleowl: 'Hubro: bånd og kam på forkanten', buzzard: 'Musvåk: innsnitt i fanen og mørk ende', peacock: 'Påfugl: løse stråler og øye',
-  ostrich: 'Struts: løs og bølgende', down: 'Ærfugl: dun uten fane', microraptor: 'Microraptor: dinosaur med svingfjær', caudipteryx: 'Caudipteryx: dinosaur med båndet halefjær', mixed: 'Ulike fjær på samme ark',
+  jay: 'Nøtteskrike (Garrulus glandarius): blå, stripet dekkfjær', magpie: 'Skjære (Pica pica): lang håndsvingfjær med hvitt felt', woodpigeon: 'Ringdue (Columba palumbus): halefjær med mørkt bånd', woodpecker: 'Flaggspett (Dendrocopos major): svart med hvite flekker',
+  greenwoodpecker: 'Grønnspett (Picus viridis): grønn og svart med hvite bånd', goldfinch: 'Stillits (Carduelis carduelis): gult vingebånd', mallard: 'Stokkand (Anas platyrhynchos): blått vingespeil', pheasant: 'Fasan (Phasianus colchicus): lang, spiss halefjær med tverrbånd',
+  tawnyowl: 'Kattugle (Strix aluco): brede bånd og myk kant', eagleowl: 'Hubro (Bubo bubo): bånd og kam på forkanten', buzzard: 'Musvåk (Buteo buteo): innsnitt i fanen og mørk ende', peacock: 'Påfugl (Pavo cristatus): løse stråler og øye',
+  ostrich: 'Struts (Struthio camelus): løs og bølgende', down: 'Ærfugl (Somateria mollissima): dun uten fane', microraptor: 'Microraptor gui: dinosaur med svingfjær', caudipteryx: 'Caudipteryx zoui: dinosaur med båndet halefjær', mixed: 'Ulike fjær på samme ark',
 };
 const FORMS = { curl: 'Endene ruller seg til spiraler', fern: 'Fanen deler seg som et bregneblad', flame: 'Fjæren slår som en flamme', eyes: 'Påfugløyne i fanen' };
 const drawnMany = (p) => !isPhoto(p) && p.count > 1;
@@ -33,7 +33,7 @@ const mixedColors = (p) => p.species === 'mixed' && p.manyColors;
 export const meta = {
   id: 'feathers',
   name: 'Fjær',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av fjæren» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,
@@ -64,6 +64,8 @@ export const meta = {
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: FEATHER_FANTASIES, labels: FORMS, default: 'curl', showIf: (p) => isShaped(p) && p.fantasy > 0 },
 
+    { key: 'look', label: 'Tegnemåte', type: 'select', options: ['natural', 'simple'], labels: { natural: 'Naturtro: fanen i små knipper, med ujevne ender og myke dun', simple: 'Enkel: jevne stråler og helt omriss' }, default: 'natural', showIf: (p) => isShaped(p) && Number(p.detail) > 1 },
+
     ...lightFields(),
 
     { type: 'heading', label: 'Form på fjæren' },
@@ -88,6 +90,9 @@ const PARTS = ['main', 'barbs', 'dark', 'gleam', 'down'];
 const RAD = Math.PI / 180;
 const spin = (a, [x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
+/** Oppsett som er lagret før «Tegnemåte» kom, tegnes som før. */
+export const upgradeParams = (params) => (params.look === undefined ? { ...params, look: 'simple' } : params);
+
 function make(p, b, { alone }) {
   const seed = Math.round(p.featherVariation) * 59;
   const n = alone ? 1 : Math.round(p.count);
@@ -95,7 +100,7 @@ function make(p, b, { alone }) {
   const kindOf = (i) => (p.species === 'mixed' ? FEATHER_KINDS[(i * 5 + Math.round(p.featherVariation) - 1) % FEATHER_KINDS.length] : p.species);
   const one = (i, size, quick) => feather(kindOf(i), {
     size, level: quick ? 1 : Number(p.detail), barbMm: quick ? size / 25 : p.barbMm, natural: p.naturalPct / 100, worn: p.wornPct / 100, bend: p.bendDeg * RAD, wide: p.widePct / 100,
-    fluff: p.fluffPct / 100, dense: Math.round(p.dense), fantasy: p.fantasy / 100, form: p.fantasyForm, rng: createRng(seed + i * 17), noise: createNoise(seed + i * 17),
+    look: quick ? 'simple' : p.look, fluff: p.fluffPct / 100, dense: Math.round(p.dense), fantasy: p.fantasy / 100, form: p.fantasyForm, rng: createRng(seed + i * 17), noise: createNoise(seed + i * 17),
   });
   // Grove utgaver med lengde 1 sier hvor stor plass hver fjær tar. Dunene stikker litt lenger ut enn omrisset.
   const rough = Array.from({ length: n }, (_, i) => one(i, 1, true));

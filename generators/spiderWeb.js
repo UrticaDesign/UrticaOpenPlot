@@ -18,7 +18,7 @@ const dewy = (p) => p.dew !== 'none' && !(photo(p) && p.dew === 'photo');
 export const meta = {
   id: 'spiderWeb',
   name: 'Edderkoppnett',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av nettet» bestemmer i stedet
   usesImage: photo,
   wholeSheet: grows,

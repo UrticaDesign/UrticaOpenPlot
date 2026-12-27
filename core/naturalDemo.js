@@ -1,17 +1,29 @@
 // core/naturalDemo.js
-// Testbilder av stein, vann, barkbillespor, lav, skjell, fjær og skjeletter, regnet ut av programmet selv (ingen foto, ingen kilder å klarere). Fasiten følger med.
+// Testbilder av stein, vann, barkbillespor, lav, skjell, fjær, skjeletter, marmorert papir, klisterpapir, shibori, ådring, malt marmor og blekk-klatter, regnet ut av programmet selv (ingen foto, ingen kilder å klarere). Fasiten følger med.
 
+import { bark } from './bark.js';
 import { beetleTracks } from './beetleTracks.js';
 import { paint, strokes } from './cutDemo.js';
 import { feather, placeFeather } from './feathers.js';
+import { capBelow } from './gills.js';
+import { placeMotif } from './motifs.js';
+import { marbleMoves, sprinkle } from './combs.js';
+import { grainField } from './graining.js';
+import { drag, pasteStrokes, wetPaste } from './pastePaper.js';
+import { marbleField } from './paintedMarble.js';
 import { fillMask } from './leafDemo.js';
 import { lichens } from './lichens.js';
+import { dropParents, dropRing } from './marbling.js';
+import { addBlot, addDrips, blotField } from './inkBlot.js';
+import { heightField, levelRings, regionsOf } from './heightField.js';
 import { createNoise } from './noise.js';
 import { createRng } from './prng.js';
 import { layered, marble, pebbles } from './rock.js';
 import { placeShell, shell } from './shells.js';
 import { urchin } from './seaUrchins.js';
+import { dyeing } from './shibori.js';
 import { skeleton } from './skeletons.js';
+import { succulent } from './succulents.js';
 import { drops, reflection } from './water.js';
 import { cutAway } from './woodDetails.js';
 
@@ -32,7 +44,26 @@ export const NATURAL_DEMOS = {
   dinoSkull: { seed: 5, light: [104, 88, 70], dark: [226, 210, 178], ink: [70, 50, 34], inkW: 2.2, grain: 8, draw: (b) => bones(b, 'trex', 'skull'), shapes: 'sets' },
   frogBones: { seed: 6, light: [64, 72, 76], dark: [230, 220, 196], ink: [70, 56, 44], inkW: 1.4, grain: 4, draw: (b) => bones(b, 'frog', 'whole'), shapes: 'sets' },
   urchinTest: { seed: 7, light: [58, 74, 84], dark: [214, 170, 160], ink: [96, 52, 58], inkW: 1.8, grain: 4, draw: (b, q) => oneUrchin(b, 'edible', q), shapes: 'sets' },
+  oakBark: { seed: 6, light: [150, 134, 116], dark: [52, 42, 36], grain: 9, draw: (b, q) => barkSpot(b, 'oak', 26, q), shapes: 'sets' },
+  pineBark: { seed: 4, light: [64, 44, 36], dark: [190, 128, 94], grain: 8, draw: (b, q) => barkSpot(b, 'pine', 34, q), shapes: 'sets' },
+  rosette: { seed: 5, light: [74, 62, 52], dark: [156, 188, 160], ink: [52, 82, 66], inkW: 2.2, grain: 5, draw: (b, q) => onePlant(b, 'echeveria', q), shapes: 'sets' },
+  pearCactus: { seed: 5, light: [226, 214, 194], dark: [112, 150, 96], ink: [48, 76, 44], inkW: 2.2, grain: 5, draw: (b, q) => onePlant(b, 'pear', q), shapes: 'sets' },
+  capGills: { seed: 4, light: [54, 62, 46], dark: [226, 204, 178], ink: [120, 84, 64], inkW: 1.8, grain: 4, draw: (b, q) => oneCap(b, 'waxcap', q), shapes: 'sets' },
+  capRibs: { seed: 7, light: [58, 60, 44], dark: [232, 178, 72], ink: [142, 90, 24], inkW: 2.2, grain: 4, draw: (b, q) => oneCap(b, 'chanterelle', q), shapes: 'sets' },
   sandDollar: { seed: 8, light: [168, 140, 104], dark: [232, 226, 212], ink: [92, 78, 62], inkW: 1.8, grain: 7, draw: (b, q) => oneUrchin(b, 'dollar', q), shapes: 'sets' },
+  whiteMarble: { seed: 6, light: [232, 230, 224], dark: [120, 122, 128], ink: [128, 130, 136], inkW: 1.6, grain: 6, draw: (b, q) => veined(b, 'white', q), shapes: 'sets' },
+  darkMarble: { seed: 3, light: [40, 38, 38], dark: [206, 168, 92], ink: [198, 160, 88], inkW: 1.8, grain: 6, draw: (b, q) => veined(b, 'blackGold', q), shapes: 'sets' },
+  screenBlot: { seed: 5, light: [255, 255, 255], dark: [12, 12, 14], grain: 0, calm: true, draw: (b, q) => inked(b, 'drop', q), shapes: 'sets' },
+  paperBlot: { seed: 11, light: [240, 235, 222], dark: [34, 36, 46], grain: 9, tint: 0.5, draw: (b, q) => inked(b, 'run', q), shapes: 'sets' },
+  photoBlot: { seed: 8, light: [226, 216, 196], dark: [52, 46, 52], grain: 8, lamp: 0.62, tint: 0.35, draw: (b, q) => inked(b, 'fold', q), shapes: 'sets' },
+  paintedPine: { seed: 4, light: [214, 170, 108], dark: [120, 74, 36], ink: [118, 72, 36], inkW: 1.8, grain: 7, draw: (b, q) => painted(b, 'pine', q), shapes: 'sets' },
+  paintedOak: { seed: 7, light: [204, 164, 104], dark: [120, 84, 44], ink: [112, 78, 42], inkW: 1.8, grain: 7, draw: (b, q) => painted(b, 'oakFlakes', q), shapes: 'sets' },
+  marbledPaper: { seed: 6, light: [236, 224, 200], dark: [46, 70, 104], ink: [150, 60, 50], inkW: 1.2, grain: 6, draw: (b, q) => paper(b, 'nonpareil', q), shapes: 'sets' },
+  turkishPaper: { seed: 9, light: [228, 214, 190], dark: [150, 58, 48], ink: [70, 40, 36], inkW: 1.2, grain: 6, draw: (b, q) => paper(b, 'stone', q), shapes: 'sets' },
+  foldedCloth: { seed: 5, light: [232, 234, 236], dark: [38, 58, 110], grain: 8, cloud: 0.06, tint: 0.25, draw: (b, q) => cloth(b, { kind: 'itajime', size: 74, gap: 6, clampBy: 'none' }, q), shapes: 'sets' },
+  poleCloth: { seed: 12, light: [232, 234, 236], dark: [38, 58, 110], grain: 8, cloud: 0.06, tint: 0.25, draw: (b, q) => cloth(b, { kind: 'arashi', size: 90, gap: 13 }, q), shapes: 'sets' },
+  combedPaste: { seed: 3, light: [66, 92, 128], dark: [66, 92, 128], ink: [226, 220, 202], inkW: 5, grain: 6, cloud: 0.06, draw: (b, q) => paste(b, 'waves', q), shapes: 'sets' },
+  basketPaste: { seed: 8, light: [150, 70, 56], dark: [150, 70, 56], ink: [236, 222, 196], inkW: 5, grain: 6, cloud: 0.06, draw: (b, q) => paste(b, 'basket', q), shapes: 'sets' },
 };
 
 function tracks(b, kind, o) {
@@ -55,12 +86,66 @@ function oneFeather(b, kind, o) {
   return { main: [...q.main, ...q.dark, ...q.gleam], veins: loose ? q.barbs : q.down, sets: [[q.ring]] };
 }
 
+function barkSpot(b, kind, size, q) {
+  const r = bark(b, { kind, size, deep: 0.5, fine: 2, marks: 0, level: 1, natural: 0.5, fantasy: 0, ...q });
+  return { main: r.main, sets: r.cells };
+}
+
+/** Ett motiv midt i bildet. sets: feltene som farges. */
+function centred(b, q, edge, sets) {
+  const out = {};
+  placeMotif(out, { ...q, sets }, edge, { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w * 0.86, h: b.h * 0.86 });
+  return out;
+}
+function onePlant(b, kind, q) {
+  const { main, cells } = succulent(kind, { mm: b.h * 0.86, level: 1, tilt: 0, natural: 0.4, size: 1, ribs: 0, swirl: 0, flowers: 0, spineMm: 5, ...q });
+  const got = centred(b, { main }, main, cells.map(([ring]) => ring));
+  return { ...got, sets: got.sets.map((r) => [r]) };
+}
+function oneCap(b, kind, q) {
+  const { main, gills, short, stem, body } = capBelow(kind, { mm: b.h * 0.86, level: 2, dense: 0.7, natural: 0.4, ...q });
+  const got = centred(b, { main, veins: [...gills, ...short, ...stem] }, main, [body.cap]);
+  return { ...got, sets: got.sets.map((r) => [r]) };
+}
+
 function oneUrchin(b, kind, { rng, noise }) {
   const r = Math.min(b.w, b.h) * 0.41;
   const body = urchin(kind, { mm: r, level: 2, dressed: 'bare', view: 'top', rng, noise }).find((q) => q.body);
   const go = (l) => l.map(([x, y]) => [b.x + b.w / 2 + x * r, b.y + b.h / 2 + y * r]);
   const by = (key) => body.lines.filter(([k]) => k === key).map(([, l]) => go(l));
   return { main: [go(body.ring), ...by('main')], veins: by('knobs'), sets: [[body.ring, ...body.holes].map(go)] };
+}
+
+/** En blekk-klatt på papir. */
+function inked(b, kind, { rng, noise }) {
+  const g = blotField(b);
+  addBlot(g, kind, { x: b.x + b.w / 2, y: b.y + b.h / 2, r: b.w * (kind === 'drop' ? 0.33 : 0.44), splash: 0.7, rough: 0.5, holes: 0.3, fantasy: 0, rng, noise });
+  if (kind === 'fold') addDrips(g, [b.x + b.w * 0.4, b.x + b.w * 0.6], { count: 2, length: 24, size: 1.6, rng });
+  const sets = regionsOf(levelRings({ ...g, data: g.data.map((v) => -v) }, 0, 0.4));
+  return { main: sets.flat(), sets };
+}
+
+/** En malt marmorplate. */
+function veined(b, kind, { rng, noise }) {
+  const got = marbleField({ W: b.w, H: b.h, kind, size: 1.3, width: 2.6, angle: 0.9, jag: 0.6, branch: 0.6, rng, noise });
+  return { main: [...got.bands, ...got.lines, ...got.fine], sets: got.rings.map((r) => [r]) };
+}
+
+/** En ådret plate. */
+function painted(b, grain, { rng, noise }) {
+  const { groups, marks } = grainField({ W: b.w, H: b.h, grain, line: 3.4, size: 1.6, wild: 0.8, contrast: 0.4, worn: 0.1, rng, noise });
+  return { main: [...groups[0], ...(grain === 'pine' ? marks : [])], sets: [] };
+}
+
+/** Marmorert papir i to farger. */
+function paper(b, pattern, { rng }) {
+  const drops = sprinkle(b, { size: 36, colors: 2, cover: 1.7, vary: 0.5, rng });
+  const moves = marbleMoves(pattern, b, { gap: 15, deep: 0.7, rng });
+  const flow = moves.length ? (q) => moves.reduce((r, f) => f(r), q) : null;
+  const rings = drops.map((_, i) => dropRing(drops, i, { flow, fine: 0.1 }));
+  const above = drops.map(() => []);
+  dropParents(drops).forEach((q, i) => q >= 0 && above[q].push(rings[i]));
+  return { main: rings, sets: drops.flatMap((d, i) => (d.color ? [] : [[rings[i], ...above[i]]])) };
 }
 
 function bones(b, kind, part) {
@@ -80,6 +165,17 @@ function bones(b, kind, part) {
 }
 
 /** Testbilde: { data, width, height, truth: { lines, rings } }, der tallene er piksler. */
+function paste(b, pattern, { rng, noise }) {
+  const [n, gap] = pattern === 'basket' ? [6, 5.6] : [7, 5.4];
+  const wet = wetPaste(b, 0.4);
+  const { strokes: drawn } = pasteStrokes(pattern, b, { W: n * gap, wave: pattern === 'basket' ? 4 : 18, long: 84, hand: 0.4, dream: 0, stampMm: 20, rng, noise });
+  return { main: drag(wet, drawn, Array.from({ length: n }, (_, i) => (i + 0.5 - n / 2) * gap))(), sets: [] };
+}
+function cloth(b, o, { rng, noise }) {
+  const dye = dyeing(o.kind, b, { ...o, hand: 0.4, mid: [b.x + b.w / 2, b.y + b.h / 2], rng, noise });
+  const sets = regionsOf(levelRings(heightField(b, 0.7, dye)[0], 0.5, 4));
+  return { main: sets.flat(), sets };
+}
 export function naturalDemo(kind = 'gneiss', width = 840, height = 840) {
   const o = NATURAL_DEMOS[kind] || NATURAL_DEMOS.gneiss;
   const [W, H] = [width, height];
@@ -99,8 +195,10 @@ export function naturalDemo(kind = 'gneiss', width = 840, height = 840) {
   const thin = kind === 'marble' ? strokes(big([...got.main, ...got.fine]), W, H, 1.1 * (W / 840)) : null;
   const ink = o.ink ? strokes(lines, W, H, o.inkW * (W / 840)) : null;
   return paint(`natural-${kind}`, o, W, H, (p, x, y) => {
-    const v = Math.max(on[p], thin ? thin[p] * 0.75 : 0);
-    const shade = 1 + 0.08 * noise.simplex2(x / 200, y / 200) + (o.cloud ?? 0.03) * noise.simplex2(x / 12, y / 12);
+    // tint: blekket er ujevnt mørkt. lamp: lyset faller fra øverst til venstre
+    const v = Math.max(on[p], thin ? thin[p] * 0.75 : 0) * (o.tint ? 1 - o.tint * (0.5 + 0.5 * noise.simplex2(x / 70, y / 70)) : 1);
+    const lamp = o.lamp ? 1 - o.lamp * ((x / W) * 0.6 + (y / H) * 0.4) ** 1.2 : 1;
+    const shade = o.calm ? 1 : lamp + 0.08 * noise.simplex2(x / 200, y / 200) + (o.cloud ?? 0.03) * noise.simplex2(x / 12, y / 12);
     return o.light.map((c, i) => {
       const base = c * (1 - v) + o.dark[i] * v;
       return (ink ? base * (1 - ink[p]) + o.ink[i] * ink[p] : base) * shade;
