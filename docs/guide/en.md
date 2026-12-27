@@ -51,6 +51,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | You want | Try |
 |---|---|
 | A calm, mathematical figure | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosettes and bands from old drawing machines | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
@@ -131,7 +134,12 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
-- **[[gen:harmonograph]]:** Small changes in the tuning give completely new figures.
+- **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
+- **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
+- **[[gen:roseEngine]]:** Choose [[Kamhjul]] first, then drag [[Bølger på kamhjulet]]. [[Rosetten vris]] decides whether the rings form a basket pattern, a swirl or arcs.
+- **[[gen:tideMachine]]:** Choose [[Slags tidevann]] and [[Fra dato (år-måned-dag)]]. The heights are examples and do not belong to a particular harbour. Never use them at sea.
+- **[[gen:eidophone]]:** Type [[Toner]] such as A4 C5 E5, or choose [[Leses fra lyden]] and upload a sound. High notes give more petals.
+- **[[gen:sandTable]]:** The whole drawing is one line with no pen lifts. Increase [[Avstand mellom sporene (mm)]] if the centre becomes too dark.
 - **[[gen:landscape]] and the other fictional worlds:** Change the seed until you like the place. Then adjust the details.
 - **[[gen:physarum]] and [[gen:reactionDiffusion]]:** These take a while to calculate. Find the look with low detail, and increase the detail at the end.
 - **[[gen:jigsaw]] and [[gen:calendar]]:** Can be placed as a layer on top of another design.
@@ -202,7 +210,7 @@ Open [[Bildejustering (beskjæring, bakgrunn, tone …)]] below the image.
 - **Crop** to the subject, so it fills the sheet.
 - **Background:** [[Fjern bakgrunn (papirtone, skygger)]] helps when the background is light and even.
 - **Tone:** Dark areas get many lines. If the drawing is too dark, increase [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. If it is too pale, increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Check:** [[Vis bildet under (kun skjerm)]] shows the photo faintly beneath the lines. It is not included in the file.
+- **Check:** The [[🖼 Vis bildet]] button by the drawing turns the photo behind the lines on and off. So does [[Vis bildet under (kun skjerm)]] in the settings. The drawing does not change, and the photo is not included in the SVG file.
 - **Inverting** gives white lines on black paper. Use a white gel pen or another opaque pen.
 
 ### Straighten a slanted photo {#rettopp}
@@ -256,6 +264,7 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 2. Set [[Minste avstand mellom linjene, i mørke områder (mm)|short]] so dark areas do not get too dense, and [[Største avstand mellom linjene, i lyse områder (mm)|short]] so light areas also get lines.
 3. Under [[Trådene går]], choose whether the threads between the patches of colour follow the contours, run hidden under darker colours or take the shortest way.
 4. Press [[🧵 Tråder]] below the drawing to see the threads as dashed lines, with their length. Press a thread to select it, or drag it to where it should go. You can also connect it to another patch or remove it.
+5. To bring in more of the image, press “Fine details” or “Very fine details” at the top of the settings. Then adjust with [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] and [[Detalj (fin ← → grov; mm per rute)|short]]. Fine details mean far more line, so use a thin pen and expect a longer plotting time.
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 

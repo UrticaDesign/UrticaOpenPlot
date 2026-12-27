@@ -25,7 +25,7 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 
 ## Hva programmet gjør
 
-- **117 algoritmer i 20 grupper og 8 områder:** matematiske kurver, tegnemaskiner og pendler, geometriske mønstre og
+- **132 algoritmer i 33 grupper og 8 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
   fliser (blant annet Schotter, Truchet, keltiske knuter og labyrinter), optiske effekter, støy og flyt,
   vekst og naturprosesser, naturmønstre (treverk, blader, skjell, stein, vann og mer), fysikk, 3D-former, bilde til strek (konturer, skravering, punkter, én
   sammenhengende linje, sammenhengende skisse der hver farge er én linje), kart og stjernehimmel fra ekte data (blant annet verdenskart, orienteringskart,

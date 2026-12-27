@@ -51,6 +51,9 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Du vill ha | Prova |
 |---|---|
 | En lugn, matematisk figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosetter och band från gamla ritmaskiner | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipser, förstorade kopior och vågor från gamla instrument | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Ljud, vibration och vätskor som mönster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ett mönster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Något organiskt | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årsringar i en trädstam eller en planka | [[gen:wood]] |
@@ -131,7 +134,12 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar.
 - **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
 - **Ljus och skugga i naturmönstren:** Tryck på ”☀ Ljus” på teckningen och dra solen dit ljuset ska komma ifrån. Nära mitten står ljuset högt, och längs cirkeln är det lågt. Skuggan får ett eget lager. Den fungerar för musslor och snäckor, fjädrar, skelett, sjöborrar och sjöstjärnor, kottar, vinterståndare, lök och kål, gatsten, rullsten, torr lera, barkborrespår, lav, blad, träd, ringar och krusningar i vatten, och för egna foton av de flesta av dem.
-- **[[gen:harmonograph]]:** Små ändringar i stämningen ger helt nya figurer.
+- **[[gen:harmonograph]]:** Välj [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] för att få öglor som en rosett. Små ändringar i stämningen ger helt nya figurer.
+- **[[gen:hootNanny]]:** Varje maskin har samma delar som den riktiga. Byt [[Tenner på hjul 1]] och [[Tenner på hjul 2]] för att få en ny figur. Vissa kugghjul behöver många varv innan linjen sluts. Öka [[Flest runder]] om linjen slutar för tidigt.
+- **[[gen:roseEngine]]:** Välj [[Kamhjul]] först, och dra sedan i [[Bølger på kamhjulet]]. [[Rosetten vris]] avgör om ringarna bildar rutmönster, virvel eller bågar.
+- **[[gen:tideMachine]]:** Välj [[Slags tidevann]] och [[Fra dato (år-måned-dag)]]. Höjderna är exempel och gäller inte en viss hamn. Använd dem aldrig till sjöss.
+- **[[gen:eidophone]]:** Skriv [[Toner]] som A4 C5 E5, eller välj [[Leses fra lyden]] och ladda upp ett ljud. Höga toner ger fler blad.
+- **[[gen:sandTable]]:** Hela teckningen är en enda linje utan pennlyft. Öka [[Avstand mellom sporene (mm)]] om mitten blir för mörk.
 - **[[gen:landscape]] och de andra påhittade världarna:** Byt seed tills du gillar platsen. Justera sedan detaljerna.
 - **[[gen:physarum]] och [[gen:reactionDiffusion]]:** Tar tid att beräkna. Hitta uttrycket med låg detalj, och öka detaljen till sist.
 - **[[gen:jigsaw]] och [[gen:calendar]]:** Kan läggas som lager ovanpå en annan design.
@@ -202,7 +210,7 @@ Bilden blir till kors som i broderi, med ett lager per färg. Varje färg kan ha
 - **Beskär** till motivet så att det fyller arket.
 - **Bakgrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjälper när bakgrunden är ljus och jämn.
 - **Ton:** Mörka områden får många streck. Är teckningen för mörk, öka [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Är den för blek, öka [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontroll:** [[Vis bildet under (kun skjerm)]] visar fotot svagt under strecken. Det kommer inte med i filen.
+- **Kontroll:** Knappen [[🖼 Vis bildet]] vid teckningen slår på och av fotot bakom strecken. Det gör även [[Vis bildet under (kun skjerm)]] i inställningarna. Teckningen ändras inte, och fotot kommer inte med i SVG-filen.
 - **Invertering** ger vita streck på svart papper. Använd då en vit gelpenna eller någon annan täckande penna.
 
 ### Räta upp ett snett foto {#rettopp}
@@ -256,6 +264,7 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 2. Ställ in [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så att mörka områden inte blir för täta, och [[Største avstand mellom linjene, i lyse områder (mm)|short]] så att även ljusa områden får linjer.
 3. Välj under [[Trådene går]] om trådarna mellan färgfläckarna ska följa konturerna, gå dolda under mörkare färger eller ta den kortaste vägen.
 4. Tryck på [[🧵 Tråder]] under teckningen för att se trådarna streckade, med längd. Tryck på en tråd för att välja den, eller dra den dit den ska gå. Du kan också koppla den till en annan fläck eller ta bort den.
+5. Vill du ha med mer av bilden, tryck på ”Fina detaljer” eller ”Mycket fina detaljer” överst i inställningarna. Justera sedan med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] och [[Detalj (fin ← → grov; mm per rute)|short]]. Fina detaljer ger mycket mer streck, så använd en tunn penna och räkna med längre plottningstid.
 
 Panelen visar om varje lager är en sammanhängande linje. Resultatet laddas ner som SVG. Vill du ha hela bilden som en linje utan korsningar, använd [[gen:tspArt]].
 

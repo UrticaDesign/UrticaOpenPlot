@@ -144,7 +144,7 @@ test('kartet over magnetpendelen gir ett lag for hver magnet, og dekker arket', 
 });
 
 test('linjer skjæres rent av i en sirkel, og rader foran skjuler de bak', () => {
-  const [cut] = clipToCircle([[[-10, 0], [10, 0]]], 0, 0, 5).length ? clipToCircle([[[-10, 0], [0, 0], [10, 0]]], 0, 0, 5) : [];
+  const [cut] = clipToCircle([[[-10, 0], [0, 0], [10, 0]]], 0, 0, 5);
   assert.deepEqual(cut.map(([x]) => Math.round(x * 1e6) / 1e6), [-5, 0, 5]);
   assert.ok(closed(ring(0, 0, 5)));
   const flat = (y) => [0, 1, 2, 3].map((x) => [x, y]);
