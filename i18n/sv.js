@@ -7869,4 +7869,8 @@ export const SV = [
 "Håll lugna linjer isär",
 "En lugn dag blir alla linjer ungefär lika höga. Då sänks höjden på hela teckningen, så att linjerna inte flyter ihop.",
   "Välj dag och seismograf under ”Seismograf”, och tryck på ”Hämta mätningar”.",
+  "Vänd papperet efter teckningen",
+  "Breda teckningar får liggande ark, och höga får stående. Väljer du riktningen själv stängs detta av. Papperet vänds inte när du använder en cirkel, symmetri, flera kopior eller en utställningslayout.",
+  "Papperet har vänts till liggande, så att teckningen får bättre plats.",
+  "Papperet har vänts till stående, så att teckningen får bättre plats.",
 ];

@@ -7869,4 +7869,8 @@ export const DA = [
 "Hold rolige linjer fra hinanden",
 "På en rolig dag bliver alle linjerne omtrent lige høje. Så sænkes højden på hele tegningen, så linjerne ikke flyder sammen.",
   "Vælg dag og seismograf under «Seismograf», og tryk på «Hent målinger».",
+  "Vend papiret efter tegningen",
+  "Brede tegninger får liggende ark, og høje får stående. Vælger du selv retningen, slås dette fra. Papiret vender sig ikke, når du bruger en cirkel, symmetri, flere kopier eller en udstillingsopsætning.",
+  "Papiret er vendt til liggende, så tegningen får bedre plads.",
+  "Papiret er vendt til stående, så tegningen får bedre plads.",
 ];

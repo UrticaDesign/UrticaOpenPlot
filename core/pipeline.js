@@ -159,6 +159,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const shaped = !!globals.shapeType && globals.shapeType !== 'none';
   // Fliser og former kutter mønsteret med vilje, så der måles ikke lagene
   const measure = !tiles && !shaped;
+  // Til «Snu papiret etter tegningen»: designets egne mål, også når en form kutter det etterpå
+  fit.designExtents = measure ? fit.extents : [];
   const charcoal = []; // kullstrekene i hver kopi (Støttet kulltegning)
   const labels = [];
   const raws = [];
@@ -186,7 +188,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       inputs,
       renderSetup: setupRenderer(inputs, getGenerator, globals.uiLang || 'nb'),
       mapCtx,
-      extents: c === 0 && measure ? fit.extents : null,
+      extents: c === 0 && !tiles ? fit.designExtents : null,
       progress: (f) => report((c + f) / runs),
       collectOwnFill: plan ? plan.collects : ownFill,
       fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || !!plan?.knots,

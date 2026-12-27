@@ -7870,4 +7870,8 @@ export const KEYS = [
 "Hold rolige linjer fra hverandre",
 "På en rolig dag blir alle linjene omtrent like høye. Da senkes høyden på hele tegningen, så linjene ikke flyter sammen.",
   "Velg dag og seismograf under «Seismograf», og trykk «Hent målinger».",
+  "Snu papiret etter tegningen",
+  "Brede tegninger får liggende ark, og høye får stående. Velger du retningen selv, slås dette av. Papiret snur seg ikke når du bruker en sirkel, symmetri, flere kopier eller et utstillingsoppsett.",
+  "Papiret er snudd til liggende, så tegningen får bedre plass.",
+  "Papiret er snudd til stående, så tegningen får bedre plass.",
 ];

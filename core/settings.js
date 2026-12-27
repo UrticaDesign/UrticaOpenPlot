@@ -168,6 +168,8 @@ export const GLOBAL_SECTIONS = [
       { key: 'paperCustomWidthMm', label: 'Eget format: bredde (mm)', type: 'range', min: 30, max: 1000, step: 1, default: 210, showIf: { paperFormat: 'custom' } },
       { key: 'paperCustomHeightMm', label: 'Eget format: høyde (mm)', type: 'range', min: 30, max: 1000, step: 1, default: 297, showIf: { paperFormat: 'custom' } },
       { key: 'orientation', label: 'Orientering', type: 'select', options: ['portrait', 'landscape'], labels: { portrait: 'Stående', landscape: 'Liggende' }, default: 'portrait' },
+      // Av som standard, så eldre oppsett og lenker åpnes slik de var. Nye tegninger starter med den på (freshGlobals i sketch.js)
+      { key: 'autoPaper', label: 'Snu papiret etter tegningen', type: 'checkbox', default: false, help: 'Brede tegninger får liggende ark, og høye får stående. Velger du retningen selv, slås dette av. Papiret snur seg ikke når du bruker en sirkel, symmetri, flere kopier eller et utstillingsoppsett.' },
       { key: 'linkMargins', label: 'Koble marger', type: 'checkbox', default: true },
       { key: 'marginTopMm', label: 'Marg topp (mm)', type: 'range', min: 0, max: 120, step: 0.5, default: 20 },
       { key: 'marginRightMm', label: 'Marg høyre (mm)', type: 'range', min: 0, max: 120, step: 0.5, default: 20, showIf: { linkMargins: false } },

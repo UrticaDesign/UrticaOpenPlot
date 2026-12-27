@@ -83,6 +83,7 @@ import { isHexColor, safeColors, knownPlaces } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { MAP_SECTION } from './core/mapContext.js';
+import { paperTurn, turnSettingsOf } from './core/paperTurn.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM } from './core/geoProjection.js';
 import { designProblem } from './core/designCheck.js';
@@ -123,11 +124,16 @@ let calendarDesign = null; // design lagt inn i kalenderen: { id, name, kind: 's
 let suggestion = null; // forslag ut fra bildet: { generatorId, imageId, text, undo: { params, globals } }
 let recording = null;
 
+/** Innstillingene en ny tegning starter med: papiret følger tegningen til brukeren velger retningen selv. */
+function freshGlobals() {
+  return { ...defaultGlobals(), autoPaper: true };
+}
+
 function loadState() {
   const base = {
     generatorId: GENERATORS[0].meta.id,
     paramsByGenerator: {},
-    globals: defaultGlobals(),
+    globals: freshGlobals(),
     stack: null, // lagstabel: [{ generatorId, params, enabled }]
     activeLayer: 0,
     locks: {}, // låste innstillinger per algoritme: { id: [nøkler] }
@@ -140,6 +146,8 @@ function loadState() {
       base.generatorId = saved.generatorId || base.generatorId;
       base.paramsByGenerator = saved.paramsByGenerator || {};
       base.globals = { ...base.globals, ...(saved.globals || {}) };
+      // Lagret før papiret kunne snu seg selv: liggende ark er valgt med vilje, og blir liggende
+      if (saved.globals && !('autoPaper' in saved.globals)) base.globals.autoPaper = saved.globals.orientation !== 'landscape';
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -540,6 +548,30 @@ function scheduleRecompute() {
   });
 }
 
+/** «Snu papiret etter tegningen»: ligger arket feil vei, regnes tegningen ut på nytt med arket snudd. */
+async function turnPaper(request, first) {
+  if (!request.globals.autoPaper || stackUsesImage()) return first; // bilder har sitt eget valg (autoOrientation)
+  const orientation = paperTurn(first, request.globals);
+  if (!orientation) return first;
+  const globals = { ...request.globals, orientation };
+  const turned = await client.run({ ...request, globals }, (v) => setBusy(true, v));
+  if (paperTurn(turned, globals)) return first; // tegningen retter seg etter arket og passer like dårlig begge veier
+  const before = snapState();
+  setGlobal('orientation', orientation);
+  if (history.last === before) history.last = snapState(); // ikke et eget steg å angre
+  flashStage(orientation === 'landscape' ? 'Papiret er snudd til liggende, så tegningen får bedre plass.' : 'Papiret er snudd til stående, så tegningen får bedre plass.');
+  return turned;
+}
+
+/** Et nytt motiv starter på stående ark, så et bredt motiv før det ikke bestemmer retningen. */
+function restPaper() {
+  if (state.globals.paperTurnWait) {
+    setGlobal('autoPaper', true);
+    state.globals.paperTurnWait = false;
+  }
+  if (state.globals.autoPaper && !stackUsesImage() && !state.globals.eraseMarks?.length) setGlobal('orientation', 'portrait');
+}
+
 async function recompute() {
   syncActiveLayer();
   const needsImage = stackUsesImage();
@@ -574,7 +606,7 @@ async function recompute() {
   clearTimeout(busyTimer);
   busyTimer = setTimeout(() => setBusy(true, 0), 150);
   try {
-    rawResult = await client.run(request, (v) => setBusy(true, v));
+    rawResult = await turnPaper(request, await client.run(request, (v) => setBusy(true, v)));
     if (rerollIfUgly(request)) return;
     sheetQr = state.globals.qrOnSheet ? await buildSheetQr() : null;
     deriveResult();
@@ -1909,7 +1941,7 @@ function buildGlobalPanel() {
     rs.className = 'link section-reset';
     rs.textContent = '↺ Nullstill seksjonen';
     rs.addEventListener('click', () => {
-      const defs = defaultGlobals();
+      const defs = freshGlobals();
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
       if (section.params.some((d) => d.key === 'fillShow')) linkFill();
       if (section.params.some((d) => d.key === 'shapeType')) state.globals.customShape = null;
@@ -2322,6 +2354,10 @@ function onGlobalChange(key, value) {
     } else if (value !== 'none') setGlobal('dipEnabled', false);
     if (t && t.reverse === false && state.globals.penStrokeDirection === 'any') setGlobal('penStrokeDirection', 'down');
   }
+  if (key === 'orientation' || key === 'autoPaper') {
+    if (key === 'orientation') setGlobal('autoPaper', false); // valgt for hånd: papiret blir liggende slik
+    state.globals.paperTurnWait = false;
+  }
   if (key === 'paperFormat') {
     // Standardmarg per format (A5 15, A4 20, A3 25 mm)
     const m = defaultMargin(value);
@@ -2636,6 +2672,8 @@ function buildStartRow(gen) {
     b.addEventListener('click', () => {
       Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
       state.userSet[id] = [];
+      syncActiveLayer();
+      restPaper();
       buildGeneratorPanel();
       scheduleRecompute();
     });
@@ -3382,6 +3420,7 @@ function switchGenerator(newId) {
   buildGeneratorPanel();
   renderStack();
   updateImagePanelVisibility();
+  restPaper();
   applyAutoOrientation();
   // Verktøyene til den valgte algoritmen åpnes
   const genDet = document.getElementById('gen-title')?.closest('details');
@@ -5149,6 +5188,8 @@ function buildKeyProfileBox({ store, id, title, placeholder, saveText, saveTitle
   };
   const apply = (p) => {
     for (const [k, v] of Object.entries(p.values)) setGlobal(k, v);
+    if ('orientation' in p.values) Object.assign(state.globals, { paperTurnWait: false });
+    if ('orientation' in p.values && !('autoPaper' in p.values)) setGlobal('autoPaper', false);
     if ('penWidthMm' in p.values) state.globals.penWidths = [];
     applyPenColors();
     refreshGlobalRelevance();
@@ -7014,7 +7055,7 @@ function resetAll(btn) {
   if (history.last !== snapState()) recordNow();
   const keepGen = state.generatorId;
   for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = defaultParams(g);
-  state.globals = { ...defaultGlobals(), seed: state.globals.seed };
+  state.globals = { ...freshGlobals(), seed: state.globals.seed };
   state.generatorId = keepGen;
   state.stack = [{ generatorId: keepGen, params: { ...state.paramsByGenerator[keepGen] }, enabled: true }];
   state.activeLayer = 0;
@@ -7065,7 +7106,7 @@ function applyPreset(preset, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
+  state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()), ...turnSettingsOf(preset.globals) };
   const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined }));
@@ -7193,10 +7234,13 @@ function refreshProfileList(selected = '') {
 function applyProfile(profile) {
   const defs = defaultGlobals();
   const before = state.globals.paperFormat;
+  const autoBefore = state.globals.autoPaper;
   for (const k of PROFILE_KEYS) {
     const v = k in profile.values ? profile.values[k] : defs[k];
     if (v !== undefined) setGlobal(k, v);
   }
+  // Profiler fra før papiret kunne snu seg selv: bare liggende ark er et bevisst valg
+  if (!('autoPaper' in profile.values)) setGlobal('autoPaper', profile.values.orientation === 'landscape' ? false : autoBefore);
   state.globals.penWidths = Array.isArray(profile.values.penWidths) ? profile.values.penWidths.slice() : [];
   if (state.globals.paperFormat !== before) {
     // Standardmarg for det nye formatet

@@ -437,7 +437,7 @@ Vælg en [[Mal]]. Udfyld afsender, modtager og hilsen, så placeres de rigtigt. 
 
 ### Vælg papir {#papirvalg}
 
-Under [[Papir & layout]] vælger du format, stående eller liggende, margener og papirtype. Du kan også skrive dit eget format i millimeter. Papirfarven vises på skærmen, så du ser, hvordan penfarverne virker. Programmet starter altid med et hvidt ark.
+Under [[Papir & layout]] vælger du format, stående eller liggende, margener og papirtype. Du kan også skrive dit eget format i millimeter. Når [[Snu papiret etter tegningen]] er slået til, får brede tegninger liggende ark og høje tegninger stående. Vælger du selv retningen, bliver papiret liggende sådan. Papirfarven vises på skærmen, så du ser, hvordan penfarverne virker. Programmet starter altid med et hvidt ark.
 
 ### Vælg pen {#pennvalg}
 

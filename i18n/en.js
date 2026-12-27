@@ -7869,4 +7869,8 @@ export const EN = [
 "Keep calm lines apart",
 "On a calm day all the lines are about equally high. The height of the whole drawing is then lowered, so the lines do not run together.",
   "Choose a day and a seismograph under “Seismograph”, and press “Get recordings”.",
+  "Turn the paper to suit the drawing",
+  "Wide drawings get a landscape sheet, and tall ones get a portrait sheet. If you choose the orientation yourself, this is switched off. The paper does not turn when you use a circle, symmetry, several copies or an exhibition layout.",
+  "The paper has been turned to landscape to give the drawing more room.",
+  "The paper has been turned to portrait to give the drawing more room.",
 ];

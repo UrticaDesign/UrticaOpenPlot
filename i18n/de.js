@@ -7869,4 +7869,8 @@ export const DE = [
 "Ruhige Linien getrennt halten",
 "An einem ruhigen Tag werden alle Linien etwa gleich hoch. Dann wird die Höhe der ganzen Zeichnung verringert, damit die Linien nicht ineinanderlaufen.",
   "Wähle Tag und Seismograph unter „Seismograf“ und drücke „Messungen holen“.",
+  "Papier nach der Zeichnung drehen",
+  "Breite Zeichnungen bekommen ein Querformat, hohe ein Hochformat. Wählst du die Ausrichtung selbst, wird dies ausgeschaltet. Das Papier dreht sich nicht, wenn du einen Kreis, Symmetrie, mehrere Kopien oder ein Ausstellungslayout verwendest.",
+  "Das Papier wurde ins Querformat gedreht, damit die Zeichnung mehr Platz hat.",
+  "Das Papier wurde ins Hochformat gedreht, damit die Zeichnung mehr Platz hat.",
 ];

@@ -17,6 +17,7 @@ export const PROFILE_KEYS = [
   'paperCustomWidthMm',
   'paperCustomHeightMm',
   'orientation',
+  'autoPaper',
   'paperType',
   'paperBackground',
   'penType',
