@@ -86,7 +86,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
     })
     .flatMap(smoothAll);
   const layers = [{ layerIndex: 0, color: '#000000', name: 'Kystlinje', polylines: coast }];
-  const lakes = p.includeLakes ? map.project(['water', 'coastline']) : [];
+  const lakes = p.includeLakes ? map.project(map.knownCoast ? ['water'] : ['water', 'coastline']) : [];
   if (lakes.length) layers[0].polylines.push(...lakes);
 
   // Bølger: koter i avstandsfeltet ut fra land

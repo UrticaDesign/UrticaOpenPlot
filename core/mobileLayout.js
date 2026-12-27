@@ -7,7 +7,7 @@
 /** Hvilken snarvei hver del av panelet hører til, i samme rekkefølge som i panelet. */
 export const PANEL_TABS = {
   pick: ['algo-pick'],
-  adjust: ['image-section', 'design-section', 'theme-algo'],
+  adjust: ['map-section', 'image-section', 'design-section', 'theme-algo'],
   paper: ['theme-paper'],
   form: ['theme-lines', 'theme-frame'],
   more: ['phone-more', 'theme-plot', 'theme-save', 'theme-help', 'guide-section'],

@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'ec0c62ae60c8';
+const VERSION = 'd0c4d8da1038';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-8260e0c65854';
+const GUIDE = 'urtica-openplot-guide-0cd751008169';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -34,6 +34,7 @@ const FILES = ["./",
   "core/charcoalView.js",
   "core/cleanDemo.js",
   "core/clipper.js",
+  "core/coastFix.js",
   "core/coats.js",
   "core/cobbles.js",
   "core/coinMotifs.js",
@@ -98,6 +99,7 @@ const FILES = ["./",
   "core/keyProfiles.js",
   "core/knockout.js",
   "core/knotFill.js",
+  "core/landPattern.js",
   "core/layerDistribution.js",
   "core/layerFill.js",
   "core/leafDemo.js",
@@ -115,6 +117,7 @@ const FILES = ["./",
   "core/mapContext.js",
   "core/mapFetcher.js",
   "core/mapGeometry.js",
+  "core/mapLabels.js",
   "core/mapPresets.js",
   "core/marbling.js",
   "core/marchingSquares.js",
@@ -466,6 +469,7 @@ const FILES = ["./",
   "docs/guide/thumbs/ferns.jpg",
   "docs/guide/thumbs/ferrofluid.jpg",
   "docs/guide/thumbs/fieldLines.jpg",
+  "docs/guide/thumbs/figureGround.jpg",
   "docs/guide/thumbs/flowField.jpg",
   "docs/guide/thumbs/flowHatching.jpg",
   "docs/guide/thumbs/fractals.jpg",
@@ -543,6 +547,7 @@ const FILES = ["./",
   "docs/guide/thumbs/starMap.jpg",
   "docs/guide/thumbs/stippling.jpg",
   "docs/guide/thumbs/stone.jpg",
+  "docs/guide/thumbs/streetMap.jpg",
   "docs/guide/thumbs/stringArt.jpg",
   "docs/guide/thumbs/substrate.jpg",
   "docs/guide/thumbs/succulents.jpg",
@@ -590,7 +595,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=8260e0c65854', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=0cd751008169', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

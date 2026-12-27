@@ -340,23 +340,25 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 ### Eine Karte machen {#kartlag}
 
 1. Wähle den Bereich [[Kart og landskap]] und einen Kartenalgorithmus.
-2. Wähle einen Ort unter [[Område]] im Abschnitt [[Kart]]. Zu den fertigen Gebieten gehören Höhendaten.
-3. Öffne [[Område, målestokk, form og pynt]] und stelle Radius oder Maßstab, Form und Beschriftung der Karte ein.
-4. Möchtest du einen anderen Ort, suche danach und drücke auf [[Hent kartdata]]. Die Suche umfasst Norwegen, Schweden und Dänemark.
+2. Wähle einen Ort unter [[Område]] im Abschnitt [[Kart]]. Zu den fertigen Gebieten gehören Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen.
+3. Unter [[Tekst på kartet]] schreibst du deine eigene Überschrift und wählst, wie viele Ortsnamen erscheinen. Öffne [[Målestokk, form og pynt]] für Maßstab, Form und Maßstabsleiste.
+4. Möchtest du einen anderen Ort, öffne [[Andre steder: søk, hent eller last opp]], suche danach und drücke auf [[Hent kartdata]]. Die Suche umfasst Norwegen, Schweden und Dänemark.
+
+**Ortsnamen bearbeiten:** Wähle [[De viktigste]], [[Flere]] oder [[Alle]] unter [[Stedsnavn på kartet]]. Dann kannst du einen Namen in der Zeichnung ziehen, um ihn zu verschieben, und unter [[Rediger stedsnavnene]] Namen umschreiben, entfernen oder hinzufügen. Die Namen stammen aus OpenStreetMap, und die Quelle steht auf der Karte.
 
 | Karte | Daten, die sie braucht |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höhendaten, bei den fertigen Gebieten dabei |
-| [[gen:streetMap]], [[gen:figureGround]] | Straßendaten, aus dem Netz oder aus einer Datei |
+| [[gen:streetMap]], [[gen:figureGround]] | Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:gpxTrack]] | Eine GPX-Datei von einer Tour |
 | [[gen:qgisMap]] | Eine oder mehrere Ebenen aus QGIS |
-| [[gen:orienteeringMap]] | Höhendaten. Wege und offenes Land brauchen auch Straßendaten |
+| [[gen:orienteeringMap]] | Höhendaten und Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
 
 ### Straßendaten selbst holen {#osm}
 
-Funktioniert [[Hent kartdata]] nicht, kannst du eine Datei herunterladen und verwenden:
+Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden:
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
@@ -781,7 +783,7 @@ Die Zeichnungen, die du machst, gehören dir.
 | Die Striche zerfallen in kleine Stücke | Erhöhe [[Hold svake streker sammen]] und [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Viele kleine Flecken | Erhöhe [[Fjern flekker mindre enn (mm²)|short]]. |
 | Der Seed ändert nichts | Der Algorithmus arbeitet nicht mit Zufall. Ändere stattdessen die Einstellungen. |
-| Auf der Karte fehlen Straßen | Hole Straßendaten, siehe [Straßendaten selbst holen](#osm). |
+| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Straßendaten, siehe [Straßendaten selbst holen](#osm). |
 | Die Zeichnung hat in Inkscape die falsche Größe | Prüfe das Papierformat in beiden Programmen, und ob die Datei beim Import skaliert wurde. |
 | Die Farben passen nicht aufeinander | Schalte Passermarken ein, und verschiebe das Blatt zwischen den Ebenen nicht. |
 | Der Kugelschreiber beginnt ohne Tinte | Nimm [[Prøvestrek i margen før hvert lag]] oder [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

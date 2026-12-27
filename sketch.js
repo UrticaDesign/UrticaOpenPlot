@@ -87,8 +87,9 @@ import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './cor
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { MAP_SECTION } from './core/mapContext.js';
+import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
-import { lonLatToPixel, haversineM } from './core/geoProjection.js';
+import { lonLatToPixel, haversineM, makeMapView } from './core/geoProjection.js';
 import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
@@ -266,6 +267,12 @@ function stackUsesMap() {
 function mapNeeds() {
   const gens = [currentGenerator(), ...enabledStack().map((e) => getGenerator(e.generatorId))].filter((g) => g.meta.usesMap);
   return new Set(gens.flatMap((g) => g.meta.needs || []));
+}
+
+/** Skal bygninger tegnes? De ligger i egne filer og hentes bare når de trengs. */
+function mapWantsBuildings() {
+  const wants = (gen, params) => (typeof gen.meta.usesBuildings === 'function' ? gen.meta.usesBuildings({ ...defaultParams(gen), ...params }) : !!gen.meta.usesBuildings);
+  return wants(currentGenerator(), currentParams()) || enabledStack().some((e) => wants(getGenerator(e.generatorId), e.params));
 }
 
 /** Bruker generatoren bilde med disse innstillingene? (usesImage kan være en funksjon av innstillingene) */
@@ -1288,8 +1295,10 @@ function buildModelPanel() {
 
 // ---------------------------------------------------------------- kart
 const MAP_NO_LAYERS = 'Last opp et kart fra QGIS under «Kart»: GeoPackage, GeoJSON eller Shapefile. Hvert lag får sin egen penn.';
-const MAP_NO_DEM = 'Mangler høydedata her. Velg et ferdig område, eller trykk «Hent kartdata» (henting fra nettet virker ikke på testsiden).';
+const MAP_NO_DEM = 'Mangler høydedata her. Velg et av områdene i listen, eller hent eller last opp kartdata under «Andre steder».';
+const MAP_NO_OSM = 'Her mangler veier, vann og bygninger. Velg et av områdene i listen, eller hent eller last opp kartdata under «Andre steder» (en .osm-fil lages på openstreetmap.org med «Eksporter»).';
 const MAP_OFFLINE = 'Høydedata for området kunne ikke hentes. Kartet trenger nett første gang et område brukes: koble til, og velg algoritmen eller området på nytt.';
+const MAP_OSM_OFFLINE = 'Veier, vann og stedsnavn for området kunne ikke hentes. Kartet trenger nett første gang et område brukes: koble til, og velg området på nytt.';
 let mapNotice = ''; // siste feilmelding/merknad (vises til neste handling)
 
 function mapStatus(msg, warn = false) {
@@ -1328,7 +1337,7 @@ function mapKey() {
   const g = state.globals;
   const preset = g.mapPreset !== 'custom' ? getMapPreset(g.mapPreset) : null;
   const base = preset ? `p:${preset.id}` : liveMap ? `l:${liveMap.key}` : `c:${presetCovering(g.mapLat, g.mapLon)?.id || '-'}`;
-  return `${base}|f:${mapFile?.id || '-'}`;
+  return `${base}|f:${mapFile?.id || '-'}|b:${mapWantsBuildings() ? 1 : 0}`;
 }
 
 /** Sørger for at kartdata for valgt område er lastet (ferdige områder lastes automatisk). */
@@ -1343,6 +1352,7 @@ async function ensureMapData() {
     let ways = [];
     let name = '';
     let failed = false;
+    let extra = {};
     if (!preset && liveMap) {
       ({ dem, ways, name } = liveMap);
     } else {
@@ -1357,13 +1367,24 @@ async function ensureMapData() {
           mapNotice = MAP_OFFLINE;
           failed = true;
         }
-        ways = await loadPresetOsm(base);
+        try {
+          const osm = await loadPresetOsm(base, { buildings: mapWantsBuildings() });
+          ways = osm.ways;
+          extra = { names: osm.names, trees: osm.trees, land: osm.land };
+          if (mapNotice === MAP_OSM_OFFLINE) mapNotice = '';
+        } catch (err) {
+          console.warn('[penplotter] Kartdata:', err);
+          if (!mapNotice) mapNotice = MAP_OSM_OFFLINE;
+          failed = true;
+        }
         name = base.name;
       }
     }
     const ownWays = !ways.length && !!mapFile && !mapFile.layers.some((l) => l.osm);
     if (mapFile) {
-      ways = ways.concat(mapFile.ways);
+      // Har filen veier (hus, vann …) selv, brukes de i stedet for områdets egne, så ingenting tegnes dobbelt
+      const own = new Set(mapFile.ways.map((w) => w.kind).filter((k) => k !== 'protected' && k !== 'other'));
+      ways = ways.filter((w) => !own.has(w.kind)).concat(mapFile.ways);
       // En høydemodell fra QGIS går foran de innebygde høydedataene når den dekker midten av kartet
       if (mapFile.dem && demCovers(mapFile.dem, g.mapLat, g.mapLon)) {
         dem = mapFile.dem;
@@ -1372,7 +1393,7 @@ async function ensureMapData() {
       }
       if (!preset && mapFile.name) name = mapFile.name;
     }
-    if (mapKey() === key) mapData = { id: key, name, dem, ways, tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], fileSources: mapFile?.sources || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
+    if (mapKey() === key) mapData = { id: key, name, dem, ways, ...extra, ...(mapFile?.names?.length ? { names: mapFile.names } : {}), tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], fileSources: mapFile?.sources || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
   })();
   mapLoading = { key, promise };
   try {
@@ -1401,8 +1422,8 @@ function updateMapStatus() {
     msgs.push('Midtpunktet ligger utenfor høydedataene. Trykk «Hent kartdata» eller velg et område.');
     warn = true;
   }
-  if (needs.has('osm') && !d?.ways?.length && !d?.points?.length) {
-    msgs.push('Gatekartene trenger data fra OpenStreetMap: last opp en .osm- eller .geojson-fil for området, eller trykk «Hent kartdata» (virker bare utenfor testsiden).');
+  if (needs.has('osm') && !d?.ways?.length && !d?.points?.length && !mapNotice) {
+    msgs.push(MAP_NO_OSM);
     warn = true;
   }
   if (needs.has('gpx') && !d?.tracks?.length) {
@@ -1417,14 +1438,16 @@ function updateMapStatus() {
     const parts = [d.name || 'Eget område'];
     if (d.dem) parts.push('høydedata');
     if (d.ways.length) parts.push(`${d.ways.length} kartlinjer`);
+    if (d.names?.length) parts.push(`${d.names.length} stedsnavn`);
     if (d.tracks.length) parts.push(`${d.tracks.length} spor`);
     msgs.push(parts.join(' · '));
   }
   mapStatus(msgs.join(' '), warn);
+  updateMapNames();
   // Tydelig beskjed på tegneflaten når kartet mangler det viktigste (GPX-spor eller gatedata)
   let stageMsg = '';
   if (needs.has('gpx') && !d?.tracks?.length) stageMsg = 'Turkartet trenger en GPX-fil med turen din (fra klokke, Strava, Garmin o.l.). Last den opp under «Kart». Uten spor blir det bare bakgrunnskartet.';
-  else if (needs.has('osm') && !d?.ways?.length) stageMsg = 'Gatekartet trenger kartdata fra OpenStreetMap. Testsiden kan ikke hente fra nettet: bruk «Hent kartdata» i nettversjonen eller offline-filen, eller last opp en .osm-fil under «Kart» (på openstreetmap.org: Eksporter).';
+  else if (needs.has('osm') && !d?.ways?.length) stageMsg = d?.failed ? MAP_OSM_OFFLINE : MAP_NO_OSM;
   else if (needs.has('gis') && !d?.layers?.length) stageMsg = MAP_NO_LAYERS;
   else if (d?.failed && needs.has('dem')) stageMsg = MAP_OFFLINE;
   else if (needs.has('dem') && !d?.dem) stageMsg = mapNotice || MAP_NO_DEM;
@@ -1592,6 +1615,133 @@ async function handleMapFiles(files) {
   }
 }
 
+// --- Stedsnavn: egne tekster, skjulte navn, egne navn, og flytting ved å dra i tegningen
+let labelDrag = null; // { label, mm } mens et navn dras
+let mapNamesShown = ''; // det listen viser nå, så den bare bygges på nytt når noe er endret
+const mapNamesOn = () => stackUsesMap() && state.globals.mapNames !== 'none';
+
+function changeLabels(fn) {
+  const l = parseLabels(state.globals.mapLabels);
+  fn(l);
+  setGlobal('mapLabels', formatLabels(l));
+  recordNow();
+  scheduleRecompute();
+}
+const editLabel = (label, change) =>
+  changeLabels((l) => {
+    if (label.own != null) {
+      const o = l.own[label.own];
+      if (o) Object.assign(o, change);
+    } else l.edits[label.id] = { ...(l.edits[label.id] || {}), ...change };
+  });
+
+function currentMapView() {
+  const g = state.globals;
+  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: result.paper.boundsMm });
+}
+function mapLabelAt([x, y]) {
+  if (!mapNamesOn()) return null;
+  return (result?.mapLabels || []).find(({ box: q }) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) || null;
+}
+function moveLabel(label, mm) {
+  const b = result.paper.boundsMm;
+  const w = label.box.w / 2 + 0.1, h = label.box.h / 2 + 0.3;
+  const x = Math.max(b.x + w, Math.min(b.x + b.w - w, mm[0])), y = Math.max(b.y + h, Math.min(b.y + b.h - h, mm[1]));
+  editLabel(label, { p: currentMapView().unproject(x, y) });
+}
+function drawLabelDrag(ctx, s) {
+  if (!labelDrag?.mm) return;
+  const { label, mm } = labelDrag;
+  ctx.save();
+  ctx.setLineDash([5 / s, 3 / s]);
+  ctx.lineWidth = 1.5 / s;
+  ctx.strokeStyle = '#1c6ed6';
+  ctx.fillStyle = 'rgba(28,110,214,0.12)';
+  ctx.fillRect(mm[0] - label.box.w / 2, mm[1] - label.box.h / 2, label.box.w, label.box.h);
+  ctx.strokeRect(mm[0] - label.box.w / 2, mm[1] - label.box.h / 2, label.box.w, label.box.h);
+  ctx.restore();
+}
+
+/** Listen over navnene som vises på kartet, der hvert navn kan skrives om eller tas bort. */
+function updateMapNames() {
+  const root = document.getElementById('map-names');
+  const on = mapNamesOn();
+  root.hidden = !on;
+  if (!on) {
+    root.replaceChildren();
+    mapNamesShown = '';
+    return;
+  }
+  const placed = result?.mapLabels || [];
+  const saved = parseLabels(state.globals.mapLabels);
+  const key = JSON.stringify([placed.map((l) => [l.id, l.text]), state.globals.mapLabels, getLang()]);
+  if (key === mapNamesShown || root.contains(document.activeElement) && document.activeElement.matches('input[type="text"]') && document.activeElement.dataset.dirty) return;
+  const openList = root.querySelector('details')?.open ?? false;
+  const focused = root.contains(document.activeElement) ? document.activeElement.dataset.label : null;
+  mapNamesShown = key;
+  const button = (text, fn, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = tr(text);
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const hint = document.createElement('p');
+  hint.className = 'muted';
+  hint.textContent = tr('Dra et navn i tegningen for å flytte det. Skriv i listen for å endre teksten.');
+  const det = document.createElement('details');
+  det.className = 'sub';
+  det.open = openList;
+  const sum = document.createElement('summary');
+  sum.textContent = tr('Rediger stedsnavnene');
+  const ul = document.createElement('ul');
+  // Egne navn som ligger utenfor kartutsnittet, må også kunne finnes igjen og slettes
+  const out = saved.own.map((o, i) => ({ id: `#${i}`, own: i, text: o.t })).filter((o) => !placed.some((l) => l.own === o.own));
+  for (const l of [...placed, ...out]) {
+    const li = document.createElement('li');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 80;
+    input.value = l.text;
+    input.dataset.label = l.id;
+    input.setAttribute('aria-label', l.original || l.text);
+    if (l.original && l.original !== l.text) input.title = l.original;
+    input.addEventListener('input', () => (input.dataset.dirty = '1'));
+    input.addEventListener('change', () => {
+      delete input.dataset.dirty;
+      const t = input.value.trim();
+      if (t) editLabel(l, { t });
+      else input.value = l.text;
+    });
+    const del = button('✕', () => (l.own != null ? changeLabels((s) => s.own.splice(l.own, 1)) : editLabel(l, { h: 1 })), 'link');
+    del.title = tr('Ta bort navnet');
+    del.setAttribute('aria-label', tr('Ta bort navnet'));
+    li.append(input, del);
+    ul.append(li);
+  }
+  det.append(sum, ul);
+  const hidden = Object.entries(saved.edits).filter(([, e]) => e.h);
+  if (hidden.length) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.append(`${tr('Tatt bort (trykk for å hente tilbake):')} `);
+    for (const [name] of hidden) p.append(button(name, () => changeLabels((s) => delete s.edits[name].h), 'link no-i18n'), ' ');
+    det.append(p);
+  }
+  const add = button('+ Skriv et eget navn på kartet', () => {
+    det.open = true;
+    const c = currentMapView().center;
+    // Nye navn legges litt under hverandre, så de ikke havner oppå hverandre
+    const n = saved.own.length % 8;
+    changeLabels((s) => s.own.push({ t: tr('Eget navn'), p: [c[0] - (n * state.globals.radiusKm * 0.06) / 110.54, c[1]], s: 1 }));
+  }, 'link');
+  const reset = button('↺ Tilbakestill stedsnavnene', () => changeLabels((s) => { s.edits = {}; s.own = []; }), 'link');
+  reset.hidden = !state.globals.mapLabels;
+  root.replaceChildren(hint, det, add, reset);
+  if (focused) [...root.querySelectorAll('input')].find((i) => i.dataset.label === focused)?.focus();
+}
+
 /** Snarveien fra et annet kart til «Kart fra QGIS», når filen har egne lag. */
 function updateMapFileButton() {
   const btn = document.getElementById('btn-map-file-draw');
@@ -1628,18 +1778,18 @@ function downloadQgis() {
 }
 
 function buildMapPanel() {
-  const top = document.getElementById('map-preset-row');
-  const root = document.getElementById('map-params');
-  top.innerHTML = '';
-  root.innerHTML = '';
+  const boxes = { place: document.getElementById('map-place'), text: document.getElementById('map-text'), more: document.getElementById('map-params') };
+  for (const b of Object.values(boxes)) b.innerHTML = '';
   for (const def of MAP_SECTION.params) {
+    if (def.hidden) continue;
     const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
       mapNotice = '';
       onGlobalChange(def.key, v);
     });
     if (def.key) globalControls.set(def.key, ctrl);
-    (def.key === 'mapPreset' ? top : root).append(ctrl);
+    boxes[def.group || 'more'].append(ctrl);
   }
+  refreshGlobalRelevance();
   document.getElementById('btn-map-search').addEventListener('click', searchMap);
   document.getElementById('map-search').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') searchMap();
@@ -2308,6 +2458,7 @@ function refreshGlobalRelevance() {
     paintLevelMore(det, hide ? n : 0, FIELDS_HIDDEN, refreshGlobalRelevance);
   }
   // Hele seksjoner som er skjult, meldes nederst i temaet de hører til
+  for (const id of ['map-place', 'map-text', 'map-params']) refreshRelevance(document.getElementById(id), state.globals);
   const boxes = new Set(globalSections.filter((d) => d._section?.advanced && d.parentElement).map((d) => d.parentElement));
   for (const box of boxes) paintLevelMore(box, box.querySelectorAll(':scope > details.level-hidden').length, SECTIONS_HIDDEN, refreshGlobalRelevance);
   const fit = document.querySelector('.dip-fit');
@@ -2401,6 +2552,7 @@ function bindSettingsSearch() {
       btn.textContent = 'Søk etter stedet';
       btn.addEventListener('click', () => {
         const ms = document.getElementById('map-search');
+        document.getElementById('map-more-places').open = true;
         ms.value = input.value.trim();
         input.value = '';
         run();
@@ -7895,6 +8047,7 @@ function createSketch(holder) {
         p.line(fx, fy - arm, fx, fy + arm);
       }
 
+      drawLabelDrag(p.drawingContext, s);
       drawWoodPhoto(p.drawingContext, s);
       if (tool === 'light') drawLight(p.drawingContext, s);
 
@@ -9499,6 +9652,11 @@ function bindStageTools() {
 
   const startSingle = (pt, e) => {
     const panButton = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2);
+    const label = tool === 'view' && !panButton ? mapLabelAt(screenToMm(pt[0], pt[1])) : null;
+    if (label) {
+      gesture = { type: 'label-drag', start: pt, label, moved: false };
+      return;
+    }
     if (tool === 'view' || panButton) {
       // Et kort trykk uten å dra velger laget (se pickFillLayer)
       gesture = { type: 'pan', last: pt, start: pt, tap: !panButton };
@@ -9627,6 +9785,15 @@ function bindStageTools() {
         return;
       }
     }
+    if (gesture.type === 'label-drag') {
+      if (Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 6) gesture.moved = true;
+      if (gesture.moved) {
+        const a = screenToMm(gesture.start[0], gesture.start[1]), c = screenToMm(pt[0], pt[1]);
+        labelDrag = { label: gesture.label, mm: [gesture.label.box.x + gesture.label.box.w / 2 + c[0] - a[0], gesture.label.box.y + gesture.label.box.h / 2 + c[1] - a[1]] };
+        requestRedraw();
+      }
+      return;
+    }
     if (gesture.type === 'thread-drag') {
       if (Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 6) gesture.moved = true;
       if (gesture.moved) {
@@ -9719,6 +9886,11 @@ function bindStageTools() {
         updateThreadBox();
         requestRedraw();
       } else knotTap(screenToMm(gesture.start[0], gesture.start[1]));
+    }
+    if (gesture?.type === 'label-drag') {
+      if (labelDrag && e.type === 'pointerup') moveLabel(labelDrag.label, labelDrag.mm);
+      labelDrag = null;
+      requestRedraw();
     }
     if (gesture?.type === 'pan' && gesture.tap && e.type === 'pointerup') pickFillLayer(screenToMm(gesture.start[0], gesture.start[1]));
     if (gesture?.type === 'light') endLight();
