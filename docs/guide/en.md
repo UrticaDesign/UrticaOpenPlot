@@ -42,6 +42,8 @@ At the bottom of each section you see how many settings are hidden. Click there 
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
 
+The [[Om algoritmen]] box also tells you how to use the algorithm and which settings to try first. The blue “?” button on the drawing explains the buttons there.
+
 ## Choose and adjust an algorithm {#algoritme}
 
 ### Find the right algorithm {#finn}
@@ -51,6 +53,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | You want | Try |
 |---|---|
 | A calm, mathematical figure | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosettes and bands from old drawing machines | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
@@ -82,7 +87,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 
 ### Adjust with the sliders {#glidebrytere}
 
-- The sliders go from a little on the left to a lot on the right.
+- The sliders have fine, detailed and low numbers on the left, and coarse, simple and high numbers on the right. Where the number is a count, such as lines or points, there are few on the left and many on the right.
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
@@ -138,11 +143,17 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:coins]]:** Choose a [[Type]], and write your own [[Tekst rundt kanten]]. [[Bord rundt motivet]] gives beads, a twisted cord or stamped triangles. Under [[🛠 Alle innstillinger]] you can wear the coins down, cut them in two or four and turn them. If you have a photo of a coin, choose under [[Formene tegnes som]] whether you want outlines or one line along the middle.
 - **[[gen:woodCarving]]:** Choose the [[Slags skjæring]]. Chip carving can sit on a board, a long mangle board or a round lid, chosen under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] decides how many rosettes or spirals there is room for. [[Slags fantasi]] mirrors the pattern as in a kaleidoscope, swirls it or makes the wood ripple.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
-- **[[gen:harmonograph]]:** Small changes in the tuning give completely new figures.
+- **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
+- **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
+- **[[gen:roseEngine]]:** Choose [[Kamhjul]] first, then drag [[Bølger på kamhjulet]]. [[Rosetten vris]] decides whether the rings form a basket pattern, a swirl or arcs.
+- **[[gen:tideMachine]]:** Choose [[Slags tidevann]] and [[Fra dato (år-måned-dag)]]. The heights are examples and do not belong to a particular harbour. Never use them at sea.
+- **[[gen:eidophone]]:** Type [[Toner]] such as A4 C5 E5, or choose [[Leses fra lyden]] and upload a sound. High notes give more petals.
+- **[[gen:sandTable]]:** The whole drawing is one line with no pen lifts. Increase [[Avstand mellom sporene (mm)]] if the centre becomes too dark.
 - **[[gen:landscape]] and the other fictional worlds:** Change the seed until you like the place. Then adjust the details.
 - **[[gen:physarum]] and [[gen:reactionDiffusion]]:** These take a while to calculate. Find the look with low detail, and increase the detail at the end.
 - **[[gen:jigsaw]] and [[gen:calendar]]:** Can be placed as a layer on top of another design.
 - **[[gen:jigsaw]]:** Choose a shape under [[Form]] and the pieces follow it: the edge of the shape becomes the edge of the puzzle, and several shapes give several puzzles. If you rotate, move or scale the design itself, the rectangular puzzle is cut off by the shape instead. So use the settings for the shape to rotate and move it.
+- **[[gen:calendar]]:** Choose a [[Oppsett]], for example [[Rund årskalender]] or [[Ukeplan]], and a [[Kant rundt kalenderen]]. Add a design of your own in [[Design i kalenderen]] as an SVG file or a saved setup (JSON). Under [[Plass til et design]] you choose where it goes. Without a file the area stays empty, so you can draw in it by hand. A design based on a photo or a map has to be loaded as SVG.
 
 ## From image to drawing {#bilde}
 
@@ -178,7 +189,7 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 
 | You want | Change this |
 |---|---|
-| More or less detail in the line | [[Hvor mange detaljer]] and [[Fineste detalj (grov ← → fin; mm)]] |
+| More or less detail in the line | [[Detaljer (mange ← → få)|short]] and [[Fineste detalj (fin ← → grov; mm)]] |
 | Looser or tighter colour | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Denser colour | [[Avstand mellom strøkene (mm)]] |
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
@@ -266,6 +277,18 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 - [[Mengde skravering]] and [[Tonekontrast]] decide how dark it gets.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] and [[Bue i strøkene]] make the hatching look more hand-drawn. With the value 0 it is even and mechanical.
 
+### Charcoal drawing in turns with the plotter {#kulltegning}
+
+[[gen:charcoalGuide]] turns an image into thin pencil lines. Each line stands for a thick charcoal stroke that you draw over by hand. The number at the line is the tone: 1 is the lightest, and the highest is the darkest.
+
+1. Try the charcoal stick on a loose sheet, and set [[Bredeste kullstrek (mm)|short]] and [[Smaleste kullstrek (mm)|short]] to what you measure.
+2. Choose [[Antall toner eller farger]]. With [[Fargede kritt (farger fra bildet)]], each number is a colour. [[Detaljer fra bildet (mange ← → få)|short]] sets how much of eyes, edges and patterns is included. More detail gives more small strokes.
+3. Choose [[Antall grupper]]. The smallest strokes come first, and the strokes in a group are as far apart as there is room for. The list in the panel shows the distance. More groups give more space.
+4. Switch between [[● Kulltegningen]], [[✎ Strekene under]] and [[◐ Begge]] below the drawing. Press [[▶ Tur for tur]] to see how you take turns.
+5. Download the SVG. Each group is a separate layer. Plot layer 1, fill the strokes with charcoal, and plot the next layer on the same sheet. Keep the sheet fixed until all the groups are done.
+
+The charcoal is only shown on the screen. The file only has the pencil lines. [[Pause før hver gruppe]] works in the AxiDraw extension. Test it on a loose sheet if you use another plotter.
+
 ### One connected line {#sammenhengende}
 
 [[gen:connectedSketch]] turns each colour in the image into a layer where all the lines are connected. It suits line embroidery, and plotting with almost no pen lifts.
@@ -274,11 +297,11 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 2. Set [[Minste avstand mellom linjene, i mørke områder (mm)|short]] so dark areas do not get too dense, and [[Største avstand mellom linjene, i lyse områder (mm)|short]] so light areas also get lines.
 3. Under [[Trådene går]], choose whether the threads between the patches of colour follow the contours, run hidden under darker colours or take the shortest way.
 4. Press [[🧵 Tråder]] below the drawing to see the threads as dashed lines, with their length. Press a thread to select it, or drag it to where it should go. You can also connect it to another patch or remove it.
-5. To bring in more of the image, press “Fine details” or “Very fine details” at the top of the settings. Then adjust with [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] and [[Detalj (fin ← → grov; mm per rute)|short]]. Fine details mean far more line, so use a thin pen and expect a longer plotting time.
+5. To bring in more of the image, press “Fine details” or “Very fine details” at the top of the settings. Then adjust with [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] and [[Detalj (fin ← → grov; mm per rute)|short]]. Fine details mean far more line, so use a thin pen and expect a longer plotting time.
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 
-In [[gen:tspArt]], [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Tydelige kanter og detaljer]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
+In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
 
 ## Maps and trips {#kart}
 

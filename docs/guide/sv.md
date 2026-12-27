@@ -42,6 +42,8 @@ Längst ner i varje sektion står det hur många inställningar som är dolda. T
 
 Förklaringarna är stängda från start. Tryck på ”?” vid namnet på en inställning för att läsa förklaringen, och tryck igen för att stänga den. Knappen ❔ högst upp öppnar eller stänger alla på en gång. Letar du efter något särskilt, skriv det i fältet [[Søk i innstillingene]]. Sökningen hittar även inställningar som är dolda.
 
+Rutan [[Om algoritmen]] berättar också hur algoritmen används och vilka inställningar du bör prova först. Den blå knappen ”?” på teckningen förklarar knapparna där.
+
 ## Välj och justera en algoritm {#algoritme}
 
 ### Hitta rätt algoritm {#finn}
@@ -51,6 +53,9 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Du vill ha | Prova |
 |---|---|
 | En lugn, matematisk figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosetter och band från gamla ritmaskiner | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipser, förstorade kopior och vågor från gamla instrument | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Ljud, vibration och vätskor som mönster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ett mönster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Något organiskt | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årsringar i en trädstam eller en planka | [[gen:wood]] |
@@ -82,7 +87,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 
 ### Justera med reglagen {#glidebrytere}
 
-- Reglagen går från lite till vänster till mycket till höger.
+- Reglagen har det fina, detaljerade och de låga talen till vänster, och det grova, enkla och de höga talen till höger. Där talet är ett antal, till exempel linjer eller punkter, är det få till vänster och många till höger.
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
@@ -138,11 +143,17 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:coins]]:** Välj [[Type]], och skriv din egen [[Tekst rundt kanten]]. [[Bord rundt motivet]] ger pärlor, tvinnat snöre eller stämplade trianglar. Under [[🛠 Alle innstillinger]] kan du slita mynten, dela dem i två eller fyra och vrida dem. Har du ett foto av ett mynt väljer du under [[Formene tegnes som]] om du vill ha konturer eller en linje längs mitten.
 - **[[gen:woodCarving]]:** Välj [[Slags skjæring]]. Karvsnitt kan ligga på en bräda, ett långt mangelbräde eller ett runt lock, valt under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestämmer hur många rosetter eller spiraler som får plats. [[Slags fantasi]] speglar mönstret som i ett kalejdoskop, virvlar det eller får träet att bölja.
 - **Ljus och skugga i naturmönstren:** Tryck på ”☀ Ljus” på teckningen och dra solen dit ljuset ska komma ifrån. Nära mitten står ljuset högt, och längs cirkeln är det lågt. Skuggan får ett eget lager. Den fungerar för musslor och snäckor, fjädrar, skelett, sjöborrar och sjöstjärnor, kottar, vinterståndare, lök och kål, gatsten, rullsten, torr lera, barkborrespår, lav, blad, träd, ringar och krusningar i vatten, och för egna foton av de flesta av dem.
-- **[[gen:harmonograph]]:** Små ändringar i stämningen ger helt nya figurer.
+- **[[gen:harmonograph]]:** Välj [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] för att få öglor som en rosett. Små ändringar i stämningen ger helt nya figurer.
+- **[[gen:hootNanny]]:** Varje maskin har samma delar som den riktiga. Byt [[Tenner på hjul 1]] och [[Tenner på hjul 2]] för att få en ny figur. Vissa kugghjul behöver många varv innan linjen sluts. Öka [[Flest runder]] om linjen slutar för tidigt.
+- **[[gen:roseEngine]]:** Välj [[Kamhjul]] först, och dra sedan i [[Bølger på kamhjulet]]. [[Rosetten vris]] avgör om ringarna bildar rutmönster, virvel eller bågar.
+- **[[gen:tideMachine]]:** Välj [[Slags tidevann]] och [[Fra dato (år-måned-dag)]]. Höjderna är exempel och gäller inte en viss hamn. Använd dem aldrig till sjöss.
+- **[[gen:eidophone]]:** Skriv [[Toner]] som A4 C5 E5, eller välj [[Leses fra lyden]] och ladda upp ett ljud. Höga toner ger fler blad.
+- **[[gen:sandTable]]:** Hela teckningen är en enda linje utan pennlyft. Öka [[Avstand mellom sporene (mm)]] om mitten blir för mörk.
 - **[[gen:landscape]] och de andra påhittade världarna:** Byt seed tills du gillar platsen. Justera sedan detaljerna.
 - **[[gen:physarum]] och [[gen:reactionDiffusion]]:** Tar tid att beräkna. Hitta uttrycket med låg detalj, och öka detaljen till sist.
 - **[[gen:jigsaw]] och [[gen:calendar]]:** Kan läggas som lager ovanpå en annan design.
 - **[[gen:jigsaw]]:** Välj en form under [[Form]] så följer bitarna formen: formens kant blir pusslets kant, och flera former ger flera pussel. Om du vrider, flyttar eller skalar själva designen klipps det rektangulära pusslet av formen i stället. Använd därför inställningarna för formen när du vill vrida och flytta den.
+- **[[gen:calendar]]:** Välj en [[Oppsett]], till exempel [[Rund årskalender]] eller [[Ukeplan]], och en [[Kant rundt kalenderen]]. En egen design läggs in i [[Design i kalenderen]] som SVG-fil eller som en sparad uppsättning (JSON). Under [[Plass til et design]] väljer du var den ska stå. Utan fil är fältet tomt, så att du kan rita i det för hand. Bygger designen på ett foto eller en karta måste den läsas in som SVG.
 
 ## Från bild till teckning {#bilde}
 
@@ -178,7 +189,7 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 
 | Du vill ha | Ändra detta |
 |---|---|
-| Fler eller färre detaljer i strecket | [[Hvor mange detaljer]] och [[Fineste detalj (grov ← → fin; mm)]] |
+| Fler eller färre detaljer i strecket | [[Detaljer (mange ← → få)|short]] och [[Fineste detalj (fin ← → grov; mm)]] |
 | Lösare eller stramare färg | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Tätare färg | [[Avstand mellom strøkene (mm)]] |
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
@@ -266,6 +277,18 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 - [[Mengde skravering]] och [[Tonekontrast]] bestämmer hur mörkt det blir.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] och [[Bue i strøkene]] gör skuggningen mer handritad. Med värdet 0 blir den jämn och mekanisk.
 
+### Kolteckning turvis med plottern {#kulltegning}
+
+[[gen:charcoalGuide]] gör om en bild till tunna blyertsstreck. Varje streck står för ett tjockt kolstreck som du ritar över för hand. Siffran vid strecket är tonen: 1 är ljusast, och den högsta är mörkast.
+
+1. Prova kolstiftet på ett löst ark, och ställ in [[Bredeste kullstrek (mm)|short]] och [[Smaleste kullstrek (mm)|short]] efter det du mäter.
+2. Välj [[Antall toner eller farger]]. Med [[Fargede kritt (farger fra bildet)]] är varje siffra en färg. Med [[Detaljer fra bildet (mange ← → få)|short]] väljer du hur mycket av ögon, kanter och mönster som kommer med. Fler detaljer ger fler små streck.
+3. Välj [[Antall grupper]]. De minsta strecken kommer först, och strecken i en grupp ligger så långt från varandra som det finns plats för. Listan i panelen visar avståndet. Fler grupper ger mer luft.
+4. Växla mellan [[● Kulltegningen]], [[✎ Strekene under]] och [[◐ Begge]] under teckningen. Tryck [[▶ Tur for tur]] för att se hur ni turas om.
+5. Ladda ner SVG. Varje grupp är ett eget lager. Plotta lager 1, fyll strecken med kol, och plotta nästa lager på samma ark. Låt arket ligga fast tills alla grupper är klara.
+
+Kolet visas bara på skärmen. Filen har bara blyertsstrecken. [[Pause før hver gruppe]] fungerar i AxiDraw-tillägget. Prova den på ett löst ark om du använder en annan plotter.
+
 ### En sammanhängande linje {#sammenhengende}
 
 [[gen:connectedSketch]] gör varje färg i bilden till ett lager där alla streck hänger ihop. Det passar för linjebroderi och för plottning nästan utan pennlyft.
@@ -274,11 +297,11 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 2. Ställ in [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så att mörka områden inte blir för täta, och [[Største avstand mellom linjene, i lyse områder (mm)|short]] så att även ljusa områden får linjer.
 3. Välj under [[Trådene går]] om trådarna mellan färgfläckarna ska följa konturerna, gå dolda under mörkare färger eller ta den kortaste vägen.
 4. Tryck på [[🧵 Tråder]] under teckningen för att se trådarna streckade, med längd. Tryck på en tråd för att välja den, eller dra den dit den ska gå. Du kan också koppla den till en annan fläck eller ta bort den.
-5. Vill du ha med mer av bilden, tryck på ”Fina detaljer” eller ”Mycket fina detaljer” överst i inställningarna. Justera sedan med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] och [[Detalj (fin ← → grov; mm per rute)|short]]. Fina detaljer ger mycket mer streck, så använd en tunn penna och räkna med längre plottningstid.
+5. Vill du ha med mer av bilden, tryck på ”Fina detaljer” eller ”Mycket fina detaljer” överst i inställningarna. Justera sedan med [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] och [[Detalj (fin ← → grov; mm per rute)|short]]. Fina detaljer ger mycket mer streck, så använd en tunn penna och räkna med längre plottningstid.
 
 Panelen visar om varje lager är en sammanhängande linje. Resultatet laddas ner som SVG. Vill du ha hela bilden som en linje utan korsningar, använd [[gen:tspArt]].
 
-I [[gen:tspArt]] bestämmer [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Tydelige kanter og detaljer]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
+I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
 
 ## Kartor och turer {#kart}
 

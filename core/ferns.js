@@ -124,13 +124,19 @@ export function makeFern({ species, level = 3, mm = 200, sides = 1, teeth = 1, n
     if (level > 2 && long > 2.2 || (level > 1 && deep === 1)) (deep === 1 ? side : fine).push(axis.pts.slice(0, -1));
     if (level > 3 || (level === 3 && deep === 1 && !o.tree) || (level > 2 && o.tree)) {
       const pairs = o.veins ?? Math.round(clamp(long / 1.4, 2, 6));
-      if (long > 3.2) for (const s of [-1, 1]) for (let k = 0; k < pairs; k++) {
+      if (long > 3.2) for (const s of [-1, 1]) for (let k = 0, last = null; k < pairs; k++) {
         const t = 0.08 + (0.8 * (k + (s > 0 ? 0.3 : 0))) / pairs;
         const to = Math.min(0.98, t + (o.tree ? 0.13 : 0.1));
         const [p, q] = [axis.at(t), axis.at(to)];
         const w = Math.min(half * tipShape(to), q.room) * 0.86;
         const tip = [q.q[0] + Math.cos(q.a) * s * w, q.q[1] - Math.sin(q.a) * s * w];
         (o.tree || deep === 1 ? fine : net).push([p.q, tip]);
+        if (o.tree && level > 3) {
+          // Fine tverrnerver, som en stige mellom to sidenerver
+          const on = (v, t) => [mix(v[0][0], v[1][0], t), mix(v[0][1], v[1][1], t)];
+          if (last) for (const t of [0.22, 0.42, 0.62, 0.82]) net.push([on(last, t), on([p.q, tip], t - 0.08)]);
+          last = [p.q, tip];
+        }
         // Nervene til bregner deler seg i to
         if (!o.tree && level > 3 && w * mm > 1.4) {
           const e = axis.at(Math.min(0.98, to + 0.07));

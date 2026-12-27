@@ -42,6 +42,8 @@ Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 
 ### Den richtigen Algorithmus finden {#finn}
@@ -51,6 +53,9 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Du möchtest | Probiere |
 |---|---|
 | Eine ruhige, mathematische Figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosetten und Bänder alter Zeichenmaschinen | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Etwas Organisches | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Jahresringe in einem Baumstamm oder einem Brett | [[gen:wood]] |
@@ -82,7 +87,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 
 ### Mit den Reglern anpassen {#glidebrytere}
 
-- Die Regler gehen von wenig (links) bis viel (rechts).
+- Bei den Reglern liegen das Feine, Detaillierte und die niedrigen Zahlen links, das Grobe, Einfache und die hohen Zahlen rechts. Ist die Zahl eine Anzahl, zum Beispiel Linien oder Punkte, sind es links wenige und rechts viele.
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
@@ -138,11 +143,17 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:coins]]:** [[Type]] wählen und einen eigenen [[Tekst rundt kanten]] schreiben. [[Bord rundt motivet]] ergibt Perlen, eine gedrehte Schnur oder gestempelte Dreiecke. Unter [[🛠 Alle innstillinger]] lassen sich die Münzen abnutzen, halbieren oder vierteln und drehen. Bei einem Foto einer Münze unter [[Formene tegnes som]] wählen, ob Umrisse oder eine Linie entlang der Mitte entstehen.
 - **[[gen:woodCarving]]:** [[Slags skjæring]] wählen. Kerbschnitt liegt auf einem Brett, einem langen Mangelbrett oder einem runden Deckel, wählbar unter [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestimmt, wie viele Rosetten oder Spiralen Platz haben. [[Slags fantasi]] spiegelt das Muster wie in einem Kaleidoskop, verwirbelt es oder lässt das Holz sich wellen.
 - **Licht und Schatten in den Naturmustern:** „☀ Licht“ auf der Zeichnung drücken und die Sonne dorthin ziehen, woher das Licht kommen soll. Nahe der Mitte steht das Licht hoch, am Kreis entlang niedrig. Der Schatten bekommt eine eigene Ebene. Er funktioniert für Muscheln und Schnecken, Federn, Skelette, Seeigel und Seesterne, Zapfen, Wintersteher, Zwiebel und Kohl, Pflastersteine, Kiesel, trockenen Lehm, Borkenkäferspuren, Flechten, Blätter, Bäume, Ringe und Kräuselungen im Wasser sowie für eigene Fotos der meisten davon.
-- **[[gen:harmonograph]]:** Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
+- **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
+- **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
+- **[[gen:roseEngine]]:** Wähle zuerst [[Kamhjul]] und ziehe dann an [[Bølger på kamhjulet]]. [[Rosetten vris]] bestimmt, ob die Ringe ein Korbmuster, einen Wirbel oder Bögen bilden.
+- **[[gen:tideMachine]]:** Wähle [[Slags tidevann]] und [[Fra dato (år-måned-dag)]]. Die Höhen sind Beispiele und gelten nicht für einen bestimmten Hafen. Nutze sie nie auf See.
+- **[[gen:eidophone]]:** Gib [[Toner]] wie A4 C5 E5 ein, oder wähle [[Leses fra lyden]] und lade einen Klang hoch. Hohe Töne ergeben mehr Blütenblätter.
+- **[[gen:sandTable]]:** Die ganze Zeichnung ist eine Linie ohne Stifthub. Erhöhe [[Avstand mellom sporene (mm)]], wenn die Mitte zu dunkel wird.
 - **[[gen:landscape]] und die anderen erfundenen Welten:** Wechsle den Seed, bis dir der Ort gefällt. Danach passt du die Details an.
 - **[[gen:physarum]] und [[gen:reactionDiffusion]]:** Rechnen lange. Finde den Ausdruck mit wenig Details, und erhöhe die Details zum Schluss.
 - **[[gen:jigsaw]] und [[gen:calendar]]:** Können als Ebene über ein anderes Design gelegt werden.
 - **[[gen:jigsaw]]:** Wähle eine Form unter [[Form]], dann folgen die Teile der Form: Ihr Rand wird zum Rand des Puzzles, und mehrere Formen ergeben mehrere Puzzles. Wenn du das Design selbst drehst, verschiebst oder skalierst, wird stattdessen das rechteckige Puzzle an der Form abgeschnitten. Drehe und verschiebe die Form deshalb mit ihren eigenen Einstellungen.
+- **[[gen:calendar]]:** Wähle eine [[Oppsett]], zum Beispiel [[Rund årskalender]] oder [[Ukeplan]], und einen [[Kant rundt kalenderen]]. Ein eigenes Design fügst du in [[Design i kalenderen]] als SVG-Datei oder als gespeichertes Setup (JSON) ein. Unter [[Plass til et design]] wählst du, wo es stehen soll. Ohne Datei bleibt das Feld leer, damit du von Hand hineinzeichnen kannst. Beruht das Design auf einem Foto oder einer Karte, muss es als SVG geladen werden.
 
 ## Vom Bild zur Zeichnung {#bilde}
 
@@ -178,7 +189,7 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 
 | Du möchtest | Ändere das |
 |---|---|
-| Mehr oder weniger Details im Strich | [[Hvor mange detaljer]] und [[Fineste detalj (grov ← → fin; mm)]] |
+| Mehr oder weniger Details im Strich | [[Detaljer (mange ← → få)|short]] und [[Fineste detalj (fin ← → grov; mm)]] |
 | Lockerere oder strengere Farbe | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Dichtere Farbe | [[Avstand mellom strøkene (mm)]] |
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
@@ -266,6 +277,18 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 - [[Mengde skravering]] und [[Tonekontrast]] bestimmen, wie dunkel es wird.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] und [[Bue i strøkene]] lassen die Schraffur handgezeichneter wirken. Mit dem Wert 0 wird sie gleichmäßig und mechanisch.
 
+### Kohlezeichnung im Wechsel mit dem Plotter {#kulltegning}
+
+[[gen:charcoalGuide]] macht aus einem Bild dünne Bleistiftstriche. Jeder Strich steht für einen dicken Kohlestrich, den du von Hand darüber zeichnest. Die Zahl am Strich ist der Ton: 1 ist der hellste, und der höchste ist der dunkelste.
+
+1. Probiere den Kohlestift auf einem losen Blatt aus, und stelle [[Bredeste kullstrek (mm)|short]] und [[Smaleste kullstrek (mm)|short]] nach deiner Messung ein.
+2. Wähle [[Antall toner eller farger]]. Mit [[Fargede kritt (farger fra bildet)]] ist jede Zahl eine Farbe. Mit [[Detaljer fra bildet (mange ← → få)|short]] wählst du, wie viel von Augen, Kanten und Mustern dabei ist. Mehr Details ergeben mehr kleine Striche.
+3. Wähle [[Antall grupper]]. Die kleinsten Striche kommen zuerst, und die Striche einer Gruppe liegen so weit auseinander, wie Platz ist. Die Liste im Panel zeigt den Abstand. Mehr Gruppen ergeben mehr Luft.
+4. Wechsle unter der Zeichnung zwischen [[● Kulltegningen]], [[✎ Strekene under]] und [[◐ Begge]]. Drücke [[▶ Tur for tur]], um zu sehen, wie ihr euch abwechselt.
+5. Lade die SVG herunter. Jede Gruppe ist eine eigene Ebene. Plotte Ebene 1, fülle die Striche mit Kohle, und plotte die nächste Ebene auf demselben Blatt. Lass das Blatt fest liegen, bis alle Gruppen fertig sind.
+
+Die Kohle erscheint nur auf dem Bildschirm. Die Datei enthält nur die Bleistiftstriche. [[Pause før hver gruppe]] funktioniert in der AxiDraw-Erweiterung. Teste sie auf einem losen Blatt, wenn du einen anderen Plotter benutzt.
+
 ### Eine zusammenhängende Linie {#sammenhengende}
 
 [[gen:connectedSketch]] macht aus jeder Farbe im Bild eine Ebene, in der alle Striche zusammenhängen. Das eignet sich für Linienstickerei und zum Plotten fast ohne Stifthebungen.
@@ -274,11 +297,11 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 2. Stelle [[Minste avstand mellom linjene, i mørke områder (mm)|short]] so ein, dass dunkle Bereiche nicht zu dicht werden, und [[Største avstand mellom linjene, i lyse områder (mm)|short]] so, dass auch helle Bereiche Linien bekommen.
 3. Wähle unter [[Trådene går]], ob die Fäden zwischen den Farbflecken den Konturen folgen, versteckt unter dunkleren Farben laufen oder den kürzesten Weg nehmen sollen.
 4. Drücke unter der Zeichnung auf [[🧵 Tråder]], um die Fäden gestrichelt und mit Länge zu sehen. Drücke auf einen Faden, um ihn auszuwählen, oder ziehe ihn dorthin, wo er verlaufen soll. Du kannst ihn auch mit einem anderen Fleck verbinden oder entfernen.
-5. Soll mehr vom Bild erscheinen, drücke oben in den Einstellungen auf „Feine Details“ oder „Sehr feine Details“. Passe dann [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] und [[Detalj (fin ← → grov; mm per rute)|short]] an. Feine Details bedeuten viel mehr Linie, also nimm einen dünnen Stift und rechne mit längerer Plotzeit.
+5. Soll mehr vom Bild erscheinen, drücke oben in den Einstellungen auf „Feine Details“ oder „Sehr feine Details“. Passe dann [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] und [[Detalj (fin ← → grov; mm per rute)|short]] an. Feine Details bedeuten viel mehr Linie, also nimm einen dünnen Stift und rechne mit längerer Plotzeit.
 
 Das Panel zeigt, ob jede Ebene eine zusammenhängende Linie ist. Das Ergebnis wird als SVG heruntergeladen. Möchtest du das ganze Bild als eine Linie ohne Kreuzungen, nimm [[gen:tspArt]].
 
-In [[gen:tspArt]] bestimmt [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Tydelige kanter og detaljer]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
+In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
 
 ## Karten und Touren {#kart}
 

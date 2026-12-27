@@ -122,10 +122,10 @@ function starfish(spec, { arms, mm, level, natural, missing, twist, ends, form, 
       const dots = taken.slice(1);
       const joined = new Set();
       dots.forEach((p, i) => {
-        const close = dots.map((q, j) => [Math.hypot(q[0] - p[0], q[1] - p[1]), j]).filter(([d, j]) => j !== i && d < step * 1.9).sort((a, b) => a[0] - b[0]).slice(0, 3);
+        const close = dots.map((q, j) => [Math.hypot(q[0] - p[0], q[1] - p[1]), j]).filter(([d, j]) => j !== i && d < step * 1.9).sort((a, b) => a[0] - b[0]).slice(0, level > 3 ? 5 : 3);
         for (const [d, j] of close) {
           const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-          if (joined.has(key) || d * mm < 1.6) continue;
+          if (joined.has(key) || d * mm < (level > 3 ? 1 : 1.6)) continue;
           joined.add(key);
           const q = dots[j];
           put('fine', [0.3, 0.7].map((t) => [mix(p[0], q[0], t), mix(p[1], q[1], t)]));
@@ -152,7 +152,7 @@ function starfish(spec, { arms, mm, level, natural, missing, twist, ends, form, 
         const r = step * (spec.brushes ? 0.42 : 0.17) * rng.range(0.8, 1.15);
         if (spec.brushes ? free(p, r * 0.8) : level > 1 && free(p, r * 1.5)) {
           if (spec.brushes) brush(p, r * mix(1, 0.7, t), rng.range(0, 1));
-          else knob(p, r, Math.abs(s) > 0.7 ? 'knobs' : 'fine');
+          else if (level > 2 || Math.abs(s) > 0.7) knob(p, r, Math.abs(s) > 0.7 ? 'knobs' : 'fine');
         }
       }
       // Pigger i kanten
@@ -168,7 +168,7 @@ function starfish(spec, { arms, mm, level, natural, missing, twist, ends, form, 
       }
     }
     // Furen langs midten av armen anes ovenfra
-    if (level > 3 && !spec.brushes) for (const d of [-0.5, 0.5]) put('fine', Array.from({ length: 30 }, (_, i) => at(arm, mix(0.16, 0.94, i / 29), d)));
+    if (level > 3) for (const d of [-0.5, 0.5]) put('fine', Array.from({ length: 30 }, (_, i) => at(arm, mix(0.16, 0.94, i / 29), d)));
     if (ends) parts.push(...dream(arm.path.slice(20), arm.far * 0.6, along(arm.path, 1).a, { fantasy: ends, form, z: -0.5, mm, w: arm.width(1), rng }));
   }
   if (level > 1) knob([0.05, 0.03], 0.035, 'fine');
@@ -204,7 +204,13 @@ function brittle(spec, { arms, mm, level, natural, missing, twist, ends, form, l
         const b = s.a + d * (1.25 + rng.range(-0.16, 0.16) - j * 0.12);
         const w = width(t0) * 0.95;
         const from = [s.p[0] - Math.sin(s.a) * w * d, s.p[1] + Math.cos(s.a) * w * d];
-        parts.push({ z: z - 0.02, lines: [['spines', [from, [from[0] + Math.cos(b) * l, from[1] + Math.sin(b) * l]]]] });
+        const thorns = [];
+        // Piggene hos slangestjernen har små torner på begge sider
+        if (level > 3 && l * mm > 1.6) for (const t of [0.4, 0.7]) for (const e of [-1, 1]) {
+          const [x, y] = [from[0] + Math.cos(b) * l * t, from[1] + Math.sin(b) * l * t];
+          thorns.push(['fine', [[x, y], [x + Math.cos(b + e * 0.9) * 0.5 / mm, y + Math.sin(b + e * 0.9) * 0.5 / mm]]]);
+        }
+        parts.push({ z: z - 0.02, lines: [['spines', [from, [from[0] + Math.cos(b) * l, from[1] + Math.sin(b) * l]]], ...thorns] });
       }
     }
     if (ends) parts.push(...dream(path.slice(56), far * 0.4, along(path, 1).a, { fantasy: ends, form, z: -0.05, mm, w: 0.1, rng }));
@@ -252,7 +258,7 @@ function basket(spec, { arms, mm, level, natural, missing, twist, ends, form, lo
     if (w * mm < 0.3) parts.push({ z, lines: [[depth > 4 ? 'spines' : 'main', path]] });
     else {
       const lines = [];
-      const n = Math.floor((l * mm) / 1.3);
+      const n = Math.floor((l * mm) / (level > 3 ? 0.8 : 1.3));
       if (level > 2 && w * mm > 0.55) for (let i = 1; i < n; i++) {
         const { p, a: b } = along(path, i / n);
         lines.push(['fine', [-0.9, 0, 0.9].map((s) => [p[0] - Math.sin(b) * w * s * 0.9 + Math.cos(b) * w * 0.25 * (1 - s * s), p[1] + Math.cos(b) * w * s * 0.9 + Math.sin(b) * w * 0.25 * (1 - s * s)])]);
@@ -303,13 +309,15 @@ function plume(parts, path, { w, pinnule, mm, gap, z, level, rng, natural, curl 
     // Leddene er skrå, og finnene sitter vekselvis til høyre og venstre
     const d = i % 2 ? 1 : -1;
     const s = width(t);
-    if (level > 1 && s * mm > 0.45) lines.push(['fine', [[p[0] - Math.sin(a) * s * -1 - Math.cos(a) * s * 0.4 * d, p[1] + Math.cos(a) * s * -1 - Math.sin(a) * s * 0.4 * d], [p[0] - Math.sin(a) * s + Math.cos(a) * s * 0.4 * d, p[1] + Math.cos(a) * s + Math.sin(a) * s * 0.4 * d]]]);
+    if (level > (i % 4 < 2 ? 1 : 2) && s * mm > 0.45) lines.push(['fine', [[p[0] - Math.sin(a) * s * -1 - Math.cos(a) * s * 0.4 * d, p[1] + Math.cos(a) * s * -1 - Math.sin(a) * s * 0.4 * d], [p[0] - Math.sin(a) * s + Math.cos(a) * s * 0.4 * d, p[1] + Math.cos(a) * s + Math.sin(a) * s * 0.4 * d]]]);
     const far = pinnule * Math.sin(Math.PI * clamp(0.16 + 0.8 * t, 0, 1)) ** 0.7 * rng.range(1 - 0.12 * natural, 1 + 0.06 * natural);
     if (far * mm < 0.7) continue;
     const b = a + d * 0.95;
     const from = [p[0] - Math.sin(a) * s * d, p[1] + Math.cos(a) * s * d];
     parts.push({ z: z - 0.02, lines: [['spines', curve(from, b, far, () => (-d * curl) / far, 6)]] });
   }
+  // Furen midt i armen
+  if (level > 3 && w * mm > 0.6) lines.push(['fine', path.slice(1, Math.ceil(path.length * 0.8))]);
   if (w * mm > 0.3) parts.push({ ring: band(path, width, 'round'), z, key: 'main', lines });
   else parts.push({ z, lines: [['main', path]] });
   if (ends) parts.push(...dream(path.slice(Math.floor(path.length * 0.55)), l * 0.45, along(path, 1).a, { fantasy: ends, form, z: z - 0.01, mm, w, rng }));
@@ -377,6 +385,8 @@ function lily(spec, { arms, mm, level, natural, missing, twist, ends, form, long
     const lines = [];
     // Hos Pentacrinites synes kantene på den stjerneformede stilken
     if (spec.whorls && level > 1 && w * mm > 1) for (const s of [-0.38, 0.38]) lines.push(['fine', [side(a, w * s), side(b, w * s)]]);
+    // Fine riller der skivene møtes
+    if (level > 3 && w * mm > 0.9) for (const s of [-0.72, -0.24, 0.24, 0.72]) lines.push(['fine', [side(a, w * s), side(mid, w * s)]]);
     parts.push({ ring, z: -0.5 - t0 * 0.1 + (big ? 0.001 : 0), key: 'main', lines });
     if (spec.whorls && i % 5 === 3) for (const s of [-1, 1]) for (const g of [0.35, 0.85]) {
       if (rng.random() < missing * 0.7) continue;

@@ -32,7 +32,7 @@ export function withHoles(rings) {
 /** Feltene for å lese et foto. heading: overskriften. area og tone: standardvalg. */
 export const photoFields = ({ heading, area = 'whole', tone = 'auto', grow = 'Fiktiv del: mønsteret fortsetter utenfor fotoet', photoPct = 65 }) => [
   { type: 'heading', label: heading },
-  { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: isPhoto },
+  { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: isPhoto },
   { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, showIf: isPhoto },
   { key: 'tone', label: 'Linjene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn resten', dark: 'Mørkere enn resten' }, default: tone, showIf: isPhoto },
   { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Hele motivet mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: area, showIf: isPhoto },
