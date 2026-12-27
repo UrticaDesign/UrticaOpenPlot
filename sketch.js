@@ -6505,6 +6505,30 @@ function paramRows(defs, values) {
   return defs.filter((d) => d.key && !d.previewOnly && isRelevant(d, ctx)).map((d) => [tr(d.label), formatParam(d, values[d.key])]);
 }
 
+/** Dekningen i logoen fra toppen av siden, til forsiden på PDF-en. Uten logo lages PDF-en likevel. */
+let pdfLogo = null;
+async function logoForPdf() {
+  if (pdfLogo) return pdfLogo;
+  try {
+    const img = document.querySelector('.brand-logo');
+    await img.decode();
+    const { naturalWidth: width, naturalHeight: height } = img;
+    const c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const alpha = ctx.getImageData(0, 0, width, height).data.filter((_, i) => i % 4 === 3);
+    let bytes = new Uint8Array(alpha);
+    const deflated = typeof CompressionStream === 'function';
+    if (deflated) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    pdfLogo = { alpha: bytes, width, height, deflated };
+  } catch (err) {
+    console.warn(err);
+  }
+  return pdfLogo;
+}
+
 async function downloadPDF() {
   if (!result) return;
   const gen = currentGenerator();
@@ -6577,6 +6601,7 @@ async function downloadPDF() {
     sections,
     image,
     coverLabel: tr('PDF med innstillinger'),
+    logo: await logoForPdf(),
     tr,
   });
   save(filename('pdf'), new Blob([bytes], { type: 'application/pdf' }), 'application/pdf');

@@ -1,6 +1,6 @@
 // core/pdfExporter.js
 // Lager en PDF uten eksterne biblioteker:
-//   Side 1: forside med «PDF» i stor skrift og tegningen i liten utgave, så filen er lett å skille fra
+//   Side 1: forside med Urtica OpenPlot, logoen, «PDF» og tegningen i liten utgave, så filen er lett å skille fra
 //           SVG og PNG på miniatyren i filbehandleren.
 //   Side 2: vektortegningen (ekte linjer, ikke raster). A5/A4 i full størrelse, større formater
 //           skaleres ned til A4.
@@ -100,19 +100,27 @@ const COVER_BAND = '#d9730d'; // oransjen i programmet
 const COVER_PAGE = '#fbe6d0';
 
 /** Alltid stående A4 med farget felt, også når tegningen ligger. Tegningen hentes fra /Dr1 (samme objekt som side 2). */
-function coverPage(drawing, title, label) {
+function coverPage(drawing, title, label, logo) {
   const W = A4.w * MM;
   const H = A4.h * MM;
-  const bandH = 250;
+  const bandH = 262;
   const rgb = (hex) => hexToRgb(hex).map(fmt).join(' ');
   const centered = (size, y, str, w = textWidth(str, size)) => `BT /F2 ${size} Tf ${fmt(Math.max(20, (W - w) / 2))} ${fmt(y)} Td ${pdfString(str)} Tj ET`;
   const ops = [
     `${rgb(COVER_PAGE)} rg 0 0 ${fmt(W)} ${fmt(H)} re f`,
     `${rgb(COVER_BAND)} rg 0 ${fmt(H - bandH)} ${fmt(W)} ${bandH} re f`,
     '1 g',
-    centered(230, H - 193, 'PDF', 230 * 2), // P, D og F er til sammen 2,0 ganger skriftstørrelsen
+    centered(58, H - 72, 'Urtica OpenPlot', 58 * 7.557), // breddene i Helvetica-Bold, i ganger skriftstørrelsen
   ];
-  if (label) ops.push(centered(20, H - 230, label));
+  // Logoen til venstre og «PDF» til høyre, midtstilt sammen
+  const pdfSize = 138;
+  const pdfW = pdfSize * 2;
+  const logoH = 116;
+  const logoW = logo ? (logoH * logo.width) / logo.height : 0;
+  const left = (W - (logo ? logoW + 34 : 0) - pdfW) / 2;
+  if (logo) ops.push(`q ${fmt(logoW)} 0 0 ${logoH} ${fmt(left)} ${fmt(H - 214)} cm /Lg1 Do Q`);
+  ops.push(`BT /F2 ${pdfSize} Tf ${fmt(W - left - pdfW)} ${fmt(H - 205)} Td (PDF) Tj ET`);
+  if (label) ops.push(centered(20, H - 243, label));
   // Tegningen på et hvitt ark midt i feltet under
   const lines = wrap(title, 16, W - 100).slice(0, 2);
   const bottom = 44 + lines.length * 20;
@@ -269,11 +277,12 @@ function latin1(str) {
  * @param o.layers, o.paper, o.penWidthMm   tegningen
  * @param o.title, o.subtitle, o.sections    tekstsidene
  * @param o.coverLabel  linjen under «PDF» på forsiden
+ * @param o.logo  { alpha: Uint8Array, width, height, deflated } | null  dekningen i logoen, vises i hvitt på forsiden
  * @param o.tr  oversetter setningen om skalering
  * @param o.image  { jpeg: Uint8Array, width, height } | null
  * @returns Uint8Array (application/pdf)
  */
-export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter', subtitle = '', sections = [], image = null, drawingOnly = false, background = null, coverLabel = '', tr = (s) => s }) {
+export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter', subtitle = '', sections = [], image = null, drawingOnly = false, background = null, coverLabel = '', logo = null, tr = (s) => s }) {
   const drawing = drawingPage(layers, paper, penWidthMm, drawingOnly);
   if (background) {
     const [r, g, b] = hexToRgb(background);
@@ -284,14 +293,16 @@ export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter
   if (drawingOnly) image = null;
   const pages = drawingOnly
     ? [drawing]
-    : [coverPage(drawing, title, coverLabel), { ...drawing, content: '/Dr1 Do' }, ...textPages(title, subtitle + scaleNote, sections, image)];
+    : [coverPage(drawing, title, coverLabel, logo), { ...drawing, content: '/Dr1 Do' }, ...textPages(title, subtitle + scaleNote, sections, image)];
 
   const w = new PdfWriter();
   w.write('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
-  // Objekter: 1 Catalog, 2 Pages, 3 F1, 4 F2, 5 Info, deretter Image og tegningen som gjenbrukbart objekt (begge valgfrie), så sidene
+  // Objekter: 1 Catalog, 2 Pages, 3 F1, 4 F2, 5 Info, deretter Image, tegningen som gjenbrukbart objekt og logoen (alle valgfrie), så sidene
   let next = 6;
   const imgId = image ? next++ : null;
   const drawingId = drawingOnly ? null : next++;
+  const logoId = !drawingOnly && logo ? next++ : null;
+  const logoMaskId = logoId ? next++ : null;
   const pageIds = [];
   const contentIds = [];
   for (let i = 0; i < pages.length; i++) {
@@ -312,7 +323,12 @@ export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter
   if (drawingId) {
     w.stream(drawingId, `/Type /XObject /Subtype /Form /BBox [0 0 ${fmt(drawing.widthPt)} ${fmt(drawing.heightPt)}] /Resources << >>`, latin1(drawing.content));
   }
-  const xobjects = [image && `/Im1 ${imgId} 0 R`, drawingId && `/Dr1 ${drawingId} 0 R`].filter(Boolean).join(' ');
+  if (logoId) {
+    // Én hvit piksel, formet av dekningen i logoen
+    w.stream(logoId, `/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /SMask ${logoMaskId} 0 R`, new Uint8Array([255]));
+    w.stream(logoMaskId, `/Type /XObject /Subtype /Image /Width ${logo.width} /Height ${logo.height} /ColorSpace /DeviceGray /BitsPerComponent 8${logo.deflated ? ' /Filter /FlateDecode' : ''}`, logo.alpha);
+  }
+  const xobjects = [image && `/Im1 ${imgId} 0 R`, drawingId && `/Dr1 ${drawingId} 0 R`, logoId && `/Lg1 ${logoId} 0 R`].filter(Boolean).join(' ');
   const res = `<< /Font << /F1 3 0 R /F2 4 0 R >>${xobjects ? ` /XObject << ${xobjects} >>` : ''} >>`;
   pages.forEach((pg, i) => {
     w.object(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(pg.widthPt)} ${fmt(pg.heightPt)}] /Resources ${res} /Contents ${contentIds[i]} 0 R >>`);
