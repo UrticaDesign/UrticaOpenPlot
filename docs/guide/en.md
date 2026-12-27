@@ -65,6 +65,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Cobblestones in arches and fans | [[gen:cobbles]] |
 | Stone: gneiss, marble and granite | [[gen:stone]] |
 | Rings, waves and reflections in water | [[gen:water]] |
+| An earthquake, recorded by a real seismograph | [[gen:seismograph]] |
 | Galleries left by bark beetles | [[gen:beetleTracks]] |
 | Lichen on stone | [[gen:lichen]] |
 | Shells, snails and nautilus | [[gen:shells]] |
@@ -123,6 +124,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:cobbles]]:** Choose [[Leggemønster]] and [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] makes the stones old, and [[Gress i fugene (%)]] adds small tufts in their own layer. Drag [[Fra virkelighet til fantasi (%)]] to let the stones dissolve towards the top. Take your own photos straight from above in low light from the side.
 - **[[gen:stone]]:** Under [[Slags stein]] you choose gneiss, quartz veins, bare rock, marble, granite or pebbles. In gneiss, [[Folder (%)]] controls how much the layers bend, and [[Antall øyne av feltspat]] adds large crystals. [[Fyll]] gives the dark layers tone. In your own photos of banded stone, the borders between light and dark are read; for marble, choose veins under [[Tegn det som er lest, som]].
 - **[[gen:water]]:** Under [[Vannet viser]] you choose rings from drops, ripples, a reflection or the light pattern on the bottom. Where rings meet, the waves add up. In the reflection, [[Uro i vannet (%)]] breaks up the trunks. [[Fyll]] hatches the wave crests. Your own photos work best when the water has clear light and dark areas.
+- **[[gen:seismograph]]:** Choose a well-known earthquake under [[Jordskjelv]], and it works offline too. For your own date, choose [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] and [[Lengde]] and press [[Hent målinger]]. [[Nyeste dag]] gets the latest full day the station has delivered, usually a few days old, and [[Finn jordskjelv denne dagen]] shows what happened. The recordings go back to 1988. Under [[Tegnes som]] you choose a paper drum, ridge lines, a spiral, three directions or the path of the ground. The source is written on the sheet by itself and should stay there when the drawing is shared or sold.
 - **[[gen:beetleTracks]]:** Choose [[Slags barkbille]]. Each species has its own pattern: a star, a walking stick, a gull or a fan. [[Lengde på larvegangene (%)]] and [[Antall larver (%)]] make the pattern denser. Level 4 also draws the wood grain, on a layer of its own. Take your own photos straight towards the bark in low light from the side.
 - **[[gen:lichen]]:** Under [[Slags lav]] you choose map lichen, ring lichen or leafy lichen. [[Hvor mye av steinen som er dekket (%)]] decides whether the patches grow together into a map. [[Bredde på den svarte kanten (mm)]] makes the borders thicker. Closed patches can be filled with [[Fyll]].
 - **[[gen:shells]]:** Choose [[Slags skjell]], or different shells on the same sheet. [[Alder (%)]], [[Bredde (%)]] and [[Slitt av havet (%)]] give natural differences, and [[Slags fantasi]] gives spikes, loose spirals and frilled edges. With [[Skyggelegging]] you can drag the light source where you want it: press “☀ Light” on the drawing. [[Plassering]] puts them in rows or scattered as on a beach. [[Antall vekstlinjer]] gives a light or dark tone. Your own photos work best with one shell against a calm background.
@@ -628,6 +630,7 @@ Press [[📲 Installer]] at the top. It shows the steps for the browser you use.
 The program has no login and no tracking. Images, sound, fonts and settings stay in the browser. There are two exceptions:
 
 - Place search and [[Hent kartdata]] send the search word or the map area to OpenStreetMap.
+- [[Hent målinger]] and [[Nyeste dag]] send the station and date to EarthScope's open storage at Amazon. [[Finn jordskjelv denne dagen]] sends the date to USGS.
 - [[🎤 Snakk inn]] may send the sound to Google, Microsoft or Apple, depending on the browser.
 
 ### Before you share a file {#delefil}

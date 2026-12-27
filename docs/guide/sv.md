@@ -65,6 +65,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Gatsten i bågar och solfjädrar | [[gen:cobbles]] |
 | Sten: gnejs, marmor och granit | [[gen:stone]] |
 | Ringar, vågor och spegling i vatten | [[gen:water]] |
+| En jordbävning, mätt av en riktig seismograf | [[gen:seismograph]] |
 | Gångar efter barkborrar | [[gen:beetleTracks]] |
 | Lav på sten | [[gen:lichen]] |
 | Musslor, snäckor och nautilus | [[gen:shells]] |
@@ -123,6 +124,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:cobbles]]:** Välj [[Leggemønster]] och [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] gör stenarna gamla, och [[Gress i fugene (%)]] ger små tuvor i ett eget lager. Dra i [[Fra virkelighet til fantasi (%)]] för att låta stenarna lösas upp mot toppen. Egna foton tas rakt ovanifrån i lågt ljus från sidan.
 - **[[gen:stone]]:** Under [[Slags stein]] väljer du gnejs, kvartsådror, berghäll, marmor, granit eller rullsten. I gnejs styr [[Folder (%)]] hur mycket lagren böjer sig, och [[Antall øyne av feltspat]] lägger in stora kristaller. Med [[Fyll]] får de mörka lagren ton. I egna foton av bandad sten läses gränserna mellan ljust och mörkt; för marmor väljer du ådror under [[Tegn det som er lest, som]].
 - **[[gen:water]]:** Under [[Vannet viser]] väljer du ringar efter droppar, krusningar, spegling eller ljusmönster på botten. Där ringar möts läggs vågorna ihop. I speglingen gör [[Uro i vannet (%)]] stammarna mer upplösta. Med [[Fyll]] skrafferas vågtopparna. Egna foton fungerar bäst när vattnet har tydliga ljusa och mörka fält.
+- **[[gen:seismograph]]:** Välj en känd jordbävning under [[Jordskjelv]], så fungerar det även utan nät. För ett eget datum väljer du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] och [[Lengde]] och trycker på [[Hent målinger]]. [[Nyeste dag]] hämtar det senaste hela dygnet som stationen har levererat, oftast några dagar gammalt, och [[Finn jordskjelv denne dagen]] visar vad som hände. Mätningarna går tillbaka till 1988. Under [[Tegnes som]] väljer du papperstrumma, rygglinjer, spiral, tre riktningar eller markens väg. Källan skrivs på arket av sig själv och bör stå kvar när teckningen delas eller säljs.
 - **[[gen:beetleTracks]]:** Välj [[Slags barkbille]]. Varje art har sitt eget mönster: stjärna, promenadkäpp, mås eller solfjäder. [[Lengde på larvegangene (%)]] och [[Antall larver (%)]] gör mönstret tätare. Med nivå 4 ritas även fibrerna i veden, i ett eget lager. Egna foton tas rakt mot barken i lågt ljus från sidan.
 - **[[gen:lichen]]:** Under [[Slags lav]] väljer du kartlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] avgör om fläckarna växer ihop till en karta. [[Bredde på den svarte kanten (mm)]] gör gränserna tjockare. Slutna fläckar kan fyllas med [[Fyll]].
 - **[[gen:shells]]:** Välj [[Slags skjell]], eller olika skal på samma ark. [[Alder (%)]], [[Bredde (%)]] och [[Slitt av havet (%)]] ger naturliga skillnader, och [[Slags fantasi]] ger taggar, lösa spiraler och krusiga kanter. Med [[Skyggelegging]] kan du dra ljuskällan dit du vill: tryck på ”☀ Ljus” på teckningen. [[Plassering]] lägger dem på rad eller utspridda som på en strand. [[Antall vekstlinjer]] ger ljus eller mörk ton. Egna foton fungerar bäst med ett skal mot lugn bakgrund.
@@ -628,6 +630,7 @@ Tryck på [[📲 Installer]] högst upp. Där står stegen för den webbläsare 
 Programmet har ingen inloggning och ingen spårning. Bilder, ljud, typsnitt och inställningar stannar i webbläsaren. Det finns två undantag:
 
 - Platssökning och [[Hent kartdata]] skickar sökordet eller kartutsnittet till OpenStreetMap.
+- [[Hent målinger]] och [[Nyeste dag]] skickar station och datum till EarthScopes öppna lager hos Amazon. [[Finn jordskjelv denne dagen]] skickar datumet till USGS.
 - [[🎤 Snakk inn]] kan skicka ljudet till Google, Microsoft eller Apple, beroende på webbläsaren.
 
 ### Innan du delar en fil {#delefil}

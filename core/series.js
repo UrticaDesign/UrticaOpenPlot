@@ -14,7 +14,8 @@ const roleOf = ({ generator: g, params: own }, mode) => {
   const now = defs.filter((d) => isRelevant(d, params));
   const find = (kind) => stepIn(now, kind) ?? (kind === 'fantasy' && asks(g.meta.usesImage, params) ? defs.find((d) => d.key === 'photoFantasy') : null) ?? (kind === 'fantasy' ? stepIn(defs, kind) : null);
   // En avlesning av et foto endrer seg ikke med frøet. Uten egne varianter vises fantasien i stedet.
-  return find(mode) ?? (asks(g.meta.seedless, params) ? find('fantasy') : null);
+  // Ekte målinger har verken varianter eller fantasi: meta.seriesBy sier hvilket valg som gir et nytt trinn.
+  return find(mode) ?? (asks(g.meta.seedless, params) ? find('fantasy') : null) ?? now.find((d) => g.meta.seriesBy?.includes(d.key)) ?? null;
 };
 const stepIn = (defs, mode) => {
   if (mode === 'fantasy') return defs.find((d) => ['fantasy', 'photoFantasy'].includes(d.key));

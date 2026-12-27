@@ -44,6 +44,7 @@ export const BASIC_FIELDS = {
   cobbles: F('source laying detail stoneMm stoneVariation fantasy shade fiction photoPct sensitivity cellsFromPhoto stoneFill'),
   stone: F('source kind detail bandMm foldPct veinGapMm veinMm grainMm darkPct pebbleMm markedPct stoneVariation fantasy fiction photoPct sensitivity readAs rockFill'),
   water: F('source kind detail dropCount ringMm waveMm windDeg mirrored roughPct lightMm depthPct waterVariation fantasy fiction photoPct sensitivity readAs waterFill'),
+  seismograph: F('source quake style component plane rows turns innerPct amplitudeMm fromPct toPct'),
   beetleTracks: F('source species detail count reachPct trackVariation fantasy fiction photoPct sensitivity trackFill'),
   lichen: F('source kind detail patchMm coverPct lichenVariation fantasy fiction photoPct sensitivity lichenFill'),
   shells: F('source species detail count arrange shellVariation fantasy fantasyForm shade fiction photoPct sensitivity shellFill'),

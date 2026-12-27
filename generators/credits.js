@@ -178,6 +178,16 @@ export const ALGO_CREDITS = {
     ['Beatrice Helgheim og Per Sunding i Store norske leksikon: blomsterstand (aks, klase, kurv og kvast)', 'https://snl.no/blomsterstand'],
     ['Beatrice Helgheim i Store norske leksikon: skjerm (stråler og småskjermer)', 'https://snl.no/skjerm_-_botanikk'],
   ],
+  seismograph: [
+    ['Målingene: EarthScope Consortium, som driver NSFs National Geophysical Facility. Lisens CC BY 4.0. Programmet viser et utsnitt, med færre verdier i sekundet og skalert høyde.', 'https://docs.earthscope.org/sponsored-open-data'],
+    ['Lisensen for målingene: Creative Commons Navngivelse 4.0 (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'],
+    ['Seismografene i nettet IU: Albuquerque Seismological Laboratory/USGS, Global Seismograph Network (blant annet Kongsberg og Ny-Ålesund)', 'https://doi.org/10.7914/SN/IU'],
+    ['Seismografene i nettet II: Global Seismograph Network, IRIS/IDA', 'https://doi.org/10.7914/SN/II'],
+    ['Tid, sted og styrke for jordskjelvene: USGS Earthquake Hazards Program (fri bruk)', 'https://earthquake.usgs.gov/earthquakes/search/'],
+    ['Meteorologisk institutt: rapport om ekstremværet Dagmar, 2011', 'https://www.met.no/publikasjoner/met-info/ekstremvaer/_/attachment/download/69803fbb-7c26-41ce-83e9-0479891c043d:c28f40bfb1fd2c4a07672bd8132b40bcc44717c3/dagmar-e-rapport.pdf'],
+    ['Mikroseismikk: havbølger får bakken til å skjelve', W('Microseism')],
+    ['Formatet miniSEED: International Federation of Digital Seismograph Networks (FDSN). Leseren er skrevet på nytt her.', 'https://docs.fdsn.org/projects/miniseed3/'],
+  ],
   spiderWeb: [
     ['Alun ap Rhisiart og Fritz Vollrath: «Design features of the orb web of the spider, Araneus diadematus» (Behavioral Ecology, 1994). Fakta: antall eiker og fangtråder i hver retning.', 'https://scispace.com/pdf/design-features-of-the-orb-web-of-the-spider-araneus-3417kx4v4v.pdf'],
     ['Samuel Zschokke: «Form and function of the orb-web» (2002). Fakta: nettet er størst under navet.', 'https://conservation.unibas.ch/team/zschokke/pdf/zschokke2002ea.pdf'],

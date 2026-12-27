@@ -641,6 +641,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
       audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
+      seismicData: entry.generator.meta.usesSeismic ? inputs.seismicData ?? null : null,
       modelData: entry.generator.meta.usesModel ? inputs.modelData ?? null : null,
       vectorData: entry.generator.meta.usesVector ? inputs.vectorData ?? null : null,
       fontData: entry.generator.meta.usesFont ? inputs.fontData ?? null : null,

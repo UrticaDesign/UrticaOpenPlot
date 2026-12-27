@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '406279aaf6e5';
+const VERSION = 'fb78619d864f';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -92,6 +92,7 @@ const FILES = ["./",
   "core/marbling.js",
   "core/marchingSquares.js",
   "core/mesh3d.js",
+  "core/miniseed.js",
   "core/moduleName.js",
   "core/naturalDemo.js",
   "core/naturePattern.js",
@@ -137,6 +138,10 @@ const FILES = ["./",
   "core/seaUrchins.js",
   "core/seedDemo.js",
   "core/seedHeads.js",
+  "core/seismicArchive.js",
+  "core/seismicFetch.js",
+  "core/seismicStations.js",
+  "core/seismicTrace.js",
   "core/series.js",
   "core/settings.js",
   "core/shade.js",
@@ -278,6 +283,7 @@ const FILES = ["./",
   "generators/seaChart.js",
   "generators/seaUrchins.js",
   "generators/seedHeads.js",
+  "generators/seismograph.js",
   "generators/shells.js",
   "generators/shortStrokes.js",
   "generators/skeletons.js",
@@ -409,6 +415,7 @@ const FILES = ["./",
   "docs/guide/thumbs/seaChart.jpg",
   "docs/guide/thumbs/seaUrchins.jpg",
   "docs/guide/thumbs/seedHeads.jpg",
+  "docs/guide/thumbs/seismograph.jpg",
   "docs/guide/thumbs/shells.jpg",
   "docs/guide/thumbs/shortStrokes.jpg",
   "docs/guide/thumbs/skeletons.jpg",
