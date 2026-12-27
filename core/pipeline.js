@@ -248,6 +248,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       layers = harmonize(layers, wholeBounds, globals);
       if (mapCtx && !exhibitPanels(wholeBounds, globals)) layers = clipToPlaces(layers, mapCtx, drawBounds, true);
     }
+    // Klippingen lager nye streker, så merket settes på igjen: også hånden skal gå utenom kartet
+    for (const l of still) for (const pl of l.polylines) pl.mapFixed = true;
     layers = joinMap(layers, still);
     // Lagfordeling: linjene fordeles på pennene etter valgt regel
     if (globals.layerDistribution && globals.layerDistribution !== 'generator') {
