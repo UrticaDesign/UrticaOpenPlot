@@ -592,6 +592,18 @@ Er det flere lag, kan hvert lag få sitt eget fyll. Trykk på laget i tegningen,
 
 > Avstanden mellom fyllstrekene bør ikke være mindre enn pennens bredde. Ellers kan papiret bli vått og slitt.
 
+### Ta bort og endre det du ser {#endrealt}
+
+Trykk på noe i tegningen for å velge det. Raden under tegningen viser hva som er valgt:
+
+- [[Laget]] er alt som tegnes med samme penn. Bytt farge med fargeruten, trykk [[▨ Endre fyllet]] eller [[⚙ Innstillinger]], eller trykk [[🗑 Ta bort]].
+- [[Feltet]] er bare flaten du trykket i. Der kan fyllet tas bort, eller få et annet mønster, en annen avstand eller en annen vinkel.
+- [[Streken]] er bare streken du trykket på.
+
+[[☰ Alt på tegningen]] viser alt på én liste, også det som er vanskelig å treffe: ramme, signatur, merker, tekst på kart, papirfarge og hjelpelinjer. Hver ting har [[✎ Endre]] og [[🗑 Ta bort]]. Det du har tatt bort, står nederst med [[↺ Hent tilbake]]. [[↶ Angre]] virker også.
+
+Enkeltfelt kan ikke velges når tegningen gjentas på arket som kopier eller fliser. Et låst kart må låses opp før deler av det kan tas bort.
+
 ## Ramme, merker, signatur og kopier {#ramme}
 
 - **Ramme:** Slå på [[Vis ramme]] under [[Ramme & merker]], og velg [[Rammestil]]. Rammen kan ligge rundt motivet eller langs arkkanten.

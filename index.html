@@ -495,6 +495,7 @@
           <button id="btn-one-line" type="button" class="view-toggle" aria-pressed="false" title="Tegn alt som berører hverandre som én lang linje, også på tvers av lag med samme farge. Trykk igjen for å slå av.">〰 Én linje</button>
           <button id="btn-one-color" type="button" class="view-toggle" aria-pressed="false" title="Gjør designet ensfarget: alle lag samles i én farge. Trykk igjen for å få fargene tilbake.">◑ Én farge</button>
           <span id="one-line-info" class="zoom-level" hidden></span>
+          <button id="btn-stage-list" type="button" aria-haspopup="dialog" title="Viser alt som er på tegningen, også rammer, merker, papirfarge og hjelpelinjer. Her kan hver ting endres, tas bort og hentes tilbake.">☰ Alt på tegningen</button>
           <button id="btn-compare" type="button" class="view-toggle" title="Lagre denne varianten som A, endre noe, og trykk igjen for å se A og den nye ved siden av hverandre">⇄ Sammenlign</button>
         </div>
         <div class="tool-row coal-tools">
@@ -527,9 +528,22 @@
           <button type="button" class="done line-done" data-tool="view" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
         </div>
         <div class="tool-row fill-layer-tools">
-          <span>Valgt lag:</span> <b id="fill-layer-name"></b>
+          <span>Valgt:</span> <b id="fill-layer-name"></b>
+          <span id="sel-scope" class="sel-scope" role="group" aria-label="Hva som er valgt">
+            <button type="button" data-scope="layer" title="Velg hele laget du trykket på">Laget</button>
+            <button type="button" data-scope="area" title="Velg bare feltet du trykket i, så fyllet kan tas bort eller få et annet mønster der">Feltet</button>
+            <button type="button" data-scope="line" title="Velg bare streken du trykket på">Streken</button>
+          </span>
+          <input id="sel-color" type="color" title="Fargen på pennen til laget" aria-label="Fargen på pennen til laget" />
+          <span id="area-fields" class="area-fields" hidden>
+            <select id="area-pattern" title="Mønsteret i feltet" aria-label="Mønsteret i feltet"></select>
+            <label>mm <input id="area-spacing" type="number" min="0.2" max="15" step="0.1" title="Avstand mellom strekene i feltet (mm)" aria-label="Avstand mellom strekene i feltet (mm)" /></label>
+            <label>° <input id="area-angle" type="number" min="-180" max="180" step="5" title="Vinkelen på mønsteret i feltet" aria-label="Vinkelen på mønsteret i feltet" /></label>
+          </span>
           <button id="btn-fill-layer" type="button" title="Åpner «Fyll og skravering» for dette laget">▨ Endre fyllet</button>
-          <button id="btn-fill-all" type="button" title="Ikke velg noe lag">✕</button>
+          <button id="btn-sel-open" type="button" title="Åpner innstillingene for det som er valgt">⚙ Innstillinger</button>
+          <button id="btn-sel-remove" type="button" title="Tar bort det som er valgt. Kan angres, og hentes tilbake i «☰ Alt på tegningen». Tasten Delete gjør det samme.">🗑 Ta bort</button>
+          <button id="btn-fill-all" type="button" title="Ikke velg noe">✕</button>
         </div>
         <div class="tool-row knot-tools">
           <button type="button" data-tool="knot" title="Trykk på et kryss for å gjøre det til en vending (brudd), eller omvendt. Trykk igjen for å angre.">✂ Endre knuten</button>
@@ -615,6 +629,12 @@
     <dialog id="stage-help" class="stage-help" aria-labelledby="stage-help-title">
       <div class="compare-head"><strong id="stage-help-title">Hva gjør knappene?</strong><button id="btn-stage-help-close" type="button" title="Lukk" aria-label="Lukk">✕</button></div>
       <dl id="stage-help-list"></dl>
+    </dialog>
+
+    <dialog id="stage-list" class="stage-help stage-list" aria-labelledby="stage-list-title">
+      <div class="compare-head"><strong id="stage-list-title">Alt på tegningen</strong><button id="btn-stage-list-close" type="button" title="Lukk" aria-label="Lukk">✕</button></div>
+      <details class="explain"><summary>Forklaring</summary><p class="muted">Her står alt som vises nå. «Endre» åpner innstillingene for tingen, og «Ta bort» fjerner den fra tegningen. Det som er tatt bort, står nederst og kan hentes tilbake.</p></details>
+      <div id="stage-list-items"></div>
     </dialog>
 
     <div id="hand-modal" class="compare-modal" hidden>

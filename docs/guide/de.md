@@ -592,6 +592,18 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
+### Entfernen und ändern, was du siehst {#endrealt}
+
+Tippe etwas in der Zeichnung an, um es auszuwählen. Die Zeile unter der Zeichnung zeigt die Auswahl:
+
+- [[Laget]] ist alles, was mit demselben Stift gezeichnet wird. Ändere die Farbe mit dem Farbfeld, drücke [[▨ Endre fyllet]] oder [[⚙ Innstillinger]], oder drücke [[🗑 Ta bort]].
+- [[Feltet]] ist nur die angetippte Fläche. Dort lässt sich die Füllung entfernen oder mit anderem Muster, Abstand oder Winkel versehen.
+- [[Streken]] ist nur der angetippte Strich.
+
+[[☰ Alt på tegningen]] zeigt alles in einer Liste, auch was schwer zu treffen ist: Rahmen, Signatur, Marken, Text auf Karten, Papierfarbe und Hilfslinien. Zu allem gibt es [[✎ Endre]] und [[🗑 Ta bort]]. Was du entfernt hast, steht ganz unten mit [[↺ Hent tilbake]]. [[↶ Angre]] funktioniert auch.
+
+Einzelne Felder lassen sich nicht auswählen, wenn die Zeichnung auf dem Blatt als Kopien oder Kacheln wiederholt wird. Eine gesperrte Karte muss entsperrt werden, bevor Teile davon entfernt werden können.
+
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 
 - **Rahmen:** Schalte [[Vis ramme]] unter [[Ramme & merker]] ein und wähle [[Rammestil]]. Der Rahmen kann um das Motiv oder entlang der Blattkante liegen.

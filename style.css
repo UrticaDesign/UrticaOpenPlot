@@ -287,7 +287,9 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
   align-items: flex-start;
   max-width: calc(100% - 20px);
   z-index: 5;
+  pointer-events: none; /* luften mellom radene hører til tegningen */
 }
+#stage-tools > * { pointer-events: auto; }
 #stage-tools .tool-row {
   display: flex;
   flex-wrap: wrap;
@@ -313,6 +315,18 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 #stage-tools .fill-layer-tools { display: none; order: -1; font-size: 13px; padding-left: 10px; }
 #stage-tools.has-fill-layer .fill-layer-tools { display: flex; }
 #fill-layer-name { max-width: min(220px, 34vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stage-tools .fill-layer-tools [hidden] { display: none; }
+#stage-tools .sel-scope, #stage-tools .area-fields { display: inline-flex; align-items: center; gap: 2px; }
+#stage-tools .area-fields { gap: 6px; }
+#stage-tools .area-fields select { max-width: 11em; }
+#stage-tools .area-fields input { width: 4.6em; }
+#stage-tools input[type='color'], .stage-list input[type='color'] { flex: none; width: 34px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: none; }
+.stage-list h3 { margin: 14px 0 4px; font-size: 14px; }
+.stage-list ul { list-style: none; margin: 0; padding: 0; }
+.stage-list li { display: flex; align-items: center; gap: 8px; min-height: 42px; border-top: 1px solid var(--line); }
+.stage-list-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.stage-list li button { flex: none; min-height: 34px; }
+.field.found { outline: 3px solid var(--head-blue); outline-offset: 3px; border-radius: 4px; }
 #fill-layers:not([hidden]) { display: grid; gap: 8px; margin: 8px 0; }
 #fill-layers > .link { justify-self: start; }
 .fill-layer-list { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1121,7 +1135,10 @@ body.compact:not(.sheet-tools) #stage-tools[data-tool='light'] .light-tools,
 body.compact:not(.sheet-tools) #stage-tools:is([data-tool='pith'], [data-tool='bark']) .wood-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-coal[data-tool='view'] .coal-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-fill-layer[data-tool='view'] .fill-layer-tools { display: flex; }
-body.compact #fill-layer-name { flex: 1; max-width: none; }
+body.compact #fill-layer-name { flex: 1 1 50%; max-width: none; order: -2; }
+body.compact #stage-tools .fill-layer-tools > span:first-child { order: -3; }
+body.compact #stage-tools #btn-fill-all { order: -1; }
+body.compact:not(.sheet-tools) #stage-tools .fill-layer-tools { max-height: 140px; }
 body.compact.sheet-tools #stage-tools,
 body.compact.sheet-layers #layer-legend {
   position: absolute; top: 100%; bottom: auto; left: 0; right: 0; z-index: 8;

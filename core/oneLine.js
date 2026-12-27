@@ -32,7 +32,7 @@ export function mergeLayersByColor(layers, g) {
   const byColor = new Map();
   const out = [];
   // Hvilke lag linjene kom fra, så panelet fortsatt kan vise penn og farge for hvert av dem
-  const source = (l) => ({ layerIndex: l.layerIndex, stackIndex: l.stackIndex, name: l.name });
+  const source = (l) => ({ layerIndex: l.layerIndex, stackIndex: l.stackIndex, name: l.name, fillKey: l.fillKey, color: l.color, removed: l.removed });
   for (const l of layers) {
     if (l.screenOnly || !l.polylines.length) {
       if (!g.singleColor || l.screenOnly) out.push(l);

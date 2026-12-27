@@ -592,6 +592,18 @@ If there are several layers, each layer can have its own fill. Click the layer i
 
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
+### Remove and change what you see {#endrealt}
+
+Tap something in the drawing to select it. The row below the drawing shows what is selected:
+
+- [[Laget]] is everything drawn with the same pen. Change the colour with the colour box, press [[▨ Endre fyllet]] or [[⚙ Innstillinger]], or press [[🗑 Ta bort]].
+- [[Feltet]] is only the surface you tapped. Its fill can be removed, or given another pattern, spacing or angle.
+- [[Streken]] is only the line you tapped.
+
+[[☰ Alt på tegningen]] shows everything in one list, including what is hard to hit: frame, signature, marks, text on maps, paper colour and guide lines. Each item has [[✎ Endre]] and [[🗑 Ta bort]]. What you have removed is at the bottom with [[↺ Hent tilbake]]. [[↶ Angre]] works too.
+
+Single areas cannot be selected when the drawing is repeated on the sheet as copies or tiles. A locked map must be unlocked before parts of it can be removed.
+
 ## Frame, marks, signature and copies {#ramme}
 
 - **Frame:** Turn on [[Vis ramme]] under [[Ramme & merker]] and choose [[Rammestil]]. The frame can go around the design or along the edge of the sheet.

@@ -16,7 +16,7 @@ function diff(values, defaults) {
     if (typeof v === 'string' && v.length > MAX_TEXT) continue;
     const d = defaults ? defaults[k] : undefined;
     if (JSON.stringify(v) === JSON.stringify(d)) continue;
-    if (k !== 'layerFills' && v && typeof v === 'object' && JSON.stringify(v).length > MAX_TEXT * 4) continue;
+    if (k !== 'layerFills' && k !== 'areaFills' && v && typeof v === 'object' && JSON.stringify(v).length > MAX_TEXT * 4) continue;
     out[k] = v;
   }
   return out;
