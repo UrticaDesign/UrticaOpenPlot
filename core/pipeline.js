@@ -13,6 +13,7 @@ export { buildRegistrationMarks };
 import { buildSignature } from './signature.js';
 import { distributeLayers } from './layerDistribution.js';
 import { shapeRings, shapeOutline, clipToShape, shapeTester, wallJoin } from './shapes.js';
+import { applyHalo, haloOf } from './halo.js';
 import { applyStrokeEffects, hasStrokeEffects } from './strokeEffects.js';
 import { applyGlobalFill, applyOwnFill, fillActive } from './globalFill.js';
 import { ownFillExtended } from './ownFill.js';
@@ -255,8 +256,13 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     if (mask) [layers, still] = [layers.map(inMask), still.map(inMask)];
     // Form som avgrenser mønsteret (sirkel, hjerte, stjerne ...)
     // Knuter som er bygget etter formen, klippes ikke (små løkker ved innhakk skal ikke kuttes)
+    const halos = entries.map((e) => haloOf(e.haloMm));
+    // Fyll i formen eller hele området ligger under lagene; fyll i lukkede former kan høre til teksten selv
+    const fillsBelow = new Set(['area', 'shape'].includes(globals.fillSource) ? layers.filter((l) => l.stackIndex === undefined).map((l) => l.layerIndex) : []);
     const builtForShape = entries.length === 1 && entries[0].generator.meta.shapeAware && (!entries[0].shapeArea || entries[0].shapeArea === 'global') && entries[0].generator.meta.fitsShape?.(entries[0].params);
     layers = applyShape(layers, globals, wholeBounds, runSeed, colors, { noClip: !!builtForShape, exact: exactWalls, ownEdge: entries.some((e, k) => exactWalls[k]?.replacesOutline && e.generator.meta.drawsShapeEdge?.(e.params || {})) });
+    // Luft rundt lag i lagstabelen: linjene under klippes bort (av som standard)
+    layers = applyHalo(layers, halos, (l) => fillsBelow.has(l.layerIndex));
     if (still.length) still = applyShape(still, { ...globals, shapeOutline: 'none' }, wholeBounds, runSeed, colors);
     // Paneler (diptyk, triptyk, rutenett): ett motiv delt opp med luft imellom
     layers = applyPanels(layers, exhibitPanels(wholeBounds, globals), !!globals.exhibitPanelOutline);
@@ -765,7 +771,7 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
     // Et ark er minst 30 mm: et mindre felt regnes ut større og krympes
     const up = w && h ? Math.max(1, 30 / Math.min(w, h)) : 1;
     const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
-    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, color: e.color }));
+    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, haloMm: e.haloMm, color: e.color }));
     let { layers } = runPipeline({ generator: getGenerator(preset.generatorId), params: preset.params, stack, globals, inputs: { fontData } });
     if (!w && preset.globals.eraseMarks?.length) layers = applyEraseMarks(layers, preset.globals.eraseMarks);
     layers = layers.filter((l) => !l.screenOnly).map((l) => ({

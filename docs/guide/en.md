@@ -83,6 +83,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Marbled paper with combed waves, fans and curls | [[gen:marbling]] |
 | Painted wood grain on doors, chests and veneer | [[gen:graining]] |
 | Marble painted on columns, floors, walls and table tops | [[gen:paintedMarble]] |
+| Cracks in the glaze on vases and plates, and in the wax on batik | [[gen:crazing]] |
+| Paste paper with comb, fingers and stamps | [[gen:pastePaper]] |
+| Shibori: cloth that is folded, bound and dyed | [[gen:shibori]] |
 | Ink blots, splashes, drips and folded blots | [[gen:inkBlot]] |
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
@@ -99,6 +102,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, a letter or a card | [[gen:textFrame]] |
+| A word cloud or a pattern of words | [[gen:wordPattern]] |
 | Something to paint with a brush | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Adjust with the sliders {#glidebrytere}
@@ -129,6 +133,8 @@ Press [[⇄ Sammenlign]] to keep the drawing as variant A. Change something and 
 2. Press [[+ Legg til lag oppå]] and choose a new algorithm.
 3. Press a layer in the list to edit it. The tick box turns the layer on and off.
 4. Under [[Plassering på arket]] each layer can be moved, rotated and made smaller, so several designs can stand side by side.
+
+When a text or another drawing lies on top of a pattern, the layer can be given space around it. Choose for example [[Luft 1.5 mm]] at the layer in the list. The lines in the layers beneath are then cut away close to the strokes, so the text stands out clearly.
 
 Each layer gets its own layer number in the file and can be plotted with its own pen. When **[[Behold forrige algoritme som lag når du bytter]]** is ticked, a new algorithm is placed on top instead of replacing the old one.
 
@@ -162,9 +168,12 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:marbling]]:** Choose a named pattern under [[Mønster]], such as nonpareil, peacock or French curl. [[Størrelse på dråpene (mm)]] and [[Avstand mellom tennene i kammen (mm)]] give coarse or fine patterns, and [[Hvor langt kammen drar fargen (%)]] makes the arches deeper. Each colour gets its own layer. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of marbled paper, or your own photo can be drawn with the lines.
 - **[[gen:graining]]:** Choose [[Treslag eller pynt]] and what [[Ådringen ligger på]], such as a door, a chest of drawers or mirrored veneer. [[Avstand mellom årene (mm)]] gives coarse or fine graining, and [[Slitt kam (%)]] leaves small gaps in the lines. Under [[Ådringen kommer fra]] the grain can be read from a photo of a grained surface, or your own photo can be drawn with the grain.
 - **[[gen:paintedMarble]]:** Choose [[Slags marmor]] and what [[Marmoren er malt på]], such as columns, a chequered floor or a table top. [[Den andre marmoren]] is used in plinths, frames and every other tile. [[Slør i bunnen (%)]] makes the ground lighter or darker. Under [[Marmoren kommer fra]] the veins can be read from a photo of marble, or your own photo can be drawn in the marble.
+- **[[gen:crazing]]:** Under [[Slags]] you choose glaze with large and small cracks, raku, snowflakes or batik. The glaze is placed on a plate, a bowl, a jar, a vase or the whole sheet with [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] and [[Fine sprekker mellom de store (%)]] decide how dense it gets. For batik you choose [[Figurer på stoffet]], and [[Krøllet i én retning (%)]] lays the cracks along the creases. Under [[Sprekkene kommer fra]] the cracks can be read from a photo.
+- **[[gen:pastePaper]]:** Choose [[Mønster]], such as waves, basket weave, fans or pulled paper. [[Tenner på kammen]] and [[Avstand mellom tennene (mm)]] decide how wide the comb is, and a few wide teeth look like fingers. [[Stempel]] places figures on top, and they wipe out what was underneath. [[Penselstrøk i bunnen]] shows the paste where the comb has not been. Under [[Mønsteret kommer fra]] the tracks can be read from a photo, or your own photo can be drawn in the pattern.
+- **[[gen:shibori]]:** Choose [[Måte]]: folded, wrapped around a pole, bound or stitched. [[Størrelse på mønsteret (mm)]] is the width of the folds or the distance between the circles, and [[Hvor langt fargen trekker inn (%)]] decides how much stays white. When folding, the cloth can be clamped with a block under [[Klemt med]], and [[Tegn brettene]] shows where to fold. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of dyed cloth, or your own photo can control where the dye gets in.
 - **[[gen:inkBlot]]:** Choose [[Slags klatt]], such as a drop, running ink or folded paper. [[Fyll i klatten]] can follow the depth of the ink, with most lines where it is dark. [[Ringer rundt klatten]] and [[Mønster i bakgrunnen]] make the rest of the picture, also around a completely white blot. Under [[Klatten kommer fra]] your own shape is read from Krita, Procreate, paper or a photo, and [[Grense mellom blekk og papir]] decides how much is included. [[Bruk klatten som form for et annet mønster]] turns the blot into a frame for anything else.
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
-- **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
+- **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. Triceratops, Stegosaurus, Archaeopteryx, lynx and capercaillie are traced line by line from old plates. Under [[Tegnemåte for skjelettet]] the first three can also be built up, and then the choices for posture, scattering and fantasy work. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
 - **[[gen:wings]]:** Choose [[Art]], and under [[Vis]] whether you want the whole animal or a single wing. The large veins are fixed for the species, while the small cells are new for every [[Variant av vingene]], as they are in nature. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] makes the net finer or coarser.
 - **[[gen:coats]]:** Choose [[Dyr]]. The pattern is drawn with small hairs that follow the fur, or as outlines under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] controls the spots and stripes, and [[Avstand mellom hårene (mm)]] how dense it gets. Many hairs take a long time to plot.
@@ -204,6 +213,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Your image | Algorithms that fit | Avoid |
 |---|---|---|
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
+| Text: book page, blackletter, screenshot | [[gen:textImage]] | Images where the subject is more than text |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
 | A large, clear subject for a pattern | [[gen:photoTiles]] | Busy pictures |
@@ -547,6 +557,27 @@ Download the handwriting as a file, so you keep it safe and can use it on anothe
 
 Choose a [[Mal]]. Fill in the sender, recipient and greeting, and they are placed correctly. The fields `{dato}`, `{år}`, `{mottaker}` and `{avsender}` are replaced with the content. Envelopes are paper formats (C4, C5, C6 and DL) under [[Papir & layout]].
 
+### Make a word cloud or a pattern of words {#ordsky}
+
+1. Choose [[gen:wordPattern]], and write the words in [[Ordene dine]] with commas between them. A number after a word makes it larger, for example “sea 10”.
+2. Choose [[Mønster]]: word cloud, lines, waves, spiral, rings or along the edge of a shape.
+3. Choose which shape the words should fill under [[Ordene fyller]]. To use your own shape, upload it under [[Form]].
+4. Try [[Variant av mønsteret]] until the words are placed the way you like.
+
+You can also paste in a whole poem. In the word cloud, words that are repeated become the largest. In the other patterns the words stand in the same order as in the poem, over and over until the area is full. Large, medium and small words are in separate layers, so each can have its own pen. If someone else wrote the text, you need permission to use it.
+
+### Turn an image of text into lines {#tekstfrabilde}
+
+1. Choose [[gen:textImage]], and upload a photo of a book page, old lettering, a screenshot or handwriting. You can also press one of the test images.
+2. If the page was photographed at an angle, press [[📐 Rett opp bildet …]] under the image first. Small tilts are corrected automatically.
+3. If the page has several columns, choose the one you want with [[Spalte (0 = hele siden)]].
+4. Choose [[Bokstavene tegnes som]]: outlines, fill, several strokes, one line, waves or white lettering in a pattern.
+5. Choose [[Teksten står]]. The page can stay as it is or bend into an arch, and the words can be laid out in new lines, rings or a spiral.
+
+If the ink is faint or worn, [[Hjelp til svake streker (%)]] and [[Lapp slitte bokstaver (%)]] help. If the loops in e and a fill in, move [[Grense mellom blekk og papir]] to the right.
+
+The letters are shapes. The program does not read what the text says, and the image is not sent anywhere. A text or a typeface made by others may be protected even when it is drawn again. Signatures and handwriting can show who someone is, so think about that before you share the drawing.
+
 ## Paper, pen and colours {#papir}
 
 ### Choose paper {#papirvalg}
@@ -562,6 +593,8 @@ The [[⇢ Luft]] button by the drawing shows where the pen moves without drawing
 If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. You then see how much of each pen the drawing uses.
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
+
+The [[Kontroll]] button above the drawing gathers what you should look at before plotting: lines outside the sheet, places where the pen stutters or wears the paper, many pen lifts and a long plotting time. Red rings show where. Under [[Kontroll før nedlasting]] you set the limits, and can have the program ask before a file is downloaded. The check never changes the drawing.
 
 ### Use several colours {#farger}
 
@@ -807,6 +840,8 @@ On A3, long movements can cause wobble. Lower the acceleration if the lines shak
 
 The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, the name also gets codes: `!` means a pause before the layer, and `+S` followed by a number means the speed in per cent. The codes are made for the AxiDraw software. It is not confirmed that all versions of the iDraw extension understand them, so try a small sheet with two layers first.
 
+**Choose your plotter:** Under [[Plotter]] you can choose iDraw, AxiDraw or your own size. [[Kontroll]] then tells you when the drawing is larger than the pen can reach. Sizes vary a little between models, so check them against your own machine.
+
 ### Read the test sheet {#testark}
 
 - **The hatching** shows how close the lines can be before the paper is saturated. Use that distance in your designs.
@@ -837,10 +872,13 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | Silhouette Cameo | DXF or SVG | The free version of Silhouette Studio reads DXF. |
 | CNC router | G-code or DXF | Each layer can have its own depth. |
 | Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
+| Embroidery software (Ink/Stitch) | SVG with single lines or filled areas | The software makes the stitches. |
 
 **Stitches and thread ends:** Under [[Sting]] you can choose a running stitch, bean stitch with 3, 5 or 7 threads in each stitch, or satin stitch with its own width and distance. [[Feste av trådender]] decides how the thread is locked at the start and end of every line: one full stitch back and forth, small tie stitches, a small star or not secured. Satin stitch works best for simple lines with plenty of space around them.
 
 **Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
+
+**SVG for embroidery software:** If you want to make the stitches yourself, for example in [Ink/Stitch](https://inkstitch.org/docs/workflow/), choose one of the SVG versions as [[Filformat]]. Single lines suit running stitch and redwork, and filled areas suit fill stitch. Lines that run close together, short scraps and small holes are cleaned away, and areas are not placed on top of each other. The drawing on screen does not change. Below the button you can see what was removed, and whether the thread still passes the same spot many times.
 
 To go the other way, [[gen:vectorImport]] opens a file from another machine or a drawing program and draws it with a pen. Convert text to paths first. If you control the plotter without Inkscape, there is G-code for GRBL, Marlin and Klipper under [[Eksport til andre formater]].
 

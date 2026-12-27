@@ -541,6 +541,10 @@ export const GLOBAL_SECTIONS = [
       { key: 'svgNodeType', advanced: true, label: 'Nodetype i SVG-filen', type: 'select', options: ['corner', 'smooth', 'symmetric'], labels: { corner: 'Hjørne (rette biter mellom nodene)', smooth: 'Glatt (kurver, skarpe hjørner beholdes)', symmetric: 'Symmetrisk (like lange håndtak på begge sider)' }, default: 'corner', previewOnly: true, help: 'Gjelder bare SVG-filen. Glatt og symmetrisk lager kurver gjennom nodene, som i Inkscape (Ctrl+F2 viser nodene). Med få noder blir kurvene rundere enn på skjermen.' },
       { key: 'redwork', advanced: true, label: 'Redwork: hver linje tegnes fram og tilbake', type: 'checkbox', default: false, help: 'Som redwork i Ink/Stitch: linjer som henger sammen, tegnes i ett strøk der hver linje går to ganger, én vei hver gang. Gir mørkere streker uten løft. Plottetiden dobles omtrent.' },
       { key: 'nodeSimplifyMm', label: 'Hvor mye formen kan endres (mm)', type: 'range', min: 0.05, max: 10, step: 0.05, default: 0.5, showIf: { nodeReduce: 'simplify' }, help: 'Største avstand en linje kan flytte seg. Lite tall = nesten lik, stort tall = grove, kantete former.' },
+      { key: 'plotMachine', label: 'Plotter', type: 'select', options: ['none', 'idrawA4', 'idrawA3', 'axidrawA4', 'axidrawA3', 'axidrawMini', 'own'], labels: { none: 'Ikke valgt', idrawA4: 'iDraw A4', idrawA3: 'iDraw A3', axidrawA4: 'AxiDraw A4', axidrawA3: 'AxiDraw A3', axidrawMini: 'AxiDraw MiniKit', own: 'En annen plotter (skriv målene)' }, default: 'none', previewOnly: true, help: '«Kontroll» sier fra når tegningen er større enn det plotteren når. Selve tegningen endres ikke.' },
+      { key: 'plotReachXMm', label: 'Pennen når bortover (mm)', type: 'range', min: 50, max: 2000, step: 1, default: 300, previewOnly: true, showIf: { plotMachine: 'own' } },
+      { key: 'plotReachYMm', label: 'Pennen når nedover (mm)', type: 'range', min: 50, max: 2000, step: 1, default: 200, previewOnly: true, showIf: { plotMachine: 'own' } },
+      { key: 'layerCodes', advanced: true, label: 'Koder i lagnavnene', type: 'select', options: ['auto', 'always', 'never'], labels: { auto: 'Etter plotteren', always: 'Alltid', never: 'Aldri' }, default: 'auto', previewOnly: true, help: 'Pause før et lag og fart per lag skrives som koder i lagnavnet. De er laget for AxiDraw. «Etter plotteren» utelater dem når iDraw er valgt. Velg «Alltid» hvis de virker i programmet ditt.' },
       { key: 'plotSpeedMmPerSec', label: 'Plottehastighet (mm/s)', type: 'range', min: 10, max: 150, step: 1, default: 50, help: 'Brukes til å anslå tiden. Selve hastigheten stilles i Inkscape (iDraw-utvidelsen).' },
       { key: 'splitPlotMinutes', label: 'Del opp lange plott: høyst minutter per fil (0 = av)', type: 'range', min: 0, max: 120, step: 5, default: 0, help: 'SVG-nedlastingen blir en zip med flere filer som plottes etter hverandre på samme ark. Mellom filene kan pennen sjekkes, blekket fylles og papiret kontrolleres. Filene har samme størrelse og lag, så alt havner på riktig sted.' },
       { key: 'resumePct', advanced: true, label: 'Gjenoppta et avbrutt plott: start ved (% av strekene)', type: 'range', min: 0, max: 99, step: 0.5, default: 0, help: 'Fjerner det som allerede er tegnet, i samme rekkefølge som plotteren tegner. Se hvor langt plottet kom, og sett prosenten litt lavere. Husk å sette den tilbake til 0 etterpå.' },
@@ -558,6 +562,17 @@ GLOBAL_SECTIONS.push({
     { key: 'fileTitle', label: 'Tittel på verket (brukes i {tittel})', type: 'text', singleLine: true, default: '', previewOnly: true, showIf: (g) => g.fileNamePreset === 'exhibition' || /\{tittel\}/.test(g.fileNameTemplate || '') },
     { key: 'fileNameTemplate', label: 'Egen mal for filnavn', type: 'text', singleLine: true, default: DEFAULT_FILENAME_TEMPLATE, previewOnly: true, showIf: { fileNamePreset: 'custom' } },
     { key: 'exportMetadata', advanced: true, label: 'Lagre innstillingene inne i SVG-filen (kan inneholde steder og tekst du har skrevet)', type: 'checkbox', default: true, previewOnly: true },
+  ],
+});
+
+// Kontroll før nedlasting (core/plotCheck.js). Endrer aldri tegningen.
+GLOBAL_SECTIONS.push({
+  title: 'Kontroll før nedlasting',
+  about: 'Ser etter linjer utenfor arket, hakking, slitasje, tid og penneløft. Tegningen endres ikke.',
+  params: [
+    { key: 'checkAsk', label: 'Spør før nedlasting når noe bør sjekkes', type: 'checkbox', default: false, previewOnly: true, help: 'Gjelder filer til plotteren: SVG, G-code, HPGL og DXF. Knappen «Kontroll» over tegningen viser funnene uansett.' },
+    { key: 'checkMaxMinutes', label: 'Si fra når plottet tar lengre tid enn (minutter, 0 = av)', type: 'range', min: 0, max: 600, step: 10, default: 180, previewOnly: true },
+    { key: 'checkMaxLifts', label: 'Si fra når det blir flere penneløft enn (0 = av)', type: 'range', min: 0, max: 30000, step: 250, default: 6000, previewOnly: true },
   ],
 });
 
@@ -639,17 +654,22 @@ export const MAKER_SECTION = {
     { key: 'cncOrigin', label: 'Nullpunkt', type: 'select', options: ['bottomLeft', 'topLeft', 'center'], labels: { bottomLeft: 'Nede til venstre', topLeft: 'Oppe til venstre', center: 'I midten' }, default: 'bottomLeft', previewOnly: true, showIf: { makerMachine: 'cnc' } },
     { key: 'cncFormat', label: 'Filformat', type: 'select', options: ['gcode', 'dxf'], labels: { gcode: 'G-code (.nc)', dxf: 'DXF (ett lag per dybde)' }, default: 'gcode', previewOnly: true, showIf: { makerMachine: 'cnc' } },
     { type: 'heading', label: 'Broderimaskin', showIf: { makerMachine: 'embroidery' } },
-    { key: 'embFormat', label: 'Filformat', type: 'select', options: ['pes', 'jef', 'dst', 'exp'], labels: { pes: 'PES (Brother, Babylock)', jef: 'JEF (Janome, Elna)', dst: 'DST (Tajima, de fleste maskiner)', exp: 'EXP (Melco, Bernina)' }, default: 'pes', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embHoop', label: 'Broderiramme (mm)', type: 'select', options: ['100x100', '126x110', '130x180', '140x200', '160x260', '200x200', '200x300', 'free'], labels: { '100x100': '100 × 100', '126x110': '126 × 110', '130x180': '130 × 180', '140x200': '140 × 200', '160x260': '160 × 260', '200x200': '200 × 200', '200x300': '200 × 300', free: 'Ingen (samme størrelse som tegningen)' }, default: '100x100', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embStitchMm', label: 'Stinglengde (mm)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embStitchType', label: 'Sting', type: 'select', options: ['running', 'triple', 'satin'], labels: { running: 'Enkelt løpesting', triple: 'Bean stitch (kraftigere linje)', satin: 'Satengsting (bred, tett linje)' }, default: 'running', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embBeanPasses', label: 'Tråder i hvert sting', type: 'select', options: ['3', '5', '7'], labels: { 3: '3', 5: '5', 7: '7' }, default: '3', previewOnly: true, showIf: { makerMachine: 'embroidery', embStitchType: 'triple' }, help: 'Hvert sting sys fram og tilbake så mange ganger. Flere tråder gir en tykkere og mer håndsydd linje.' },
-    { key: 'embSatinMm', label: 'Bredde på satengstingene (mm)', type: 'range', min: 1, max: 8, step: 0.1, default: 2, previewOnly: true, showIf: { makerMachine: 'embroidery', embStitchType: 'satin' }, help: 'Best til enkle linjer med god plass rundt. Stinglengden over gjelder underlaget, som sys langs midten først.' },
-    { key: 'embSatinGapMm', label: 'Avstand mellom satengstingene (mm)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.4, previewOnly: true, showIf: { makerMachine: 'embroidery', embStitchType: 'satin' }, help: 'Mindre avstand gir tettere flate og flere sting.' },
-    { key: 'embTie', label: 'Feste av trådender', type: 'select', options: ['back', 'small', 'star', 'none'], labels: { back: 'Ett helt sting fram og tilbake', small: 'Små festesting', star: 'Liten stjerne', none: 'Uten feste' }, default: 'back', previewOnly: true, showIf: { makerMachine: 'embroidery' }, help: 'Sys i starten og slutten av hver linje. Uten feste kan tråden rakne, så endene må festes for hånd.' },
-    { key: 'embTieCount', label: 'Festesting: antall ganger', type: 'range', min: 1, max: 4, step: 1, default: 1, previewOnly: true, showIf: { makerMachine: 'embroidery', embTie: ['back', 'small', 'star'] } },
-    { key: 'embTieMm', label: 'Festesting: lengde (mm)', type: 'range', min: 0.4, max: 2, step: 0.1, default: 0.6, previewOnly: true, showIf: { makerMachine: 'embroidery', embTie: ['small', 'star'] }, help: 'For stjernen er dette avstanden fra midten til spissene.' },
-    { key: 'embTrimMm', label: 'Kutt tråden ved hopp lengre enn (mm)', type: 'range', min: 1, max: 20, step: 0.5, default: 3, previewOnly: true, showIf: { makerMachine: 'embroidery' } },
+    { key: 'embFormat', label: 'Filformat', type: 'select', options: ['pes', 'jef', 'dst', 'exp', 'svgLines', 'svgShapes'], labels: { pes: 'PES (Brother, Babylock)', jef: 'JEF (Janome, Elna)', dst: 'DST (Tajima, de fleste maskiner)', exp: 'EXP (Melco, Bernina)', svgLines: 'SVG med enkle linjer (Ink/Stitch)', svgShapes: 'SVG med fylte flater (Ink/Stitch)' }, default: 'pes', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
+    { key: 'threadGapMm', label: 'Luft mellom linjer som følger hverandre (mm)', type: 'range', min: 0, max: 3, step: 0.1, default: 0.7, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['svgLines', 'svgShapes'] }, help: 'Ligger to linjer tettere enn dette, fjernes den ene, så tråden ikke klumper seg. Linjer som krysser hverandre, får stå.' },
+    { key: 'threadMinMm', label: 'Fjern linjer kortere enn (mm)', type: 'range', min: 0, max: 10, step: 0.5, default: 1, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['svgLines', 'svgShapes'] } },
+    { key: 'threadMinAreaMm2', label: 'Fjern flater og hull mindre enn (mm²)', type: 'range', min: 0, max: 50, step: 0.5, default: 3, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: 'svgShapes' } },
+    { key: 'threadCut', label: 'Øverste lag klipper bort det som ligger under', type: 'checkbox', default: true, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: 'svgShapes' }, help: 'Fyll oppå fyll gir et stivt broderi. Et omriss rundt nesten hele tegningen blir en linje, så det ikke dekker resten.' },
+    { key: 'threadOpen', label: 'Ta med åpne linjer som enkle linjer', type: 'checkbox', default: true, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: 'svgShapes' } },
+    { key: 'embHoop', label: 'Broderiramme (mm)', type: 'select', options: ['100x100', '126x110', '130x180', '140x200', '160x260', '200x200', '200x300', 'free'], labels: { '100x100': '100 × 100', '126x110': '126 × 110', '130x180': '130 × 180', '140x200': '140 × 200', '160x260': '160 × 260', '200x200': '200 × 200', '200x300': '200 × 300', free: 'Ingen (samme størrelse som tegningen)' }, default: '100x100', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
+    { key: 'embStitchMm', label: 'Stinglengde (mm)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
+    { key: 'embStitchType', label: 'Sting', type: 'select', options: ['running', 'triple', 'satin'], labels: { running: 'Enkelt løpesting', triple: 'Bean stitch (kraftigere linje)', satin: 'Satengsting (bred, tett linje)' }, default: 'running', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
+    { key: 'embBeanPasses', label: 'Tråder i hvert sting', type: 'select', options: ['3', '5', '7'], labels: { 3: '3', 5: '5', 7: '7' }, default: '3', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embStitchType: 'triple' }, help: 'Hvert sting sys fram og tilbake så mange ganger. Flere tråder gir en tykkere og mer håndsydd linje.' },
+    { key: 'embSatinMm', label: 'Bredde på satengstingene (mm)', type: 'range', min: 1, max: 8, step: 0.1, default: 2, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embStitchType: 'satin' }, help: 'Best til enkle linjer med god plass rundt. Stinglengden over gjelder underlaget, som sys langs midten først.' },
+    { key: 'embSatinGapMm', label: 'Avstand mellom satengstingene (mm)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.4, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embStitchType: 'satin' }, help: 'Mindre avstand gir tettere flate og flere sting.' },
+    { key: 'embTie', label: 'Feste av trådender', type: 'select', options: ['back', 'small', 'star', 'none'], labels: { back: 'Ett helt sting fram og tilbake', small: 'Små festesting', star: 'Liten stjerne', none: 'Uten feste' }, default: 'back', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] }, help: 'Sys i starten og slutten av hver linje. Uten feste kan tråden rakne, så endene må festes for hånd.' },
+    { key: 'embTieCount', label: 'Festesting: antall ganger', type: 'range', min: 1, max: 4, step: 1, default: 1, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embTie: ['back', 'small', 'star'] } },
+    { key: 'embTieMm', label: 'Festesting: lengde (mm)', type: 'range', min: 0.4, max: 2, step: 0.1, default: 0.6, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embTie: ['small', 'star'] }, help: 'For stjernen er dette avstanden fra midten til spissene.' },
+    { key: 'embTrimMm', label: 'Kutt tråden ved hopp lengre enn (mm)', type: 'range', min: 1, max: 20, step: 0.5, default: 3, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
   ],
 };
 GLOBAL_SECTIONS.push(MAKER_SECTION);
@@ -672,6 +692,10 @@ widen(GLOBAL_PARAMS, WIDER_RANGES.globals);
 /** Innstillinger som bare påvirker visningen, ikke geometrien. */
 export const PREVIEW_ONLY_KEYS = new Set([
   'svgNodeType',
+  'plotMachine',
+  'plotReachXMm',
+  'plotReachYMm',
+  'layerCodes',
   'markStartColor',
   'markEndColor',
   'markNodeColor',
@@ -690,6 +714,9 @@ export const PREVIEW_ONLY_KEYS = new Set([
   'showImageUnderlay',
   'monochromePreview',
   'splitPlotMinutes',
+  'checkAsk',
+  'checkMaxMinutes',
+  'checkMaxLifts',
   ...EXPORT_SECTION.params.filter((d) => d.key).map((d) => d.key),
   ...MAKER_SECTION.params.filter((d) => d.key).map((d) => d.key),
 ]);

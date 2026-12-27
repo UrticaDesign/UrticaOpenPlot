@@ -161,9 +161,21 @@ test('alt sketch.js legger i de felles innstillingene, er kjent for kontrollen',
 
 test('alt et lag i stabelen har, overlever kontrollen', () => {
   // makePreset() bestemmer hva et lag består av. Får det et nytt felt, må cleanSetup() kjenne det
-  const e = { generatorId: 'schotter', params: {}, enabled: false, shapeArea: 'inside', color: '#00ff00', hand: HAND_STYLES.at(-1) };
+  const e = { generatorId: 'schotter', params: {}, enabled: false, shapeArea: 'inside', color: '#00ff00', hand: HAND_STYLES.at(-1), haloMm: 2 };
   const made = makePreset({ generatorId: 'schotter', params: {}, globals: {}, stack: [e, e] });
   assert.deepEqual(Object.keys(made.stack[0]).filter((k) => !(k in e)), [], 'legg det nye feltet i testen');
   assert.deepEqual(cleanSetup(made, getGenerator).stack[0], e);
   assert.equal(cleanSetup({ ...made, stack: [{ ...e, hand: '<b>' }, e] }, getGenerator).stack[0].hand, undefined);
+});
+
+test('luft rundt et lag følger med, og eldre koder med skjelett tegner det samme dyret', () => {
+  const layer = (over) => ({ generatorId: 'skeletons', params: defaults('skeletons'), ...over });
+  const preset = { generatorId: 'skeletons', params: defaults('skeletons'), globals: {}, stack: [layer({ haloMm: 2 }), layer({ haloMm: 9999 })] };
+  const back = cleanSetup(expandPreset(compactPreset(preset, defaults, {}), defaults, {}), getGenerator);
+  assert.deepEqual(back.stack.map((e) => e.haloMm), [2, 20]);
+  assert.equal(back.params.species, defaults('skeletons').species);
+  assert.equal(back.params.look, 'plate');
+  const old = cleanSetup(expandPreset({ g: 'skeletons', p: {}, G: {} }, defaults, {}), getGenerator);
+  assert.equal(old.params.species, 'trex');
+  assert.equal(old.params.look, 'built');
 });

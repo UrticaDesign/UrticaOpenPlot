@@ -83,6 +83,9 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Marmorerat papper med kammade vågor, solfjädrar och snirklar | [[gen:marbling]] |
 | Målade ådror på dörrar, byråar och faner | [[gen:graining]] |
 | Marmor målad på pelare, golv, väggar och bordsskivor | [[gen:paintedMarble]] |
+| Sprickor i glasyren på vaser och fat, och i vaxet på batik | [[gen:crazing]] |
+| Klisterpapper med kam, fingrar och stämplar | [[gen:pastePaper]] |
+| Shibori: tyg som viks, binds och färgas | [[gen:shibori]] |
 | Bläckplumpar, stänk, dropp och vikta plumpar | [[gen:inkBlot]] |
 | Fjädrar från fåglar och befjädrade dinosaurier | [[gen:feathers]] |
 | Skelett, skallar och fossil | [[gen:skeletons]] |
@@ -99,6 +102,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Ett foto som teckning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | En karta över en plats du känner till | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, brev eller kort | [[gen:textFrame]] |
+| Ett ordmoln eller ett mönster av ord | [[gen:wordPattern]] |
 | Något att måla med pensel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Justera med reglagen {#glidebrytere}
@@ -129,6 +133,8 @@ Tryck på [[⇄ Sammenlign]] för att spara teckningen som variant A. Ändra nå
 2. Tryck på [[+ Legg til lag oppå]] och välj en ny algoritm.
 3. Tryck på ett lager i listan för att redigera det. Kryssrutan slår på och av lagret.
 4. Under [[Plassering på arket]] kan varje lager flyttas, roteras och göras mindre, så att flera designer kan stå sida vid sida.
+
+Ligger en text eller en annan teckning ovanpå ett mönster kan lagret få luft runt sig. Välj till exempel [[Luft 1.5 mm]] vid lagret i listan. Då klipps linjerna i lagren under bort nära strecken, så att texten syns tydligt.
 
 Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna. När **[[Behold forrige algoritme som lag når du bytter]]** är ikryssad läggs en ny algoritm ovanpå i stället för att ersätta den gamla.
 
@@ -162,9 +168,12 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:marbling]]:** Välj ett namngivet mönster under [[Mønster]], till exempel nonpareil, påfågel eller snirklar. [[Størrelse på dråpene (mm)]] och [[Avstand mellom tennene i kammen (mm)]] ger grova eller fina mönster, och [[Hvor langt kammen drar fargen (%)]] gör bågarna djupare. Varje färg får ett eget lager. Under [[Mønsteret kommer fra]] kan mönstret läsas från ett foto av marmorerat papper, eller ett eget foto ritas med linjerna.
 - **[[gen:graining]]:** Välj [[Treslag eller pynt]] och vad [[Ådringen ligger på]], till exempel en dörr, en byrå eller spegelvänt faner. [[Avstand mellom årene (mm)]] ger grov eller fin ådring, och [[Slitt kam (%)]] ger små avbrott i strecken. Under [[Ådringen kommer fra]] kan ådrorna läsas från ett foto av en ådrad yta, eller ett eget foto ritas med ådrorna.
 - **[[gen:paintedMarble]]:** Välj [[Slags marmor]] och vad [[Marmoren er malt på]], till exempel pelare, ett rutigt golv eller en bordsskiva. [[Den andre marmoren]] används i socklar, ramar och varannan platta. [[Slør i bunnen (%)]] gör grunden ljusare eller mörkare. Under [[Marmoren kommer fra]] kan ådrorna läsas från ett foto av marmor, eller ett eget foto ritas i marmorn.
+- **[[gen:crazing]]:** Under [[Slags]] väljer du glasyr med stora och små sprickor, raku, snöflingor eller batik. Glasyren läggs på ett fat, en skål, en kruka, en vas eller hela arket med [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] och [[Fine sprekker mellom de store (%)]] bestämmer hur tätt det blir. I batik väljer du [[Figurer på stoffet]], och [[Krøllet i én retning (%)]] lägger sprickorna längs vecken. Under [[Sprekkene kommer fra]] kan sprickorna läsas från ett foto.
+- **[[gen:pastePaper]]:** Välj [[Mønster]], till exempel vågor, flätverk, solfjädrar eller avdrag. [[Tenner på kammen]] och [[Avstand mellom tennene (mm)]] bestämmer hur bred kammen är, och få, breda tänder liknar fingrar. [[Stempel]] sätter figurer ovanpå, och de suddar ut det som låg under. [[Penselstrøk i bunnen]] visar klistret där kammen inte har gått. Under [[Mønsteret kommer fra]] kan spåren läsas från ett foto, eller ett eget foto ritas i mönstret.
+- **[[gen:shibori]]:** Välj [[Måte]]: vikt, lindat runt en stång, bundet eller sytt. [[Størrelse på mønsteret (mm)]] är bredden på vecken eller avståndet mellan ringarna, och [[Hvor langt fargen trekker inn (%)]] bestämmer hur mycket som blir vitt. Vid vikning kan tyget klämmas med en kloss under [[Klemt med]], och [[Tegn brettene]] visar var det ska vikas. Under [[Mønsteret kommer fra]] kan mönstret läsas från ett foto av färgat tyg, eller ett eget foto styra var färgen kommer in.
 - **[[gen:inkBlot]]:** Välj [[Slags klatt]], till exempel droppe, rinnande bläck eller vikt papper. [[Fyll i klatten]] kan följa bläckets djup, med flest streck där det är mörkt. [[Ringer rundt klatten]] och [[Mønster i bakgrunnen]] gör resten av bilden, även runt en helt vit plump. Under [[Klatten kommer fra]] läses en egen form från Krita, Procreate, papper eller foto, och [[Grense mellom blekk og papir]] bestämmer hur mycket som tas med. [[Bruk klatten som form for et annet mønster]] gör plumpen till ram för vad som helst annat.
 - **[[gen:feathers]]:** Välj [[Art]], från nötskrika och kattuggla till påfågel och Microraptor. [[Tegnemåte]] väljer mellan en naturtrogen fjäder, med fanet i små tofsar och mjukt dun, och en enkel med hel kontur. [[Plassering]] lägger flera fjädrar på rad, i solfjäder, i krans eller utspridda. [[Slitasje og glipper i fanen (%)]] gör fjädern mer använd. Under [[Slags fantasi]] kan ändarna rulla sig till spiraler, eller fanet få påfågelögon.
-- **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar.
+- **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. Triceratops, Stegosaurus, Archaeopteryx, lodjur och tjäder är spårade streck för streck från gamla planscher. Under [[Tegnemåte for skjelettet]] kan de tre första också byggas upp, och då fungerar valen för ställning, spridning och fantasi. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar. [[Avtrykk av fjærene]] visar urfågeln Archaeopteryx som i det kända fossilet från Berlin, med utbredda vingar och fjädrar längs stjärten.
 - **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Från början är skalet utan taggar. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
 - **[[gen:wings]]:** Välj [[Art]], och under [[Vis]] om du vill ha hela djuret eller bara en vinge. De stora ribborna är fasta för arten, medan de små cellerna blir nya för varje [[Variant av vingene]], som de är i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gör nätet finare eller grövre.
 - **[[gen:coats]]:** Välj [[Dyr]]. Mönstret ritas med små hår som följer pälsen, eller som kontur under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] styr fläckarna och ränderna, och [[Avstand mellom hårene (mm)]] hur tätt det blir. Många hår tar lång tid att plotta.
@@ -204,6 +213,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Din bild | Algoritmer som passar | Undvik |
 |---|---|---|
 | Streckteckning, gravyr eller handstil | [[gen:centerline]] | Oskarpa foton och brus |
+| Text: boksida, gotisk skrift, skärmbild | [[gen:textImage]] | Bilder där motivet är mer än text |
 | Porträtt eller motiv mitt i bilden | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer långt från mitten |
 | Tydligt ljus och skugga | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå bakgrund med mycket struktur |
 | Stort, tydligt motiv till ett mönster | [[gen:photoTiles]] | Oro i hela bilden |
@@ -547,6 +557,27 @@ Ladda ner handstilen som fil, så att du har den kvar och kan använda den på e
 
 Välj en [[Mal]]. Fyll i avsändare, mottagare och hälsning, så placeras de rätt. Fälten `{dato}`, `{år}`, `{mottaker}` och `{avsender}` byts ut mot innehållet. Kuvert finns som pappersformat (C4, C5, C6 och DL) under [[Papir & layout]].
 
+### Gör ett ordmoln eller ett mönster av ord {#ordsky}
+
+1. Välj [[gen:wordPattern]] och skriv orden i [[Ordene dine]] med komma emellan. En siffra efter ett ord gör det större, till exempel ”hav 10”.
+2. Välj [[Mønster]]: ordmoln, linjer, vågor, spiral, ringar eller längs kanten av en form.
+3. Välj vilken form orden ska fylla under [[Ordene fyller]]. Vill du använda en egen form laddar du upp den under [[Form]].
+4. Prova [[Variant av mønsteret]] tills orden ligger som du vill ha dem.
+
+En hel dikt kan också klistras in. I ordmolnet blir ord som upprepas störst. I de andra mönstren står orden i samma ordning som i dikten, om och om igen tills ytan är full. Stora, medelstora och små ord ligger i varsitt lager, så de kan få varsin penna. Har någon annan skrivit texten behöver du tillåtelse att använda den.
+
+### Gör en bild av text till linjer {#tekstfrabilde}
+
+1. Välj [[gen:textImage]] och ladda upp ett foto av en boksida, gammal skrift, en skärmbild eller handstil. Du kan också trycka på en av testbilderna.
+2. Är sidan fotograferad snett trycker du först på [[📐 Rett opp bildet …]] under bilden. Små snedheter rättas av sig själva.
+3. Har sidan flera spalter väljer du den du vill ha med [[Spalte (0 = hele siden)]].
+4. Välj [[Bokstavene tegnes som]]: konturer, fyllning, flera streck, ett streck, vågor eller vit skrift i ett mönster.
+5. Välj [[Teksten står]]. Sidan kan vara som den är eller böjas i en båge, och orden kan läggas i nya rader, ringar eller en spiral.
+
+Är bläcket svagt eller slitet hjälper [[Hjelp til svake streker (%)]] och [[Lapp slitte bokstaver (%)]]. Växer öglorna i e och a igen flyttar du [[Grense mellom blekk og papir]] åt höger.
+
+Bokstäverna är figurer. Programmet läser inte vad det står, och bilden skickas ingenstans. En text eller en skrift som andra har gjort kan vara skyddad även om den är ritad på nytt. Namnteckningar och handstil kan visa vem någon är, så tänk på det innan du delar teckningen.
+
 ## Papper, penna och färger {#papir}
 
 ### Välj papper {#papirvalg}
@@ -562,6 +593,8 @@ Knappen [[⇢ Luft]] vid teckningen visar var pennan flyttar sig utan att rita. 
 Vet du hur långt pennan räcker skriver du det i [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. Då ser du hur mycket av varje penna teckningen använder.
 
 [[Profil for penn og papir]] sparar papper och penna tillsammans. Välj en färdig profil eller spara en egen. När kontrollen är på säger programmet till om strecken ligger för tätt för pennan eller papperet.
+
+Knappen [[Kontroll]] ovanför teckningen samlar det som bör ses över innan du plottar: linjer utanför arket, ställen där pennan hackar eller sliter på papperet, många pennlyft och lång tid. Röda ringar visar var. Under [[Kontroll før nedlasting]] ställer du in gränserna och kan låta programmet fråga innan en fil laddas ner. Kontrollen ändrar aldrig teckningen.
 
 ### Använd flera färger {#farger}
 
@@ -807,6 +840,8 @@ På A3 kan långa rörelser ge svaj. Sänk accelerationen om linjerna skakar.
 
 Lagren heter till exempel `1 Lag 1`. Använder du paus eller fart per lager får namnet också koder: `!` betyder paus före lagret, och `+S` följt av ett tal betyder fart i procent. Koderna är gjorda för AxiDraw-programvaran. Det är inte bekräftat att alla versioner av iDraw-tillägget förstår dem, så prova med ett litet ark med två lager först.
 
+**Välj din plotter:** Under [[Plotter]] kan du välja iDraw, AxiDraw eller egna mått. Då säger [[Kontroll]] till när teckningen är större än pennan når. Modellerna har lite olika mått, så kontrollera dem mot din egen maskin.
+
 ### Läs av testarket {#testark}
 
 - **Skuggningen** visar hur tätt linjerna kan ligga innan papperet blir mättat. Använd det avståndet i dina designer.
@@ -837,10 +872,13 @@ Den här delen är experimentell. Testa alltid i luften eller på en provbit fö
 | Silhouette Cameo | DXF eller SVG | Gratisversionen av Silhouette Studio läser DXF. |
 | CNC-fräs | G-code eller DXF | Varje lager kan ha sitt eget djup. |
 | Broderimaskin | PES, JEF, DST eller EXP | Enkla linjeteckningar blir bäst. |
+| Broderiprogram (Ink/Stitch) | SVG med enkla linjer eller fyllda ytor | Programmet gör stygnen. |
 
 **Stygn och trådändar:** Under [[Sting]] väljs enkelt förstygn, bean stitch med 3, 5 eller 7 trådar i varje stygn, eller satinstygn med egen bredd och eget avstånd. [[Feste av trådender]] avgör hur tråden låses i början och slutet av varje linje: ett helt stygn fram och tillbaka, små fäststygn, en liten stjärna eller utan fästning. Satinstygn passar bäst till enkla linjer med gott om plats runt om.
 
 **Broderimaskin från Janome eller Elna:** Välj JEF som [[Filformat]] och en [[Broderiramme (mm)|short]] som maskinen har, till exempel 126 × 110 eller 140 × 200 mm. Om teckningen bara passar liggande vrids den 90° i filen. Sy ett prov först. Behöver maskinen ett annat format kan en PES-fil göras om med [Ink/Stitch](https://inkstitch.org/docs/import-export), ett gratis tillägg till Inkscape.
+
+**SVG till ett broderiprogram:** Vill du göra stygnen själv i till exempel [Ink/Stitch](https://inkstitch.org/docs/workflow/) väljer du en av SVG-versionerna som [[Filformat]]. Enkla linjer passar till förstygn och redwork, och fyllda ytor till fyllstygn. Linjer som ligger tätt längs varandra, små stumpar och små hål städas bort, och ytor läggs inte ovanpå varandra. Teckningen på skärmen ändras inte. Under knappen står det vad som togs bort och om tråden fortfarande går många gånger på samma ställe.
 
 Vill du gå åt andra hållet öppnar [[gen:vectorImport]] en fil från en annan maskin eller ett ritprogram och ritar den med penna. Gör om text till kurvor först. Styr du plottern utan Inkscape finns G-code för GRBL, Marlin och Klipper under [[Eksport til andre formater]].
 

@@ -12,6 +12,13 @@ export const MAX_UNPACKED_BYTES = 2_000_000;
 // Flere lag enn dette finnes ikke i en tegning. Hvert lag koster mye mer å gjøre klart enn det tar i koden
 const MAX_CODE_LAYERS = 60;
 
+/**
+ * En kode har bare det som er endret fra standard. Skjelettene fikk ny standard (plansjer) 27. desember 2026:
+ * nye koder sier alltid tegnemåten, og koder uten den er eldre og får den gamle standarden.
+ */
+const oldDefaults = (id, p) => (id === 'skeletons' && !p?.look ? { species: 'trex', look: 'built' } : {});
+const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look } : {});
+
 /** left får nøklene til det som er for stort for koden. */
 function diff(values, defaults, left = []) {
   const out = {};
@@ -35,12 +42,13 @@ function diff(values, defaults, left = []) {
  * nøklene til innstillingene som er for store til å bli med.
  */
 export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
-  const out = { g: preset.generatorId, p: diff(preset.params, getDefaults(preset.generatorId), left), G: diff(preset.globals, globalDefaults, left) };
+  const out = { g: preset.generatorId, p: { ...diff(preset.params, getDefaults(preset.generatorId), left), ...always(preset.generatorId, preset.params) }, G: diff(preset.globals, globalDefaults, left) };
   if (preset.stack && preset.stack.length > 1) {
     out.s = preset.stack.map((e) => {
-      const o = { g: e.generatorId, p: diff(e.params, getDefaults(e.generatorId), left) };
+      const o = { g: e.generatorId, p: { ...diff(e.params, getDefaults(e.generatorId), left), ...always(e.generatorId, e.params) } };
       if (e.enabled === false) o.off = 1;
       if (e.shapeArea && e.shapeArea !== 'global') o.a = e.shapeArea;
+      if (e.haloMm) o.l = e.haloMm;
       if (e.color) o.c = e.color;
       if (e.hand && e.hand !== 'global') o.h = e.hand;
       return o;
@@ -54,11 +62,11 @@ export function expandPreset(c, getDefaults, globalDefaults) {
   const preset = {
     app: 'penplotter-generator',
     generatorId: c.g,
-    params: { ...getDefaults(c.g), ...(c.p || {}) },
+    params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...(c.p || {}) },
     globals: { ...globalDefaults, ...(c.G || {}) },
   };
   if (Array.isArray(c.s) && c.s.length > 1) {
-    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...(e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h }));
+    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...oldDefaults(e.g, e.p), ...(e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h, haloMm: e.l || undefined }));
   }
   return preset;
 }

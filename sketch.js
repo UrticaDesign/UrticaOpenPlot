@@ -3,6 +3,7 @@
 // p5 brukes kun til forhåndsvisning (og PNG). SVG bygges direkte fra polylinjene.
 
 import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './core/i18n.js';
+import { HALO_MM, haloOf } from './core/halo.js';
 import { translateDocument } from './core/i18nDom.js';
 import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
@@ -30,6 +31,8 @@ import { saveFile } from './core/download.js';
 import { APP_VERSION, APP_BUILT } from './core/version.js';
 import { splitByTime } from './core/splitPlot.js';
 import { listPenSets, getPenSet, savePenSet, deletePenSet, makePenSet, parsePenSetText, penSetJson, snapToPens } from './core/penSets.js';
+import { forPlotter } from './core/plotters.js';
+import { threadLines, threadShapes, threadSVG } from './core/threadSvg.js';
 import { PEN_WIDTH_MIN, PEN_WIDTH_MAX, readNumber, clampNumber, cleanWidth, widthOf, widestOf, numberText, penUsage } from './core/penInfo.js';
 import { brushStore, paperStore } from './core/keyProfiles.js';
 import { SHAPE_LABELS } from './core/shapes.js';
@@ -38,6 +41,7 @@ import { PROFILE_KEYS, listProfiles, getProfile, saveProfile, deleteProfile, mak
 import { listPresets, getPreset, savePreset, deletePreset, makePreset, parsePresetText } from './core/presetManager.js';
 import { compactPreset, expandPreset, encodeCode, decodeCode, chunkCode } from './core/shareCode.js';
 import { createPhotoDialog } from './core/photoDialog.js';
+import { TEXT_DEMOS, textDemo } from './core/textDemo.js';
 import { cleanFix, straighten } from './core/straighten.js';
 import { installColorWheel } from './core/colorWheel.js';
 import { charcoalCanvas, turnCount, turnOf, shownAt } from './core/charcoalView.js';
@@ -73,6 +77,7 @@ import { applyEraseMarks } from './core/lineEraser.js';
 import { computeStats } from './core/optimizer.js';
 import { mergesColors, oneLineOn } from './core/oneLine.js';
 import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
+import { checkPlot } from './core/plotCheck.js';
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
@@ -320,6 +325,28 @@ function activateLayer(i) {
 /** Former et lag i stabelen kan ha for seg selv. */
 const STACK_OWN_SHAPES = ['circle', 'ellipse', 'rect', 'roundedRect', 'diamond', 'polygon', 'star', 'heart', 'drop', 'flower', 'cloud', 'text'];
 
+/** Luft rundt et lag: linjene i lagene under klippes bort nær strekene i laget. */
+function haloInput(e) {
+  const box = document.createElement('select');
+  box.className = 'stack-halo';
+  box.title = 'Luft rundt laget: linjene i lagene under klippes bort nær strekene, så for eksempel en tekst står rent';
+  const now = haloOf(e.haloMm);
+  for (const mm of [...new Set([...HALO_MM, now])].sort((a, b) => a - b)) {
+    const o = document.createElement('option');
+    o.value = mm;
+    o.textContent = mm ? tr(`Luft ${mm} mm`) : 'Ingen luft';
+    box.append(o);
+  }
+  box.value = now;
+  box.addEventListener('click', (ev) => ev.stopPropagation());
+  box.addEventListener('change', () => {
+    e.haloMm = haloOf(box.value) || undefined;
+    saveState();
+    scheduleRecompute();
+  });
+  return box;
+}
+
 function renderStack() {
   const list = document.getElementById('stack-list');
   list.innerHTML = '';
@@ -428,6 +455,7 @@ function renderStack() {
       name,
       ...(area ? [area] : []),
       hand,
+      ...(i > 0 ? [haloInput(e)] : []),
       mk('▨', 'Endre fyllet i dette laget', () => {
         if (i !== state.activeLayer) activateLayer(i);
         const it = fillItems().find((q) => q.index === i);
@@ -626,7 +654,7 @@ async function recompute() {
     stack: multi
       ? enabledStack().map((e) => {
           const g = getGenerator(e.generatorId);
-          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color, hand: e.hand };
+          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color, hand: e.hand, haloMm: haloOf(e.haloMm) };
         })
       : null,
     globals: { ...state.globals, uiLang: getLang() },
@@ -658,6 +686,7 @@ async function recompute() {
   paintStackColors();
   updateStats();
   scheduleProfileCheck();
+  schedulePlotCheck();
   updateLegend();
   followOwnFill();
   renderFillLayers();
@@ -876,7 +905,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'bark', 'succulents', 'gills']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'bark', 'succulents', 'gills', 'textImage', 'crazing', 'pastePaper', 'shibori']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -903,6 +932,12 @@ const WOOD_TESTS = [
   { cut: 'cone', name: 'Testbilde av kongle sett rett på stilken', make: () => coneDemo('below') },
   { cut: 'cracks', name: 'Testbilde av tørr leire', make: () => surfaceDemo('mud') },
   { cut: 'cracks', name: 'Testbilde av sprekker i is', make: () => surfaceDemo('ice') },
+  { cut: 'glaze', name: 'Testbilde av krakelert glasur', make: () => surfaceDemo('glaze') },
+  { cut: 'glaze', name: 'Testbilde av batikk med sprekker', make: () => surfaceDemo('wax') },
+  { cut: 'paste', name: 'Testbilde av klisterpapir med bølger', make: () => naturalDemo('combedPaste') },
+  { cut: 'paste', name: 'Testbilde av klisterpapir med flettverk', make: () => naturalDemo('basketPaste') },
+  { cut: 'dyed', name: 'Testbilde av stoff brettet i trekanter', make: () => naturalDemo('foldedCloth') },
+  { cut: 'dyed', name: 'Testbilde av stoff surret rundt en stang', make: () => naturalDemo('poleCloth') },
   { cut: 'cobbles', name: 'Testbilde av brostein i buer', make: () => surfaceDemo('arches') },
   { cut: 'cobbles', name: 'Testbilde av kuppelstein', make: () => surfaceDemo('boulders') },
   { cut: 'stone', name: 'Testbilde av gneis', make: () => naturalDemo('gneiss') },
@@ -935,6 +970,7 @@ const WOOD_TESTS = [
   { cut: 'grained', name: 'Testbilde av en flate ådret som eik', make: () => naturalDemo('paintedOak') },
   { cut: 'marbleVeins', name: 'Testbilde av hvit marmor med grå årer', make: () => naturalDemo('whiteMarble') },
   { cut: 'marbleVeins', name: 'Testbilde av svart marmor med gule årer', make: () => naturalDemo('darkMarble') },
+  ...Object.entries(TEXT_DEMOS).map(([kind, name]) => ({ cut: 'text', name, make: () => textDemo(kind) })),
   { cut: 'blot', name: 'Testbilde av en skarp klatt, som fra Krita eller Procreate', make: () => naturalDemo('screenBlot') },
   { cut: 'blot', name: 'Testbilde av tusj som renner på papir', make: () => naturalDemo('paperBlot') },
   { cut: 'blot', name: 'Testbilde av en klatt fotografert i skrått lys', make: () => naturalDemo('photoBlot') },
@@ -946,9 +982,9 @@ const WOOD_TESTS = [
 /** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
 const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
 /** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, bregne, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', bark: 'bark', succulents: 'succulent', gills: 'gills' };
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', bark: 'bark', succulents: 'succulent', gills: 'gills', textImage: 'text', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
 // Leses på samme måte som lav, kongler og skjell, men har egne testbilder
-const OWN_TESTS = { ferns: 'fern', bark: 'bark', succulents: 'succulent', gills: 'gills' };
+const OWN_TESTS = { ferns: 'fern', bark: 'bark', succulents: 'succulent', gills: 'gills', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -2433,7 +2469,7 @@ function buildGlobalPanel() {
       btn.id = 'btn-export-other';
       btn.className = 'primary export-other';
       btn.textContent = 'Last ned i valgt format';
-      btn.addEventListener('click', () => downloadOther());
+      btn.addEventListener('click', () => (state.globals.exportFormat === 'pdf' ? downloadOther() : checkFirst(() => downloadOther())));
       // Knappen for samlet nedlasting legges under avkrysningene for formatene
       const all = document.createElement('button');
       all.type = 'button';
@@ -2477,7 +2513,7 @@ const PANEL_THEMES = [
   { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering', 'Avansert skyggelegging'] },
   { id: 'hand', title: 'Håndtegnet uttrykk', sections: ['Velg hånd', 'Hånden: strekens liv', 'Hånden: hjørner og ender', 'Hånden: luft og gjentakelser', 'Hånden: krøller og påfunn'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
-  { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
+  { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Kontroll før nedlasting', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
   { id: 'save', title: 'Lagring og deling', ids: ['preset-section'] },
 ];
@@ -2861,6 +2897,7 @@ function onGlobalChange(key, value) {
     return;
   }
 
+  if (/^checkMax|^plotMachine$|^plotReach|^layerCodes$|^penWidthMm$/.test(key)) schedulePlotCheck();
   if (PREVIEW_ONLY_KEYS.has(key) && !(key === 'penWidthMm' && widthShapesLines(state.globals))) {
     saveState();
     updateLegend();
@@ -4360,7 +4397,7 @@ function bindTopControls() {
     else setSeed(randomSeed());
   });
   document.getElementById('btn-reset-params').addEventListener('click', resetGenerator);
-  document.getElementById('btn-svg').addEventListener('click', downloadSVG);
+  document.getElementById('btn-svg').addEventListener('click', () => checkFirst(downloadSVG));
   document.getElementById('btn-png').addEventListener('click', downloadPNG);
   document.getElementById('btn-pdf').addEventListener('click', downloadPDF);
   document.getElementById('btn-cancel').addEventListener('click', cancelCompute);
@@ -4376,11 +4413,12 @@ function bindTopControls() {
     // Urtica 25. des.: 1 = SVG, 2 = PDF med innstillinger, 3 = PNG.
     // Både tallrekken og talltastaturet (e.code Numpad1–3 virker også når Num Lock er av).
     const num = { Digit1: '1', Numpad1: '1', Digit2: '2', Numpad2: '2', Digit3: '3', Numpad3: '3' }[e.code] || e.key;
-    if (e.key === 's' || e.key === 'S' || num === '1') { e.preventDefault(); downloadSVG(); }
+    if (e.key === 's' || e.key === 'S' || num === '1') { e.preventDefault(); checkFirst(downloadSVG); }
     else if (num === '2') { e.preventDefault(); downloadPDF(); }
     else if (num === '3') { e.preventDefault(); downloadPNG(); }
   });
   bindExportMenu();
+  bindPlotCheck();
 }
 
 /** «Mer ▾» øverst: alle formater samlet på ett sted. */
@@ -4408,12 +4446,13 @@ function bindExportMenu() {
     if (!item) return;
     close();
     const k = item.dataset.export;
-    if (k === 'svg') downloadSVG();
+    if (k === 'svg') checkFirst(downloadSVG);
     else if (k === 'pdfSettings') downloadPDF();
     else if (k === 'png') downloadPNG();
-    else if (k === 'bundle') downloadBundle();
+    else if (k === 'bundle') checkFirst(downloadBundle);
     else if (k === 'qgis') downloadQgis();
-    else downloadOther(k);
+    else if (k === 'pdf') downloadOther(k);
+    else checkFirst(() => downloadOther(k));
   });
 }
 
@@ -4515,7 +4554,7 @@ function currentFocusMm() {
 }
 
 function exportLayers() {
-  const layers = result.layers.filter((l) => !l.screenOnly);
+  const layers = forPlotter(result.layers.filter((l) => !l.screenOnly), state.globals);
   // Fokuskrysset kommer bare med i filen når det er krysset av (Urtica 25. des.)
   if (state.globals.focusMarkInFile) {
     const f = currentFocusMm();
@@ -6027,7 +6066,7 @@ function exportMeta() {
     generator: state.generatorId,
     seed: g.seed,
     params: currentParams(),
-    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand })) : undefined,
+    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand, haloMm: haloOf(e.haloMm) || undefined })) : undefined,
     globals: g,
     created: new Date().toISOString(),
     app: 'penplotter-generator',
@@ -6557,6 +6596,19 @@ async function downloadMaker() {
       txt(`${base}_fres.nc`, text);
       return makerStatus(`G-code for fres: dybder ${stats.depths.map((d) => fmt(d, 2)).join(', ')} mm, omtrent ${fmt(stats.cutMm / 1000, 1)} m fresing, cirka ${fmt(Math.max(1, stats.minutes))} min uten flytting.`);
     }
+    if (g.makerMachine === 'embroidery' && g.embFormat.startsWith('svg')) {
+      const opts = { gapMm: g.threadGapMm, minMm: g.threadMinMm };
+      const { groups, stats: st } = g.embFormat === 'svgLines' ? threadLines(layers, opts) : threadShapes(layers, { ...opts, minAreaMm2: g.threadMinAreaMm2, withLines: g.threadOpen, cut: g.threadCut });
+      if (g.embFormat === 'svgShapes' && !st.shapes) return makerStatus('Fant ingen lukkede former å fylle. Velg SVG med enkle linjer, eller en tegning med lukkede former.', true);
+      if (!st.lines && !st.shapes) return makerStatus('Ingen linjer igjen. Velg mindre luft eller kortere linjer.', true);
+      txt(`${base}_broderi.svg`, threadSVG(groups, paper, { title: base }), 'image/svg+xml');
+      const msg = [`Broderi-SVG: ${fmt(st.shapes)} flater, ${fmt(st.lines)} linjer og ${fmt(st.threads)} trådfarger. Stingene lages i broderiprogrammet.`];
+      if (st.removedMm >= 10) msg.push(`Fjernet ${fmt(st.removedMm / 1000, 2)} m linje som lå for tett eller var for kort.`);
+      if (st.tiny) msg.push(`Fjernet ${fmt(st.tiny)} små flater og hull.`);
+      if (st.narrow) msg.push(`Flater som er smalere enn 1,5 mm: ${fmt(st.narrow)}. De kan passe bedre som linjer.`);
+      if (st.crowded) msg.push(`Steder på 1 × 1 mm der tråden går mer enn fire ganger: ${fmt(st.crowded)}. Prøv mer luft eller en enklere tegning.`);
+      return makerStatus(msg, st.crowded > 20);
+    }
     if (g.makerMachine === 'embroidery') {
       const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, passes: Number(g.embBeanPasses) || 3, satinMm: g.embSatinMm, satinGapMm: g.embSatinGapMm, tie: g.embTie, tieCount: g.embTieCount, tieMm: g.embTieMm, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
       const name = (state.globals.fileTitle || currentGenerator().meta.id || 'design').slice(0, 16);
@@ -6637,7 +6689,7 @@ function setupForField(preset) {
     if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
       throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
     }
-    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined };
+    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: isHexColor(e.color) ? e.color : undefined };
   });
   if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
   const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
@@ -7881,7 +7933,7 @@ function applyPreset(saved, opts = {}) {
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined, haloMm: haloOf(e.haloMm) || undefined }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;
@@ -8550,9 +8602,120 @@ function createSketch(holder) {
           ctx.setLineDash([]);
         }
       }
+      drawCheckSpots(p, s);
       p.pop();
     };
   }, holder);
+}
+
+// ---------------------------------------------------------------- kontroll før nedlasting (core/plotCheck.js)
+const plotCheck = { timer: 0, of: null, report: null, spots: null, go: null };
+
+function runPlotCheck() {
+  clearTimeout(plotCheck.timer);
+  if (!result) return null;
+  const g = state.globals;
+  const key = `${g.checkMaxMinutes}|${g.checkMaxLifts}|${g.penWidthMm}|${g.profileCheck}|${g.plotMachine}|${g.plotReachXMm}|${g.plotReachYMm}|${g.layerCodes}`;
+  if (plotCheck.of === result && plotCheck.key === key) return plotCheck.report;
+  const seconds = result.stats?.total?.seconds || 0;
+  const profile = g.profileCheck === false ? null : evaluateProfile(analyzeDrawing(result.layers, result.paper, g.penWidthMm), g, currentGenerator(), currentParams(), seconds);
+  plotCheck.of = result;
+  plotCheck.key = key;
+  plotCheck.report = checkPlot({ layers: result.layers, paper: result.paper, globals: g, stats: result.stats?.total, profile });
+  return plotCheck.report;
+}
+
+function schedulePlotCheck() {
+  clearTimeout(plotCheck.timer);
+  if (plotCheck.spots) showCheckSpots(null);
+  plotCheck.timer = setTimeout(updateCheckButton, 250);
+}
+
+function updateCheckButton() {
+  const btn = document.getElementById('btn-plot-check');
+  const report = runPlotCheck();
+  btn.hidden = !report || report.items[0].id === 'empty';
+  if (btn.hidden) return;
+  btn.classList.remove('good', 'ok', 'warn');
+  btn.classList.add(report.level);
+  btn.querySelector('.mark').textContent = plotCheck.spots ? '✕' : { good: '✓', ok: '✓', warn: '⚠' }[report.level];
+  btn.querySelector('.word').textContent = tr(plotCheck.spots ? 'Skjul merkene' : 'Kontroll');
+  btn.querySelector('.n').textContent = report.warnings && !plotCheck.spots ? String(report.warnings) : '';
+}
+
+/** Røde ringer i tegningen der kontrollen fant noe. Bare på skjermen, aldri i filen. */
+function showCheckSpots(spots) {
+  plotCheck.spots = spots;
+  updateCheckButton();
+  requestRedraw();
+}
+
+function openPlotCheck(go = null) {
+  const dialog = document.getElementById('check-dialog');
+  const report = runPlotCheck();
+  if (!report) return;
+  plotCheck.go = go;
+  document.getElementById('btn-check-go').hidden = !go;
+  document.getElementById('btn-check-close').textContent = tr(go ? 'Avbryt' : 'Lukk');
+  const button = (label, run) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = tr(label);
+    b.addEventListener('click', () => {
+      dialog.close();
+      run();
+    });
+    return b;
+  };
+  document.getElementById('check-list').replaceChildren(...report.items.map((it) => {
+    const li = document.createElement('li');
+    li.className = it.level;
+    const mark = document.createElement('span');
+    mark.className = 'mark no-i18n';
+    mark.textContent = { good: '✓', ok: 'i', warn: '⚠' }[it.level];
+    const text = document.createElement('span');
+    text.textContent = tr(it.text);
+    li.append(mark, text);
+    const row = document.createElement('div');
+    row.className = 'row';
+    if (it.spots?.length) row.append(button('Vis på tegningen', () => showCheckSpots(it.spots)));
+    if (it.fix) row.append(button(it.fix.label, () => {
+      setGlobal(it.fix.key, it.fix.to);
+      recordNow();
+      saveState();
+      scheduleRecompute();
+    }));
+    if (row.childElementCount) li.append(row);
+    return li;
+  }));
+  if (!dialog.open) dialog.showModal();
+}
+
+/** Filer til plotteren: spør først når brukeren har slått det på og noe bør sjekkes. */
+function checkFirst(download) {
+  if (state.globals.checkAsk && runPlotCheck()?.level === 'warn') openPlotCheck(download);
+  else download();
+}
+
+function bindPlotCheck() {
+  const dialog = document.getElementById('check-dialog');
+  document.getElementById('btn-plot-check').addEventListener('click', () => (plotCheck.spots ? showCheckSpots(null) : openPlotCheck()));
+  document.getElementById('btn-check-close').addEventListener('click', () => dialog.close());
+  document.getElementById('btn-check-go').addEventListener('click', () => {
+    dialog.close();
+    plotCheck.go?.();
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+}
+
+function drawCheckSpots(p, s) {
+  if (!plotCheck.spots) return;
+  p.noFill();
+  p.stroke(216, 30, 30, 220);
+  p.strokeWeight(2 / s);
+  for (const [x, y] of plotCheck.spots) p.circle(x, y, Math.max(5, 14 / s));
 }
 
 // ---------------------------------------------------------------- kull på skjermen (Støttet kulltegning)
@@ -9706,6 +9869,11 @@ function moveLight([x, y]) {
   if (far > 0.02) p[deg] = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
   p[height] = Math.max(5, Math.min(90, Math.round((Math.acos(far) * 180) / Math.PI)));
   if (own) for (const key of ['lightDeg', 'lightHeightDeg']) setKey(state.userSet, currentGenerator().meta.id, key, true);
+  // Skjelettene fra plansjer har originalens skygge til lyset flyttes
+  if (own && p.plateTone === 'plate') {
+    p.plateTone = 'light';
+    setKey(state.userSet, currentGenerator().meta.id, 'plateTone', true);
+  }
   showLightInfo();
   requestRedraw();
 }
@@ -9792,7 +9960,7 @@ function clearWoodPoints() {
 /** Punktet som ligger under fingeren: -1 for margen, 0… for barken, null for ingen. */
 function woodPointAt(mm, tolMm) {
   const read = woodReading();
-  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot) return null;
+  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text || read.text) return null;
   const near = (q) => Math.hypot(q[0] - mm[0], q[1] - mm[1]) < tolMm;
   if (tool === 'pith') return near(read.pith) ? -1 : null;
   const i = read.bark.findIndex(near);
@@ -9847,7 +10015,7 @@ function drawWoodPhoto(ctx, s) {
     }
     ctx.restore();
   }
-  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || (tool !== 'pith' && tool !== 'bark')) return;
+  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text || (tool !== 'pith' && tool !== 'bark')) return;
   ctx.save();
   const dot = ([x, y], r, color) => {
     ctx.beginPath();
@@ -9894,7 +10062,7 @@ function updateWoodBox() {
     document.getElementById('gen-params')?.before(box);
   }
   const own = OWN_TESTS[state.generatorId];
-  const cut = own ? own : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const cut = own ? own : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.text ? 'text' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');
@@ -9926,18 +10094,21 @@ function updateWoodBox() {
     note.textContent = 'Er korn slått sammen, dras «Svake linjer» mot venstre. Er det for mange korn, dras den mot høyre, eller «Minste korn» økes.';
     return;
   }
-  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot) {
-    box.querySelector('.wood-found').textContent = read.blot ? `Fant ${read.veins} klatter og ${read.drops} dråper. ${clear}` : read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text || read.text) {
+    box.querySelector('.wood-found').textContent = read.text ? `Fant ${read.words} ord på ${read.lines} linjer. Spalter: ${read.columns}. ${clear}` : read.blot ? `Fant ${read.veins} klatter og ${read.drops} dråper. ${clear}` : read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
     const note = box.querySelector('.wood-help');
-    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot ? 0.25 : 0.6);
+    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);
-    if (read.blot) note.textContent = weak
+    if (read.text) note.textContent = weak
+      ? 'Teksten skiller seg lite fra papiret. Ta bildet i jevnt lys og tett på, eller øk «Hjelp til svake streker».'
+      : 'Er siden fotografert på skrå, brukes «Rett opp bildet» først. Rusk fjernes med «Viskelær» på tegningen.';
+    else if (read.blot) note.textContent = weak
       ? 'Blekket skiller seg lite fra papiret. Ta bildet i jevnt lys, beskjær det tettere, eller flytt «Grense mellom blekk og papir».'
       : 'Er noe av papiret med, økes «Grense mellom blekk og papir». Rusk fjernes med «Viskelær» på tegningen.';
     else if (read.leaf) note.textContent = weak
       ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller dra «Svake nerver» mot venstre.'
       : 'Mangler det fine nettet, velges nivå 4. Rusk fjernes med «Viskelær» på tegningen.';
-    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot) note.textContent = weak
+    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text || read.text) note.textContent = weak
       ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller dra «Svake linjer» mot venstre.'
       : 'Dra «Foto / tegning» for å se bildet mot tegningen. Skygger og flekker fjernes med «Viskelær» på tegningen.';
     else note.textContent = weak

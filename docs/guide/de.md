@@ -83,6 +83,9 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Marmoriertes Papier mit gekämmten Wellen, Fächern und Schnörkeln | [[gen:marbling]] |
 | Gemalte Maserung auf Türen, Kommoden und Furnier | [[gen:graining]] |
 | Marmor auf Säulen, Böden, Wänden und Tischplatten gemalt | [[gen:paintedMarble]] |
+| Risse in der Glasur von Vasen und Tellern und im Wachs von Batik | [[gen:crazing]] |
+| Kleisterpapier mit Kamm, Fingern und Stempeln | [[gen:pastePaper]] |
+| Shibori: Stoff, der gefaltet, gebunden und gefärbt wird | [[gen:shibori]] |
 | Tintenkleckse, Spritzer, Tropfen und gefaltete Kleckse | [[gen:inkBlot]] |
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
@@ -99,6 +102,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Eine Karte von einem Ort, den du kennst | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, Brief oder Karte | [[gen:textFrame]] |
+| Eine Wortwolke oder ein Muster aus Wörtern | [[gen:wordPattern]] |
 | Etwas zum Malen mit dem Pinsel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Mit den Reglern anpassen {#glidebrytere}
@@ -129,6 +133,8 @@ Drücke auf [[⇄ Sammenlign]], um die Zeichnung als Variante A aufzuheben. Änd
 2. Drücke auf [[+ Legg til lag oppå]] und wähle einen neuen Algorithmus.
 3. Drücke auf eine Ebene in der Liste, um sie zu bearbeiten. Das Kästchen schaltet die Ebene ein und aus.
 4. Unter [[Plassering på arket]] lässt sich jede Ebene verschieben, drehen und verkleinern, sodass mehrere Designs nebeneinander stehen können.
+
+Liegt ein Text oder eine andere Zeichnung über einem Muster, kann die Ebene Abstand um sich herum bekommen. Wähle zum Beispiel [[Luft 1.5 mm]] bei der Ebene in der Liste. Dann werden die Linien der Ebenen darunter nahe an den Strichen weggeschnitten, und der Text steht klar da.
 
 Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eigenen Stift geplottet werden. Ist **[[Behold forrige algoritme som lag når du bytter]]** angekreuzt, wird ein neuer Algorithmus darübergelegt, statt den alten zu ersetzen.
 
@@ -162,9 +168,12 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:marbling]]:** Unter [[Mønster]] ein benanntes Muster wählen, zum Beispiel Nonpareil, Pfau oder Schnörkel. [[Størrelse på dråpene (mm)]] und [[Avstand mellom tennene i kammen (mm)]] ergeben grobe oder feine Muster, und [[Hvor langt kammen drar fargen (%)]] macht die Bögen tiefer. Jede Farbe bekommt eine eigene Ebene. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von marmoriertem Papier lesen, oder ein eigenes Foto wird mit den Linien gezeichnet.
 - **[[gen:graining]]:** [[Treslag eller pynt]] wählen und worauf [[Ådringen ligger på]], zum Beispiel eine Tür, eine Kommode oder gespiegeltes Furnier. [[Avstand mellom årene (mm)]] ergibt grobe oder feine Maserung, und [[Slitt kam (%)]] lässt kleine Lücken in den Linien. Unter [[Ådringen kommer fra]] lässt sich die Maserung aus einem Foto einer bemalten Fläche lesen, oder ein eigenes Foto wird mit der Maserung gezeichnet.
 - **[[gen:paintedMarble]]:** [[Slags marmor]] wählen und worauf [[Marmoren er malt på]], zum Beispiel Säulen, ein Schachbrettboden oder eine Tischplatte. [[Den andre marmoren]] kommt in Sockeln, Rahmen und jeder zweiten Fliese vor. [[Slør i bunnen (%)]] macht den Grund heller oder dunkler. Unter [[Marmoren kommer fra]] lassen sich die Adern aus einem Foto von Marmor lesen, oder ein eigenes Foto wird im Marmor gezeichnet.
+- **[[gen:crazing]]:** Unter [[Slags]] wählt man Glasur mit großen und kleinen Rissen, Raku, Schneeflocken oder Batik. Die Glasur liegt mit [[Glasuren ligger på]] auf einem Teller, einer Schale, einem Topf, einer Vase oder dem ganzen Blatt. [[Avstand mellom sprekkene (mm)]] und [[Fine sprekker mellom de store (%)]] bestimmen, wie dicht es wird. Bei Batik wählt man [[Figurer på stoffet]], und [[Krøllet i én retning (%)]] legt die Risse längs der Falten. Unter [[Sprekkene kommer fra]] lassen sich die Risse aus einem Foto lesen.
+- **[[gen:pastePaper]]:** [[Mønster]] wählen, zum Beispiel Wellen, Flechtwerk, Fächer oder Abzug. [[Tenner på kammen]] und [[Avstand mellom tennene (mm)]] bestimmen, wie breit der Kamm ist, und wenige breite Zähne sehen aus wie Finger. [[Stempel]] setzt Figuren darauf, und sie wischen aus, was darunter lag. [[Penselstrøk i bunnen]] zeigt den Kleister dort, wo der Kamm nicht war. Unter [[Mønsteret kommer fra]] lassen sich die Spuren aus einem Foto lesen, oder ein eigenes Foto wird im Muster gezeichnet.
+- **[[gen:shibori]]:** [[Måte]] wählen: gefaltet, um eine Stange gewickelt, gebunden oder genäht. [[Størrelse på mønsteret (mm)]] ist die Breite der Faltungen oder der Abstand zwischen den Ringen, und [[Hvor langt fargen trekker inn (%)]] bestimmt, wie viel weiß bleibt. Beim Falten lässt sich der Stoff unter [[Klemt med]] mit einem Klotz klemmen, und [[Tegn brettene]] zeigt, wo gefaltet wird. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von gefärbtem Stoff lesen, oder ein eigenes Foto steuert, wo die Farbe eindringt.
 - **[[gen:inkBlot]]:** [[Slags klatt]] wählen, zum Beispiel Tropfen, laufende Tinte oder gefaltetes Papier. [[Fyll i klatten]] kann der Tiefe der Tinte folgen, mit den meisten Strichen dort, wo sie dunkel ist. [[Ringer rundt klatten]] und [[Mønster i bakgrunnen]] ergeben den Rest des Bildes, auch um einen ganz weißen Klecks. Unter [[Klatten kommer fra]] wird eine eigene Form aus Krita, Procreate, von Papier oder aus einem Foto gelesen, und [[Grense mellom blekk og papir]] bestimmt, wie viel dazugehört. [[Bruk klatten som form for et annet mønster]] macht den Klecks zum Rahmen für alles andere.
 - **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Tegnemåte]] wechselt zwischen einer naturgetreuen Feder, mit Fahne in kleinen Büscheln und weichen Daunen, und einer einfachen mit geschlossenem Umriss. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
-- **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln.
+- **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. Triceratops, Stegosaurus, Archaeopteryx, Luchs und Auerhuhn sind Strich für Strich nach alten Tafeln gezeichnet. Unter [[Tegnemåte for skjelettet]] lassen sich die ersten drei auch aufbauen, dann wirken die Einstellungen für Haltung, Verstreuung und Fantasie. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln. [[Avtrykk av fjærene]] zeigt den Urvogel Archaeopteryx wie im bekannten Berliner Fossil, mit ausgebreiteten Flügeln und Federn am Schwanz.
 - **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Am Anfang ist die Schale ohne Stacheln. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
 - **[[gen:wings]]:** Wähle [[Art]] und unter [[Vis]], ob du das ganze Tier oder nur einen Flügel möchtest. Die großen Adern sind für die Art fest, die kleinen Zellen werden bei jeder [[Variant av vingene]] neu, wie in der Natur. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] macht das Netz feiner oder gröber.
 - **[[gen:coats]]:** Wähle [[Dyr]]. Das Muster wird mit kleinen Haaren gezeichnet, die dem Fell folgen, oder als Umriss unter [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] steuert Flecken und Streifen, [[Avstand mellom hårene (mm)]] die Dichte. Viele Haare brauchen beim Plotten viel Zeit.
@@ -204,6 +213,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Dein Bild | Passende Algorithmen | Vermeide |
 |---|---|---|
 | Strichzeichnung, Stich oder Handschrift | [[gen:centerline]] | Unscharfe Fotos und Rauschen |
+| Text: Buchseite, Fraktur, Bildschirmfoto | [[gen:textImage]] | Bilder, deren Motiv mehr als Text ist |
 | Porträt oder Motiv in der Bildmitte | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Kleine Details weit weg von der Mitte |
 | Deutliches Licht und Schatten | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grauer Hintergrund mit viel Struktur |
 | Großes, klares Motiv für ein Muster | [[gen:photoTiles]] | Unruhe im ganzen Bild |
@@ -547,6 +557,27 @@ Lade die Handschrift als Datei herunter, damit du sie sicher aufbewahrst und auf
 
 Wähle eine [[Mal]]. Trage Absender, Empfänger und Gruß ein, dann werden sie richtig platziert. Die Felder `{dato}`, `{år}`, `{mottaker}` und `{avsender}` werden durch den Inhalt ersetzt. Umschläge gibt es als Papierformat (C4, C5, C6 und DL) unter [[Papir & layout]].
 
+### Eine Wortwolke oder ein Muster aus Wörtern machen {#ordsky}
+
+1. Wähle [[gen:wordPattern]] und schreibe die Wörter mit Kommas dazwischen in [[Ordene dine]]. Eine Zahl nach einem Wort macht es größer, zum Beispiel „Meer 10“.
+2. Wähle [[Mønster]]: Wortwolke, Zeilen, Wellen, Spirale, Ringe oder entlang der Kante einer Form.
+3. Wähle unter [[Ordene fyller]], welche Form die Wörter füllen sollen. Für eine eigene Form lade sie unter [[Form]] hoch.
+4. Probiere [[Variant av mønsteret]], bis die Wörter so liegen, wie es dir gefällt.
+
+Auch ein ganzes Gedicht kann eingefügt werden. In der Wortwolke werden Wörter, die sich wiederholen, am größten. In den anderen Mustern stehen die Wörter in der gleichen Reihenfolge wie im Gedicht, immer wieder, bis die Fläche voll ist. Große, mittlere und kleine Wörter liegen in eigenen Ebenen und können so je einen eigenen Stift bekommen. Hat jemand anderes den Text geschrieben, brauchst du die Erlaubnis, ihn zu verwenden.
+
+### Ein Bild von Text in Linien verwandeln {#tekstfrabilde}
+
+1. Wähle [[gen:textImage]] und lade ein Foto einer Buchseite, alter Schrift, ein Bildschirmfoto oder eine Handschrift hoch. Du kannst auch auf eines der Testbilder drücken.
+2. Ist die Seite schräg fotografiert, drücke zuerst [[📐 Rett opp bildet …]] unter dem Bild. Kleine Schieflagen werden von selbst gerichtet.
+3. Hat die Seite mehrere Spalten, wähle die gewünschte mit [[Spalte (0 = hele siden)]].
+4. Wähle [[Bokstavene tegnes som]]: Umrisse, Füllung, mehrere Striche, eine Linie, Wellen oder weiße Schrift in einem Muster.
+5. Wähle [[Teksten står]]. Die Seite kann bleiben, wie sie ist, oder sich zu einem Bogen biegen, und die Wörter können in neuen Zeilen, Ringen oder einer Spirale stehen.
+
+Ist die Tinte schwach oder abgenutzt, helfen [[Hjelp til svake streker (%)]] und [[Lapp slitte bokstaver (%)]]. Wachsen die Schlaufen in e und a zu, verschiebe [[Grense mellom blekk og papir]] nach rechts.
+
+Die Buchstaben sind Figuren. Das Programm liest nicht, was dort steht, und das Bild wird nirgendwohin gesendet. Ein Text oder eine Schrift von anderen kann geschützt sein, auch wenn sie neu gezeichnet ist. Unterschriften und Handschrift können zeigen, wer jemand ist. Denke daran, bevor du die Zeichnung teilst.
+
 ## Papier, Stift und Farben {#papir}
 
 ### Papier wählen {#papirvalg}
@@ -562,6 +593,8 @@ Die Taste [[⇢ Luft]] bei der Zeichnung zeigt, wo sich der Stift bewegt, ohne z
 Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]] ein. Dann siehst du, wie viel von jedem Stift die Zeichnung verbraucht.
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
+
+Die Schaltfläche [[Kontroll]] über der Zeichnung sammelt, was vor dem Plotten angesehen werden sollte: Linien außerhalb des Blatts, Stellen, an denen der Stift ruckelt oder das Papier abnutzt, viele Stifthübe und lange Dauer. Rote Ringe zeigen, wo. Unter [[Kontroll før nedlasting]] stellst du die Grenzen ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird. Die Kontrolle verändert die Zeichnung nie.
 
 ### Mehrere Farben verwenden {#farger}
 
@@ -807,6 +840,8 @@ Bei A3 können lange Bewegungen zum Schwingen führen. Senke die Beschleunigung,
 
 Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigkeit pro Ebene, bekommt der Name auch Codes: `!` bedeutet Pause vor der Ebene, und `+S` mit einer Zahl bedeutet Geschwindigkeit in Prozent. Die Codes sind für die AxiDraw-Software gemacht. Es ist nicht bestätigt, dass alle Versionen der iDraw-Erweiterung sie verstehen, also probiere es zuerst mit einem kleinen Blatt mit zwei Ebenen.
 
+**Wähle deinen Plotter:** Unter [[Plotter]] kannst du iDraw, AxiDraw oder eigene Maße wählen. Dann meldet [[Kontroll]], wenn die Zeichnung größer ist, als der Stift reicht. Die Modelle haben etwas andere Maße, also vergleiche sie mit deiner Maschine.
+
 ### Das Testblatt lesen {#testark}
 
 - **Die Schraffur** zeigt, wie dicht die Linien liegen können, bevor das Papier gesättigt ist. Verwende diesen Abstand in deinen Designs.
@@ -837,10 +872,13 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | Silhouette Cameo | DXF oder SVG | Die kostenlose Version von Silhouette Studio liest DXF. |
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
 | Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
+| Stickprogramm (Ink/Stitch) | SVG mit einfachen Linien oder gefüllten Flächen | Das Programm erzeugt die Stiche. |
 
 **Stiche und Fadenenden:** Unter [[Sting]] wählst du einfachen Laufstich, Bean Stitch mit 3, 5 oder 7 Fäden pro Stich oder Satinstich mit eigener Breite und eigenem Abstand. [[Feste av trådender]] bestimmt, wie der Faden am Anfang und Ende jeder Linie gesichert wird: ein ganzer Stich hin und zurück, kleine Vernähstiche, ein kleiner Stern oder ohne Vernähen. Satinstich passt am besten zu einfachen Linien mit viel Platz ringsum.
 
 **Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
+
+**SVG für ein Stickprogramm:** Willst du die Stiche selbst anlegen, zum Beispiel in [Ink/Stitch](https://inkstitch.org/docs/workflow/), wähle eine der SVG-Ausgaben als [[Filformat]]. Einfache Linien passen zu Laufstich und Redwork, gefüllte Flächen zu Füllstich. Linien, die eng nebeneinander laufen, kurze Reste und kleine Löcher werden entfernt, und Flächen liegen nicht übereinander. Die Zeichnung auf dem Bildschirm ändert sich nicht. Unter dem Knopf steht, was entfernt wurde und ob der Faden noch oft über dieselbe Stelle läuft.
 
 Für den umgekehrten Weg öffnet [[gen:vectorImport]] eine Datei aus einer anderen Maschine oder einem Zeichenprogramm und zeichnet sie mit dem Stift. Wandle Text vorher in Pfade um. Steuerst du den Plotter ohne Inkscape, gibt es G-code für GRBL, Marlin und Klipper unter [[Eksport til andre formater]].
 

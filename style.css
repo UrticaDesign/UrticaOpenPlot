@@ -876,6 +876,26 @@ button.algo-step { border-style: solid; }
 /* Til hovedsiden (velgeren): alltid synlig over tegningen, og inne i velgeren */
 .home-btn { flex: none; pointer-events: auto; background: #2a7f4a; border-color: #2a7f4a; color: #fff; font-weight: 600; min-height: 34px; white-space: nowrap; }
 .home-btn:hover { background: #226a3d; }
+/* «Kontroll» over tegningen, og vinduet med funnene */
+.check-btn { flex: none; pointer-events: auto; min-height: 34px; white-space: nowrap; font-weight: 600; }
+.check-btn.good .mark { color: #2e9d57; }
+.check-btn.ok .mark { color: #b07a10; }
+.check-btn.warn { border-color: #d04a3a; }
+.check-btn.warn .mark { color: #d04a3a; }
+.check-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); overflow: auto; }
+.check-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.check-dialog h2 { margin: 0 0 10px; font-size: 17px; }
+.check-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.check-list li { display: grid; grid-template-columns: 1.4em 1fr; gap: 6px; line-height: 1.45; }
+.check-list li > .mark { font-weight: 700; }
+.check-list li.warn > .mark { color: #d04a3a; }
+.check-list li.ok > .mark { color: #b07a10; }
+.check-list li.good > .mark { color: #2e9d57; }
+.check-list .row { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.check-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .check-btn .word { display: none; }
+}
 .back-btn { flex: none; pointer-events: auto; border-color: #2a7f4a; border-width: 2px; background: var(--panel); color: var(--text); font-weight: 600; min-height: 34px; white-space: nowrap; }
 .back-btn[hidden] { display: none; }
 .template-back { width: 100%; margin: 8px 0; white-space: normal; }
@@ -1075,6 +1095,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .layer-recipe button { width: 100%; }
 #stack-list li, #stack-list li:has(.stack-area) { display: flex; flex-wrap: wrap; }
 #stack-list li .stack-name { flex: 1 1 130px; }
+#stack-list li .stack-halo { font-size: 12px; padding: 2px 4px; max-width: 84px; }
+#stack-list li:has(.stack-halo) .stack-area { max-width: 96px; }
 #stack-list li .stack-hand { max-width: 150px; }
 .hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
 #stack-list li .stack-color { display: inline-flex; align-items: center; gap: 2px; }
@@ -1111,6 +1133,7 @@ body.stacked #stage { position: sticky; top: 0; z-index: 25; height: var(--stage
 body.compact .panel-resizer { display: none; }
 body.compact .stage-head { position: static; flex: none; max-width: none; padding: 4px 8px; gap: 6px; background: var(--panel); border-bottom: 1px solid var(--line); }
 body.compact .stage-title:not(:empty) { flex: 1; padding: 0 2px; font-size: 12.5px; line-height: 1.2; background: none; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.compact .check-btn .word { display: none; }
 body.compact .stage-head button { min-height: 34px; padding: 4px 9px; font-size: 13px; pointer-events: auto; }
 body.stacked .stage-size { display: block; flex: none; }
 body.compact #canvas-holder { flex: 1 1 0; min-height: 0; height: auto; overflow: hidden; }
