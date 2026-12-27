@@ -64,10 +64,11 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
+import { howToUse } from './core/toolHelp.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
-import { saveLastImage, loadLastImage, clearLastImage } from './core/imageStore.js';
+import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { ringsFromImage, ringsFromSvgText } from './core/customShape.js';
@@ -111,6 +112,7 @@ let mapLoading = null;
 let currentAudio = null;
 let currentModel = null; // { id, name, triangles: Float32Array }
 let currentVector = null; // { id, name, kind, layers, notes, gcode? } fra en annen maskin
+let calendarDesign = null; // design lagt inn i kalenderen: { id, name, kind: 'svg' | … | 'setup', layers? , preset? }
 let suggestion = null; // forslag ut fra bildet: { generatorId, imageId, text, undo: { params, globals } }
 let recording = null;
 
@@ -225,6 +227,10 @@ function stackUsesAudio() {
 /** Bruker noe i stabelen (eller det aktive laget) en 3D-modell? */
 function stackUsesVector() {
   return currentGenerator().meta.usesVector || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesVector);
+}
+/** Har noe i stabelen (eller det aktive laget) plass til et innlastet design (kalenderen)? */
+function stackUsesDesign() {
+  return currentGenerator().meta.usesDesign || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesDesign);
 }
 function stackUsesModel() {
   return currentGenerator().meta.usesModel || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesModel);
@@ -543,6 +549,7 @@ async function recompute() {
     audioData: needsAudio ? currentAudio : null,
     modelData: stackUsesModel() ? currentModel : null,
     vectorData: stackUsesVector() ? currentVector : null,
+    designData: stackUsesDesign() ? calendarDesign : null,
     fontData: currentFontData(),
   };
   // Vis fremdrift bare hvis beregningen tar litt tid
@@ -902,6 +909,7 @@ function buildImagePanel() {
     const f = e.dataTransfer.files[0];
     if (stackUsesAudio() && f && /^audio\//.test(f.type)) handleAudioFile(f);
     else if (stackUsesMap() && f && !/^image\//.test(f.type)) handleMapFile(f);
+    else if (stackUsesDesign() && f && /\.(json|svg)$/i.test(f.name)) handleDesignFile(f);
     else if (stackUsesImage()) handleImageFile(f);
   });
 }
@@ -911,6 +919,7 @@ function updateImagePanelVisibility() {
   document.getElementById('audio-section').hidden = !stackUsesAudio();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
+  document.getElementById('design-section').hidden = !stackUsesDesign();
   document.getElementById('font-section').hidden = !stackUsesFont();
   const usesMap = stackUsesMap();
   document.getElementById('map-section').hidden = !usesMap;
@@ -1716,6 +1725,12 @@ function buildGlobalPanel() {
     det.append(sum);
     det._section = section;
     globalSections.push(det);
+    if (section.about) {
+      const about = document.createElement('p');
+      about.className = 'muted';
+      about.textContent = section.about;
+      det.append(explainBox(about));
+    }
     for (const def of section.params) {
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
         onGlobalChange(def.key, v);
@@ -2540,6 +2555,63 @@ function aboutBox({ title, items }) {
   return d;
 }
 
+/** «Slik bruker du den» i «Om algoritmen». Trinnene regnes ut (core/toolHelp.js), så nye algoritmer får dem også. */
+function paintHowTo(gen = currentGenerator()) {
+  const root = document.getElementById('generator-how');
+  if (!root) return;
+  const { source, fields } = howToUse(gen, currentParams(), needsImage(gen, currentParams()));
+  const head = document.createElement('strong');
+  head.textContent = 'Slik bruker du den';
+  const ol = document.createElement('ol');
+  const step = (text) => {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.textContent = text;
+    li.append(s);
+    ol.append(li);
+    return li;
+  };
+  if (source) step(source);
+  if (fields.length) {
+    const li = step('Prøv disse innstillingene først:');
+    li.append(' ');
+    for (const f of fields) {
+      const s = document.createElement('span');
+      s.className = 'how-field';
+      s.textContent = f;
+      li.append(s);
+    }
+  }
+  step('Trykk på terningen for å få et tilfeldig forslag.');
+  root.replaceChildren(head, ol);
+}
+
+/** «?» på tegningen: hva knappene som vises nå, gjør. Teksten er knappens egen title, som ikke kan leses på en berøringsskjerm. */
+function bindStageHelp() {
+  const dlg = document.getElementById('stage-help');
+  const list = document.getElementById('stage-help-list');
+  document.getElementById('btn-stage-help')?.addEventListener('click', () => {
+    list.replaceChildren();
+    const seen = new Set();
+    for (const b of document.querySelectorAll('#stage-tools button')) {
+      const text = b.dataset.tip || b.title;
+      const name = b.textContent.trim();
+      if (b.id === 'btn-stage-help' || !text || !b.getClientRects().length || seen.has(name)) continue;
+      seen.add(name);
+      const dt = document.createElement('dt');
+      dt.textContent = name;
+      const dd = document.createElement('dd');
+      dd.textContent = text;
+      list.append(dt, dd);
+    }
+    dlg.showModal();
+  });
+  document.getElementById('btn-stage-help-close')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
 function buildGeneratorPanel() {
   linkFill();
   updateSeedNote();
@@ -2552,6 +2624,7 @@ function buildGeneratorPanel() {
   refreshPresetNameSuggestion();
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
+  paintHowTo(gen);
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -2844,6 +2917,7 @@ function ownFillChanged(key, value, was) {
 }
 
 function refreshGenRelevance() {
+  paintHowTo();
   const root = document.getElementById('gen-params');
   const gid = state.generatorId;
   const hide = uiLevel === 'beginner' ? (d) => isAdvanced(d, gid) : null;
@@ -3194,6 +3268,7 @@ function buildPrivacySection() {
     const n = clearOwnKeys(localStorage);
     clearOwnKeys(sessionStorage);
     clearLastImage();
+    saveCalendarDesign(null);
     clearRuntimeCache();
     skipSave = true;
     status.textContent = `Slettet ${n} lagrede elementer. Siden lastes på nytt …`;
@@ -4817,8 +4892,9 @@ const versionsOn = () => state.globals.designVersions !== false;
 /** Bildet som tegningen bygger på (navn, størrelse, viskelær og pensel), så et nytt bilde gir ny versjon. */
 function designImageId() {
   const entries = state.stack.length > 1 ? state.stack.filter((e) => e.enabled !== false) : [{ generatorId: state.generatorId }];
-  if (!currentImage || !entries.some((e) => getGenerator(e.generatorId).meta.usesImage)) return '';
-  return `${currentImage.name}:${currentImage.width}x${currentImage.height}:${eraser.version}:${tone.version}${photoFixNow() ? JSON.stringify(photoFix.fix) : ''}`;
+  const design = calendarDesign && entries.some((e) => getGenerator(e.generatorId).meta.usesDesign) ? calendarDesign.id : '';
+  if (!currentImage || !entries.some((e) => getGenerator(e.generatorId).meta.usesImage)) return design;
+  return `${design}${currentImage.name}:${currentImage.width}x${currentImage.height}:${eraser.version}:${tone.version}${photoFixNow() ? JSON.stringify(photoFix.fix) : ''}`;
 }
 const currentDesignHash = () => designHash(currentPreset(), designImageId());
 /** Versjonsnummeret til filnavnet. peek = bare se (forhåndsvisningen), ellers lagres en ny versjon når designet er endret. */
@@ -5377,6 +5453,137 @@ function buildVectorPanel() {
     e.preventDefault();
     drop.classList.remove('over');
     handleVectorFile(e.dataTransfer.files[0]);
+  });
+}
+
+// ---------------------------------------------------------------- design i kalenderen
+/** Gjør et oppsett klart til å regnes ut i et felt: alle verdier på plass, og bare algoritmer som klarer seg uten andre filer. */
+function setupForField(preset) {
+  const layers = (preset.stack?.length > 1 ? preset.stack.filter((e) => e.enabled !== false) : [preset]).map((e) => {
+    const gen = getGenerator(e.generatorId);
+    if (gen.meta.id !== e.generatorId) throw new Error(`Ukjent generator: ${e.generatorId}`);
+    const own = defaultParams(gen);
+    const params = { ...own, ...safeColors(upgradeParams(gen, e.params), own) };
+    const u = gen.meta.usesImage;
+    if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
+      throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
+    }
+    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined };
+  });
+  if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
+  const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
+  Object.assign(globals, moveKnotFill(layers.filter((e) => e.generatorId === 'celticKnot').map((e) => e.params), globals));
+  globals.penColors = (Array.isArray(globals.penColors) ? globals.penColors : []).map((c) => (isHexColor(c) ? c : ''));
+  return { generatorId: layers[0].generatorId, params: layers[0].params, stack: layers.length > 1 ? layers : null, globals };
+}
+
+function showDesignFile() {
+  const d = calendarDesign;
+  const n = d?.layers?.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
+  const name = document.getElementById('design-file-name');
+  name.classList.toggle('no-i18n', !!d);
+  name.textContent = !d ? tr('Ingen fil: kalenderen vises uten design')
+    : d.kind === 'setup' ? `${d.name} · ${tr(getGenerator(d.preset.generatorId).meta.name)}`
+    : `${d.name} · ${d.kind.toUpperCase()} · ${tr(`${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`)}`;
+  document.getElementById('btn-design-remove').hidden = !d;
+}
+
+/** Tar i bruk et design. Er det ikke satt av plass i kalenderen ennå, får det en plass som passer oppsettet. */
+function setCalendarDesign(design) {
+  calendarDesign = { id: `${design.name}:${Date.now()}`, ...design };
+  saveCalendarDesign(calendarDesign);
+  showDesignFile();
+  syncActiveLayer();
+  const active = currentGenerator().meta.usesDesign;
+  const params = active ? currentParams() : enabledStack().find((e) => getGenerator(e.generatorId).meta.usesDesign)?.params;
+  if (params && (params.artPlace || 'none') === 'none') {
+    params.artPlace = params.layout === 'circle' ? 'center' : 'top';
+    if (active) buildGeneratorPanel();
+  }
+  scheduleRecompute();
+}
+
+async function handleDesignFile(file) {
+  if (!file) return;
+  const status = document.getElementById('design-file-status');
+  status.textContent = 'Leser filen …';
+  status.classList.remove('warn');
+  try {
+    if (file.size > 30 * 1024 * 1024) throw new Error('Filen er større enn 30 MB.');
+    const text = await file.text();
+    if (/\.json$/i.test(file.name) || text.trimStart().startsWith('{')) {
+      let preset;
+      try {
+        preset = parsePresetText(text);
+      } catch {
+        throw new Error('Filen er ikke et gyldig oppsett');
+      }
+      setCalendarDesign({ name: file.name, kind: 'setup', preset: setupForField(preset) });
+      status.textContent = '';
+    } else {
+      const parsed = parseVectorFile(file.name, { text });
+      setCalendarDesign({ name: file.name, kind: parsed.kind, layers: parsed.layers });
+      sentenceStatus(status, parsed.notes || []);
+    }
+  } catch (err) {
+    status.textContent = `Kunne ikke lese filen: ${err.message}`;
+    status.classList.add('warn');
+  }
+}
+
+function refreshSavedDesigns() {
+  const sel = document.getElementById('design-saved');
+  const names = listPresets();
+  document.getElementById('design-saved-row').hidden = !names.length;
+  sel.replaceChildren(new Option(tr('Velg oppsett …'), ''), ...names.map((n) => new Option(n, n)));
+}
+
+function buildDesignPanel() {
+  const input = document.getElementById('design-input');
+  input.addEventListener('change', () => {
+    handleDesignFile(input.files[0]);
+    input.value = '';
+  });
+  const drop = document.getElementById('design-drop');
+  drop.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    drop.classList.add('over');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    handleDesignFile(e.dataTransfer.files[0]);
+  });
+  const sel = document.getElementById('design-saved');
+  sel.addEventListener('change', () => {
+    const preset = sel.value && getPreset(sel.value);
+    if (!preset) return;
+    const status = document.getElementById('design-file-status');
+    status.textContent = '';
+    status.classList.remove('warn');
+    try {
+      setCalendarDesign({ name: sel.value, kind: 'setup', preset: setupForField(preset) });
+    } catch (err) {
+      status.textContent = err.message;
+      status.classList.add('warn');
+    }
+    sel.value = '';
+  });
+  document.getElementById('btn-design-remove').addEventListener('click', () => {
+    calendarDesign = null;
+    saveCalendarDesign(null);
+    document.getElementById('design-file-status').textContent = '';
+    showDesignFile();
+    scheduleRecompute();
+  });
+  refreshSavedDesigns();
+  // Designet fra forrige besøk
+  loadCalendarDesign().then((d) => {
+    if (!d || calendarDesign) return;
+    calendarDesign = d;
+    showDesignFile();
+    if (stackUsesDesign()) scheduleRecompute();
   });
 }
 
@@ -5991,6 +6198,7 @@ function refreshPresetList(selected = '') {
   }
   sel.value = selected;
   renderPresetGallery();
+  refreshSavedDesigns();
 }
 
 /** Galleri: små forhåndsbilder av de lagrede oppsettene. Trykk for å bruke. */
@@ -8771,6 +8979,7 @@ function init() {
   buildAudioPanel();
   buildModelPanel();
   buildVectorPanel();
+  buildDesignPanel();
   buildFontPanel();
   updateImagePanelVisibility();
   bindTopControls();
@@ -8781,6 +8990,7 @@ function init() {
   bindHistoryControls();
   bindUiLevel();
   bindHelpToggle();
+  bindStageHelp();
   bindSettingsSearch();
   bindStackControls();
   bindStageTools();

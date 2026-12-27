@@ -42,6 +42,8 @@ Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 
 ### Den richtigen Algorithmus finden {#finn}
@@ -51,6 +53,9 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Du möchtest | Probiere |
 |---|---|
 | Eine ruhige, mathematische Figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosetten und Bänder alter Zeichenmaschinen | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Etwas Organisches | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Jahresringe in einem Baumstamm oder einem Brett | [[gen:wood]] |
@@ -132,11 +137,17 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln.
 - **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
 - **Licht und Schatten in den Naturmustern:** „☀ Licht“ auf der Zeichnung drücken und die Sonne dorthin ziehen, woher das Licht kommen soll. Nahe der Mitte steht das Licht hoch, am Kreis entlang niedrig. Der Schatten bekommt eine eigene Ebene. Er funktioniert für Muscheln und Schnecken, Federn, Skelette, Seeigel und Seesterne, Zapfen, Wintersteher, Zwiebel und Kohl, Pflastersteine, Kiesel, trockenen Lehm, Borkenkäferspuren, Flechten, Blätter, Bäume, Ringe und Kräuselungen im Wasser sowie für eigene Fotos der meisten davon.
-- **[[gen:harmonograph]]:** Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
+- **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
+- **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
+- **[[gen:roseEngine]]:** Wähle zuerst [[Kamhjul]] und ziehe dann an [[Bølger på kamhjulet]]. [[Rosetten vris]] bestimmt, ob die Ringe ein Korbmuster, einen Wirbel oder Bögen bilden.
+- **[[gen:tideMachine]]:** Wähle [[Slags tidevann]] und [[Fra dato (år-måned-dag)]]. Die Höhen sind Beispiele und gelten nicht für einen bestimmten Hafen. Nutze sie nie auf See.
+- **[[gen:eidophone]]:** Gib [[Toner]] wie A4 C5 E5 ein, oder wähle [[Leses fra lyden]] und lade einen Klang hoch. Hohe Töne ergeben mehr Blütenblätter.
+- **[[gen:sandTable]]:** Die ganze Zeichnung ist eine Linie ohne Stifthub. Erhöhe [[Avstand mellom sporene (mm)]], wenn die Mitte zu dunkel wird.
 - **[[gen:landscape]] und die anderen erfundenen Welten:** Wechsle den Seed, bis dir der Ort gefällt. Danach passt du die Details an.
 - **[[gen:physarum]] und [[gen:reactionDiffusion]]:** Rechnen lange. Finde den Ausdruck mit wenig Details, und erhöhe die Details zum Schluss.
 - **[[gen:jigsaw]] und [[gen:calendar]]:** Können als Ebene über ein anderes Design gelegt werden.
 - **[[gen:jigsaw]]:** Wähle eine Form unter [[Form]], dann folgen die Teile der Form: Ihr Rand wird zum Rand des Puzzles, und mehrere Formen ergeben mehrere Puzzles. Wenn du das Design selbst drehst, verschiebst oder skalierst, wird stattdessen das rechteckige Puzzle an der Form abgeschnitten. Drehe und verschiebe die Form deshalb mit ihren eigenen Einstellungen.
+- **[[gen:calendar]]:** Wähle eine [[Oppsett]], zum Beispiel [[Rund årskalender]] oder [[Ukeplan]], und einen [[Kant rundt kalenderen]]. Ein eigenes Design fügst du in [[Design i kalenderen]] als SVG-Datei oder als gespeichertes Setup (JSON) ein. Unter [[Plass til et design]] wählst du, wo es stehen soll. Ohne Datei bleibt das Feld leer, damit du von Hand hineinzeichnen kannst. Beruht das Design auf einem Foto oder einer Karte, muss es als SVG geladen werden.
 
 ## Vom Bild zur Zeichnung {#bilde}
 
