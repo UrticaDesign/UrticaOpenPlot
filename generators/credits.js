@@ -140,6 +140,10 @@ export const ALGO_CREDITS = {
     ['Wikipedia: Paste paper. Fakta: brukt på bokbind fra slutten av 1600-tallet, og laget i Herrnhut i Tyskland fra 1764.', 'https://en.wikipedia.org/wiki/Paste_paper'],
     ['Adam Runions, Brendan Lane og Przemyslaw Prusinkiewicz: «Modeling Trees with a Space Colonization Algorithm» (2007). Metoden for årene i avtrekket; koden er skrevet på nytt.', 'http://algorithmicbotany.org/papers/colonization.egwnp2007.html'],
   ],
+  shibori: [
+    ['Wikipedia: Shibori. Fakta: hvordan stoffet brettes, bindes, surres og sys i kanoko, kumo, nui, arashi og itajime, og hvilket mønster det gir.', 'https://en.wikipedia.org/wiki/Shibori'],
+    ['JAANUS, Columbia University: shibori-zome. Fakta: mønsteret mokume, som ligner treårer, og verkstedene i Kyoto, Narumi og Arimatsu.', 'https://projects.mcah.columbia.edu/jaanus/node/1341'],
+  ],
   graining: [
     ['Arne Gunnarsjaa i Store norske leksikon: ådring. Fakta: imitasjonsådring og dekorativ ådring, i Norge særlig fra 1830-årene til 1920-årene.', 'https://snl.no/%C3%A5dring'],
     ['Slots- og Kulturstyrelsen: «Imitationsmaling» (Arne Bäck og Søren Vadstrup, 2012). Fakta: ådrekammer, pensler og hvordan speilene i eik lages.', 'https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/9.10_Imitationsmaling.pdf'],

@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '60233cdb9d49';
+const VERSION = '653ec65b288d';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-1dcfb3dc4b48';
+const GUIDE = 'urtica-openplot-guide-0dda9b7cfc39';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -172,6 +172,7 @@ const FILES = ["./",
   "core/shapes.js",
   "core/shareCode.js",
   "core/shells.js",
+  "core/shibori.js",
   "core/signature.js",
   "core/skeletonBones.js",
   "core/skeletons.js",
@@ -342,6 +343,7 @@ const FILES = ["./",
   "generators/seaUrchins.js",
   "generators/seedHeads.js",
   "generators/shells.js",
+  "generators/shibori.js",
   "generators/shortStrokes.js",
   "generators/skeletons.js",
   "generators/skyline.js",
@@ -500,6 +502,7 @@ const FILES = ["./",
   "docs/guide/thumbs/seaUrchins.jpg",
   "docs/guide/thumbs/seedHeads.jpg",
   "docs/guide/thumbs/shells.jpg",
+  "docs/guide/thumbs/shibori.jpg",
   "docs/guide/thumbs/shortStrokes.jpg",
   "docs/guide/thumbs/skeletons.jpg",
   "docs/guide/thumbs/skyline.jpg",
@@ -558,7 +561,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=1dcfb3dc4b48', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=0dda9b7cfc39', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

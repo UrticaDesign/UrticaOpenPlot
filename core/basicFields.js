@@ -67,6 +67,7 @@ export const BASIC_FIELDS = {
   marbling: F('source pattern dropMm combMm deepPct colors marbleVariation fantasy readAs detail sensitivity'),
   crazing: F('source kind object motif sizeMm smallPct crazeVariation fantasy shade fiction photoPct sensitivity dyeFill'),
   pastePaper: F('source pattern teeth toothMm waveMm veinMm stamp pasteVariation fantasy readAs flowMm detail sensitivity pasteFill'),
+  shibori: F('source kind fold block seam sizeMm gapMm dyeVariation fantasy readAs flowMm detail sensitivity indigoFill'),
   graining: F('source wood layout count frameWood lineMm grainVariation fantasy readAs flowMm detail sensitivity'),
   paintedMarble: F('source marble layout count secondMarble marbleVariation fantasy veinMm veilPct detail sensitivity tone'),
   feathers: F('source species detail count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),

@@ -987,6 +987,17 @@ export const DICE_RECIPES = {
     { when: { source: 'motif' }, pattern: of('waves', 'zigzag'), teeth: [18, 26], toothMm: [1.1, 1.4], waveMm: [6, 14], longMm: [50, 80] },
     ...PHOTO,
   ] },
+  shibori: { base: { dyeVariation: [1, 99] }, sets: [
+    { when: { source: 'drawn' }, kind: 'itajime', fold: 'triangle', block: 'none', sizeMm: [44, 66], bleedPct: [28, 45] },
+    { when: { source: 'drawn' }, kind: 'itajime', fold: of('square', 'triangle'), block: of('square', 'circle', 'triangle'), sizeMm: [34, 52], blockPct: [45, 70] },
+    { when: { source: 'drawn' }, kind: 'arashi', gapMm: [6, 9], sizeMm: [50, 90], indigoFillAngleDeg: 0 },
+    { when: { source: 'drawn' }, kind: 'kumo', gapMm: [5, 7], sizeMm: [56, 84] },
+    { when: { source: 'drawn' }, kind: 'kanoko', sizeMm: [13, 20] },
+    { when: { source: 'drawn' }, kind: 'mokume', gapMm: [6, 9], sizeMm: [24, 36] },
+    { when: { source: 'drawn' }, kind: 'nui', seam: of('waves', 'diamonds', 'circles'), gapMm: [5, 7], sizeMm: [22, 30] },
+    { when: { source: 'motif' }, kind: of('arashi', 'mokume'), gapMm: [4.5, 6], sizeMm: [40, 70] },
+    ...PHOTO,
+  ] },
   graining: { base: { grainVariation: [1, 99] }, sets: [
     { when: { source: 'drawn' }, wood: of('pine', 'oak', 'walnut'), layout: 'boards', count: of(2, 3), lineMm: [1.4, 1.8] },
     { when: { source: 'drawn' }, wood: of('oak', 'pine', 'ash'), layout: 'sheet', lineMm: [1.6, 2], sizePct: [110, 150] },

@@ -102,7 +102,7 @@ export function findModules(query, languages) {
 const VARIANT_KEYS = {
   mathCurves: 'curve', schotter: 'shapeType', moire: 'patternType', spirograph: 'mode', truchet: 'style', voronoi: 'mode',
   spaceFilling: 'curveType', wireframe3d: 'shape', meshModel: ['model', 'source'], isometric: 'mode', attractors: 'type', chladni: 'plate',
-  fieldLines: 'layout', opArt: 'style', tessellation: 'type', textFrame: 'template', wordPattern: 'pattern', textImage: 'look', crazing: 'kind', pastePaper: 'pattern', morseCode: 'layout', vectorize: 'mode',
+  fieldLines: 'layout', opArt: 'style', tessellation: 'type', textFrame: 'template', wordPattern: 'pattern', textImage: 'look', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind', morseCode: 'layout', vectorize: 'mode',
   spiralPortrait: 'spiralType', concentricRings: 'mode', halftone: 'shape', worldMap: 'region', reliefMap: 'style', audioWave: 'audioMode',
   penTest: 'testType', calendar: 'layout', epicycles: 'mode', landscape: 'landStyle', fantasyMap: 'islandShape', skyline: 'style',
   cityMap: 'cityStyle', brushStrokes: 'arrangement', enso: 'layout', brushDabs: 'pattern', modularCircle: 'mode', fractals: 'kind',

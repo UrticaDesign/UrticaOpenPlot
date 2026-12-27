@@ -34,7 +34,6 @@ export const meta = {
     { name: 'Bølger med kam', params: {} },
     { name: 'Rutenett med rosetter', params: { pattern: 'lattice', teeth: 6, stamp: 'rosette' } },
     { name: 'Flettverk', params: { pattern: 'basket', teeth: 9 } },
-    { name: 'Vifter', params: { pattern: 'fans', teeth: 11 } },
     { name: 'Fingermaling i løkker', params: { pattern: 'loops', teeth: 3, toothMm: 8, grooveMm: 5, waveMm: 34, longMm: 48 } },
     { name: 'Avtrekk med årer', params: { pattern: 'pulled' } },
     { name: 'Eget foto av klisterpapir', params: { source: 'photo' } },
@@ -100,7 +99,7 @@ export function generate(ctx) {
   };
 
   if (read(p)) {
-    const got = readBands(p, b, ctx.imageSampler, { kind: 'marbled', method: p.readAs, flowMm: p.flowMm, progress: ctx.progress });
+    const got = readBands(p, b, ctx.imageSampler, { kind: 'marbled', method: p.readAs, flowMm: p.flowMm, byPart: true, progress: ctx.progress });
     if (pattern !== 'none') for (const rings of got.rings) fill(rings, 3, 'Mønsteret i fotoet');
     return finish([
       { layerIndex: 0, name: 'Mønsteret i fotoet', color: COLOURS.main, polylines: got.main, photo: got.info },
