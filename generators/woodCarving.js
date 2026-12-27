@@ -40,7 +40,7 @@ export const meta = {
     { name: 'Eget foto av en utskjæring', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Utskjæringen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', help: 'Ta bildet rett forfra, med mykt lys fra siden. En utskjæring av en kunstner som lever, eller som døde for under 70 år siden, kan være vernet av opphavsrett.' },
+    { key: 'source', label: 'Utskjæringen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Ta bildet rett forfra, med mykt lys fra siden. En utskjæring av en kunstner som lever, eller som døde for under 70 år siden, kan være vernet av opphavsrett.' },
     { key: 'carving', label: 'Slags skjæring', type: 'select', options: CARVINGS, labels: LABELS, default: 'chip', showIf: isShaped, help: 'Mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.' },
     { key: 'shape', label: 'Form på treet', type: 'select', options: ['panel', 'long', 'round'], labels: { panel: 'Fjøl eller eske', long: 'Langt og smalt, som et mangletre', round: 'Rundt lokk' }, default: 'panel', showIf: is('chip') },
     {

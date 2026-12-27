@@ -38,7 +38,7 @@ Högst upp i panelen väljer du [[🌱 Enkel]] eller [[🛠 Alle innstillinger]]
 
 Algoritmerna i ”Natur och kultur” har också [[Kom i gang]] överst: Tryck på en utgångspunkt, så ställs alla fält in åt dig. Ändra sedan det du vill. [[🛠 Alle innstillinger]] har samma fält som [[🌱 Enkel]], och alla de andra.
 
-Längst ner i varje sektion står det hur många inställningar som är dolda. Tryck där för att visa dem utan att byta visning. Hittar du inte en inställning från bruksanvisningen, tryck där, sök efter den eller byt till [[🛠 Alle innstillinger]]. Tärningen låter dolda inställningar vara, men en ny stil kan ha egna värden för dem.
+Längst ner i varje sektion står det hur många inställningar som är dolda. Tryck där för att visa dem utan att byta visning. Hittar du inte en inställning från bruksanvisningen, tryck där, sök efter den eller byt till [[🛠 Alle innstillinger]]. Tärningen kan också ändra dolda inställningar, men aldrig dem du har låst eller ändrat själv.
 
 Förklaringarna är stängda från start. Tryck på ”?” vid namnet på en inställning för att läsa förklaringen, och tryck igen för att stänga den. Knappen ❔ högst upp öppnar eller stänger alla på en gång. Letar du efter något särskilt, skriv det i fältet [[Søk i innstillingene]]. Sökningen hittar även inställningar som är dolda.
 
@@ -93,7 +93,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 
 Många algoritmer använder slump, och du kan styra den på två sätt:
 
-- **Tärningen** ([[🎲 Tilfeldig design]]) väljer nya inställningar. Det du har låst med 🔒 eller ändrat själv behålls. [[Glem mine endringer]] släpper dem fria igen, utom det som är låst.
+- **Tärningen** ([[🎲 Tilfeldig design]]) ger en ny design. Varje verktyg har flera beprövade kombinationer, och tärningen väljer en av dem och varierar talen inom det som passar ihop. Blir teckningen nästan tom eller helt svart kastar programmet om av sig självt. Det du har låst med 🔒 eller ändrat själv behålls. [[Glem mine endringer]] släpper dem fria igen, utom det som är låst.
 - **Seed** är talet som startar slumpen. Ett nytt tal ger en ny variant i samma stil. Samma seed och samma inställningar ger alltid exakt samma teckning.
 
 Vissa algoritmer är ren matematik eller följer en bild. Där ändrar seed ingenting, och programmet talar om det.

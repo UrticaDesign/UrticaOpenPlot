@@ -38,7 +38,7 @@ Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer
 
 Algoritmerne i «Natur og kultur» har også [[Kom i gang]] øverst: Tryk på et udgangspunkt, og alle felterne sættes for dig. Ændr derefter det, du vil. [[🛠 Alle innstillinger]] har de samme felter som [[🌱 Enkel]], og alle de andre.
 
-Nederst i hver sektion står der, hvor mange indstillinger der er skjult. Tryk dér for at vise dem uden at skifte visning. Finder du ikke en indstilling fra vejledningen, så tryk dér, søg efter den, eller skift til [[🛠 Alle innstillinger]]. Terningen lader skjulte indstillinger være, men en ny stil kan have egne værdier for dem.
+Nederst i hver sektion står der, hvor mange indstillinger der er skjult. Tryk dér for at vise dem uden at skifte visning. Finder du ikke en indstilling fra vejledningen, så tryk dér, søg efter den, eller skift til [[🛠 Alle innstillinger]]. Terningen kan også ændre skjulte indstillinger, men aldrig dem, du har låst eller selv ændret.
 
 Forklaringerne er lukket fra start. Tryk på »?« ved navnet på en indstilling for at læse forklaringen, og tryk igen for at lukke den. Knappen ❔ øverst åbner eller lukker alle på én gang. Leder du efter noget bestemt, så skriv det i feltet [[Søk i innstillingene]]. Søgningen finder også indstillinger, der er skjult.
 
@@ -93,7 +93,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 
 Mange algoritmer bruger tilfældighed, og du kan styre den på to måder:
 
-- **Terningen** ([[🎲 Tilfeldig design]]) vælger nye indstillinger. Det, du har låst med 🔒 eller selv ændret, bevares. [[Glem mine endringer]] slipper dem fri igen, bortset fra det, der er låst.
+- **Terningen** ([[🎲 Tilfeldig design]]) giver et nyt design. Hvert værktøj har flere afprøvede sammensætninger, og terningen vælger en af dem og varierer tallene inden for det, der passer sammen. Bliver tegningen næsten tom eller helt sort, kaster programmet selv igen. Det, du har låst med 🔒 eller selv ændret, bevares. [[Glem mine endringer]] slipper dem fri igen, bortset fra det, der er låst.
 - **Seed** er tallet, der starter tilfældigheden. Et nyt tal giver en ny variant i samme stil. Samme seed og samme indstillinger giver altid nøjagtig samme tegning.
 
 Nogle algoritmer er ren matematik eller følger et billede. Der ændrer seed ingenting, og programmet gør opmærksom på det.
