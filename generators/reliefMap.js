@@ -26,7 +26,7 @@ export const meta = {
     { key: 'shadeLevels', label: 'Skyggelag', type: 'range', min: 1, max: 4, step: 1, default: 3, showIf: (p) => p.style === 'shade' || p.style === 'both' },
     { key: 'hachureLengthMm', label: 'Lengste bakkestrek (mm)', type: 'range', min: 0.5, max: 8, step: 0.1, default: 2.5, showIf: (p) => p.style === 'hachures' || p.style === 'both' },
     { key: 'showCoast', label: 'Strandlinje', type: 'checkbox', default: true },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
     { key: 'smoothing', label: 'Utjevning', type: 'range', min: 0, max: 3, step: 1, default: 2 },
   ],
 };

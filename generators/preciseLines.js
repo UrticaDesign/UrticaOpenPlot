@@ -11,8 +11,8 @@ export const meta = {
   usesImage: true,
   seedless: true,
   params: [
-    { key: 'sensitivity', label: 'Hvor mange detaljer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6 },
-    { key: 'detailMm', label: 'Fineste detalj (grov ← → fin; mm)', reverse: true, type: 'range', min: 0.1, max: 2, step: 0.01, default: 0.22, help: 'Fin gir med nagler, eiker og søm. Grov gir bare de store linjene.' },
+    { key: 'sensitivity', label: 'Detaljer (mange ← → få)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.6 },
+    { key: 'detailMm', label: 'Fineste detalj (fin ← → grov; mm)', type: 'range', min: 0.1, max: 2, step: 0.01, default: 0.22, help: 'Fin gir med nagler, eiker og søm. Grov gir bare de store linjene.' },
     { key: 'shadowLift', label: 'Hent fram linjer i mørke partier', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },
     { key: 'colorEdges', label: 'Linjer der bare fargen skifter', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6 },
     { key: 'evenOut', label: 'Jevn ut svake og sterke linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },

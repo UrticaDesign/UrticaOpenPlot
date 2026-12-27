@@ -4,6 +4,7 @@
 
 import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './core/i18n.js';
 import { translateDocument } from './core/i18nDom.js';
+import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
@@ -34,6 +35,7 @@ import { compactPreset, expandPreset, encodeCode, decodeCode, chunkCode } from '
 import { createPhotoDialog } from './core/photoDialog.js';
 import { cleanFix, straighten } from './core/straighten.js';
 import { installColorWheel } from './core/colorWheel.js';
+import { charcoalCanvas, turnCount, turnOf, shownAt } from './core/charcoalView.js';
 import { parseEdits as parseThreadEdits, formatEdit as formatThreadEdit } from './generators/connectedSketch.js';
 import { canvasToPng } from './core/pngDpi.js';
 import { variantSlug } from './core/moduleName.js';
@@ -53,7 +55,9 @@ import { treeDemo } from './core/treeDemo.js';
 import { webDemo } from './core/webDemo.js';
 import { leafDemo } from './core/leafDemo.js';
 import { coneDemo, cutDemo } from './core/cutDemo.js';
+import { cultureDemo } from './core/cultureDemo.js';
 import { naturalDemo } from './core/naturalDemo.js';
+import { thinDemo } from './core/thinDemo.js';
 import { surfaceDemo } from './core/surfaceDemo.js';
 import { seedDemo } from './core/seedDemo.js';
 import { parsePoints, formatPoints } from './generators/woodPhoto.js';
@@ -65,13 +69,14 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
+import { howToUse } from './core/toolHelp.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
-import { saveLastImage, loadLastImage, clearLastImage } from './core/imageStore.js';
+import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
-import { ringsFromImage, ringsFromSvgText } from './core/customShape.js';
+import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
 import { isHexColor, safeColors, knownPlaces } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
@@ -111,6 +116,7 @@ let mapLoading = null;
 let currentAudio = null;
 let currentModel = null; // { id, name, triangles: Float32Array }
 let currentVector = null; // { id, name, kind, layers, notes, gcode? } fra en annen maskin
+let calendarDesign = null; // design lagt inn i kalenderen: { id, name, kind: 'svg' | … | 'setup', layers? , preset? }
 let suggestion = null; // forslag ut fra bildet: { generatorId, imageId, text, undo: { params, globals } }
 let recording = null;
 
@@ -225,6 +231,10 @@ function stackUsesAudio() {
 /** Bruker noe i stabelen (eller det aktive laget) en 3D-modell? */
 function stackUsesVector() {
   return currentGenerator().meta.usesVector || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesVector);
+}
+/** Har noe i stabelen (eller det aktive laget) plass til et innlastet design (kalenderen)? */
+function stackUsesDesign() {
+  return currentGenerator().meta.usesDesign || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesDesign);
 }
 function stackUsesModel() {
   return currentGenerator().meta.usesModel || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesModel);
@@ -546,6 +556,7 @@ async function recompute() {
     audioData: needsAudio ? currentAudio : null,
     modelData: stackUsesModel() ? currentModel : null,
     vectorData: stackUsesVector() ? currentVector : null,
+    designData: stackUsesDesign() ? calendarDesign : null,
     fontData: currentFontData(),
   };
   // Vis fremdrift bare hvis beregningen tar litt tid
@@ -706,16 +717,18 @@ function setupPhotoDialog() {
   photoDialog = createPhotoDialog({
     control: buildControl,
     isEasy: beginner,
-    apply: (fix, source) => {
-      const made = straighten(source, fix);
+    apply: (fix, source, cleaned) => {
+      const made = straighten(cleaned, fix);
       if (made) usePhoto(imageFromPixels(made, source.name), fix, source);
     },
   });
-  document.getElementById('btn-photofix').addEventListener('click', async () => {
+  const openPhoto = async (mode) => {
     if (!currentImage) await ensureImage();
     const original = await originalImage();
-    photoDialog.open(original, photoFixNow()?.original ? cleanFix(photoFixNow().fix, original.width, original.height) : null);
-  });
+    photoDialog.open(original, photoFixNow()?.original ? cleanFix(photoFixNow().fix, original.width, original.height) : null, mode);
+  };
+  document.getElementById('btn-photofix').addEventListener('click', () => openPhoto('quad'));
+  document.getElementById('btn-photoclean').addEventListener('click', () => openPhoto('flat'));
   document.getElementById('btn-photofix-original').addEventListener('click', async () => {
     const now = photoFixNow();
     const original = await originalImage();
@@ -782,7 +795,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins']; // leser et foto av naturen, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -814,6 +827,7 @@ const WOOD_TESTS = [
   { cut: 'stone', name: 'Testbilde av gneis', make: () => naturalDemo('gneiss') },
   { cut: 'stone', name: 'Testbilde av marmor', make: () => naturalDemo('marble') },
   { cut: 'stone', name: 'Testbilde av rullestein', make: () => naturalDemo('pebbles') },
+  { cut: 'stone', name: 'Testbilde av tynnslip', make: () => thinDemo('gabbro') },
   { cut: 'water', name: 'Testbilde av ringer i vann', make: () => naturalDemo('drops') },
   { cut: 'water', name: 'Testbilde av trær som speiler seg', make: () => naturalDemo('posts') },
   { cut: 'beetle', name: 'Testbilde av spor etter granbarkbille', make: () => naturalDemo('tracks') },
@@ -828,14 +842,29 @@ const WOOD_TESTS = [
   { cut: 'bones', name: 'Testbilde av froskeskjelett', make: () => naturalDemo('frogBones') },
   { cut: 'urchin', name: 'Testbilde av et kråkebolleskall', make: () => naturalDemo('urchinTest') },
   { cut: 'urchin', name: 'Testbilde av en sanddollar', make: () => naturalDemo('sandDollar') },
+  { cut: 'marbled', name: 'Testbilde av kammet marmorpapir', make: () => naturalDemo('marbledPaper') },
+  { cut: 'marbled', name: 'Testbilde av steinmarmorert papir', make: () => naturalDemo('turkishPaper') },
+  { cut: 'grained', name: 'Testbilde av en flate ådret som furu', make: () => naturalDemo('paintedPine') },
+  { cut: 'grained', name: 'Testbilde av en flate ådret som eik', make: () => naturalDemo('paintedOak') },
+  { cut: 'marbleVeins', name: 'Testbilde av hvit marmor med grå årer', make: () => naturalDemo('whiteMarble') },
+  { cut: 'marbleVeins', name: 'Testbilde av svart marmor med gule årer', make: () => naturalDemo('darkMarble') },
+  { cut: 'blot', name: 'Testbilde av en skarp klatt, som fra Krita eller Procreate', make: () => naturalDemo('screenBlot') },
+  { cut: 'blot', name: 'Testbilde av tusj som renner på papir', make: () => naturalDemo('paperBlot') },
+  { cut: 'blot', name: 'Testbilde av en klatt fotografert i skrått lys', make: () => naturalDemo('photoBlot') },
+  { cut: 'carving', name: 'Testbilde av en ristning i skrått lys', make: () => cultureDemo('carvedShip'), photoIs: 'side' },
+  { cut: 'carving', name: 'Testbilde av malte figurer', make: () => cultureDemo('paintedElk'), photoIs: 'paint' },
+  { cut: 'coin', name: 'Testbilde av en mynt', make: () => cultureDemo('shipCoin') },
+  { cut: 'woodcut', name: 'Testbilde av en utskjæring', make: () => cultureDemo('carvedVine') },
 ];
-/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær eller skjelett. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin' };
+/** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
+const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
+/** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
   if (!currentImage) return;
-  const woods = [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].filter((e) => PHOTO_READERS.includes(e.generatorId) && needsImage(getGenerator(e.generatorId), e.params));
+  const woods = [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].filter((e) => readsPhoto(getGenerator(e.generatorId), e.params));
   if (woods.length) {
     // Et testbilde av endeved byttes når planke velges, og omvendt. Egne bilder røres ikke.
     const cut = photoKind(woods[0].generatorId, woods[0].params);
@@ -907,6 +936,7 @@ function buildImagePanel() {
     const f = e.dataTransfer.files[0];
     if (stackUsesAudio() && f && /^audio\//.test(f.type)) handleAudioFile(f);
     else if (stackUsesMap() && f && !/^image\//.test(f.type)) handleMapFile(f);
+    else if (stackUsesDesign() && f && /\.(json|svg)$/i.test(f.name)) handleDesignFile(f);
     else if (stackUsesImage()) handleImageFile(f);
   });
 }
@@ -916,6 +946,7 @@ function updateImagePanelVisibility() {
   document.getElementById('audio-section').hidden = !stackUsesAudio();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
+  document.getElementById('design-section').hidden = !stackUsesDesign();
   document.getElementById('font-section').hidden = !stackUsesFont();
   const usesMap = stackUsesMap();
   document.getElementById('map-section').hidden = !usesMap;
@@ -1364,20 +1395,22 @@ function buildControl(def, getValue, onChange) {
     const out = document.createElement('output');
     input = document.createElement('input');
     input.type = 'range';
-    input.min = def.min;
-    input.max = def.max;
-    input.step = def.step;
-    input.value = value;
-    // Konsekvent: lite til venstre, mye til høyre. Der en lav verdi betyr «mer» (f.eks. finere
-    // oppløsning i mm), snus glidebryteren.
-    if (def.reverse) {
-      input.dir = 'rtl';
-      input.classList.add('reversed');
-    }
-    out.textContent = formatValue(value, def.step);
+    // Fint og lave tall til venstre, grovt og høye tall til høyre. Se core/sliderScale.js for dem som er lagret motsatt.
+    const scale = sliderScale(def);
+    let current = value;
+    const show = (v) => {
+      current = v;
+      out.textContent = formatShown(def, v);
+      if (def.flip) input.setAttribute('aria-valuetext', out.textContent);
+    };
+    input.min = scale.min;
+    input.max = scale.max;
+    input.step = scale.step;
+    input.value = scale.toPos(value);
+    show(value);
     input.addEventListener('input', () => {
-      const v = parseFloat(input.value);
-      out.textContent = formatValue(v, def.step);
+      const v = scale.fromPos(parseFloat(input.value));
+      show(v);
       onChange(v);
     });
     wrap.append(title, out, input);
@@ -1389,13 +1422,14 @@ function buildControl(def, getValue, onChange) {
     input.addEventListener('input', fill);
     const extend = (v) => {
       // Verdier utenfor spennet utvider slideren, så den fortsatt kan brukes
-      if (v < parseFloat(input.min)) input.min = v;
-      if (v > parseFloat(input.max)) input.max = v;
+      const at = scale.toPos(v);
+      if (at < parseFloat(input.min)) input.min = at;
+      if (at > parseFloat(input.max)) input.max = at;
     };
     wrap._set = (v) => {
       extend(v);
-      input.value = v;
-      out.textContent = formatValue(v, def.step);
+      input.value = scale.toPos(v);
+      show(v);
       fill();
     };
     // Trykk på tallet for å skrive inn en eksakt verdi (også utenfor slider-spennet)
@@ -1409,7 +1443,8 @@ function buildControl(def, getValue, onChange) {
       ed.className = 'value-edit';
       ed.step = 'any';
       ed.inputMode = 'decimal';
-      ed.value = input.value;
+      ed.value = def.flip ? formatShown(def, current) : input.value;
+      const before = ed.value;
       out.hidden = true;
       wrap.insertBefore(ed, input);
       ed.focus();
@@ -1418,10 +1453,11 @@ function buildControl(def, getValue, onChange) {
       const commit = (save) => {
         if (done) return;
         done = true;
-        const v = parseFloat(String(ed.value).replace(',', '.'));
+        const v = fromShown(def, parseFloat(String(ed.value).replace(',', '.')));
         ed.remove();
         out.hidden = false;
-        if (!save || !Number.isFinite(v)) return;
+        // Et vist tall kan være avrundet. Er det ikke endret, skal den lagrede verdien stå.
+        if (!save || !Number.isFinite(v) || (def.flip && ed.value === before)) return;
         wrap._set(v);
         onChange(v);
       };
@@ -1433,7 +1469,7 @@ function buildControl(def, getValue, onChange) {
     });
     if (value < def.min || value > def.max) {
       extend(value);
-      input.value = value;
+      input.value = scale.toPos(value);
     }
     fill();
   } else if (def.type === 'select') {
@@ -1557,11 +1593,6 @@ function explainBox(el, title = 'Forklaring') {
   return d;
 }
 
-function formatValue(v, step) {
-  const decimals = step && step < 1 ? Math.min(3, String(step).split('.')[1]?.length || 0) : 0;
-  return Number(v).toFixed(decimals);
-}
-
 const globalControls = new Map();
 
 function buildGlobalPanel() {
@@ -1578,6 +1609,12 @@ function buildGlobalPanel() {
     det.append(sum);
     det._section = section;
     globalSections.push(det);
+    if (section.about) {
+      const about = document.createElement('p');
+      about.className = 'muted';
+      about.textContent = section.about;
+      det.append(explainBox(about));
+    }
     if (section.params.some((d) => d.key === 'fillShow')) det.append(buildFillLayerBox());
     for (const def of section.params) {
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
@@ -2203,7 +2240,7 @@ function heavyNote(wrap, def, v) {
   if (heavy && !note) {
     note = document.createElement('small');
     note.className = 'heavy-note';
-    note.textContent = '⚠ Høy verdi: beregningen kan ta tid';
+    note.textContent = '⚠ Krevende verdi: beregningen kan ta tid';
     wrap.append(note);
   } else if (!heavy && note) note.remove();
 }
@@ -2401,6 +2438,63 @@ function aboutBox({ title, items }) {
   return d;
 }
 
+/** «Slik bruker du den» i «Om algoritmen». Trinnene regnes ut (core/toolHelp.js), så nye algoritmer får dem også. */
+function paintHowTo(gen = currentGenerator()) {
+  const root = document.getElementById('generator-how');
+  if (!root) return;
+  const { source, fields } = howToUse(gen, currentParams(), needsImage(gen, currentParams()));
+  const head = document.createElement('strong');
+  head.textContent = 'Slik bruker du den';
+  const ol = document.createElement('ol');
+  const step = (text) => {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.textContent = text;
+    li.append(s);
+    ol.append(li);
+    return li;
+  };
+  if (source) step(source);
+  if (fields.length) {
+    const li = step('Prøv disse innstillingene først:');
+    li.append(' ');
+    for (const f of fields) {
+      const s = document.createElement('span');
+      s.className = 'how-field';
+      s.textContent = f;
+      li.append(s);
+    }
+  }
+  step('Trykk på terningen for å få et tilfeldig forslag.');
+  root.replaceChildren(head, ol);
+}
+
+/** «?» på tegningen: hva knappene som vises nå, gjør. Teksten er knappens egen title, som ikke kan leses på en berøringsskjerm. */
+function bindStageHelp() {
+  const dlg = document.getElementById('stage-help');
+  const list = document.getElementById('stage-help-list');
+  document.getElementById('btn-stage-help')?.addEventListener('click', () => {
+    list.replaceChildren();
+    const seen = new Set();
+    for (const b of document.querySelectorAll('#stage-tools button')) {
+      const text = b.dataset.tip || b.title;
+      const name = b.textContent.trim();
+      if (b.id === 'btn-stage-help' || !text || !b.getClientRects().length || seen.has(name)) continue;
+      seen.add(name);
+      const dt = document.createElement('dt');
+      dt.textContent = name;
+      const dd = document.createElement('dd');
+      dd.textContent = text;
+      list.append(dt, dd);
+    }
+    dlg.showModal();
+  });
+  document.getElementById('btn-stage-help-close')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
 function buildGeneratorPanel() {
   linkFill();
   if (fillBoxGen !== state.generatorId) queueMicrotask(renderFillLayers);
@@ -2414,6 +2508,7 @@ function buildGeneratorPanel() {
   refreshPresetNameSuggestion();
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
+  paintHowTo(gen);
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -2506,7 +2601,22 @@ function buildGeneratorPanel() {
     root.append(ctrl);
     if (def.key && OWN_FILLS[id] && def.key === Object.keys(OWN_FILLS[id].setAngle(0))[0]) root.append(moreFillButton({ key: 'ownFillMore', basic: true, showIf: (p) => ownFillOn(id, p) }));
   }
+  if (id === 'inkBlot') root.append(buildBlotShapeRow());
   refreshGenRelevance();
+}
+
+/** «Blekk-klatt»: klatten på arket blir formen som andre mønstre tegnes inni («Form»). */
+function buildBlotShapeRow() {
+  const box = document.createElement('div');
+  box.className = 'brush-box';
+  box.innerHTML = '<p class="hint">Klatten kan være rammen rundt et annet mønster. Først lagres den som «Egen form» under «Form», og så velges mønsteret.</p><div class="brush-row"><button type="button" id="btn-blot-shape">Bruk klatten som form for et annet mønster</button></div>';
+  box.querySelector('button').addEventListener('click', () => {
+    const rings = normalizeRings((result?.layers || []).find((l) => l.blot)?.blot.rings || []);
+    if (!rings.length) return;
+    useCustomShape(tr('Blekk-klatt'), 'blot', rings);
+    algoPicker?.open();
+  });
+  return box;
 }
 
 /** Anbefalte fellesinnstillinger for algoritmen (f.eks. pensel og dypping for maling). Brukes bare når du trykker. */
@@ -2932,6 +3042,7 @@ function layerFillSections(i) {
 }
 
 function refreshGenRelevance() {
+  paintHowTo();
   const root = document.getElementById('gen-params');
   const gid = state.generatorId;
   const hide = uiLevel === 'beginner' ? (d) => isAdvanced(d, gid) : null;
@@ -3283,6 +3394,7 @@ function buildPrivacySection() {
     const n = clearOwnKeys(localStorage);
     clearOwnKeys(sessionStorage);
     clearLastImage();
+    saveCalendarDesign(null);
     clearRuntimeCache();
     skipSave = true;
     status.textContent = `Slettet ${n} lagrede elementer. Siden lastes på nytt …`;
@@ -4800,6 +4912,7 @@ function updateLegend() {
   updateColorAdvice();
   updatePaintKey();
   updateThreadBox();
+  updateCoalBox();
   updateWoodBox();
   updateBrushBox();
   updateZoomBox();
@@ -4906,8 +5019,9 @@ const versionsOn = () => state.globals.designVersions !== false;
 /** Bildet som tegningen bygger på (navn, størrelse, viskelær og pensel), så et nytt bilde gir ny versjon. */
 function designImageId() {
   const entries = state.stack.length > 1 ? state.stack.filter((e) => e.enabled !== false) : [{ generatorId: state.generatorId }];
-  if (!currentImage || !entries.some((e) => getGenerator(e.generatorId).meta.usesImage)) return '';
-  return `${currentImage.name}:${currentImage.width}x${currentImage.height}:${eraser.version}:${tone.version}${photoFixNow() ? JSON.stringify(photoFix.fix) : ''}`;
+  const design = calendarDesign && entries.some((e) => getGenerator(e.generatorId).meta.usesDesign) ? calendarDesign.id : '';
+  if (!currentImage || !entries.some((e) => getGenerator(e.generatorId).meta.usesImage)) return design;
+  return `${design}${currentImage.name}:${currentImage.width}x${currentImage.height}:${eraser.version}:${tone.version}${photoFixNow() ? JSON.stringify(photoFix.fix) : ''}`;
 }
 const currentDesignHash = () => designHash(currentPreset(), designImageId());
 /** Versjonsnummeret til filnavnet. peek = bare se (forhåndsvisningen), ellers lagres en ny versjon når designet er endret. */
@@ -5469,6 +5583,137 @@ function buildVectorPanel() {
   });
 }
 
+// ---------------------------------------------------------------- design i kalenderen
+/** Gjør et oppsett klart til å regnes ut i et felt: alle verdier på plass, og bare algoritmer som klarer seg uten andre filer. */
+function setupForField(preset) {
+  const layers = (preset.stack?.length > 1 ? preset.stack.filter((e) => e.enabled !== false) : [preset]).map((e) => {
+    const gen = getGenerator(e.generatorId);
+    if (gen.meta.id !== e.generatorId) throw new Error(`Ukjent generator: ${e.generatorId}`);
+    const own = defaultParams(gen);
+    const params = { ...own, ...safeColors(upgradeParams(gen, e.params), own) };
+    const u = gen.meta.usesImage;
+    if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
+      throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
+    }
+    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined };
+  });
+  if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
+  const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
+  Object.assign(globals, moveKnotFill(layers.filter((e) => e.generatorId === 'celticKnot').map((e) => e.params), globals));
+  globals.penColors = (Array.isArray(globals.penColors) ? globals.penColors : []).map((c) => (isHexColor(c) ? c : ''));
+  return { generatorId: layers[0].generatorId, params: layers[0].params, stack: layers.length > 1 ? layers : null, globals };
+}
+
+function showDesignFile() {
+  const d = calendarDesign;
+  const n = d?.layers?.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
+  const name = document.getElementById('design-file-name');
+  name.classList.toggle('no-i18n', !!d);
+  name.textContent = !d ? tr('Ingen fil: kalenderen vises uten design')
+    : d.kind === 'setup' ? `${d.name} · ${tr(getGenerator(d.preset.generatorId).meta.name)}`
+    : `${d.name} · ${d.kind.toUpperCase()} · ${tr(`${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`)}`;
+  document.getElementById('btn-design-remove').hidden = !d;
+}
+
+/** Tar i bruk et design. Er det ikke satt av plass i kalenderen ennå, får det en plass som passer oppsettet. */
+function setCalendarDesign(design) {
+  calendarDesign = { id: `${design.name}:${Date.now()}`, ...design };
+  saveCalendarDesign(calendarDesign);
+  showDesignFile();
+  syncActiveLayer();
+  const active = currentGenerator().meta.usesDesign;
+  const params = active ? currentParams() : enabledStack().find((e) => getGenerator(e.generatorId).meta.usesDesign)?.params;
+  if (params && (params.artPlace || 'none') === 'none') {
+    params.artPlace = params.layout === 'circle' ? 'center' : 'top';
+    if (active) buildGeneratorPanel();
+  }
+  scheduleRecompute();
+}
+
+async function handleDesignFile(file) {
+  if (!file) return;
+  const status = document.getElementById('design-file-status');
+  status.textContent = 'Leser filen …';
+  status.classList.remove('warn');
+  try {
+    if (file.size > 30 * 1024 * 1024) throw new Error('Filen er større enn 30 MB.');
+    const text = await file.text();
+    if (/\.json$/i.test(file.name) || text.trimStart().startsWith('{')) {
+      let preset;
+      try {
+        preset = parsePresetText(text);
+      } catch {
+        throw new Error('Filen er ikke et gyldig oppsett');
+      }
+      setCalendarDesign({ name: file.name, kind: 'setup', preset: setupForField(preset) });
+      status.textContent = '';
+    } else {
+      const parsed = parseVectorFile(file.name, { text });
+      setCalendarDesign({ name: file.name, kind: parsed.kind, layers: parsed.layers });
+      sentenceStatus(status, parsed.notes || []);
+    }
+  } catch (err) {
+    status.textContent = `Kunne ikke lese filen: ${err.message}`;
+    status.classList.add('warn');
+  }
+}
+
+function refreshSavedDesigns() {
+  const sel = document.getElementById('design-saved');
+  const names = listPresets();
+  document.getElementById('design-saved-row').hidden = !names.length;
+  sel.replaceChildren(new Option(tr('Velg oppsett …'), ''), ...names.map((n) => new Option(n, n)));
+}
+
+function buildDesignPanel() {
+  const input = document.getElementById('design-input');
+  input.addEventListener('change', () => {
+    handleDesignFile(input.files[0]);
+    input.value = '';
+  });
+  const drop = document.getElementById('design-drop');
+  drop.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    drop.classList.add('over');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    handleDesignFile(e.dataTransfer.files[0]);
+  });
+  const sel = document.getElementById('design-saved');
+  sel.addEventListener('change', () => {
+    const preset = sel.value && getPreset(sel.value);
+    if (!preset) return;
+    const status = document.getElementById('design-file-status');
+    status.textContent = '';
+    status.classList.remove('warn');
+    try {
+      setCalendarDesign({ name: sel.value, kind: 'setup', preset: setupForField(preset) });
+    } catch (err) {
+      status.textContent = err.message;
+      status.classList.add('warn');
+    }
+    sel.value = '';
+  });
+  document.getElementById('btn-design-remove').addEventListener('click', () => {
+    calendarDesign = null;
+    saveCalendarDesign(null);
+    document.getElementById('design-file-status').textContent = '';
+    showDesignFile();
+    scheduleRecompute();
+  });
+  refreshSavedDesigns();
+  // Designet fra forrige besøk
+  loadCalendarDesign().then((d) => {
+    if (!d || calendarDesign) return;
+    calendarDesign = d;
+    showDesignFile();
+    if (stackUsesDesign()) scheduleRecompute();
+  });
+}
+
 // ---------------------------------------------------------------- skrift fra fil og egen håndskrift (steg 7)
 const FONTS_KEY = 'urtica-openplot:fonts:v1';
 const HAND_KEY = 'urtica-openplot:hand:v1';
@@ -5901,7 +6146,7 @@ function draftTools(input, onChange) {
 function formatParam(def, value) {
   if (def.type === 'checkbox') return tr(value ? 'Ja' : 'Nei');
   if (def.type === 'select') return tr(String(def.labels?.[value] ?? value));
-  if (typeof value === 'number') return formatValue(value, def.step);
+  if (typeof value === 'number') return formatShown(def, value);
   return String(value ?? '');
 }
 
@@ -6082,6 +6327,7 @@ function refreshPresetList(selected = '') {
   }
   sel.value = selected;
   renderPresetGallery();
+  refreshSavedDesigns();
 }
 
 /** Galleri: små forhåndsbilder av de lagrede oppsettene. Trykk for å bruke. */
@@ -6940,10 +7186,13 @@ function createSketch(holder) {
       if (simActive()) drawSimulation(p, ctx, layers, g, s);
       else {
         const lit = fillFlash && selectedFillItem()?.key;
+        const shown = drawCharcoal(ctx, paper);
         for (const layer of layers) {
+          // Støttet kulltegning, tur for tur: gruppene plotteren ikke har kommet til, er skjult
+          if (layer.turn > shown.lines || shown.own || shown.hide) continue;
           const c = p.color(layerColor(layer.layerIndex));
           // Laget som nettopp er valgt, vises tydelig et øyeblikk
-          c.setAlpha(lit && layer.fillKey !== lit ? 40 : 225);
+          c.setAlpha(lit && layer.fillKey !== lit ? 40 : shown.dim(layer) ? 90 : 225);
           p.stroke(c);
           for (const pl of layer.polylines) {
             p.beginShape();
@@ -7118,6 +7367,128 @@ function createSketch(holder) {
   }, holder);
 }
 
+// ---------------------------------------------------------------- kull på skjermen (Støttet kulltegning)
+// Viser de brede kullstrekene under blyantlinjene, og spiller av turene: plotteren tegner en gruppe,
+// du fyller den med kull, plotteren tegner neste.
+// view: 'coal' = bare den ferdige kulltegningen, 'lines' = bare strekene plotteren tegner, 'both' = begge
+const coalRun = { view: 'coal', turn: null, timer: null };
+const coalData = () => (result?.charcoal?.length ? result.charcoal : null);
+/** Tegner kullet, og gir hvilke grupper som vises nå. */
+function drawCharcoal(ctx, paper) {
+  const coal = coalData();
+  if (!coal) return { lines: Infinity, dim: () => false };
+  const { view } = coalRun;
+  // Der kullet er lagt på, er blyanten svakere, så tegningen kan bedømmes
+  const now = { ...shownAt(coalRun.turn), dim: (l) => view === 'both' && l.turn <= now.coal };
+  now.hide = view === 'coal';
+  if (view !== 'lines' && now.coal > 0) ctx.drawImage(charcoalCanvas(coal, paper, now.coal), 0, 0, paper.widthMm, paper.heightMm);
+  // Lag etter tone har alle gruppene i seg: vis da midten av strekene i gruppene plotteren har kommet til
+  now.own = coalRun.turn != null && !result.layers.some((l) => l.turn);
+  if (now.own && !now.hide) {
+    ctx.beginPath();
+    for (const c of coal) if (c.group <= now.lines) for (const pl of c.polylines) pl.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.save();
+    ctx.strokeStyle = '#1c7ed6';
+    ctx.stroke();
+    ctx.restore();
+  }
+  return now;
+}
+function setCoalTurn(t) {
+  const coal = coalData();
+  const max = coal ? turnCount(coal) : 0;
+  coalRun.turn = t == null || t > max ? null : Math.max(1, t);
+  // Turene viser både strekene og kullet
+  if (coalRun.turn != null) coalRun.view = 'both';
+  if (coalRun.turn == null) stopCoal();
+  updateCoalTools();
+  requestRedraw();
+}
+function stopCoal() {
+  clearInterval(coalRun.timer);
+  coalRun.timer = null;
+}
+function playCoal() {
+  if (coalRun.timer) stopCoal();
+  else {
+    if (simRun.on) simStop();
+    setCoalTurn(coalRun.turn ?? 1);
+    coalRun.timer = setInterval(() => setCoalTurn(coalRun.turn + 1), 1400);
+  }
+  updateCoalTools();
+}
+function updateCoalTools() {
+  const coal = coalData();
+  document.getElementById('stage-tools').classList.toggle('has-coal', !!coal);
+  if (!coal) {
+    stopCoal();
+    coalRun.turn = null;
+    return;
+  }
+  const max = turnCount(coal);
+  if (coalRun.turn > max) coalRun.turn = null;
+  for (const b of document.querySelectorAll('[data-coal-view]')) {
+    b.classList.toggle('on', b.dataset.coalView === coalRun.view);
+    b.setAttribute('aria-pressed', String(b.dataset.coalView === coalRun.view));
+  }
+  document.getElementById('btn-coal-play').textContent = coalRun.timer ? tr('⏸ Pause') : tr('▶ Tur for tur');
+  const t = coalRun.turn == null ? null : turnOf(coalRun.turn);
+  document.getElementById('coal-info').textContent = !t
+    ? tr('Ferdig tegning')
+    : tr(t.plotter ? `Plotteren tegner gruppe ${t.group}` : `Du tegner gruppe ${t.group} med kull`);
+}
+
+/** Liste i panelet: hver gruppe med antall streker, bredde og hvor langt det er mellom dem. */
+function updateCoalBox() {
+  let box = document.getElementById('coal-box');
+  const layers = (result?.layers || []).filter((l) => l.turnInfo);
+  if (!layers.length) {
+    box?.remove();
+    return;
+  }
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'coal-box';
+    box.className = 'paint-key thread-box';
+    document.getElementById('gen-params')?.after(box);
+  }
+  box.innerHTML = '';
+  const h = document.createElement('div');
+  h.className = 'param-heading';
+  h.textContent = tr('Gruppene');
+  const ul = document.createElement('ul');
+  const mm = (v) => (Math.round(v * 10) / 10).toLocaleString(LANG_LOCALES[getLang()]);
+  for (const l of layers) {
+    const q = l.turnInfo;
+    const li = document.createElement('li');
+    const sw = document.createElement('i');
+    sw.className = 'swatch';
+    sw.style.background = l.color;
+    const b = document.createElement('b');
+    b.textContent = ` ${tr(`Gruppe ${l.turn}`)} `;
+    const txt = document.createElement('span');
+    txt.textContent = [
+      tr(`${q.count} streker`),
+      tr(q.minWidth === q.maxWidth ? `${mm(q.minWidth)} mm brede` : `${mm(q.minWidth)}–${mm(q.maxWidth)} mm brede`),
+      tr(q.gapTypical >= q.wantMm ? `vanligvis over ${mm(q.wantMm)} mm mellom dem` : `vanligvis ${mm(q.gapTypical)} mm mellom dem`),
+    ].join(' · ');
+    li.append(sw, b, txt);
+    ul.append(li);
+  }
+  box.append(h, ul);
+  const total = layers.reduce((a, l) => a + l.turnInfo.count, 0), crowded = layers.reduce((a, l) => a + l.turnInfo.crowded, 0);
+  if (total && crowded / total > 0.5) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = tr('Mange streker ligger nærmere hverandre enn du ønsker. Flere grupper, bredere streker eller et enklere bilde gir større avstand.');
+    box.append(p);
+  }
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = tr('Trykk «▶ Tur for tur» under tegningen for å se hvordan dere bytter på. Kullet vises bare på skjermen. Filen har bare de tynne blyantlinjene.');
+  box.append(explainBox(note));
+}
+
 // ---------------------------------------------------------------- simulering av plottet (steg 8)
 const simRun = { on: false, playing: false, last: 0, key: null, tl: null, dKey: null, density: null };
 const simActive = () => !!result && (simRun.on || (state.globals.playbackProgress ?? 100) < 100);
@@ -7271,6 +7642,9 @@ function simTick(ts) {
 }
 function simPlay() {
   if (!result) return;
+  stopCoal();
+  if (coalRun.turn != null) setCoalTurn(null);
+  updateCoalTools();
   simRun.on = true;
   if ((state.globals.playbackProgress ?? 100) >= 100) simSetProgress(0);
   simRun.playing = true;
@@ -8132,7 +8506,7 @@ function drawLight(ctx, s) {
 // ---------------------------------------------------------------- årringer fra foto: marg, bark og før/etter
 let woodSplit = 0; // så stor del av tegningen som viser bildet i stedet (0–1), bare på skjermen
 let woodDrag = null; // { mm, i } mens et punkt dras (i = -1 for margen)
-const woodPhotoOn = () => PHOTO_READERS.includes(currentGenerator().meta.id) && needsImage(currentGenerator(), currentParams()) && !!result && !!currentImage;
+const woodPhotoOn = () => readsPhoto(currentGenerator(), currentParams()) && !!result && !!currentImage;
 const woodReading = () => (woodPhotoOn() ? (result.layers || []).find((l) => l.photo)?.photo || null : null);
 
 /** Hvor bildet ligger på arket. */
@@ -8167,7 +8541,7 @@ function clearWoodPoints() {
 /** Punktet som ligger under fingeren: -1 for margen, 0… for barken, null for ingen. */
 function woodPointAt(mm, tolMm) {
   const read = woodReading();
-  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) return null;
+  if (!read || read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot) return null;
   const near = (q) => Math.hypot(q[0] - mm[0], q[1] - mm[1]) < tolMm;
   if (tool === 'pith') return near(read.pith) ? -1 : null;
   const i = read.bark.findIndex(near);
@@ -8222,7 +8596,7 @@ function drawWoodPhoto(ctx, s) {
     }
     ctx.restore();
   }
-  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || (tool !== 'pith' && tool !== 'bark')) return;
+  if (read.plank || read.tree || read.web || read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || (tool !== 'pith' && tool !== 'bark')) return;
   ctx.save();
   const dot = ([x, y], r, color) => {
     ctx.beginPath();
@@ -8257,7 +8631,7 @@ function updateWoodBox() {
   const read = woodReading();
   let box = document.getElementById('wood-box');
   if (!read) {
-    if (!PHOTO_READERS.includes(currentGenerator().meta.id) || !needsImage(currentGenerator(), currentParams())) box?.remove();
+    if (!readsPhoto(currentGenerator(), currentParams())) box?.remove();
     return;
   }
   // Norsk tekst her; core/i18nDom.js oversetter den og bytter når språket byttes
@@ -8268,7 +8642,7 @@ function updateWoodBox() {
     box.innerHTML = '<p class="wood-found"></p><p class="hint wood-help"></p><div class="param-heading">Prøv med et testbilde</div><div class="brush-row"></div><details class="explain"><summary>Forklaring</summary><p class="hint">Testbildene er regnet ut av programmet. Ingen foto er kopiert.</p></details>';
     document.getElementById('gen-params')?.before(box);
   }
-  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.urchin ? 'urchin' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const cut = read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');
@@ -8281,6 +8655,10 @@ function updateWoodBox() {
         const img = imageFromPixels(t.make(), t.name);
         woodDemoAuto = false;
         clearWoodPoints();
+        if (t.photoIs && currentParams().photoIs !== t.photoIs) {
+          currentParams().photoIs = t.photoIs;
+          buildGeneratorPanel();
+        }
         setImage(img);
         rememberImage(img);
         scheduleRecompute();
@@ -8289,16 +8667,26 @@ function updateWoodBox() {
     }
   }
   const clear = `Tydelighet: ${Math.round(read.clarity * 100)} %`;
-  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) {
-    box.querySelector('.wood-found').textContent = read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+  if (read.thin) {
+    box.querySelector('.wood-found').textContent = `Fant ${read.grains} korn.`;
     const note = box.querySelector('.wood-help');
-    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin ? 0.25 : 0.6);
+    note.classList.remove('warn');
+    note.textContent = 'Er korn slått sammen, dras «Svake linjer» mot venstre. Er det for mange korn, dras den mot høyre, eller «Minste korn» økes.';
+    return;
+  }
+  if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot) {
+    box.querySelector('.wood-found').textContent = read.blot ? `Fant ${read.veins} klatter og ${read.drops} dråper. ${clear}` : read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+    const note = box.querySelector('.wood-help');
+    const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);
-    if (read.leaf) note.textContent = weak
-      ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller øk følsomheten.'
+    if (read.blot) note.textContent = weak
+      ? 'Blekket skiller seg lite fra papiret. Ta bildet i jevnt lys, beskjær det tettere, eller flytt «Grense mellom blekk og papir».'
+      : 'Er noe av papiret med, økes «Grense mellom blekk og papir». Rusk fjernes med «Viskelær» på tegningen.';
+    else if (read.leaf) note.textContent = weak
+      ? 'Nervene er utydelige i dette bildet. Hold bladet mot lyset, beskjær bildet tettere, eller dra «Svake nerver» mot venstre.'
       : 'Mangler det fine nettet, velges nivå 4. Rusk fjernes med «Viskelær» på tegningen.';
-    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin) note.textContent = weak
-      ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller øk følsomheten.'
+    else if (read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot) note.textContent = weak
+      ? 'Linjene er utydelige i dette bildet. Ta det i jevnt lys mot en rolig bakgrunn, beskjær det tettere, eller dra «Svake linjer» mot venstre.'
       : 'Dra «Foto / tegning» for å se bildet mot tegningen. Skygger og flekker fjernes med «Viskelær» på tegningen.';
     else note.textContent = weak
       ? 'Plantene skiller seg lite fra bakgrunnen. Et foto mot lys himmel eller snø virker best.'
@@ -8396,6 +8784,7 @@ function updateStageToolsVisibility() {
   el.classList.toggle('has-threads', thr);
   if (!thr && tool === 'threads') setTool('view');
   if (thr) updateThreadTools();
+  updateCoalTools();
   const lit = lightDef();
   el.classList.toggle('has-light', !!lit);
   if (!lit && tool === 'light') setTool('view');
@@ -8852,6 +9241,7 @@ function init() {
   buildAudioPanel();
   buildModelPanel();
   buildVectorPanel();
+  buildDesignPanel();
   buildFontPanel();
   updateImagePanelVisibility();
   bindTopControls();
@@ -8862,9 +9252,28 @@ function init() {
   bindHistoryControls();
   bindUiLevel();
   bindHelpToggle();
+  bindStageHelp();
   bindSettingsSearch();
   bindStackControls();
   bindStageTools();
+  document.getElementById('coal-view').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-coal-view]');
+    if (!b) return;
+    if (simRun.on) simStop();
+    coalRun.view = b.dataset.coalView;
+    updateCoalTools();
+    requestRedraw();
+  });
+  document.getElementById('btn-coal-prev').addEventListener('click', () => {
+    stopCoal();
+    const coal = coalData();
+    if (coal) setCoalTurn(coalRun.turn == null ? turnCount(coal) : coalRun.turn - 1);
+  });
+  document.getElementById('btn-coal-next').addEventListener('click', () => {
+    stopCoal();
+    setCoalTurn(coalRun.turn == null ? 1 : coalRun.turn + 1);
+  });
+  document.getElementById('btn-coal-play').addEventListener('click', playCoal);
   bindLanguage();
   bindPanelTop();
   bindTooltipToggle();
@@ -8912,6 +9321,10 @@ function applyLanguage(lang) {
   setLang(lang);
   document.documentElement.lang = lang;
   translateDocument();
+  if (result) {
+    updateCoalTools();
+    updateCoalBox();
+  }
   markGuideLang();
   showInstallHere();
   paintAlgoPlace();

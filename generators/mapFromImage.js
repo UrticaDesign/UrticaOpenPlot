@@ -57,7 +57,7 @@ export const meta = {
   params: [
     { key: 'imageType', label: 'Bildetype', type: 'select', options: Object.keys(PRESETS), labels: PRESET_LABELS, default: 'oldMap', preset: true },
     { key: 'source', label: 'Kilde', type: 'select', options: ['oldMap', 'aerial'], labels: { oldMap: 'Kart (tegnet eller trykt)', aerial: 'Flyfoto eller satellittbilde' }, default: 'oldMap', advanced: true },
-    { key: 'resolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.12, max: 1.2, step: 0.01, default: 0.3 },
+    { key: 'resolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.12, max: 1.2, step: 0.01, default: 0.3 },
 
     { type: 'heading', label: 'Farger' },
     { key: 'colorCount', label: 'Antall farger (med papiret)', type: 'range', min: 2, max: 8, step: 1, default: 6, help: 'Hver farge blir et eget lag med egen penn. Papiret regnes som én farge.' },

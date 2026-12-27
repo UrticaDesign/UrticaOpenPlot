@@ -18,7 +18,7 @@ export const meta = {
     { key: 'zoom', label: 'Zoom', type: 'range', min: 1, max: 200, step: 0.1, default: 1, showIf: { kind: ['julia', 'mandelbrot'] } },
     { key: 'levels', label: 'Antall koter', type: 'range', min: 2, max: 60, step: 1, default: 18, showIf: { kind: ['julia', 'mandelbrot'] } },
     { key: 'iterations', label: 'Iterasjoner', type: 'range', min: 20, max: 400, step: 5, default: 120, showIf: { kind: ['julia', 'mandelbrot'] } },
-    { key: 'resolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', type: 'range', min: 0.25, max: 3, step: 0.05, default: 0.8, reverse: true, showIf: { kind: ['julia', 'mandelbrot'] } },
+    { key: 'resolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.25, max: 3, step: 0.05, default: 0.8, showIf: { kind: ['julia', 'mandelbrot'] } },
     { key: 'depth', label: 'Dybde', type: 'range', min: 1, max: 14, step: 1, default: 10, showIf: { kind: ['pythagoras', 'apollonian'] } },
     { key: 'treeAngleDeg', label: 'Vinkel (°)', type: 'range', min: 10, max: 80, step: 0.5, default: 45, showIf: { kind: 'pythagoras' } },
     { key: 'treeJitter', label: 'Tilfeldig vinkel (bruker seed)', type: 'range', min: 0, max: 20, step: 0.5, default: 0, showIf: { kind: 'pythagoras' } },
