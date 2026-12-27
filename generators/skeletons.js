@@ -15,8 +15,8 @@ import { stoneAround } from '../core/stoneSlab.js';
 import { cutAway } from '../core/woodDetails.js';
 
 const LABELS = {
-  cod: 'Torsk', herring: 'Sild', pigeon: 'Due', trex: 'Tyrannosaurus (dinosaur)', triceratops: 'Triceratops (dinosaur)', stegosaurus: 'Stegosaurus (dinosaur)', diplodocus: 'Diplodocus (dinosaur)',
-  archaeopteryx: 'Archaeopteryx (urfugl)', ichthyosaur: 'Stenopterygius (fiskeøgle)', cat: 'Katt', adder: 'Hoggorm', frog: 'Frosk', mixed: 'Ulike arter på samme ark',
+  cod: 'Torsk (Gadus morhua)', herring: 'Sild (Clupea harengus)', pigeon: 'Due (Columba livia)', trex: 'Tyrannosaurus rex (dinosaur)', triceratops: 'Triceratops horridus (dinosaur)', stegosaurus: 'Stegosaurus stenops (dinosaur)', diplodocus: 'Diplodocus carnegii (dinosaur)',
+  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Stenopterygius quadriscissus (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Frosk (Rana temporaria)', mixed: 'Ulike arter på samme ark',
 };
 const PART_LABELS = { whole: 'Hele skjelettet', skull: 'Hodeskallen', chest: 'Ryggvirvler og ribbein', fore: 'Arm, vinge eller brystfinne', hind: 'Bekken og bein eller bukfinne', tail: 'Halen' };
 const FORMS = { wings: 'Vinger som en drage', heads: 'Flere hoder', swap: 'Hode fra en annen art', spikes: 'Pigger langs ryggen' };

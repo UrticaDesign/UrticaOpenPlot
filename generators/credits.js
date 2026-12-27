@@ -113,10 +113,11 @@ export const ALGO_CREDITS = {
     ['MarLIN: Cerastoderma edule (hjerteskjell, 22 til 28 ribber)', 'https://www.marlin.ac.uk/species/detail/1384'],
     ['M. Skewes i MarLIN: Epitonium clathrus (trappesnegl, opptil 15 omganger med høye ribber)', 'https://marlin.ac.uk/species/detail/1652'],
     ['National Museum Wales: British Bivalves (kamskjell med 14 til 17 ribber og like store ører)', 'https://naturalhistory.museumwales.ac.uk/BritishBivalves/Browserecord.php?-recid=294'],
-    ['Wikipedia: Turritella communis (tårnsnegl, 16 til 20 omganger med lister langs)', 'https://en.wikipedia.org/wiki/Turritella_communis'],
+    ['Wikipedia: Turritella communis, nå Turritellinella tricarinata (tårnsnegl, 16 til 20 omganger med lister langs)', 'https://en.wikipedia.org/wiki/Turritella_communis'],
     ['BBC Countryfile: guide til britiske strandskjell (østers, albueskjell og knivskjell)', 'https://www.countryfile.com/marine-life/british-seashell-guide-how-to-identify-and-where-to-find'],
     ['Fowler, Meinhardt og Prusinkiewicz: «Modeling seashells» (SIGGRAPH, 1992). Metoden: en åpning som vokser langs en spiral. Koden er egen.', 'https://history.siggraph.org/?p=120453'],
     ['Cybele Tamulonis i Science Friday: nautilskall og det gylne snitt. Fakta: målte skall passer ikke med det gylne snitt.', 'https://www.sciencefriday.com/educational-resources/nautilus-shell-golden-ratio/'],
+    ['GBIF, Global Biodiversity Information Facility: latinske artsnavn som gjelder i dag.', 'https://www.gbif.org/species/search'],
   ],
   suminagashi: [
     ['The Metropolitan Museum of Art: «Playing with Paper». Fakta: to pensler, én med blekk og én med såpeløsning, berører vannet etter tur, så ringene skyver hverandre utover.', 'https://www.metmuseum.org/perspectives/playing-with-paper'],
@@ -168,6 +169,7 @@ export const ALGO_CREDITS = {
     ['Fridtjof Mehlum i Store norske leksikon: ederdun', 'https://snl.no/ederdun'],
     ['Wikipedia: Microraptor (CC BY-SA). Fakta: asymmetriske svingfjær og blåsvart glans.', 'https://en.wikipedia.org/wiki/Microraptor'],
     ['Wikipedia: Caudipteryx (CC BY-SA). Fakta: symmetriske fjær og bånd på halefjærene.', 'https://en.wikipedia.org/wiki/Caudipteryx'],
+    ['GBIF, Global Biodiversity Information Facility: latinske artsnavn som gjelder i dag.', 'https://www.gbif.org/species/search'],
   ],
   rockArt: [
     ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
@@ -202,6 +204,7 @@ export const ALGO_CREDITS = {
     ['Wikipedia: Gorgonocephalus caputmedusae (CC BY-SA). Fakta: fem armer som deler seg igjen og igjen.', 'https://en.wikipedia.org/wiki/Gorgonocephalus_caputmedusae'],
     ['Wikipedia: Encrinus (CC BY-SA). Fakta: ti armer, rund stilk med store og små ledd, og krone som en tulipan.', 'https://en.wikipedia.org/wiki/Encrinus'],
     ['Wikipedia: Pentacrinites (CC BY-SA). Fakta: femkantet stilk med cirrer, og armer som deler seg.', 'https://en.wikipedia.org/wiki/Pentacrinites'],
+    ['GBIF, Global Biodiversity Information Facility: latinske artsnavn som gjelder i dag.', 'https://www.gbif.org/species/search'],
   ],
   skeletons: [
     ['Neal L. Larson: «One hundred years of Tyrannosaurus rex: the skeletons» (2008). Fakta: antall virvler hos kjente funn.', 'https://zenodo.org/record/3808759'],
@@ -221,6 +224,7 @@ export const ALGO_CREDITS = {
     ['Wikipedia: Cat anatomy (CC BY-SA). Fakta: virvler, ribbein og tær.', 'https://en.wikipedia.org/wiki/Cat_anatomy'],
     ['Wikipedia: Snake skeleton (CC BY-SA). Fakta: antall virvler og ribbein.', 'https://en.wikipedia.org/wiki/Snake_skeleton'],
     ['UCL Museums: «Frogs and Toads». Fakta: ni virvler, ingen ribbein og sammenvokste knokler.', 'https://www.ucl.ac.uk/museums-static/obl4he/vertebratediversity/frogs_and_toads.html'],
+    ['GBIF, Global Biodiversity Information Facility: latinske artsnavn som gjelder i dag.', 'https://www.gbif.org/species/search'],
   ],
   cones: [
     ['Veronika Fierz: «Aberrant phyllotactic patterns in cones of some conifers: a quantitative study» (Acta Societatis Botanicorum Poloniae, 2015). Fakta: 8 og 13 spiraler hos svartfuru, 5 og 8 hos lerk.', 'https://agro.icm.edu.pl/agro/element/bwmeta1.element.agro-4d7b7f2a-dafe-4381-afd5-b51fc33de3f4/c/4689-11788-1-PB_261_265.pdf'],
