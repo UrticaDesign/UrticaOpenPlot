@@ -70,6 +70,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Pflastersteine in Bögen und Fächern | [[gen:cobbles]] |
 | Stein: Gneis, Marmor und Granit | [[gen:stone]] |
 | Ringe, Wellen und Spiegelung im Wasser | [[gen:water]] |
+| Ein Erdbeben, gemessen von einem echten Seismografen | [[gen:seismograph]] |
 | Gänge von Borkenkäfern | [[gen:beetleTracks]] |
 | Flechten auf Stein | [[gen:lichen]] |
 | Muscheln, Schnecken und Nautilus | [[gen:shells]] |
@@ -136,6 +137,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:cobbles]]:** Wähle [[Leggemønster]] und [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] lässt die Steine alt aussehen, und [[Gress i fugene (%)]] setzt kleine Büschel in eine eigene Ebene. Ziehe an [[Fra virkelighet til fantasi (%)]], damit sich die Steine nach oben hin auflösen. Eigene Fotos gerade von oben bei flachem Seitenlicht aufnehmen.
 - **[[gen:stone]]:** Unter [[Slags stein]] wählst du Gneis, Quarzadern, glatten Fels, Marmor, Granit oder Kieselsteine. Im Gneis steuert [[Folder (%)]], wie stark sich die Lagen biegen, und [[Antall øyne av feltspat]] fügt große Kristalle ein. [[Fyll]] gibt den dunklen Lagen Ton. In eigenen Fotos von gebändertem Stein werden die Grenzen zwischen Hell und Dunkel gelesen; für Marmor wählst du Adern unter [[Tegn det som er lest, som]]. Unter [[Steinen sees]] lässt sich der Stein im Mikroskop zeigen, als Dünnschliff. Wähle [[Bergart i tynnslipet]], mische die Minerale selbst oder zeichne Proben jedes Minerals mit Namen. [[Drei bordet i mikroskopet (°)]] macht einige Körner dunkel und andere hell, und jede Farbe liegt in einer eigenen Ebene. In eigenen Mikroskopfotos werden die Körner nach der Farbe gelesen.
 - **[[gen:water]]:** Unter [[Vannet viser]] wählst du Ringe von Tropfen, Kräuselwellen, eine Spiegelung oder das Lichtmuster am Grund. Wo sich Ringe treffen, addieren sich die Wellen. In der Spiegelung löst [[Uro i vannet (%)]] die Stämme stärker auf. [[Fyll]] schraffiert die Wellenberge. Eigene Fotos wirken am besten, wenn das Wasser deutliche helle und dunkle Felder hat.
+- **[[gen:seismograph]]:** Wähle ein bekanntes Erdbeben unter [[Jordskjelv]], dann geht es auch ohne Internet. Für ein eigenes Datum wählst du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] und [[Lengde]] und drückst [[Hent målinger]]. [[Nyeste dag]] holt den letzten ganzen Tag, den die Station geliefert hat, meist einige Tage alt, und [[Finn jordskjelv denne dagen]] zeigt, was geschehen ist. Die Messungen reichen bis 1988 zurück. Unter [[Tegnes som]] wählst du Papiertrommel, Kammlinien, Spirale, drei Richtungen oder den Weg des Bodens. Die Quelle wird von selbst auf das Blatt geschrieben und sollte stehen bleiben, wenn die Zeichnung geteilt oder verkauft wird.
 - **[[gen:beetleTracks]]:** Unter [[Slags barkbille]] wird die Art gewählt. Jede hat ihr eigenes Muster: Stern, Spazierstock, Möwe oder Fächer. [[Lengde på larvegangene (%)]] und [[Antall larver (%)]] machen das Muster dichter. Stufe 4 zeichnet auch die Holzfasern, auf einer eigenen Ebene. Eigene Fotos gerade auf die Rinde und in flachem Seitenlicht aufnehmen.
 - **[[gen:lichen]]:** Unter [[Slags lav]] stehen Landkartenflechte, Ringflechte und Blattflechte zur Wahl. [[Hvor mye av steinen som er dekket (%)]] bestimmt, ob die Flecken zu einer Karte zusammenwachsen. [[Bredde på den svarte kanten (mm)]] macht die Grenzen dicker. Geschlossene Flecken lassen sich mit [[Fyll]] füllen.
 - **[[gen:shells]]:** Unter [[Slags skjell]] wird die Art gewählt, oder verschiedene Muscheln auf einem Blatt. [[Tegnemåte]] wechselt zwischen naturgetreuen Muscheln, mit kurzen Strichen nach Licht und Farbe, und einfachen, klaren Linien. [[Alder (%)]], [[Bredde (%)]] und [[Slitt av havet (%)]] ergeben natürliche Unterschiede, und [[Slags fantasi]] ergibt Stacheln, lose Spiralen und gekräuselte Ränder. Mit [[Skyggelegging]] lässt sich die Lichtquelle frei verschieben: „☀ Licht“ auf der Zeichnung drücken. [[Plassering]] legt sie in Reihen oder verstreut wie am Strand. [[Antall vekstlinjer]] ergibt einen hellen oder dunklen Ton. Eigene Fotos gelingen am besten mit einer Muschel vor ruhigem Hintergrund.
@@ -439,16 +441,21 @@ Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und P
 
 ### Stift wählen {#pennvalg}
 
-Unter [[Penntype, pensel og maling]] wählst du, was im Plotter steckt. Die Wahl setzt passende Werte und gibt Ratschläge. [[Pennetykkelse (mm)]] wählst du unter [[Penn, lag & forhåndsvisning]]. Miss am besten an einem Probestrich.
+Unter [[Penner og lag]] findest du alles über die Stifte an einem Ort. Wähle zuerst unter [[Penntype]], was im Plotter steckt. Die Wahl setzt passende Werte und gibt Ratschläge. Gib dann die Breite in [[Pennetykkelse (mm)]] ein, von 0,001 bis 100 mm mit bis zu drei Dezimalstellen. Miss am besten an einem Probestrich.
+
+Die Taste [[⇢ Luft]] bei der Zeichnung zeigt, wo sich der Stift bewegt, ohne zu zeichnen. Sie ist derselbe Schalter wie [[Vis luftbevegelser (pen-up)]] in [[Penner og lag]], du musst sie also nur an einer Stelle ein- oder ausschalten.
+
+Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]] ein. Dann siehst du, wie viel von jedem Stift die Zeichnung verbraucht.
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
 
 ### Mehrere Farben verwenden {#farger}
 
-1. Erhöhe [[Antall lag]] unter [[Penn, lag & forhåndsvisning]].
+1. Erhöhe [[Antall lag]] unter [[Penner og lag]].
 2. Wähle für jede Ebene eine Farbe, oder wähle ein fertiges Stiftset.
-3. Wähle [[Lagfordeling (hvilken penn tegner hva)]], wenn die Farben anders verteilt werden sollen, zum Beispiel jede zweite Linie oder in Zonen.
-4. Schalte [[Registreringsmerker (på hvert lag)]] unter [[Ramme & merker]] ein, wenn die Stifte genau treffen müssen.
+3. Sind die Stifte unterschiedlich breit, gib die Breite neben der Farbe ein. Ein leeres Feld bedeutet dieselbe Breite wie in [[Pennetykkelse (mm)]].
+4. Wähle [[Lagfordeling (hvilken penn tegner hva)]], wenn die Farben anders verteilt werden sollen, zum Beispiel jede zweite Linie oder in Zonen.
+5. Schalte [[Registreringsmerker (på hvert lag)]] unter [[Ramme & merker]] ein, wenn die Stifte genau treffen müssen.
 
 Drücke in der Übersicht auf dem Blatt auf eine Ebene, um sie auf dem Bildschirm auszublenden. Die Datei enthält immer alle Ebenen.
 
@@ -526,7 +533,7 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 
 ## Pinsel und Farbe {#maling}
 
-1. Wähle Pinsel, Pinselstift oder Tauchfeder als [[Penntype]] unter [[Penntype, pensel og maling]].
+1. Wähle Pinsel, Pinselstift oder Tauchfeder als [[Penntype]] unter [[Penner og lag]].
 2. Schalte [[Dypp pennen i kar med maling eller blekk]] ein.
 3. Wähle, wie oft der Plotter eintauchen soll. 40 bis 80 mm Strich passen für eine Tauchfeder, 100 bis 250 mm für einen Pinsel mit Aquarellfarbe.
 4. Wähle, wo die Näpfe stehen. Sie müssen in Reichweite des Plotters, aber außerhalb der Zeichnung stehen. [[⇲ Gjør plass til karene i margen]] vergrößert den Rand gerade genug.
@@ -566,7 +573,7 @@ Drücke auf [[▶ Simuler]]. Der Punkt zeigt den Stift: rot, wenn er zeichnet, u
 | Taste | Knopf | Wofür |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotten aus Inkscape. Richtige Maße in Millimetern und eine Ebene pro Stift. |
-| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt steht groß „PDF“, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
+| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt stehen der Name Urtica OpenPlot, das Logo und „PDF“ auf einem orangen Feld, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
 | 3 | [[PNG]] | Zeigen oder teilen. |
 
 [[Mer ▾]] bietet weitere Formate: PDF nur mit der Zeichnung, eine SVG pro Ebene, G-code, HPGL, DXF und mehrere Dateien zusammen in einer Zip-Datei. Die Einstellungen dafür stehen unter [[Eksport til andre formater]].
@@ -680,6 +687,7 @@ Drücke oben auf [[📲 Installer]]. Dort stehen die Schritte für deinen Browse
 Das Programm hat keine Anmeldung und keine Nachverfolgung. Bilder, Ton, Schriften und Einstellungen bleiben im Browser. Es gibt zwei Ausnahmen:
 
 - Die Ortssuche und [[Hent kartdata]] senden das Suchwort oder den Kartenausschnitt an OpenStreetMap.
+- [[Hent målinger]] und [[Nyeste dag]] senden Station und Datum an den offenen Speicher von EarthScope bei Amazon. [[Finn jordskjelv denne dagen]] sendet das Datum an den USGS.
 - [[🎤 Snakk inn]] kann den Ton je nach Browser an Google, Microsoft oder Apple senden.
 
 ### Bevor du eine Datei teilst {#delefil}

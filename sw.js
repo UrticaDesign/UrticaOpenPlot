@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '145f87a3a255';
+const VERSION = 'fd44b9bb99b7';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-d0346b604e5c';
+const GUIDE = 'urtica-openplot-guide-4a0ca9816b2b';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -109,6 +109,7 @@ const FILES = ["./",
   "core/marbling.js",
   "core/marchingSquares.js",
   "core/mesh3d.js",
+  "core/miniseed.js",
   "core/moduleName.js",
   "core/naturalDemo.js",
   "core/naturePattern.js",
@@ -121,6 +122,7 @@ const FILES = ["./",
   "core/paintedMarble.js",
   "core/paper.js",
   "core/pdfExporter.js",
+  "core/penInfo.js",
   "core/penProfile.js",
   "core/penRoute.js",
   "core/penSets.js",
@@ -160,6 +162,10 @@ const FILES = ["./",
   "core/seaUrchins.js",
   "core/seedDemo.js",
   "core/seedHeads.js",
+  "core/seismicArchive.js",
+  "core/seismicFetch.js",
+  "core/seismicStations.js",
+  "core/seismicTrace.js",
   "core/series.js",
   "core/settings.js",
   "core/shade.js",
@@ -330,6 +336,7 @@ const FILES = ["./",
   "generators/seaChart.js",
   "generators/seaUrchins.js",
   "generators/seedHeads.js",
+  "generators/seismograph.js",
   "generators/shells.js",
   "generators/shortStrokes.js",
   "generators/skeletons.js",
@@ -484,6 +491,7 @@ const FILES = ["./",
   "docs/guide/thumbs/seaChart.jpg",
   "docs/guide/thumbs/seaUrchins.jpg",
   "docs/guide/thumbs/seedHeads.jpg",
+  "docs/guide/thumbs/seismograph.jpg",
   "docs/guide/thumbs/shells.jpg",
   "docs/guide/thumbs/shortStrokes.jpg",
   "docs/guide/thumbs/skeletons.jpg",
@@ -541,7 +549,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=d0346b604e5c', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=4a0ca9816b2b', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

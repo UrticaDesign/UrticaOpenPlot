@@ -26,6 +26,7 @@ import { saveFile } from './core/download.js';
 import { APP_VERSION, APP_BUILT } from './core/version.js';
 import { splitByTime } from './core/splitPlot.js';
 import { listPenSets, getPenSet, savePenSet, deletePenSet, makePenSet, parsePenSetText, penSetJson, snapToPens } from './core/penSets.js';
+import { PEN_WIDTH_MIN, PEN_WIDTH_MAX, readNumber, clampNumber, cleanWidth, widthOf, widestOf, numberText, penUsage } from './core/penInfo.js';
 import { brushStore, paperStore } from './core/keyProfiles.js';
 import { SHAPE_LABELS } from './core/shapes.js';
 import { imageColors } from './core/imageColors.js';
@@ -88,6 +89,8 @@ import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
+import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
+import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
 import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFile } from './core/mapFetcher.js';
 
 const STORAGE_KEY = 'penplotter-generator:v1';
@@ -226,6 +229,12 @@ function stackUsesAudio() {
   // Også når forstyrrelsen «Lyd» er valgt under Streker
   const fxAudio = [1, 2, 3].some((k) => state.globals[`fx${k}Type`] === 'audio');
   return fxAudio || currentGenerator().meta.usesAudio || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesAudio);
+}
+
+/** Innstillingene til seismografene som tegner en egen dato. */
+function seismicParams() {
+  const all = [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()];
+  return all.filter((e) => e.params && getGenerator(e.generatorId).meta.usesSeismic && e.params.source === 'date').map((e) => e.params);
 }
 
 /** Bruker noe i stabelen (eller det aktive laget) en 3D-modell? */
@@ -483,6 +492,7 @@ async function buildImageLayers() {
   state.paramsByGenerator.preciseLines = defaultParams(lines);
   // Fargene og lagene skal være de som bygges her
   state.globals.penColors = [];
+  state.globals.penWidths = [];
   state.globals.eraseMarks = [];
   lineEraseHistory.length = 0;
   setGlobal('layerDistribution', 'generator');
@@ -554,6 +564,7 @@ async function recompute() {
     image: needsImage && currentImage ? effectiveImage() : null,
     mapData: needsMap ? mapData : null,
     audioData: needsAudio ? currentAudio : null,
+    seismicData: seismicInput(),
     modelData: stackUsesModel() ? currentModel : null,
     vectorData: stackUsesVector() ? currentVector : null,
     designData: stackUsesDesign() ? calendarDesign : null,
@@ -944,6 +955,8 @@ function buildImagePanel() {
 function updateImagePanelVisibility() {
   document.getElementById('image-section').hidden = !stackUsesImage();
   document.getElementById('audio-section').hidden = !stackUsesAudio();
+  document.getElementById('seismic-section').hidden = !currentGenerator().meta.usesSeismic;
+  if (currentGenerator().meta.usesSeismic) refreshSeismicPanel();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
   document.getElementById('design-section').hidden = !stackUsesDesign();
@@ -1031,6 +1044,164 @@ function buildAudioPanel() {
     setAudio(createDemoAudio());
     scheduleRecompute();
   });
+}
+
+// ---------------------------------------------------------------- seismograf
+const SEISMIC_KEY = 'urtica-openplot:seismic:v1';
+const SEISMIC_KEEP = 4;
+const SEISMIC_MISSING = 'Målingene for denne datoen er ikke hentet ennå. Trykk «Hent målinger» under «Seismograf» (krever nett).';
+const seismicTraces = loadSeismic(); // hentede målinger, de nyeste sist: traceKey → måling
+let seismicJob = null;
+
+function loadSeismic() {
+  try {
+    return new Map(JSON.parse(localStorage.getItem(SEISMIC_KEY) || '[]').map((x) => [x.id, unpackTrace(x)]));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveSeismic() {
+  const list = [...seismicTraces.values()].slice(-SEISMIC_KEEP).map(packTrace);
+  // Er det ikke plass til alle, beholdes de nyeste
+  while (list.length) {
+    try {
+      localStorage.setItem(SEISMIC_KEY, JSON.stringify(list));
+      return;
+    } catch {
+      list.shift();
+    }
+  }
+}
+
+function seismicInput() {
+  const traces = {};
+  for (const p of seismicParams()) {
+    const id = traceKey(p);
+    if (seismicTraces.has(id)) traces[id] = seismicTraces.get(id);
+  }
+  const ids = Object.keys(traces).sort();
+  return ids.length ? { id: ids.join(), traces } : null;
+}
+
+const SEISMIC_FIELDS = { station: 'seismic-station', day: 'seismic-day', startTime: 'seismic-time', lengthMin: 'seismic-length' };
+
+function refreshSeismicPanel() {
+  const p = currentParams();
+  for (const [key, id] of Object.entries(SEISMIC_FIELDS)) document.getElementById(id).value = p[key];
+}
+
+function seismicStatus(text, warn = false) {
+  const el = document.getElementById('seismic-status');
+  el.textContent = text;
+  el.classList.toggle('warn', warn);
+}
+
+/** Endrer dato, klokkeslett, stasjon eller lengde, og går over til egen dato. */
+function setSeismic(values) {
+  const params = currentParams();
+  // Et helt døgn med alle bølgene blir et svart felt av havbølger. Da vises de lange bølgene, der fjerne jordskjelv synes
+  const long = (v) => Number(v) >= 360;
+  const length = values.lengthMin ?? params.lengthMin;
+  if (long(length) && (params.source !== 'date' || !long(params.lengthMin))) params.waves = 'long';
+  else if (!long(length) && long(params.lengthMin) && params.waves === 'long') params.waves = 'all';
+  const waves = params.waves;
+  const wasKnown = params.source !== 'date';
+  Object.assign(params, values, { source: 'date' });
+  refreshSeismicPanel();
+  if (wasKnown || genControls.get('waves')?.querySelector('select')?.value !== waves) buildGeneratorPanel();
+  scheduleRecompute();
+}
+
+/** Kjører ett oppslag om gangen; et nytt trykk avbryter det forrige. */
+async function seismicWork(message, work) {
+  seismicJob?.abort();
+  const job = new AbortController();
+  seismicJob = job;
+  seismicStatus(message);
+  try {
+    const done = await work(job.signal);
+    if (seismicJob === job) seismicStatus(done);
+  } catch (err) {
+    if (seismicJob !== job) return;
+    if (!(err instanceof SeismicError)) console.warn('[penplotter] Seismograf:', err);
+    seismicStatus(err instanceof SeismicError ? err.message : 'Målingene kunne ikke leses.', true);
+  }
+  if (seismicJob === job) {
+    seismicJob = null;
+    renderStageNotice();
+  }
+}
+
+function fetchSeismic() {
+  const params = currentParams();
+  if (!params.day) return fetchNewest();
+  setSeismic({});
+  const want = { station: params.station, day: params.day, startTime: params.startTime, lengthMin: params.lengthMin };
+  if (seismicTraces.has(traceKey(want))) return seismicWork('', async () => 'Målingene er hentet.');
+  return seismicWork('Henter målinger …', (signal) => loadTrace(want, signal));
+}
+
+async function loadTrace(want, signal) {
+  const trace = await fetchTrace(want, { signal });
+  if (signal.aborted) return '';
+  seismicTraces.set(trace.id, trace);
+  while (seismicTraces.size > 12) seismicTraces.delete(seismicTraces.keys().next().value);
+  saveSeismic();
+  scheduleRecompute();
+  return 'Målingene er hentet.';
+}
+
+function fetchNewest() {
+  const params = currentParams();
+  return seismicWork('Ser etter de nyeste målingene …', async (signal) => {
+    const day = await newestDay(params.station, { signal });
+    if (signal.aborted || params !== currentParams()) return '';
+    setSeismic({ day, startTime: '00:00', lengthMin: '1440' });
+    return loadTrace({ station: params.station, day, startTime: '00:00', lengthMin: '1440' }, signal);
+  });
+}
+
+function listQuakes() {
+  const box = document.getElementById('seismic-quakes');
+  box.replaceChildren();
+  return seismicWork('Søker …', async (signal) => {
+    const quakes = await findQuakes(currentParams().day, { signal });
+    if (signal.aborted) return '';
+    for (const q of quakes) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link no-i18n';
+      const time = new Date(q.time).toISOString();
+      b.textContent = `${time.slice(11, 16)} · M ${q.magnitude.toLocaleString(LANG_LOCALES[getLang()], { maximumFractionDigits: 1 })} · ${q.place}`;
+      b.addEventListener('click', () => {
+        setSeismic({ day: time.slice(0, 10), startTime: time.slice(11, 16), lengthMin: '120' });
+        fetchSeismic();
+      });
+      box.append(b);
+    }
+    return quakes.length ? 'Trykk på et jordskjelv for å hente målingene. Kilde: USGS.' : 'Ingen jordskjelv over styrke 4 denne dagen.';
+  });
+}
+
+function buildSeismicPanel() {
+  const { params } = getGenerator('seismograph').meta;
+  for (const [key, id] of Object.entries(SEISMIC_FIELDS)) {
+    const el = document.getElementById(id);
+    const def = params.find((d) => d.key === key);
+    for (const o of def.options ?? []) el.append(new Option(def.labels[o], o));
+    el.addEventListener('change', () => {
+      document.getElementById('seismic-quakes').replaceChildren();
+      seismicJob?.abort();
+      seismicJob = null;
+      seismicStatus('');
+      setSeismic({ [key]: el.value });
+    });
+  }
+  document.getElementById('seismic-day').max = new Date().toISOString().slice(0, 10);
+  document.getElementById('btn-seismic-fetch').addEventListener('click', fetchSeismic);
+  document.getElementById('btn-seismic-newest').addEventListener('click', fetchNewest);
+  document.getElementById('btn-seismic-quakes').addEventListener('click', listQuakes);
 }
 
 // ---------------------------------------------------------------- 3D-modell
@@ -1235,7 +1406,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -1374,6 +1545,22 @@ function buildMapPanel() {
 }
 
 // ---------------------------------------------------------------- UI-bygging
+/** Tall med desimaltegnet språket bruker. */
+const numText = (v) => numberText(v, getLang() !== 'en');
+/** Skrivefelt for tall. Vanlig tekstfelt, fordi type=number avviser komma i noen nettlesere. */
+function numberInput() {
+  const el = document.createElement('input');
+  el.type = 'text';
+  el.inputMode = 'decimal';
+  el.autocomplete = 'off';
+  el.className = 'number-input no-i18n';
+  el.addEventListener('focus', () => el.select());
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') el.blur();
+  });
+  return el;
+}
+
 function buildControl(def, getValue, onChange) {
   const wrap = document.createElement('label');
   wrap.className = 'field';
@@ -1472,6 +1659,58 @@ function buildControl(def, getValue, onChange) {
       input.value = scale.toPos(value);
     }
     fill();
+  } else if (def.type === 'number') {
+    // Tall som skrives inn, med komma eller punktum. Vanlige verdier ligger som knapper under.
+    let current = value;
+    const quick = [];
+    const note = document.createElement('small');
+    note.className = 'number-note';
+    note.hidden = true;
+    input = numberInput();
+    input.setAttribute('aria-label', tr(def.label));
+    const paint = (v) => {
+      current = v;
+      input.value = numText(v);
+      for (const b of quick) b.setAttribute('aria-pressed', String(b._value === v));
+    };
+    const take = (v) => {
+      paint(v);
+      onChange(v);
+    };
+    input.addEventListener('change', () => {
+      const n = readNumber(input.value);
+      const v = Number.isFinite(n) ? clampNumber(n, def.min, def.max, def.decimals) : null;
+      // Tallet ble rettet eller avvist: si hvorfor
+      note.hidden = v != null && n >= def.min && n <= def.max;
+      note.textContent = `Skriv et tall fra ${numText(def.min)} til ${numText(def.max)}.`;
+      if (v == null) paint(current);
+      else take(v);
+    });
+    wrap.append(title, input);
+    if (def.quick) {
+      const row = document.createElement('div');
+      row.className = 'number-quick no-i18n';
+      for (const q of def.quick) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b._value = q;
+        b.textContent = numText(q);
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          note.hidden = true;
+          take(q);
+        });
+        quick.push(b);
+        row.append(b);
+      }
+      wrap.append(row);
+    }
+    wrap.append(note);
+    wrap._set = (v) => {
+      for (const b of quick) b.textContent = numText(b._value);
+      paint(v);
+    };
+    paint(value);
   } else if (def.type === 'select') {
     input = document.createElement('select');
     for (const opt of def.options) {
@@ -1595,6 +1834,30 @@ function explainBox(el, title = 'Forklaring') {
 
 const globalControls = new Map();
 
+/** En underdel i en seksjon i panelet. */
+function buildPanelPart(label, open = false) {
+  const part = document.createElement('details');
+  part.className = 'sub panel-part';
+  part.open = open;
+  const sm = document.createElement('summary');
+  sm.textContent = label;
+  part.append(sm);
+  return part;
+}
+const statusLine = (id) => {
+  const p = document.createElement('p');
+  p.id = id;
+  p.className = 'muted status';
+  return p;
+};
+const buildTravelStatus = () => statusLine('travel-status');
+function buildPenUsageList() {
+  const ul = document.createElement('ul');
+  ul.id = 'pen-usage';
+  ul.className = 'pen-usage';
+  return ul;
+}
+
 function buildGlobalPanel() {
   const root = document.getElementById('global-params');
   root.innerHTML = '';
@@ -1616,19 +1879,30 @@ function buildGlobalPanel() {
       det.append(explainBox(about));
     }
     if (section.params.some((d) => d.key === 'fillShow')) det.append(buildFillLayerBox());
+    // Underdeler («part») samler feltene som følger, og åpnes hver for seg
+    det._parts = [];
+    let box = det;
     for (const def of section.params) {
+      if (def.type === 'part') {
+        box = buildPanelPart(def.label, def.open);
+        det._parts.push(box);
+        det.append(box);
+        continue;
+      }
       const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
         onGlobalChange(def.key, v);
         refreshGlobalRelevance();
       });
       globalControls.set(def.key, ctrl);
       if (def.key && def.type !== 'heading') addFavStar(ctrl, def.key);
-      det.append(ctrl);
-      if (def.key === 'layerDistribution') det.append(buildPenColorSection());
-      if (def.key === 'shapeType') det.append(buildCustomShapeRow());
-      if (def.key === 'signatureSource') det.append(buildSignatureRow());
-      if (def.key === 'showNodes') det.append(buildMarksOffRow());
-      if (def.key === 'simMode') det.append(buildSimRow());
+      box.append(ctrl);
+      if (def.key === 'layerDistribution') box.append(buildPenColorSection());
+      if (def.key === 'shapeType') box.append(buildCustomShapeRow());
+      if (def.key === 'signatureSource') box.append(buildSignatureRow());
+      if (def.key === 'penInkMeters') box.append(buildPenUsageList());
+      if (def.key === 'showPenUpTravel') box.append(buildTravelStatus());
+      if (def.key === 'showNodes') box.append(buildMarksOffRow());
+      if (def.key === 'simMode') box.append(buildSimRow());
     }
     const rs = document.createElement('button');
     rs.type = 'button';
@@ -1639,7 +1913,10 @@ function buildGlobalPanel() {
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
       if (section.params.some((d) => d.key === 'fillShow')) linkFill();
       if (section.params.some((d) => d.key === 'shapeType')) state.globals.customShape = null;
-      if (section.params.some((d) => d.key === 'layerDistribution')) state.globals.penColors = [];
+      if (section.params.some((d) => d.key === 'layerDistribution')) {
+        state.globals.penColors = [];
+        state.globals.penWidths = [];
+      }
       applyPenColors();
       saveState();
       scheduleRecompute();
@@ -1661,16 +1938,15 @@ function buildGlobalPanel() {
       det.insertBefore(prev, rs);
       det.addEventListener('toggle', updateFilenamePreview);
     }
-    if (section.title.startsWith('Penntype'))
-      det.insertBefore(buildKeyProfileBox({ store: brushStore, id: 'brush', title: 'Mine pensler og dyppepenner', placeholder: 'Navn på penselen', saveText: 'Lagre penselen', saveTitle: 'Lagrer penntype, bredde, dypping, bevegelse i karet og fart', filePrefix: 'pensel' }), rs);
     if (section.title === 'Papir & layout')
       det.insertBefore(buildKeyProfileBox({ store: paperStore, id: 'paper', title: 'Mine papirformater', placeholder: 'Navn, for eksempel «Mitt A4 med 15 mm marg»', saveText: 'Lagre papiret', saveTitle: 'Lagrer format, retning, marger og papirtype', filePrefix: 'papir' }), det.querySelector('.field') || rs);
-    if (section.title.startsWith('Penntype')) {
+    if (section.params.some((d) => d.key === 'penType')) {
+      const dip = globalControls.get('dipEnabled').parentElement;
       const pn = document.createElement('p');
       pn.id = 'pen-notes';
       pn.className = 'pen-notes';
       pn.hidden = true;
-      det.insertBefore(pn, rs);
+      det._parts[0].before(pn); // rådene om pennen skal synes uansett hvilken del som er åpen
       const fit = document.createElement('button');
       fit.type = 'button';
       fit.className = 'link dip-fit';
@@ -1685,7 +1961,7 @@ function buildGlobalPanel() {
         saveState();
         scheduleRecompute();
       });
-      det.insertBefore(fit, rs);
+      dip.append(fit);
       const clean = document.createElement('button');
       clean.type = 'button';
       clean.className = 'link dip-clean';
@@ -1700,9 +1976,12 @@ function buildGlobalPanel() {
         const svg = exportSVG({ layers, paper, penWidthMm: state.globals.penWidthMm, background: null });
         saveFile('rengjoring-pensel.svg', new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
       });
-      det.insertBefore(clean, rs);
+      dip.append(clean);
+      dip.append(buildKeyProfileBox({ store: brushStore, id: 'brush', title: 'Mine pensler og dyppepenner', placeholder: 'Navn på penselen', saveText: 'Lagre penselen', saveTitle: 'Lagrer penntype, bredde, dypping, bevegelse i karet og fart', filePrefix: 'pensel' }));
+      const profile = buildProfileSection();
+      det._parts.push(profile);
+      det.insertBefore(profile, rs);
     }
-    if (section.title.startsWith('Penntype')) det._after = buildProfileSection();
     if (section === EXPORT_SECTION) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1745,7 +2024,7 @@ function buildGlobalPanel() {
 /** Panelet i to nivåer (Urtica 25. des.): temaer med blå overskrift, og seksjonene under hvert tema.
  *  Det viktigste står øverst; lagrede oppsett står nederst. */
 const PANEL_THEMES = [
-  { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penn, lag & forhåndsvisning', 'Penntype, pensel og maling', 'Harmoniske proporsjoner'] },
+  { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penner og lag', 'Harmoniske proporsjoner'] },
   { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
@@ -1766,7 +2045,6 @@ function arrangeThemes(root, byTitle) {
       const det = byTitle.get(title);
       if (!det) continue;
       box.append(det);
-      if (det._after) box.append(det._after);
       placed.add(title);
     }
     for (const id of t.ids || []) {
@@ -1898,7 +2176,8 @@ function refreshGlobalRelevance() {
   for (const det of globalSections) {
     const whole = !!det._section?.advanced;
     const hide = beginner() && !whole ? (d) => isAdvanced(d) : null;
-    const n = refreshRelevance(det, state.globals, revealed.has(det) ? null : hide);
+    let n = 0;
+    for (const root of [det, ...det._parts]) n += refreshRelevance(root, state.globals, revealed.has(det) ? null : hide);
     det.classList.toggle('level-hidden', whole && beginner() && !revealed.has(det.parentElement));
     paintLevelMore(det, hide ? n : 0, FIELDS_HIDDEN, refreshGlobalRelevance);
   }
@@ -1952,15 +2231,16 @@ function bindSettingsSearch() {
     const fields = [...panel.querySelectorAll('#gen-params .field[data-key], #global-params .field[data-key]')];
     const groups = [document.getElementById('gen-section'), ...globalSections];
     document.body.classList.toggle('searching', !!q);
+    const parts = globalSections.flatMap((g) => g._parts);
     if (!q) {
       for (const f of fields) f.classList.remove('search-miss');
-      for (const g of [...groups, ...themes(), ...others()]) g.classList.remove('search-miss');
+      for (const g of [...groups, ...parts, ...themes(), ...others()]) g.classList.remove('search-miss');
       if (opened) for (const [g, was] of opened) g.open = was;
       opened = null;
       if (status) status.textContent = '';
       return;
     }
-    if (!opened) opened = groups.map((g) => [g, g.open]);
+    if (!opened) opened = [...groups, ...parts].map((g) => [g, g.open]);
     let hits = 0;
     for (const g of groups) {
       let any = false;
@@ -1977,6 +2257,10 @@ function bindSettingsSearch() {
       }
       g.classList.toggle('search-miss', !any);
       g.open = any;
+    }
+    for (const part of parts) {
+      part.open = !!part.querySelector('.field[data-key]:not(.search-miss):not([hidden])');
+      part.classList.toggle('search-miss', !part.open);
     }
     // Temaer og seksjoner uten treff tas bort, så treffene står rett under søkefeltet
     for (const g of others()) g.classList.add('search-miss');
@@ -2023,6 +2307,7 @@ function onGlobalChange(key, value) {
   if (/^fx[123]Type$/.test(key) || key === 'fillDensityVariation' || key === 'fillShow') updateImagePanelVisibility();
 
   if (key === 'paperType' && PAPER_TYPES[value]?.color) setGlobal('paperBackground', PAPER_TYPES[value].color);
+  if (key === 'penInkMeters') updateStats();
   if (key === 'penType') {
     const t = PEN_TYPES[value];
     if (t?.width) setGlobal('penWidthMm', t.width);
@@ -2090,7 +2375,7 @@ function onGlobalChange(key, value) {
     return;
   }
 
-  if (PREVIEW_ONLY_KEYS.has(key)) {
+  if (PREVIEW_ONLY_KEYS.has(key) && !(key === 'penWidthMm' && widthShapesLines(state.globals))) {
     saveState();
     updateLegend();
     p5inst?.redraw();
@@ -2098,6 +2383,9 @@ function onGlobalChange(key, value) {
     scheduleRecompute();
   }
 }
+
+/** Pennebredden er oftest bare utseende, men disse innstillingene lager linjer eller råd ut fra den. */
+const widthShapesLines = (g) => (g.fxThickMm ?? 0) > 0 || (g.fxNodeType && g.fxNodeType !== 'none') || (g.penType && g.penType !== 'none') || (g.harmony && g.harmony !== 'none') || !!g.qrOnSheet;
 
 let relevanceQueued = false;
 function setGlobal(key, value) {
@@ -2639,7 +2927,7 @@ function buildSuggestGlobalsRow(gen) {
   const paint = () => {
     const done = Object.entries(want).every(([k, v]) => state.globals[k] === v);
     p.textContent = done
-      ? 'Pensel, dypping, skylling og tørkepause er slått på. Juster karene under «Penntype, pensel og maling».'
+      ? 'Pensel, dypping, skylling og tørkepause er slått på. Juster karene under «Penner og lag».'
       : 'Til maling passer pensel, dypping i kar, skylling i vann og tørkepause mellom lagene.';
     btn.textContent = 'Slå på anbefalte maleinnstillinger';
     btn.hidden = done;
@@ -3542,6 +3830,8 @@ function updateStats() {
     if (t.nodesBefore > t.nodesAfter) parts.push(`Før forenkling og sammenslåing: ${fmtN(t.nodesBefore)}.`);
     sentenceStatus(ns, parts);
   }
+  sentenceStatus($('travel-status'), [`Pennen flytter seg ${numText((t.travelMm / 1000).toFixed(1))} m i luften og løftes ${t.penLifts} ganger.`]);
+  updatePenUsage();
   const pn = $('pen-notes');
   if (pn) {
     const notes = [...(result.notes || [])];
@@ -3549,6 +3839,21 @@ function updateStats() {
     pn.textContent = notes.join(' ');
     pn.hidden = !notes.length;
   }
+}
+
+/** Meter strek for hver penn, og hvor mye av en ny penn det er når rekkevidden er oppgitt. */
+function updatePenUsage() {
+  const ul = document.getElementById('pen-usage');
+  if (!ul) return;
+  ul.replaceChildren(...penUsage(result?.layers || [], Number(state.globals.penInkMeters) || 0).map((u) => {
+    const li = document.createElement('li');
+    const m = numText(u.meters.toFixed(1));
+    if (u.share == null) li.textContent = `Penn ${u.idx + 1} tegner ${m} m.`;
+    else if (u.pens > 1) li.textContent = `Penn ${u.idx + 1} tegner ${m} m. Ha ${u.pens} penner klare.`;
+    else li.textContent = `Penn ${u.idx + 1} tegner ${m} m, ${u.share < 0.01 ? 'under 1' : Math.round(u.share * 100)} % av en ny penn.`;
+    li.classList.toggle('warn', u.pens > 1);
+    return li;
+  }));
 }
 
 function formatDuration(sec) {
@@ -3882,7 +4187,25 @@ function applyPenColors() {
   for (const l of result.layers) {
     if (l.autoColor === undefined) l.autoColor = l.color;
     l.color = pc[l.layerIndex] || l.autoColor;
+    const w = penWidthAt(l.layerIndex);
+    if (w) l.penWidthMm = w;
+    else delete l.penWidthMm;
   }
+}
+
+/** Pennens egen bredde, eller null når den følger hovedbredden. */
+const penWidthAt = (idx) => cleanWidth(Array.isArray(state.globals.penWidths) ? state.globals.penWidths[idx] : null);
+function setPenWidth(idx, width) {
+  const pw = Array.isArray(state.globals.penWidths) ? state.globals.penWidths.slice() : [];
+  while (pw.length <= idx) pw.push(null);
+  pw[idx] = width;
+  state.globals.penWidths = pw.some(Boolean) ? pw : [];
+  applyPenColors();
+  saveState();
+  penRowCount = penRowKey(); // feltet viser allerede riktig verdi, så radene bygges ikke på nytt
+  updateLegend();
+  scheduleProfileCheck();
+  p5inst?.redraw();
 }
 
 function setPenColor(idx, color) {
@@ -3911,12 +4234,13 @@ function setOnePenColor(color) {
   updateLegend();
   p5inst?.redraw();
 }
+const penRowKey = () => [penRowN(), (result?.layers || []).map((l) => l.name).join(','), penColors().join(','), JSON.stringify(state.globals.penWidths || []), state.globals.penWidthMm, getLang()].join('|');
 function buildPenColorRows(force = false) {
   const root = document.getElementById('pen-colors');
   if (!root) return;
   const n = penRowN();
   const names = new Map((result?.layers || []).map((l) => [l.layerIndex, l.name]));
-  const key = n + '|' + [...names.values()].join(',') + '|' + penColors().join(',');
+  const key = penRowKey();
   if (!force && key === penRowCount) return;
   penRowCount = key;
   root.innerHTML = '';
@@ -3952,7 +4276,23 @@ function buildPenColorRows(force = false) {
     });
     pick.addEventListener('input', () => setPenColor(i, pick.value));
     pick.addEventListener('change', () => buildPenColorRows(true));
-    row.append(lab, sel, pick);
+    const wide = numberInput();
+    wide.title = 'Pennens egen bredde i mm. La feltet stå tomt for å bruke pennetykkelsen over.';
+    wide.setAttribute('aria-label', tr(`Bredde på penn ${i + 1} (mm)`));
+    wide.placeholder = numText(state.globals.penWidthMm);
+    const own = penWidthAt(i);
+    wide.value = own ? numText(own) : '';
+    wide.addEventListener('change', () => {
+      const n = readNumber(wide.value);
+      // Tomt felt = følg hovedbredden. Er det ikke et tall, står den forrige bredden.
+      const v = wide.value.trim() ? (Number.isFinite(n) ? clampNumber(n, PEN_WIDTH_MIN, PEN_WIDTH_MAX) : penWidthAt(i)) : null;
+      wide.value = v ? numText(v) : '';
+      setPenWidth(i, v);
+    });
+    const unit = document.createElement('span');
+    unit.className = 'pen-unit no-i18n';
+    unit.textContent = 'mm';
+    row.append(lab, sel, pick, wide, unit);
     root.append(row);
   }
   // Hele designet i én farge: velg en farge (fargesirkelen åpnes), og alle lag får den
@@ -3991,7 +4331,7 @@ function buildPenColorSection() {
   wrap.className = 'pen-colors-wrap';
   const title = document.createElement('div');
   title.className = 'param-heading';
-  title.textContent = 'Pennefarger (forhåndsvisning og SVG)';
+  title.textContent = 'Pennefarger og bredder (forhåndsvisning og filer)';
   const rows = document.createElement('div');
   rows.id = 'pen-colors';
   const pal = document.createElement('select');
@@ -4546,6 +4886,7 @@ function penSetStatus(text) {
 function currentPenColors() {
   return Array.from({ length: Math.max(1, penRowTotal(), penColors().length) }, (_, i) => penColors()[i] || layerColor(i));
 }
+const currentPenWidths = () => currentPenColors().map((_, i) => penWidthAt(i) || Number(state.globals.penWidthMm) || 0.4);
 function snapIfWanted(colors) {
   const box = document.getElementById('penset-snap');
   const set = box?.checked && getPenSet(document.getElementById('penset-select')?.value || '');
@@ -4581,7 +4922,7 @@ function renderPenSetSwatches() {
   for (const pen of set.pens) {
     const sw = document.createElement('span');
     sw.className = 'penset-swatch';
-    sw.title = `${pen.name}, ${String(pen.widthMm).replace('.', ',')} mm`;
+    sw.title = `${pen.name}, ${numText(pen.widthMm)} mm`;
     const dot = document.createElement('i');
     dot.style.background = pen.color;
     const t = document.createElement('span');
@@ -4592,8 +4933,15 @@ function renderPenSetSwatches() {
 }
 function applyPenSet(set) {
   setAllPenColors(set.pens.map((p) => p.color));
-  const widths = [...new Set(set.pens.map((p) => p.widthMm))];
-  if (widths.length === 1) setGlobal('penWidthMm', widths[0]);
+  // Like brede penner: én hovedbredde. Ulike: hver penn får sin egen.
+  const widths = set.pens.map((p) => p.widthMm);
+  state.globals.penWidths = new Set(widths).size > 1 ? widths : [];
+  setGlobal('penWidthMm', widths[0]);
+  applyPenColors();
+  saveState();
+  updateLegend();
+  if (widthShapesLines(state.globals)) scheduleRecompute();
+  p5inst?.redraw();
 }
 function buildPenSetBox() {
   const box = document.createElement('div');
@@ -4610,7 +4958,7 @@ function buildPenSetBox() {
   use.type = 'button';
   use.id = 'btn-penset-use';
   use.textContent = 'Bruk';
-  use.title = 'Gi lagene fargene fra settet';
+  use.title = 'Gi lagene fargene og breddene fra settet';
   const del = document.createElement('button');
   del.type = 'button';
   del.textContent = 'Slett';
@@ -4710,7 +5058,7 @@ function buildPenSetBox() {
       name.focus();
       return;
     }
-    const set = makePenSet(n, currentPenColors(), Number(state.globals.penWidthMm) || 0.4, names.value);
+    const set = makePenSet(n, currentPenColors(), currentPenWidths(), names.value);
     if (savePenSet(set)) {
       refreshPenSetList(set.name);
       name.value = '';
@@ -4719,7 +5067,7 @@ function buildPenSetBox() {
     } else penSetStatus('Kunne ikke lagre i nettleseren. Bruk «Last ned sett».');
   });
   down.addEventListener('click', () => {
-    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || 'Mine penner', currentPenColors(), Number(state.globals.penWidthMm) || 0.4, names.value);
+    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || 'Mine penner', currentPenColors(), currentPenWidths(), names.value);
     saveFile(`pennesett-${set.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([penSetJson(set)], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
@@ -4808,6 +5156,7 @@ function buildKeyProfileBox({ store, id, title, placeholder, saveText, saveTitle
   };
   const apply = (p) => {
     for (const [k, v] of Object.entries(p.values)) setGlobal(k, v);
+    if ('penWidthMm' in p.values) state.globals.penWidths = [];
     applyPenColors();
     refreshGlobalRelevance();
     saveState();
@@ -5383,8 +5732,8 @@ async function renderPrintPNG(layers, paper, dpi, marks, { crop = null, transpar
   ctx.translate(-ox * pxPerMm, -oy * pxPerMm);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(1, state.globals.penWidthMm * pxPerMm);
   for (const l of layers) {
+    ctx.lineWidth = Math.max(1, widthOf(l, state.globals.penWidthMm) * pxPerMm);
     ctx.strokeStyle = l.color && l.color !== '#ffffff' ? l.color : '#111111';
     ctx.beginPath();
     for (const pl of l.polylines) {
@@ -5448,7 +5797,7 @@ async function downloadMaker() {
     if (g.makerMachine === 'printcut') {
       makerStatus('Lager kontur og PNG …');
       await new Promise((r) => setTimeout(r, 0));
-      const contour = Maker.printCutContour(layers, paper, { bleedMm: g.pncBleedMm, penWidthMm: g.penWidthMm, outerOnly: g.pncOuterOnly });
+      const contour = Maker.printCutContour(layers, paper, { bleedMm: g.pncBleedMm, penWidthMm: widestOf(layers, g.penWidthMm), outerOnly: g.pncOuterOnly });
       const marks = g.pncMarks ? Maker.cornerMarks(paper) : null;
       const groups = [{ name: 'Kuttkontur', color: '#ff0000', polylines: contour }];
       if (marks) groups.push({ name: 'Hjørnemerker (bare for trykk)', color: '#000000', polylines: marks.lines, fills: marks.fills, strokeMm: 0.5 });
@@ -5480,7 +5829,7 @@ async function downloadMaker() {
       if (g.silUse === 'printcut') {
         makerStatus('Lager kontur og PNG …');
         await new Promise((r) => setTimeout(r, 0));
-        const contour = Maker.printCutContour(layers, paper, { bleedMm: g.silBleedMm, penWidthMm: g.penWidthMm, outerOnly: g.silOuterOnly });
+        const contour = Maker.printCutContour(layers, paper, { bleedMm: g.silBleedMm, penWidthMm: widestOf(layers, g.penWidthMm), outerOnly: g.silOuterOnly });
         const b = Maker.pathsBounds(contour);
         if (!b) return makerStatus('Fant ingen tegning å lage kontur rundt.', true);
         // PNG-en er klippet nøyaktig til kuttkonturens ytre mål, så de to kan midtstilles oppå hverandre i Studio
@@ -6153,6 +6502,7 @@ function draftTools(input, onChange) {
 function formatParam(def, value) {
   if (def.type === 'checkbox') return tr(value ? 'Ja' : 'Nei');
   if (def.type === 'select') return tr(String(def.labels?.[value] ?? value));
+  if (def.type === 'number') return numText(value);
   if (typeof value === 'number') return formatShown(def, value);
   return String(value ?? '');
 }
@@ -6160,6 +6510,30 @@ function formatParam(def, value) {
 function paramRows(defs, values) {
   const ctx = { layerCount: state.globals.layerCount, ...values };
   return defs.filter((d) => d.key && !d.previewOnly && isRelevant(d, ctx)).map((d) => [tr(d.label), formatParam(d, values[d.key])]);
+}
+
+/** Dekningen i logoen fra toppen av siden, til forsiden på PDF-en. Uten logo lages PDF-en likevel. */
+let pdfLogo = null;
+async function logoForPdf() {
+  if (pdfLogo) return pdfLogo;
+  try {
+    const img = document.querySelector('.brand-logo');
+    await img.decode();
+    const { naturalWidth: width, naturalHeight: height } = img;
+    const c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const alpha = ctx.getImageData(0, 0, width, height).data.filter((_, i) => i % 4 === 3);
+    let bytes = new Uint8Array(alpha);
+    const deflated = typeof CompressionStream === 'function';
+    if (deflated) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    pdfLogo = { alpha: bytes, width, height, deflated };
+  } catch (err) {
+    console.warn(err);
+  }
+  return pdfLogo;
 }
 
 async function downloadPDF() {
@@ -6234,6 +6608,7 @@ async function downloadPDF() {
     sections,
     image,
     coverLabel: tr('PDF med innstillinger'),
+    logo: await logoForPdf(),
     tr,
   });
   save(filename('pdf'), new Blob([bytes], { type: 'application/pdf' }), 'application/pdf');
@@ -6388,8 +6763,8 @@ function renderLayersCanvas(layers, paper, pxPerMm, background, penWidthMm) {
   ctx.scale(pxPerMm, pxPerMm);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(penWidthMm, 0.6 / pxPerMm);
   for (const l of layers) {
+    ctx.lineWidth = Math.max(widthOf(l, penWidthMm), 0.6 / pxPerMm);
     ctx.strokeStyle = l.color || '#111111';
     ctx.beginPath();
     for (const pl of l.polylines) {
@@ -6829,6 +7204,7 @@ function applyProfile(profile) {
     const v = k in profile.values ? profile.values[k] : defs[k];
     if (v !== undefined) setGlobal(k, v);
   }
+  state.globals.penWidths = Array.isArray(profile.values.penWidths) ? profile.values.penWidths.slice() : [];
   if (state.globals.paperFormat !== before) {
     // Standardmarg for det nye formatet
     const m = defaultMargin(state.globals.paperFormat);
@@ -6842,12 +7218,8 @@ function applyProfile(profile) {
 }
 
 function buildProfileSection() {
-  const det = document.createElement('details');
-  det.className = 'group';
+  const det = buildPanelPart('Profil for penn og papir');
   det.id = 'profile-section';
-  const sum = document.createElement('summary');
-  sum.textContent = 'Profil for penn og papir';
-  det.append(sum);
   const intro = document.createElement('p');
   intro.className = 'muted';
   intro.textContent = 'En profil husker papir (format, type, farge) og penn (type og tykkelse). Tegningen sjekkes mot profilen, og du velger hver gang om forslagene bare er råd eller skal brukes.';
@@ -7188,8 +7560,6 @@ function createSketch(holder) {
       p.noFill();
       p.strokeCap(p.ROUND);
       p.strokeJoin(p.ROUND);
-      p.strokeWeight(g.penWidthMm);
-
       if (simActive()) drawSimulation(p, ctx, layers, g, s);
       else {
         const lit = fillFlash && selectedFillItem()?.key;
@@ -7201,6 +7571,7 @@ function createSketch(holder) {
           // Laget som nettopp er valgt, vises tydelig et øyeblikk
           c.setAlpha(lit && layer.fillKey !== lit ? 40 : shown.dim(layer) ? 90 : 225);
           p.stroke(c);
+          p.strokeWeight(screenWidth(layer, g, s));
           for (const pl of layer.polylines) {
             p.beginShape();
             for (const pt of pl) p.vertex(pt[0], pt[1]);
@@ -7521,6 +7892,9 @@ function simDensity() {
   return simRun.density;
 }
 
+/** Strekbredden på skjermen: pennens egen, men aldri tynnere enn en halv piksel, så svært tynne penner synes. */
+const screenWidth = (layer, g, s, k = 1) => Math.max(widthOf(layer, g.penWidthMm) * k, 0.5 / s);
+
 function drawSimulation(p, ctx, layers, g, s) {
   const tl = simTimeline();
   const mode = g.simMode || 'pen';
@@ -7530,10 +7904,13 @@ function drawSimulation(p, ctx, layers, g, s) {
   // Resten av tegningen svakt i bakgrunnen
   if (g.simGhost || mode === 'density') {
     p.stroke(dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)');
-    for (const layer of layers) for (const pl of layer.polylines) {
-      p.beginShape();
-      for (const pt of pl) p.vertex(pt[0], pt[1]);
-      p.endShape();
+    for (const layer of layers) {
+      p.strokeWeight(screenWidth(layer, g, s));
+      for (const pl of layer.polylines) {
+        p.beginShape();
+        for (const pt of pl) p.vertex(pt[0], pt[1]);
+        p.endShape();
+      }
     }
   }
   if (mode === 'density') {
@@ -7553,8 +7930,7 @@ function drawSimulation(p, ctx, layers, g, s) {
   const look = mode === 'ink' ? inkLook(g.penType) : null;
   ctx.save();
   if (look?.multiply && !dark) ctx.globalCompositeOperation = 'multiply';
-  const w = g.penWidthMm * (look?.widthK ?? 1);
-  p.strokeWeight(w);
+  const widths = new Map(layers.map((l) => [l.layerIndex, screenWidth(l, g, s, look?.widthK ?? 1)]));
   const colorFor = (e) => {
     if (mode === 'order') {
       const c = p.color(`hsl(${Math.round(230 - (230 * e.n) / Math.max(1, tl.drawCount - 1))}, 80%, 45%)`);
@@ -7572,7 +7948,9 @@ function drawSimulation(p, ctx, layers, g, s) {
     if (f <= 0) continue;
     const pl = f >= 1 ? e.pl : partialPolyline(e.pl, f);
     const c = colorFor(e);
+    const w = widths.get(e.layer) ?? screenWidth(null, g, s);
     p.stroke(c);
+    p.strokeWeight(w);
     p.beginShape();
     for (const pt of pl) p.vertex(pt[0], pt[1]);
     p.endShape();
@@ -8228,14 +8606,15 @@ function setTool(t) {
 }
 
 /** Keltiske knuter med rutenett: kryssene kan slås av og på ved å trykke på arket. */
-const viewToggleState = {};
-/** Knappene «• Noder» og «🖼 Vis bildet» på tegningen viser om nodene og bildet er på. */
+/** Knappene «⇢ Luft», «• Noder» og «🖼 Vis bildet» på tegningen viser om valgene er på. */
+const VIEW_TOGGLES = { 'btn-show-travel': 'showPenUpTravel', 'btn-show-nodes': 'showNodes' };
 function syncViewToggles() {
-  for (const [id, on] of [['btn-show-nodes', !!state.globals.showNodes], ['btn-show-image', imageShown()]]) {
-    if (on === viewToggleState[id]) continue;
-    viewToggleState[id] = on;
+  const shown = Object.entries(VIEW_TOGGLES).map(([id, key]) => [id, !!state.globals[key]]);
+  for (const [id, on] of [...shown, ['btn-show-image', imageShown()]]) {
     const b = document.getElementById(id);
-    if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    if (!b || b.getAttribute('aria-pressed') === String(on)) continue;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
   }
 }
 
@@ -9156,14 +9535,15 @@ function bindStageTools() {
   });
   document.getElementById('btn-zoom-fit').addEventListener('click', fitToDrawing);
   document.getElementById('btn-zoom-page').addEventListener('click', resetView);
-  // Visningsvalg på tegningen: noder av/på (samme valg som «Vis noder» i panelet)
-  const nodeBtn = document.getElementById('btn-show-nodes');
-  nodeBtn?.addEventListener('click', () => {
-    setGlobal('showNodes', !state.globals.showNodes);
-    saveState();
-    syncViewToggles();
-    requestRedraw();
-  });
+  // Visningsvalg på tegningen: samme innstillinger som «Vis luftbevegelser» og «Vis noder» i panelet
+  for (const [id, key] of Object.entries(VIEW_TOGGLES)) {
+    document.getElementById(id)?.addEventListener('click', () => {
+      setGlobal(key, !state.globals[key]);
+      saveState();
+      syncViewToggles();
+      requestRedraw();
+    });
+  }
   document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
   document.getElementById('btn-stage-sim')?.addEventListener('click', () => (simRun.playing ? simPause() : simPlay()));
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
@@ -9246,6 +9626,7 @@ function init() {
   buildImagePanel();
   buildMapPanel();
   buildAudioPanel();
+  buildSeismicPanel();
   buildModelPanel();
   buildVectorPanel();
   buildDesignPanel();
@@ -9335,6 +9716,10 @@ function applyLanguage(lang) {
   markGuideLang();
   showInstallHere();
   paintAlgoPlace();
+  // Tallene skrives med komma eller punktum etter språket
+  for (const [key, ctrl] of globalControls) if (ctrl._def?.type === 'number') ctrl._set(state.globals[key]);
+  buildPenColorRows();
+  if (result) updateStats();
 }
 
 init();

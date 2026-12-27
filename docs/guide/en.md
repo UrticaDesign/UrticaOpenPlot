@@ -70,6 +70,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Cobblestones in arches and fans | [[gen:cobbles]] |
 | Stone: gneiss, marble and granite | [[gen:stone]] |
 | Rings, waves and reflections in water | [[gen:water]] |
+| An earthquake, recorded by a real seismograph | [[gen:seismograph]] |
 | Galleries left by bark beetles | [[gen:beetleTracks]] |
 | Lichen on stone | [[gen:lichen]] |
 | Shells, snails and nautilus | [[gen:shells]] |
@@ -136,6 +137,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:cobbles]]:** Choose [[Leggemønster]] and [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] makes the stones old, and [[Gress i fugene (%)]] adds small tufts in their own layer. Drag [[Fra virkelighet til fantasi (%)]] to let the stones dissolve towards the top. Take your own photos straight from above in low light from the side.
 - **[[gen:stone]]:** Under [[Slags stein]] you choose gneiss, quartz veins, bare rock, marble, granite or pebbles. In gneiss, [[Folder (%)]] controls how much the layers bend, and [[Antall øyne av feltspat]] adds large crystals. [[Fyll]] gives the dark layers tone. In your own photos of banded stone, the borders between light and dark are read; for marble, choose veins under [[Tegn det som er lest, som]]. Under [[Steinen sees]] the stone can be shown in a microscope, as a thin section. Choose [[Bergart i tynnslipet]], mix the minerals yourself or draw named samples of each mineral. [[Drei bordet i mikroskopet (°)]] makes some grains dark and others light, and each colour is in its own layer. In your own microscope photos, the grains are read by colour.
 - **[[gen:water]]:** Under [[Vannet viser]] you choose rings from drops, ripples, a reflection or the light pattern on the bottom. Where rings meet, the waves add up. In the reflection, [[Uro i vannet (%)]] breaks up the trunks. [[Fyll]] hatches the wave crests. Your own photos work best when the water has clear light and dark areas.
+- **[[gen:seismograph]]:** Choose a well-known earthquake under [[Jordskjelv]], and it works offline too. For your own date, choose [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] and [[Lengde]] and press [[Hent målinger]]. [[Nyeste dag]] gets the latest full day the station has delivered, usually a few days old, and [[Finn jordskjelv denne dagen]] shows what happened. The recordings go back to 1988. Under [[Tegnes som]] you choose a paper drum, ridge lines, a spiral, three directions or the path of the ground. The source is written on the sheet by itself and should stay there when the drawing is shared or sold.
 - **[[gen:beetleTracks]]:** Choose [[Slags barkbille]]. Each species has its own pattern: a star, a walking stick, a gull or a fan. [[Lengde på larvegangene (%)]] and [[Antall larver (%)]] make the pattern denser. Level 4 also draws the wood grain, on a layer of its own. Take your own photos straight towards the bark in low light from the side.
 - **[[gen:lichen]]:** Under [[Slags lav]] you choose map lichen, ring lichen or leafy lichen. [[Hvor mye av steinen som er dekket (%)]] decides whether the patches grow together into a map. [[Bredde på den svarte kanten (mm)]] makes the borders thicker. Closed patches can be filled with [[Fyll]].
 - **[[gen:shells]]:** Choose [[Slags skjell]], or different shells on the same sheet. [[Tegnemåte]] switches between lifelike shells, with short strokes that follow light and colour, and simple, clean lines. [[Alder (%)]], [[Bredde (%)]] and [[Slitt av havet (%)]] give natural differences, and [[Slags fantasi]] gives spikes, loose spirals and frilled edges. With [[Skyggelegging]] you can drag the light source where you want it: press “☀ Light” on the drawing. [[Plassering]] puts them in rows or scattered as on a beach. [[Antall vekstlinjer]] gives a light or dark tone. Your own photos work best with one shell against a calm background.
@@ -439,16 +441,21 @@ Under [[Papir & layout]] you choose the format, portrait or landscape, margins a
 
 ### Choose a pen {#pennvalg}
 
-Under [[Penntype, pensel og maling]] you choose what is in the plotter. The choice sets suitable values and gives advice. You choose [[Pennetykkelse (mm)]] under [[Penn, lag & forhåndsvisning]]. It is a good idea to measure a test line.
+Everything about the pens is gathered under [[Penner og lag]]. First choose what is in the plotter under [[Penntype]]. The choice sets suitable values and gives advice. Then type the width in [[Pennetykkelse (mm)]], from 0.001 to 100 mm with up to three decimals. It is a good idea to measure a test line.
+
+The [[⇢ Luft]] button by the drawing shows where the pen moves without drawing. It is the same switch as [[Vis luftbevegelser (pen-up)]] in [[Penner og lag]], so you only need to turn it on or off in one place.
+
+If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. You then see how much of each pen the drawing uses.
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
 ### Use several colours {#farger}
 
-1. Increase [[Antall lag]] under [[Penn, lag & forhåndsvisning]].
+1. Increase [[Antall lag]] under [[Penner og lag]].
 2. Choose a colour for each layer, or choose a ready-made pen set.
-3. Choose [[Lagfordeling (hvilken penn tegner hva)]] if the colours should be divided in another way, for example every other line or in zones.
-4. Turn on [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] if the pens must line up exactly.
+3. If the pens have different widths, type the width next to the colour. An empty box means the same width as in [[Pennetykkelse (mm)]].
+4. Choose [[Lagfordeling (hvilken penn tegner hva)]] if the colours should be divided in another way, for example every other line or in zones.
+5. Turn on [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] if the pens must line up exactly.
 
 Press a layer in the overview on the sheet to hide it on screen. The file always includes all the layers.
 
@@ -526,7 +533,7 @@ If there are several layers, each layer can have its own fill. Click the layer i
 
 ## Brush and paint {#maling}
 
-1. Choose brush, brush pen or dip pen as [[Penntype]] under [[Penntype, pensel og maling]].
+1. Choose brush, brush pen or dip pen as [[Penntype]] under [[Penner og lag]].
 2. Turn on [[Dypp pennen i kar med maling eller blekk]].
 3. Choose how often the plotter should dip. 40 to 80 mm of line suits a dip pen, and 100 to 250 mm a brush with watercolour.
 4. Choose where the wells stand. They must be within reach of the plotter but outside the drawing. [[⇲ Gjør plass til karene i margen]] increases the margin just enough.
@@ -566,7 +573,7 @@ Press [[▶ Simuler]]. The dot shows the pen: red when it is drawing and white w
 | Key | Button | Use it for |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotting from Inkscape. Correct size in millimetres and one layer per pen. |
-| 2 | [[PDF med innstillinger]] | Archive. The cover has «PDF» in large letters, so the file is easy to find among the small pictures in the folder. The drawing is on page 2, followed by all the settings and a settings code. |
+| 2 | [[PDF med innstillinger]] | Archive. The cover has the name Urtica OpenPlot, the logo and «PDF» on an orange field, so the file is easy to find among the small pictures in the folder. The drawing is on page 2, followed by all the settings and a settings code. |
 | 3 | [[PNG]] | Showing or sharing. |
 
 [[Mer ▾]] has more formats: PDF with only the drawing, one SVG per layer, G-code, HPGL, DXF and several files together in a zip. The settings for these are under [[Eksport til andre formater]].
@@ -680,6 +687,7 @@ Press [[📲 Installer]] at the top. It shows the steps for the browser you use.
 The program has no login and no tracking. Images, sound, fonts and settings stay in the browser. There are two exceptions:
 
 - Place search and [[Hent kartdata]] send the search word or the map area to OpenStreetMap.
+- [[Hent målinger]] and [[Nyeste dag]] send the station and date to EarthScope's open storage at Amazon. [[Finn jordskjelv denne dagen]] sends the date to USGS.
 - [[🎤 Snakk inn]] may send the sound to Google, Microsoft or Apple, depending on the browser.
 
 ### Before you share a file {#delefil}

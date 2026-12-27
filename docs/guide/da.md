@@ -70,6 +70,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Brosten i buer og vifter | [[gen:cobbles]] |
 | Sten: gnejs, marmor og granit | [[gen:stone]] |
 | Ringe, bølger og spejling i vand | [[gen:water]] |
+| Et jordskælv, målt af en ægte seismograf | [[gen:seismograph]] |
 | Gange efter barkbiller | [[gen:beetleTracks]] |
 | Lav på sten | [[gen:lichen]] |
 | Muslinger, snegle og nautil | [[gen:shells]] |
@@ -136,6 +137,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:cobbles]]:** Vælg [[Leggemønster]] og [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] gør stenene gamle, og [[Gress i fugene (%)]] laver små totter i et eget lag. Træk i [[Fra virkelighet til fantasi (%)]] for at lade stenene gå i opløsning mod toppen. Egne fotos tages lige ovenfra i lavt lys fra siden.
 - **[[gen:stone]]:** Under [[Slags stein]] vælger du gnejs, kvartsårer, klippe, marmor, granit eller rullesten. I gnejs styrer [[Folder (%)]], hvor meget lagene bøjer sig, og [[Antall øyne av feltspat]] lægger store krystaller ind. Med [[Fyll]] får de mørke lag tone. I egne fotos af båndet sten læses grænserne mellem lyst og mørkt; til marmor vælger du årer under [[Tegn det som er lest, som]]. Under [[Steinen sees]] kan stenen vises i mikroskop, som et tyndslib. Vælg [[Bergart i tynnslipet]], bland selv mineralerne, eller tegn prøver af hvert mineral med navn. [[Drei bordet i mikroskopet (°)]] gør nogle korn mørke og andre lyse, og hver farve ligger i sit eget lag. I egne mikroskopfotos læses kornene efter farven.
 - **[[gen:water]]:** Under [[Vannet viser]] vælger du ringe efter dråber, krusninger, spejling eller lysmønster på bunden. Hvor ringe mødes, lægges bølgerne sammen. I spejlingen gør [[Uro i vannet (%)]] stammerne mere opløste. Med [[Fyll]] skraveres bølgetoppene. Egne fotos virker bedst, når vandet har tydelige lyse og mørke felter.
+- **[[gen:seismograph]]:** Vælg et kendt jordskælv under [[Jordskjelv]], så virker det også uden net. Til en egen dato vælger du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] og [[Lengde]] og trykker på [[Hent målinger]]. [[Nyeste dag]] henter det seneste hele døgn, stationen har leveret, normalt nogle få dage gammelt, og [[Finn jordskjelv denne dagen]] viser, hvad der skete. Målingerne går tilbage til 1988. Under [[Tegnes som]] vælger du papirtromle, ryglinjer, spiral, tre retninger eller jordens vej. Kilden skrives på arket af sig selv og bør stå på, når tegningen deles eller sælges.
 - **[[gen:beetleTracks]]:** Vælg [[Slags barkbille]]. Hver art har sit eget mønster: stjerne, spadserestok, måge eller vifte. [[Lengde på larvegangene (%)]] og [[Antall larver (%)]] gør mønstret tættere. Med niveau 4 tegnes også fibrene i veddet, i et eget lag. Egne fotos tages lige mod barken i lavt lys fra siden.
 - **[[gen:lichen]]:** Under [[Slags lav]] vælger du landkortlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] bestemmer, om pletterne vokser sammen til et kort. [[Bredde på den svarte kanten (mm)]] gør grænserne tykkere. Lukkede pletter kan fyldes med [[Fyll]].
 - **[[gen:shells]]:** Vælg [[Slags skjell]], eller forskellige skaller på samme ark. [[Tegnemåte]] vælger mellem naturtro skaller, med korte streger efter lys og farve, og enkle, rene linjer. [[Alder (%)]], [[Bredde (%)]] og [[Slitt av havet (%)]] giver naturlige forskelle, og [[Slags fantasi]] giver pigge, løse spiraler og krusede kanter. Med [[Skyggelegging]] kan du trække lyskilden, hvorhen du vil: tryk på «☀ Lys» på tegningen. [[Plassering]] lægger dem på række eller strøet ud som på en strand. [[Antall vekstlinjer]] giver lys eller mørk tone. Egne fotos virker bedst med én skal mod rolig baggrund.
@@ -439,16 +441,21 @@ Under [[Papir & layout]] vælger du format, stående eller liggende, margener og
 
 ### Vælg pen {#pennvalg}
 
-Under [[Penntype, pensel og maling]] vælger du, hvad der sidder i plotteren. Valget sætter passende værdier og giver råd. [[Pennetykkelse (mm)]] vælger du under [[Penn, lag & forhåndsvisning]]. Mål gerne på en teststreg.
+Under [[Penner og lag]] ligger alt om pennene samlet. Vælg først, hvad der sidder i plotteren under [[Penntype]]. Valget sætter passende værdier og giver råd. Skriv så bredden i [[Pennetykkelse (mm)]], fra 0,001 til 100 mm med op til tre decimaler. Mål gerne på en teststreg.
+
+Knappen [[⇢ Luft]] ved tegningen viser, hvor pennen flytter sig uden at tegne. Den er samme kontakt som [[Vis luftbevegelser (pen-up)]] i [[Penner og lag]], så det er nok at slå den til eller fra ét sted.
+
+Ved du, hvor langt pennen rækker, skriver du det i [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. Så ser du, hvor meget af hver pen tegningen bruger.
 
 [[Profil for penn og papir]] husker papir og pen sammen. Vælg en færdig profil, eller gem din egen. Når tjekket er slået til, giver programmet besked, hvis stregerne ligger for tæt til pennen eller papiret.
 
 ### Brug flere farver {#farger}
 
-1. Øg [[Antall lag]] under [[Penn, lag & forhåndsvisning]].
+1. Øg [[Antall lag]] under [[Penner og lag]].
 2. Vælg en farve til hvert lag, eller vælg et færdigt pennesæt.
-3. Vælg [[Lagfordeling (hvilken penn tegner hva)]], hvis farverne skal fordeles på en anden måde, for eksempel hver anden linje eller i zoner.
-4. Slå [[Registreringsmerker (på hvert lag)]] til under [[Ramme & merker]], hvis pennene skal ramme nøjagtigt.
+3. Har pennene forskellig bredde, skriver du bredden ved siden af farven. Et tomt felt betyder samme bredde som i [[Pennetykkelse (mm)]].
+4. Vælg [[Lagfordeling (hvilken penn tegner hva)]], hvis farverne skal fordeles på en anden måde, for eksempel hver anden linje eller i zoner.
+5. Slå [[Registreringsmerker (på hvert lag)]] til under [[Ramme & merker]], hvis pennene skal ramme nøjagtigt.
 
 Tryk på et lag i oversigten på arket for at skjule det på skærmen. Filen får altid alle lagene med.
 
@@ -526,7 +533,7 @@ Er der flere lag, kan hvert lag få sit eget fyld. Tryk på laget i tegningen, e
 
 ## Pensel og maling {#maling}
 
-1. Vælg pensel, penselpen eller dyppepen som [[Penntype]] under [[Penntype, pensel og maling]].
+1. Vælg pensel, penselpen eller dyppepen som [[Penntype]] under [[Penner og lag]].
 2. Slå [[Dypp pennen i kar med maling eller blekk]] til.
 3. Vælg, hvor ofte plotteren skal dyppe. 40 til 80 mm streg passer til dyppepen, og 100 til 250 mm til pensel med akvarel.
 4. Vælg, hvor karrene står. De skal stå inden for det, plotteren kan nå, men uden for tegningen. [[⇲ Gjør plass til karene i margen]] øger margenen præcis nok.
@@ -566,7 +573,7 @@ Tryk på [[▶ Simuler]]. Prikken viser pennen: rød, når den tegner, og hvid, 
 | Tast | Knap | Brug den til |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotning fra Inkscape. Rigtige mål i millimeter og ét lag pr. pen. |
-| 2 | [[PDF med innstillinger]] | Arkiv. Forsiden har «PDF» med stor skrift, så filen er let at finde blandt de små billeder i mappen. Tegningen er på side 2, og derefter kommer alle indstillingerne og en indstillingskode. |
+| 2 | [[PDF med innstillinger]] | Arkiv. Forsiden har navnet Urtica OpenPlot, logoet og «PDF» på et orange felt, så filen er let at finde blandt de små billeder i mappen. Tegningen er på side 2, og derefter kommer alle indstillingerne og en indstillingskode. |
 | 3 | [[PNG]] | At vise frem eller dele. |
 
 [[Mer ▾]] har flere formater: PDF med kun tegningen, én SVG pr. lag, G-code, HPGL, DXF og flere filer samlet i en zip. Indstillingerne til dem ligger under [[Eksport til andre formater]].
@@ -680,6 +687,7 @@ Tryk på [[📲 Installer]] øverst. Der står fremgangsmåden for den browser, 
 Programmet har ingen login og ingen sporing. Billeder, lyd, skrifter og indstillinger bliver i browseren. Der er to undtagelser:
 
 - Stedsøgning og [[Hent kartdata]] sender søgeordet eller kortudsnittet til OpenStreetMap.
+- [[Hent målinger]] og [[Nyeste dag]] sender station og dato til EarthScopes åbne lager hos Amazon. [[Finn jordskjelv denne dagen]] sender datoen til USGS.
 - [[🎤 Snakk inn]] kan sende lyden til Google, Microsoft eller Apple, afhængigt af browseren.
 
 ### Før du deler en fil {#delefil}

@@ -70,6 +70,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Gatsten i bågar och solfjädrar | [[gen:cobbles]] |
 | Sten: gnejs, marmor och granit | [[gen:stone]] |
 | Ringar, vågor och spegling i vatten | [[gen:water]] |
+| En jordbävning, mätt av en riktig seismograf | [[gen:seismograph]] |
 | Gångar efter barkborrar | [[gen:beetleTracks]] |
 | Lav på sten | [[gen:lichen]] |
 | Musslor, snäckor och nautilus | [[gen:shells]] |
@@ -136,6 +137,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:cobbles]]:** Välj [[Leggemønster]] och [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] gör stenarna gamla, och [[Gress i fugene (%)]] ger små tuvor i ett eget lager. Dra i [[Fra virkelighet til fantasi (%)]] för att låta stenarna lösas upp mot toppen. Egna foton tas rakt ovanifrån i lågt ljus från sidan.
 - **[[gen:stone]]:** Under [[Slags stein]] väljer du gnejs, kvartsådror, berghäll, marmor, granit eller rullsten. I gnejs styr [[Folder (%)]] hur mycket lagren böjer sig, och [[Antall øyne av feltspat]] lägger in stora kristaller. Med [[Fyll]] får de mörka lagren ton. I egna foton av bandad sten läses gränserna mellan ljust och mörkt; för marmor väljer du ådror under [[Tegn det som er lest, som]]. Under [[Steinen sees]] kan stenen visas i mikroskop, som ett tunnslip. Välj [[Bergart i tynnslipet]], blanda mineralen själv eller rita prover av varje mineral med namn. [[Drei bordet i mikroskopet (°)]] gör några korn mörka och andra ljusa, och varje färg ligger i ett eget lager. I egna mikroskopfoton läses kornen efter färgen.
 - **[[gen:water]]:** Under [[Vannet viser]] väljer du ringar efter droppar, krusningar, spegling eller ljusmönster på botten. Där ringar möts läggs vågorna ihop. I speglingen gör [[Uro i vannet (%)]] stammarna mer upplösta. Med [[Fyll]] skrafferas vågtopparna. Egna foton fungerar bäst när vattnet har tydliga ljusa och mörka fält.
+- **[[gen:seismograph]]:** Välj en känd jordbävning under [[Jordskjelv]], så fungerar det även utan nät. För ett eget datum väljer du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] och [[Lengde]] och trycker på [[Hent målinger]]. [[Nyeste dag]] hämtar det senaste hela dygnet som stationen har levererat, oftast några dagar gammalt, och [[Finn jordskjelv denne dagen]] visar vad som hände. Mätningarna går tillbaka till 1988. Under [[Tegnes som]] väljer du papperstrumma, rygglinjer, spiral, tre riktningar eller markens väg. Källan skrivs på arket av sig själv och bör stå kvar när teckningen delas eller säljs.
 - **[[gen:beetleTracks]]:** Välj [[Slags barkbille]]. Varje art har sitt eget mönster: stjärna, promenadkäpp, mås eller solfjäder. [[Lengde på larvegangene (%)]] och [[Antall larver (%)]] gör mönstret tätare. Med nivå 4 ritas även fibrerna i veden, i ett eget lager. Egna foton tas rakt mot barken i lågt ljus från sidan.
 - **[[gen:lichen]]:** Under [[Slags lav]] väljer du kartlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] avgör om fläckarna växer ihop till en karta. [[Bredde på den svarte kanten (mm)]] gör gränserna tjockare. Slutna fläckar kan fyllas med [[Fyll]].
 - **[[gen:shells]]:** Välj [[Slags skjell]], eller olika skal på samma ark. [[Tegnemåte]] väljer mellan naturtrogna skal, med korta streck efter ljus och färg, och enkla, rena linjer. [[Alder (%)]], [[Bredde (%)]] och [[Slitt av havet (%)]] ger naturliga skillnader, och [[Slags fantasi]] ger taggar, lösa spiraler och krusiga kanter. Med [[Skyggelegging]] kan du dra ljuskällan dit du vill: tryck på ”☀ Ljus” på teckningen. [[Plassering]] lägger dem på rad eller utspridda som på en strand. [[Antall vekstlinjer]] ger ljus eller mörk ton. Egna foton fungerar bäst med ett skal mot lugn bakgrund.
@@ -439,16 +441,21 @@ Under [[Papir & layout]] väljer du format, stående eller liggande, marginaler 
 
 ### Välj penna {#pennvalg}
 
-Under [[Penntype, pensel og maling]] väljer du vad som sitter i plottern. Valet ställer in lämpliga värden och ger råd. [[Pennetykkelse (mm)]] väljer du under [[Penn, lag & forhåndsvisning]]. Mät gärna på ett provstreck.
+Under [[Penner og lag]] finns allt om pennorna samlat. Välj först vad som sitter i plottern under [[Penntype]]. Valet ställer in lämpliga värden och ger råd. Skriv sedan bredden i [[Pennetykkelse (mm)]], från 0,001 till 100 mm med upp till tre decimaler. Mät gärna på ett provstreck.
+
+Knappen [[⇢ Luft]] vid teckningen visar var pennan flyttar sig utan att rita. Den är samma reglage som [[Vis luftbevegelser (pen-up)]] i [[Penner og lag]], så det räcker att slå av eller på den på ett ställe.
+
+Vet du hur långt pennan räcker skriver du det i [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. Då ser du hur mycket av varje penna teckningen använder.
 
 [[Profil for penn og papir]] sparar papper och penna tillsammans. Välj en färdig profil eller spara en egen. När kontrollen är på säger programmet till om strecken ligger för tätt för pennan eller papperet.
 
 ### Använd flera färger {#farger}
 
-1. Öka [[Antall lag]] under [[Penn, lag & forhåndsvisning]].
+1. Öka [[Antall lag]] under [[Penner og lag]].
 2. Välj en färg för varje lager, eller välj ett färdigt pennset.
-3. Välj [[Lagfordeling (hvilken penn tegner hva)]] om färgerna ska fördelas på ett annat sätt, till exempel varannan linje eller i zoner.
-4. Slå på [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] om pennorna måste träffa exakt.
+3. Har pennorna olika bredd skriver du bredden bredvid färgen. Ett tomt fält betyder samma bredd som i [[Pennetykkelse (mm)]].
+4. Välj [[Lagfordeling (hvilken penn tegner hva)]] om färgerna ska fördelas på ett annat sätt, till exempel varannan linje eller i zoner.
+5. Slå på [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] om pennorna måste träffa exakt.
 
 Tryck på ett lager i översikten på arket för att dölja det på skärmen. Filen får alltid med alla lager.
 
@@ -526,7 +533,7 @@ Finns det flera lager kan varje lager få en egen fyllning. Tryck på lagret i t
 
 ## Pensel och färg {#maling}
 
-1. Välj pensel, penselpenna eller doppenna som [[Penntype]] under [[Penntype, pensel og maling]].
+1. Välj pensel, penselpenna eller doppenna som [[Penntype]] under [[Penner og lag]].
 2. Slå på [[Dypp pennen i kar med maling eller blekk]].
 3. Välj hur ofta plottern ska doppa. 40 till 80 mm streck passar för doppenna, och 100 till 250 mm för pensel med akvarell.
 4. Välj var kopparna står. De måste stå inom plotterns räckvidd men utanför teckningen. [[⇲ Gjør plass til karene i margen]] ökar marginalen precis lagom.
@@ -566,7 +573,7 @@ Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit nä
 | Tangent | Knapp | Använd den till |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plottning från Inkscape. Rätt mått i millimeter och ett lager per penna. |
-| 2 | [[PDF med innstillinger]] | Arkiv. Framsidan har ”PDF” i stor text, så filen är lätt att hitta bland de små bilderna i mappen. Teckningen finns på sidan 2, och sedan kommer alla inställningar och en inställningskod. |
+| 2 | [[PDF med innstillinger]] | Arkiv. Framsidan har namnet Urtica OpenPlot, logotypen och ”PDF” på ett orange fält, så filen är lätt att hitta bland de små bilderna i mappen. Teckningen finns på sidan 2, och sedan kommer alla inställningar och en inställningskod. |
 | 3 | [[PNG]] | Att visa upp eller dela. |
 
 [[Mer ▾]] har fler format: PDF med bara teckningen, en SVG per lager, G-code, HPGL, DXF och flera filer samlade i en zip. Inställningarna för dem finns under [[Eksport til andre formater]].
@@ -680,6 +687,7 @@ Tryck på [[📲 Installer]] högst upp. Där står stegen för den webbläsare 
 Programmet har ingen inloggning och ingen spårning. Bilder, ljud, typsnitt och inställningar stannar i webbläsaren. Det finns två undantag:
 
 - Platssökning och [[Hent kartdata]] skickar sökordet eller kartutsnittet till OpenStreetMap.
+- [[Hent målinger]] och [[Nyeste dag]] skickar station och datum till EarthScopes öppna lager hos Amazon. [[Finn jordskjelv denne dagen]] skickar datumet till USGS.
 - [[🎤 Snakk inn]] kan skicka ljudet till Google, Microsoft eller Apple, beroende på webbläsaren.
 
 ### Innan du delar en fil {#delefil}
