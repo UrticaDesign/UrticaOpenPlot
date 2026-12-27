@@ -295,6 +295,8 @@ export function combs(kind, b, o) {
         const [ya, yb] = [lift(xa), lift(xb)];
         const d = deep * (1 - 0.35 * Math.abs((2 * (j + 0.5)) / count - 1) ** 3) * rng.range(1 - 0.05 * uneven, 1 + 0.05 * uneven);
         const cap = rng.random() < filled;
+        // Trekkes for hver celle, så de samme cellene er lukket på alle detaljnivåer
+        const jag = Array.from({ length: 12 }, () => rng.range(0.6, 1.1));
         const w = size * 0.05;
         const [a, c] = [xa + w, xb - w];
         const dome = through([[a, ya + d], [mix(a, c, 0.2), ya + d + size * 0.26], [mix(a, c, 0.5), ya + d + size * 0.36], [mix(a, c, 0.8), yb + d + size * 0.26], [c, yb + d]], 4);
@@ -312,7 +314,7 @@ export function combs(kind, b, o) {
         } else {
           const near = gap * (level > 3 ? 0.4 : 0.6);
           const lines = Math.max(2, Math.round((size * 0.27) / near));
-          for (let v = 1; v < lines + 1; v++) out.depth.push([[a + v * near, ya + size * 0.06], [a + v * near, ya + d * (0.95 - 0.16 * v * (near / gap / 0.6) * rng.range(0.6, 1.1))]]);
+          for (let v = 1; v < lines + 1; v++) out.depth.push([[a + v * near, ya + size * 0.06], [a + v * near, ya + d * (0.95 - 0.16 * v * (near / gap / 0.6) * jag[v % 12])]]);
         }
       }
       // Søylene som holder etasjen
