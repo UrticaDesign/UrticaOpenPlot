@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
 import megalops from '../core/plates/megalops.js';
 import { DATA, generate, meta, PLATE_MOTIFS, plateImage, upgradeParams } from '../generators/oldPlates.js';
 
@@ -90,4 +91,22 @@ test('skyggene følger tonen i skannet, ligger i sitt eget lag og kan slås av',
   const [[ax, ay]] = on[0].plate.corners;
   for (const pl of shade) for (const [x, y] of pl) assert.ok(Math.hypot(x - ax, y - ay) > 3);
   assert.ok(!run({ motif: 'megalops' }).some((l) => l.layerIndex === 3));
+});
+
+test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender inntil en strek', () => {
+  const layers = run({ motif: 'amphicoryna', detail: '3' }).map((l) => ({ ...l, stackIndex: 0 }));
+  const g = { handStyle: 'calm', handAmountPct: 100, handVariant: 1, handLayers: 'all', handParts: 'all', ...handPreset('calm') };
+  const out = applyHandDrawn(layers, g, 5, { bounds: b });
+  const strokes = out.find((l) => l.layerIndex === 0).polylines;
+  const toStroke = ([x, y]) => {
+    let best = Infinity;
+    for (const pl of strokes) for (let i = 0; i < pl.length - 1; i++) {
+      const [x1, y1] = pl[i], [x2, y2] = pl[i + 1];
+      const t = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2 || 1)));
+      best = Math.min(best, Math.hypot(x1 + (x2 - x1) * t - x, y1 + (y2 - y1) * t - y));
+    }
+    return best;
+  };
+  const far = out.find((l) => l.layerIndex === 2).polylines.flatMap((pl) => [toStroke(pl[0]), toStroke(pl[pl.length - 1])]).sort((a, c) => a - c);
+  assert.ok(far[Math.floor(far.length * 0.9)] < 0.35, `90 % av endene skal ligge under 0,35 mm fra en strek, fikk ${far[Math.floor(far.length * 0.9)]}`);
 });

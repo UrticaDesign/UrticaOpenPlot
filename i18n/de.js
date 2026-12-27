@@ -8927,7 +8927,7 @@ export const DE = [
 "Über Haeckel: Seine Zeichnungen sind verschönert und symmetrischer als die Natur. Haeckel vertrat auch Ideen zu Rasse und Eugenik. Die Zoologen in Jena, wo er arbeitete, haben sich in der Jenaer Erklärung (#) davon distanziert.",
 "WoRMS, World Register of Marine Species: die heute gültigen Artnamen. „Nodosaria spinicosta“ auf Haeckels Tafel heißt heute Amphicoryna spinicosta. Globigerina bulloides und Lagena interrupta heißen wie auf der Tafel.",
 "WoRMS: „Clupea cyprinoides“ auf Blochs Tafel heißt heute Megalops cyprinoides, Indopazifischer Tarpun.",
-"Die Striche sind vom Scan des Originals nachgezogen, Strich für Strich. Auf „🖼 Bild zeigen“ über dem Blatt drücken, um das Original hinter der Zeichnung zu sehen. Ein Link zur ganzen Tafel steht unter „Über den Algorithmus“.",
+"Die Striche sind vom Scan des Originals nachgezogen, Strich für Strich. Auf „🖼 Bild zeigen“ über dem Blatt drücken, um das Original hinter der Zeichnung zu sehen. Ein Link zur ganzen Tafel steht unter „Über den Algorithmus“. Eine handgezeichnete Anmutung wird unter „Handgezeichnete Wirkung“ weiter unten im Bedienfeld gewählt. Sie ist anfangs aus, damit die Zeichnung dem Original folgt.",
 "Stufe #: nur die Striche, die in großen Gruppen zusammenhängen",
 "Stufe #: auch die kleineren Gruppen",
 "Stufe #: alle Striche der Tafel",

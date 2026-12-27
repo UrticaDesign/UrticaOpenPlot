@@ -8927,7 +8927,7 @@ export const EN = [
 "About Haeckel: His drawings are embellished and more symmetrical than nature. Haeckel also promoted ideas about race and eugenics. The zoologists in Jena, where he worked, distanced themselves from them in the Jena Declaration (#).",
 "WoRMS, World Register of Marine Species: the species names that are valid today. “Nodosaria spinicosta” on Haeckel’s plate is now called Amphicoryna spinicosta. Globigerina bulloides and Lagena interrupta have the same names as on the plate.",
 "WoRMS: “Clupea cyprinoides” on Bloch’s plate is now called Megalops cyprinoides, the Indo-Pacific tarpon.",
-"The lines are traced from the scan of the original, line by line. Press “🖼 Show image” above the sheet to see the original behind the drawing. A link to the whole plate is under “About the algorithm”.",
+"The lines are traced from the scan of the original, line by line. Press “🖼 Show image” above the sheet to see the original behind the drawing. A link to the whole plate is under “About the algorithm”. A hand-drawn feel is chosen under “Hand-drawn look” further down the panel. It is off from the start, so the drawing follows the original.",
 "Level #: only the lines that hang together in large groups",
 "Level #: also the smaller groups",
 "Level #: every line from the plate",

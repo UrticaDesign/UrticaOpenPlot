@@ -8928,7 +8928,7 @@ export const KEYS = [
 "Om Haeckel: Tegningene hans er forskjønnet og mer symmetriske enn naturen. Haeckel fremmet også ideer om rase og eugenikk. Zoologene i Jena, der han arbeidet, tok avstand fra dem i Jena-erklæringen (#).",
 "WoRMS, World Register of Marine Species: artsnavnene som er gyldige i dag. «Nodosaria spinicosta» på Haeckels tavle heter nå Amphicoryna spinicosta. Globigerina bulloides og Lagena interrupta heter det samme som på tavlen.",
 "WoRMS: «Clupea cyprinoides» på Blochs plansje heter i dag Megalops cyprinoides, indopasifisk tarpon.",
-"Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen».",
+"Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen». Et håndtegnet preg velges under «Håndtegnet uttrykk» lenger ned i panelet. Det er av fra start, så tegningen følger originalen.",
 "Nivå #: bare strekene som henger sammen i store grupper",
 "Nivå #: også de mindre gruppene",
 "Nivå #: alle strekene fra plansjen",

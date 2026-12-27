@@ -8927,7 +8927,7 @@ export const SV = [
 "Om Haeckel: Hans teckningar är förskönade och mer symmetriska än naturen. Haeckel förde också fram idéer om ras och eugenik. Zoologerna i Jena, där han arbetade, tog avstånd från dem i Jenadeklarationen (#).",
 "WoRMS, World Register of Marine Species: de artnamn som är giltiga i dag. ”Nodosaria spinicosta” på Haeckels tavla heter nu Amphicoryna spinicosta. Globigerina bulloides och Lagena interrupta heter detsamma som på tavlan.",
 "WoRMS: ”Clupea cyprinoides” på Blochs plansch heter i dag Megalops cyprinoides, indopacifisk tarpon.",
-"Strecken är spårade från skanningen av originalet, streck för streck. Tryck ”🖼 Visa bilden” ovanför arket för att se originalet bakom teckningen. Länk till hela planschen finns under ”Om algoritmen”.",
+"Strecken är spårade från skanningen av originalet, streck för streck. Tryck ”🖼 Visa bilden” ovanför arket för att se originalet bakom teckningen. Länk till hela planschen finns under ”Om algoritmen”. En handritad känsla väljs under ”Handritat uttryck” längre ned i panelen. Den är av från början, så teckningen följer originalet.",
 "Nivå #: bara strecken som hänger ihop i stora grupper",
 "Nivå #: även de mindre grupperna",
 "Nivå #: alla streck från planschen",
