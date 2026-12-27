@@ -42,6 +42,8 @@ Längst ner i varje sektion står det hur många inställningar som är dolda. T
 
 Förklaringarna är stängda från start. Tryck på ”?” vid namnet på en inställning för att läsa förklaringen, och tryck igen för att stänga den. Knappen ❔ högst upp öppnar eller stänger alla på en gång. Letar du efter något särskilt, skriv det i fältet [[Søk i innstillingene]]. Sökningen hittar även inställningar som är dolda.
 
+Rutan [[Om algoritmen]] berättar också hur algoritmen används och vilka inställningar du bör prova först. Den blå knappen ”?” på teckningen förklarar knapparna där.
+
 ## Välj och justera en algoritm {#algoritme}
 
 ### Hitta rätt algoritm {#finn}
@@ -51,6 +53,9 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Du vill ha | Prova |
 |---|---|
 | En lugn, matematisk figur | [[gen:mathCurves]], [[gen:harmonograph]], [[gen:spirograph]] |
+| Rosetter och band från gamla ritmaskiner | [[gen:hootNanny]], [[gen:roseEngine]], [[gen:geometricChuck]] |
+| Ellipser, förstorade kopior och vågor från gamla instrument | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
+| Ljud, vibration och vätskor som mönster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ett mönster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
 | Tjocka band som går över och under varandra | [[gen:noodles]] |
 | Något organiskt | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
@@ -135,11 +140,17 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar.
 - **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
 - **Ljus och skugga i naturmönstren:** Tryck på ”☀ Ljus” på teckningen och dra solen dit ljuset ska komma ifrån. Nära mitten står ljuset högt, och längs cirkeln är det lågt. Skuggan får ett eget lager. Den fungerar för musslor och snäckor, fjädrar, skelett, sjöborrar och sjöstjärnor, kottar, vinterståndare, lök och kål, gatsten, rullsten, torr lera, barkborrespår, lav, blad, träd, ringar och krusningar i vatten, och för egna foton av de flesta av dem.
-- **[[gen:harmonograph]]:** Små ändringar i stämningen ger helt nya figurer.
+- **[[gen:harmonograph]]:** Välj [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] för att få öglor som en rosett. Små ändringar i stämningen ger helt nya figurer.
+- **[[gen:hootNanny]]:** Varje maskin har samma delar som den riktiga. Byt [[Tenner på hjul 1]] och [[Tenner på hjul 2]] för att få en ny figur. Vissa kugghjul behöver många varv innan linjen sluts. Öka [[Flest runder]] om linjen slutar för tidigt.
+- **[[gen:roseEngine]]:** Välj [[Kamhjul]] först, och dra sedan i [[Bølger på kamhjulet]]. [[Rosetten vris]] avgör om ringarna bildar rutmönster, virvel eller bågar.
+- **[[gen:tideMachine]]:** Välj [[Slags tidevann]] och [[Fra dato (år-måned-dag)]]. Höjderna är exempel och gäller inte en viss hamn. Använd dem aldrig till sjöss.
+- **[[gen:eidophone]]:** Skriv [[Toner]] som A4 C5 E5, eller välj [[Leses fra lyden]] och ladda upp ett ljud. Höga toner ger fler blad.
+- **[[gen:sandTable]]:** Hela teckningen är en enda linje utan pennlyft. Öka [[Avstand mellom sporene (mm)]] om mitten blir för mörk.
 - **[[gen:landscape]] och de andra påhittade världarna:** Byt seed tills du gillar platsen. Justera sedan detaljerna.
 - **[[gen:physarum]] och [[gen:reactionDiffusion]]:** Tar tid att beräkna. Hitta uttrycket med låg detalj, och öka detaljen till sist.
 - **[[gen:jigsaw]] och [[gen:calendar]]:** Kan läggas som lager ovanpå en annan design.
 - **[[gen:jigsaw]]:** Välj en form under [[Form]] så följer bitarna formen: formens kant blir pusslets kant, och flera former ger flera pussel. Om du vrider, flyttar eller skalar själva designen klipps det rektangulära pusslet av formen i stället. Använd därför inställningarna för formen när du vill vrida och flytta den.
+- **[[gen:calendar]]:** Välj en [[Oppsett]], till exempel [[Rund årskalender]] eller [[Ukeplan]], och en [[Kant rundt kalenderen]]. En egen design läggs in i [[Design i kalenderen]] som SVG-fil eller som en sparad uppsättning (JSON). Under [[Plass til et design]] väljer du var den ska stå. Utan fil är fältet tomt, så att du kan rita i det för hand. Bygger designen på ett foto eller en karta måste den läsas in som SVG.
 
 ## Från bild till teckning {#bilde}
 
