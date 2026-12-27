@@ -38,15 +38,16 @@ function curl(r, x, y, a, size, way, turns = 1.35) {
   const end = pts.at(-1);
   return [{ r: [r, r * 0.9, r * 0.75], pts }, { r: r * 1.35, pts: [end] }];
 }
-/** En S- eller C-form mellom to punkter: krøller i begge ender. */
-function scroll(r, [x0, y0], [x1, y1], size, kind, side = 1) {
-  const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
-  const a = Math.atan2(y1 - y0, x1 - x0);
-  const [nx, ny] = [-Math.sin(a) * side, Math.cos(a) * side];
-  const start = [mx + nx * size * 0.5 * (kind === 'C' ? -1 : 0), my + ny * size * 0.5 * (kind === 'C' ? -1 : 0)];
-  const half = Math.hypot(x1 - x0, y1 - y0) / 2;
-  const k = half / 1.05;
-  return [...curl(r, ...start, a, k * 0.62, side), ...curl(r, ...start, a + Math.PI, k * 0.62, kind === 'C' ? -side : side)];
+/** Strekker strøkene til å fylle en ramme. Bredden på stengene endres ikke. */
+function fit(list, x, y, w, h) {
+  const all = list.flatMap((s) => s.pts);
+  const [u0, u1, v0, v1] = [Math.min(...all.map((q) => q[0])), Math.max(...all.map((q) => q[0])), Math.min(...all.map((q) => q[1])), Math.max(...all.map((q) => q[1]))];
+  return list.map((s) => ({ ...s, pts: s.pts.map(([u, v]) => [x + ((u - u0) / (u1 - u0) - 0.5) * w, y + ((v - v0) / (v1 - v0) - 0.5) * h]) }));
+}
+/** En S- eller C-form som står opp, med krøller i begge ender, i en ramme med midten i (x, y). way: hvilken vei den vender. */
+function scroll(r, x, y, w, h, kind, way = 1) {
+  const list = [...curl(r, 0, 0, -Math.PI / 2, 10, 1, 1.5), ...curl(r, 0, 0, Math.PI / 2, 10, kind === 'C' ? -1 : 1, 1.5)];
+  return fit(list, 0, 0, w, h).map((s) => ({ ...s, pts: s.pts.map(([u, v]) => [x + way * u, y + v]) }));
 }
 const spear = (r, x, y, h) => [line([r * 0.9, r * 1.9, r * 0.25], [x, y], [x, y - h * 0.45], [x, y - h]), line(r * 1.25, [x - r * 1.3, y], [x + r * 1.3, y])];
 
@@ -73,16 +74,20 @@ export const LATTICES = {
       out.push(...spear(post ? r * 1.2 : r, x, y, b.h * (post ? 0.075 : 0.055)));
     }
     for (let i = 0; i < n; i++) {
-      const [x, w] = [b.x + (i + 0.5) * s, s * 0.36];
+      const x = b.x + (i + 0.5) * s;
       const way = i % 2 ? 1 : -1;
-      // Nederst: S-krøller, midt i: ringer med krøller, øverst: C-former
-      out.push(...scroll(r * 0.7, [x, low - (low - mid) * 0.08], [x, mid + (low - mid) * 0.08], w, 'S', way));
+      const w = s - 4.2 * r;
+      // Nederst S-krøller, i midten en ring mellom to C-former, og øverst C-former under buen
+      const tall = low - mid - 4 * r;
+      const rows = parts(tall, w * 2);
+      for (let k = 0; k < rows; k++) out.push(...scroll(r * 0.75, x, mid + 2 * r + ((k + 0.5) * tall) / rows, w, tall / rows - r * 0.6, 'S', k % 2 ? -way : way));
       const c = (high + mid) / 2;
-      const R = Math.min(s * 0.5 - r, (mid - high) * 0.16);
-      out.push(ring(r * 0.75, x, c, R), ring(r * 0.75, x, high + R + r, R), ring(r * 0.75, x, mid - R - r, R));
-      out.push(...[-1, 1].flatMap((q) => scroll(r * 0.6, [x, c + q * (R + r)], [x, c + q * ((mid - high) / 2 - 2 * R - r)], w, 'S', way * q)));
-      const t = rise(x);
-      out.push(...scroll(r * 0.7, [x, t + (high - t) * 0.1], [x, high - (high - t) * 0.1], w * v(1, 0.04), 'C', way));
+      const R = Math.min(s * 0.5 - r * 0.4, (mid - high) * 0.2);
+      out.push(ring(r * 0.8, x, c, R));
+      const room = (mid - high) / 2 - R - 2 * r;
+      for (const q of [-1, 1]) out.push(...scroll(r * 0.7, x, c + q * (R + r * 0.8 + room / 2), w, room, 'S', way * q));
+      const t = Math.max(rise(x - s * 0.4), rise(x + s * 0.4));
+      out.push(...scroll(r * 0.75, x, (t + high) / 2 + r * 0.6, w * v(1, 0.03), high - t - 5 * r, 'C', way));
     }
     return out;
   },
@@ -96,11 +101,11 @@ export const LATTICES = {
       for (let i = 0; i < n; i++) {
         const [x, y] = [b.x + (i + 0.5) * w, b.y + (j + 0.5) * h];
         if (i) out.push(fine(r, [x - w / 2, y - h / 2], [x - w / 2, y + h / 2]));
-        for (const s of [-1, 1]) for (const q of [-1, 1]) {
-          // Fire krøller ut fra midten, som et hjerte opp og et ned
-          out.push(...curl(r * 0.8, x, y + q * h * 0.45, s > 0 ? -q * 0.5 : Math.PI + q * 0.5, Math.min(w * 0.5, h * 0.36) * 0.62, -s * q, 1.2));
-        }
-        out.push(ring(r * 0.8, x, y, Math.min(w, h) * 0.11), fine(r * 0.7, [x, y - h / 2], [x, y - Math.min(w, h) * 0.11]), fine(r * 0.7, [x, y + Math.min(w, h) * 0.11], [x, y + h / 2]));
+        const R = Math.min(w, h) * 0.13;
+        // Fire krøller ut fra midten: et hjerte opp og et ned
+        const heart = (q) => fit([-1, 1].flatMap((d) => curl(r * 0.85, 0, 0, -Math.PI / 2 + d * 0.95, 10, d, 1.3)).map((o) => ({ ...o, pts: o.pts.map(([u, t]) => [u, t * q]) })), x, y + q * -1 * (R + (h / 2 - R) / 2), w - 5 * r, h / 2 - R - 2.4 * r);
+        out.push(...heart(1), ...heart(-1), ring(r, x, y, R));
+        for (const q of [-1, 1]) out.push(fine(r * 0.8, [x + q * R, y], [x + (q * w) / 2, y]));
       }
     }
     return out;
@@ -226,10 +231,12 @@ export const LATTICES = {
     const from = spring + w * 0.06 + (n === 4 ? half * 0.1 : 0) + lane * 0.1;
     const rows = parts(end - from, size * 1.1);
     const h = (end - from) / rows;
-    for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) {
-      const [x, y] = [x0 + i * lane, from + j * h];
-      out.push(fine(r * 0.45, [x, y], [x + lane, y + h]), fine(r * 0.45, [x + lane, y], [x, y + h]));
-      if (!j) out.push(fine(r * 0.6, [x, y], [x + lane, y]));
+    const across = parts(lane, size);
+    const s = lane / across;
+    for (let i = 0; i < n * across; i++) for (let j = 0; j < rows; j++) {
+      const [x, y] = [x0 + i * s, from + j * h];
+      out.push(fine(r * 0.45, [x, y], [x + s, y + h]), fine(r * 0.45, [x + s, y], [x, y + h]));
+      if (!j) out.push(fine(r * 0.6, [x, y], [x + s, y]));
     }
     return out;
   },
@@ -239,15 +246,19 @@ export const LATTICES = {
     const s = Math.min(b.w / nx, b.h / ny);
     const c = { x: b.x + (b.w - nx * s) / 2, y: b.y + (b.h - ny * s) / 2, w: nx * s, h: ny * s };
     const out = rect(r * 1.4, c.x, c.y, c.w, c.h);
-    const k = (1 - Math.SQRT1_2) * v(1, 0.12);
+    // Hvor dypt innsnittene i stjernen går. Den vanlige stjernen er to kvadrater oppå hverandre.
+    const deep = 0.383 * v(1, 0.1);
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-      const [x, y] = [c.x + i * s, c.y + j * s];
-      const P = (u, w) => [x + u * s, y + w * s];
-      // To kvadrater i hverandre gir stjernen, og armene går ut til hjørnene
-      const [lo, hi] = [k * 0.5, 1 - k * 0.5];
-      const m = [P(0.5, 0), P(1, 0.5), P(0.5, 1), P(0, 0.5)];
-      const q = [P(lo, lo), P(hi, lo), P(hi, hi), P(lo, hi)];
-      for (let e = 0; e < 4; e++) out.push(fine(r, m[e], m[(e + 1) % 4]), fine(r, q[e], q[(e + 1) % 4]), fine(r, q[e], P(e === 1 || e === 2 ? 1 : 0, e > 1 ? 1 : 0)));
+      const [x, y] = [c.x + (i + 0.5) * s, c.y + (j + 0.5) * s];
+      const P = (a, d) => [x + Math.cos((a * Math.PI) / 8) * d * s, y + Math.sin((a * Math.PI) / 8) * d * s];
+      for (let e = 0; e < 16; e++) out.push(fine(r, P(e, e % 2 ? deep : 0.5), P(e + 1, e % 2 ? 0.5 : deep)));
+      // Armene går fra de skrå spissene ut til hjørnet, der fire stjerner møtes
+      for (const e of [2, 6, 10, 14]) out.push(fine(r, P(e, 0.5), P(e, Math.SQRT1_2)));
+      // En liten stjerne i midten holdes av åtte stenger
+      if (s > 26 * r) for (let e = 0; e < 16; e++) {
+        out.push(fine(r * 0.7, P(e, e % 2 ? 0.13 : 0.2), P(e + 1, e % 2 ? 0.2 : 0.13)));
+        if (e % 2) out.push(fine(r * 0.7, P(e, 0.13), P(e, deep)));
+      }
     }
     return out;
   },
