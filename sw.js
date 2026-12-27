@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'd4ead133219e';
+const VERSION = '90528b0ddcfd';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-3c8de3667548';
+const GUIDE = 'urtica-openplot-guide-eb876b1e8cb3';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -115,6 +115,7 @@ const FILES = ["./",
   "core/lsystem.js",
   "core/machine.js",
   "core/makerspace.js",
+  "core/mapAreas.js",
   "core/mapContext.js",
   "core/mapFetcher.js",
   "core/mapGeometry.js",
@@ -176,6 +177,7 @@ const FILES = ["./",
   "core/rockArt.js",
   "core/safePreset.js",
   "core/safeSvg.js",
+  "core/sashiko.js",
   "core/scales.js",
   "core/scatter.js",
   "core/seaStars.js",
@@ -330,6 +332,7 @@ const FILES = ["./",
   "generators/lichen.js",
   "generators/lissajous.js",
   "generators/lowPoly.js",
+  "generators/mapFill.js",
   "generators/mapFromImage.js",
   "generators/marbling.js",
   "generators/mathCurves.js",
@@ -498,6 +501,7 @@ const FILES = ["./",
   "docs/guide/thumbs/lichen.jpg",
   "docs/guide/thumbs/lissajous.jpg",
   "docs/guide/thumbs/lowPoly.jpg",
+  "docs/guide/thumbs/mapFill.jpg",
   "docs/guide/thumbs/mapFromImage.jpg",
   "docs/guide/thumbs/marbling.jpg",
   "docs/guide/thumbs/mathCurves.jpg",
@@ -598,7 +602,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=3c8de3667548', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=eb876b1e8cb3', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

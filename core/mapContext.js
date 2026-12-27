@@ -13,6 +13,7 @@ export const MAP_SECTION = {
   title: 'Kartområde',
   params: [
     // group: 'place' og 'text' står øverst i kartdelen av panelet, resten under «Målestokk, form og pynt»
+    { key: 'mapLocked', group: 'place', label: '🔒 Lås kartet som grunnlag', type: 'checkbox', default: false, help: 'Stedet, størrelsen og dreiningen står fast. Flytting, symmetri, harmonisering og streffekter endrer bare det du legger i kartet, ikke selve kartet. Stedsnavn, farger og fyll kan fortsatt endres.' },
     { key: 'mapPreset', group: 'place', label: 'Område', type: 'select', options: [...MAP_PRESETS.map((p) => p.id), 'custom'], labels: { ...Object.fromEntries(MAP_PRESETS.map((p) => [p.id, p.name])), custom: 'Eget område (koordinater, søk eller fil)' }, default: 'lysefjorden' },
     { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.5, max: 30, step: 0.1, default: 12 },
     { key: 'showTitle', group: 'text', label: 'Overskrift under kartet', type: 'checkbox', default: true },
@@ -46,7 +47,9 @@ export const mapViewOptions = (g) => ({ lat: g.mapLat, lon: g.mapLon, radiusKm: 
 
 /** Er tegningen flyttet, dreid eller kopiert etter at kartet ble tegnet, passer den ikke lenger på koordinatene. */
 export function georeferenced(entries, globals, copies = 1) {
-  if (copies > 1 || (globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
+  if (copies > 1) return false;
+  if (globals.mapLocked) return true; // et låst kart ligger alltid på sin plass
+  if ((globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
   return !entries.some(({ params: p = {} }) => p.designRotateDeg || p.designOffsetXPct || p.designOffsetYPct || (p.designScalePct ?? 100) !== 100);
 }
 
@@ -103,6 +106,14 @@ export function buildMapContext(mapData, g, boundsMm) {
     ownDem: !!mapData?.demFromFile,
     fileSources: mapData?.fileSources || [],
     simplifyMm: tol,
+    /** Landflatene og rammen rundt kartdataene i mm, eller null når de ikke er kjent. */
+    projectLand() {
+      const land = mapData?.land;
+      if (!land?.rings?.length) return null;
+      const [s, w, n, e] = land.frame;
+      const mm = (ring) => ring.map(([lat, lon]) => view.project(lat, lon));
+      return { rings: land.rings.map(mm), frame: mm([[s, w], [s, e], [n, e], [n, w]]) };
+    },
     /** Punkter (artsfunn o.l.) projisert til mm, bare de synlige. */
     projectPoints() {
       const out = [];

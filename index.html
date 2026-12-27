@@ -71,8 +71,8 @@
     </header>
 
     <aside id="panel">
-      <!-- Bare på mobil: det som ellers står i toppfeltet (core/mobileLayout.js) -->
-      <div id="phone-more" class="phone-more"></div>
+      <!-- Bare på mobil og nettbrett: det som ellers står i toppfeltet (core/mobileLayout.js) -->
+      <section id="phone-more" class="theme phone-more"><h2 class="theme-head">Språk og tall om plottet</h2></section>
       <section class="group algo-pick" id="algo-pick">
         <h2><span class="step-no">1</span> <span>Start her</span></h2>
         <div class="algo-box">
@@ -586,11 +586,11 @@
         <button id="btn-phone-layers" type="button" aria-expanded="false" title="Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen." hidden>Lag</button>
         <button id="btn-phone-tools" type="button" aria-expanded="false" title="Vis alle verktøyene for tegningen">🛠 Verktøy</button>
       </div>
-      <nav id="panel-tabs" class="panel-tabs" aria-label="Deler av innstillingene">
+      <nav id="panel-tabs" class="panel-tabs" aria-label="Snarveier til innstillingene">
         <button type="button" data-go="pick"><i class="no-i18n" aria-hidden="true">✏️</i><span>Velg</span></button>
         <button type="button" data-go="adjust"><i class="no-i18n" aria-hidden="true">🎚️</i><span>Juster</span></button>
-        <button type="button" data-go="form"><i class="no-i18n" aria-hidden="true">◩</i><span>Form</span></button>
         <button type="button" data-go="paper"><i class="no-i18n" aria-hidden="true">📄</i><span>Papir</span></button>
+        <button type="button" data-go="form"><i class="no-i18n" aria-hidden="true">◩</i><span>Form</span></button>
         <button type="button" data-go="more"><i class="no-i18n" aria-hidden="true">⋯</i><span>Mer</span></button>
       </nav>
     </main>

@@ -30,7 +30,7 @@ Er du ny, les kapittel 1 og lag den første tegningen. Resten av kapitlene kan l
 | 5 | Tall om plottet | Antall linjer og penneløft, meter strek og beregnet plottetid. |
 | 6 | Nedlasting | SVG, PDF og PNG. [[Mer ▾]] viser alle formatene. |
 
-Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den. Under tegningen er det fem faner: [[Velg]], [[Juster]], [[Form]], [[Papir]] og [[Mer]]. Hver fane viser sin del av innstillingene. Verktøyene på arket ligger bak [[🛠 Verktøy]], og [[Lag]] viser lagene når tegningen har flere. Alle filformatene ligger under [[⬇ Last ned]]. Språk, tall om plottet, lagrede oppsett og hjelp står under [[Mer]]. På nettbrett står de samme fanene i panelet ved siden av tegningen.
+Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den. Alle innstillingene ligger under hverandre, som på PC. De fem fanene under tegningen er snarveier: [[Velg]], [[Juster]], [[Papir]], [[Form]] og [[Mer]] hopper til hver sin del, og fanen som er merket, viser hvor du er. Verktøyene på arket ligger bak [[🛠 Verktøy]], og [[Lag]] viser lagene når tegningen har flere. Alle filformatene ligger under [[⬇ Last ned]]. Språk, tall om plottet, lagrede oppsett og hjelp står under [[Mer]]. På nettbrett står de samme fanene i panelet ved siden av tegningen.
 
 ### Enkel eller alle innstillinger {#niva}
 
@@ -349,7 +349,7 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 | Kart | Data det trenger |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Høydedata, følger med de ferdige områdene |
-| [[gen:streetMap]], [[gen:figureGround]] | Gatedata, følger med de ferdige områdene |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Gatedata, følger med de ferdige områdene |
 | [[gen:gpxTrack]] | En GPX-fil fra en tur |
 | [[gen:qgisMap]] | Et eller flere lag fra QGIS |
 | [[gen:orienteeringMap]] | Høydedata og gatedata, følger med de ferdige områdene |
@@ -389,13 +389,24 @@ Veier, vann, bygninger, natur og stedsnavn kommer fra OpenStreetMap, gjennom Ove
 
 > Høydene er målt fra fly på en bestemt dag. Råbjerg Mile flytter seg flere meter i året, så klitten kan ligge litt annerledes i dag.
 
+### Bruk kartet som grunnlag for mønstre {#kartgrunnlag}
+
+[[gen:mapFill]] fyller hvert område på et ekte kart med sitt eget mønster: hav, innsjøer, skog, åker, eng, myr, sand, bygninger og resten av landet. Kysten, husene og veiene ligger alltid der kartet sier. Bare mønstrene endres når du trykker på terningen.
+
+1. Velg stedet under [[Kart]].
+2. Velg [[Mønster]] og [[Mønsterstørrelse (mm; fin ← → grov)|short]] for hvert område. Elleve av mønstrene er sashiko, tradisjonelt japansk broderi. De finnes også i [[Fyll og skravering]] og i andre algoritmer med fyll.
+3. [[Sy mønstrene med sting]] deler strekene i korte sting. Slå det av for hele streker, som går mye raskere å tegne.
+4. Slå på [[🔒 Lås kartet som grunnlag]] når kartet ligger slik du vil. Da kan ikke stedet eller størrelsen endres ved et uhell.
+
+Du kan også legge en hvilken som helst annen tegning i kartet: trykk [[+ Legg til lag oppå]], velg algoritmen, og velg området under [[I et område på kartet]] ved laget. Strømlinjer kan for eksempel ligge bare i havet. Sett mønsteret i samme område til [[Ingen (åpent)]] først.
+
 ### Hent gatedata selv {#osm}
 
 De ferdige områdene har gatedata fra før. For andre steder, når [[Hent kartdata]] ikke virker, kan du laste ned en fil og bruke den. Se [Kart over et annet sted](#andresteder) først.
 
 1. Gå til [openstreetmap.org](https://www.openstreetmap.org/) og finn stedet.
 2. Velg eksport i menyen øverst, og velg området manuelt om nødvendig.
-3. Last ned filen `map.osm`. Er området for stort, velg et mindre eller bruk [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Last ned filen `map.osm`. Er området for stort (over 50 000 punkter), velg et mindre eller bruk [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Velg det ferdige området som dekker stedet i Urtica OpenPlot, så får du høydedata også.
 5. Trykk [[Last opp kartfil (QGIS, GPX, OSM)]] og velg filen.
 
@@ -803,12 +814,63 @@ Gode steder å lete, der du må sjekke lisensen for hvert bilde: [Wikimedia Comm
 
 Tegningene du lager, er dine.
 
+## Filer og grenser {#grenser}
+
+Filene du laster opp, leses i nettleseren. De fleste har ingen fast grense for størrelse, men minnet i enheten setter en grense. Mobil og nettbrett tåler mindre enn en datamaskin. Laster siden seg selv på nytt når du åpner en stor fil, er minnet trolig fullt. Bruk da en mindre fil.
+
+### Filer du laster opp {#filgrenser}
+
+| Fil | Grense | Tips |
+|---|---|---|
+| Bilde | Ingen fast grense. Bildet krympes til 1600 piksler på den lengste siden. | Er motivet lite, beskjær bildet før du laster det opp. Da får motivet flere piksler. |
+| 3D-modell (STL eller OBJ) | Ingen fast grense. Over 200 000 trekanter får du beskjed om at det kan ta tid. | Lagre som binær STL, og forenkle modellen. Se rådene under. |
+| SVG, DXF, G-code, HPGL og broderifiler, også design i kalenderen | 30 MB | Slett lag du ikke trenger, og forenkle linjene i Inkscape. |
+| Skriftfil | 15 MB | Bruk TTF, OTF eller WOFF. WOFF2 kan ikke leses. |
+| Lyd | De første 2 minuttene leses. Utsnittet kan starte i det første minuttet og vare i 30 sekunder. Opptak stopper etter 30 sekunder. | Klipp ut den delen du vil tegne først. |
+| Kartfil (QGIS, GPX, OSM, GeoTIFF) | Ingen fast grense for filene. Stedet må ligge i Skandinavia, og kartet viser høyst 30 km radius. BigTIFF kan ikke leses. | Velg et lite område, og ta bare med dataene du trenger. |
+
+### Råd om 3D-modeller {#stlrad}
+
+- **Binær STL:** En STL lagret som tekst er nesten fire ganger så stor, og tegningen blir den samme.
+- **Færre trekanter:** Forenkle til under 200 000 trekanter i Blender eller i programmet du skriver ut 3D-modeller med. På A4 synes forskjellen sjelden.
+- **Mens du prøver:** Bruk en forenklet modell til vinkel, lys og størrelse er på plass, og last så opp den fine.
+
+### Hvor lang tid store filer tar {#filtid}
+
+Tidene er målt med enkle testfiler i Chrome på en kraftig maskin. iPhone og iPad er ikke målt og bruker trolig lengre tid.
+
+| Fil | Innhold | Tid |
+|---|---|---|
+| STL, 10 MB | 200 000 trekanter | 1 sekund |
+| STL, 100 MB | 2 millioner trekanter | 9 sekunder |
+| STL, 200 MB | 4 millioner trekanter | 22 sekunder |
+| SVG, 29 MB | 92 000 linjer | 10 sekunder |
+| Foto | 108 megapiksler | 2 sekunder |
+| GPX, 48 MB | 500 000 punkter | 4 sekunder |
+| GeoJSON, 30 MB | 100 000 gater | 5 sekunder |
+
+### Andre grenser {#andregrenser}
+
+| Hva | Grense | Tips |
+|---|---|---|
+| Eget papirformat | 30 til 1000 mm per side | Del større motiver på flere ark. |
+| Lag i filen | 12 | Er det flere, havner resten i det siste laget. |
+| Antall punkter | 30 000 i [[gen:stippling]] og 60 000 i [[gen:tspArt]] | Bruk få punkter mens du prøver deg fram. |
+| [[PNG]] | 12 000 piksler på den lengste siden. Større ark får lavere oppløsning enn du valgte. | 300 dpi er nok til utskrift. Blir bildet tomt på iPhone eller iPad, velg færre dpi. |
+| [[Hent kartdata]] | Gater hentes for høyst 15 km radius, og bygninger når radien er 4 km eller mindre. | Bruk en mindre radius for å få med alle gatene. |
+| Egne navn på kartet | 200 navn på høyst 80 tegn | Bruk korte navn, så de får plass. |
+| JEF-fil til broderi | 200 × 200 mm | Velg PES eller DST til større rammer. |
+| [[QR-kode (PNG)]] | Omtrent 2300 tegn i lenken | Bruk [[Del lenke]] eller [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steg | Lagre et oppsett før du prøver noe helt nytt. |
+| [[Versjoner]] | 60 for hvert design. Deretter slettes den eldste. | Eksporter viktige versjoner som fil. |
+| Lagringsplass | Omtrent 5 MB til sammen for oppsett, versjoner, skrifter og håndskrift. Safari kan slette alt etter sju dager uten bruk. | Blir det fullt, slett gamle oppsett og versjoner, eller bruk [[Eksporter som fil]]. |
+
 ## Feilsøking {#feil}
 
 | Problem | Prøv dette |
 |---|---|
 | Arket er tomt | Les beskjeden på arket. Noen algoritmer trenger et bilde, en kartfil eller en lydfil. Sjekk også at lagene ikke er skjult. |
-| Beregningen tar lang tid | Senk innstillinger merket ⚠, eller trykk [[Avbryt]]. Bruk lite detalj mens du prøver deg fram. |
+| Beregningen tar lang tid | Senk innstillinger merket ⚠, eller trykk [[Avbryt]]. Bruk lite detalj mens du prøver deg fram. Store filer, se [Filer og grenser](#grenser). |
 | Plottet tar for lang tid | Se [Gjør plottet kortere](#optimaliser). |
 | Tegningen er for mørk eller for tett | Øk avstanden mellom linjene, eller bruk [[− Demp]] på området. |
 | Lyse områder blir tomme | Bruk [[✚ Forsterk]], eller øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

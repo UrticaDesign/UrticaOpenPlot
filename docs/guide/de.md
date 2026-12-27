@@ -30,7 +30,7 @@ Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapi
 | 5 | Zahlen zum Plot | Anzahl der Linien und Stifthebungen, Meter Strich und geschätzte Plotzeit. |
 | 6 | Herunterladen | SVG, PDF und PNG. [[Mer ▾]] zeigt alle Formate. |
 
-Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe. Unter der Zeichnung sind fünf Reiter: [[Velg]], [[Juster]], [[Form]], [[Papir]] und [[Mer]]. Jeder Reiter zeigt seinen Teil der Einstellungen. Die Werkzeuge auf dem Blatt liegen hinter [[🛠 Verktøy]], und [[Lag]] zeigt die Ebenen, wenn die Zeichnung mehrere hat. Alle Dateiformate stehen unter [[⬇ Last ned]]. Sprache, Zahlen zum Plot, gespeicherte Setups und Hilfe stehen unter [[Mer]]. Auf dem Tablet stehen dieselben Reiter im Bereich neben der Zeichnung.
+Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe. Alle Einstellungen stehen untereinander, wie am Computer. Die fünf Reiter unter der Zeichnung sind Abkürzungen: [[Velg]], [[Juster]], [[Papir]], [[Form]] und [[Mer]] springen jeweils zu ihrem Teil, und der markierte Reiter zeigt, wo du bist. Die Werkzeuge auf dem Blatt liegen hinter [[🛠 Verktøy]], und [[Lag]] zeigt die Ebenen, wenn die Zeichnung mehrere hat. Alle Dateiformate stehen unter [[⬇ Last ned]]. Sprache, Zahlen zum Plot, gespeicherte Setups und Hilfe stehen unter [[Mer]]. Auf dem Tablet stehen dieselben Reiter im Bereich neben der Zeichnung.
 
 ### Einfach oder alle Einstellungen {#niva}
 
@@ -349,7 +349,7 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 | Karte | Daten, die sie braucht |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höhendaten, bei den fertigen Gebieten dabei |
-| [[gen:streetMap]], [[gen:figureGround]] | Straßendaten, bei den fertigen Gebieten dabei |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:gpxTrack]] | Eine GPX-Datei von einer Tour |
 | [[gen:qgisMap]] | Eine oder mehrere Ebenen aus QGIS |
 | [[gen:orienteeringMap]] | Höhendaten und Straßendaten, bei den fertigen Gebieten dabei |
@@ -389,13 +389,24 @@ Straßen, Gewässer, Gebäude, Natur und Ortsnamen kommen aus OpenStreetMap, üb
 
 > Die Höhen wurden an einem bestimmten Tag vom Flugzeug aus gemessen. Råbjerg Mile wandert mehrere Meter im Jahr, die Düne kann heute also etwas anders liegen.
 
+### Die Karte als Grundlage für Muster verwenden {#kartgrunnlag}
+
+[[gen:mapFill]] füllt jedes Gebiet einer echten Karte mit einem eigenen Muster: Meer, Seen, Wald, Acker, Wiese, Moor, Sand, Gebäude und das übrige Land. Küste, Häuser und Straßen liegen immer dort, wo die Karte es sagt. Nur die Muster ändern sich, wenn du auf den Würfel drückst.
+
+1. Wähle den Ort unter [[Kart]].
+2. Wähle [[Mønster]] und [[Mønsterstørrelse (mm; fin ← → grov)|short]] für jedes Gebiet. Elf der Muster sind Sashiko, traditionelle japanische Stickerei. Es gibt sie auch in [[Fyll og skravering]] und in anderen Algorithmen mit Füllung.
+3. [[Sy mønstrene med sting]] teilt die Linien in kurze Stiche. Schalte es aus für durchgehende Linien, die viel schneller gezeichnet sind.
+4. Schalte [[🔒 Lås kartet som grunnlag]] ein, wenn die Karte so liegt, wie du sie haben willst. Dann lassen sich Ort und Größe nicht aus Versehen ändern.
+
+Du kannst auch jede andere Zeichnung in die Karte legen: Drücke [[+ Legg til lag oppå]], wähle den Algorithmus und dann bei der Ebene das Gebiet unter [[I et område på kartet]]. Strömungslinien können zum Beispiel nur im Meer liegen. Stelle zuerst das Muster im selben Gebiet auf [[Ingen (åpent)]].
+
 ### Straßendaten selbst holen {#osm}
 
 Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden. Siehe zuerst [Eine Karte von einem anderen Ort](#andresteder).
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
-3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß, wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß (über 50.000 Punkte), wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Wähle in Urtica OpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
 5. Drücke auf [[Last opp kartfil (QGIS, GPX, OSM)]] und wähle die Datei.
 
@@ -803,12 +814,63 @@ Gute Fundorte, bei denen du die Lizenz jedes Bildes prüfen musst: [Wikimedia Co
 
 Die Zeichnungen, die du machst, gehören dir.
 
+## Dateien und Grenzen {#grenser}
+
+Die Dateien, die du hochlädst, werden im Browser gelesen. Die meisten haben keine feste Größengrenze, aber der Speicher im Gerät setzt eine Grenze. Handy und Tablet schaffen weniger als ein Computer. Lädt sich die Seite beim Öffnen einer großen Datei von selbst neu, ist der Speicher wahrscheinlich voll. Nimm dann eine kleinere Datei.
+
+### Dateien, die du hochlädst {#filgrenser}
+
+| Datei | Grenze | Tipps |
+|---|---|---|
+| Bild | Keine feste Grenze. Das Bild wird auf 1600 Pixel an der längsten Seite verkleinert. | Ist das Motiv klein, schneide das Bild vor dem Hochladen zu. Dann bekommt das Motiv mehr Pixel. |
+| 3D-Modell (STL oder OBJ) | Keine feste Grenze. Über 200.000 Dreiecken erscheint ein Hinweis, dass es dauern kann. | Speichere als binäre STL und vereinfache das Modell. Siehe die Tipps unten. |
+| SVG, DXF, G-code, HPGL und Stickdateien, auch Designs im Kalender | 30 MB | Lösche Ebenen, die du nicht brauchst, und vereinfache die Linien in Inkscape. |
+| Schriftdatei | 15 MB | Nimm TTF, OTF oder WOFF. WOFF2 kann nicht gelesen werden. |
+| Ton | Die ersten 2 Minuten werden gelesen. Der Ausschnitt kann in der ersten Minute beginnen und 30 Sekunden dauern. Die Aufnahme stoppt nach 30 Sekunden. | Schneide zuerst den Teil aus, den du zeichnen willst. |
+| Kartendatei (QGIS, GPX, OSM, GeoTIFF) | Keine feste Grenze für die Dateien. Der Ort muss in Skandinavien liegen, und die Karte zeigt höchstens 30 km Radius. BigTIFF kann nicht gelesen werden. | Wähle einen kleinen Bereich und nimm nur die Daten mit, die du brauchst. |
+
+### Tipps zu 3D-Modellen {#stlrad}
+
+- **Binäre STL:** Eine als Text gespeicherte STL ist fast viermal so groß, und die Zeichnung bleibt gleich.
+- **Weniger Dreiecke:** Vereinfache auf unter 200.000 Dreiecke in Blender oder in deinem Programm für den 3D-Druck. Auf A4 ist der Unterschied selten sichtbar.
+- **Beim Ausprobieren:** Nimm ein vereinfachtes Modell, bis Winkel, Licht und Größe stimmen, und lade dann das feine hoch.
+
+### Wie lange große Dateien brauchen {#filtid}
+
+Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken Rechner gemessen. iPhone und iPad wurden nicht gemessen und brauchen wahrscheinlich länger.
+
+| Datei | Inhalt | Zeit |
+|---|---|---|
+| STL, 10 MB | 200.000 Dreiecke | 1 Sekunde |
+| STL, 100 MB | 2 Millionen Dreiecke | 9 Sekunden |
+| STL, 200 MB | 4 Millionen Dreiecke | 22 Sekunden |
+| SVG, 29 MB | 92.000 Linien | 10 Sekunden |
+| Foto | 108 Megapixel | 2 Sekunden |
+| GPX, 48 MB | 500.000 Punkte | 4 Sekunden |
+| GeoJSON, 30 MB | 100.000 Straßen | 5 Sekunden |
+
+### Weitere Grenzen {#andregrenser}
+
+| Was | Grenze | Tipps |
+|---|---|---|
+| Eigenes Papierformat | 30 bis 1000 mm pro Seite | Verteile größere Motive auf mehrere Blätter. |
+| Ebenen in der Datei | 12 | Sind es mehr, landet der Rest in der letzten Ebene. |
+| Anzahl der Punkte | 30.000 in [[gen:stippling]] und 60.000 in [[gen:tspArt]] | Nimm wenige Punkte, während du ausprobierst. |
+| [[PNG]] | 12.000 Pixel an der längsten Seite. Größere Blätter bekommen eine niedrigere Auflösung als gewählt. | 300 dpi reichen für den Druck. Bleibt das Bild auf iPhone oder iPad leer, wähle weniger dpi. |
+| [[Hent kartdata]] | Straßen werden für höchstens 15 km Radius geholt, Gebäude bei einem Radius von 4 km oder weniger. | Nimm einen kleineren Radius, um alle Straßen zu bekommen. |
+| Eigene Namen auf der Karte | 200 Namen mit höchstens 80 Zeichen | Nimm kurze Namen, damit sie Platz haben. |
+| JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
+| [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
+| Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
+
 ## Fehlersuche {#feil}
 
 | Problem | Probiere das |
 |---|---|
 | Das Blatt ist leer | Lies die Meldung auf dem Blatt. Manche Algorithmen brauchen ein Bild, eine Kartendatei oder eine Tondatei. Prüfe auch, ob die Ebenen ausgeblendet sind. |
-| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. |
+| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. Zu großen Dateien siehe [Dateien und Grenzen](#grenser). |
 | Der Plot dauert zu lange | Siehe [Den Plot verkürzen](#optimaliser). |
 | Die Zeichnung ist zu dunkel oder zu dicht | Vergrößere den Abstand zwischen den Linien, oder nimm [[− Demp]] für den Bereich. |
 | Helle Bereiche bleiben leer | Nimm [[✚ Forsterk]], oder erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

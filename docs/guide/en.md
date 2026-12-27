@@ -30,7 +30,7 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. Below the drawing there are five tabs: [[Velg]], [[Juster]], [[Form]], [[Papir]] and [[Mer]]. Each tab shows its own part of the settings. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
 
 ### Simple or all settings {#niva}
 
@@ -349,7 +349,7 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 | Map | Data it needs |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Elevation data, included with the ready-made areas |
-| [[gen:streetMap]], [[gen:figureGround]] | Street data, included with the ready-made areas |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Street data, included with the ready-made areas |
 | [[gen:gpxTrack]] | A GPX file from a trip |
 | [[gen:qgisMap]] | One or more layers from QGIS |
 | [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
@@ -389,13 +389,24 @@ Roads, water, buildings, nature and place names come from OpenStreetMap, through
 
 > The elevations were measured from an aircraft on a particular day. Råbjerg Mile moves several metres a year, so the dune may lie slightly differently today.
 
+### Use the map as a base for patterns {#kartgrunnlag}
+
+[[gen:mapFill]] fills each area of a real map with its own pattern: sea, lakes, forest, fields, meadow, marsh, sand, buildings and the rest of the land. The coast, houses and roads always stay where the map says. Only the patterns change when you press the dice.
+
+1. Choose the place under [[Kart]].
+2. Choose [[Mønster]] and [[Mønsterstørrelse (mm; fin ← → grov)|short]] for each area. Eleven of the patterns are sashiko, traditional Japanese embroidery. They are also in [[Fyll og skravering]] and in other algorithms with fill.
+3. [[Sy mønstrene med sting]] splits the lines into short stitches. Turn it off for unbroken lines, which are much faster to draw.
+4. Turn on [[🔒 Lås kartet som grunnlag]] when the map sits the way you want. Then the place and size cannot be changed by accident.
+
+You can also put any other drawing into the map: press [[+ Legg til lag oppå]], choose the algorithm, and choose the area under [[I et område på kartet]] next to the layer. Flow lines can, for example, lie only in the sea. First set the pattern in the same area to [[Ingen (åpent)]].
+
 ### Get street data yourself {#osm}
 
 The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that. See [A map of another place](#andresteder) first.
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
-3. Download the file `map.osm`. If the area is too large, choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Download the file `map.osm`. If the area is too large (more than 50,000 points), choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. In Urtica OpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
 5. Press [[Last opp kartfil (QGIS, GPX, OSM)]] and choose the file.
 
@@ -803,12 +814,63 @@ Good places to look, where you must check the licence of each image: [Wikimedia 
 
 The drawings you make are yours.
 
+## Files and limits {#grenser}
+
+The files you upload are read in the browser. Most have no fixed size limit, but the memory in your device sets one. Phones and tablets can handle less than a computer. If the page reloads by itself when you open a large file, the memory is probably full. Use a smaller file instead.
+
+### Files you upload {#filgrenser}
+
+| File | Limit | Tips |
+|---|---|---|
+| Image | No fixed limit. The image is reduced to 1600 pixels on the longest side. | If the subject is small, crop the image before you upload it. The subject then gets more pixels. |
+| 3D model (STL or OBJ) | No fixed limit. Above 200,000 triangles you are told that it may take a while. | Save as binary STL, and simplify the model. See the advice below. |
+| SVG, DXF, G-code, HPGL and embroidery files, also designs in the calendar | 30 MB | Delete layers you do not need, and simplify the lines in Inkscape. |
+| Font file | 15 MB | Use TTF, OTF or WOFF. WOFF2 cannot be read. |
+| Sound | The first 2 minutes are read. The excerpt can start within the first minute and last 30 seconds. Recording stops after 30 seconds. | Cut out the part you want to draw first. |
+| Map file (QGIS, GPX, OSM, GeoTIFF) | No fixed limit for the files. The place must be in Scandinavia, and the map shows a radius of at most 30 km. BigTIFF cannot be read. | Choose a small area, and include only the data you need. |
+
+### Advice on 3D models {#stlrad}
+
+- **Binary STL:** An STL saved as text is almost four times as large, and the drawing is the same.
+- **Fewer triangles:** Simplify to less than 200,000 triangles in Blender or in the program you use for 3D printing. The difference is rarely visible on A4.
+- **While you experiment:** Use a simplified model until the angle, light and size are right, and then upload the detailed one.
+
+### How long large files take {#filtid}
+
+The times were measured with simple test files in Chrome on a powerful machine. iPhone and iPad have not been measured and probably take longer.
+
+| File | Content | Time |
+|---|---|---|
+| STL, 10 MB | 200,000 triangles | 1 second |
+| STL, 100 MB | 2 million triangles | 9 seconds |
+| STL, 200 MB | 4 million triangles | 22 seconds |
+| SVG, 29 MB | 92,000 lines | 10 seconds |
+| Photo | 108 megapixels | 2 seconds |
+| GPX, 48 MB | 500,000 points | 4 seconds |
+| GeoJSON, 30 MB | 100,000 streets | 5 seconds |
+
+### Other limits {#andregrenser}
+
+| What | Limit | Tips |
+|---|---|---|
+| Custom paper size | 30 to 1000 mm per side | Split larger designs over several sheets. |
+| Layers in the file | 12 | If there are more, the rest end up in the last layer. |
+| Number of points | 30,000 in [[gen:stippling]] and 60,000 in [[gen:tspArt]] | Use few points while you experiment. |
+| [[PNG]] | 12,000 pixels on the longest side. Larger sheets get a lower resolution than you chose. | 300 dpi is enough for printing. If the picture is empty on iPhone or iPad, choose a lower dpi. |
+| [[Hent kartdata]] | Streets are fetched for a radius of at most 15 km, and buildings when the radius is 4 km or less. | Use a smaller radius to include all the streets. |
+| Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
+| JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
+| [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
+| Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
+
 ## Troubleshooting {#feil}
 
 | Problem | Try this |
 |---|---|
 | The sheet is empty | Read the message on the sheet. Some algorithms need an image, a map file or an audio file. Also check that the layers are not hidden. |
-| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. |
+| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. For large files, see [Files and limits](#grenser). |
 | The plot takes too long | See [Make the plot shorter](#optimaliser). |
 | The drawing is too dark or too dense | Increase the distance between the lines, or use [[− Demp]] on the area. |
 | Light areas are empty | Use [[✚ Forsterk]], or increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |

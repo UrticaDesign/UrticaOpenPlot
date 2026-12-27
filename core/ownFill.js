@@ -123,7 +123,7 @@ export const ownFillOf = (id, p) => {
 export const ownFillOn = (id, p) => !!ownFillOf(id, p)?.on(p);
 
 /** Valgene i «Fyll og skravering» som legges oppå mønsterets eget fyll. */
-const EXTRA_DEFAULTS = { fillWhich: 'all', fillSharePct: 50, fillAngleCount: 1, fillCrossAngleDeg: 90, fillAngleMode: 'fixed', fillAngleStepDeg: 90, fillSpacingJitter: 0, fillContourMax: 0, fillInsetMm: 0, fillDensityVariation: 'none', fillToneSteps: 4, fillDensityRange: 0.6 };
+const EXTRA_DEFAULTS = { fillWhich: 'all', fillSharePct: 50, fillAngleCount: 1, fillCrossAngleDeg: 90, fillAngleMode: 'fixed', fillAngleStepDeg: 90, fillSpacingJitter: 0, fillStitchMm: 1.5, fillContourMax: 0, fillInsetMm: 0, fillDensityVariation: 'none', fillToneSteps: 4, fillDensityRange: 0.6 };
 const EXTRA_KEYS = Object.keys(EXTRA_DEFAULTS);
 /** Mål som følger avstanden så lenge de ikke er endret. Nøklene til høyre er navnene i fyllmotoren. */
 const AUTO_KEYS = { fillWaveAmpMm: 'waveAmpMm', fillWaveLenMm: 'waveLenMm', fillDotSizeMm: 'dotSizeMm', fillTileMm: 'tileMm' };
@@ -151,6 +151,7 @@ function ownFillOverrides(g, region) {
   if ((g.fillAngleCount ?? 1) !== 1) o.angleCount = g.fillAngleCount;
   if ((g.fillCrossAngleDeg ?? 90) !== 90) o.crossAngleDeg = g.fillCrossAngleDeg;
   if (g.fillSpacingJitter) o.spacingJitter = g.fillSpacingJitter;
+  if ((g.fillStitchMm ?? 1.5) !== 1.5) o.stitchMm = g.fillStitchMm;
   if (g.fillContourMax) o.contourMax = g.fillContourMax;
   if (g.fillInsetMm) o.insetMm = (region.extra.insetMm || 0) + g.fillInsetMm;
   return o;
