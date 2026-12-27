@@ -37,7 +37,7 @@ export const meta = {
     { key: 'branchAngleDeg', label: 'Vinkel for nye sprekker (°)', type: 'range', min: 15, max: 90, step: 1, default: 90, showIf: { angleMode: 'free' } },
     { key: 'angleJitterDeg', label: 'Tilfeldig vinkelavvik (°)', type: 'range', min: 0, max: 45, step: 1, default: 6, showIf: { angleMode: 'free' } },
     { key: 'curvature', label: 'Krumning', type: 'range', min: 0, max: 3, step: 0.05, default: 0, help: '0 gir rette sprekker. Høyere verdier gir buer.' },
-    { key: 'cellMm', label: 'Nøyaktighet (fin ← → grov; mm)', type: 'range', min: 0.25, max: 2, step: 0.05, default: 0.5, reverse: true, advanced: true },
+    { key: 'cellMm', label: 'Nøyaktighet (fin ← → grov; mm)', type: 'range', min: 0.25, max: 2, step: 0.05, default: 0.5, advanced: true },
     { key: 'minLengthMm', label: 'Fjern sprekker kortere enn (mm)', type: 'range', min: 0, max: 20, step: 0.5, default: 1 },
     { key: 'respectWall', label: 'Sprekkene stopper ved formen', type: 'checkbox', default: true, help: 'Virker når Form er valgt med «Formen som vegg».' },
     { type: 'heading', label: 'Skygge' },

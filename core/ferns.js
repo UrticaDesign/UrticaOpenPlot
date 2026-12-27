@@ -1,5 +1,5 @@
 // core/ferns.js
-// Bregner og andre sammensatte blader, regnet ut etter hvordan arten er delt opp. Hvert blad er en midtstreng med
+// Bregner, regnet ut etter hvordan arten er delt opp. Hvert blad er en midtstreng med
 // finner, og hver finne kan være delt på samme måte igjen. Egne mål: bladplaten har lengde 1, stilken ender i origo.
 // Tallene for hver art er anslag etter beskrivelser. DOM-fri.
 
@@ -24,26 +24,23 @@ const TIPS = {
 
 /**
  * width: halv bredde. cuts: hvordan bladet er delt, nivå for nivå { pairs, lean, shape, fat }. tip: formen på det
- * minste leddet. joined: finnene henger sammen ved midtstrengen. sori: hvordan sporehopene ligger på undersiden.
+ * minste leddet. joined: finnene henger sammen ved midtstrengen. web: hvor mye småfinnene henger sammen. droop: bøyen på
+ * finnene. first: det nederste paret når det er mye større enn resten. sori: hvordan sporehopene ligger på undersiden.
  */
 export const FERNS = {
-  bracken: { width: 0.5, stalk: 0.5, cuts: [{ pairs: 13, lean: 1.2, shape: spread(0.001, 1, 0.04, 0.72), fat: 0.52 }, { pairs: 18, lean: 1.25, shape: spread(0.08, 0.85, 0.2, 1) }, { pairs: 8, lean: 1.2, shape: spread(0.1, 0.9, 0.4) }], tip: 'blunt', base: 1.25, sori: 'edge' },
-  maleFern: { width: 0.17, stalk: 0.2, cuts: [{ pairs: 24, lean: 1.3, shape: spread(0.42, 0.55, 0.05), fat: 0.46 }, { pairs: 16, lean: 1.3, shape: spread(0.08, 0.9, 0.15) }], tip: 'blunt', teeth: 5, sori: 'kidney' },
-  ladyFern: { width: 0.19, stalk: 0.28, cuts: [{ pairs: 23, lean: 1.25, shape: spread(0.4, 0.45, 0.04), fat: 0.45 }, { pairs: 15, lean: 1.15, shape: spread(0.12, 0.85, 0.12), fat: 0.42 }, { pairs: 6, lean: 0.85, shape: spread(0.15, 0.85, 0.3) }], tip: 'point', sori: 'comma' },
-  ostrichFern: { width: 0.17, stalk: 0.1, cuts: [{ pairs: 32, lean: 1.2, shape: spread(0.7, 0.07, 0.06), fat: 0.46 }, { pairs: 18, lean: 1.2, shape: spread(0.1, 0.9, 0.2) }], tip: 'blunt', sori: 'feather' },
-  oakFern: { width: 0.52, stalk: 0.75, cuts: [{ pairs: 9, lean: 1.2, shape: spread(0.001, 1, 0.05, 0.55), fat: 0.47 }, { pairs: 9, lean: 1.2, shape: spread(0.08, 0.9, 0.1) }, { pairs: 6, lean: 1.2, shape: spread(0.1, 0.9, 0.4) }], tip: 'blunt', base: 1.6, sori: 'round' },
-  polypody: { width: 0.17, stalk: 0.42, cuts: [{ pairs: 15, lean: 1.35, shape: spread(0.3, 0.75, 0.08), fat: 0.44 }], tip: 'blunt', joined: 0.02, veins: 9, sori: 'round' },
-  hardFern: { width: 0.085, stalk: 0.14, cuts: [{ pairs: 36, lean: 1.35, shape: spread(0.55, 0.16, 0.08), fat: 0.42 }], tip: 'blunt', joined: 0.004, veins: 6, sori: 'strips' },
-  spleenwort: { width: 0.055, stalk: 0.22, cuts: [{ pairs: 24, lean: 1.4, shape: spread(0.45, 0.6, 0.25), fat: 0.42 }], tip: 'round', veins: 4, gap: 0.003, sori: 'comma' },
+  bracken: { width: 0.52, stalk: 0.5, cuts: [{ pairs: 11, lean: 1.22, shape: spread(0.001, 1, 0.04, 0.72), fat: 0.47 }, { pairs: 17, lean: 1.3, shape: spread(0.06, 0.95, 0.12, 0.9) }, { pairs: 8, lean: 1.2, shape: spread(0.1, 0.9, 0.35) }], tip: 'blunt', web: 0.05, droop: -0.2, sori: 'edge' },
+  maleFern: { width: 0.18, stalk: 0.2, cuts: [{ pairs: 25, lean: 1.32, shape: spread(0.42, 0.5, 0.04), fat: 0.5 }, { pairs: 17, lean: 1.32, shape: spread(0.05, 0.95, 0.1, 0.9) }], tip: 'blunt', teeth: 5, web: 0.12, sori: 'kidney' },
+  ladyFern: { width: 0.2, stalk: 0.28, cuts: [{ pairs: 23, lean: 1.28, shape: spread(0.4, 0.42, 0.03), fat: 0.52 }, { pairs: 15, lean: 1.12, shape: spread(0.06, 0.95, 0.08, 0.9) }, { pairs: 7, lean: 0.8, shape: spread(0.15, 0.85, 0.25) }], tip: 'point', web: 0.08, droop: 0.1, sori: 'comma' },
+  ostrichFern: { width: 0.17, stalk: 0.1, cuts: [{ pairs: 32, lean: 1.22, shape: spread(0.7, 0.06, 0.05), fat: 0.48 }, { pairs: 18, lean: 1.25, shape: spread(0.06, 0.95, 0.15) }], tip: 'blunt', web: 0.22, droop: -0.22, sori: 'feather' },
+  oakFern: { width: 0.36, stalk: 0.8, first: { long: 1.45, half: 0.36, gap: 0.27 }, cuts: [{ pairs: 9, lean: 1.2, shape: spread(0.001, 1, 0.05, 0.75), fat: 0.46 }, { pairs: 10, lean: 1.2, shape: spread(0.05, 0.95, 0.08, 0.85) }, { pairs: 7, lean: 1.2, shape: spread(0.1, 0.9, 0.3) }], tip: 'blunt', web: 0.08, sori: 'round' },
+  polypody: { width: 0.18, stalk: 0.42, cuts: [{ pairs: 16, lean: 1.32, shape: spread(0.3, 0.75, 0.12), fat: 0.45 }], tip: 'blunt', teeth: 7, joined: 0.02, veins: 9, droop: -0.3, sori: 'round' },
+  hardFern: { width: 0.085, stalk: 0.14, cuts: [{ pairs: 38, lean: 1.35, shape: spread(0.55, 0.14, 0.07), fat: 0.4 }], tip: 'blunt', joined: 0.004, veins: 6, droop: -0.4, sori: 'strips' },
+  spleenwort: { width: 0.05, stalk: 0.22, cuts: [{ pairs: 25, lean: 1.4, shape: spread(0.45, 0.6, 0.25), fat: 0.4 }], tip: 'round', teeth: 6, veins: 4, gap: 0.003, sori: 'comma' },
   hartsTongue: { width: 0.085, stalk: 0.3, cuts: [], sori: 'stripes' },
-  // Trær med blader som er delt på samme måte
-  rowan: { width: 0.27, stalk: 0.24, cuts: [{ pairs: 7, lean: 1.2, shape: spread(0.4, 0.78, 0.8), fat: 0.27, end: 0.92 }], tip: 'leaflet', teeth: 14, veins: 10, last: 1, reach: 0.8, tree: true },
-  ash: { width: 0.31, stalk: 0.26, cuts: [{ pairs: 5, lean: 1.05, shape: spread(0.45, 0.72, 0.9), fat: 0.27, end: 0.88 }], tip: 'leaflet', teeth: 12, veins: 9, last: 1.1, reach: 0.75, tree: true },
 };
 
 export const isFern = (id) => !!FERNS[id];
-/** Artene som er bregner, uten trærne med sammensatte blader. */
-export const FERN_KINDS = Object.keys(FERNS).filter((k) => !FERNS[k].tree);
+export const FERN_KINDS = Object.keys(FERNS);
 /** Hvor stor plass bladet trenger når spissen er rullet inn: høyde over festet. */
 export const fernHeight = (unfold) => (unfold >= 1 ? 1 : unfold + 0.32 * (1 - unfold));
 
@@ -100,112 +97,118 @@ export function makeFern({ species, level = 3, mm = 200, sides = 1, teeth = 1, n
   const pairsAt = (l) => cuts[l].pairs * (l === 0 ? sides : Math.sqrt(sides));
   const wavy = form === 'frill' ? fantasy : 0;
 
-  /** Det minste leddet: en liten bladflate. Gir omrisset fra festet, rundt spissen og tilbake. */
-  const blade = (at, dir, len, half, { bend = 0, open = 1, turn = 1, deep }) => {
-    const axis = makeAxis(at, dir, len, { bend, wave: wavy * 5, open, side: turn, steps: 14 });
+  let turnSide = 1;
+  /**
+   * Et ledd i egne mål: a er langs midtstrengen fra festet, b er på tvers. Det som sitter på leddet, legges skrått ut i
+   * hver sin rute langs midtstrengen, så småfinnene ligger tett uten å krysse hverandre, og smelter sammen mot spissen.
+   * Gir kanten fra b < 0 rundt spissen til b > 0, og strekene i leddet [side, fine, net, spores].
+   */
+  const part = (l, len, half, rel, key) => {
+    const cut = cuts[l];
     const long = len * mm;
-    const count = level > 1 && o.teeth && long > 3 ? Math.round(o.teeth * Math.sqrt(sides)) : 0;
-    const bite = o.tree ? 0.1 * half * teeth : 0.16 * half * teeth;
-    const n = Math.max(count * (o.tree ? 8 : 4), long < 3 ? 7 : o.tree ? 48 : 18);
-    const edge = (s, back) => {
-      const pts = [];
-      for (let i = 0; i <= n; i++) {
-        const t = i / n;
-        const { q, a, room } = axis.at(t);
-        let w = half * tipShape(t);
-        if (natural) w *= 1 + natural * 0.16 * n1(dir * 3 + s, t * 3 + at[1] * 9);
-        if (count) w += bite * (((t * count) % 1) ** 1.5 - 0.4) * Math.min(1, t * 6, (1 - t) * 6);
-        if (wavy) w *= 1 + 0.35 * wavy * Math.sin(t * 22 + s);
-        w = Math.max(0, Math.min(w, room * 0.8));
-        pts.push([q[0] + Math.cos(a) * s * w, q[1] - Math.sin(a) * s * w]);
+    const marks = [[], [], [], []];
+    const n = cut ? clamp(Math.round(pairsAt(l) * clamp(rel, 0.12, 1.2) ** 0.6), 2, 60) : 0;
+    if (!cut || l >= depth || long / n < (l > 1 ? 1.25 : 0.95) || n < 3) return lobe(l, len, half, key, marks);
+    if (level > 1) marks[l === 1 ? 0 : 1].push(Array.from({ length: 17 }, (_, i) => [(i / 16) * len * 0.985, 0]));
+    const run = (s) => {
+      const out = [];
+      // Rutene blir smalere mot spissen
+      const at = (k) => len * 0.965 * (1 - (1 - clamp(k, 0, n) / n) ** 1.35) + len * 0.012;
+      for (let k = 0; k < n; k++) {
+        const off = s > 0 ? 0.3 : 0;
+        const [s0, s1] = [at(k + off), at(k + 1 + off)];
+        if (s1 - s0 < 1e-6) continue;
+        const [t, step] = [(s0 + s1) / 2 / len, s1 - s0];
+        const vary = (c, by) => 1 + natural * by * n1(key * 1.7 + c + s * 5, k * 0.9 + key);
+        let h = half * cut.shape(t) * vary(3, 0.17);
+        // Den innerste småfinnen på siden mot bladspissen er ofte litt større
+        if (k === 0 && s === turnSide) h *= 1.08;
+        if (o.first && l === 1 && rel > 1.1 && s !== turnSide) h *= 1.3; // fugletelg: størst på siden mot stilken
+        const lean = clamp(cut.lean * (1.04 - 0.34 * t) * vary(9, 0.1), 0.5, 1.5);
+        const web = Math.min(h * 0.8, mix(half * (o.web ?? 0.1), Math.min(step * 0.7, half * 0.5), clamp((t - 0.45) / 0.5, 0, 1) ** 2));
+        const child = part(l + 1, h, (step / 2) * (o.full ?? 0.93), cut.shape(t), key + k * 0.37 + s * 13 + 1);
+        const [c, d] = [Math.cos(lean), Math.sin(lean)];
+        const map = ([a, b]) => [(s0 + s1) / 2 + b + a * c + (a * a * 0.16) / (h || 1), s * a * d];
+        out.push(...child.edge.filter((q) => q[0] >= web).map(map));
+        child.marks.forEach((list, i) => marks[i].push(...list.map((pl) => pl.map(map))));
       }
-      return back ? pts.reverse() : pts;
+      return out;
     };
-    if (level > 2 && long > 2.2 || (level > 1 && deep === 1)) (deep === 1 ? side : fine).push(axis.pts.slice(0, -1));
-    if (level > 3 || (level === 3 && deep === 1 && !o.tree) || (level > 2 && o.tree)) {
-      const pairs = o.veins ?? Math.round(clamp(long / 1.4, 2, 6));
-      if (long > 3.2) for (const s of [-1, 1]) for (let k = 0; k < pairs; k++) {
-        const t = 0.08 + (0.8 * (k + (s > 0 ? 0.3 : 0))) / pairs;
-        const to = Math.min(0.98, t + (o.tree ? 0.13 : 0.1));
-        const [p, q] = [axis.at(t), axis.at(to)];
-        const w = Math.min(half * tipShape(to), q.room) * 0.86;
-        const tip = [q.q[0] + Math.cos(q.a) * s * w, q.q[1] - Math.sin(q.a) * s * w];
-        (o.tree || deep === 1 ? fine : net).push([p.q, tip]);
+    const [low, up] = [run(-1), run(1)];
+    return { edge: [[0, -half * 0.05], ...low, [len, 0], ...up.reverse(), [0, half * 0.05]], marks };
+  };
+
+  /** Det minste leddet: en liten bladflate med tenner, midtnerve og nerver som deler seg i to. */
+  const lobe = (l, len, half, key, marks) => {
+    const long = len * mm;
+    // Et ledd som er for lite til å deles, får bukter i kanten i stedet
+    const split = !!cuts[l] && l < depth;
+    const count = level > 1 && (o.teeth || split) && long > (split ? 2.2 : 3) ? Math.max(3, Math.round((split ? Math.min(cuts[l].pairs, long / 0.95) : o.teeth * clamp(long / 9, 0.6, 1.6)) * Math.sqrt(sides))) : 0;
+    const deep = split ? 0.34 : 0.16;
+    const steps = Math.max(count * 5, long < 3 ? 7 : 20);
+    const w = (t, s) => {
+      let r = half * tipShape(t);
+      if (natural) r *= 1 + natural * 0.1 * n1(key * 3 + s, t * 2.5);
+      if (count) r *= 1 - deep * Math.min(1.6, teeth) * (1 - Math.abs(Math.sin(Math.PI * count * t))) ** 2 * Math.min(1, t * 5);
+      if (wavy) r *= 1 + 0.35 * wavy * Math.sin(t * 22 + s);
+      return Math.max(0, Math.min(r, half * 1.04));
+    };
+    const rim = (s) => Array.from({ length: steps + 1 }, (_, i) => [(i / steps) * len, s * w(i / steps, s)]);
+    if ((level > 2 && long > 2) || (level > 1 && l === 1)) marks[l === 1 ? 0 : 1].push([[0, 0], [len * 0.5, 0], [len * 0.93, 0]]);
+    if ((level > 3 || (level === 3 && l === 1 && !split)) && long > 3) {
+      const pairs = o.veins ?? Math.round(clamp(long / 1.3, 2, 6));
+      for (const s of [-1, 1]) for (let k = 0; k < pairs; k++) {
+        const t = 0.06 + (0.76 * (k + (s > 0 ? 0.35 : 0))) / pairs;
+        const to = Math.min(0.97, t + 0.13);
+        const far = Math.min(0.97, to + 0.07);
+        const [r0, r1] = [w(to, s) * 0.88, w(far, s) * 0.88];
+        const fork = [mix(t, to, 0.45) * len, s * r0 * 0.5];
+        marks[l === 1 ? 1 : 2].push([[t * len, 0], fork, [to * len, s * r0]]);
         // Nervene til bregner deler seg i to
-        if (!o.tree && level > 3 && w * mm > 1.4) {
-          const e = axis.at(Math.min(0.98, to + 0.07));
-          const v = Math.min(half * tipShape(Math.min(0.98, to + 0.07)), e.room) * 0.86;
-          net.push([[mix(p.q[0], tip[0], 0.45), mix(p.q[1], tip[1], 0.45)], [e.q[0] + Math.cos(e.a) * s * v, e.q[1] - Math.sin(e.a) * s * v]]);
-        }
+        if (level > 3 && r0 * mm > 1.2) marks[2].push([fork, [far * len, s * r1]]);
       }
     }
-    if (sori && !o.tree) dots(axis, len, half, open);
-    return [...edge(1, false), ...edge(-1, true)];
+    if (sori) dots(len, w, half, marks[3]);
+    return { edge: [...rim(-1), ...rim(1).reverse().slice(1)], marks };
   };
 
   /** Sporehoper på undersiden av ett ledd. */
-  const dots = (axis, len, half, open) => {
+  const dots = (len, w, half, to) => {
     const long = len * mm;
     const kind = o.sori;
-    const spot = (t, s, share) => {
-      const { q, a, room } = axis.at(t);
-      const w = Math.min(half * tipShape(t), room) * share;
-      return { q: [q[0] + Math.cos(a) * s * w, q[1] - Math.sin(a) * s * w], a };
-    };
-    const line = (s, share, a, b) => Array.from({ length: 12 }, (_, i) => spot(mix(a, b, i / 11), s, share).q);
+    const line = (s, share, a, b) => Array.from({ length: 12 }, (_, i) => { const t = mix(a, b, i / 11); return [t * len, s * w(t, s) * share]; });
     if (long < 1.6) return;
-    if (kind === 'strips' || kind === 'feather') { for (const s of [-1, 1]) spores.push(line(s, 0.45, 0.06, 0.9)); return; }
-    if (kind === 'edge') { for (const s of [-1, 1]) spores.push(line(s, 0.78, 0.05, 0.85)); return; }
+    if (kind === 'strips' || kind === 'feather') { for (const s of [-1, 1]) to.push(line(s, 0.45, 0.06, 0.9)); return; }
+    if (kind === 'edge') { for (const s of [-1, 1]) to.push(line(s, 0.78, 0.05, 0.85)); return; }
     const count = Math.max(1, Math.round(Math.min(o.joined ? 9 : 4, long / 1.7)));
     const r = Math.min(half * 0.24, (len * 0.3) / count, 1.1 / mm);
     if (r * mm < 0.18) return;
     for (const s of [-1, 1]) for (let k = 0; k < count; k++) {
-      const t = 0.12 + (0.62 * (k + 0.5)) / count;
-      if (t > open) continue;
-      const { q, a } = spot(t, s, 0.5);
-      if (kind === 'comma') {
-        const b = a + s * 0.7;
-        spores.push(Array.from({ length: 7 }, (_, i) => { const u = i / 6 - 0.5; return [q[0] + Math.sin(b) * u * r * 3.2 + Math.cos(b) * u * u * r * 2.4 * s, q[1] + Math.cos(b) * u * r * 3.2 - Math.sin(b) * u * u * r * 2.4 * s]; }));
-      } else spores.push(Array.from({ length: 15 }, (_, i) => {
-        // Rund, eller nyreformet med et hakk mot midtstrengen
-        const c = (i / 14) * TAU;
-        const d = r * (kind === 'kidney' ? 1 - 0.55 * Math.max(0, Math.cos(c)) ** 6 : 1);
-        return [q[0] - s * Math.cos(c + a) * d, q[1] + Math.sin(c + a) * d];
-      }));
+      const t = 0.14 + (0.62 * (k + 0.5)) / count;
+      const [x, y] = [t * len, s * w(t, s) * 0.5];
+      if (kind === 'comma') to.push(Array.from({ length: 7 }, (_, i) => { const u = i / 6 - 0.5; return [x + u * r * 2.6 - s * u * u * r, y + s * u * r * 1.9]; }));
+      // Rund, eller nyreformet med et hakk mot midtstrengen
+      else to.push(Array.from({ length: 15 }, (_, i) => { const c = (i / 14) * TAU; const d = r * (kind === 'kidney' ? 1 - 0.55 * Math.max(0, Math.cos(c)) ** 6 : 1); return [x + Math.sin(c) * d, y - s * Math.cos(c) * d]; }));
     }
   };
 
-  /** Et ledd som er delt i finner, eller en bladflate når det ikke skal deles mer. */
-  const leaf = (at, dir, len, half, l, more) => {
-    const cut = cuts[l];
-    const spacing = cut ? (len * mm * 0.95) / Math.max(1, pairsAt(l)) : 0;
-    if (!cut || l >= depth || spacing < 1) return blade(at, dir, len, cut ? Math.min(half, len * 0.26) : half, { ...more, deep: l });
-    const axis = makeAxis(at, dir, len, { bend: more.bend, wave: wavy * 4, open: more.open ?? 1, side: more.turn });
-    const n = clamp(Math.round(pairsAt(l) * clamp(more.rel ?? 1, 0.15, 1.2) ** 0.7), 3, Math.max(3, Math.floor((len * mm) / 0.95)));
-    if (level > 1) (l === 1 ? side : fine).push(axis.pts);
-    const web = half * 0.06;
-    const run = (s) => {
-      const out = [];
-      for (let k = 0; k < n; k++) {
-        const t = 0.985 - 0.945 * (1 - (k + 0.4) / n) ** 1.3; // tettere mot spissen
-        const step = len * 1.25 * (1 - (k + 0.4) / n) ** 0.3 / n;
-        const { q, a, room } = axis.at(t);
-        const lean = cut.lean * (1.03 - 0.3 * t) * (1 + natural * 0.12 * n1(l * 40 + s * 5, t * 3 + dir * 4));
-        let size = half * cut.shape(t) * (1 + natural * 0.2 * n1(l * 40 + 9 + s * 5, t * 4 + dir * 6));
-        size = Math.min(size, room);
-        const foot = [q[0] + Math.cos(a) * s * Math.min(web, room * 0.2), q[1] - Math.sin(a) * s * Math.min(web, room * 0.2)];
-        const wide = Math.min(step * (cut.fat ?? 0.46), size * 0.42) * (room < Infinity ? 0.7 : 1);
-        out.push(leaf(foot, a + s * lean, size, wide, l + 1, { rel: cut.shape(t), bend: -s * 0.25, turn: -s }));
-      }
-      return s > 0 ? out.flat() : out.reverse().flat();
+  /** Legger en finne på en midtstreng som bøyer eller ruller seg. */
+  const pin = ({ at, dir, len, half, rel, key, bend, open, turn }) => {
+    turnSide = turn;
+    const { edge, marks } = part(1, len, half, rel, key);
+    const axis = makeAxis(at, dir, len, { bend, wave: wavy * 4, open, side: turn });
+    const put = ([a, b]) => {
+      const { q, a: d, room } = axis.at(clamp(a / len, 0, 1));
+      const w = Math.sign(b) * Math.min(Math.abs(b), room);
+      const over = Math.max(0, a - len);
+      return [q[0] + Math.cos(d) * w + Math.sin(d) * over, q[1] - Math.sin(d) * w + Math.cos(d) * over];
     };
-    const tip = axis.at(1);
-    return [...run(1), tip.q, ...run(-1)];
+    return { ring: edge.map(put), marks: marks.map((l) => l.map((pl) => pl.map(put))) };
   };
 
   // Hele bladet
-  const sway = natural * 0.5 * n1(3, 0) + 0.04;
-  const rachis = makeAxis([0, 0], 0, o.reach ?? 1, { bend: sway, wave: 0.12 * natural + wavy * 1.6, open: unfold, side: n1(4, 0) > 0 ? 1 : -1, steps: 48 });
+  const sway = natural * 0.9 * n1(3, 0) + 0.06;
+  const rachis = makeAxis([0, 0], 0, 1, { bend: sway, wave: 0.12 * natural + wavy * 1.6, open: unfold, side: n1(4, 0) > 0 ? 1 : -1, steps: 48 });
   if (!cuts.length) tongue();
   else {
     const cut = cuts[0];
@@ -216,11 +219,10 @@ export function makeFern({ species, level = 3, mm = 200, sides = 1, teeth = 1, n
     const pinnae = [];
     for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
       const off = (s > 0 ? 0.25 : 0) + natural * 0.35 * n1(70 + s, k * 0.6);
-      const place = (u) => (1 - Math.max(0, 1 - u / n) ** (o.tree ? 1 : 1.25)) * end;
+      // Det nederste paret kan sitte for seg selv, som hos fugletelg
+      const place = (u) => (o.first ? (u < 1 ? u * 0.02 : o.first.gap + (1 - o.first.gap) * (1 - Math.max(0, 1 - (u - 1) / (n - 1)) ** 1.3) * end) : (1 - Math.max(0, 1 - u / n) ** 1.4) * end);
       const t = clamp(place(k + 0.15 + off), 0.002, 0.985);
       const { q, a, room } = rachis.at(t);
-      // Lavere finner er lengre og bredere hos bregner med trekantet blad
-      const low = o.base && k === 0 ? o.base : 1;
       const young = unfold < 1 ? mix(0.22, 1, ease((unfold - t) / 0.4)) : 1;
       let len = wideAll * cut.shape(t) * young * thin * (1 + natural * 0.2 * n1(20 + s * 3, t * 5)) * (s > 0 ? 1 + natural * 0.1 * n1(8, 0) : 1);
       if (form === 'curl') len *= 1 + 1.1 * fantasy; // plass til rullene
@@ -230,24 +232,21 @@ export function makeFern({ species, level = 3, mm = 200, sides = 1, teeth = 1, n
       if (damage > 0 && lost < -1 + damage * 1.1) len *= 0.45;
       const lean = cut.lean * (1.05 - 0.38 * t) * (1 + natural * 0.13 * n1(30 + s * 3, t * 3.2));
       const next = place(k + 1.15 + off) - t;
-      const half = cuts.length > 1 ? Math.min(next * (cut.fat ?? 0.45) * 1.08 * low, len * 0.42) : Math.min(next * (o.reach ?? 1) * (cut.fat ?? 0.45) * (feather || (sori && o.sori === 'strips') ? 0.5 : 1), len * 0.6);
-      if (len * mm < 0.6) continue;
+      let half = cuts.length > 1 ? Math.min(next * (cut.fat ?? 0.45) * 1.08, len * 0.36) : Math.min(next * (cut.fat ?? 0.45) * (feather || (sori && o.sori === 'strips') ? 0.5 : 1), len * 0.6);
+      if (o.first && k === 0) {
+        len = wideAll * o.first.long * (1 + 0.12 * natural * n1(33, s)) * young;
+        half = len * o.first.half;
+      }
+      if (len * mm < 0.5) continue;
       const curl = fantasy > 0 && form === 'curl' ? 1 - 0.72 * fantasy : 1;
       pinnae.push({ s, k, t, q, a, len, half, lean, curl, room });
     }
-    if (o.last && unfold >= 1) {
-      const { q, a } = rachis.at(1);
-      pinnae.push({ s: 0, k: n, t: 1, q, a, len: wideAll * 0.8 * o.last * (1 - damage * 0.2), half: wideAll * 0.155, lean: 0, curl: 1, room: Infinity });
-    }
     for (const f of pinnae) {
-      const marks = [side, fine, net, spores].map((l) => l.length);
-      const gap = Math.min((o.gap ?? 0.002) + (o.tree ? 0.004 : 0), f.len * 0.2);
+      const gap = Math.min(o.gap ?? 0.002, f.len * 0.2);
       const at = [f.q[0] + Math.cos(f.a) * f.s * gap, f.q[1] - Math.sin(f.a) * f.s * gap];
-      const droop = f.s * (0.18 + natural * 0.35 * n1(50 + f.s, f.t * 2.5)) * (o.tree ? 0.4 : 1);
-      const ring = leaf(at, f.a + f.s * f.lean, f.len, f.half, 1, { bend: -droop, rel: cut.shape(f.t), open: f.curl, turn: -f.s });
+      const droop = f.s * ((o.droop ?? -0.12) + natural * 0.3 * n1(50 + f.s, f.t * 2.5));
+      const { ring, marks: own } = pin({ at, dir: f.a + f.s * f.lean, len: f.len, half: f.half, rel: cut.shape(f.t) * (f.k || !o.first ? 1 : 1.3), key: f.k * 1.31 + f.s * 71, bend: -droop, open: f.curl, turn: -f.s });
       ring.push(ring[0]);
-      const own = [side, fine, net, spores].map((l, i) => l.splice(marks[i]));
-      if (f.s && o.tree) own[0].push([f.q, at]);
       parts.push({ ring, own, side: f.s, k: f.k });
     }
     // Finner som ligger over hverandre: den nærmest spissen ligger øverst

@@ -10,7 +10,7 @@ import { joinPolylines } from './optimizer.js';
 import { fillRings, insideRings, ringsBounds } from './fillEngine.js';
 import { isolines } from './marchingSquares.js';
 import { isKnotSource } from './knotFill.js';
-import { ownRegion } from './ownFill.js';
+import { ownFillLinked, ownRegion } from './ownFill.js';
 import { clipToShape } from './shapes.js';
 import { clipPolyline } from './clipper.js';
 
@@ -117,17 +117,86 @@ export function fillOptions(g, extra = {}) {
     dotSizeMm: g.fillDotSizeMm ?? 0.4,
     insetMm: g.fillInsetMm ?? 0,
     tileMm: g.fillTileMm ?? 6,
+    stitchMm: g.fillStitchMm ?? 1.5,
     contourMax: g.fillContourMax ?? 0,
     ...extra,
   };
 }
 
-export function applyGlobalFill(input, g, b, seed = 1, colors = [], sampler = null) {
+/**
+ * plan (core/layerFill.js): lag med sitt eget fyll. De er ikke med i det felles fyllet.
+ */
+export function applyGlobalFill(input, g, b, seed = 1, colors = [], sampler = null, plan = null) {
   // Hjelpelinjene fra keltiske knuter brukes bare her og blir aldri med i tegningen
   const guides = input.filter((l) => l.guide);
   const layers = guides.length ? input.filter((l) => !l.guide) : input;
+  const own = new Map(); // laget -> fyllet det har for seg selv
+  if (plan) for (const l of layers) if (plan.of(l.fillKey)) own.set(l, plan.of(l.fillKey));
+  const groups = new Set([...own.keys()].map((l) => l.stackIndex).filter((k) => layers.every((l) => l.stackIndex !== k || own.has(l))));
+  let out = sharedFill(layers, guides.filter((l) => !groups.has(l.group)), g, b, seed, colors, sampler, plan, own);
+  for (const [l, lg] of own) out = oneLayerFill(out, l, guides.filter((q) => q.group === l.stackIndex), lg, b, seed, sampler, plan);
+  return out;
+}
+
+const nextIndex = (layers) => Math.min(11, layers.reduce((m, l) => Math.max(m, l.layerIndex), -1) + 1);
+function addLayer(layers, layer) {
+  if (!layer.polylines.length) return;
+  const idx = nextIndex(layers);
+  const at = layers.findIndex((l) => l.layerIndex === idx);
+  if (at >= 0) layers[at] = { ...layers[at], polylines: [...layers[at].polylines, ...layer.polylines] };
+  else layers.push({ ...layer, layerIndex: idx });
+}
+
+/** Fyllet i ett lag med egne valg: med pennen til laget, eller på et eget lag i samme farge. */
+function oneLayerFill(all, layer, guides, g, b, seed, sampler, plan) {
+  if (!fillActive(g) || g.fillSource === 'own') return all;
+  const made = makeFills([layer], guides, g, b, seed, g.fillDensityVariation === 'image' ? sampler : null, plan);
+  if (!made) return all;
+  const lines = [...made.fills, ...made.holeFills];
+  const same = g.fillLayer !== 'own';
+  const out = all.map((l) => (l.layerIndex !== layer.layerIndex ? l : { ...l, polylines: [...(g.fillShow === 'fill' ? [] : l.polylines), ...(same ? lines : [])] }));
+  const { color, stackIndex, shapeArea, fillKey } = layer;
+  if (!same) for (const polylines of [made.fills, made.holeFills]) addLayer(out, { name: `Fyll ${nextIndex(out) + 1}`, color, stackIndex, shapeArea, fillKey, polylines });
+  return out;
+}
+
+/** Det felles fyllet, i lagene som ikke har sitt eget. */
+function sharedFill(all, guides, g, b, seed, colors, sampler, plan, skip) {
   // Mønsterets egne felt er allerede fylt (av mønsteret selv eller applyOwnFill)
-  if (!fillActive(g) || g.fillSource === 'own') return layers;
+  if (!fillActive(g) || g.fillSource === 'own') return all;
+  const layers = skip.size ? all.filter((l) => !skip.has(l)) : all;
+  const source = g.fillSource || 'closed';
+  const only = g.fillLayers && g.fillLayers !== 'all' && !isKnotSource(source) ? Number(g.fillLayers) - 1 : null;
+  const split = source === 'bandholes' && g.fillLayer === 'own';
+  const made = layers.length || !skip.size ? makeFills(layers, guides, g, b, seed, sampler, plan) : null;
+  if (!made) return all;
+  const { fills, holeFills } = made;
+  const show = g.fillShow;
+  let out = all;
+  if (show === 'fill') {
+    // Bare fyll: designet fjernes (på lagene som fylles)
+    out = all.map((l) => (!skip.has(l) && (only === null || l.layerIndex === only) ? { ...l, polylines: [] } : l));
+  }
+  if (!fills.length && !holeFills.length) return out;
+  if (g.fillLayer === 'own') {
+    const res = [...out];
+    const knots = [...new Set(guides.map((l) => l.group))];
+    const add = (name, polylines, part) => {
+      const idx = nextIndex(res);
+      addLayer(res, { name, color: colors[idx % colors.length] || '#111111', fillKey: split && knots.length === 1 ? `${knots[0]}:${part}` : 'all', polylines });
+    };
+    add(source === 'band' || split ? 'Fyll i båndet' : source === 'holes' ? 'Fyll mellom båndene' : 'Fyll', fills, 'band');
+    add('Fyll mellom båndene', holeFills, 'holes');
+    return res;
+  }
+  const target = only ?? (skip.size ? layers[0].layerIndex : 0);
+  const has = out.some((l) => l.layerIndex === target);
+  if (!has) return [...out, { layerIndex: target, name: 'Fyll', color: colors[target % colors.length] || '#111111', polylines: fills }];
+  return out.map((l) => (l.layerIndex === target ? { ...l, polylines: [...l.polylines, ...fills] } : l));
+}
+
+/** Finner områdene som skal fylles, og fyller dem. Null når det ikke er noe å fylle. */
+function makeFills(layers, guides, g, b, seed, sampler, plan) {
   const rng = createRng(hashSeed(seed, 8811));
   const noise = createNoise(hashSeed(seed, 8812));
   const source = g.fillSource || 'closed';
@@ -164,43 +233,34 @@ export function applyGlobalFill(input, g, b, seed = 1, colors = [], sampler = nu
     if (g.fillHoles === 'evenodd' && list.length) list = [{ rings: list.map((r) => r.rings[0]), area: list.reduce((s, r) => s + r.area, 0), cx: b.x + b.w / 2, cy: b.y + b.h / 2, many: true }];
     append(regions, list);
   }
-  if (!regions.length) return layers;
-  // Hvilke av områdene: alle, annenhver, tilfeldig andel, største eller minste
-  const chosen = chooseRegions(regions, g, rng);
-  const rule = regionRules(regions, g, b, rng);
+  if (!regions.length) return null;
   let budget = 400000;
-  chosen.forEach((r, i) => {
-    if (budget <= 0) return;
-    const { density, turn } = rule(r, i);
-    const angleDeg = (g.fillAngleDeg ?? 45) + turn;
-    const lines = regionFill(r.rings, fillOptions(g, { density, angleDeg }), g, sampler, rng, noise);
-    budget -= lines.length;
-    append(split && r.kind === 'holes' ? holeFills : fills, lines);
-  });
-  const show = g.fillShow;
-  let out = layers;
-  if (show === 'fill') {
-    // Bare fyll: designet fjernes (på lagene som fylles)
-    out = layers.map((l) => (only === null || l.layerIndex === only ? { ...l, polylines: [] } : l));
+  const fillAll = (list, lg, random, skip = () => false) => {
+    // Hvilke av områdene: alle, annenhver, tilfeldig andel, største eller minste
+    const chosen = chooseRegions(list, lg, random);
+    const rule = regionRules(list, lg, b, random);
+    chosen.forEach((r, i) => {
+      if (budget <= 0) return;
+      const { density, turn } = rule(r, i);
+      const angleDeg = (lg.fillAngleDeg ?? 45) + turn;
+      const lines = regionFill(r.rings, fillOptions(lg, { density, angleDeg }), lg, sampler, random, noise);
+      if (skip(r)) return; // regnes ut likevel, så resten får de samme tilfeldige tallene
+      budget -= lines.length;
+      append(split && r.kind === 'holes' ? holeFills : fills, lines);
+    });
+  };
+  // Båndet og rommene i en knute kan ha hvert sitt fyll
+  const parts = new Map();
+  if (plan) for (const r of regions) {
+    const own = r.kind ? plan.part(r.group, r.kind, g) : null;
+    if (!own) continue;
+    const key = `${r.group}:${r.kind}`;
+    if (!parts.has(key)) parts.set(key, { g: own, regions: [] });
+    parts.get(key).regions.push(r);
   }
-  if (!fills.length && !holeFills.length) return out;
-  if (g.fillLayer === 'own') {
-    const res = [...out];
-    const add = (name, polylines) => {
-      if (!polylines.length) return;
-      const idx = Math.min(11, res.reduce((m, l) => Math.max(m, l.layerIndex), -1) + 1);
-      const same = res.findIndex((l) => l.layerIndex === idx);
-      if (same >= 0) res[same] = { ...res[same], polylines: [...res[same].polylines, ...polylines] };
-      else res.push({ layerIndex: idx, name, color: colors[idx % colors.length] || '#111111', polylines });
-    };
-    add(source === 'band' || split ? 'Fyll i båndet' : source === 'holes' ? 'Fyll mellom båndene' : 'Fyll', fills);
-    add('Fyll mellom båndene', holeFills);
-    return res;
-  }
-  const target = only ?? 0;
-  const has = out.some((l) => l.layerIndex === target);
-  if (!has) return [...out, { layerIndex: target, name: 'Fyll', color: colors[target % colors.length] || '#111111', polylines: fills }];
-  return out.map((l) => (l.layerIndex === target ? { ...l, polylines: [...l.polylines, ...fills] } : l));
+  fillAll(regions, g, rng, (r) => parts.has(`${r.group}:${r.kind}`));
+  for (const part of parts.values()) fillAll(part.regions, part.g, createRng(hashSeed(seed, 8813)));
+  return { fills, holeFills };
 }
 
 /** Hvilke av områdene som fylles: alle, annenhver, tilfeldig andel, største eller minste. */
@@ -256,13 +316,13 @@ function regionFill(rings, opts, g, sampler, rng, noise) {
  * Mønsterets egne felt (fliser, ruter, figurer …) når noe i «Fyll og skravering» er endret: feltene
  * kommer som hjelpelinjer fra mønsteret (se core/ownFill.js) og fylles her, i laget mønsteret har valgt.
  */
-export function applyOwnFill(input, g, b, seed = 1, colors = [], sampler = null) {
+export function applyOwnFill(input, g, b, seed = 1, colors = [], sampler = null, plan = null) {
+  const gAt = (l) => plan?.of(l.fillKey) || g;
   const layers = input.filter((l) => l.guide !== 'own');
   const guides = input.filter((l) => l.guide === 'own');
   // Bare fyll: designet fjernes, og fyllet står igjen
-  const out = layers.map((l) => ({ ...l, polylines: g.fillShow === 'fill' && !l.guide ? [] : [...l.polylines] }));
-  const rng = createRng(hashSeed(seed, 8811));
-  const noise = createNoise(hashSeed(seed, 8812));
+  const bare = (l) => !l.guide && ownFillLinked(gAt(l)) && gAt(l).fillShow === 'fill';
+  const out = layers.map((l) => ({ ...l, polylines: bare(l) ? [] : [...l.polylines] }));
   const put = (region, lines) => {
     let res = lines;
     if (!region.fixed && region.post) res = region.post(res);
@@ -271,29 +331,38 @@ export function applyOwnFill(input, g, b, seed = 1, colors = [], sampler = null)
     if (!to) out.push((to = { ...region.target, color: region.target.color || colors[region.target.layerIndex % colors.length] || '#111111', polylines: [] }));
     for (const pl of res) for (const piece of clipPolyline(pl, b)) to.polylines.push(piece);
   };
-  const regions = [];
+  const groups = new Map([[g, []]]); // feltene samlet etter hvilket fyll laget har
   let last = null;
   for (const guide of guides) {
-    const r = ownRegion(guide, g);
+    const lg = gAt(guide.target);
+    const r = ownRegion(guide, lg);
     if (r.fixed) { put(r, r.lines); continue; }
-    if (!r.rings.length) continue;
+    // Laget har fått et annet fyll, eller ikke noe
+    if (!r.rings.length || !ownFillLinked(lg)) continue;
     const q = ringsBounds(r.rings);
-    const full = { ...r, area: Math.max(1e-6, Math.abs(r.rings.reduce((s, ring) => s + signedArea(ring), 0))), cx: q.x + q.w / 2, cy: q.y + q.h / 2, more: [] };
-    if (r.follow && last) last.more.push(full);
-    else regions.push((last = full));
-  }
-  const rule = regionRules(regions, g, b, rng);
-  let budget = 400000;
-  chooseRegions(regions, g, rng).forEach((r, i) => {
-    if (budget <= 0) return;
-    const { density, turn } = rule(r, i);
-    for (const part of [r, ...r.more]) {
-      const o = part.options;
-      const lines = part.special ? part.lines : regionFill(part.rings, { ...o, density, angleDeg: o.angleDeg + turn }, g, sampler, rng, noise);
-      budget -= lines.length;
-      put(part, lines);
+    const full = { ...r, g: lg, area: Math.max(1e-6, Math.abs(r.rings.reduce((s, ring) => s + signedArea(ring), 0))), cx: q.x + q.w / 2, cy: q.y + q.h / 2, more: [] };
+    if (r.follow && last?.g === lg) last.more.push(full);
+    else {
+      if (!groups.has(lg)) groups.set(lg, []);
+      groups.get(lg).push((last = full));
     }
-  });
+  }
+  let budget = 400000;
+  for (const [lg, regions] of groups) {
+    const rng = createRng(hashSeed(seed, 8811));
+    const noise = createNoise(hashSeed(seed, 8812));
+    const rule = regionRules(regions, lg, b, rng);
+    chooseRegions(regions, lg, rng).forEach((r, i) => {
+      if (budget <= 0) return;
+      const { density, turn } = rule(r, i);
+      for (const part of [r, ...r.more]) {
+        const o = part.options;
+        const lines = part.special ? part.lines : regionFill(part.rings, { ...o, density, angleDeg: o.angleDeg + turn }, lg, sampler, rng, noise);
+        budget -= lines.length;
+        put(part, lines);
+      }
+    });
+  }
   return out.filter((l) => l.guide || l.polylines.length || layers.some((q) => q.layerIndex === l.layerIndex)).sort((p, q) => (p.guide ? 1 : 0) - (q.guide ? 1 : 0) || p.layerIndex - q.layerIndex);
 }
 
@@ -318,7 +387,7 @@ function knotRegions(guides, source, b, g) {
       const kind = inBand ? 'band' : 'holes';
       // Rommet rundt hele knuten (som når ut til kanten av tegneområdet) er ikke et rom mellom båndene
       if (kind === 'holes' && r.touches) continue;
-      if (source === 'bandholes' || source === kind) out.push({ ...r, kind });
+      if (source === 'bandholes' || source === kind) out.push({ ...r, kind, group });
     }
   }
   return out;

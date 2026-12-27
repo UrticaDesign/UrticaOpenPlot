@@ -6,7 +6,7 @@
 // tilfeldig fyll av felt, og fyllets tetthet/vinkel kan variere over arket.
 
 import { clipPolyline } from '../core/clipper.js';
-import { patternFill, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
+import { patternFill, FILL_PATTERNS, FILL_LABELS, MIXED_FILLS } from '../core/fillEngine.js';
 import { ownFiller } from '../core/ownFill.js';
 
 const STYLE_LABELS = {
@@ -30,14 +30,14 @@ export const meta = {
     { key: 'tileSizeMm', label: 'Flisstørrelse (mm)', type: 'range', min: 3, max: 40, step: 0.5, default: 10 },
     { key: 'style', label: 'Stil', type: 'select', options: Object.keys(STYLE_LABELS), labels: STYLE_LABELS, default: 'concentric-arcs' },
     { key: 'concentricCount', label: 'Antall buer per hjørne', type: 'range', min: 1, max: 8, step: 1, default: 3, showIf: { style: ['concentric-arcs', 'multi-scale'] } },
-    { key: 'arcSegments', label: 'Punkter per bue', type: 'range', min: 6, max: 32, step: 1, default: 12, showIf: { style: ARC_STYLES } },
+    { key: 'arcSegments', label: 'Punktavstand (fin ← → grov; % av buen)', type: 'range', flip: 100, min: 6, max: 32, step: 1, default: 12, showIf: { style: ARC_STYLES } },
     { key: 'multiScaleLevels', label: 'Flerskala: nivåer', type: 'range', min: 1, max: 3, step: 1, default: 2, showIf: { style: 'multi-scale' } },
     { key: 'crossShare', label: 'Andel kryss-fliser', type: 'range', min: 0, max: 1, step: 0.01, default: 0.3, showIf: { style: ['arcs-crosses', 'hex-arcs', 'mixed'] } },
     { key: 'weaveGapMm', label: 'Vev: luke der linjer krysser (mm, 0 = ingen)', type: 'range', min: 0, max: 4, step: 0.1, default: 1.2, showIf: { style: ['arcs-crosses', 'hex-arcs', 'mixed'] } },
     { key: 'doubleGapPct', label: 'Doble diagonaler: avstand (% av flisen)', type: 'range', min: 5, max: 45, step: 1, default: 20, showIf: { style: 'double-diagonals' } },
     { key: 'orientationBias', label: 'Skjevhet i orienteringen', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },
     { key: 'noiseControlled', label: 'Styr orienteringen med støy', type: 'checkbox', default: false },
-    { key: 'noiseScale', label: 'Støyskala', type: 'range', min: 0.005, max: 0.2, step: 0.005, default: 0.04, showIf: { noiseControlled: true } },
+    { key: 'noiseScale', label: 'Formstørrelse (små ← → store; mm)', type: 'range', flip: 1, min: 0.005, max: 0.2, step: 0.005, default: 0.04, showIf: { noiseControlled: true } },
     { key: 'hatchSpacingMm', label: 'Skravering: avstand (mm)', type: 'range', min: 0.5, max: 3, step: 0.05, default: 1, showIf: { style: 'triangular' } },
     { type: 'heading', label: 'Fyll' },
     { key: 'fillMode', label: 'Fyll', type: 'select', options: ['none', 'two-color', 'random'], labels: { none: 'Ingen fyll', 'two-color': 'Tofarge (følger mønsteret)', random: 'Tilfeldige felt' }, default: 'none' },
@@ -255,7 +255,7 @@ export function generate(ctx) {
       let ang = (p.fillAngleDeg * Math.PI) / 180;
       if (p.fillAngleFollows) ang += r.angle;
       if (p.fillAngleJitterDeg) ang += rng.range(-1, 1) * (p.fillAngleJitterDeg * Math.PI) / 180;
-      const pat = p.fillPattern === 'mixed' ? rng.pick(FILL_PATTERNS) : p.fillPattern;
+      const pat = p.fillPattern === 'mixed' ? rng.pick(MIXED_FILLS) : p.fillPattern;
       own.fill({ to: fill, layer: p.separateLayers ? 3 : 0, name: p.separateLayers ? 'Fyll' : 'Truchet', rings: [r.poly], pattern: pat, spacing: sp, angle: ang, extra: { insetMm: 0.25 }, draw: () => patternFill(r.poly, pat, sp, ang, rng, noise, { insetMm: 0.25 }) });
     }
   }

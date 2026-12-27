@@ -4,6 +4,7 @@ import { runPipeline, multiUpCells } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { changeField, changeable, seriesStep } from '../core/series.js';
+import { formatShown, toShown } from '../core/sliderScale.js';
 
 const draw = (id, globals, params = {}) => {
   const generator = getGenerator(id);
@@ -62,4 +63,15 @@ test('en innstilling endres gradvis, og to innstillinger gir alle blandingene', 
   assert.ok(changeable(entries[0]).every((d) => d.type === 'range'));
   const sheet = draw('noodles', { series: 'change', uiLang: 'en' });
   assert.ok(sheet.layers.some((l) => l.name === 'Etiketter' && l.polylines.length));
+});
+
+test('gradvis endring følger skyveren i panelet når tallet vises snudd', () => {
+  const g = getGenerator('tenPrint');
+  const def = g.meta.params.find((d) => d.key === 'noiseScale');
+  const entries = [{ generator: g, params: { ...defaultParams(g), noiseControlled: true } }];
+  const globals = { ...defaultGlobals(), series: 'change', seriesKeyA: 'noiseScale' };
+  const steps = [0, 1, 2].map((k) => seriesStep(globals, entries, k, 3));
+  const shown = steps.map((s) => toShown(def, s.entries[0].params.noiseScale));
+  assert.ok(shown[0] < shown[1] && shown[1] < shown[2], shown.join());
+  assert.match(steps[0].label, new RegExp(` ${formatShown(def, steps[0].entries[0].params.noiseScale).replace('.', '\\.')}$`));
 });

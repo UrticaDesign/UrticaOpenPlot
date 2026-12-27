@@ -34,7 +34,7 @@ export const meta = {
     { key: 'tileTurn', label: 'Flisene vendes', type: 'select', options: ['random', 'form', 'checker'], labels: { random: 'Tilfeldig', form: 'Etter formene i bildet', checker: 'Annenhver' }, default: 'random', showIf: truchet },
     { key: 'lineMm', label: 'Avstand mellom linjene der det er mørkest (mm)', type: 'range', min: 0.3, max: 5, step: 0.05, default: 0.6 },
     { key: 'gridAngleDeg', label: 'Rutenettets vinkel (°)', type: 'range', min: 0, max: 90, step: 1, default: 0 },
-    { key: 'toneCurve', label: 'Midttoner (lysere ← → mørkere)', reverse: true, type: 'range', min: 0.1, max: 5, step: 0.01, default: 1 },
+    { key: 'toneCurve', label: 'Midttoner (mørkere ← → lysere)', type: 'range', min: 0.1, max: 5, step: 0.01, default: 1 },
     { key: 'whiteThreshold', label: 'Hvitt under (mørkhet)', type: 'range', min: 0, max: 0.5, step: 0.005, default: 0.05 },
     { type: 'heading', label: 'Trykkfarger' },
     ...printParams(),

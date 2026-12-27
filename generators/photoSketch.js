@@ -73,8 +73,8 @@ export const meta = {
 
     { type: 'heading', label: 'Konturpass' },
     { key: 'edgeMethod', label: 'Kantmetode', type: 'select', options: ['dog', 'canny', 'sobel'], labels: { dog: 'DoG (tegnede linjer)', canny: 'Canny (rene kanter)', sobel: 'Sobel' }, default: base.edgeMethod, showIf: { enableOutlinePass: true } },
-    { key: 'edgeSensitivity', label: 'Følsomhet', type: 'range', min: 0.05, max: 1, step: 0.01, default: base.edgeSensitivity, showIf: { enableOutlinePass: true } },
-    { key: 'edgeDetailBlurPx', label: 'Detaljnivå (færre ← → flere detaljer)', reverse: true, type: 'range', min: 0.5, max: 10, step: 0.05, default: base.edgeDetailBlurPx, showIf: { enableOutlinePass: true } },
+    { key: 'edgeSensitivity', label: 'Svake kanter (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0.05, max: 1, step: 0.01, default: base.edgeSensitivity, showIf: { enableOutlinePass: true } },
+    { key: 'edgeDetailBlurPx', label: 'Detaljnivå (flere ← → færre detaljer)', type: 'range', min: 0.5, max: 10, step: 0.05, default: base.edgeDetailBlurPx, showIf: { enableOutlinePass: true } },
     { key: 'traceResolutionMm', label: 'Sporingsoppløsning (mm)', type: 'range', min: 0.2, max: 1, step: 0.01, default: base.traceResolutionMm, showIf: { enableOutlinePass: true } },
     { key: 'outlinePasses', label: 'Antall strøk per linje', type: 'range', min: 1, max: 3, step: 1, default: base.outlinePasses, showIf: { enableOutlinePass: true } },
     { key: 'outlineOvershootMm', label: 'Overshoot (mm)', type: 'range', min: 0, max: 5, step: 0.1, default: base.outlineOvershootMm, showIf: { enableOutlinePass: true } },
@@ -101,7 +101,7 @@ export const meta = {
     { key: 'focusCenterY', label: 'Fokuspunkt loddrett (0 = topp, 1 = bunn)', type: 'range', min: 0, max: 1, step: 0.01, default: base.focusCenterY, showIf: { enableDetailPass: true } },
     { key: 'focusRadiusRatio', label: 'Fokusområdets størrelse', type: 'range', min: 0.05, max: 1.5, step: 0.01, default: base.focusRadiusRatio, showIf: { enableDetailPass: true } },
     { key: 'vignetteFade', label: 'Uttoning utenfor fokus', type: 'range', min: 0, max: 1, step: 0.01, default: base.vignetteFade, showIf: { enableDetailPass: true } },
-    { key: 'detailBoost', label: 'Ekstra detaljer i fokus', type: 'range', min: 0, max: 1, step: 0.01, default: base.detailBoost, showIf: { enableDetailPass: true } },
+    { key: 'detailBoost', label: 'Detaljer i fokus (flest ← → som ellers)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: base.detailBoost, showIf: { enableDetailPass: true } },
 
     { type: 'heading', label: 'Håndtegnet uttrykk' },
     { key: 'handJitterMm', label: 'Håndskjelving (mm)', type: 'range', min: 0, max: 2.5, step: 0.05, default: base.handJitterMm },

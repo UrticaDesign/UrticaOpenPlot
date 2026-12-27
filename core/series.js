@@ -3,6 +3,7 @@
 
 import { BASIC_FIELDS } from './basicFields.js';
 import { isRelevant } from './relevance.js';
+import { formatShown, sliderScale } from './sliderScale.js';
 import { t } from './i18n.js';
 import { textPolylines, textWidth } from './strokeFont.js';
 
@@ -49,6 +50,12 @@ export function changeField(entries, key, fallback = true) {
   return def ? { at: 0, def } : null;
 }
 const valueAt = (def, fromPct, toPct, t) => {
+  if (def.flip) {
+    // Samme vei og samme skala som skyveren i panelet
+    const { min, max, fromPos } = sliderScale(def);
+    const v = fromPos(min + ((max - min) * (fromPct + (toPct - fromPct) * t)) / 100);
+    return Math.max(def.min, Math.min(def.max, v));
+  }
   const v = def.min + ((def.max - def.min) * (fromPct + (toPct - fromPct) * t)) / 100;
   const step = def.step || 1;
   return Number(Math.max(def.min, Math.min(def.max, def.min + Math.round((v - def.min) / step) * step)).toFixed(4));
@@ -74,7 +81,7 @@ function changeStep(g, entries, k, n, progress) {
   const put = ({ at, def }, from, to, t01) => {
     const v = valueAt(def, from, to, t01);
     out[at] = { ...out[at], params: { ...out[at].params, [def.key]: v } };
-    label.push(`${shortName(def, lang)} ${v}`);
+    label.push(`${shortName(def, lang)} ${def.flip ? formatShown(def, v) : v}`);
   };
   put(a, g.seriesFromA ?? 10, g.seriesToA ?? 90, ta);
   if (b) put(b, g.seriesFromB ?? 10, g.seriesToB ?? 90, tb);
@@ -90,7 +97,7 @@ const choices = (def) => def.options.filter((o) => o !== 'mixed');
 export function seriesGrid(g, entries, b) {
   if (!seriesOn(g) || (g.multiUpLayout || 'grid') !== 'grid' || (g.multiUpCols ?? 1) * (g.multiUpRows ?? 1) > 1) return g;
   const role = entries.map((e) => roleOf(e, g.series)).find(Boolean);
-  const n = g.series === 'change' ? (changeField(entries, g.seriesKeyB, false) ? 16 : 9) : role?.type === 'select' ? Math.min(12, choices(role).length) : 6;
+  const n = g.series === 'change' ? (changeField(entries, g.seriesKeyB, false) ? 16 : 9) : role?.type === 'select' ? Math.min(12, choices(role).length) : role?.labels ? Math.min(12, role.values.length) : 6;
   // Rutene skal ha omtrent samme form som arket, og ingen rader skal stå tomme
   let best = null;
   for (let cols = 1; cols <= n; cols++) {
