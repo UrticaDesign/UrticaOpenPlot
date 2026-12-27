@@ -8625,4 +8625,6 @@ export const KEYS = [
 "Eytons spoveskjelett",
 "Thomas Campbell Eyton: «Osteologia avium» (#), bind #, plansjen «Limosa rufa». Skannet av Smithsonian Libraries for Biodiversity Heritage Library og merket «Not in copyright». Strekene er sporet fra skannet. Et lite bilde av plansjen følger med programmet og kan vises bak tegningen.",
 "GBIF: «Limosa rufa» på Eytons plansje heter i dag Limosa lapponica, lappspove.",
+"Strekene inni motivet",
+"Uten dem tegnes bare omrisset, som en silhuett.",
 ];

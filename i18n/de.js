@@ -8624,4 +8624,6 @@ export const DE = [
 "Eytons Pfuhlschnepfenskelett",
 "Thomas Campbell Eyton: „Osteologia avium“ (#), Band #, die Tafel „Limosa rufa“. Gescannt von den Smithsonian Libraries für die Biodiversity Heritage Library und als „Not in copyright“ gekennzeichnet. Die Striche sind vom Scan nachgezogen. Ein kleines Bild der Tafel wird mit dem Programm geliefert und kann hinter der Zeichnung gezeigt werden.",
 "GBIF: „Limosa rufa“ auf Eytons Tafel heißt heute Limosa lapponica, Pfuhlschnepfe.",
+"Die Striche im Motiv",
+"Ohne sie wird nur der Umriss gezeichnet, als Silhouette.",
 ];

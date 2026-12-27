@@ -8624,4 +8624,6 @@ export const EN = [
 "Eyton’s godwit skeleton",
 "Thomas Campbell Eyton: “Osteologia avium” (#), volume #, the plate “Limosa rufa”. Scanned by Smithsonian Libraries for the Biodiversity Heritage Library and marked “Not in copyright”. The lines are traced from the scan. A small picture of the plate comes with the program and can be shown behind the drawing.",
 "GBIF: “Limosa rufa” on Eyton’s plate is now called Limosa lapponica, the bar-tailed godwit.",
+"The lines inside the motif",
+"Without them only the outline is drawn, as a silhouette.",
 ];

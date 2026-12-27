@@ -63,6 +63,7 @@ export const meta = {
     },
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
     { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
+    { key: 'plateStrokes', label: 'Strekene inni motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0 && p.plateOutline !== false, help: 'Uten dem tegnes bare omrisset, som en silhuett.' },
   ],
 };
 
@@ -97,14 +98,15 @@ export function generate({ boundsMm: b, params: p }) {
   const least = ((SHORTEST[p.detail] ?? SHORTEST[2]) / 1000) * Math.max(d.w, d.h);
   const strokes = [...d.lines, ...d.rays];
   const len = strokeLengths(motif, strokes);
-  const lines = strokes.filter((_, i) => len[i] >= least).map(place);
+  const hasOutline = p.plateOutline !== false && d.outline.length > 0;
+  const lines = hasOutline && p.plateStrokes === false ? [] : strokes.filter((_, i) => len[i] >= least).map(place);
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
   // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene
   const plate = { src: plateImage(motif), corners: [[x0, y0], [x0 + d.w * k, y0], [x0, y0 + d.h * k]] };
-  const outline = p.plateOutline !== false ? d.outline.map(place) : [];
+  const outline = hasOutline ? d.outline.map(place) : [];
   if (!outline.length) return [{ layerIndex: 0, name: 'Streker fra plansjen', color: '#111111', polylines: lines, plate }];
   return [
     { layerIndex: 0, name: 'Omriss', color: '#111111', polylines: outline, plate },
     { layerIndex: 1, name: 'Streker fra plansjen', color: '#111111', polylines: lines },
-  ];
+  ].filter((l) => l.layerIndex === 0 || l.polylines.length);
 }

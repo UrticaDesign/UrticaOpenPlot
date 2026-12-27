@@ -8624,4 +8624,6 @@ export const DA = [
 "Eytons kobbersneppeskelet",
 "Thomas Campbell Eyton: «Osteologia avium» (#), bind #, planchen «Limosa rufa». Skannet af Smithsonian Libraries for Biodiversity Heritage Library og mærket «Not in copyright». Stregerne er sporet fra skanningen. Et lille billede af planchen følger med programmet og kan vises bag tegningen.",
 "GBIF: «Limosa rufa» på Eytons planche hedder i dag Limosa lapponica, lille kobbersneppe.",
+"Stregerne inde i motivet",
+"Uden dem tegnes kun omridset, som en silhuet.",
 ];
