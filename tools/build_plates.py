@@ -44,6 +44,10 @@ PLATES = {
     'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(128, 345, 680, 1180), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
     'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
     'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
+    'rhaphidococcus': dict(source='radiolarien-13', scan=('dieradiolarienrh00haec', 56), kind='key', crop=(150, 2135, 1260, 3240), clean=True, open=0, low=8, pores=16, dots=True, skip=[(520, 65, 585, 125), (370, 0, 462, 120)]),
+    'cladococcus': dict(source='radiolarien-13', scan=('dieradiolarienrh00haec', 56), kind='key', crop=(1290, 2130, 2400, 3240), clean=True, open=0, low=8, pores=16, skip=[(515, 55, 580, 115), (0, 0, 200, 170)]),
+    'eucecryphalusTop': dict(source='radiolarien-5', scan=('dieradiolarienrh00haec', 26), kind='key', crop=(160, 2350, 1040, 3210), clean=True, open=0, low=8, pores=16, skip=[(65, 85, 135, 135)]),
+    'eucecryphalus': dict(source='radiolarien-5', scan=('dieradiolarienrh00haec', 26), kind='key', crop=(190, 745, 1060, 1160), clean=True, open=0, low=8, pores=16),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 3848), shade=True, clean=True, skip=[(226, 570, 277, 620), (150, 0, 196, 48)]),
 }
 
@@ -98,7 +102,9 @@ def build_clean(pid, cfg, scans, root, up=3, high=45):
     d, hat = ink_flat(small, up)
     ink = morphology.remove_small_objects(filters.apply_hysteresis_threshold(ndi.gaussian_filter(d, 0.5), low, high), max_size=16)
     # Skallet: flaten strekene lukker inne. Tynne utstikkere (nabofigurens nåler) forsvinner i åpningen.
-    solid = ndi.binary_opening(ndi.binary_fill_holes(ndi.binary_closing(np.pad(ink, 60), iterations=30)[60:-60, 60:-60]), iterations=cfg.get('open', 17))
+    solid = ndi.binary_fill_holes(ndi.binary_closing(np.pad(ink, 60), iterations=30)[60:-60, 60:-60])
+    if cfg.get('open', 17):  # 0 = behold også tynne pigger
+        solid = ndi.binary_opening(solid, iterations=cfg.get('open', 17))
     lab, n = ndi.label(solid)
     shell = lab == 1 + int(np.argmax(ndi.sum(solid, lab, range(1, n + 1))))
     keep = ndi.binary_dilation(shell, iterations=5)

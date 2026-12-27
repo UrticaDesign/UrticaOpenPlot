@@ -8978,4 +8978,11 @@ export const EN = [
 "On Haeckel’s line sheet the ribs of Amphicoryna are only light areas without a line. That is why they are not drawn. The radiolarians have a choice for continuous lines: the outer outline is then drawn as one whole line along the edge of the shell in the scan, and rings that are almost closed are closed.",
 "Shadow as dots",
 "The dots lie where the original is dark, denser the darker it is, the way stippling with a pen is done. They are in a layer of their own. Use a thin pen.",
+"Eucecryphalus gegenbauri (Haeckel #, plate V, fig. #)",
+"Eucecryphalus gegenbauri seen from above (Haeckel #, plate V, fig. #)",
+"Rhaphidococcus simplex, the name on the plate (Haeckel #, plate XIII, fig. #)",
+"Cladococcus bifurcus, the name on the plate (Haeckel #, plate XIII, fig. #)",
+"From the same atlas by Haeckel (#), traced in the same way: plate V, figs. # and #, “Eucecryphalus Gegenbauri”, and plate XIII, fig. # “Rhaphidococcus simplex” and fig. # “Cladococcus bifurcus”. Engraved in copper by Wagenschieber. Eucecryphalus gegenbauri is still the name today according to GBIF. For the other two no newer name was found in WoRMS or GBIF, so the name on the plate is used.",
+"Haeckel’s plate XIII in the Internet Archive.",
+"GBIF: Eucecryphalus gegenbauri.",
 ];

@@ -8978,4 +8978,11 @@ export const DE = [
 "Auf Haeckels Strichblatt sind die Rippen von Amphicoryna nur helle Flächen ohne Strich. Deshalb sind sie nicht gezeichnet. Die Radiolarien haben eine Wahl für zusammenhängende Linien: Dann wird der äußere Umriss als ein ganzer Strich entlang der Kante der Schale im Scan gezeichnet, und fast geschlossene Ringe werden geschlossen.",
 "Schatten als Punkte",
 "Die Punkte liegen dort, wo das Original dunkel ist, dichter je dunkler, so wie mit der Feder gepunktet wird. Sie liegen in einer eigenen Ebene. Verwende einen dünnen Stift.",
+"Eucecryphalus gegenbauri (Haeckel #, Tafel V, Fig. #)",
+"Eucecryphalus gegenbauri von oben gesehen (Haeckel #, Tafel V, Fig. #)",
+"Rhaphidococcus simplex, der Name auf der Tafel (Haeckel #, Tafel XIII, Fig. #)",
+"Cladococcus bifurcus, der Name auf der Tafel (Haeckel #, Tafel XIII, Fig. #)",
+"Aus demselben Atlas von Haeckel (#), auf dieselbe Weise abgepaust: Tafel V, Fig. # und #, „Eucecryphalus Gegenbauri“, und Tafel XIII, Fig. # „Rhaphidococcus simplex“ und Fig. # „Cladococcus bifurcus“. In Kupfer gestochen von Wagenschieber. Eucecryphalus gegenbauri ist laut GBIF auch heute der Name. Für die beiden anderen wurde in WoRMS und GBIF kein neuerer Name gefunden, daher wird der Name auf der Tafel verwendet.",
+"Haeckels Tafel XIII im Internet Archive.",
+"GBIF: Eucecryphalus gegenbauri.",
 ];

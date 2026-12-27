@@ -8978,4 +8978,11 @@ export const DA = [
 "På Haeckels stregark er ribberne på Amphicoryna kun lyse felter uden streg. Derfor er de ikke tegnet. Radiolarierne har et valg for sammenhængende linjer: så tegnes det ydre omrids som én hel streg langs kanten af skallen i skanningen, og ringe, der næsten er lukkede, lukkes.",
 "Skygge som prikker",
 "Prikkerne ligger, hvor originalen er mørk, tættere jo mørkere, sådan som prikketegning med pen laves. De ligger i deres eget lag. Brug en tynd pen.",
+"Eucecryphalus gegenbauri (Haeckel #, tavle V, fig. #)",
+"Eucecryphalus gegenbauri set ovenfra (Haeckel #, tavle V, fig. #)",
+"Rhaphidococcus simplex, navnet på planchen (Haeckel #, tavle XIII, fig. #)",
+"Cladococcus bifurcus, navnet på planchen (Haeckel #, tavle XIII, fig. #)",
+"Fra samme atlas af Haeckel (#), sporet på samme måde: tavle V, fig. # og #, «Eucecryphalus Gegenbauri», og tavle XIII, fig. # «Rhaphidococcus simplex» og fig. # «Cladococcus bifurcus». Stukket i kobber af Wagenschieber. Eucecryphalus gegenbauri er også navnet i dag ifølge GBIF. For de to andre blev der ikke fundet noget nyere navn i WoRMS eller GBIF, så navnet på tavlen er brugt.",
+"Haeckels tavle XIII i Internet Archive.",
+"GBIF: Eucecryphalus gegenbauri.",
 ];
