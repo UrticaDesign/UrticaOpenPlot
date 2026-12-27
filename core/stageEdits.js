@@ -96,6 +96,7 @@ export const STAGE_ITEMS = [
   { id: 'frame', name: 'Ramme', layer: ['Ramme', 'Ramme (bare på skjermen)'], on: on('showFrame'), off: off('showFrame'), open: 'showFrame' },
   { id: 'signature', name: 'Signatur', layer: ['Signatur'], on: on('showSignature'), off: off('showSignature'), open: 'showSignature' },
   { id: 'seriesLabels', name: 'Etiketter', layer: ['Etiketter'], on: null, off: off('seriesLabels'), open: 'seriesLabels' },
+  { id: 'handGuides', name: 'Hjelpestreker', layer: ['Hjelpestreker'], on: null, off: () => ({ handGuides: false, handGuidesOff: true }), open: 'handGuides' },
   { id: 'cutMarks', name: 'Skjæremerker', layer: ['Skjæremerker'], on: null, off: off('cutMarks'), open: 'cutMarks' },
   { id: 'registration', name: 'Registreringsmerker', on: on('registrationMarks'), off: off('registrationMarks'), open: 'registrationMarks' },
   { id: 'cropMarks', name: 'Beskjæringsmerker', layer: ['Merker'], on: on('cropMarksOn'), off: off('cropMarksOn'), open: 'cropMarksOn' },

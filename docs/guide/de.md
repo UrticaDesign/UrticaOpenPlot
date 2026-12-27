@@ -560,13 +560,40 @@ Unter [[Harmoniske proporsjoner]] kannst du die Zeichnung nach dem Goldenen Schn
 
 Du kannst eine eigene Form aus einer SVG-Datei oder einem Bild verwenden. Eine schwarze Form auf weißem Hintergrund funktioniert am besten. [[Mange former på arket]] ergibt ein Raster oder eine Streuung von Formen.
 
+### Es handgezeichnet aussehen lassen {#handtegnet}
+
+[[Håndtegnet uttrykk]] ist ein eigenes Modul im Panel. Es wirkt auf alles, was gezeichnet wird, egal mit welchem Algorithmus: Muster, Füllung, Schatten, Text und Rahmen.
+
+1. Öffne [[Velg hånd]] und wähle unter [[Tegnet med]].
+2. Passe [[Hvor håndtegnet (%)]] an. [[Variant av hånden]] zeichnet dieselben Striche etwas anders, und [[🎲 Overrask meg]] mischt zwei Hände.
+3. Unter [[🛠 Alle innstillinger]] lässt sich alles einzeln anpassen.
+
+| Hand | So werden die Striche |
+|---|---|
+| [[Rolig hånd]] | Leben ein wenig, und die Ecken treffen sich fast |
+| [[Rask skisse]] | Laufen über die Ecken hinaus, und viele werden zweimal gezeichnet |
+| [[Leken og løs]] | Schwingen, haben Luft, wo der Stift abhebt, und hier und da einen Kringel |
+| [[Arkitektskisse]] | Gerade, kreuzen sich an den Ecken, mit dünnen Hilfsstrichen in einer eigenen Ebene |
+| [[Rask gest]] | Runde Ecken, weniger Details und ein Haken, wo der Stift abhebt |
+| [[Barnetegning]] | Große Schwünge und Formen, die nicht ganz aufgehen |
+| [[Skjelvende hånd]] | Dichtes, feines Zittern und kurze Striche |
+| [[Fjærpenn og blekk]] | In der Strichmitte am breitesten |
+
+Die anderen Teile des Moduls sind [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] und [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kann alles sein, nur die Striche oder nur Füllung und Schatten. Mit [[Hvor det er løsest]] kann die Zeichnung über das Blatt von präzise zu locker übergehen.
+
+Liegen mehrere Zeichnungen übereinander, kann jede ihre eigene Hand bekommen. Wähle sie in der Liste der Ebenen.
+
+Lockere, offene Schatten wählst du getrennt. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] und [[Lekne løkker og krøller]] findest du sowohl unter [[Skyggelegging]] in den Naturmustern als auch unter [[Fyllmønster]] in [[Fyll og skravering]].
+
+> Schnelle Skizze und Feder brauchen mehr Tinte und mehr Zeit, weil viele Striche zweimal gezeichnet werden. Nimm [[Rolig hånd]] oder [[Av]], wenn die Linien geschnitten werden oder genau zusammenpassen sollen.
+
 ### Die Striche verändern {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] wirkt bei allen Algorithmen.
 
 | Du möchtest | Nimm |
 |---|---|
-| Eine handgezeichnete Wirkung | Handzittern oder Rauschen unter [[Forstyrrelse 1]] |
+| Eine handgezeichnete Wirkung | [[Håndtegnet uttrykk]] |
 | Die ganze Zeichnung verbiegen | Wellen, Wirbel, Linse oder Ringe im Wasser |
 | Scharfe Ecken abrunden | [[Avrunding av hjørner]] |
 | Eine dickere Linie, als der Stift ergibt | [[Tykkere strek]] |

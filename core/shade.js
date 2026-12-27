@@ -5,6 +5,7 @@
 // Et legeme er { box: { x, y, w, h }, facing(x, y) → { n: [x, y, z], z, id, hollow } | null } i mm på arket.
 
 import { darkness, isLit, lightFrom } from './light.js';
+import { LOOSE_GAP, isLoose, loosen } from './looseStrokes.js';
 import { resample, simplify } from './polyline.js';
 import { createRng } from './prng.js';
 
@@ -85,6 +86,15 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
       const q = facing(u, v);
       if (q && dice < (dark(q) - 0.2) * 1.25) out.push([[u, v], [u + 0.3 * Math.cos(a), v + 0.3 * Math.sin(a)]]);
     }
+  } else if (isLoose(p.shade)) {
+    // Færre linjer, som så løses opp i strøk, sikksakk eller løkker
+    const lines = hatch(g, facing, { angle: (p.shadeAngleDeg * Math.PI) / 180, bulge: 0.75, sp: sp * LOOSE_GAP[p.shade], low, tone: dark });
+    const inside = (x, y) => !!facing(x, y);
+    const tone = (x, y) => {
+      const q = facing(x, y);
+      return q ? dark(q) : 0.5;
+    };
+    for (const pl of loosen(lines, { style: p.shade, sp, rand: () => rng.random(), inside, tone })) out.push(simplify(pl, 0.03));
   } else {
     const main = (p.shadeAngleDeg * Math.PI) / 180;
     out.push(...hatch(g, facing, { angle: main, bulge: p.shade === 'straight' ? 0 : 0.75, sp, low, tone: dark }));
@@ -105,13 +115,15 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
     };
     const angle = p.shade === 'dots' ? 0 : (p.shadeAngleDeg * Math.PI) / 180;
     const [c, s] = [Math.cos(angle), Math.sin(angle)];
-    const gap = sp * (2 / clamp(power, 0.4, 2));
+    const free = isLoose(p.shade);
+    const gap = sp * (2 / clamp(power, 0.4, 2)) * (free ? LOOSE_GAP[p.shade] * 0.75 : 1);
+    const cast = [];
     const corners = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]];
     const [us, vs] = [corners.map(([x, y]) => x * c + y * s), corners.map(([x, y]) => -x * s + y * c)];
     for (let v = Math.ceil(Math.min(...vs) / gap) * gap; v < Math.max(...vs); v += gap) {
       let from = null;
       const put = (u) => {
-        if (from !== null && u - from > 0.8) out.push([[from * c - v * s, from * s + v * c], [u * c - v * s, u * s + v * c]]);
+        if (from !== null && u - from > 0.8) cast.push([[from * c - v * s, from * s + v * c], [u * c - v * s, u * s + v * c]]);
         from = null;
       };
       for (let u = Math.min(...us); u <= Math.max(...us) + cell; u += cell * 0.7) {
@@ -120,6 +132,7 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
       }
       put(Math.max(...us));
     }
+    out.push(...(free ? loosen(cast, { style: p.shade, sp: gap / LOOSE_GAP[p.shade], rand: () => rng.random(), inside: covered }).map((pl) => simplify(pl, 0.03)) : cast));
   }
   return out;
 }

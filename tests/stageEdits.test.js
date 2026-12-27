@@ -104,7 +104,7 @@ test('hver ting i listen har et felt å endre den i, og verdier som slår den av
   const defs = new Map([...GLOBAL_SECTIONS.flatMap((s) => s.params), ...MAP_SECTION.params].filter((d) => d.key).map((d) => [d.key, d]));
   for (const it of STAGE_ITEMS) {
     assert.ok(defs.has(it.open), `${it.id}: ${it.open}`);
-    for (const k of Object.keys(it.off())) assert.ok(defs.has(k) || k === 'invert', `${it.id}: ${k}`);
+    for (const k of Object.keys(it.off())) assert.ok(defs.has(k) || ['invert', 'handGuidesOff'].includes(k), `${it.id}: ${k}`);
     for (const lang of ['en', 'de']) assert.ok(t(it.name, lang) !== it.name || ['Signatur', 'QR-kode', 'Nordpil'].some((w) => it.name.startsWith(w)), `${it.id} mangler på ${lang}`);
     if (it.on) assert.equal(it.on({ ...defaultGlobals(), ...it.off() }), false, it.id);
   }
@@ -112,11 +112,25 @@ test('hver ting i listen har et felt å endre den i, og verdier som slår den av
 
 test('alle lag som ikke kommer fra et mønster, finnes i listen', () => {
   const named = new Set(STAGE_ITEMS.flatMap((it) => it.layer || []));
-  const src = ['pipeline.js', 'strokeEffects.js', 'globalFill.js'].map((f) => readFileSync(new URL(`../core/${f}`, import.meta.url), 'utf8')).join('\n');
+  const src = ['pipeline.js', 'strokeEffects.js', 'globalFill.js', 'handDrawn.js'].map((f) => readFileSync(new URL(`../core/${f}`, import.meta.url), 'utf8')).join('\n');
   for (const [, name] of src.matchAll(/(?:push|extraLayer|add)\([^\n]*?name: '([^']+)'/g)) assert.ok(named.has(name), name);
   const g = globals({ showFrame: true, showSignature: true, signatureText: 'U', cropMarksOn: true, shapeType: 'circle', shapeOutlineLayer: 'own', fillShow: 'both', fillLayer: 'own' });
   const r = run([squares()], g);
   for (const l of r.layers) assert.ok(/^\d+:\d+$/.test(l.fillKey || '') || itemsOfLayer(l, g).length, l.name);
   assert.deepEqual(stageItemsNow(g, r.layers).map((it) => it.id).filter((id) => ['fill', 'shapeOutline', 'frame', 'signature', 'cropMarks'].includes(id)), ['fill', 'shapeOutline', 'frame', 'signature', 'cropMarks']);
   assert.ok(smallestAt([{ rings: [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]], area: 81 }], 4, 4));
+});
+
+test('med hånden på kan kanten rundt formen velges for seg, og hjelpestrekene tas bort', () => {
+  const g = globals({ handStyle: 'sketch', handAmount: 100, shapeType: 'circle', shapeOutline: 'single', ...RAW });
+  const r = run([squares()], g);
+  const drawn = new Set(r.layers.flatMap((l) => l.polylines).map((pl) => JSON.stringify(pl[0])));
+  const edge = r.itemLines.find((it) => it.id === 'shapeOutline');
+  assert.ok(edge && edge.polylines.some((pl) => drawn.has(JSON.stringify(pl[0]))), 'kanten følger hånden');
+  const guides = (stack, more) => run(stack, globals(more)).layers.filter((l) => l.name === 'Hjelpestreker').length;
+  const off = STAGE_ITEMS.find((it) => it.id === 'handGuides').off();
+  const own = [{ ...squares(), hand: 'architect' }, squares()];
+  assert.equal(guides(own), 1);
+  assert.equal(guides(own, off), 0);
+  assert.equal(guides([squares()], { handStyle: 'architect', handGuides: true, ...off }), 0);
 });
