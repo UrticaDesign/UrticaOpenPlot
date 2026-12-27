@@ -976,6 +976,17 @@ export const DICE_RECIPES = {
     { when: { source: 'drawn' }, kind: 'batik', motif: 'none', pullPct: [55, 85], sizeMm: [18, 28] },
     ...PHOTO,
   ] },
+  pastePaper: { base: { pasteVariation: [1, 99] }, sets: [
+    { when: { source: 'drawn' }, pattern: of('waves', 'zigzag'), teeth: [8, 14], toothMm: [2, 3], waveMm: [14, 26], longMm: [50, 80] },
+    { when: { source: 'drawn' }, pattern: 'braid', teeth: [8, 12], toothMm: [2, 2.8], waveMm: [16, 26], longMm: [50, 80] },
+    { when: { source: 'drawn' }, pattern: 'lattice', teeth: [5, 7], toothMm: [2.2, 3], waveMm: 0, stamp: of('rosette', 'star', 'rings'), stampMm: [16, 22] },
+    { when: { source: 'drawn' }, pattern: 'basket', teeth: [7, 11], toothMm: [2, 3], waveMm: [0, 20] },
+    { when: { source: 'drawn' }, pattern: 'fans', teeth: [9, 14], toothMm: [2, 2.8] },
+    { when: { source: 'drawn' }, pattern: 'loops', teeth: 3, toothMm: [7, 9], grooveMm: [4, 5.5], waveMm: [28, 40], longMm: [42, 56] },
+    { when: { source: 'drawn' }, pattern: 'pulled', veinMm: [7, 12], ridgeMm: [2, 3.4] },
+    { when: { source: 'motif' }, pattern: of('waves', 'zigzag'), teeth: [18, 26], toothMm: [1.1, 1.4], waveMm: [6, 14], longMm: [50, 80] },
+    ...PHOTO,
+  ] },
   graining: { base: { grainVariation: [1, 99] }, sets: [
     { when: { source: 'drawn' }, wood: of('pine', 'oak', 'walnut'), layout: 'boards', count: of(2, 3), lineMm: [1.4, 1.8] },
     { when: { source: 'drawn' }, wood: of('oak', 'pine', 'ash'), layout: 'sheet', lineMm: [1.6, 2], sizePct: [110, 150] },

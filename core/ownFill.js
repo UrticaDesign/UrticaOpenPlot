@@ -84,6 +84,7 @@ export const OWN_FILLS = {
   suminagashi: plain('inkFill', 'inkFillSpacingMm', 'inkFillAngleDeg', { avail: (p) => p.source !== 'motif' }),
   marbling: plain('marbleFill', 'marbleFillSpacingMm', 'marbleFillAngleDeg', { avail: (p) => p.source !== 'motif' }),
   crazing: plain('dyeFill', 'dyeFillSpacingMm', 'dyeFillAngleDeg', { avail: (p) => p.source === 'photo' || (p.kind === 'batik' && p.motif !== 'none') }),
+  pastePaper: plain('pasteFill', 'pasteFillSpacingMm', 'pasteFillAngleDeg', { avail: (p) => p.source === 'photo' || (p.source === 'drawn' && (p.pattern === 'pulled' ? p.ridgeMm > 0 : p.stamp !== 'none' && p.pattern !== 'fans')) }),
   textImage: plain('letterFill', 'letterFillSpacingMm', 'letterFillAngleDeg', { avail: (p) => p.look === 'fill' }),
   inkBlot: plain('blotFill', 'blotFillSpacingMm', 'blotFillAngleDeg', { special: set('toneLines', 'toneWave', 'toneDots') }),
   feathers: plain('featherFill', 'featherFillSpacingMm', 'featherFillAngleDeg'),

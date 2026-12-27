@@ -1,11 +1,12 @@
 // core/naturalDemo.js
-// Testbilder av stein, vann, barkbillespor, lav, skjell, fjær, skjeletter, marmorert papir, ådring, malt marmor og blekk-klatter, regnet ut av programmet selv (ingen foto, ingen kilder å klarere). Fasiten følger med.
+// Testbilder av stein, vann, barkbillespor, lav, skjell, fjær, skjeletter, marmorert papir, klisterpapir, ådring, malt marmor og blekk-klatter, regnet ut av programmet selv (ingen foto, ingen kilder å klarere). Fasiten følger med.
 
 import { beetleTracks } from './beetleTracks.js';
 import { paint, strokes } from './cutDemo.js';
 import { feather, placeFeather } from './feathers.js';
 import { marbleMoves, sprinkle } from './combs.js';
 import { grainField } from './graining.js';
+import { drag, pasteStrokes, wetPaste } from './pastePaper.js';
 import { marbleField } from './paintedMarble.js';
 import { fillMask } from './leafDemo.js';
 import { lichens } from './lichens.js';
@@ -48,6 +49,8 @@ export const NATURAL_DEMOS = {
   paintedOak: { seed: 7, light: [204, 164, 104], dark: [120, 84, 44], ink: [112, 78, 42], inkW: 1.8, grain: 7, draw: (b, q) => painted(b, 'oakFlakes', q), shapes: 'sets' },
   marbledPaper: { seed: 6, light: [236, 224, 200], dark: [46, 70, 104], ink: [150, 60, 50], inkW: 1.2, grain: 6, draw: (b, q) => paper(b, 'nonpareil', q), shapes: 'sets' },
   turkishPaper: { seed: 9, light: [228, 214, 190], dark: [150, 58, 48], ink: [70, 40, 36], inkW: 1.2, grain: 6, draw: (b, q) => paper(b, 'stone', q), shapes: 'sets' },
+  combedPaste: { seed: 3, light: [66, 92, 128], dark: [66, 92, 128], ink: [226, 220, 202], inkW: 5, grain: 6, cloud: 0.06, draw: (b, q) => paste(b, 'waves', q), shapes: 'sets' },
+  basketPaste: { seed: 8, light: [150, 70, 56], dark: [150, 70, 56], ink: [236, 222, 196], inkW: 5, grain: 6, cloud: 0.06, draw: (b, q) => paste(b, 'basket', q), shapes: 'sets' },
 };
 
 function tracks(b, kind, o) {
@@ -127,6 +130,12 @@ function bones(b, kind, part) {
 }
 
 /** Testbilde: { data, width, height, truth: { lines, rings } }, der tallene er piksler. */
+function paste(b, pattern, { rng, noise }) {
+  const [n, gap] = pattern === 'basket' ? [6, 5.6] : [7, 5.4];
+  const wet = wetPaste(b, 0.4);
+  const { strokes: drawn } = pasteStrokes(pattern, b, { W: n * gap, wave: pattern === 'basket' ? 4 : 18, long: 84, hand: 0.4, dream: 0, stampMm: 20, rng, noise });
+  return { main: drag(wet, drawn, Array.from({ length: n }, (_, i) => (i + 0.5 - n / 2) * gap))(), sets: [] };
+}
 export function naturalDemo(kind = 'gneiss', width = 840, height = 840) {
   const o = NATURAL_DEMOS[kind] || NATURAL_DEMOS.gneiss;
   const [W, H] = [width, height];

@@ -134,6 +134,12 @@ export const ALGO_CREDITS = {
     ['Ceramic Arts Network: snøflaksprekker. Fakta: glasuren sprekker i skråstilte lag som ligger over hverandre.', 'https://ceramicartsnetwork.org/daily/article/Crazy-Beautiful-Crazing-Uncovering-the-Mysteries-of-Snowflake-Crackle-Glazes'],
     ['UNESCO: indonesisk batikk, på listen over menneskehetens immaterielle kulturarv (2009). Figurene her er egne og etterligner ingen tradisjonelle mønstre.', 'https://ich.unesco.org/en/RL/indonesian-batik-00170'],
   ],
+  pastePaper: [
+    ['Folger Shakespeare Library: «A closer look at paste papers». Fakta: papir som trekkes fra hverandre, stempler, ruller og kammer i vått klister.', 'https://www.folger.edu/blogs/collation/a-closer-look-at-paste-papers/'],
+    ['University of Kansas, Kenneth Spencer Research Library: «In Good Paste». Fakta: avtrekk, fingermaling, kammer, stempler og blandinger av dem.', 'https://blogs.lib.ku.edu/spencer/in-good-paste-selected-paste-papers-from-spencer-research-librarys-special-collections'],
+    ['Wikipedia: Paste paper. Fakta: brukt på bokbind fra slutten av 1600-tallet, og laget i Herrnhut i Tyskland fra 1764.', 'https://en.wikipedia.org/wiki/Paste_paper'],
+    ['Adam Runions, Brendan Lane og Przemyslaw Prusinkiewicz: «Modeling Trees with a Space Colonization Algorithm» (2007). Metoden for årene i avtrekket; koden er skrevet på nytt.', 'http://algorithmicbotany.org/papers/colonization.egwnp2007.html'],
+  ],
   graining: [
     ['Arne Gunnarsjaa i Store norske leksikon: ådring. Fakta: imitasjonsådring og dekorativ ådring, i Norge særlig fra 1830-årene til 1920-årene.', 'https://snl.no/%C3%A5dring'],
     ['Slots- og Kulturstyrelsen: «Imitationsmaling» (Arne Bäck og Søren Vadstrup, 2012). Fakta: ådrekammer, pensler og hvordan speilene i eik lages.', 'https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/9.10_Imitationsmaling.pdf'],

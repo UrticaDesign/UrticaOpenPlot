@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'a5df202527f8';
+const VERSION = '60233cdb9d49';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-69f9a048bb40';
+const GUIDE = 'urtica-openplot-guide-1dcfb3dc4b48';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -122,6 +122,7 @@ const FILES = ["./",
   "core/paintSegment.js",
   "core/paintedMarble.js",
   "core/paper.js",
+  "core/pastePaper.js",
   "core/pdfExporter.js",
   "core/penProfile.js",
   "core/penRoute.js",
@@ -320,6 +321,7 @@ const FILES = ["./",
   "generators/paintFromImage.js",
   "generators/paintedMarble.js",
   "generators/pantograph.js",
+  "generators/pastePaper.js",
   "generators/penTest.js",
   "generators/photoSketch.js",
   "generators/phyllotaxis.js",
@@ -477,6 +479,7 @@ const FILES = ["./",
   "docs/guide/thumbs/paintFromImage.jpg",
   "docs/guide/thumbs/paintedMarble.jpg",
   "docs/guide/thumbs/pantograph.jpg",
+  "docs/guide/thumbs/pastePaper.jpg",
   "docs/guide/thumbs/penTest.jpg",
   "docs/guide/thumbs/photoSketch.jpg",
   "docs/guide/thumbs/phyllotaxis.jpg",
@@ -555,7 +558,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=69f9a048bb40', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=1dcfb3dc4b48', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
