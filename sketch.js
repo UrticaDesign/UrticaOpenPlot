@@ -75,7 +75,7 @@ import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
 import { isHexColor, safeColors, knownPlaces } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
-import { MAP_SECTION } from './core/mapContext.js';
+import { MAP_SECTION, splitScaleMode } from './core/mapContext.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM } from './core/geoProjection.js';
 import { designProblem } from './core/designCheck.js';
@@ -130,7 +130,7 @@ function loadState() {
     if (saved) {
       base.generatorId = saved.generatorId || base.generatorId;
       base.paramsByGenerator = saved.paramsByGenerator || {};
-      base.globals = { ...base.globals, ...(saved.globals || {}) };
+      base.globals = { ...base.globals, ...splitScaleMode({ ...(saved.globals || {}) }) };
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -469,7 +469,7 @@ async function buildImageLayers() {
   // Fargene og lagene skal være de som bygges her
   state.globals.penColors = [];
   state.globals.eraseMarks = [];
-  lineEraseHistory.length = 0;
+  forgetLineErase();
   setGlobal('layerDistribution', 'generator');
   document.getElementById('generator-select').value = state.generatorId;
   buildGeneratorPanel();
@@ -605,6 +605,7 @@ function cancelCompute() {
   clearTimeout(busyTimer);
   setBusy(false);
   document.getElementById('stat-ms').textContent = 'avbrutt';
+  saveState(); // innstillingene som vises, er de som huskes, selv om tegningen ikke ble ferdig
 }
 
 // ---------------------------------------------------------------- bilde
@@ -1073,7 +1074,7 @@ const presetCovering = (lat, lon) => {
 /** Radius i km for det synlige kartet (også i målestokk-modus). */
 function mapRadiusKm() {
   const g = state.globals;
-  if (g.scaleMode !== 'scale') return g.radiusKm;
+  if (g.mapScaleMode !== 'scale') return g.radiusKm;
   const b = result?.paper?.boundsMm || { w: 170, h: 257 };
   return Math.max(0.3, Math.min(40, (Math.min(b.w, b.h) / 2) * Number(g.scaleDenominator) / 1e6));
 }
@@ -1247,7 +1248,7 @@ function goToPlace(r) {
     const km = Math.max(((n - s) * 110.54) / 2, ((e - w) * 111.32 * Math.cos((r.lat * Math.PI) / 180)) / 2);
     setGlobal('radiusKm', Math.round(Math.max(1, Math.min(30, km)) * 10) / 10);
   }
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   liveMap = null;
   fetchLiveMap(r.name);
 }
@@ -1294,7 +1295,7 @@ async function handleMapFile(file) {
       setGlobal('mapLat', +f.lat.toFixed(4));
       setGlobal('mapLon', +f.lon.toFixed(4));
       setGlobal('radiusKm', Math.round(f.radiusKm * 10) / 10);
-      setGlobal('scaleMode', 'radius');
+      setGlobal('mapScaleMode', 'radius');
     }
     const what = f.kind === 'gpx' ? `${mapFile.tracks.length} spor` : `${mapFile.ways.length} linjer${mapFile.points.length ? `, ${mapFile.points.length} punkter` : ''}`;
     document.getElementById('map-file-name').textContent = `Fil: ${file.name} (${what})`;
@@ -2036,7 +2037,7 @@ function onGlobalChange(key, value) {
       setGlobal('mapLat', p.lat);
       setGlobal('mapLon', p.lon);
       setGlobal('radiusKm', p.radiusKm);
-      setGlobal('scaleMode', 'radius');
+      setGlobal('mapScaleMode', 'radius');
     }
   }
 
@@ -2742,10 +2743,8 @@ function switchGenerator(newId) {
     if (mine && (!cur || !keySet(state.userSet, g.meta.id).size)) state.paramsByGenerator[g.meta.id] = startParams(g);
   }
   // Viskede linjer hører til tegningen som var; ny algoritme starter uten
-  if (state.globals.eraseMarks?.length) {
-    state.globals.eraseMarks = [];
-    lineEraseHistory.length = 0;
-  }
+  if (state.globals.eraseMarks?.length) state.globals.eraseMarks = [];
+  forgetLineErase();
   syncActiveLayer();
   buildGeneratorPanel();
   renderStack();
@@ -5253,7 +5252,7 @@ function setupForField(preset) {
     return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined };
   });
   if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
-  const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
+  const globals = { ...defaultGlobals(), ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
   Object.assign(globals, moveKnotFill(layers.filter((e) => e.generatorId === 'celticKnot').map((e) => e.params), globals));
   globals.penColors = (Array.isArray(globals.penColors) ? globals.penColors : []).map((c) => (isHexColor(c) ? c : ''));
   return { generatorId: layers[0].generatorId, params: layers[0].params, stack: layers.length > 1 ? layers : null, globals };
@@ -6258,13 +6257,20 @@ function updateHistoryButtons() {
 }
 
 /** Bygger hele panelet på nytt fra tilstanden (etter angre, nullstill eller innlasting). */
+/** Alle felles felt viser det som gjelder nå, også kopiene under «Favoritter», og bare de som har noe å si, er synlige. */
+function showGlobals() {
+  for (const ctrls of [globalControls, favControls]) for (const [key, ctrl] of ctrls) ctrl._set?.(state.globals[key]);
+  refreshGlobalRelevance();
+  forgetLineErase();
+  showBrushSizes();
+}
+
 function refreshAllFromState() {
   document.getElementById('generator-select').value = state.generatorId;
   document.getElementById('seed-input').value = state.globals.seed;
   buildGeneratorPanel();
   renderStack();
-  for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
-  refreshGlobalRelevance();
+  showGlobals();
   updateImagePanelVisibility();
   deriveResult();
   applyPenColors();
@@ -6341,7 +6347,7 @@ function applyPreset(preset, opts = {}) {
   state.generatorId = gen.meta.id;
   const own = defaultParams(gen);
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
+  state.globals = { ...state.globals, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
   const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined }));
@@ -6369,7 +6375,7 @@ function applyPreset(preset, opts = {}) {
   document.getElementById('seed-input').value = state.globals.seed;
   buildGeneratorPanel();
   renderStack();
-  for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
+  showGlobals();
   updateImagePanelVisibility();
   scheduleRecompute();
 }
@@ -7592,6 +7598,11 @@ function paintAt(aMm, bMm, value) {
 }
 
 const lineEraseHistory = [];
+/** En annen tegning er hentet fram: «Angre» i viskelæret gjelder ikke strøk fra den forrige. */
+function forgetLineErase() {
+  lineEraseHistory.length = 0;
+  updateEraserButtons();
+}
 const lineTool = () => tool === 'erase-lines' || tool === 'erase-whole';
 
 function addEraseMark(mm, refresh = true) {
@@ -7700,6 +7711,10 @@ function updateEraserButtons() {
   }
 }
 
+/** Glidebryterne for viskelær og pensel viser det som gjelder, også etter «Angre» og når et oppsett hentes. */
+const brushSliders = [];
+const showBrushSizes = () => brushSliders.forEach((show) => show());
+
 /** Styrke, størrelse og myk kant for penselen, og angre/fjern alt. */
 function bindToneControls() {
   const sliders = [
@@ -7712,9 +7727,13 @@ function bindToneControls() {
     const out = document.getElementById(`${id}-out`);
     if (!el) continue;
     const fill = () => el.style.setProperty('--fill', `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
-    el.value = get();
-    out.textContent = fmt(get());
-    fill();
+    const show = () => {
+      el.value = get();
+      out.textContent = fmt(get());
+      fill();
+    };
+    show();
+    brushSliders.push(show);
     el.addEventListener('input', () => {
       fill();
       state.globals[key] = parseFloat(el.value);
@@ -7730,6 +7749,7 @@ function bindToneControls() {
 
 function setTool(t) {
   tool = t;
+  threadRelink = false;
   if (t === 'view') imageOffInTool = false;
   if (t === 'light') openLight();
   for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
@@ -8345,7 +8365,8 @@ function bindStageTools() {
       else if (hit) gesture = { type: 'thread-drag', t: hit, start: pt, last: pt, moved: false };
       else gesture = { type: 'knot-tap', start: pt, last: pt, threads: true };
     } else if (tool === 'light') {
-      gesture = { type: 'light', start: pt, last: pt };
+      const { lightDeg, lightHeightDeg } = currentParams();
+      gesture = { type: 'light', start: pt, last: pt, before: { lightDeg, lightHeightDeg } };
       moveLight(screenToMm(pt[0], pt[1]));
     } else if (tool === 'pith' || tool === 'bark') {
       const hit = woodPointAt(screenToMm(pt[0], pt[1]), 14 / viewTransform().s);
@@ -8425,6 +8446,13 @@ function bindStageTools() {
         countTone(tone.mask);
         tone.version++;
       }
+      if (gesture?.type === 'light') {
+        Object.assign(currentParams(), gesture.before);
+        showLightInfo();
+      }
+      // Et punkt eller en tråd som var på vei et annet sted, blir liggende der den lå
+      woodDrag = null;
+      threadDrag = null;
       const { d, m } = pinchInfo();
       gesture =
         tool === 'image'
@@ -8664,10 +8692,14 @@ function bindStageTools() {
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');
   const sizeOut = document.getElementById('eraser-size-out');
-  size.value = brushMm();
-  sizeOut.textContent = `${brushMm()} mm`;
   const sizeFill = () => size.style.setProperty('--fill', `${((size.value - size.min) / (size.max - size.min)) * 100}%`);
-  sizeFill();
+  const showSize = () => {
+    size.value = brushMm();
+    sizeOut.textContent = `${brushMm()} mm`;
+    sizeFill();
+  };
+  showSize();
+  brushSliders.push(showSize);
   size.addEventListener('input', () => {
     sizeFill();
     state.globals.eraserSizeMm = parseFloat(size.value);
