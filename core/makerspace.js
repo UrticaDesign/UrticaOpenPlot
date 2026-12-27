@@ -523,11 +523,104 @@ export function nearestPecThread(hex) {
 }
 
 /**
+ * Festesting i et punkt. `at` er punktet, `toward` er neste punkt langs linjen, så stingene
+ * blir liggende under den. Rekken slutter alltid i `at`. Enheter: 0,1 mm.
+ * back = ett helt sting fram og tilbake, small = små sting, star = liten femtakket stjerne.
+ */
+export function tieStitches(at, toward, { tie = 'back', count = 1, tieMm = 0.6 } = {}) {
+  if (tie === 'none') return [];
+  const L = dist(at, toward);
+  if (L < 1) return [];
+  const out = [];
+  if (tie === 'star') {
+    const a0 = Math.atan2(toward[1] - at[1], toward[0] - at[0]);
+    for (let r = 0; r < count; r++) {
+      for (let k = 0; k <= 5; k++) {
+        const a = a0 + (k * 4 * Math.PI) / 5;
+        out.push([Math.round(at[0] + Math.cos(a) * tieMm * 10), Math.round(at[1] + Math.sin(a) * tieMm * 10)]);
+      }
+      out.push(at);
+    }
+    return out;
+  }
+  const d = tie === 'small' ? Math.min(L, tieMm * 10) : L;
+  const q = [Math.round(at[0] + ((toward[0] - at[0]) * d) / L), Math.round(at[1] + ((toward[1] - at[1]) * d) / L)];
+  for (let r = 0; r < count; r++) out.push(q, at);
+  return out;
+}
+
+/**
+ * Satengsting: tett sikksakk på tvers av linjen. `pts` er linjen i 0,1 mm uten avrunding,
+ * `spacing` er avstanden mellom to sting på samme side. I svinger måles den på yttersiden,
+ * og annethvert sting på innersiden gjøres kortere, så tråden ikke hoper seg opp der.
+ */
+export function satinStitches(pts, width, spacing) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const total = cum[cum.length - 1];
+  if (total < 1) return [];
+  const closed = dist(pts[0], pts[pts.length - 1]) < 1 && total > width * 2;
+  const at = (t) => {
+    let u = closed ? ((t % total) + total) % total : Math.min(total, Math.max(0, t));
+    let lo = 0;
+    let hi = cum.length - 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (cum[m] <= u) lo = m;
+      else hi = m;
+    }
+    u = (u - cum[lo]) / (cum[hi] - cum[lo] || 1);
+    return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * u, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * u];
+  };
+  // Retningen jevnes ut over omtrent en stingbredde, så stingene vifter seg rundt hjørner
+  const reach = Math.max(2, width / 2);
+  let prevN = null;
+  const normal = (t) => {
+    const a = at(t - reach);
+    const b = at(t + reach);
+    const l = dist(a, b);
+    if (l > reach * 0.05) prevN = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+    return prevN || [0, 1];
+  };
+  const half = width / 2;
+  const edge = (t, side, k = 1) => {
+    const c = at(t);
+    const n = normal(t);
+    return [c[0] + n[0] * half * side * k, c[1] + n[1] * half * side * k];
+  };
+  const out = [];
+  const last = { 1: edge(0, 1), [-1]: edge(0, -1) };
+  const short = { 1: false, [-1]: false };
+  let side = 1;
+  out.push(last[1]);
+  let t = 0;
+  while (t < total) {
+    // Kortere steg der yttersiden ellers ville fått for stor avstand
+    let step = spacing / 2;
+    const now = [edge(t, 1), edge(t, -1)];
+    for (let tries = 0; tries < 5; tries++) {
+      const u = Math.min(total, t + step);
+      if (Math.max(dist(now[0], edge(u, 1)), dist(now[1], edge(u, -1))) <= spacing * 0.75) break;
+      step /= 2;
+    }
+    t = Math.min(total, t + step);
+    side = -side;
+    const p = edge(t, side);
+    const tight = dist(p, last[side]) < spacing * 0.5 && t < total;
+    short[side] = tight && !short[side];
+    out.push(short[side] ? edge(t, side, 0.5) : p);
+    last[side] = p;
+  }
+  return out;
+}
+
+/**
  * Lager sting fra tegningen. Enheter: 0,1 mm, origo i midten av designet, y nedover.
  * Hvert lag blir én trådfarge. Lange hopp får trådkutt.
+ * type: 'running' (løpesting), 'triple' (bean stitch med `passes` tråder) eller 'satin'.
  * @returns {{ stitches: Array<{x,y,cmd:'stitch'|'jump'|'trim'|'color'|'end'}>, colors, stats }}
  */
-export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm = 3, hoop = '100x100', fitToHoop = true, minStitchMm = 0.4 } = {}) {
+export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm = 3, hoop = '100x100', fitToHoop = true, minStitchMm = 0.4, passes = 3, satinMm = 2, satinGapMm = 0.4, tie = 'back', tieCount = 1, tieMm = 0.6 } = {}) {
   const list = usable(layers);
   const all = list.flatMap((l) => l.polylines.filter((pl) => pl.length >= 2));
   if (!all.length) return { stitches: [{ x: 0, y: 0, cmd: 'end' }], colors: [], stats: { stitches: 0, colors: 0, widthMm: 0, heightMm: 0, scale: 1, jumps: 0, trims: 0, fits: true } };
@@ -545,7 +638,10 @@ export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm 
     const s2 = Math.min((hh - 10) / w, (hw - 10) / h);
     scale = Math.min(1e6, Math.max(s1, s2));
   }
-  const T = (p) => [Math.round((p[0] - cx) * scale * 10), Math.round((p[1] - cy) * scale * 10)];
+  const exact = (p) => [(p[0] - cx) * scale * 10, (p[1] - cy) * scale * 10];
+  const round = (p) => [Math.round(p[0]), Math.round(p[1])];
+  const T = (p) => round(exact(p));
+  const lock = { tie, count: tieCount, tieMm };
   const step = stitchMm * 10;
   const minStep = minStitchMm * 10;
   const st = [];
@@ -607,31 +703,35 @@ export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm 
       const last = pts[pts.length - 1];
       if (dist(path[path.length - 1], last) >= minStep) path.push(last);
       if (path.length < 2) continue;
-      moveTo(path[0], true);
-      // Låsesting i starten
-      if (path.length > 2) {
-        stitchTo(path[1]);
-        stitchTo(path[0]);
+      let run = path;
+      if (type === 'satin') {
+        // Midtlinjen sys først som underlag, så satengen får noe å ligge på
+        const zig = satinStitches(pl.map(exact), satinMm * 10, satinGapMm * 10).map(round);
+        const closed = dist(path[0], path[path.length - 1]) < 1;
+        run = [...path, ...(closed ? [] : path.slice(0, -1).reverse()), ...zig];
       }
-      for (let i = 1; i < path.length; i++) {
+      moveTo(run[0], true);
+      // Nålen må ned i startpunktet, ellers begynner linjen først ved neste sting
+      stitchTo(run[0]);
+      for (const p of tieStitches(run[0], run[1], lock)) stitchTo(p);
+      for (let i = 1; i < run.length; i++) {
+        stitchTo(run[i]);
         if (type === 'triple') {
-          stitchTo(path[i]);
-          stitchTo(path[i - 1]);
+          for (let k = 1; k < passes; k += 2) {
+            stitchTo(run[i - 1]);
+            stitchTo(run[i]);
+          }
         }
-        stitchTo(path[i]);
       }
-      // Låsesting i slutten
-      if (path.length > 2) {
-        stitchTo(path[path.length - 2]);
-        stitchTo(path[path.length - 1]);
-      }
+      for (const p of tieStitches(run[run.length - 1], run[run.length - 2], lock)) stitchTo(p);
     }
   });
   st.push({ x: cur[0], y: cur[1], cmd: 'trim' });
   st.push({ x: cur[0], y: cur[1], cmd: 'end' });
   const count = st.filter((s) => s.cmd === 'stitch').length;
-  const widthMm = (b.x1 - b.x0) * scale;
-  const heightMm = (b.y1 - b.y0) * scale;
+  const extra = type === 'satin' ? satinMm : 0;
+  const widthMm = (b.x1 - b.x0) * scale + extra;
+  const heightMm = (b.y1 - b.y0) * scale + extra;
   const fits = !hp || (widthMm <= hp[0] && heightMm <= hp[1]) || (widthMm <= hp[1] && heightMm <= hp[0]);
   return { stitches: st, colors, stats: { stitches: count, colors: colors.length, widthMm, heightMm, scale, jumps, trims, fits, minutes: count / 600 } };
 }
