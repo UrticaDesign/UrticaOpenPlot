@@ -21,7 +21,7 @@ test('alle skyvere har fint og lave tall til venstre, grovt og høye tall til h�
 
 test('innstillinger der et høyt tall betyr mer detalj, vises snudd', () => {
   // Nye skyvere med disse nøklene må ha flip, ellers står det detaljerte til høyre
-  const more = /^(sensitivity|edgeSensitivity|lineSensitivity|photoSensitivity|detailBoost|edgeDetail|fineLines|noiseScale[XY]?|meshDetail|samplesPerLine|stepsPerRotation)$/;
+  const more = /^(sensitivity|edgeSensitivity|lineSensitivity|photoSensitivity|detailBoost|edgeDetail|fineLines|contourDetail|noiseScale[XY]?|meshDetail|samplesPerLine|stepsPerRotation)$/;
   for (const [id, d] of ranges) if (more.test(d.key) && id !== 'audioWave') assert.ok(d.flip, `${id}.${d.key}`);
 });
 

@@ -22,7 +22,7 @@ export const GROUPS = [
   ['Håndverksmønstre', ['suminagashi']],
   ['3D-former', ['wireframe3d', 'meshModel', 'isometric']],
   ['Foto: farge og strek i lag', ['preciseLines', 'colorLayer']],
-  ['Foto: konturer og skisser', ['photoSketch', 'centerline', 'vectorize', 'scribbleSketch', 'greedyLines', 'imageTopography']],
+  ['Foto: konturer og skisser', ['photoSketch', 'charcoalGuide', 'centerline', 'vectorize', 'scribbleSketch', 'greedyLines', 'imageTopography']],
   ['Foto: skravering og korte streker', ['crossHatching', 'flowHatching', 'shortStrokes', 'imageFlow', 'lowPoly']],
   ['Foto: prikker, raster og korssting', ['stippling', 'halftone', 'crossStitch']],
   ['Foto: sammenhengende linjer', ['tspArt', 'spiralPortrait', 'squiggleCam', 'concentricRings', 'stringArt', 'connectedSketch']],
@@ -155,6 +155,7 @@ export const NAMES = {
   mapFromImage: 'Kart fra bilde (gamle kart og flyfoto)',
   paintFromImage: 'Mal fra bilde (pensel og maling)',
   paintByNumber: 'Maling etter tall',
+  charcoalGuide: 'Støttet kulltegning (blyantstreker til kull)',
   terrainJoy: 'Terreng som rygglinjer (ekte høyder)',
   coastline: 'Kystlinje med bølgelinjer',
   streetMap: 'Gatekart (OpenStreetMap)',
@@ -175,6 +176,7 @@ export const NAMES = {
 };
 
 export const DESCRIPTIONS = {
+  charcoalGuide: 'Plotteren tegner tynne, nummererte blyantstreker. Du tegner over dem med kull, gruppe for gruppe, på skift med plotteren.',
   photoSketch: 'Foto blir en håndtegnet skisse: kontur, skygge og detaljer rundt et fokuspunkt.',
   centerline: 'Hver strek i en strektegning, gravyr eller håndskrift blir til én enkel linje. Ny skravering kan legges til.',
   vectorize: 'Lyse og mørke områder i bildet får hvert sitt omriss og fylles med skravering.',

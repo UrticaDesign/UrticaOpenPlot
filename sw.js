@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '45e958c14f39';
+const VERSION = 'eacfd31221cd';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-f89b81de2689';
+const GUIDE = 'urtica-openplot-guide-1d335966ff4b';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -27,6 +27,8 @@ const FILES = ["./",
   "core/borders.js",
   "core/bulbCut.js",
   "core/centerline.js",
+  "core/charcoal.js",
+  "core/charcoalView.js",
   "core/clipper.js",
   "core/cobbles.js",
   "core/colorHelp.js",
@@ -155,6 +157,7 @@ const FILES = ["./",
   "core/skeletonBones.js",
   "core/skeletons.js",
   "core/skewDemo.js",
+  "core/sliderScale.js",
   "core/spatialHash.js",
   "core/spiderWeb.js",
   "core/splitPhoto.js",
@@ -213,6 +216,7 @@ const FILES = ["./",
   "generators/celticKnot.js",
   "generators/centerline.js",
   "generators/chaosPendulum.js",
+  "generators/charcoalGuide.js",
   "generators/chladni.js",
   "generators/circleMap.js",
   "generators/circlePacking.js",
@@ -364,6 +368,7 @@ const FILES = ["./",
   "docs/guide/thumbs/celticKnot.jpg",
   "docs/guide/thumbs/centerline.jpg",
   "docs/guide/thumbs/chaosPendulum.jpg",
+  "docs/guide/thumbs/charcoalGuide.jpg",
   "docs/guide/thumbs/chladni.jpg",
   "docs/guide/thumbs/circleMap.jpg",
   "docs/guide/thumbs/circlePacking.jpg",
@@ -503,7 +508,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=f89b81de2689', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=1d335966ff4b', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
