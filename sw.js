@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '406279aaf6e5';
+const VERSION = '3d681116f37b';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-48f6b30baadd';
+const GUIDE = 'urtica-openplot-guide-4b7461b94fb3';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -37,7 +37,9 @@ const FILES = ["./",
   "core/cutDemo.js",
   "core/delaunay.js",
   "core/demTools.js",
+  "core/designCheck.js",
   "core/designVersions.js",
+  "core/diceRecipes.js",
   "core/download.js",
   "core/echinoParts.js",
   "core/echoRings.js",
@@ -464,7 +466,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=48f6b30baadd', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=4b7461b94fb3', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
