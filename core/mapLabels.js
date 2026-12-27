@@ -136,6 +136,7 @@ export function clearBoxes(polylines, boxes) {
       out.push(pl);
       continue;
     }
+    const first = out.length;
     let cur = [pl[0]];
     for (let i = 1; i < pl.length; i++) {
       const a = pl[i - 1], c = pl[i];
@@ -168,6 +169,7 @@ export function clearBoxes(polylines, boxes) {
       if (t < 1) cur.push(c);
     }
     if (cur.length > 1) out.push(cur);
+    if (pl.mapFixed) for (const part of out.slice(first)) part.mapFixed = true;
   }
   return out;
 }
