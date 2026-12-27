@@ -557,6 +557,16 @@ Under [[Plotter-optimalisering]] the most important things are on from the start
 
 [[Plottehastighet (mm/s)]] only affects the estimated time, not the speed of the plotter. Set it to what you use, and the time will be more accurate.
 
+### Draw everything as one long line {#enlinje}
+
+When the design is finished, everything that is connected or touches can be drawn as one long line:
+
+1. Press [[〰 Én linje]] by the drawing. Layers with the same colour are merged, so the line can run across them.
+2. Press [[◑ Én farge]] if the design has several colours and everything should be drawn with one pen. Press again to get the colours back.
+3. The number by the buttons shows pen lifts now and before. Parts that touch nothing get a line of their own.
+
+In some places the pen has to go back over a stroke it has drawn. [[Plotter-optimalisering]] shows how much is drawn twice. There you also decide what happens to [[Lag med samme farge]].
+
 ### See the plot before you start {#simuler}
 
 {{shot:sim}}

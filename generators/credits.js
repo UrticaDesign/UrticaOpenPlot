@@ -389,6 +389,7 @@ export const ALGO_CREDITS = {
 
 /** Felles motorer som brukes av mange algoritmer. */
 export const ENGINE_CREDITS = [
+  ['Mei-Ko Kwan: postbudproblemet (1962). Brukt til «Én lang linje», som finner hvilke streker pennen må tegne to ganger', W('Chinese_postman_problem')],
   ['Tommy Ettinger: Mulberry32 tilfeldighetsgenerator (CC0, fri bruk)', 'https://gist.github.com/tommyettinger/46a874533244883189143505d203312c'],
   ['Cohen–Sutherland linjeklipping (1967)', W('Cohen%E2%80%93Sutherland_algorithm')],
   ['Ramer–Douglas–Peucker forenkling av linjer (1972–73)', W('Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm')],

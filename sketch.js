@@ -19,7 +19,7 @@ import { FILENAME_PRESETS, exportSVG, buildFilename, DEFAULT_FILENAME_TEMPLATE }
 import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
 import { HARMONY_IDS, HARMONY_LABELS, COLOR_PALETTES, harmonyColors, analyzeColors, rgbToHsl, hexToRgb } from './core/colorHelp.js';
-import { PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
+import { penAllowsReverse, PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
 import { normalizeSignature } from './core/signature.js';
 import { randomSeed } from './core/prng.js';
 import { saveFile } from './core/download.js';
@@ -66,6 +66,7 @@ import { refreshRelevance, isRelevant } from './core/relevance.js';
 import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel.js';
 import { applyEraseMarks } from './core/lineEraser.js';
 import { computeStats } from './core/optimizer.js';
+import { mergesColors, oneLineOn } from './core/oneLine.js';
 import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
@@ -433,6 +434,15 @@ function stackColorInput(entry) {
     entry.color = pick.value;
     // Fargen skal gjelde også om pennen er gitt en egen farge før
     const pc = penColors().slice();
+    if (mergingColors()) {
+      // Laget kan være samlet med andre lag: fargen avgjør hvilke, så tegningen regnes ut på nytt
+      const k = enabledStack().indexOf(entry);
+      for (const m of layerSources()) if (m.stackIndex === k && pc[m.layerIndex]) pc[m.layerIndex] = '';
+      state.globals.penColors = pc;
+      saveState();
+      scheduleRecompute();
+      return;
+    }
     for (const l of resultLayersOf(entry)) if (pc[l.layerIndex]) pc[l.layerIndex] = '';
     state.globals.penColors = pc;
     for (const res of new Set([rawResult, result])) for (const l of resultLayersOf(entry, res)) l.color = l.autoColor = pick.value;
@@ -460,7 +470,15 @@ function paintStackColors() {
   document.querySelectorAll('#stack-list .stack-color').forEach((box, i) => {
     const e = state.stack[i];
     if (!e) return;
-    const layers = resultLayersOf(e);
+    // Ensfarget design: lagene har fortsatt sine egne farger, men de brukes ikke nå
+    if (state.globals.singleColor) {
+      box.firstChild.disabled = true;
+      if (e.color) box.firstChild.value = e.color;
+      return;
+    }
+    const k = enabledStack().indexOf(e);
+    const own = resultLayersOf(e);
+    const layers = own.length || k < 0 ? own : (result?.layers || []).filter((l) => l.mergedFrom?.some((m) => m.stackIndex === k));
     const color = (layers.find((l) => l.polylines.length) || layers[0])?.color || e.color || stackColorSeen.get(e);
     if (color) stackColorSeen.set(e, color);
     box.firstChild.disabled = !color;
@@ -2014,7 +2032,11 @@ function buildGlobalPanel() {
       const ns = document.createElement('p');
       ns.id = 'node-status';
       ns.className = 'muted node-status';
-      det.append(ns);
+      const os = document.createElement('p');
+      os.id = 'one-line-status';
+      os.className = 'muted node-status';
+      os.hidden = true;
+      det.append(os, ns);
     }
     byTitle.set(section.title, det);
   });
@@ -3886,6 +3908,7 @@ function updateStats() {
     if (t.nodesBefore > t.nodesAfter) parts.push(`Før forenkling og sammenslåing: ${fmtN(t.nodesBefore)}.`);
     sentenceStatus(ns, parts);
   }
+  updateOneLineInfo();
   sentenceStatus($('travel-status'), [`Pennen flytter seg ${numText((t.travelMm / 1000).toFixed(1))} m i luften og løftes ${t.penLifts} ganger.`]);
   updatePenUsage();
   const pn = $('pen-notes');
@@ -3895,6 +3918,25 @@ function updateStats() {
     pn.textContent = notes.join(' ');
     pn.hidden = !notes.length;
   }
+}
+
+/** «Én lang linje»: hva det ga, både ved knappen på tegningen og under innstillingen. */
+function updateOneLineInfo() {
+  syncViewToggles();
+  const one = result?.stats.oneLine;
+  const info = document.getElementById('one-line-info');
+  const status = document.getElementById('one-line-status');
+  let short = '', parts = [];
+  if (one?.blocked) {
+    short = 'Virker ikke med denne pennen';
+    parts = ['Pennen eller retningen på strekene er satt til å tegne bare én vei, så linjene kan ikke bindes sammen til én lang linje.'];
+  } else if (one) {
+    const pct = Math.round((100 * one.retraceMm) / Math.max(1, result.stats.total.drawMm - one.retraceMm));
+    short = `${one.after} penneløft, før ${Math.max(one.before, one.after)}`;
+    parts = [`Penneløft nå: ${one.after}.`, `Penneløft uten én lang linje: ${Math.max(one.before, one.after)}.`, `Tegnes to ganger: ${pct} % av strekene.`];
+  }
+  if (info) { info.textContent = short; info.title = parts.map(tr).join(' '); info.hidden = !short; }
+  if (status) { sentenceStatus(status, parts); status.hidden = !parts.length; }
 }
 
 /** Meter strek for hver penn, og hvor mye av en ny penn det er når rekkevidden er oppgitt. */
@@ -4188,6 +4230,8 @@ function deriveResult() {
     layers = [...layers, { layerIndex: idx, name: 'QR-kode med innstillingene', color: '#111111', polylines: qr }];
   }
   result = { ...rawResult, layers, stats: computeStats(layers.filter((l) => !l.screenOnly), state.globals.plotSpeedMmPerSec ?? 50) };
+  const one = rawResult.stats.oneLine;
+  if (one) result.stats.oneLine = { ...one, after: result.stats.total.polylines };
 }
 
 // QR-kode på selve arket: lenke med innstillingene, tegnet som korte vannrette streker per mørk rute
@@ -4239,7 +4283,7 @@ async function buildSheetQr() {
 
 function applyPenColors() {
   if (!result?.layers) return;
-  const pc = penColors();
+  const pc = state.globals.singleColor ? [state.globals.singleColorHex] : penColors();
   for (const l of result.layers) {
     if (l.autoColor === undefined) l.autoColor = l.color;
     l.color = pc[l.layerIndex] || l.autoColor;
@@ -4248,6 +4292,11 @@ function applyPenColors() {
     else delete l.penWidthMm;
   }
 }
+
+/** Samles lag med samme farge? Da må tegningen regnes ut på nytt når en farge endres. */
+const mergingColors = () => mergesColors(state.globals, penAllowsReverse(state.globals));
+/** Lagene slik de var før lag med samme farge ble samlet. */
+const layerSources = () => (result?.layers || []).flatMap((l) => l.mergedFrom || [l]);
 
 /** Pennens egen bredde, eller null når den følger hovedbredden. */
 const penWidthAt = (idx) => cleanWidth(Array.isArray(state.globals.penWidths) ? state.globals.penWidths[idx] : null);
@@ -4262,9 +4311,15 @@ function setPenWidth(idx, width) {
   updateLegend();
   scheduleProfileCheck();
   p5inst?.redraw();
+  // Lag med samme farge samles bare når pennene er like brede
+  if (mergingColors() && !state.globals.singleColor) scheduleRecompute();
 }
 
 function setPenColor(idx, color) {
+  if (state.globals.singleColor) {
+    setSingleColor(color);
+    return;
+  }
   const pc = penColors().slice();
   while (pc.length <= idx) pc.push('');
   pc[idx] = color || '';
@@ -4274,11 +4329,21 @@ function setPenColor(idx, color) {
   updateLegend();
   paintStackColors();
   p5inst?.redraw();
+  if (mergingColors()) scheduleRecompute();
+}
+/** Fargen til «Ensfarget design». Tom = sort. */
+function setSingleColor(color) {
+  state.globals.singleColorHex = color || '#111111';
+  applyPenColors();
+  saveState();
+  updateLegend();
+  p5inst?.redraw();
 }
 
 let penRowCount = -1;
 function penRowN() {
-  const maxIdx = result?.layers?.reduce((m, l) => Math.max(m, l.layerIndex), -1) ?? -1;
+  if (state.globals.singleColor) return 1;
+  const maxIdx = [...layerSources(), ...(result?.layers || [])].reduce((m, l) => Math.max(m, l.layerIndex), -1);
   return Math.min(12, Math.max(Math.round(state.globals.layerCount ?? 1), maxIdx + 1, 1));
 }
 /** Hele designet i én farge (Urtica 25. des.): alle lag får samme pennefarge. Lagene beholdes, så de kan fortsatt plottes hver for seg. */
@@ -4289,18 +4354,20 @@ function setOnePenColor(color) {
   saveState();
   updateLegend();
   p5inst?.redraw();
+  if (mergingColors()) scheduleRecompute();
 }
-const penRowKey = () => [penRowN(), (result?.layers || []).map((l) => l.name).join(','), penColors().join(','), JSON.stringify(state.globals.penWidths || []), state.globals.penWidthMm, getLang()].join('|');
+const penRowKey = () => [penRowN(), layerSources().map((l) => l.name).join(','), state.globals.singleColor ? state.globals.singleColorHex : penColors().join(','), JSON.stringify(state.globals.penWidths || []), state.globals.penWidthMm, getLang()].join('|');
 function buildPenColorRows(force = false) {
   const root = document.getElementById('pen-colors');
   if (!root) return;
   const n = penRowN();
-  const names = new Map((result?.layers || []).map((l) => [l.layerIndex, l.name]));
+  const single = !!state.globals.singleColor;
+  const names = new Map((single ? result?.layers || [] : [...layerSources(), ...(result?.layers || [])]).map((l) => [l.layerIndex, l.name]));
   const key = penRowKey();
   if (!force && key === penRowCount) return;
   penRowCount = key;
   root.innerHTML = '';
-  const pc = penColors();
+  const pc = single ? [state.globals.singleColorHex] : penColors();
   for (let i = 0; i < n; i++) {
     const row = document.createElement('div');
     row.className = 'pen-row';
@@ -4369,6 +4436,7 @@ function buildPenColorRows(force = false) {
 
 function applyPenPalette(id) {
   const pal = PEN_PALETTES[id];
+  if (state.globals.singleColor) state.globals.singleColorHex = pal?.colors[0] || '#111111';
   if (id === 'reset') {
     state.globals.penColors = [];
   } else if (pal) {
@@ -4380,6 +4448,7 @@ function applyPenPalette(id) {
   saveState();
   updateLegend();
   p5inst?.redraw();
+  if (mergingColors()) scheduleRecompute();
 }
 
 function buildPenColorSection() {
@@ -5331,6 +5400,8 @@ function updateLegend() {
   updateZoomBox();
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
+  // Med bare ett lag er det ingen knapp å vise det igjen med
+  if (result && result.layers.length < 2) hiddenLayers.clear();
   mobile?.setLayerCount(result?.layers.length ?? 0);
   if (!result || result.layers.length < 2) return;
   for (const idx of [...hiddenLayers]) if (!result.layers.some((l) => l.layerIndex === idx)) hiddenLayers.delete(idx);
@@ -8665,11 +8736,11 @@ function setTool(t) {
 }
 
 /** Keltiske knuter med rutenett: kryssene kan slås av og på ved å trykke på arket. */
-/** Knappene «⇢ Luft», «• Noder» og «🖼 Vis bildet» på tegningen viser om valgene er på. */
+/** Knappene «⇢ Luft», «• Noder», «🖼 Vis bildet», «Én linje» og «Én farge» på tegningen viser om valgene er på. */
 const VIEW_TOGGLES = { 'btn-show-travel': 'showPenUpTravel', 'btn-show-nodes': 'showNodes' };
 function syncViewToggles() {
   const shown = Object.entries(VIEW_TOGGLES).map(([id, key]) => [id, !!state.globals[key]]);
-  for (const [id, on] of [...shown, ['btn-show-image', imageShown()]]) {
+  for (const [id, on] of [...shown, ['btn-show-image', imageShown()], ['btn-one-line', oneLineOn(state.globals)], ['btn-one-color', !!state.globals.singleColor]]) {
     const b = document.getElementById(id);
     if (!b || b.getAttribute('aria-pressed') === String(on)) continue;
     b.classList.toggle('on', on);
@@ -9604,6 +9675,21 @@ function bindStageTools() {
     });
   }
   document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
+  // Når designet er ferdig (Urtica 27. des.): én lang linje av alt som berører hverandre, og én farge
+  document.getElementById('btn-one-line')?.addEventListener('click', () => {
+    const on = oneLineOn(state.globals);
+    if (!on) setGlobal('enableLineJoining', true);
+    setGlobal('penLiftMode', on ? 'ends' : 'one-line');
+    saveState();
+    syncViewToggles();
+    scheduleRecompute();
+  });
+  document.getElementById('btn-one-color')?.addEventListener('click', () => {
+    setGlobal('singleColor', !state.globals.singleColor);
+    saveState();
+    syncViewToggles();
+    scheduleRecompute();
+  });
   document.getElementById('btn-stage-sim')?.addEventListener('click', () => (simRun.playing ? simPause() : simPlay()));
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');

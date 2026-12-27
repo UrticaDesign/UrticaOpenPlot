@@ -557,6 +557,16 @@ Under [[Plotter-optimalisering]] er det viktigste slått på fra start: doble li
 
 [[Plottehastighet (mm/s)]] påvirker bare den beregnede tiden, ikke farten på plotteren. Sett den likt det du bruker, så stemmer tiden bedre.
 
+### Tegn alt som én lang linje {#enlinje}
+
+Når designet er ferdig, kan alt som henger sammen eller berører hverandre, tegnes som én lang linje:
+
+1. Trykk [[〰 Én linje]] ved tegningen. Lag med samme farge samles, så linjen kan gå på tvers av dem.
+2. Trykk [[◑ Én farge]] hvis designet har flere farger og alt skal tegnes med én penn. Trykk igjen for å få fargene tilbake.
+3. Tallet ved knappene viser penneløft nå og før. Deler som ikke berører noe, får hver sin linje.
+
+Noen steder må pennen gå tilbake over en strek den har tegnet. Under [[Plotter-optimalisering]] står det hvor mye som tegnes to ganger. Der bestemmer du også hva som skjer med [[Lag med samme farge]].
+
 ### Se plottet før du starter {#simuler}
 
 {{shot:sim}}
