@@ -6678,4 +6678,6 @@ export const EN = [
 "Shading: midtone",
 "Shading: dark tone",
 "Found no surfaces to shade. Choose “The whole drawing area”, or a shape under “Shape”.",
+"🖼 Show image",
+"Show or hide the image behind the lines. On screen only; the drawing and the file do not change."
 ];

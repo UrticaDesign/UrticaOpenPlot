@@ -6678,4 +6678,6 @@ export const DA = [
 "Skygge: mellemtone",
 "Skygge: mørk tone",
 "Fandt ingen flader at lægge skygge på. Vælg «Hele tegneområdet» eller en form under «Form».",
+"🖼 Vis billedet",
+"Vis eller skjul billedet bag stregerne. Kun på skærmen; tegningen og filen ændres ikke."
 ];

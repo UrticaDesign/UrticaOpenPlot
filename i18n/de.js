@@ -6678,4 +6678,6 @@ export const DE = [
 "Schatten: Mittelton",
 "Schatten: dunkler Ton",
 "Keine Flächen für den Schatten gefunden. Wähle „Der ganze Zeichenbereich“ oder eine Form unter „Form“.",
+"🖼 Bild zeigen",
+"Bild hinter den Strichen ein- oder ausblenden. Nur auf dem Bildschirm; Zeichnung und Datei ändern sich nicht."
 ];

@@ -6678,4 +6678,6 @@ export const SV = [
 "Skugga: mellanton",
 "Skugga: mörk ton",
 "Hittade inga ytor att skugga. Välj ”Hela ritområdet” eller en form under ”Form”.",
+"🖼 Visa bilden",
+"Visa eller dölj bilden bakom strecken. Bara på skärmen; teckningen och filen ändras inte."
 ];

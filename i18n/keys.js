@@ -6679,4 +6679,6 @@ export const KEYS = [
 "Skygge: mellomtone",
 "Skygge: mørk tone",
 "Fant ingen flater å legge skygge på. Velg «Hele tegneområdet», eller en form under «Form».",
+"🖼 Vis bildet",
+"Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke."
 ];
