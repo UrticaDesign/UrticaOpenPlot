@@ -8534,4 +8534,5 @@ export const EN = [
 "Bell and oral arms",
 "Pattern and inner parts",
 "Tentacles",
+"Wikimedia Commons: “Aurelia aurita (Cnidaria) Luc Viatour.jpg”, photo by Luc Viatour (lucnix.be), CC BY-SA #. Used for comparison, not traced: the oral arms of the moon jellyfish are long, flat ribbons.",
 ];

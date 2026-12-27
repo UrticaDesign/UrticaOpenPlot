@@ -216,6 +216,7 @@ export const ALGO_CREDITS = {
     ['Naturalis: Periphylla periphylla. Fakta: fure rundt klokka, 16 fortykkelser og 12 stive tentakler i grupper på tre.', 'https://ns-zooplankton.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=131581'],
     ['MarLIN: kompassmanet (Chrysaora hysoscella), av M. Sabatini. Fakta: 32 lapper, 24 tentakler i åtte grupper på tre og fire lange munnarmer.', 'https://www.marlin.ac.uk/species/detail/2020'],
     ['MarLIN: sjøstikkelsbær (Pleurobrachia pileus). Fakta: tentakler på 15 til 20 ganger kroppens lengde, med sidetråder.', 'https://www.marlin.ac.uk/species/detail/2050'],
+    ['Wikimedia Commons: «Aurelia aurita (Cnidaria) Luc Viatour.jpg», foto av Luc Viatour (lucnix.be), CC BY-SA 3.0. Brukt til å sammenligne med, ikke tegnet av: munnarmene hos glassmanet er lange, flate bånd.', 'https://commons.wikimedia.org/wiki/File:Aurelia_aurita_(Cnidaria)_Luc_Viatour.jpg'],
     ['Seawater.no: kronemanet. Fakta: klokke som er høyere enn bred, og det norske navnet.', 'https://seawater.no/fauna/cnidaria/periphylla.html'],
   ],
   rockArt: [

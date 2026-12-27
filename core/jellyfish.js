@@ -264,7 +264,8 @@ export function jellyfish(kind, o) {
           for (const s2 of [-1, 1]) out.inner.push(...onBell(B, Array.from({ length: 9 }, (_, i) => [phi + s1 * 0.07 + s2 * 0.035 * Math.min(1, i / 3), mix(0.84, 0.97, i / 8)])));
         }
       }
-      arms(4, { len: 1.0, width: 0.3, depth: 0.32, spread: 0.55 });
+      // Etter foto: lange, flate bånd med fint rysjet kant, lengre enn radien hos voksne dyr
+      arms(4, { len: 1.4, width: 0.24, depth: 0.2, spread: 0.45, wave: 0.3 });
       fringe(count([28, 64, 120, 190]), 0.2);
     } else if (kind === 'lion' || kind === 'blue') {
       // Magen og lommene rundt den skinner gjennom som et mønster

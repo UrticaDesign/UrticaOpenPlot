@@ -8534,4 +8534,5 @@ export const SV = [
 "Klocka och munarmar",
 "Mönster och inre delar",
 "Tentakler",
+"Wikimedia Commons: ”Aurelia aurita (Cnidaria) Luc Viatour.jpg”, foto av Luc Viatour (lucnix.be), CC BY-SA #. Använt för jämförelse, inte avritat: öronmanetens munarmar är långa, platta band.",
 ];

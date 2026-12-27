@@ -8534,4 +8534,5 @@ export const DA = [
 "Klokke og mundarme",
 "Mønster og indre dele",
 "Tentakler",
+"Wikimedia Commons: «Aurelia aurita (Cnidaria) Luc Viatour.jpg», foto af Luc Viatour (lucnix.be), CC BY-SA #. Brugt til sammenligning, ikke tegnet af: mundarmene hos vandmanden er lange, flade bånd.",
 ];

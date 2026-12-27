@@ -8534,4 +8534,5 @@ export const DE = [
 "Schirm und Mundarme",
 "Muster und innere Teile",
 "Tentakel",
+"Wikimedia Commons: „Aurelia aurita (Cnidaria) Luc Viatour.jpg“, Foto von Luc Viatour (lucnix.be), CC BY-SA #. Zum Vergleich verwendet, nicht abgezeichnet: Die Mundarme der Ohrenqualle sind lange, flache Bänder.",
 ];

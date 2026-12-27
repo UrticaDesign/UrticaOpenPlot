@@ -8535,4 +8535,5 @@ export const KEYS = [
 "Klokke og munnarmer",
 "Mønster og indre deler",
 "Tentakler",
+"Wikimedia Commons: «Aurelia aurita (Cnidaria) Luc Viatour.jpg», foto av Luc Viatour (lucnix.be), CC BY-SA #. Brukt til å sammenligne med, ikke tegnet av: munnarmene hos glassmanet er lange, flate bånd.",
 ];
