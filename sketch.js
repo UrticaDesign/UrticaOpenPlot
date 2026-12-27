@@ -8621,6 +8621,11 @@ function moveLight([x, y]) {
   const p = currentParams();
   if (far > 0.02) p.lightDeg = (Math.round((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
   p.lightHeightDeg = Math.max(5, Math.min(90, Math.round((Math.acos(far) * 180) / Math.PI)));
+  // Skjelettene fra plansjer har originalens skygge til lyset flyttes
+  if (p.plateTone === 'plate') {
+    p.plateTone = 'light';
+    setKey(state.userSet, currentGenerator().meta.id, 'plateTone', true);
+  }
   for (const key of ['lightDeg', 'lightHeightDeg']) setKey(state.userSet, currentGenerator().meta.id, key, true);
   showLightInfo();
   requestRedraw();

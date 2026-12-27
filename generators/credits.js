@@ -224,6 +224,8 @@ export const ALGO_CREDITS = {
     ['Wikipedia: Cat anatomy (CC BY-SA). Fakta: virvler, ribbein og tær.', 'https://en.wikipedia.org/wiki/Cat_anatomy'],
     ['Wikipedia: Snake skeleton (CC BY-SA). Fakta: antall virvler og ribbein.', 'https://en.wikipedia.org/wiki/Snake_skeleton'],
     ['UCL Museums: «Frogs and Toads». Fakta: ni virvler, ingen ribbein og sammenvokste knokler.', 'https://www.ucl.ac.uk/museums-static/obl4he/vertebratediversity/frogs_and_toads.html'],
+    ['Wilhelm Dames: «Ueber Archaeopteryx» (1884), tavle 1, fri til all bruk. Skannet av Smithsonian Libraries, hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/ueberarchaeopter00dame'],
+    ['O. C. Marsh: «The Dinosaurs of North America» (1896), plansje 71 (Triceratops prorsus) og plansje 52 (Stegosaurus ungulatus), fri til all bruk. Skannet av Harold B. Lee Library, hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/dinosaursofnorth00mars'],
     ['Bilde til sammenligning (Wikimedia Commons): Archaeopteryx, avstøpning av fossilet fra Berlin. Foto: Daderot, fri til all bruk.', 'https://commons.wikimedia.org/wiki/File:Archaeopteryx_white_background.jpg'],
     ['Bilde til sammenligning (Wikimedia Commons): Archaeopteryx, avstøpning av fossilet fra Berlin. Foto: HTO, fri til all bruk.', 'https://commons.wikimedia.org/wiki/File:Archaeopteryx,_Berlin_specimen,_replica.JPG'],
     ['Bilde til sammenligning (Wikimedia Commons): Tyrannosaurus, AMNH 5027, American Museum of Natural History, New York. Foto: J.M. Luijt, CC BY-SA 2.5 NL.', 'https://commons.wikimedia.org/wiki/File:Tyrannosaurus_AMNH_5027_(white_background).jpg'],

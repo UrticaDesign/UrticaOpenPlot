@@ -1,0 +1,85 @@
+// core/skeletonPlates.js
+// Skjeletter sporet strek for strek fra gamle plansjer som er fri for opphavsrett. DOM-fri.
+
+import archaeopteryx from './skeletonPlates/archaeopteryx.js';
+import stegosaurus from './skeletonPlates/stegosaurus.js';
+import triceratops from './skeletonPlates/triceratops.js';
+
+/* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene har streker (main) og flatene mellom dem (cells). */
+const PLATES = { archaeopteryx, triceratops, stegosaurus };
+export const PLATE_KINDS = Object.keys(PLATES);
+const LAYERS = ['bones', 'ribs', 'main', 'cells', 'inner', 'shade', 'plume', 'stone'];
+
+const points = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i], flat[2 * i + 1]]);
+export function insideRing(ring, [x, y]) {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if ((ring[i][1] > y) !== (ring[j][1] > y) && x < ((ring[j][0] - ring[i][0]) * (y - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit;
+  return hit;
+}
+const middle = (l) => l[l.length >> 1];
+
+/** Småbiter av naboknoklene som ble med i utsnittet: klynger av streker som ligger for seg selv og er under to prosent av tegningen. */
+function dropStrays(plate) {
+  const items = ['main', 'inner', 'shade'].flatMap((key) => plate[key].map((line) => {
+    const [xs, ys] = [line.map((q) => q[0]), line.map((q) => q[1])];
+    const size = line.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) : 0), 0);
+    return { key, line, size, box: [Math.min(...xs) - 8, Math.min(...ys) - 8, Math.max(...xs) + 8, Math.max(...ys) + 8], group: -1 };
+  }));
+  const sizes = [];
+  for (const first of items) {
+    if (first.group >= 0) continue;
+    const queue = [first];
+    first.group = sizes.length;
+    let sum = 0;
+    while (queue.length) {
+      const a = queue.pop();
+      sum += a.size;
+      for (const b of items) if (b.group < 0 && a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1] < b.box[3] && b.box[1] < a.box[3]) (b.group = first.group), queue.push(b);
+    }
+    sizes.push(sum);
+  }
+  const least = sizes.reduce((s, v) => s + v, 0) * 0.02;
+  for (const key of ['main', 'inner', 'shade']) plate[key] = items.filter((q) => q.key === key && sizes[q.group] >= least).map((q) => q.line);
+}
+
+/** Plansjen som punktlister, hele eller én del. Fjær og stein hører bare til hele skjelettet. Deler som mangler, gir hele skjelettet. */
+export function skeletonPlate(kind, part = 'whole') {
+  const src = PLATES[kind];
+  const all = Object.fromEntries(LAYERS.map((key) => [key, (src[key] ?? []).map(points)]));
+  if (part === 'whole') return all;
+  const areas = Object.fromEntries(Object.entries(src.parts).map(([key, flat]) => [key, points(flat)]));
+  // Det som ikke ligger i en av de andre delene, er ryggvirvler og ribbein
+  const within = (a, l) => l.filter((q) => insideRing(a, q)).length > l.length / 2;
+  const mine = areas[part] ? (l) => within(areas[part], l) : (l) => !Object.values(areas).some((a) => within(a, l));
+  const some = Object.fromEntries(LAYERS.map((key) => [key, key === 'plume' || key === 'stone' ? [] : all[key].filter(mine)]));
+  if (some.main.length) dropStrays(some);
+  else {
+    // Streker i steinen rundt utsnittet hører ikke til knoklene i det
+    const near = [...some.bones, ...some.ribs].map((l) => [Math.min(...l.map((q) => q[0])) - 6, Math.min(...l.map((q) => q[1])) - 6, Math.max(...l.map((q) => q[0])) + 6, Math.max(...l.map((q) => q[1])) + 6]);
+    for (const key of ['inner', 'shade']) some[key] = some[key].filter((l) => l.every(([x, y]) => near.some((c) => x > c[0] && x < c[2] && y > c[1] && y < c[3])));
+  }
+  return some.bones.length + some.main.length ? some : all;
+}
+
+/** Omrissene delt i knokler med hullene sine: [{ ring, holes }] */
+export function platesWithHoles(rings) {
+  const outer = [];
+  for (const ring of rings) {
+    // Ringene er sortert med de lengste først, så et hull kommer etter knokkelen sin
+    const home = outer.find((o) => insideRing(o.ring, middle(ring)));
+    if (home) home.holes.push(ring);
+    else outer.push({ ring, holes: [] });
+  }
+  return outer;
+}
+
+/** Flatene mellom strekene i et kobberstikk. En flate inne i en annen er et hull i den og en egen flate. */
+export function cellsWithHoles(rings) {
+  const cells = rings.map((ring) => ({ ring, holes: [] }));
+  rings.forEach((ring, i) => {
+    // Den minste flaten rundt er den siste, siden de lengste står først
+    const home = cells.slice(0, i).findLast((c) => insideRing(c.ring, middle(ring)));
+    if (home) home.holes.push(ring);
+  });
+  return cells;
+}
