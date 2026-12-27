@@ -643,6 +643,8 @@ På A3 kan lange bevægelser give svaj. Sænk accelerationen, hvis linjerne ryst
 
 Lagene hedder for eksempel `1 Lag 1`. Bruger du pause eller hastighed pr. lag, får navnet også koder: `!` betyder pause før laget, og `+S` efterfulgt af et tal betyder hastighed i procent. Koderne er lavet til AxiDraw-softwaren. Det er ikke bekræftet, at alle versioner af iDraw-udvidelsen forstår dem, så prøv med et lille ark med to lag først.
 
+**Vælg din plotter:** Under [[Plotter]] kan du vælge iDraw, AxiDraw eller egne mål. Så siger [[Kontroll]] til, når tegningen er større, end pennen kan nå. Modellerne har lidt forskellige mål, så tjek dem mod din egen maskine.
+
 ### Læs testarket {#testark}
 
 - **Skraveringen** viser, hvor tæt linjerne kan ligge, før papiret bliver mættet. Brug den afstand i dine design.
@@ -672,10 +674,13 @@ Denne del er eksperimentel. Test altid i luften eller på et prøvestykke først
 | Silhouette Cameo | DXF eller SVG | Den gratis udgave af Silhouette Studio læser DXF. |
 | CNC-fræser | G-code eller DXF | Hvert lag kan have sin egen dybde. |
 | Broderimaskine | PES, JEF, DST eller EXP | Enkle stregtegninger bliver bedst. |
+| Broderiprogram (Ink/Stitch) | SVG med enkle linjer eller fyldte flader | Programmet laver stingene. |
 
 **Sting og trådender:** Under [[Sting]] vælges enkelt løbesting, bean stitch med 3, 5 eller 7 tråde i hvert sting eller satinsting med egen bredde og afstand. [[Feste av trådender]] bestemmer, hvordan tråden låses i starten og slutningen af hver linje: et helt sting frem og tilbage, små hæftesting, en lille stjerne eller uden hæftning. Satinsting passer bedst til enkle linjer med god plads omkring.
 
 **Broderimaskine fra Janome eller Elna:** Vælg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]], som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen kun liggende, drejes den 90° i filen. Sy en prøve først. Har maskinen brug for et andet format, kan en PES-fil laves om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis udvidelse til Inkscape.
+
+**SVG til et broderiprogram:** Vil du selv lave stingene i for eksempel [Ink/Stitch](https://inkstitch.org/docs/workflow/), så vælg en af SVG-udgaverne som [[Filformat]]. Enkle linjer passer til løbesting og redwork, og fyldte flader til fyldsting. Linjer, der ligger tæt langs hinanden, små stumper og små huller ryddes væk, og flader lægges ikke oven på hinanden. Tegningen på skærmen ændres ikke. Under knappen står der, hvad der blev fjernet, og om tråden stadig går mange gange samme sted.
 
 Vil du den modsatte vej, åbner [[gen:vectorImport]] en fil fra en anden maskine eller et tegneprogram og tegner den med pen. Lav tekst om til kurver først. Styrer du plotteren uden Inkscape, findes G-code til GRBL, Marlin og Klipper under [[Eksport til andre formater]].
 

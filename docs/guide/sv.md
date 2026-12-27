@@ -643,6 +643,8 @@ På A3 kan långa rörelser ge svaj. Sänk accelerationen om linjerna skakar.
 
 Lagren heter till exempel `1 Lag 1`. Använder du paus eller fart per lager får namnet också koder: `!` betyder paus före lagret, och `+S` följt av ett tal betyder fart i procent. Koderna är gjorda för AxiDraw-programvaran. Det är inte bekräftat att alla versioner av iDraw-tillägget förstår dem, så prova med ett litet ark med två lager först.
 
+**Välj din plotter:** Under [[Plotter]] kan du välja iDraw, AxiDraw eller egna mått. Då säger [[Kontroll]] till när teckningen är större än pennan når. Modellerna har lite olika mått, så kontrollera dem mot din egen maskin.
+
 ### Läs av testarket {#testark}
 
 - **Skuggningen** visar hur tätt linjerna kan ligga innan papperet blir mättat. Använd det avståndet i dina designer.
@@ -672,10 +674,13 @@ Den här delen är experimentell. Testa alltid i luften eller på en provbit fö
 | Silhouette Cameo | DXF eller SVG | Gratisversionen av Silhouette Studio läser DXF. |
 | CNC-fräs | G-code eller DXF | Varje lager kan ha sitt eget djup. |
 | Broderimaskin | PES, JEF, DST eller EXP | Enkla linjeteckningar blir bäst. |
+| Broderiprogram (Ink/Stitch) | SVG med enkla linjer eller fyllda ytor | Programmet gör stygnen. |
 
 **Stygn och trådändar:** Under [[Sting]] väljs enkelt förstygn, bean stitch med 3, 5 eller 7 trådar i varje stygn, eller satinstygn med egen bredd och eget avstånd. [[Feste av trådender]] avgör hur tråden låses i början och slutet av varje linje: ett helt stygn fram och tillbaka, små fäststygn, en liten stjärna eller utan fästning. Satinstygn passar bäst till enkla linjer med gott om plats runt om.
 
 **Broderimaskin från Janome eller Elna:** Välj JEF som [[Filformat]] och en [[Broderiramme (mm)|short]] som maskinen har, till exempel 126 × 110 eller 140 × 200 mm. Om teckningen bara passar liggande vrids den 90° i filen. Sy ett prov först. Behöver maskinen ett annat format kan en PES-fil göras om med [Ink/Stitch](https://inkstitch.org/docs/import-export), ett gratis tillägg till Inkscape.
+
+**SVG till ett broderiprogram:** Vill du göra stygnen själv i till exempel [Ink/Stitch](https://inkstitch.org/docs/workflow/) väljer du en av SVG-versionerna som [[Filformat]]. Enkla linjer passar till förstygn och redwork, och fyllda ytor till fyllstygn. Linjer som ligger tätt längs varandra, små stumpar och små hål städas bort, och ytor läggs inte ovanpå varandra. Teckningen på skärmen ändras inte. Under knappen står det vad som togs bort och om tråden fortfarande går många gånger på samma ställe.
 
 Vill du gå åt andra hållet öppnar [[gen:vectorImport]] en fil från en annan maskin eller ett ritprogram och ritar den med penna. Gör om text till kurvor först. Styr du plottern utan Inkscape finns G-code för GRBL, Marlin och Klipper under [[Eksport til andre formater]].
 

@@ -2,6 +2,8 @@
 // «Kontroll før nedlasting»: ser gjennom den ferdige tegningen og samler det som bør sjekkes på ett sted.
 // Ren JS uten DOM. Kontrollen endrer aldri tegningen; den forteller bare hva den fant, og hvor.
 
+import { beyondReach, codesOn } from './plotters.js';
+
 /** Korteste strek som gir mer enn en prikk (mm). */
 export const SPECK_MM = 0.3;
 const HACK_MM = 0.5; // så korte biter mellom skarpe knekk gjør at pennen hakker på stedet
@@ -105,6 +107,9 @@ export function checkPlot({ layers, paper, globals: g, stats, profile = null }) 
   }
   if (m.outside) add('outside', 'warn', `Linjer som går utenfor arket: ${m.outside}. Plotteren kan kjøre utenfor papiret eller stoppe mot kanten.`, { spots: m.spots.outside });
   if (m.margin) add('margin', 'ok', `Linjer i margen: ${m.margin}. Det er som det skal hvis det er en ramme, en signatur eller merker.`, { spots: m.spots.margin });
+  const far = beyondReach(layers, g);
+  if (far) add('reach', 'warn', `Tegningen går ${far.need[0]} × ${far.need[1]} mm ut fra hjørnet av arket. Plotteren som er valgt, når ${far.reach[0]} × ${far.reach[1]} mm.`);
+  if (!codesOn(g) && layers.some((l) => !l.screenOnly && (l.pauseBefore || l.speedPct))) add('codes', 'ok', 'Pause og fart per lag blir ikke skrevet i filen. Det styres av «Koder i lagnavnene».');
   if (m.hacks > 5) add('hacks', 'warn', `Steder der pennen hakker fram og tilbake på under en halv millimeter: ${m.hacks}. Det kan slite hull i papiret.`, { spots: m.spots.hacks });
   if (m.wornMm2 >= 25) add('worn', m.wornMm2 >= 100 ? 'warn' : 'ok', `Omtrent ${Math.round(m.wornMm2)} mm² får mer enn tre lag blekk oppå hverandre. Papiret kan slites i stykker der.`, { spots: m.spots.worn });
   // Er de fleste strekene prikker, er det tegningens uttrykk og ikke rusk

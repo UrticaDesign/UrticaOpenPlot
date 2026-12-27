@@ -643,6 +643,8 @@ Bei A3 können lange Bewegungen zum Schwingen führen. Senke die Beschleunigung,
 
 Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigkeit pro Ebene, bekommt der Name auch Codes: `!` bedeutet Pause vor der Ebene, und `+S` mit einer Zahl bedeutet Geschwindigkeit in Prozent. Die Codes sind für die AxiDraw-Software gemacht. Es ist nicht bestätigt, dass alle Versionen der iDraw-Erweiterung sie verstehen, also probiere es zuerst mit einem kleinen Blatt mit zwei Ebenen.
 
+**Wähle deinen Plotter:** Unter [[Plotter]] kannst du iDraw, AxiDraw oder eigene Maße wählen. Dann meldet [[Kontroll]], wenn die Zeichnung größer ist, als der Stift reicht. Die Modelle haben etwas andere Maße, also vergleiche sie mit deiner Maschine.
+
 ### Das Testblatt lesen {#testark}
 
 - **Die Schraffur** zeigt, wie dicht die Linien liegen können, bevor das Papier gesättigt ist. Verwende diesen Abstand in deinen Designs.
@@ -672,10 +674,13 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | Silhouette Cameo | DXF oder SVG | Die kostenlose Version von Silhouette Studio liest DXF. |
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
 | Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
+| Stickprogramm (Ink/Stitch) | SVG mit einfachen Linien oder gefüllten Flächen | Das Programm erzeugt die Stiche. |
 
 **Stiche und Fadenenden:** Unter [[Sting]] wählst du einfachen Laufstich, Bean Stitch mit 3, 5 oder 7 Fäden pro Stich oder Satinstich mit eigener Breite und eigenem Abstand. [[Feste av trådender]] bestimmt, wie der Faden am Anfang und Ende jeder Linie gesichert wird: ein ganzer Stich hin und zurück, kleine Vernähstiche, ein kleiner Stern oder ohne Vernähen. Satinstich passt am besten zu einfachen Linien mit viel Platz ringsum.
 
 **Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
+
+**SVG für ein Stickprogramm:** Willst du die Stiche selbst anlegen, zum Beispiel in [Ink/Stitch](https://inkstitch.org/docs/workflow/), wähle eine der SVG-Ausgaben als [[Filformat]]. Einfache Linien passen zu Laufstich und Redwork, gefüllte Flächen zu Füllstich. Linien, die eng nebeneinander laufen, kurze Reste und kleine Löcher werden entfernt, und Flächen liegen nicht übereinander. Die Zeichnung auf dem Bildschirm ändert sich nicht. Unter dem Knopf steht, was entfernt wurde und ob der Faden noch oft über dieselbe Stelle läuft.
 
 Für den umgekehrten Weg öffnet [[gen:vectorImport]] eine Datei aus einer anderen Maschine oder einem Zeichenprogramm und zeichnet sie mit dem Stift. Wandle Text vorher in Pfade um. Steuerst du den Plotter ohne Inkscape, gibt es G-code für GRBL, Marlin und Klipper unter [[Eksport til andre formater]].
 

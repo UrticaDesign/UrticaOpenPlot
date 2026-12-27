@@ -287,6 +287,8 @@ export const ALGO_CREDITS = {
     ['HPGL (Hewlett-Packard Graphics Language)', W('HP-GL')],
     ['Broderiformatene DST, EXP og PES: beskrivelsen i pyembroidery av Tatarize og bidragsytere (MIT-lisens). Koden her er skrevet på nytt.', 'https://github.com/EmbroidePy/pyembroidery'],
     ['Broderiformatet JEF og trådfargene til Janome: EduTechWiki (Universitetet i Genève) og pyembroidery', 'https://edutechwiki.unige.ch/en/Embroidery_format_JEF'],
+    ['SVG til broderi: strek blir løpesting og fyll blir fyllsting i Ink/Stitch (GPL-3.0). Koden her er skrevet på nytt.', 'https://inkstitch.org/docs/stitches/fill-stitch/'],
+    ['Mål og lagkoder for plottere: AxiDraw Layer Control', 'https://wiki.evilmadscientist.com/ALC'],
     ['Bean stitch, satengsting og festesting: beskrivelsene hos Ink/Stitch (GPL-3.0). Koden her er skrevet på nytt.', 'https://inkstitch.org/docs/stitches/bean-stitch/'],
     ['Carl de Boor: B-spline-evaluering (1972)', W('De_Boor%27s_algorithm')],
   ],

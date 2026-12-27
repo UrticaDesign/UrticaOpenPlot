@@ -643,6 +643,8 @@ On A3, long movements can cause wobble. Lower the acceleration if the lines shak
 
 The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, the name also gets codes: `!` means a pause before the layer, and `+S` followed by a number means the speed in per cent. The codes are made for the AxiDraw software. It is not confirmed that all versions of the iDraw extension understand them, so try a small sheet with two layers first.
 
+**Choose your plotter:** Under [[Plotter]] you can choose iDraw, AxiDraw or your own size. [[Kontroll]] then tells you when the drawing is larger than the pen can reach. Sizes vary a little between models, so check them against your own machine.
+
 ### Read the test sheet {#testark}
 
 - **The hatching** shows how close the lines can be before the paper is saturated. Use that distance in your designs.
@@ -672,10 +674,13 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | Silhouette Cameo | DXF or SVG | The free version of Silhouette Studio reads DXF. |
 | CNC router | G-code or DXF | Each layer can have its own depth. |
 | Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
+| Embroidery software (Ink/Stitch) | SVG with single lines or filled areas | The software makes the stitches. |
 
 **Stitches and thread ends:** Under [[Sting]] you can choose a running stitch, bean stitch with 3, 5 or 7 threads in each stitch, or satin stitch with its own width and distance. [[Feste av trådender]] decides how the thread is locked at the start and end of every line: one full stitch back and forth, small tie stitches, a small star or not secured. Satin stitch works best for simple lines with plenty of space around them.
 
 **Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
+
+**SVG for embroidery software:** If you want to make the stitches yourself, for example in [Ink/Stitch](https://inkstitch.org/docs/workflow/), choose one of the SVG versions as [[Filformat]]. Single lines suit running stitch and redwork, and filled areas suit fill stitch. Lines that run close together, short scraps and small holes are cleaned away, and areas are not placed on top of each other. The drawing on screen does not change. Below the button you can see what was removed, and whether the thread still passes the same spot many times.
 
 To go the other way, [[gen:vectorImport]] opens a file from another machine or a drawing program and draws it with a pen. Convert text to paths first. If you control the plotter without Inkscape, there is G-code for GRBL, Marlin and Klipper under [[Eksport til andre formater]].
 

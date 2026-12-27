@@ -27,6 +27,8 @@ import { saveFile } from './core/download.js';
 import { APP_VERSION, APP_BUILT } from './core/version.js';
 import { splitByTime } from './core/splitPlot.js';
 import { listPenSets, getPenSet, savePenSet, deletePenSet, makePenSet, parsePenSetText, penSetJson, snapToPens } from './core/penSets.js';
+import { forPlotter } from './core/plotters.js';
+import { threadLines, threadShapes, threadSVG } from './core/threadSvg.js';
 import { brushStore, paperStore } from './core/keyProfiles.js';
 import { SHAPE_LABELS } from './core/shapes.js';
 import { imageColors } from './core/imageColors.js';
@@ -2117,7 +2119,7 @@ function onGlobalChange(key, value) {
     return;
   }
 
-  if (/^checkMax|^penWidthMm$/.test(key)) schedulePlotCheck();
+  if (/^checkMax|^plotMachine$|^plotReach|^layerCodes$|^penWidthMm$/.test(key)) schedulePlotCheck();
   if (PREVIEW_ONLY_KEYS.has(key)) {
     saveState();
     updateLegend();
@@ -3603,7 +3605,7 @@ function currentFocusMm() {
 }
 
 function exportLayers() {
-  const layers = result.layers.filter((l) => !l.screenOnly);
+  const layers = forPlotter(result.layers.filter((l) => !l.screenOnly), state.globals);
   // Fokuskrysset kommer bare med i filen når det er krysset av (Urtica 25. des.)
   if (state.globals.focusMarkInFile) {
     const f = currentFocusMm();
@@ -5545,6 +5547,19 @@ async function downloadMaker() {
       const { text, stats } = Maker.exportCncGcode(layers, paper, opts);
       txt(`${base}_fres.nc`, text);
       return makerStatus(`G-code for fres: dybder ${stats.depths.map((d) => fmt(d, 2)).join(', ')} mm, omtrent ${fmt(stats.cutMm / 1000, 1)} m fresing, cirka ${fmt(Math.max(1, stats.minutes))} min uten flytting.`);
+    }
+    if (g.makerMachine === 'embroidery' && g.embFormat.startsWith('svg')) {
+      const opts = { gapMm: g.threadGapMm, minMm: g.threadMinMm };
+      const { groups, stats: st } = g.embFormat === 'svgLines' ? threadLines(layers, opts) : threadShapes(layers, { ...opts, minAreaMm2: g.threadMinAreaMm2, withLines: g.threadOpen, cut: g.threadCut });
+      if (g.embFormat === 'svgShapes' && !st.shapes) return makerStatus('Fant ingen lukkede former å fylle. Velg SVG med enkle linjer, eller en tegning med lukkede former.', true);
+      if (!st.lines && !st.shapes) return makerStatus('Ingen linjer igjen. Velg mindre luft eller kortere linjer.', true);
+      txt(`${base}_broderi.svg`, threadSVG(groups, paper, { title: base }), 'image/svg+xml');
+      const msg = [`Broderi-SVG: ${fmt(st.shapes)} flater, ${fmt(st.lines)} linjer og ${fmt(st.threads)} trådfarger. Stingene lages i broderiprogrammet.`];
+      if (st.removedMm >= 10) msg.push(`Fjernet ${fmt(st.removedMm / 1000, 2)} m linje som lå for tett eller var for kort.`);
+      if (st.tiny) msg.push(`Fjernet ${fmt(st.tiny)} små flater og hull.`);
+      if (st.narrow) msg.push(`Flater som er smalere enn 1,5 mm: ${fmt(st.narrow)}. De kan passe bedre som linjer.`);
+      if (st.crowded) msg.push(`Steder på 1 × 1 mm der tråden går mer enn fire ganger: ${fmt(st.crowded)}. Prøv mer luft eller en enklere tegning.`);
+      return makerStatus(msg, st.crowded > 20);
     }
     if (g.makerMachine === 'embroidery') {
       const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, passes: Number(g.embBeanPasses) || 3, satinMm: g.embSatinMm, satinGapMm: g.embSatinGapMm, tie: g.embTie, tieCount: g.embTieCount, tieMm: g.embTieMm, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
