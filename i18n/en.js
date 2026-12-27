@@ -8483,4 +8483,10 @@ export const EN = [
 "Plants, mushrooms, stone, water and animals",
 "Rock carvings, coins, wood carving and marbling",
 "Made for “Nature” and “Culture and crafts”. The grid is chosen automatically as long as columns and rows are set to #. Algorithms without such choices get a new variant in each copy.",
+"✂ Remove background",
+"Finds the subject and erases everything around it, including frame and text. Suits images with a calm, even background. Press again to get the background back. Adjust the result with «Eraser» and «Restore».",
+"The background is too busy to remove automatically. Use «Eraser» instead.",
+"Found no subject against an even background. Use «Eraser» instead.",
+"The background is back.",
+"The background is removed. Press again to get it back.",
 ];

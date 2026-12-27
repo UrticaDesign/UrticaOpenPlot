@@ -8484,4 +8484,10 @@ export const KEYS = [
 "Planter, sopp, stein, vann og dyr",
 "Helleristninger, mynter, treskjæring og marmorering",
 "Laget for «Natur» og «Kultur og håndverk». Rutenettet velges av seg selv så lenge kolonner og rader står på #. Algoritmer uten slike valg får en ny variant i hver kopi.",
+"✂ Fjern bakgrunn",
+"Finner motivet og visker bort alt rundt det, også ramme og tekst. Passer bilder med rolig, jevn bakgrunn. Trykk igjen for å få bakgrunnen tilbake. Rett på resultatet med «Viskelær» og «Gjenopprett».",
+"Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.",
+"Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.",
+"Bakgrunnen er tilbake.",
+"Bakgrunnen er fjernet. Trykk igjen for å få den tilbake.",
 ];

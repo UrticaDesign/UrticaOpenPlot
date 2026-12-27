@@ -287,6 +287,8 @@ Under billederne vises et udsnit i fuld størrelse, før og efter. Tryk på foto
 
 Tryk på [[Viskelær]] under tegningen, og mal over det, der skal væk. [[Gjenopprett]] maler det tilbage. [[⤡ Krymp til det som er igjen]] beskærer billedet til motivet. Tryk på [[✓ Ferdig]], når du er klar. Tegningen beregnes på ny ud fra det viskede billede.
 
+[[✂ Fjern bakgrunn]] finder selv motivet og visker alt omkring det væk, også ramme og tekst. Det virker bedst, når baggrunden er rolig og jævn, som papir, en væg eller en dug. Tryk en gang til for at få baggrunden tilbage, eller ret resultatet med [[Viskelær]] og [[Gjenopprett]]. Billedet bliver på enheden.
+
 Vil du fjerne streger i selve tegningen, så brug [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uden billede.
 
 ### Fremhæv eller dæmp et område {#tone}
@@ -775,7 +777,7 @@ De tegninger, du laver, er dine.
 | Plottet tager for lang tid | Se [Gør plottet kortere](#optimaliser). |
 | Tegningen er for mørk eller for tæt | Øg afstanden mellem linjerne, eller brug [[− Demp]] på området. |
 | Lyse områder bliver tomme | Brug [[✚ Forsterk]], eller øg [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
-| Baggrunden kommer med | Slå [[Fjern bakgrunn (papirtone, skygger)]] til, eller brug [[Viskelær]]. |
+| Baggrunden kommer med | Tryk på [[✂ Fjern bakgrunn]] under tegningen, slå [[Fjern bakgrunn (papirtone, skygger)]] til, eller brug [[Viskelær]]. |
 | Stregerne deles i små bidder | Øg [[Hold svake streker sammen]] og [[Lukk glipper opp til (mm)|short]] i [[gen:centerline]]. |
 | Mange små pletter | Øg [[Fjern flekker mindre enn (mm²)|short]]. |
 | Seed ændrer ingenting | Algoritmen bruger ikke tilfældighed. Ændr indstillingerne i stedet. |

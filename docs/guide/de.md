@@ -287,6 +287,8 @@ Unter den Bildern erscheint ein Ausschnitt in voller Größe, vorher und nachher
 
 Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gjenopprett]] malt es zurück. [[⤡ Krymp til det som er igjen]] schneidet das Bild auf das Motiv zu. Drücke auf [[✓ Ferdig]], wenn du fertig bist. Die Zeichnung wird aus dem radierten Bild neu berechnet.
 
+[[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Das Bild bleibt auf dem Gerät.
+
 Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild.
 
 ### Einen Bereich hervorheben oder abschwächen {#tone}
@@ -775,7 +777,7 @@ Die Zeichnungen, die du machst, gehören dir.
 | Der Plot dauert zu lange | Siehe [Den Plot verkürzen](#optimaliser). |
 | Die Zeichnung ist zu dunkel oder zu dicht | Vergrößere den Abstand zwischen den Linien, oder nimm [[− Demp]] für den Bereich. |
 | Helle Bereiche bleiben leer | Nimm [[✚ Forsterk]], oder erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
-| Der Hintergrund kommt mit | Schalte [[Fjern bakgrunn (papirtone, skygger)]] ein, oder nimm [[Viskelær]]. |
+| Der Hintergrund kommt mit | Drücke unter der Zeichnung auf [[✂ Fjern bakgrunn]], schalte [[Fjern bakgrunn (papirtone, skygger)]] ein, oder nimm [[Viskelær]]. |
 | Die Striche zerfallen in kleine Stücke | Erhöhe [[Hold svake streker sammen]] und [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Viele kleine Flecken | Erhöhe [[Fjern flekker mindre enn (mm²)|short]]. |
 | Der Seed ändert nichts | Der Algorithmus arbeitet nicht mit Zufall. Ändere stattdessen die Einstellungen. |

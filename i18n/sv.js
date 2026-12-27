@@ -8483,4 +8483,10 @@ export const SV = [
 "Växter, svampar, sten, vatten och djur",
 "Hällristningar, mynt, träsnideri och marmorering",
 "Gjord för ”Natur” och ”Kultur och hantverk”. Rutnätet väljs automatiskt så länge kolumner och rader står på #. Algoritmer utan sådana val får en ny variant i varje kopia.",
+"✂ Ta bort bakgrunden",
+"Hittar motivet och suddar bort allt runt det, även ram och text. Passar bilder med lugn, jämn bakgrund. Tryck igen för att få tillbaka bakgrunden. Rätta resultatet med ”Suddgummi” och ”Återställ”.",
+"Bakgrunden är för orolig för att tas bort automatiskt. Använd ”Suddgummi” i stället.",
+"Hittade inget motiv mot en jämn bakgrund. Använd ”Suddgummi” i stället.",
+"Bakgrunden är tillbaka.",
+"Bakgrunden är borttagen. Tryck igen för att få tillbaka den.",
 ];
