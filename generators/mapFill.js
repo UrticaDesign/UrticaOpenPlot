@@ -3,10 +3,9 @@
 // får sitt eget mønster, for eksempel sashiko. Bare mønstrene følger seed, terning og effekter. Kysten,
 // husene og veiene ligger der kartdataene sier.
 
-import { FILL_AREAS, AREA_LABELS, keepInside, mapAreasOf } from '../core/mapAreas.js';
-import { FILL_PATTERNS, FILL_LABELS, fillRings } from '../core/fillEngine.js';
-import { isSashiko, stitchLine } from '../core/sashiko.js';
-import { isolines } from '../core/marchingSquares.js';
+import { FILL_AREAS, AREA_LABELS, mapAreasOf } from '../core/mapAreas.js';
+import { FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
+import { fillMapArea } from '../core/areaPattern.js';
 import { hashSeed, createRng } from '../core/prng.js';
 
 /** Mønster og størrelse fra start, og fargen når hvert område har sin egen penn. */
@@ -80,33 +79,11 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, noise, pro
   const areas = mapAreasOf(map, b, opts);
   const stitch = p.stitches !== false ? p.stitchMm : 0;
   const seed = Math.floor(rng.random() * 0xffffffff) >>> 0;
-  const sheet = [[[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h], [b.x, b.y]]];
   const gap = Math.max(0, p.edgeGapMm ?? 0);
 
   const fillOf = (area, k) => {
-    const pattern = p[keyOf(area, 'Pattern')];
     const size = p[keyOf(area, 'SizeMm')];
-    const spacing = size / 5;
-    const grid = gap > 0 || pattern === 'concentric' ? areas.depth([area], Math.max(0.2, Math.min(0.5, spacing / 3))) : null;
-    let lines;
-    if (pattern === 'concentric') {
-      // Ringer innover fra kanten av området, som bølger ut fra kysten
-      let max = 0;
-      for (const v of grid.data) max = Math.max(max, v);
-      lines = [];
-      for (let d = Math.max(gap, spacing); d < max; d += spacing) lines.push(...isolines(grid, d, { padValue: 0 }));
-    } else
-      lines = fillRings(sheet, {
-        pattern, spacingMm: spacing, tileMm: size, angleDeg: p[keyOf(area, 'AngleDeg')], turnDeg: p[keyOf(area, 'AngleDeg')], stitchMm: 0,
-        waveAmpMm: spacing * 0.45, waveLenMm: spacing * 4, dotSizeMm: pattern === 'circles' ? spacing * 0.6 : Math.min(0.5, spacing * 0.35),
-        ...(isSashiko(pattern) ? { stitchMm: stitch, stitchGapMm: p.stitchGapMm } : {}),
-      }, createRng(hashSeed(seed, k)), noise);
-    const dotted = ['dots', 'circles', 'stipple'].includes(pattern);
-    if (stitch > 0 && !isSashiko(pattern) && !dotted) lines = lines.reduce((acc, pl) => stitchLine(pl, stitch, p.stitchGapMm, acc), []);
-    // Prikker og ringer tas med hele eller ikke i det hele tatt
-    if (dotted) lines = lines.filter((pl) => pl.every(([x, y]) => areas.at(x, y) === area));
-    else lines = areas.clip(lines, [area]);
-    return gap > 0 && pattern !== 'concentric' ? keepInside(lines, grid, gap) : lines;
+    return fillMapArea(areas, b, [area], { pattern: p[keyOf(area, 'Pattern')], spacingMm: size / 5, sizeMm: size, angleDeg: p[keyOf(area, 'AngleDeg')], stitchMm: stitch, stitchGapMm: p.stitchGapMm, gapMm: gap }, createRng(hashSeed(seed, k)), noise);
   };
 
   // Omrissene er selve kartet: mapFixed gjør at ingen effekt flytter dem

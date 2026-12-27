@@ -357,7 +357,7 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 1. Choose the area [[Kart og landskap]] and a map algorithm.
 2. Choose a place under [[Område]] in the [[Kart]] section. The ready-made areas come with elevation data, roads, water, buildings, nature and place names.
 3. Under [[Tekst på kartet]] you write your own heading and choose how many place names are shown. Open [[Målestokk, form og pynt]] for the scale, the shape and the scale bar.
-4. If you want another place, open [[Andre steder: søk, hent eller last opp]], search for it and press [[Hent kartdata]]. The search covers Norway, Sweden and Denmark.
+4. If you want another place, see [A map of another place](#andresteder).
 
 **Edit the place names:** Choose [[De viktigste]], [[Flere]] or [[Alle]] under [[Stedsnavn på kartet]]. Then you can drag a name in the drawing to move it, and rewrite, remove or add names under [[Rediger stedsnavnene]]. The names come from OpenStreetMap, and the source is written on the map.
 
@@ -370,6 +370,47 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 | [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
+
+### Zoom in, and choose what the map shows {#kartinnhold}
+
+**Fill the whole sheet:** Press [[🔍 Fyll arket med stedet]] in the [[Kart]] section. The island on the map becomes as large as there is room for. With [[👆 Pek ut noe i kartet]] you tap a lake, forest, park or building, and it fills the sheet. [[↺ Hele området]] goes back.
+
+**Remove or change what is drawn:** In [[gen:orienteeringMap]] everything has its own setting. Turn off [[Fyll i havet (blå bakgrunn)]] to remove the blue lines. Under forest, open land, scrub, marsh, water and buildings you choose [[Mønster]], for example lines, dots or sashiko. The blue vertical lines are north lines. Set [[Nordlinjer (mm mellom, 0 = av)]] to 0 to remove them.
+
+The forest is shown with small trees. If you want it white, as on ordinary orienteering maps, turn off [[Skog (trær)]]. Patterns can also be chosen in [[gen:coastline]], [[gen:seaChart]] and [[gen:circleMap]].
+
+### A map of another place {#andresteder}
+
+You can make a map of any place in Norway, Sweden and Denmark. You need no account, but the computer must be online. This is how to do it with Råbjerg Mile, the large moving dune in northern Jutland:
+
+1. Choose the area [[Kart og landskap]] and the drawing [[gen:topoContours]].
+2. Open [[Andre steder: søk, hent eller last opp]] in the [[Kart]] section.
+3. Type `Råbjerg Mile` in the search box, press [[Søk]] and choose the result in the list.
+4. Wait a few seconds. Elevation data, roads, water, buildings, nature and place names are fetched automatically.
+5. Adjust [[Radius (km)]] until the place fills the sheet. If you go far outside what has been fetched, new data is fetched automatically.
+6. Switch to [[gen:streetMap]] or another map if you like. The data comes along. In large cities only the main roads are fetched when the radius is large, so choose a smaller radius if you want every street.
+
+**Is the place not in the search?** Search for a town nearby, or open [[Målestokk, form og pynt]] and enter the latitude and longitude. The map data is fetched when you stop moving the map.
+
+| Country | Elevation data that is fetched | Download it yourself |
+|---|---|---|
+| Denmark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), needs a free user account |
+| Norway | Terrain data from Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Sweden | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Roads, water, buildings, nature and place names come from OpenStreetMap, through Overture Maps.
+
+**If fetching does not work:**
+
+1. Check that the computer is online, wait a little and press [[Hent kartdata]].
+2. If only the elevations are missing, download an elevation model as GeoTIFF from the table above and upload it with [[Last opp kartfil (QGIS, GPX, OSM)]].
+3. If only the roads are missing, see [Get street data yourself](#osm). Both files can be uploaded at the same time.
+
+**Offline:** A place you have searched for is not saved on the computer. Export the drawing while you are online. Map files you upload yourself also work offline.
+
+**The source on the map:** The names of those who made the data are written at the bottom automatically. Leave the text on when you share or sell the map, because the licences require it. If you use your own file, write the source yourself.
+
+> The elevations were measured from an aircraft on a particular day. Råbjerg Mile moves several metres a year, so the dune may lie slightly differently today.
 
 ### Use the map as a base for patterns {#kartgrunnlag}
 
@@ -384,7 +425,7 @@ You can also put any other drawing into the map: press [[+ Legg til lag oppå]],
 
 ### Get street data yourself {#osm}
 
-The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that:
+The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that. See [A map of another place](#andresteder) first.
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
@@ -829,7 +870,7 @@ Press [[📲 Installer]] at the top. It shows the steps for the browser you use.
 
 The program has no login and no tracking. Images, sound, fonts and settings stay in the browser. There are two exceptions:
 
-- Place search and [[Hent kartdata]] send the search word or the map area to OpenStreetMap.
+- The place search sends the search word to OpenStreetMap. Map data for other places is fetched from open map tiles at Amazon (AWS), who can see which map area you fetch.
 - [[Hent målinger]] and [[Nyeste dag]] send the station and date to EarthScope's open storage at Amazon. [[Finn jordskjelv denne dagen]] sends the date to USGS.
 - [[🎤 Snakk inn]] may send the sound to Google, Microsoft or Apple, depending on the browser.
 
@@ -922,7 +963,7 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | The lines are broken into small pieces | Increase [[Hold svake streker sammen]] and [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Many small specks | Increase [[Fjern flekker mindre enn (mm²)|short]]. |
 | The seed changes nothing | The algorithm does not use randomness. Change the settings instead. |
-| The map has no streets | Choose a ready-made area, or get street data, see [Get street data yourself](#osm). |
+| The map has no streets | Choose a ready-made area, or fetch map data, see [A map of another place](#andresteder). |
 | The drawing has the wrong size in Inkscape | Check the paper format in both programs, and that the file was not scaled on import. |
 | The colours do not line up | Turn on registration marks, and do not move the sheet between the layers. |
 | The ballpoint pen starts without ink | Use [[Prøvestrek i margen før hvert lag]] or [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

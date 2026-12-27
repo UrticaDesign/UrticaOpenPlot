@@ -357,7 +357,7 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 1. Vælg området [[Kart og landskap]] og en kortalgoritme.
 2. Vælg et sted under [[Område]] i sektionen [[Kart]]. Til de færdige områder følger der højdedata, veje, vand, bygninger, natur og stednavne med.
 3. Under [[Tekst på kartet]] skriver du din egen overskrift og vælger, hvor mange stednavne der vises. Åbn [[Målestokk, form og pynt]] for målestok, form og målestav.
-4. Vil du have et andet sted, så åbn [[Andre steder: søk, hent eller last opp]], søg efter det, og tryk på [[Hent kartdata]]. Søgningen dækker Norge, Sverige og Danmark.
+4. Vil du have et andet sted, så se [Kort over et andet sted](#andresteder).
 
 **Rediger stednavnene:** Vælg [[De viktigste]], [[Flere]] eller [[Alle]] under [[Stedsnavn på kartet]]. Så kan du trække et navn i tegningen for at flytte det og omskrive, fjerne eller tilføje navne under [[Rediger stedsnavnene]]. Kilden til navnene er OpenStreetMap, og den står på kortet.
 
@@ -370,6 +370,47 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:orienteeringMap]] | Højdedata og gadedata, følger med de færdige områder |
 | [[gen:seaChart]] | Et kystområde. Ikke til navigation |
 | [[gen:worldMap]] | Ingenting, alt følger med |
+
+### Zoom ind, og vælg, hvad kortet viser {#kartinnhold}
+
+**Fyld hele arket:** Tryk på [[🔍 Fyll arket med stedet]] i sektionen [[Kart]]. Øen på kortet bliver så stor, som der er plads til. Med [[👆 Pek ut noe i kartet]] trykker du på en sø, skov, park eller bygning, og den fylder arket. [[↺ Hele området]] går tilbage.
+
+**Fjern eller ændr det, der er tegnet:** I [[gen:orienteeringMap]] har alt sit eget valg. Slå [[Fyll i havet (blå bakgrunn)]] fra for at få de blå streger væk. Under skov, åben mark, krat, mose, vand og bygninger vælger du [[Mønster]], for eksempel streger, prikker eller sashiko. De blå lodrette streger er nordlinjer. Sæt [[Nordlinjer (mm mellom, 0 = av)]] til 0 for at få dem væk.
+
+Skoven vises med små træer. Vil du have den hvid, som på almindelige orienteringskort, slår du [[Skog (trær)]] fra. Mønstre kan også vælges i [[gen:coastline]], [[gen:seaChart]] og [[gen:circleMap]].
+
+### Kort over et andet sted {#andresteder}
+
+Du kan lave kort over et hvilket som helst sted i Norge, Sverige og Danmark. Du behøver ingen konto, men maskinen skal være på nettet. Sådan gør du med Råbjerg Mile, den store vandreklit i Nordjylland:
+
+1. Vælg området [[Kart og landskap]] og tegningen [[gen:topoContours]].
+2. Åbn [[Andre steder: søk, hent eller last opp]] i sektionen [[Kart]].
+3. Skriv `Råbjerg Mile` i søgefeltet, tryk på [[Søk]], og vælg resultatet på listen.
+4. Vent nogle sekunder. Højdedata, veje, vand, bygninger, natur og stednavne hentes af sig selv.
+5. Juster [[Radius (km)]], til stedet fylder arket. Går du langt uden for det, der er hentet, hentes nye data af sig selv.
+6. Skift gerne til [[gen:streetMap]] eller et andet kort. Dataene følger med. I store byer hentes kun hovedvejene, når radius er stor, så vælg en mindre radius, hvis du vil have alle gaderne.
+
+**Findes stedet ikke i søgningen?** Søg efter en by i nærheden, eller åbn [[Målestokk, form og pynt]], og skriv breddegrad og længdegrad. Kortdataene hentes, når du holder op med at flytte kortet.
+
+| Land | Højdedata, der hentes | Download selv |
+|---|---|---|
+| Danmark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), kræver gratis bruger |
+| Norge | Terrændata fra Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Sverige | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Veje, vand, bygninger, natur og stednavne kommer fra OpenStreetMap gennem Overture Maps.
+
+**Hvis hentningen ikke virker:**
+
+1. Tjek, at maskinen er på nettet, vent lidt, og tryk på [[Hent kartdata]].
+2. Mangler kun højderne, så download en højdemodel som GeoTIFF fra tabellen ovenfor, og upload den med [[Last opp kartfil (QGIS, GPX, OSM)]].
+3. Mangler kun vejene, så se [Hent selv gadedata](#osm). Begge filer kan uploades samtidig.
+
+**Uden net:** Et sted, du har søgt frem, gemmes ikke på maskinen. Eksporter tegningen, mens du er på nettet. Kortfiler, du selv uploader, virker også uden net.
+
+**Kilden på kortet:** Navnet på dem, der har lavet dataene, skrives nederst af sig selv. Lad teksten stå, når du deler eller sælger kortet, for det kræver licenserne. Bruger du din egen fil, skriver du selv kilden.
+
+> Højderne er målt fra fly på en bestemt dag. Råbjerg Mile flytter sig flere meter om året, så klitten kan ligge lidt anderledes i dag.
 
 ### Brug kortet som grundlag for mønstre {#kartgrunnlag}
 
@@ -384,7 +425,7 @@ Du kan også lægge en hvilken som helst anden tegning i kortet: tryk [[+ Legg t
 
 ### Hent selv gadedata {#osm}
 
-De færdige områder har gadedata i forvejen. For andre steder, når [[Hent kartdata]] ikke virker, kan du downloade en fil og bruge den:
+De færdige områder har gadedata i forvejen. For andre steder, når [[Hent kartdata]] ikke virker, kan du downloade en fil og bruge den. Se [Kort over et andet sted](#andresteder) først.
 
 1. Gå til [openstreetmap.org](https://www.openstreetmap.org/), og find stedet.
 2. Vælg eksport i menuen øverst, og vælg området manuelt, hvis det er nødvendigt.
@@ -829,7 +870,7 @@ Tryk på [[📲 Installer]] øverst. Der står fremgangsmåden for den browser, 
 
 Programmet har ingen login og ingen sporing. Billeder, lyd, skrifter og indstillinger bliver i browseren. Der er to undtagelser:
 
-- Stedsøgning og [[Hent kartdata]] sender søgeordet eller kortudsnittet til OpenStreetMap.
+- Stedsøgningen sender søgeordet til OpenStreetMap. Kortdata for andre steder hentes fra åbne kortfliser hos Amazon (AWS), som kan se, hvilket kortudsnit du henter.
 - [[Hent målinger]] og [[Nyeste dag]] sender station og dato til EarthScopes åbne lager hos Amazon. [[Finn jordskjelv denne dagen]] sender datoen til USGS.
 - [[🎤 Snakk inn]] kan sende lyden til Google, Microsoft eller Apple, afhængigt af browseren.
 
@@ -922,7 +963,7 @@ Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og 
 | Stregerne deles i små bidder | Øg [[Hold svake streker sammen]] og [[Lukk glipper opp til (mm)|short]] i [[gen:centerline]]. |
 | Mange små pletter | Øg [[Fjern flekker mindre enn (mm²)|short]]. |
 | Seed ændrer ingenting | Algoritmen bruger ikke tilfældighed. Ændr indstillingerne i stedet. |
-| Kortet mangler gader | Vælg et færdigt område, eller hent gadedata, se [Hent selv gadedata](#osm). |
+| Kortet mangler gader | Vælg et færdigt område, eller hent kortdata, se [Kort over et andet sted](#andresteder). |
 | Tegningen har forkert størrelse i Inkscape | Tjek papirformatet i begge programmer, og at filen ikke er skaleret ved import. |
 | Farverne rammer ikke hinanden | Slå registreringsmærker til, og flyt ikke arket mellem lagene. |
 | Kuglepennen starter uden blæk | Brug [[Prøvestrek i margen før hvert lag]] eller [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

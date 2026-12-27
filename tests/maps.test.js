@@ -161,7 +161,7 @@ for (const gen of MAP_GENS) {
   test(`${gen.meta.id}: sirkelmaske, rotasjon og alle valg`, () => {
     const g = { ...mapGlobals, maskShape: 'circle', maskOutline: true, rotationDeg: 33, showNorthArrow: true };
     const r = runPipeline({ generator: gen, params: defaultParams(gen), globals: g, inputs: { mapData } });
-    const b = r.paper.boundsMm;
+    const b = r.mapFrame.boundsMm;
     const cx = b.x + b.w / 2;
     const cy = b.y + b.h / 2;
     const rad = Math.min(b.w, b.h) / 2;
@@ -218,6 +218,35 @@ test('byplan: skraveringen i byggene styres også fra «Fyll og skravering»', (
   assert.deepEqual(go(linked).map((l) => l.polylines), go({}).map((l) => l.polylines));
   assert.ok(n(go({ ...linked, fillInsetMm: 0.8 })) < n(go({})));
   assert.ok(n(go({ ...linked, fillInsetMm: 0.1 })) > 0);
+});
+
+test('kart: all tekst under kartet står innenfor margene på alle formater, og ikke oppå kartet', () => {
+  const gens = GENERATORS.filter((g) => g.meta.usesMap);
+  const longTitle = 'Et ganske langt eget navn på et sted med mange ord i seg';
+  const setups = [];
+  for (const paperFormat of ['A6', 'A5', 'A4', 'A3', 'A2', 'SQ15', 'DL'])
+    for (const orientation of ['portrait', 'landscape'])
+      for (const m of [0, 5, 10, 25])
+        for (const extra of [{}, { mapTitleText: longTitle, mapSubtitleText: longTitle, mapTextScale: 3 }, { mapTextScale: 0.3, showTitle: false }, { multiUpCols: 2, multiUpRows: 2 }])
+          setups.push({ paperFormat, orientation, marginTopMm: m, marginRightMm: m, marginBottomMm: m, marginLeftMm: m, ...extra });
+  setups.forEach((g, i) => {
+    const gen = gens[i % gens.length]; // alle kartene etter tur
+    const r = runPipeline({ generator: gen, params: defaultParams(gen), globals: { ...mapGlobals, ...g }, inputs: { mapData } });
+    const b = r.paper.boundsMm;
+    const f = r.mapFrame.boundsMm;
+    const what = `${gen.meta.id} ${JSON.stringify(g)}`;
+    const pts = r.layers.find((l) => (l.baseName || l.name) === 'Kartinfo').polylines.flat();
+    for (const [x, y] of pts) assert.ok(x >= b.x - 0.1 && x <= b.x + b.w + 0.1 && y >= b.y - 0.1 && y <= b.y + b.h + 0.1, `${what}: ${x.toFixed(1)}, ${y.toFixed(1)}`);
+    if (r.mapFrame.exact) for (const [, y] of pts) assert.ok(y >= f.y + f.h - 0.1, `${what}: teksten står i kartet`);
+    assert.ok(f.h > b.h * 0.3, what);
+  });
+});
+
+test('kart: kartet får hele feltet når all tekst er slått av', () => {
+  const topo = GENERATORS.find((g) => g.meta.id === 'topoContours');
+  const off = { showTitle: false, showCoordinates: false, showScaleBar: false, showMapCredit: false };
+  const r = runPipeline({ generator: topo, params: defaultParams(topo), globals: { ...mapGlobals, ...off }, inputs: { mapData } });
+  assert.deepEqual(r.mapFrame.boundsMm, r.paper.boundsMm);
 });
 
 test('store kartfiler: et spor på 150 000 punkter og 150 000 gater stopper ikke tegningen', () => {

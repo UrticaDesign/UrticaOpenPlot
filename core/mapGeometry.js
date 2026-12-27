@@ -2,7 +2,7 @@
 // Maske (rektangel, sirkel, sekskant) og klipping av polylinjer mot konvekse polygoner,
 // pluss kartpynt: målestokk, nordpil, tittel og koordinater. DOM-fri.
 
-import { textPolylines } from './strokeFont.js';
+import { textPolylines, textWidth } from './strokeFont.js';
 import { formatLatLon } from './geoProjection.js';
 import { t } from './i18n.js';
 
@@ -82,52 +82,127 @@ function niceLength(m) {
   return p;
 }
 
-/**
- * Kartpynt under og ved tegneområdet. Returnerer polylinjer.
- * o: { showTitle, title, showCoordinates, showScaleBar, showNorthArrow }
- */
-/** Kort kildetekst for kartdata som faktisk er brukt ('osm', 'dem'). */
-export function mapCreditText(sources) {
+/** Kildene til høydedata, slik de skrives på kartet. */
+const DEM_CREDITS = {
+  dk: 'KLIMADATASTYRELSEN, DANMARKS HØJDEMODEL',
+  no: 'KARTVERKET',
+  se: 'LANTMÄTERIET',
+  tilezen: 'KARTVERKET, COPERNICUS EU-DEM, USGS',
+  mapterhorn: 'MAPTERHORN.COM/ATTRIBUTION',
+  etopo: 'NOAA ETOPO1',
+};
+
+/** Kort kildetekst for kartdata som faktisk er brukt: 'osm' og 'dem:<kilde>' (se DEM_CREDITS). */
+export function mapCreditText(sources, lang = 'nb') {
+  const list = [...(sources || [])];
   const parts = [];
-  if (sources?.has?.('osm')) parts.push('KARTDATA (C) OPENSTREETMAP-BIDRAGSYTERE, ODBL');
-  if (sources?.has?.('dem')) parts.push('HØYDEDATA: KARTVERKET, COPERNICUS EU-DEM, USGS');
+  if (list.includes('osm')) parts.push(t('KARTDATA (C) OPENSTREETMAP-BIDRAGSYTERE, ODBL', lang));
+  const dem = [...new Set(list.filter((s) => /^dem(:|$)/.test(s)).map((s) => DEM_CREDITS[s.slice(4)] || DEM_CREDITS.tilezen))];
+  if (dem.length) parts.push(`${t('HØYDEDATA:', lang)} ${dem.join(', ')}`);
   return parts.join(' · ');
 }
 
-export function mapDecorations(view, paper, b, o) {
+/** Deler en tekst i linjer som får plass i bredden. Ett ord som er for bredt, gir en for bred linje. */
+function wrapText(text, width, measure) {
+  const lines = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines.length - 1;
+    if (last >= 0 && measure(`${lines[last]} ${word}`) <= width) lines[last] += ` ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/** Teksten i riktig størrelse: krympes litt før den deles, og krympes videre hvis et ord fortsatt er for bredt. */
+function fitText(text, size, width, { keepCase = false, spacing = 0, shrink = 0.7 } = {}) {
+  const measure = (s) => (str) => textWidth(str, s, { keepCase }) + s * spacing * Math.max(0, [...str].length - 1);
+  const one = measure(size)(text);
+  let sz = one > width ? Math.max(size * shrink, (size * width) / one) : size;
+  const lines = one * (sz / size) <= width + 1e-6 ? [text] : wrapText(text, width, measure(sz));
+  const widest = Math.max(...lines.map(measure(sz)));
+  if (widest > width) sz *= width / widest;
+  return { lines, size: sz, keepCase, letterSpacing: sz * spacing };
+}
+
+/**
+ * Teksten under kartet (overskrift, koordinater, målestokk og kilder) i rekkefølge, med plassering fra toppen
+ * av tekstfeltet. `area` er hele feltet som kan tegnes på; kartet får resten av høyden (se mapArea).
+ */
+function textBlock(area, o, maxHeight = area.h / 3) {
+  // Teksten følger størrelsen på arket: A4-tegneområde = 1, A3 ≈ 1,4, A5 ≈ 0,7 (pluss brukerens egen skala)
+  let k = Math.max(0.35, Math.min(4, Math.sqrt((area.w * area.h) / (170 * 257)))) * Math.max(0.3, o.mapTextScale ?? 1);
+  const credit = o.showMapCredit !== false ? mapCreditText(o.sources, o.uiLang || 'nb') : '';
+  const title = o.showTitle ? String(o.title || '').trim() : '';
+  const own = String(o.mapSubtitleText || '').trim();
+  const sub = o.showCoordinates ? own || formatLatLon(o.mapLat, o.mapLon, 4, o.uiLang) : '';
+  const build = () => {
+    const rows = [];
+    let y = 2 * k;
+    const add = (text, size, align, opts = {}) => {
+      const f = fitText(text, size, opts.width ?? area.w, opts);
+      for (const line of f.lines) {
+        y += f.size * (/\p{M}/u.test(line.normalize('NFD')) ? 1.3 : 1.05); // plass til ringer og prikker over store bokstaver
+        rows.push({ ...f, line, y, align });
+        y += f.size * (f.keepCase || align === 'right' ? 0.45 : 0.3);
+      }
+    };
+    if (title) {
+      add(title.toUpperCase(), 5 * k, 'center', { spacing: 0.25 });
+      y += 0.9 * k;
+    }
+    let bar = null;
+    if (o.showScaleBar) {
+      const barTop = y;
+      // Høyeste bredde, så plasseringen ikke avhenger av målestokken (den er ikke kjent før kartet har fått plassen sin)
+      bar = { maxMm: Math.min(40 * k, area.w * 0.25) };
+      const beside = area.w - 2 * (bar.maxMm + 4.5 * k + textWidth('500 KM', 2.2 * k)); // koordinatene står midt på, linjen til venstre
+      const size = 2.75 * k;
+      const fits = !sub || textWidth(sub, size * 0.85, { keepCase: !!own }) <= beside;
+      if (sub && fits) add(sub, size, 'center', { keepCase: !!own, width: beside, shrink: 0.85 });
+      bar.y = Math.max(barTop + 2.75 * k, fits && rows.length && sub ? rows[rows.length - 1].y : 0);
+      y = Math.max(y, bar.y + 1 * k);
+      if (sub && !fits) add(sub, size, 'center', { keepCase: !!own });
+    } else if (sub) add(sub, 2.75 * k, 'center', { keepCase: !!own });
+    if (credit) {
+      if (rows.length || bar) y += 1.4 * k;
+      add(credit, Math.max(1.3, 1.5 * Math.min(1.6, k)), 'right', { shrink: 0.85 });
+    }
+    return { rows, bar, height: rows.length || bar ? y : 0, k };
+  };
+  // Stor skrift på et lite ark: teksten får høyst en tredel av høyden
+  let block = build();
+  for (let i = 0; i < 12 && block.height > maxHeight + 1e-6; i++) {
+    k *= 0.85;
+    block = build();
+  }
+  return block;
+}
+
+/** Kartet får plassen over teksten: feltet det skal tegnes i, når teksten også skal inn i `area`. */
+export function mapArea(area, o) {
+  return { ...area, h: area.h - Math.min(area.h / 2, textBlock(area, o).height) };
+}
+
+/**
+ * Kartpynt: teksten nederst i `area` (hele feltet innenfor margene), og nordpilen i kartet `b`.
+ * o: globale innstillinger + { title, sources }. Returnerer polylinjer.
+ */
+export function mapDecorations(view, area, b, o) {
   const out = [];
-  const below = paper.heightMm - (b.y + b.h);
-  // Teksten følger størrelsen på kartet: A4-tegneområde = 1, A3 ≈ 1,4, A5 ≈ 0,7 (pluss brukerens egen skala)
-  const k = Math.max(0.45, Math.min(4, Math.sqrt((b.w * b.h) / (170 * 257)))) * Math.max(0.3, o.mapTextScale ?? 1);
-  // Teksten legges i margen under kartet; er margen for smal, legges den nederst i kartet
-  const room = below >= 9 * Math.min(1.5, k);
-  let y = room ? b.y + b.h + Math.min(8, below * 0.55) : b.y + b.h - 3;
-  const size = Math.max(2.2 * k, Math.min(5 * k, (room ? below : 12 * k) * 0.3));
-  // Kildehenvisning: OSM (ODbL) og høydedata (Kartverket CC BY 4.0, Copernicus EU-DEM, USGS) krever kreditering
-  const credit = o.showMapCredit !== false ? t(mapCreditText(o.sources), o.uiLang || 'nb') : '';
-  if (credit) {
-    out.push(...textPolylines(credit, b.x + b.w, b.y + b.h + (room ? 2.6 * Math.min(1.6, k) : -1.2), Math.max(1.2, 1.5 * Math.min(1.6, k)), { align: 'right' }));
-    if (room) y += 2;
+  const { rows, bar, height, k } = textBlock(area, o, area.y + area.h - b.y - b.h);
+  // Er noe av kildeteksten ikke i bruk likevel, står resten samlet nederst
+  const top = area.y + area.h - height;
+  for (const r of rows) {
+    const x = r.align === 'right' ? area.x + area.w : area.x + area.w / 2;
+    out.push(...textPolylines(r.line, x, top + r.y, r.size, { align: r.align, letterSpacing: r.letterSpacing, keepCase: r.keepCase }));
   }
-  if (o.showTitle && o.title) {
-    out.push(...textPolylines(o.title.toUpperCase(), b.x + b.w / 2, y, size, { align: 'center', letterSpacing: size * 0.25 }));
-    y += size * 0.9 + 2;
-  }
-  if (o.showCoordinates) {
-    const own = String(o.mapSubtitleText || '').trim();
-    out.push(...textPolylines(own || formatLatLon(view.center[0], view.center[1], 4, o.uiLang), b.x + b.w / 2, y, size * 0.55, { align: 'center', keepCase: !!own }));
-  }
-  if (o.showScaleBar) {
-    // Under kartet til venstre på koordinatlinjen når det er plass, ellers nederst i kartet
-    const maxMm = Math.max(8, Math.min(40 * k, room ? b.w / 2 - 32 * k : b.w * 0.3));
-    const meters = niceLength(maxMm * view.metersPerMm);
-    const len = meters * view.mmPerMeter;
-    const x0 = room ? b.x : b.x + 4;
-    const y0 = room ? y : b.y + b.h - 5;
-    out.push([[x0, y0 - 1.2 * k], [x0, y0], [x0 + len, y0], [x0 + len, y0 - 1.2 * k]]);
-    out.push([[x0 + len / 2, y0], [x0 + len / 2, y0 - 0.8 * k]]);
+  if (bar) {
+    const meters = niceLength(bar.maxMm * view.metersPerMm);
     const label = meters >= 1000 ? `${meters / 1000} KM` : `${meters} M`;
-    out.push(...textPolylines(label, x0 + len + 1.5 * k, y0 + 0.2 * k, 2.2 * k));
+    const x0 = area.x, y0 = top + bar.y, x1 = x0 + meters * view.mmPerMeter;
+    out.push([[x0, y0 - 1.2 * k], [x0, y0], [x1, y0], [x1, y0 - 1.2 * k]]);
+    out.push([[(x0 + x1) / 2, y0], [(x0 + x1) / 2, y0 - 0.8 * k]]);
+    out.push(...textPolylines(label, x1 + 1.5 * k, y0 + 0.2 * k, 2.2 * k));
   }
   if (o.showNorthArrow) {
     const s = 7 * k;

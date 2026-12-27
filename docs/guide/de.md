@@ -357,7 +357,7 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 1. Wähle den Bereich [[Kart og landskap]] und einen Kartenalgorithmus.
 2. Wähle einen Ort unter [[Område]] im Abschnitt [[Kart]]. Zu den fertigen Gebieten gehören Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen.
 3. Unter [[Tekst på kartet]] schreibst du deine eigene Überschrift und wählst, wie viele Ortsnamen erscheinen. Öffne [[Målestokk, form og pynt]] für Maßstab, Form und Maßstabsleiste.
-4. Möchtest du einen anderen Ort, öffne [[Andre steder: søk, hent eller last opp]], suche danach und drücke auf [[Hent kartdata]]. Die Suche umfasst Norwegen, Schweden und Dänemark.
+4. Möchtest du einen anderen Ort, siehe [Eine Karte von einem anderen Ort](#andresteder).
 
 **Ortsnamen bearbeiten:** Wähle [[De viktigste]], [[Flere]] oder [[Alle]] unter [[Stedsnavn på kartet]]. Dann kannst du einen Namen in der Zeichnung ziehen, um ihn zu verschieben, und unter [[Rediger stedsnavnene]] Namen umschreiben, entfernen oder hinzufügen. Die Namen stammen aus OpenStreetMap, und die Quelle steht auf der Karte.
 
@@ -370,6 +370,47 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:orienteeringMap]] | Höhendaten und Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
+
+### Hineinzoomen und wählen, was die Karte zeigt {#kartinnhold}
+
+**Das ganze Blatt füllen:** Drücken Sie [[🔍 Fyll arket med stedet]] im Abschnitt [[Kart]]. Die Insel auf der Karte wird so groß, wie Platz ist. Mit [[👆 Pek ut noe i kartet]] tippen Sie auf einen See, Wald, Park oder ein Gebäude, und es füllt das Blatt. [[↺ Hele området]] geht zurück.
+
+**Gezeichnetes entfernen oder ändern:** In [[gen:orienteeringMap]] hat alles seine eigene Einstellung. Schalten Sie [[Fyll i havet (blå bakgrunn)]] aus, um die blauen Linien zu entfernen. Bei Wald, offenem Land, Gebüsch, Moor, Wasser und Gebäuden wählen Sie [[Mønster]], zum Beispiel Linien, Punkte oder Sashiko. Die blauen senkrechten Linien sind Nordlinien. Setzen Sie [[Nordlinjer (mm mellom, 0 = av)]] auf 0, um sie zu entfernen.
+
+Der Wald wird mit kleinen Bäumen gezeigt. Soll er weiß sein, wie auf üblichen Orientierungslaufkarten, schalten Sie [[Skog (trær)]] aus. Muster lassen sich auch in [[gen:coastline]], [[gen:seaChart]] und [[gen:circleMap]] wählen.
+
+### Eine Karte von einem anderen Ort {#andresteder}
+
+Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. Du brauchst kein Konto, aber das Gerät muss online sein. So geht es mit Råbjerg Mile, der großen Wanderdüne in Nordjütland:
+
+1. Wähle den Bereich [[Kart og landskap]] und die Zeichnung [[gen:topoContours]].
+2. Öffne [[Andre steder: søk, hent eller last opp]] im Abschnitt [[Kart]].
+3. Gib `Råbjerg Mile` in das Suchfeld ein, drücke auf [[Søk]] und wähle den Treffer in der Liste.
+4. Warte einige Sekunden. Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen werden von selbst geholt.
+5. Passe [[Radius (km)]] an, bis der Ort das Blatt füllt. Gehst du weit über das Geholte hinaus, werden neue Daten von selbst geholt.
+6. Wechsle gern zu [[gen:streetMap]] oder einer anderen Karte. Die Daten kommen mit. In großen Städten werden bei großem Radius nur die Hauptstraßen geholt. Wähle einen kleineren Radius, wenn du alle Straßen willst.
+
+**Findet die Suche den Ort nicht?** Suche nach einer Stadt in der Nähe, oder öffne [[Målestokk, form og pynt]] und gib Breitengrad und Längengrad ein. Die Kartendaten werden geholt, wenn du die Karte nicht mehr verschiebst.
+
+| Land | Höhendaten, die geholt werden | Selbst herunterladen |
+|---|---|---|
+| Dänemark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), braucht ein kostenloses Konto |
+| Norwegen | Geländedaten von Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Schweden | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Straßen, Gewässer, Gebäude, Natur und Ortsnamen kommen aus OpenStreetMap, über Overture Maps.
+
+**Wenn das Holen nicht klappt:**
+
+1. Prüfe, ob das Gerät online ist, warte ein wenig und drücke auf [[Hent kartdata]].
+2. Fehlen nur die Höhen, lade ein Höhenmodell als GeoTIFF aus der Tabelle oben herunter und lade es mit [[Last opp kartfil (QGIS, GPX, OSM)]] hoch.
+3. Fehlen nur die Straßen, siehe [Straßendaten selbst holen](#osm). Beide Dateien kannst du gleichzeitig hochladen.
+
+**Ohne Internet:** Ein Ort, den du gesucht hast, wird nicht auf dem Gerät gespeichert. Exportiere die Zeichnung, solange du online bist. Kartendateien, die du selbst hochlädst, funktionieren auch ohne Internet.
+
+**Die Quelle auf der Karte:** Die Namen derer, die die Daten gemacht haben, stehen von selbst unten. Lass den Text stehen, wenn du die Karte teilst oder verkaufst, denn das verlangen die Lizenzen. Verwendest du eine eigene Datei, schreibst du die Quelle selbst.
+
+> Die Höhen wurden an einem bestimmten Tag vom Flugzeug aus gemessen. Råbjerg Mile wandert mehrere Meter im Jahr, die Düne kann heute also etwas anders liegen.
 
 ### Die Karte als Grundlage für Muster verwenden {#kartgrunnlag}
 
@@ -384,7 +425,7 @@ Du kannst auch jede andere Zeichnung in die Karte legen: Drücke [[+ Legg til la
 
 ### Straßendaten selbst holen {#osm}
 
-Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden:
+Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden. Siehe zuerst [Eine Karte von einem anderen Ort](#andresteder).
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
@@ -829,7 +870,7 @@ Drücke oben auf [[📲 Installer]]. Dort stehen die Schritte für deinen Browse
 
 Das Programm hat keine Anmeldung und keine Nachverfolgung. Bilder, Ton, Schriften und Einstellungen bleiben im Browser. Es gibt zwei Ausnahmen:
 
-- Die Ortssuche und [[Hent kartdata]] senden das Suchwort oder den Kartenausschnitt an OpenStreetMap.
+- Die Ortssuche sendet das Suchwort an OpenStreetMap. Kartendaten für andere Orte kommen aus offenen Kartenkacheln bei Amazon (AWS), dort ist zu sehen, welchen Kartenausschnitt du holst.
 - [[Hent målinger]] und [[Nyeste dag]] senden Station und Datum an den offenen Speicher von EarthScope bei Amazon. [[Finn jordskjelv denne dagen]] sendet das Datum an den USGS.
 - [[🎤 Snakk inn]] kann den Ton je nach Browser an Google, Microsoft oder Apple senden.
 
@@ -922,7 +963,7 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | Die Striche zerfallen in kleine Stücke | Erhöhe [[Hold svake streker sammen]] und [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Viele kleine Flecken | Erhöhe [[Fjern flekker mindre enn (mm²)|short]]. |
 | Der Seed ändert nichts | Der Algorithmus arbeitet nicht mit Zufall. Ändere stattdessen die Einstellungen. |
-| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Straßendaten, siehe [Straßendaten selbst holen](#osm). |
+| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Kartendaten, siehe [Eine Karte von einem anderen Ort](#andresteder). |
 | Die Zeichnung hat in Inkscape die falsche Größe | Prüfe das Papierformat in beiden Programmen, und ob die Datei beim Import skaliert wurde. |
 | Die Farben passen nicht aufeinander | Schalte Passermarken ein, und verschiebe das Blatt zwischen den Ebenen nicht. |
 | Der Kugelschreiber beginnt ohne Tinte | Nimm [[Prøvestrek i margen før hvert lag]] oder [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |
