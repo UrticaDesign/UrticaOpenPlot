@@ -29,7 +29,7 @@ const stroked = (p) => p.look === 'strokes' || p.look === 'hatch';
 export const meta = {
   id: 'paintings',
   name: 'Malerier og veggmalerier',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av motivet» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

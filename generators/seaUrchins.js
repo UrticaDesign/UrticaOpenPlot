@@ -5,6 +5,7 @@
 import { boneSolid, edgeShade } from '../core/boneShade.js';
 import { gridSpots } from '../core/gridSpots.js';
 import { isLit, lightFields, lightFrom } from '../core/light.js';
+import { isLoose } from '../core/looseStrokes.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
 import { surfaceGrows } from '../core/photoSurface.js';
@@ -18,6 +19,8 @@ export const SEA_KINDS = [...Object.keys(URCHINS), ...Object.keys(STARS)];
 export const SEA_FANTASIES = ['rays', 'twist', 'twigs', 'curls'];
 const FOSSILS = SEA_KINDS.filter((k) => (URCHINS[k] ?? STARS[k]).fossil);
 const MIXES = { urchins: Object.keys(URCHINS), stars: Object.keys(STARS), fossils: FOSSILS, mixed: SEA_KINDS };
+/** Rekkefølgen i menyen: de som lever nå, så blandingene, og alle fossilene samlet nederst. */
+const MENU = [...SEA_KINDS.filter((k) => !FOSSILS.includes(k)), 'urchins', 'stars', 'mixed', ...FOSSILS, 'fossils'];
 const LABELS = {
   green: 'Grønn kråkebolle (Strongylocentrotus droebachiensis)', edible: 'Rød kråkebolle (Echinus esculentus)', diadema: 'Diademkråkebolle med lange pigger (Diadema setosum)', pencil: 'Piggkråkebolle med få, lange pigger (Cidaris cidaris)', slate: 'Griffelkråkebolle med tykke pigger (Heterocentrotus mamillatus)',
   tylocidaris: 'Tylocidaris, med klubbepigger (fossil)', heart: 'Sjømus (Echinocardium cordatum)', micraster: 'Micraster, en sjømus (fossil)', echinocorys: 'Echinocorys, høy som en hjelm (fossil)', dollar: 'Sanddollar med hull (Mellita quinquiesperforata)',
@@ -27,12 +30,14 @@ const LABELS = {
 };
 const FORMS = { rays: 'Et annet antall stråler enn fem', twist: 'Vridd som en spiral', twigs: 'Piggene og armene får kvister', curls: 'Piggene og armene ender i spiraler' };
 const drawnMany = (p) => !isPhoto(p) && p.count > 1;
+/** Et skall uten pigger har ingenting som kan bli lengre eller mangle. */
+const hasLimbs = (p) => isShaped(p) && !(p.spines === 'bare' && (URCHINS[p.species] || p.species === 'urchins'));
 const hasTest = (p) => isShaped(p) && !STARS[p.species] && p.species !== 'stars';
 
 export const meta = {
   id: 'seaUrchins',
   name: 'Kråkeboller og sjøstjerner',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av dyret» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,
@@ -40,8 +45,8 @@ export const meta = {
   maxLayers: 12,
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
-    { name: 'Kråkebolle med pigger', params: {} },
-    { name: 'Skall uten pigger', params: { species: 'edible', spines: 'bare', shade: 'form' } },
+    { name: 'Skall uten pigger', params: {} },
+    { name: 'Kråkebolle med pigger', params: { spines: 'full' } },
     { name: 'Sanddollar', params: { species: 'dollar' } },
     { name: 'Medusahode', params: { species: 'medusa' } },
     { name: 'Sjøstjerner på rekke', params: { species: 'asterias', count: 9, naturalPct: 120 } },
@@ -50,8 +55,8 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Dyrene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Art', type: 'select', options: [...SEA_KINDS, ...Object.keys(MIXES)], labels: LABELS, default: 'green', onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
-    { key: 'spines', label: 'Pigger på skallet', type: 'select', options: ['species', 'full', 'some', 'bare'], labels: { species: 'Slik arten kjennes best igjen', full: 'Med pigger', some: 'Pigger på den ene siden', bare: 'Uten pigger' }, default: 'species', showIf: hasTest, help: 'Tomme skall på stranda har mistet piggene. Da synes platene, knutene og porene.' },
+    { key: 'species', label: 'Art', type: 'select', options: MENU, labels: LABELS, default: 'green', onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
+    { key: 'spines', label: 'Pigger på skallet', type: 'select', options: ['species', 'full', 'some', 'bare'], labels: { species: 'Slik arten kjennes best igjen', full: 'Med pigger', some: 'Pigger på den ene siden', bare: 'Uten pigger' }, default: 'bare', showIf: hasTest, help: 'Tomme skall på stranda har mistet piggene. Da synes platene, knutene og porene.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: omriss og store pigger', 2: 'Nivå 2: også plater', 3: 'Nivå 3: også porer og små knuter', 4: 'Nivå 4: også de minste porene' }, default: '3', noRandom: true,
@@ -60,15 +65,15 @@ export const meta = {
     { key: 'count', label: 'Antall dyr', type: 'range', min: 1, max: 30, step: 1, default: 1, showIf: isShaped },
     { key: 'seaVariation', label: 'Variant av dyret', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: isShaped },
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
-    { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: SEA_FANTASIES, labels: FORMS, default: 'rays', showIf: (p) => isShaped(p) && p.fantasy > 0 },
+    { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: SEA_FANTASIES, labels: FORMS, default: 'rays', onPick: { twigs: { spines: 'full' }, curls: { spines: 'full' } }, showIf: (p) => isShaped(p) && p.fantasy > 0 },
 
     ...lightFields(),
 
     { type: 'heading', label: 'Form på dyret' },
     { key: 'view', label: 'Skallet sees', type: 'select', options: URCHIN_VIEWS, labels: { species: 'Slik arten kjennes best igjen', top: 'Rett ovenfra', side: 'Fra siden', under: 'Fra undersiden, med munnen', tilted: 'På skrå' }, default: 'species', showIf: hasTest },
-    { key: 'longPct', label: 'Lengde på pigger og armer (%)', type: 'range', min: 30, max: 200, step: 5, default: 100, showIf: isShaped },
+    { key: 'longPct', label: 'Lengde på pigger og armer (%)', type: 'range', min: 30, max: 200, step: 5, default: 100, showIf: hasLimbs },
     { key: 'naturalPct', label: 'Naturlig variasjon (%)', type: 'range', min: 0, max: 200, step: 5, default: 60, showIf: isShaped, help: 'Hvor ulike dyrene er i form og stilling. En sjøstjerne kan også ha en arm som er i ferd med å vokse ut igjen.' },
-    { key: 'missingPct', label: 'Pigger og armer som mangler (%)', type: 'range', min: 0, max: 90, step: 1, default: 0, showIf: isShaped },
+    { key: 'missingPct', label: 'Pigger og armer som mangler (%)', type: 'range', min: 0, max: 90, step: 1, default: 0, showIf: hasLimbs },
     { key: 'stone', label: 'Fossil i en steinplate', type: 'checkbox', default: false, showIf: isShaped },
     { key: 'gapMm', label: 'Minste avstand mellom fine streker (mm)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.55, showIf: isShaped },
     { key: 'turnDeg', label: 'Drei hvert dyr (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, showIf: isShaped },
@@ -117,6 +122,7 @@ function make(p, b, { alone }) {
   const lit = isLit(p);
   const sun = lightFrom(p.lightDeg, p.lightHeightDeg);
   const low = Math.hypot(sun[0], sun[1]);
+  const edges = p.shade !== 'dots' && !isLoose(p.shade);
   const light = low > 0.01 ? [sun[0] / low, sun[1] / low] : [0, -1];
   const tone = lit ? Math.min(1.3, (0.78 * low * p.shadePct) / 100) : 0;
   const out = { main: [], knobs: [], spines: [], fine: [], stone: [], cells: [], shadow: [], solids: [] };
@@ -142,7 +148,7 @@ function make(p, b, { alone }) {
       for (const [key, pl] of q.lines) put(key, [pl.map(place)]);
       if (!ring) continue;
       // Pigger og ledd får korte streker fra kanten. Skallet og de store flatene skraveres som en form i rommet.
-      if (lit && p.shade !== 'dots' && !q.round) put('shadow', edgeShade(ring, { light, spacing: p.shadeSpacingMm, tone, rng }));
+      if (lit && edges && !q.round) put('shadow', edgeShade(ring, { light, spacing: p.shadeSpacingMm, tone, rng }));
       if (p.seaFill !== 'none' && (q.round || q.key === 'spines')) {
         const mine = boxOf([ring]);
         out.cells.push([ring, ...front.filter((f) => f.box[0] <= mine[2] && mine[0] <= f.box[2] && f.box[1] <= mine[3] && mine[1] <= f.box[3]).map((f) => f.ring), ...holes]);
@@ -162,9 +168,9 @@ function make(p, b, { alone }) {
             return got && { n: [...spin(got.n), got.n[2]], z: got.z * k };
           } };
         }
-        // Piggene er høyere enn skallet under. Uten prikker har de allerede fått strekene sine.
+        // Piggene er høyere enn skallet under. Med korte streker fra kanten har de allerede fått strekene sine.
         const lift = part.round ? 0 : liftOf(part.z, k);
-        return { ring, holes, relief: part.round ? 0.55 : 0.9, lift, ...(p.shade !== 'dots' && !part.round && { n: sun }) };
+        return { ring, holes, relief: part.round ? 0.55 : 0.9, lift, ...(edges && !part.round && { n: sun }) };
       });
       out.solids.push(boneSolid(solid));
     }

@@ -64,15 +64,15 @@ export function engrave(solid, tone, { style = 'lines', layers = 2, sp = 0.7, an
   g.at = g.at.map((q) => q && { ...q, dark: 1 });
   if (style === 'waves' || style === 'rings') {
     const gap = style === 'waves' ? sp * 2.4 : sp * 1.6;
-    const all = hatch(g, facing, { angle: style === 'rings' ? 0 : angle, bulge: style === 'rings' ? Math.max(bulge, 0.9) : bulge, sp: gap, low, tone: () => 1 });
-    if (style === 'rings') return [all, ...(layers > 1 ? [hatch(g, facing, { angle: Math.PI / 2, bulge, sp: gap, low, tone: (q) => (q.dark - 0.3) * 1.4 })] : [])];
+    const all = hatch(g, facing, { angle: style === 'rings' ? 0 : angle, bulge: style === 'rings' ? Math.max(bulge, 0.9) : bulge, sp: gap, low, tone: () => 1 }).flat();
+    if (style === 'rings') return [all, ...(layers > 1 ? [hatch(g, facing, { angle: Math.PI / 2, bulge, sp: gap, low, tone: (q) => (q.dark - 0.3) * 1.4 }).flat()] : [])];
     return [all.map((l) => wave(l, facing, gap, pen))];
   }
   const out = [];
   for (let k = 0; k < layers; k++) {
     // Hver ny retning kommer først til når det er mørkere
     const from = k * (0.62 / Math.max(2, layers));
-    const lines = hatch(g, facing, { angle: angle + TURNS[k], bulge: k === 3 ? bulge * 0.5 : bulge, sp, low, tone: (q) => (k ? (q.dark - from) * (1 / (1 - from)) * 1.08 : q.dark * 1.12) });
+    const lines = hatch(g, facing, { angle: angle + TURNS[k], bulge: k === 3 ? bulge * 0.5 : bulge, sp, low, tone: (q) => (k ? (q.dark - from) * (1 / (1 - from)) * 1.08 : q.dark * 1.12) }).flat();
     // Korte stumper fjernes: de leses som støy, ikke som skygge
     const whole = lines.filter((l) => span(l) > Math.max(1.4, sp * 2.4));
     if (swell && k === 0) whole.push(...whole.flatMap((l) => thick(l, facing, pen)));

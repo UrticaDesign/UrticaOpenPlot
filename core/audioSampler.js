@@ -42,6 +42,7 @@ export function envelope(samples, n) {
     rms[i] = Math.sqrt(sq / Math.max(1, b - a));
     peak = Math.max(peak, hi, -lo);
   }
+  const raw = Float32Array.from(rms); // før normalisering, for å sammenligne styrken til flere lyder
   let rpeak = 1e-9;
   for (let i = 0; i < n; i++) rpeak = Math.max(rpeak, rms[i]);
   for (let i = 0; i < n; i++) {
@@ -49,7 +50,7 @@ export function envelope(samples, n) {
     max[i] /= peak;
     rms[i] /= rpeak;
   }
-  return { min, max, rms };
+  return { min, max, rms, raw };
 }
 
 /** Eksponentiell utjevning fram og tilbake (uten faseforskyvning), s = 0..0.99. */
@@ -95,6 +96,40 @@ export function fft(re, im) {
       }
     }
   }
+}
+
+/**
+ * Grensene (Hz) mellom frekvensbåndene. To og tre bånd følger vanlige lydgrenser (bass under 250 Hz,
+ * diskant over 2000 Hz); flere bånd deles likt på en logaritmisk skala.
+ */
+export function bandEdges(count) {
+  if (count === 2) return [500];
+  if (count === 3) return [250, 2000];
+  return Array.from({ length: count - 1 }, (_, k) => 90 * (4000 / 90) ** ((k + 0.5) / (count - 1)));
+}
+
+/** Deler lyden i frekvensbånd, dypest først. Båndene går mykt over i hverandre, og summen er den opprinnelige lyden. */
+export function splitBands(samples, sampleRate, count) {
+  let N = 2;
+  while (N < samples.length) N <<= 1;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  re.set(samples);
+  fft(re, im);
+  const edges = bandEdges(count);
+  // Hvor stor del av frekvensen som ligger over en grense: myk overgang på en halv oktav
+  const above = (hz, e) => { const u = Math.max(0, Math.min(1, Math.log2(Math.max(hz, 1e-6) / e) * 2 + 0.5)); return u * u * (3 - 2 * u); };
+  return Array.from({ length: count }, (_, k) => {
+    const a = new Float64Array(N), c = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      const hz = (Math.min(i, N - i) * sampleRate) / N;
+      const g = (k ? above(hz, edges[k - 1]) : 1) - (k < count - 1 ? above(hz, edges[k]) : 0);
+      if (g <= 0) continue;
+      a[i] = re[i] * g;
+      c[i] = -im[i] * g; // konjugert, så den samme FFT-en regner tilbake
+    }
+    fft(a, c);
+    return Float32Array.from({ length: samples.length }, (_, i) => a[i] / N);
+  });
 }
 
 /**

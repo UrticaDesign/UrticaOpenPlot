@@ -5,23 +5,88 @@
 // Et legeme er { box: { x, y, w, h }, facing(x, y) → { n: [x, y, z], z, id, hollow } | null } i mm på arket.
 
 import { darkness, isLit, lightFrom } from './light.js';
+import { LOOSE_GAP, isLoose, loosen } from './looseStrokes.js';
+import { createNoise } from './noise.js';
 import { resample, simplify } from './polyline.js';
 import { createRng } from './prng.js';
+import { STROKE_DEFAULTS, craft, isCrafted } from './shadeStyles.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Rekkefølgen linjene kommer i når det blir mørkere: først hver åttende, så de midt mellom
 const ORDER = [0, 4, 2, 6, 1, 5, 3, 7];
 const threshold = (k) => 0.35 + (0.61 * ORDER[((k % 8) + 8) % 8]) / 8;
 
-/** Skyggene på legemene, som polylines. p: feltene fra lightFields. */
-export function shadeLines(p, solids, { seed = 1 } = {}) {
-  if (!isLit(p)) return [];
+/** Skyggene på legemene, som polylines. p: feltene fra lightFields, og eventuelt shadeMore (core/advShade.js). */
+export const shadeLines = (p, solids, o) => shadeTones(p, solids, o).flat();
+
+/** Som shadeLines, men delt i lys tone, mellomtone og mørk tone når shadeMore.split er valgt. Ellers én liste. */
+export function shadeTones(p, solids, { seed = 1 } = {}) {
+  const lists = p.shadeMore?.split ? [[], [], []] : [[]];
+  if (!isLit(p)) return lists;
   const light = lightFrom(p.lightDeg, p.lightHeightDeg);
   const power = p.shadePct / 100;
   const sp = p.shadeSpacingMm;
-  const out = [];
-  for (const solid of solids) out.push(...shadeOne(p, solid, { light, power, sp, rng: createRng(seed + 900) }));
-  return out;
+  // Skjelving: hvert strøk får sin egen, men veldig korte strøk og prikker røres ikke
+  const shake = p.shade === 'dots' ? 0 : (p.shadeMore?.wobble ?? 0) * 0.45;
+  const noise = shake ? createNoise(seed + 901) : null;
+  let row = 0;
+  const put = (lines, tone) => {
+    for (const line of lines) {
+      const pl = shake ? shaken(line, shake, noise, ++row * 5.17) : line;
+      lists[Math.min(lists.length - 1, tone)].push(pl);
+    }
+  };
+  for (const solid of solids) shadeOne(p, solid, { light, power, sp, rng: createRng(seed + 900), put });
+  return lists;
+}
+
+/** Skyggelagene. De to siste tonene får en plass etter alle de andre lagene (generateAll i core/pipeline.js). */
+export function toneLayers(lists, layerIndex) {
+  const named = lists.length > 1 ? [['Skygge: lys tone', '#9aa0a8'], ['Skygge: mellomtone', '#6b7078'], ['Skygge: mørk tone', '#2f3338']] : [['Lys og skygge', '#4a4f57']];
+  return lists.map((polylines, tone) => ({ layerIndex, name: named[tone][0], color: named[tone][1], polylines, shade: true, tone })).filter((l) => l.polylines.length);
+}
+
+function shaken(line, mm, noise, row) {
+  if (length(line) < 1) return line;
+  const pts = resample(line, 0.7);
+  return pts.map(([x, y], i) => {
+    const s = i * 0.7;
+    return [x + mm * noise.simplex2(s / 9, row) + mm * 0.4 * noise.simplex2(s / 2.5, row), y + mm * noise.simplex2(s / 9, row + 300) + mm * 0.4 * noise.simplex2(s / 2.5, row + 300)];
+  });
+}
+
+/** Hvor mørkt det blir i et punkt på et legeme (0–1). */
+function toneAt({ light, power, more }) {
+  if (!more) return (q) => clamp((q.tone ?? darkness(q.n, light, q.hollow)) * power, 0, 1);
+  const { lamp, mid, highlight, reflect, edge, contrast, tones } = more;
+  return (q, x, y) => {
+    let l = light;
+    let near = 1;
+    if (lamp) {
+      const v = [lamp.x - x, lamp.y - y, Math.max(3, lamp.z - q.z)];
+      const far = Math.hypot(...v);
+      l = v.map((c) => c / far);
+      near = 1 / (1 + (Math.max(0, far - lamp.z) / lamp.reach) ** 2 * 0.7);
+    }
+    const flat = q.tone !== undefined; // et bilde: mørket er gitt, og flaten har ingen form
+    const raw = flat ? q.tone : 1 - (1 - darkness(q.n, l, q.hollow)) * near;
+    let d = raw;
+    if (!flat) {
+      const [nx, ny, nz] = q.n.map((c) => c / (Math.hypot(...q.n) || 1));
+      if (edge) d += edge * 0.8 * (1 - clamp(nz, 0, 1)) ** 1.5;
+      if (reflect) d -= reflect * 0.4 * Math.max(0, -(nx * l[0] + ny * l[1]) / (Math.hypot(l[0], l[1]) || 1)) ** 3;
+    }
+    if (contrast !== 1) d = 0.5 + (d - 0.5) * contrast;
+    if (mid) {
+      // Mellomtonen dekker alt unntatt høylyset, med en myk overgang
+      const t = highlight ? clamp((raw - highlight * 0.35) / 0.15, 0, 1) : 1;
+      d = Math.max(d, (0.35 + 0.5 * mid) * t);
+    }
+    d = clamp(d * power, 0, 1);
+    if (!tones) return d;
+    const step = Math.min(tones, Math.floor(d * (tones + 1)));
+    return step ? 0.35 + (0.62 * step) / tones : 0;
+  };
 }
 
 /** Skyggesiden av tynne strå og stengler: en strek til, på siden bort fra lyset, der strået står på tvers av det. */
@@ -54,11 +119,15 @@ export function lineShadows(p, lines, least = 20) {
 
 /** Laget med skygge, klart til å legges sammen med de andre lagene. Tomt når skyggen er av. stems: tynne linjer som får en skyggeside. */
 export function shadeLayer(p, solids, { layerIndex, seed = 1, stems = [], clip = (l) => l }) {
-  const polylines = isLit(p) ? clip([...shadeLines(p, solids(), { seed }), ...lineShadows(p, stems)]) : [];
-  return polylines.length ? [{ layerIndex, name: 'Lys og skygge', color: '#4a4f57', polylines }] : [];
+  if (!isLit(p)) return [];
+  const lists = shadeTones(p, solids(), { seed });
+  lists.at(-1).push(...lineShadows(p, stems));
+  return toneLayers(lists.map(clip), layerIndex);
 }
 
-function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
+function shadeOne(p, { box, facing }, { light, power, sp, rng, put }) {
+  const more = p.shadeMore ?? null;
+  const lamp = more?.lamp;
   // Kastet skygge faller utenfor legemet, så ruten må være større
   const flat = Math.hypot(light[0], light[1]) || 1e-6;
   const cell = clamp(Math.max(sp * 0.6, Math.sqrt(box.w * box.h) / 420), 0.25, 1.5);
@@ -74,44 +143,102 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
     low = Math.min(low, q.z);
     high = Math.max(high, q.z);
   }
-  if (low > high) return [];
-  const dark = (q) => clamp(darkness(q.n, light, q.hollow) * power, 0, 1);
-  const out = [];
+  if (low > high) return;
+  const dark = toneAt({ light, power, more });
+  const angleDeg = more?.followLight ? p.lightDeg - 90 : p.shadeAngleDeg;
+  const main = (angleDeg * Math.PI) / 180;
+  const soft = more?.soft ? { amount: more.soft, rng } : null;
+  /** Lag for et strøk som ikke hører til en bestemt linje i skraveringen: etter hvor mørkt det er midt på. */
+  const byTone = (pl) => {
+    const [x, y] = pl[pl.length >> 1];
+    const q = facing(x, y);
+    const d = q ? dark(q, x, y) : 1;
+    return d < 0.55 ? 0 : d < 0.78 ? 1 : 2;
+  };
 
   if (p.shade === 'dots') {
     const step = sp * 1.25;
     for (let y = box.y; y < box.y + box.h; y += step) for (let x = box.x; x < box.x + box.w; x += step) {
       const [u, v, dice, a] = [x + rng.range(0, 0.9) * step, y + rng.range(0, 0.9) * step, rng.random(), rng.range(0, Math.PI)];
       const q = facing(u, v);
-      if (q && dice < (dark(q) - 0.2) * 1.25) out.push([[u, v], [u + 0.3 * Math.cos(a), v + 0.3 * Math.sin(a)]]);
+      if (!q) continue;
+      const pl = [[u, v], [u + 0.3 * Math.cos(a), v + 0.3 * Math.sin(a)]];
+      if (dice < (dark(q, u, v) - 0.2) * 1.25) put([pl], byTone(pl));
     }
+  } else if (isCrafted(p.shade)) {
+    const at = (x, y) => {
+      const q = facing(x, y);
+      return q ? dark(q, x, y) : null;
+    };
+    const lines = craft(p.shade, {
+      box, sp, main, threshold, dark: at,
+      height: (x, y) => {
+        const q = facing(x, y);
+        return q ? q.z - low : null;
+      },
+      hatch: (angle, gap, tone, bulge) => hatch(g, facing, { angle, bulge, sp: gap, low, tone: tone ? (q, x, y) => tone(dark(q, x, y)) : dark, soft }).flat(),
+      crossRad: ((more?.crossDeg ?? 72) * Math.PI) / 180,
+      stroke: more?.stroke ?? STROKE_DEFAULTS,
+      penMm: more?.penMm ?? 0.3,
+      rand: () => rng.random(),
+    });
+    for (const pl of lines) put([simplify(pl, 0.03)], byTone(pl));
+  } else if (isLoose(p.shade)) {
+    // Færre linjer, som så løses opp i strøk, sikksakk eller løkker
+    const lines = hatch(g, facing, { angle: main, bulge: 0.75, sp: sp * LOOSE_GAP[p.shade], low, tone: dark, soft }).flat();
+    const inside = (x, y) => !!facing(x, y);
+    const tone = (x, y) => {
+      const q = facing(x, y);
+      return q ? dark(q, x, y) : 0.5;
+    };
+    for (const pl of loosen(lines, { style: p.shade, sp, rand: () => rng.random(), inside, tone })) put([simplify(pl, 0.03)], byTone(pl));
   } else {
-    const main = (p.shadeAngleDeg * Math.PI) / 180;
-    out.push(...hatch(g, facing, { angle: main, bulge: p.shade === 'straight' ? 0 : 0.75, sp, low, tone: dark }));
-    if (p.shade === 'cross') out.push(...hatch(g, facing, { angle: main + 1.25, bulge: 0.75, sp, low, tone: (q) => (dark(q) - 0.4) * 1.5 }));
+    hatch(g, facing, { angle: main, bulge: p.shade === 'straight' ? 0 : 0.75, sp, low, tone: dark, soft, split: more?.split }).forEach(put);
+    // Hver ny retning kommer der det er enda mørkere
+    if (p.shade === 'cross') [[0.4, 1.5], [0.58, 2.1], [0.7, 2.8]].slice(0, (more?.crossCount ?? 2) - 1).forEach(([from, gain], i) => {
+      const angle = main + (i + 1) * (more ? (more.crossDeg * Math.PI) / 180 : 1.25);
+      put(hatch(g, facing, { angle, bulge: 0.75, sp, low, tone: (q, x, y) => (dark(q, x, y) - from) * gain, soft }).flat(), i + 1);
+    });
   }
-  if (p.castShadow) {
-    const reach = Math.min(((high - low) * flat) / Math.max(0.08, light[2]), Math.max(box.w, box.h) * 1.2);
+  if (p.castShadow && high > low) {
+    // En lampe nær arket kaster skygge til alle kanter, og lengst der den står langt unna
+    const away = lamp ? Math.max(...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => Math.hypot(box.x + i * box.w - lamp.x, box.y + j * box.h - lamp.y))) : 0;
+    const slope = lamp ? away / Math.max(1, lamp.z - (high - low)) : flat / Math.max(0.08, light[2]);
+    const reach = Math.min((high - low) * slope, Math.max(box.w, box.h) * 1.2);
     const [dx, dy] = [(-light[0] / flat) * reach, (-light[1] / flat) * reach];
-    const b = { x: box.x + Math.min(0, dx), y: box.y + Math.min(0, dy), w: box.w + Math.abs(dx), h: box.h + Math.abs(dy) };
+    const b = lamp ? { x: box.x - reach, y: box.y - reach, w: box.w + 2 * reach, h: box.h + 2 * reach } : { x: box.x + Math.min(0, dx), y: box.y + Math.min(0, dy), w: box.w + Math.abs(dx), h: box.h + Math.abs(dy) };
+    if (more) {
+      // Ikke let etter skygge utenfor tegneområdet
+      const s = more.sheet;
+      const [x1, y1] = [Math.min(b.x + b.w, s.x + s.w), Math.min(b.y + b.h, s.y + s.h)];
+      [b.x, b.y] = [Math.max(b.x, s.x), Math.max(b.y, s.y)];
+      [b.w, b.h] = [Math.max(0, x1 - b.x), Math.max(0, y1 - b.y)];
+    }
     const step = Math.max(cell * 1.5, reach / 40);
     const covered = (x, y) => {
       if (facing(x, y)) return false;
-      for (let t = step / 2; t < reach; t += step) {
-        const q = facing(x + (light[0] / flat) * t, y + (light[1] / flat) * t);
-        if (q && q.z - low >= (t * light[2]) / flat - step * 0.2) return true;
+      let [ux, uy, rise, end] = [light[0] / flat, light[1] / flat, light[2] / flat, reach];
+      if (lamp) {
+        const far = Math.hypot(lamp.x - x, lamp.y - y) || 1e-6;
+        [ux, uy, rise, end] = [(lamp.x - x) / far, (lamp.y - y) / far, lamp.z / far, Math.min(reach, far)];
+      }
+      for (let t = step / 2; t < end && t * rise - step * 0.2 <= high - low; t += step) {
+        const q = facing(x + ux * t, y + uy * t);
+        if (q && q.z - low >= t * rise - step * 0.2) return true;
       }
       return false;
     };
-    const angle = p.shade === 'dots' ? 0 : (p.shadeAngleDeg * Math.PI) / 180;
+    const angle = p.shade === 'dots' ? 0 : main;
     const [c, s] = [Math.cos(angle), Math.sin(angle)];
-    const gap = sp * (2 / clamp(power, 0.4, 2));
+    const free = isLoose(p.shade);
+    const gap = sp * (2 / clamp(power, 0.4, 2)) * (free ? LOOSE_GAP[p.shade] * 0.75 : 1);
+    const cast = [];
     const corners = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]];
     const [us, vs] = [corners.map(([x, y]) => x * c + y * s), corners.map(([x, y]) => -x * s + y * c)];
     for (let v = Math.ceil(Math.min(...vs) / gap) * gap; v < Math.max(...vs); v += gap) {
       let from = null;
       const put = (u) => {
-        if (from !== null && u - from > 0.8) out.push([[from * c - v * s, from * s + v * c], [u * c - v * s, u * s + v * c]]);
+        if (from !== null && u - from > 0.8) cast.push([[from * c - v * s, from * s + v * c], [u * c - v * s, u * s + v * c]]);
         from = null;
       };
       for (let u = Math.min(...us); u <= Math.max(...us) + cell; u += cell * 0.7) {
@@ -120,12 +247,16 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
       }
       put(Math.max(...us));
     }
+    put(free ? loosen(cast, { style: p.shade, sp: gap / LOOSE_GAP[p.shade], rand: () => rng.random(), inside: covered }).map((pl) => simplify(pl, 0.03)) : cast, 2);
   }
-  return out;
 }
 
-/** Linjer der flaten kuttes av skrå plan. bulge: hvor mye linjene buer med formen (0 = rette). */
-export function hatch(g, facing, { angle, bulge, sp, low, tone }) {
+/**
+ * Linjer der flaten kuttes av skrå plan. bulge: hvor mye linjene buer med formen (0 = rette). soft: { amount, rng } gir ujevne ender.
+ * split: del linjene etter tone.
+ * @returns {Array} tre lister: linjene som kommer først når det blir mørkere, de neste, og de siste. Uten split ligger alle i den første
+ */
+export function hatch(g, facing, { angle, bulge, sp, low, tone, soft = null, split = false }) {
   const [c, s] = [-Math.sin(angle), Math.cos(angle)];
   const { cols, rows, cellMm, x0, y0, at } = g;
   // Utenfor legemet brukes høyden i kanten, så linjene ikke knekker der
@@ -162,14 +293,16 @@ export function hatch(g, facing, { angle, bulge, sp, low, tone }) {
     const o = clamp(Math.round((y - y0) / cellMm - 0.5), 1, rows - 2) * cols + i;
     return Math.hypot(data[o + 1] - data[o - 1], data[o + cols] - data[o - cols]) / (2 * cellMm);
   };
-  const out = [];
+  const out = [[], [], []];
   for (const [k, lines] of levels({ cols, rows, data, cellMm, x0, y0 }, sp, Math.ceil(min / sp), Math.floor(max / sp))) {
     for (const pl of lines) {
+      const uneven = soft ? soft.rng.range(-0.16, 0.16) * soft.amount : 0;
       let run = [];
+      let rank = 0;
       let before = null;
       let miss = 0;
       const end = () => {
-        if (run.length > 2 && length(run) > sp * 1.6) out.push(simplify(run, 0.03));
+        if (run.length > 2 && length(run) > sp * 1.6) out[!split || rank < 2 ? 0 : rank < 5 ? 1 : 2].push(simplify(run, 0.03));
         run = [];
         before = null;
         miss = 0;
@@ -186,8 +319,11 @@ export function hatch(g, facing, { angle, bulge, sp, low, tone }) {
         const tight = squeeze(q);
         let stride = 1;
         while (stride * 1.25 < tight && stride < 64) stride *= 2;
-        if (k % stride || tone(f) < threshold(k / stride)) miss++;
-        else miss = 0;
+        if (k % stride || tone(f, ...q) < threshold(k / stride) + uneven) miss++;
+        else {
+          miss = 0;
+          if (!run.length) rank = ORDER[(((k / stride) % 8) + 8) % 8];
+        }
         if (miss > 2 || (miss && !run.length)) {
           end();
           continue;

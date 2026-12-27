@@ -26,8 +26,8 @@ test('interne lenker i veiledningen peker på et kapittel', () => {
 });
 
 test('algoritmene har eksempelbilde, og veiledningen finnes som PDF', () => {
-  // Disse tre tegner ingenting uten egne kartdata
-  const none = ['streetMap', 'figureGround', 'gpxTrack'];
+  // Tegner ingenting uten en fil fra brukeren
+  const none = ['gpxTrack', 'qgisMap'];
   for (const id of GROUPS.flatMap((g) => g[1])) if (!none.includes(id)) assert.ok(fs.existsSync(`docs/guide/thumbs/${id}.jpg`), `mangler ${id}: node tools/build-guide-images.mjs thumbs`);
   for (const lang of langs) assert.ok(fs.existsSync(`assets/guide/${GUIDES[lang].file}`), lang);
 });

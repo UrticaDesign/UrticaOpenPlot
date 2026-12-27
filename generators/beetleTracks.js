@@ -25,7 +25,7 @@ const LABELS = {
 export const meta = {
   id: 'beetleTracks',
   name: 'Barkbillespor',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av sporene» bestemmer i stedet
   usesImage: isPhoto,

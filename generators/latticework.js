@@ -23,7 +23,7 @@ const LOOKS = { outline: 'Omriss på begge sider', center: 'Én strek langs midt
 export const meta = {
   id: 'latticework',
   name: 'Gitterverk og blyglass',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av gitteret» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

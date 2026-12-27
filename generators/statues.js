@@ -5,6 +5,7 @@
 import { clipPolyline } from '../core/clipper.js';
 import { engrave } from '../core/engrave.js';
 import { gridSpots } from '../core/gridSpots.js';
+import { applyHandDrawn, HAND_LABELS, HAND_STYLES } from '../core/handDrawn.js';
 import { gaussianBlur } from '../core/imageFilters.js';
 import { isLit, lightFields } from '../core/light.js';
 import { meetEnds } from '../core/meetEnds.js';
@@ -28,7 +29,7 @@ const STYLES = { none: 'Bare omriss og trekk', form: 'Gravyr: streker som følge
 export const meta = {
   id: 'statues',
   name: 'Statuer',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true,
   // En serie av kopier viser én skulptur i hver rute
   series: () => ['statue', STATUE_KINDS],
@@ -62,6 +63,7 @@ export const meta = {
     { key: 'gapClose', label: 'Hull mellom streker', type: 'select', options: ['off', 'nearest', 'direction'], labels: { off: 'Som lest fra fotoet: ingen hull lukkes', nearest: 'Lukk til nærmeste ende eller strek', direction: 'Lukk der en ende peker mot en strek like ved' }, default: 'nearest', help: 'En strek som stopper like ved en annen, trekkes helt bort til den, så konturene henger sammen.' },
     { key: 'gapMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.3, max: 8, step: 0.1, default: 2.5, showIf: (p) => p.gapClose !== 'off' },
     { key: 'looseEnds', label: 'Løse streker', type: 'select', options: ['keep', 'drop'], labels: { keep: 'Behold', drop: 'Ta bort dem som ikke møter noe' }, default: 'keep', showIf: (p) => p.gapClose !== 'off', help: 'En enslig fold eller rynke møter ingen andre streker. Ta dem bort for en renere tegning.' },
+    { key: 'statueHand', label: 'Håndtegnet uttrykk', type: 'select', options: HAND_STYLES, labels: HAND_LABELS, default: 'none', noRandom: true, help: 'Strekene tegnes som med en hånd, og de som møtes, møtes fortsatt. Flere valg, som løft og gjentatte strøk, ligger i modulet «Håndtegnet uttrykk».' },
     { key: 'zoomPct', label: 'Utsnitt: forstørr (%)', type: 'range', min: 100, max: 400, step: 5, default: 100, showIf: isShaped, help: 'Over 100 fyller en del av statuen ruten, for eksempel bare ansiktet.' },
     { key: 'focusX', label: 'Utsnittet ligger mot venstre eller høyre (%)', type: 'range', min: 0, max: 100, step: 1, default: 50, showIf: (p) => isShaped(p) && p.zoomPct > 100 },
     { key: 'focusY', label: 'Utsnittet ligger mot toppen eller bunnen (%)', type: 'range', min: 0, max: 100, step: 1, default: 30, showIf: (p) => isShaped(p) && p.zoomPct > 100 },
@@ -245,8 +247,17 @@ function readStatue(p, b, img, o) {
 }
 
 const CUTS = ['Strekretning 1', 'Strekretning 2', 'Strekretning 3', 'Strekretning 4'];
-export const generate = naturePattern({
+const traced = naturePattern({
   parts: [['main', 'Omriss'], ['inner', 'Trekk', '#33302c'], ['cut1', CUTS[0], '#3d3a36'], ['cut2', CUTS[1], '#5a4a3a'], ['cut3', CUTS[2], '#6b5a48'], ['cut4', CUTS[3], '#7d6d5a'], ['back', 'Bakgrunn', '#8c97a3']],
   photoNames: ['Omriss', 'Trekk', ...CUTS, 'Bakgrunn'],
   make, read: readStatue, kind: 'statue', fillKey: 'statueFill', seedKey: 'statueVariation', minCell: 3, joined: true,
 });
+
+/** Håndtegnet uttrykk fra verktøyet selv: hånden får ikke løfte pennen eller stoppe før enden, så strekene fortsatt møtes. */
+export function generate(ctx) {
+  const layers = traced(ctx);
+  const style = ctx.params.statueHand;
+  if (!style || style === 'none') return layers;
+  const hand = { handStyle: style, handAmountPct: 100, handEndsMm: 0, handLiftMm: 0, handSkipPct: 0, handGuides: false, handCurls: 0, penWidthMm: ctx.params.penMm };
+  return applyHandDrawn(layers, hand, 7, { bounds: ctx.boundsMm });
+}
