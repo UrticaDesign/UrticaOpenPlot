@@ -2659,6 +2659,9 @@ const selectedFillItem = () => (fillSub === null ? null : fillItems().find((it) 
 function openFillSection() {
   const det = globalControls.get('fillShow').closest('details');
   det.open = true;
+  // På mobil står tegningen fast øverst og ville dekket listen over lag
+  const stage = document.getElementById('stage');
+  det.style.scrollMarginTop = getComputedStyle(stage).position === 'sticky' ? `${stage.offsetHeight + 8}px` : '';
   det.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
