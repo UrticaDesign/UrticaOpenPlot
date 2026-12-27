@@ -6740,7 +6740,10 @@ function createSketch(holder) {
       ctx.restore();
 
       // Bilde-underlag (kun skjerm): ligger nøyaktig der bildemotoren sampler
-      if ((g.showImageUnderlay || imageToolActive()) && imageCanvas && stackUsesImage()) {
+      // Med bildet slått av vises bare merkene til viskelæret og penselen
+      const photo = imageShown();
+      const eraserTool = tool === 'erase' || tool === 'restore';
+      if ((photo || eraserTool || toneTool()) && imageCanvas && stackUsesImage()) {
         const b = paper.boundsMm;
         const cr = cropRect(imageCanvas.width, imageCanvas.height, g);
         const pl = woodReading()?.place ?? computePlacement(cr.w, cr.h, b, g);
@@ -6755,11 +6758,11 @@ function createSketch(holder) {
         } else {
           ctx.translate(pl.x, pl.y);
         }
-        ctx.drawImage(imageCanvas, cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
+        if (photo) ctx.drawImage(imageCanvas, cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
         // Visket område: rødt mens viskelæret er i bruk, ellers papirfarget (som resultatet)
-        if (eraser.mask && eraser.mask.count > 0) {
-          ctx.globalAlpha = tool === 'erase' || tool === 'restore' ? 0.55 : 1;
-          ctx.drawImage(tool === 'erase' || tool === 'restore' ? eraser.canvas : eraser.paperCanvas(g), cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
+        if ((photo || eraserTool) && eraser.mask && eraser.mask.count > 0) {
+          ctx.globalAlpha = eraserTool ? 0.55 : 1;
+          ctx.drawImage(eraserTool ? eraser.canvas : eraser.paperCanvas(g), cr.x, cr.y, cr.w, cr.h, 0, 0, pl.w, pl.h);
         }
         // Penselen: blått = forsterket, gult = dempet (bare mens penselen er valgt)
         if (toneTool() && tone.mask && tone.mask.count > 0) {
@@ -7296,6 +7299,17 @@ function updateZoomLabel() {
 }
 
 const imageToolActive = () => tool !== 'view' && !!currentImage && stackUsesImage();
+/** Verktøyene viser bildet av seg selv. Slås det av mens et verktøy er i bruk, er det av til «Visning» velges. */
+let imageOffInTool = false;
+const imageShown = () => (imageToolActive() ? !imageOffInTool : !!state.globals.showImageUnderlay);
+function toggleImageShown() {
+  const on = !imageShown();
+  imageOffInTool = !on && imageToolActive();
+  setGlobal('showImageUnderlay', on);
+  saveState();
+  syncViewToggles();
+  requestRedraw();
+}
 
 // --- viskelær
 const eraser = {
@@ -7609,6 +7623,7 @@ function bindToneControls() {
 
 function setTool(t) {
   tool = t;
+  if (t === 'view') imageOffInTool = false;
   if (t === 'light') openLight();
   for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
   document.getElementById('stage-tools').dataset.tool = t;
@@ -7620,15 +7635,15 @@ function setTool(t) {
 }
 
 /** Keltiske knuter med rutenett: kryssene kan slås av og på ved å trykke på arket. */
-/** Knappene «⇢ Luft» og «• Noder» på tegningen viser om valgene i panelet er på. */
+/** Knappene «⇢ Luft», «• Noder» og «🖼 Vis bildet» på tegningen viser om valgene er på. */
 const VIEW_TOGGLES = { 'btn-show-travel': 'showPenUpTravel', 'btn-show-nodes': 'showNodes' };
 function syncViewToggles() {
-  for (const [id, key] of Object.entries(VIEW_TOGGLES)) {
+  const shown = Object.entries(VIEW_TOGGLES).map(([id, key]) => [id, !!state.globals[key]]);
+  for (const [id, on] of [...shown, ['btn-show-image', imageShown()]]) {
     const b = document.getElementById(id);
-    const on = String(!!state.globals[key]);
-    if (!b || b.getAttribute('aria-pressed') === on) continue;
-    b.classList.toggle('on', on === 'true');
-    b.setAttribute('aria-pressed', on);
+    if (!b || b.getAttribute('aria-pressed') === String(on)) continue;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
   }
 }
 
@@ -8523,6 +8538,7 @@ function bindStageTools() {
       requestRedraw();
     });
   }
+  document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
   document.getElementById('btn-stage-sim')?.addEventListener('click', () => (simRun.playing ? simPause() : simPlay()));
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');
