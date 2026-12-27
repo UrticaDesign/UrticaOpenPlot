@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '8a0b125d1ec4';
+const VERSION = '40e642f6aa37';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -21,6 +21,7 @@ const FILES = ["./",
   "core/algoPicker.js",
   "core/audioLoader.js",
   "core/audioSampler.js",
+  "core/backgroundCut.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
   "core/boneShade.js",
