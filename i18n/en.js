@@ -8529,4 +8529,9 @@ export const EN = [
 "Elevation data is missing here. Choose one of the areas in the list, or fetch or upload map data under “Other places”.",
 "Roads, water and buildings are missing here. Choose one of the areas in the list, or fetch or upload map data under “Other places” (an .osm file is made at openstreetmap.org with “Export”).",
 "Roads, water and place names for the area could not be fetched. The map needs a connection the first time an area is used: connect, and choose the area again.",
+"Variants",
+"Choose a variant",
+"# choices",
+"Open without choosing",
+"Opens the drawing with the settings it had last",
 ];

@@ -8530,4 +8530,9 @@ export const KEYS = [
 "Mangler høydedata her. Velg et av områdene i listen, eller hent eller last opp kartdata under «Andre steder».",
 "Her mangler veier, vann og bygninger. Velg et av områdene i listen, eller hent eller last opp kartdata under «Andre steder» (en .osm-fil lages på openstreetmap.org med «Eksporter»).",
 "Veier, vann og stedsnavn for området kunne ikke hentes. Kartet trenger nett første gang et område brukes: koble til, og velg området på nytt.",
+"Varianter",
+"Velg en variant",
+"# valg",
+"Åpne uten å velge",
+"Åpner tegningen med innstillingene den hadde sist",
 ];

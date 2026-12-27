@@ -8529,4 +8529,9 @@ export const DE = [
 "Hier fehlen Höhendaten. Eines der Gebiete in der Liste wählen oder Kartendaten unter „Andere Orte“ abrufen oder hochladen.",
 "Hier fehlen Straßen, Gewässer und Gebäude. Eines der Gebiete in der Liste wählen oder Kartendaten unter „Andere Orte“ abrufen oder hochladen (eine .osm-Datei entsteht auf openstreetmap.org mit „Export“).",
 "Straßen, Gewässer und Ortsnamen für das Gebiet konnten nicht abgerufen werden. Die Karte braucht beim ersten Gebrauch eines Gebiets eine Verbindung: verbinden und das Gebiet neu wählen.",
+"Varianten",
+"Variante wählen",
+"# zur Auswahl",
+"Ohne Auswahl öffnen",
+"Öffnet die Zeichnung mit den letzten Einstellungen",
 ];

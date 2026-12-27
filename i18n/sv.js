@@ -8529,4 +8529,9 @@ export const SV = [
 "Höjddata saknas här. Välj ett av områdena i listan, eller hämta eller ladda upp kartdata under ”Andra platser”.",
 "Här saknas vägar, vatten och byggnader. Välj ett av områdena i listan, eller hämta eller ladda upp kartdata under ”Andra platser” (en .osm-fil skapas på openstreetmap.org med ”Exportera”).",
 "Vägar, vatten och ortnamn för området kunde inte hämtas. Kartan behöver nät första gången ett område används: anslut och välj området igen.",
+"Varianter",
+"Välj en variant",
+"# val",
+"Öppna utan att välja",
+"Öppnar teckningen med inställningarna den hade senast",
 ];
