@@ -25,6 +25,8 @@ IIIF = 'https://iiif.archive.org/iiif/3/{}%24{}/full/max/0/default.jpg'  # (Inte
 # mask='ink': motivet finnes der strekene ligger tett (til plansjer der papiret er for ujevnt i fargen til å skilles fra fisken)
 # shade: lagre også de svake skyggene (tone), til skravering i eget lag
 # skip: rektangler i skannet som ikke hører til motivet
+# clean: strekarket har grå, kornet bunn og sylskarpe tagger (Amphicoryna, Lagena): blekket måles mot bunnens median og
+#   spores i tre ganger størrelse, og bare streker innenfor skallet tas med, se build_clean(). skip = figurnummeret og nabofigurens nål.
 # needles: kalknåler (bare Globigerina). Verdien er skallets kuler (x, y, radius) i utsnittet; utenfor dem tegnes bare
 #   de rette nålene som skannet viser, se needles().
 # crop: utsnitt i skannet · rays: også lyse, tynne streker utenfor motivet (kalknåler)
@@ -35,10 +37,10 @@ PLATES = {
     'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink'),
     # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
     'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True),
-    'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True),
+    'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True, clean=True, skip=[(206, 246, 234, 290)]),
     'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900,
                         needles=[(710, 700, 330), (510, 260, 190), (910, 250, 190)]),
-    'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 4020), shade=True),
+    'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 3848), shade=True, clean=True, skip=[(226, 570, 277, 620), (150, 0, 196, 48)]),
 }
 
 
@@ -74,7 +76,40 @@ def key_mask(rgb, low, high, size):
     return ndi.binary_fill_holes(ndi.binary_closing(np.pad(big, 40), iterations=30))[40:-40, 40:-40]
 
 
+def ink_flat(small, up):
+    """Blekk målt mot medianen av bunnen like ved. Tåler den grå, kornete bunnen på Haeckels strekark, der ink_hat()
+    tar med kornene og mister de tynne taggene. Gis i `up` ganger størrelse."""
+    g = np.asarray(small).astype(np.float32).min(axis=2)
+    d = ndi.median_filter(g, size=17) - g
+    big = np.asarray(Image.fromarray(d).resize((small.width * up, small.height * up), Image.BICUBIC))
+    return d, ndi.gaussian_filter(big, 1.0)
+
+
+def build_clean(pid, cfg, scans, root, up=3, low=15, high=45):
+    """Koordinatorens merknad 27. des.: taggene ble vaklende biter, bakgrunnen og figurnummeret ble tegnet med."""
+    from skimage import filters
+    small = Image.open(os.path.join(scans, cfg['source'] + '.jpg')).convert('RGB').crop(cfg['crop'])
+    rgb = small.resize((small.width * up, small.height * up), Image.BICUBIC)
+    d, hat = ink_flat(small, up)
+    ink = morphology.remove_small_objects(filters.apply_hysteresis_threshold(ndi.gaussian_filter(d, 0.5), low, high), max_size=16)
+    # Skallet: flaten strekene lukker inne. Tynne utstikkere (nabofigurens nåler) forsvinner i åpningen.
+    solid = ndi.binary_opening(ndi.binary_fill_holes(ndi.binary_closing(np.pad(ink, 60), iterations=30)[60:-60, 60:-60]), iterations=17)
+    lab, n = ndi.label(solid)
+    shell = lab == 1 + int(np.argmax(ndi.sum(solid, lab, range(1, n + 1))))
+    keep = ndi.binary_dilation(shell, iterations=5)
+    for x0, y0, x1, y1 in cfg.get('skip', []):
+        keep[y0:y1, x0:x1] = False
+        shell[y0:y1, x0:x1] = False
+    grow = lambda m: np.asarray(Image.fromarray(m).resize(rgb.size, Image.NEAREST))
+    lines, groups, joins, loose = trace(rgb, False, low, high, 0, grow(keep), far=40 * up, shortest=cfg.get('shortest', 8) * up, tol=0.35 * up, speck=18 * up * up, thick=12 * up,
+                                        snap=3 * up, gap=12 * up, cone=0.5, proof=0.5, groups=True, hat=hat)
+    tone = tone_grid(rgb, grow(ndi.binary_erosion(shell, iterations=8)), 10 * up + 1) if cfg.get('shade') else None
+    write(pid, cfg, root, rgb, small, [], lines, [], groups, joins, loose, tone)
+
+
 def build_key(pid, cfg, scans, root):
+    if cfg.get('clean'):
+        return build_clean(pid, cfg, scans, root)
     small = Image.open(os.path.join(scans, cfg['source'] + '.jpg')).convert('RGB').crop(cfg['crop'])
     rgb = small.resize((small.width * 2, small.height * 2), Image.BICUBIC)
     t = (cfg.get('low', 14), cfg.get('high', 26), cfg.get('size', 21))

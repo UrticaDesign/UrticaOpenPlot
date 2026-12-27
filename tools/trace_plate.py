@@ -29,8 +29,8 @@ def ink_hat(rgb, light, size, blur=0.8):
     return (bg - g) * 255 / (bg + 60)  # i forhold til bunnen, så streker i mørke partier også kommer med
 
 
-def ink_mask(rgb, light, low, high, size, keep=None, speck=40, thick=11, blur=0.8):
-    hat = ink_hat(rgb, light, size, blur)
+def ink_mask(rgb, light, low, high, size, keep=None, speck=40, thick=11, blur=0.8, hat=None):
+    hat = ink_hat(rgb, light, size, blur) if hat is None else hat
     ink = filters.apply_hysteresis_threshold(hat, low, high)
     if keep is not None:
         ink &= keep
@@ -237,14 +237,15 @@ def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0):
     return strokes, [find(k) for k in range(n)], joins, near
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None):
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None, hat=None):
     """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
     forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120, `thick` rundt 25 og dobbel `snap` og `gap`.
     Tette skraveringer (kobberstikk) trenger streng `cone` og `proof`, ellers hektes nabostreker sammen i endene.
     Med `groups` gis også gruppen hver strek hører til (streker som møtes, er i samme gruppe), og forbindelsene
     mellom løse ender og nærmeste strek: se meet(). `extra` er ferdige streker som skal med (rette kalknåler funnet for seg),
-    og `drop(strek)` sier hvilke sporede streker de erstatter."""
-    ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick)
+    og `drop(strek)` sier hvilke sporede streker de erstatter. `hat` er et eget mål for blekk (samme størrelse som bildet),
+    brukt i stedet for ink_hat() der bunnen er grå og kornete: se ink_flat() i build_plates.py."""
+    ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick, hat=hat)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
     paths += rings
@@ -266,7 +267,7 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
             out.append((length, measure.approximate_polygon(arr, tol)))
     out += [(float(np.hypot(*np.diff(e, axis=0).T).sum()), np.asarray(e, float)) for e in extra]
     out.sort(key=lambda t: -t[0])
-    strokes, group, joins, near = meet([s for _, s in out], ink_hat(rgb, light, size, blur), low, snap, gap, cone, proof, far)
+    strokes, group, joins, near = meet([s for _, s in out], ink_hat(rgb, light, size, blur) if hat is None else hat, low, snap, gap, cone, proof, far)
     strokes = [np.round(s).astype(int) for s in strokes]
     whole = lambda rows: [[int(round(v)) for v in r] for r in rows]
     return (strokes, group, whole(joins), whole(near)) if groups else strokes

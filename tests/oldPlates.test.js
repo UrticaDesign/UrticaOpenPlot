@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
 import megalops from '../core/plates/megalops.js';
-import { DATA, generate, meta, PLATE_MOTIFS, plateImage, upgradeParams } from '../generators/oldPlates.js';
+import { DATA, generate, meta, PLATE_MOTIFS, plateImage, SHADOWS_OFFERED, upgradeParams } from '../generators/oldPlates.js';
 
 const b = { x: 10, y: 10, w: 277, h: 190 };
 const defaults = Object.fromEntries(meta.params.filter((p) => p.key).map((p) => [p.key, p.default]));
@@ -16,7 +16,7 @@ const count = (layers) => layers.reduce((n, l) => n + l.polylines.length, 0);
 test('alle motivene gir streker innenfor tegneområdet, og hvert har et bilde av originalen', () => {
   for (const motif of PLATE_MOTIFS) {
     const layers = run({ motif, detail: '3' });
-    assert.ok(count(layers) > 100, motif);
+    assert.ok(count(layers) > 40, motif);
     for (const l of layers) for (const pl of l.polylines) for (const [x, y] of pl) {
       assert.ok(x >= b.x - 1e-6 && x <= b.x + b.w + 1e-6 && y >= b.y - 1e-6 && y <= b.y + b.h + 1e-6, motif);
     }
@@ -81,16 +81,10 @@ test('hull mellom streker: tre valg, og forbindelsene ligger i sitt eget lag ute
   for (const pl of near) assert.equal(pl.length, 2);
 });
 
-test('skyggene følger tonen i skannet, ligger i sitt eget lag og kan slås av', () => {
-  const on = run({ motif: 'lagena' }), off = run({ motif: 'lagena', plateShade: false });
-  const shade = on.find((l) => l.layerIndex === 3).polylines;
-  assert.ok(shade.length > 100);
-  assert.ok(!off.some((l) => l.layerIndex === 3));
-  assert.ok(run({ motif: 'lagena', plateShadeMm: 2 }).find((l) => l.layerIndex === 3).polylines.length < shade.length);
-  // Tonen er null utenfor motivet, så ingen skyggestrek ligger i hjørnet av utsnittet
-  const [[ax, ay]] = on[0].plate.corners;
-  for (const pl of shade) for (const [x, y] of pl) assert.ok(Math.hypot(x - ax, y - ay) > 3);
-  assert.ok(!run({ motif: 'megalops' }).some((l) => l.layerIndex === 3));
+test('skyggelaget tilbys ikke før en skygge er god nok (Urtica 27. des. 21:55)', () => {
+  assert.equal(SHADOWS_OFFERED, false);
+  for (const motif of PLATE_MOTIFS) assert.ok(!run({ motif }).some((l) => l.layerIndex === 3), motif);
+  for (const key of ['plateShade', 'plateShadeMm']) assert.equal(meta.params.find((f) => f.key === key).showIf({ motif: 'lagena', plateShade: true }), false);
 });
 
 test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender inntil en strek', () => {
