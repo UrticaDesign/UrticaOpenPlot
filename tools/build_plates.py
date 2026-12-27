@@ -83,6 +83,14 @@ def build_key(pid, cfg, scans, root):
     lines, groups, joins, loose = trace(rgb, False, *t, near, far=80, shortest=cfg.get('shortest', 24), tol=1.2, speck=160, blur=1.6, thick=25, snap=6, gap=cfg.get('gap', 32), cone=0.5, proof=0.5, groups=True)
     rays = []
     region = near if cfg.get('circle') else ndi.binary_erosion(near, iterations=14)
+    if cfg.get('shade'):
+        # Skyggen skal ikke gå utenfor omrisset: flaten strekene selv lukker inne, litt trukket inn. Har omrisset
+        # for store hull til å lukke noe inne, brukes den romsligere flaten.
+        ink, blob = ink_mask(rgb, False, *t, speck=160, thick=25, blur=1.6)
+        solid = ndi.binary_closing(np.pad(ink | blob, 20), iterations=9)[20:-20, 20:-20]
+        inside = ndi.binary_erosion(ndi.binary_fill_holes(solid) & region, iterations=5)
+        if inside.sum() > 0.6 * region.sum():
+            region = inside
     write(pid, cfg, root, rgb, small, [], lines, rays, groups, joins, loose, tone_grid(rgb, region, 21) if cfg.get('shade') else None)
 
 

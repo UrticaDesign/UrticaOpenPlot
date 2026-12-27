@@ -28,30 +28,57 @@ export function toneAt(d, x, y) {
   return ((at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv) / 9;
 }
 
-// Skyggene: tre sett rette streker. Det første dekker alt som har tone, det andre ligger mellom dem i mørkere
-// partier, og det tredje krysser i de mørkeste. Tonen kommer fra skannet (d.tone), ingenting er funnet på.
-const SHADES = [{ deg: 45, shift: 0, over: 0.29 }, { deg: 45, shift: 0.5, over: 0.56 }, { deg: -45, shift: 0, over: 0.8 }];
+// Skyggene tegnes som håndstrøk (Urtica 27. des.: «De skygger er veldig stiliserte. De må være håndtegnet»).
+// Korte strøk slik en hånd skraverer: retningen driver rolig over motivet, hvert strøk har sin egen svake bue, og
+// lengde og plass varierer. Der tonen blir lysere, blir strøkene færre og kortere, så kanten er myk. Mørkere partier
+// får et lag til, lagt litt på skrå over det første, og de mørkeste et tredje. Tonen kommer fra skannet (d.tone);
+// utenfor motivet er den null. (Strøk som fulgte tonens egne konturer ble prøvd og forkastet: de krøllet seg til virvler.)
+const SHADES = [{ over: 0.3, turn: 0 }, { over: 0.6, turn: 0.5 }, { over: 0.84, turn: -0.65 }];
 
+/** Faste «tilfeldige» tall: samme motiv gir samme strøk hver gang. */
+function steady(seed) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Skyggestrøkene, i millimeter på arket. `k` er mm per bildepunkt, (x0, y0) motivets hjørne, `gapMm` avstanden mellom strøkene. */
 export function shadeLines(d, k, x0, y0, gapMm) {
   const out = [];
-  const w = d.w * k, h = d.h * k, step = 0.25, gap = Math.max(0.2, gapMm);
-  for (const { deg, shift, over } of SHADES) {
-    const a = (deg * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
-    const reach = Math.abs(w * nx) + Math.abs(h * ny), long = Math.hypot(w, h);
-    for (let c = -reach / 2 + shift * gap; c <= reach / 2; c += gap) {
-      let run = null;
-      for (let t = -long / 2; t <= long / 2 + step; t += step) {
-        const x = w / 2 + nx * c + dx * t, y = h / 2 + ny * c + dy * t;
-        const dark = x >= 0 && y >= 0 && x <= w && y <= h && toneAt(d, x / k, y / k) > over;
-        if (dark) {
-          if (!run) run = [[x0 + x, y0 + y], null];
-          run[1] = [x0 + x, y0 + y];
-        } else if (run) {
-          if (Math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) >= 0.6) out.push(run);
-          run = null;
-        }
+  const rnd = steady(7919 + d.w * 31 + d.h);
+  const gap = Math.max(0.25, gapMm) / k, step = 0.3 / k; // i bildepunkter
+  const tone = (x, y) => (x < 0 || y < 0 || x > d.w || y > d.h ? 0 : toneAt(d, x, y));
+  // Håndens retning: en skrå grunnretning som driver rolig med stedet, omtrent ±15°
+  const wave = 45 / k;
+  const drift = (x, y) => -0.88 + 0.26 * (Math.sin((x * 6.283) / wave + 1.3) * Math.cos((y * 6.283) / (wave * 1.4) + 0.4));
+  for (const { over, turn } of SHADES) {
+    for (let gy = gap / 2; gy < d.h; gy += gap) {
+      for (let gx = gap / 2; gx < d.w; gx += gap) {
+        const sx = gx + (rnd() - 0.5) * gap * 0.9, sy = gy + (rnd() - 0.5) * gap * 0.9;
+        const t = tone(sx, sy), pick = rnd(), size = rnd(), lean = rnd();
+        // Lys tone: få strøk. Mørk tone: nesten alle plassene får et strøk
+        if (t <= over || pick > 0.18 + (0.95 * (t - over)) / (1 - over)) continue;
+        const half = ((1 + 4.5 * t) * (0.55 + 0.9 * size)) / k / 2;
+        const angle = drift(sx, sy) + (lean - 0.5) * 0.3 + turn, bend = ((rnd() - 0.5) * 0.5) / Math.max(4, half / step);
+        const arms = [1, -1].map((sign) => {
+          const pts = [];
+          let [x, y] = [sx, sy], a = angle;
+          for (let far = 0; far < half; far += step) {
+            a += bend * sign;
+            x += Math.cos(a) * step * sign;
+            y += Math.sin(a) * step * sign;
+            if (tone(x, y) < over * 0.75) break; // strøket slutter der det blir lysere
+            pts.push([x0 + x * k, y0 + y * k]);
+          }
+          return pts;
+        });
+        const pl = [...arms[1].reverse(), [x0 + sx * k, y0 + sy * k], ...arms[0]];
+        if (pl.length > 3) out.push(pl);
       }
-      if (run && Math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) >= 0.6) out.push(run);
     }
   }
   return out;
