@@ -149,7 +149,8 @@ function drawSquares({ boundsMm: b, params: p, imageSampler: img, progress }, an
     const cu = u + w / 2, cv = v + h / 2;
     const gap = Math.min(p.cellGapMm, Math.min(w, h) * 0.6);
     const hw = (w - gap) / 2, hh = (h - gap) / 2;
-    if (p.cellOutline) put(cu, cv, [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh], [-hw, -hh]]);
+    // Med flere farger får bare rutene som har fargen, kant i den
+    if (p.cellOutline && ((p.colorMode || 'mono') === 'mono' || d >= p.whiteThreshold)) put(cu, cv, [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh], [-hw, -hh]]);
     if (d < p.whiteThreshold || p.cellPattern === 'none') return;
     const n = Math.round((d * 2 * Math.min(hw, hh)) / p.lineMm);
     if (n < 1) return;
