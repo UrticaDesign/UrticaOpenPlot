@@ -1,10 +1,10 @@
+import { DICE_RECIPES } from './diceRecipes.js';
 import { snapToRule } from './proportions.js';
 // core/harmony.js
-// «Terningen» under hver algoritme: nye, harmoniske innstillinger i stedet for helt tilfeldige.
-// - Har algoritmen ferdige stiler, velges en av dem først.
-// - Tall trekkes rundt standardverdien (der de fleste algoritmer ser balanserte ut),
-//   ikke over hele slideren, og tunge innstillinger (antall, steg, oppløsning ...) holdes nede,
-//   så tegningen ikke blir for tett for én penn eller for treg å regne ut.
+// «Terningen» under hver algoritme: et nytt, harmonisk design i stedet for helt tilfeldige innstillinger.
+// - Hver algoritme har håndplukkede oppskrifter (core/diceRecipes.js). Ett kast velger én av dem og trekker tallene
+//   innenfor smale grenser, så innstillingene alltid passer sammen.
+// - Alt oppskriften ikke nevner, får standardverdien.
 // - Innstillinger som er låst, eller som brukeren selv har endret, blir stående.
 // DOM-fri.
 
@@ -44,63 +44,92 @@ function randomRange(def, current, rng, spread = 0.35) {
   return snap(v, def);
 }
 
+const between = (v, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), v));
+
+/** Ett tall mellom a og b, på feltets egne trinn. Med en proporsjonsregel velges et harmonisk tall når det finnes et innenfor. */
+function pickNumber(def, [a, b], rng, rule) {
+  const [lo, hi] = [Math.max(def.min, Math.min(a, b)), Math.min(def.max, Math.max(a, b))];
+  let v = snap(lo + (hi - lo) * rng(), def);
+  if (v < lo - 1e-9 || v > hi + 1e-9) v = snap(between(v, lo, hi), def);
+  if (rule) {
+    const s = snap(snapToRule(def, v, rule), def);
+    if (s >= lo && s <= hi) v = s;
+  }
+  return v;
+}
+
+/** Kan feltet ha denne verdien i oppskriften? Brukes for å finne oppskrifter som passer med det brukeren har låst. */
+function allows(spec, v) {
+  if (Array.isArray(spec)) return true;
+  if (spec && typeof spec === 'object') return spec.of.includes(v);
+  return spec === v;
+}
+
+/** Oppskriftene som passer til det som er låst eller endret av brukeren. De med færrest konflikter vinner. */
+function fittingSets(recipe, params, keep) {
+  const whens = recipe.sets.filter((s) => s.when);
+  // Kilden (egen tegning eller foto), snittet og lignende er brukerens valg: bare oppskriftene for det valget gjelder
+  let sets = recipe.sets.filter((s) => s.when && Object.entries(s.when).every(([k, v]) => params[k] === v));
+  if (!sets.length) sets = recipe.sets.filter((s) => !s.when);
+  if (!sets.length) sets = whens;
+  const clash = (s) => [...keep].filter((k) => k in s && !allows(s[k], params[k])).length;
+  const least = Math.min(...sets.map(clash));
+  return sets.filter((s) => clash(s) === least);
+}
+
 /**
+ * Trekker et nytt design: en håndplukket oppskrift (core/diceRecipes.js) med tall innenfor de smale grensene i den.
+ * Resten av feltene får standardverdien, så ett kast aldri bærer med seg rester fra det forrige.
  * @param {object} meta     generatorens meta
  * @param {object} params   nåværende innstillinger
  * @param {object} o
  * @param {Set<string>} [o.keep]  nøkler som ikke skal endres (låst eller endret av brukeren)
- * @param {Set<string>} [o.hidden]  nøkler som ikke vises nå (enkel visning); bare en stil kan endre dem
+ * @param {Set<string>} [o.hidden]  nøkler som ikke vises nå (enkel visning); bare en stil eller en oppskrift kan endre dem
+ * @param {number|null} [o.avoid]  nummeret på oppskriften fra forrige kast, som helst ikke skal komme to ganger på rad
  * @param {() => number} [o.random]  tilfeldighetskilde 0..1
- * @returns {{ params: object, changed: string[], preset: string|null }}
+ * @returns {{ params: object, changed: string[], preset: string|null, recipe: number|null }}
  */
-export function harmonize(meta, params, { keep = new Set(), hidden = new Set(), random = Math.random, rule = null } = {}) {
-  const out = { ...params };
-  const changed = [];
-  let preset = null;
-  const defs = meta.params.filter((d) => d.key && d.type !== 'heading' && d.type !== 'text');
+export function harmonize(meta, params, { keep = new Set(), hidden = new Set(), random = Math.random, rule = null, avoid = null } = {}) {
+  const recipe = DICE_RECIPES[meta.id];
+  if (!recipe) return nudgeDesign(meta, params, { keep, hidden, random, rule });
+  const defs = meta.params.filter((d) => d.key && d.type !== 'heading' && d.type !== 'text' && !d.hidden);
+  const byKey = new Map(defs.map((d) => [d.key, d]));
   const presetDef = defs.find((d) => d.preset && meta.presets);
-  const fromPreset = new Set();
-  if (presetDef && !keep.has(presetDef.key)) {
-    const names = Object.keys(meta.presets).filter((n) => n !== 'custom');
-    if (names.length) {
-      preset = names[Math.floor(random() * names.length)];
-      out[presetDef.key] = preset;
-      changed.push(presetDef.key);
-      for (const [k, v] of Object.entries(meta.presets[preset])) {
-        if (keep.has(k)) continue;
-        out[k] = v;
-        fromPreset.add(k);
-        changed.push(k);
-      }
-    }
+  // Det brukeren selv eier (kilde, sted, dato …) er merket noRandom, og bare en oppskrift kan endre det
+  const out = { ...params };
+  for (const d of defs) if (!keep.has(d.key) && !d.noRandom && d.default !== undefined) out[d.key] = d.default;
+  const fits = fittingSets(recipe, params, keep);
+  const others = fits.filter((s) => recipe.sets.indexOf(s) !== avoid);
+  const list = others.length ? others : fits;
+  const set = list[Math.floor(random() * list.length)];
+  const spec = { ...recipe.base, ...set };
+  delete spec.when;
+  const draw = (key, s) => {
+    const def = byKey.get(key);
+    if (s && typeof s === 'object' && !Array.isArray(s)) return s.of[Math.floor(random() * s.of.length)];
+    return Array.isArray(s) && def ? pickNumber(def, s, random, rule) : s;
+  };
+  // Stilen først: verdiene som hører til den, kan oppskriften så justere
+  if (presetDef && presetDef.key in spec && !keep.has(presetDef.key)) out[presetDef.key] = draw(presetDef.key, spec[presetDef.key]);
+  const preset = presetDef && presetDef.key in spec && meta.presets[out[presetDef.key]] ? out[presetDef.key] : null;
+  if (preset) for (const [k, v] of Object.entries(meta.presets[preset])) if (!keep.has(k) && k !== 'label') out[k] = v;
+  for (const [k, s] of Object.entries(spec)) if (k !== presetDef?.key && !keep.has(k)) out[k] = draw(k, s);
+  const changed = Object.keys(out).filter((k) => out[k] !== params[k]);
+  return { params: out, changed, preset, recipe: recipe.sets.indexOf(set) };
+}
+
+/** Reserve for algoritmer uten oppskrifter: standardverdiene med små endringer i tallene. */
+function nudgeDesign(meta, params, { keep, hidden, random, rule }) {
+  const out = { ...params };
+  for (const def of meta.params) {
+    if (!def.key || def.type === 'heading' || def.type === 'text' || def.hidden || def.noRandom || keep.has(def.key) || def.default === undefined) continue;
+    out[def.key] = def.default;
+    if (hidden.has(def.key) || def.type !== 'range') continue;
+    const v = randomRange(def, def.default, random, 0.06);
+    const s = rule && !def.diceStep ? snapToRule(def, v, rule) : v;
+    out[def.key] = HEAVY_KEY.test(def.key) && s > v ? v : s;
   }
-  for (const def of defs) {
-    if (keep.has(def.key) || hidden.has(def.key) || def.preset || def.noRandom) continue;
-    // Etter en stil endres bare tallene litt, så stilen fortsatt kjennes igjen
-    const nudge = fromPreset.has(def.key);
-    if (def.type === 'range') {
-      const base = { ...def, default: nudge ? out[def.key] : def.default };
-      let v = randomRange(base, out[def.key], random, nudge ? 0.08 : 0.35);
-      // Harmoniske proporsjoner: tall fra rekken, gylden vinkel, regelens forhold
-      if (rule && !def.diceStep) {
-        const sv = snapToRule(def, v, rule);
-        if (!(HEAVY_KEY.test(def.key) && sv > v)) v = sv;
-      }
-      if (v !== out[def.key]) { out[def.key] = v; changed.push(def.key); }
-    } else if (def.type === 'select' && !nudge) {
-      // Velg et annet alternativ omtrent hver tredje gang, ellers behold
-      if (random() < 0.35) {
-        const opts = def.options.filter((o) => o !== 'custom' && o !== 'none');
-        if (opts.length) {
-          const v = opts[Math.floor(random() * opts.length)];
-          if (v !== out[def.key]) { out[def.key] = v; changed.push(def.key); }
-        }
-      }
-    } else if (def.type === 'checkbox' && !nudge) {
-      if (random() < 0.2) { out[def.key] = !out[def.key]; changed.push(def.key); }
-    }
-  }
-  return { params: out, changed: [...new Set(changed)], preset };
+  return { params: out, changed: Object.keys(out).filter((k) => out[k] !== params[k]), preset: null, recipe: null };
 }
 
 /** Er verdien så høy at beregningen kan bli treg? (tung nøkkel og over 2× standard) */
