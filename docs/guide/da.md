@@ -643,16 +643,12 @@ Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen
 | Du vil have | Vælg | Juster |
 |---|---|---|
 | Kobberstik | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
-| Gammel gravering | [[Gravering med ruter og prikker]] | [[Størrelse på prikkene i rutene (mm)]] |
 | Pengeseddel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
 | Træsnit | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
 | Tegning med pen | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
 | Skitse med hurtige strøg | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
-| Let struktur | [[Små, spredte pennestrøk]] | [[Lengde på strøkene (mm)]] |
 
-[[Skjelving i strekene (%)]] gør skyggen mere ujævn, uanset stregtype.
-
-> Tæt skygge tager lang tid at plotte. Øg [[Tetteste avstand i skyggen (mm)]], når det haster.
+[[Skjelving i strekene (%)]] gør skyggen mere ujævn, uanset stregtype. Tæt skygge tager lang tid at plotte. Øg [[Tetteste avstand i skyggen (mm)]], når det haster.
 
 ## Ramme, mærker, signatur og kopier {#ramme}
 

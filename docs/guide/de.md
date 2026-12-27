@@ -643,16 +643,12 @@ Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart un
 | Du möchtest | Wähle | Passe an |
 |---|---|---|
 | Kupferstich | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
-| Alte Gravur | [[Gravering med ruter og prikker]] | [[Størrelse på prikkene i rutene (mm)]] |
 | Geldschein | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
 | Holzschnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
 | Federzeichnung | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
 | Skizze mit schnellen Strichen | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
-| Leichte Struktur | [[Små, spredte pennestrøk]] | [[Lengde på strøkene (mm)]] |
 
-[[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger.
-
-> Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
+[[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger. Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
 
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 

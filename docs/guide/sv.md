@@ -643,16 +643,12 @@ Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp unde
 | Du vill ha | Välj | Justera |
 |---|---|---|
 | Kopparstick | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
-| Gammal gravyr | [[Gravering med ruter og prikker]] | [[Størrelse på prikkene i rutene (mm)]] |
 | Sedel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
 | Träsnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
 | Teckning med penna | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
 | Skiss med snabba streck | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
-| Lätt struktur | [[Små, spredte pennestrøk]] | [[Lengde på strøkene (mm)]] |
 
-[[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp.
-
-> Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
+[[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
 
 ## Ram, märken, signatur och kopior {#ramme}
 
