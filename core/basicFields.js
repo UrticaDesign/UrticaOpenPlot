@@ -118,7 +118,7 @@ export const BASIC_FIELDS = {
   topoContours: F('autoInterval autoContourCount contourIntervalM indexContourEvery seaLevelContour smoothingPasses overlayWaterFromOSM'),
   terrainJoy: F('lineCount verticalExaggeration viewAngleDeg skipSeaLevel smoothingPasses hiddenLineRemoval'),
   coastline: F('waterRippleCount rippleSpacingMm rippleGrowthFactor hatchLand hatchWater hatchSpacingMm hatchAngleDeg includeLakes'),
-  streetMap: F('includeMotorways includePrimaryRoads includeResidential includeFootpaths includeRailways includeWater includeBuildings doubleStrokeMajorRoads'),
+  streetMap: F('includeMotorways includePrimaryRoads includeResidential includeFootpaths includeRailways includeWater includeBuildings includeNature'),
   figureGround: F('fillBuildingsWithHatch hatchSpacingMm buildingFillPattern hatchAngleMode hatchAngleDeg includeStreetCenterlines'),
   gpxTrack: F('backgroundMode contourIntervalM doubleTrackLine showStartEndMarkers showElevationProfile'),
   worldMap: F('region projection zoom showBorders showLakes showRivers graticuleDeg rippleCount rippleSpacingMm'),

@@ -114,6 +114,35 @@
       </section>
 
 
+      <section class="group image-first" id="map-section" hidden>
+        <h2>Kart</h2>
+        <div id="map-place"></div>
+        <p id="map-status" class="muted status"></p>
+        <details class="sub" id="map-text-section" open>
+          <summary>Tekst på kartet</summary>
+          <div id="map-text"></div>
+          <div id="map-names" class="map-names" hidden></div>
+        </details>
+        <details class="sub" id="map-more-places">
+          <summary>Andre steder: søk, hent eller last opp</summary>
+        <div class="preset-row">
+          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
+          <button id="btn-map-search" type="button">Søk</button>
+        </div>
+        <div id="map-results" class="map-results"></div>
+        <div class="preset-row">
+          <button id="btn-map-fetch" type="button">Hent kartdata</button>
+          <label class="link">Last opp kartfil (.gpx, .osm, .geojson)<input id="map-file" type="file" accept=".gpx,.osm,.xml,.json,.geojson,application/gpx+xml,application/json" hidden /></label>
+        </div>
+        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button></p>
+        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
+        </details>
+        <details class="sub">
+          <summary>Målestokk, form og pynt</summary>
+          <div id="map-params"></div>
+        </details>
+      </section>
+
       <section class="group image-first" id="image-section" hidden>
         <h2>Bilde</h2>
         <label id="image-drop" class="drop">
@@ -220,27 +249,6 @@
         </div>
         <p id="audio-status" class="muted status"></p>
         <p class="muted privacy-note">🔒 Opptak og lydfiler blir i nettleseren og lagres ikke. Spør før du tar opp andres stemmer.</p>
-      </section>
-
-      <section class="group" id="map-section" hidden>
-        <h2>Kart</h2>
-        <div id="map-preset-row"></div>
-        <div class="preset-row">
-          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
-          <button id="btn-map-search" type="button">Søk</button>
-        </div>
-        <div id="map-results" class="map-results"></div>
-        <div class="preset-row">
-          <button id="btn-map-fetch" type="button">Hent kartdata</button>
-          <label class="link">Last opp kartfil (.gpx, .osm, .geojson)<input id="map-file" type="file" accept=".gpx,.osm,.xml,.json,.geojson,application/gpx+xml,application/json" hidden /></label>
-        </div>
-        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button></p>
-        <p id="map-status" class="muted status"></p>
-        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
-        <details class="sub">
-          <summary>Område, målestokk, form og pynt</summary>
-          <div id="map-params"></div>
-        </details>
       </section>
 
       </section>

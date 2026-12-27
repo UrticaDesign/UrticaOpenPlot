@@ -12,8 +12,12 @@ import { niceStep, hatchArea, sampleAt } from '../core/demTools.js';
 import { textOnArc } from '../core/strokeFont.js';
 import { formatLatLon } from '../core/geoProjection.js';
 
+const discRadius = (b, p) => Math.min(b.w, b.h) / 2 - (p.textSizeMm ?? 7) * 1.6;
+
 export const meta = {
   id: 'circleMap',
+  /** Stedsnavn holdes innenfor sirkelen. */
+  labelArea: (b, p) => ({ cx: b.x + b.w / 2, cy: b.y + b.h / 2, r: discRadius(b, p) }),
   name: 'By i sirkel',
   category: 'Kart (Skandinavia)',
   usesMap: true,
@@ -38,7 +42,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress, uiLan
   if (!map?.view) return [];
   const ts = p.textSizeMm ?? 7;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  const R = Math.min(b.w, b.h) / 2 - ts * 1.6;
+  const R = discRadius(b, p);
   const disc = circle(cx, cy, R);
   const hasOsm = map.ways && map.ways.length;
   const content = p.content === 'auto' || !p.content ? (hasOsm ? 'streets' : 'contours') : p.content;
@@ -58,8 +62,12 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress, uiLan
   }
   progress?.(0.4);
   if ((content === 'streets' || content === 'both') && hasOsm) {
-    map0.push(...map.project(['motorway', 'primary', 'residential', 'path', 'railway']));
+    map0.push(...map.project(['motorway', 'primary', 'residential', 'track', 'path', 'railway']));
     water.push(...map.project(['water', 'waterway', 'coastline']));
+    if (content === 'streets' && map.knownCoast && map.elevation && p.seaHatchMm > 0) {
+      const grid = elevationGrid(map, inner, 0.6, 0);
+      water.push(...hatchArea(inner, 0, p.seaHatchMm, (x, y) => sampleAt(grid, x, y) < 0));
+    }
   }
 
   // Avstandsringer rundt midten

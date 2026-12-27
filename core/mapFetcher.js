@@ -38,18 +38,16 @@ export function loadPresetDem(preset) {
   });
 }
 
-/** Gatedata for et ferdig område, hvis de er lagt ved (assets/maps/<id>.osm.json). */
-export function loadPresetOsm(preset) {
-  if (!preset.osm) return Promise.resolve([]);
-  return cached(`osm:${preset.id}`, async () => {
-    try {
-      const res = await fetch(new URL(`../assets/maps/${preset.id}.osm.json`, import.meta.url));
-      if (!res.ok) return [];
-      return parseOverpassJson(await res.json()).ways;
-    } catch {
-      return [];
-    }
-  });
+/** Kartdata for et ferdig område (assets/maps/<id>.osm.json), og bygningene (<id>.byg.json) når de skal tegnes. */
+export async function loadPresetOsm(preset, { buildings = false } = {}) {
+  const read = (part) =>
+    cached(`${part}:${preset.id}`, async () => {
+      const res = await fetch(new URL(`../assets/maps/${preset.id}.${part}.json`, import.meta.url));
+      if (!res.ok) throw new Error(`Fant ikke kartdata for ${preset.name}`);
+      return parseOverpassJson(await res.json());
+    });
+  const [map, houses] = await Promise.all([read('osm'), buildings ? read('byg') : null]);
+  return { ...map, ways: houses ? map.ways.concat(houses.ways) : map.ways };
 }
 
 /** Henter Terrarium-fliser og syr dem sammen til en høydemodell rundt (lat, lon). */

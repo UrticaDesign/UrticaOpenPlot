@@ -10,7 +10,7 @@ import { isolines } from '../core/marchingSquares.js';
 import { simplify, chaikin } from '../core/polyline.js';
 import { clipPolyline } from '../core/clipper.js';
 import { gradients, niceStep, hatchArea, sampleAt } from '../core/demTools.js';
-import { insideRings } from '../core/fillEngine.js';
+import { hatchRings } from '../core/landPattern.js';
 import { textPolylines } from '../core/strokeFont.js';
 
 export const ISOM = { brown: '#c2601e', blue: '#1d8fd6', black: '#1a1a1a', yellow: '#f2b01e', green: '#2f9e44', purple: '#b43fc9' };
@@ -21,6 +21,7 @@ export const meta = {
   category: 'Kart (Skandinavia)',
   usesMap: true,
   needs: ['dem'],
+  usesBuildings: (p) => p.showTracks !== false,
   params: [
     { key: 'contourM', label: 'Ekvidistanse (m, 0 = automatisk)', type: 'range', min: 0, max: 20, step: 0.5, default: 0, help: 'Orienteringskart bruker oftest 5 m (2,5 m i flatt terreng). Automatisk velger ut fra terrenget.' },
     { key: 'indexEvery', label: 'Tellekurve hver n-te kurve', type: 'range', min: 0, max: 10, step: 1, default: 5 },
@@ -132,35 +133,38 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
   if (p.seaHatchMm > 0) blue.push(...hatchArea(b, 0, p.seaHatchMm, seaTest));
 
   // Kartdata fra OpenStreetMap
+  const inSheet = (pls) => pls.flatMap((pl) => clipPolyline(pl, b));
   const hasOsm = map.ways && map.ways.length;
   if (hasOsm) {
-    const area = (filter) => map.project(['park', 'other', 'water', 'building'], filter).filter((pl) => pl.closed && pl.length > 3);
+    const area = (filter) => map.project(['park', 'nature', 'other'], filter).filter((pl) => pl.closed && pl.length > 3);
     if (p.showOpenLand !== false) {
       const rings = area((w) => w.land === 'open');
-      if (rings.length) yellow.push(...hatchArea(b, 45, fillSp, (x, y) => insideRings(rings, x, y)));
+      if (rings.length) yellow.push(...inSheet(hatchRings(rings, 45, fillSp)));
     }
     if (p.showVegetation !== false) {
       const rings = area((w) => w.land === 'scrub');
-      if (rings.length) green.push(...hatchArea(b, -45, fillSp, (x, y) => insideRings(rings, x, y)));
+      if (rings.length) green.push(...inSheet(hatchRings(rings, -45, fillSp)));
     }
     if (p.showMarsh !== false) {
       const rings = area((w) => w.land === 'marsh');
-      if (rings.length) blue.push(...hatchArea(b, 0, fillSp * 1.4, (x, y) => insideRings(rings, x, y)).flatMap((l) => dashed(l, 1.2, 0.5)));
+      if (rings.length) blue.push(...inSheet(hatchRings(rings, 0, fillSp * 1.4)).flatMap((l) => dashed(l, 1.2, 0.5)));
     }
     const water = map.project(['water']);
     for (const pl of water) blue.push(...clipPolyline(pl, b));
     const waterRings = water.filter((pl) => pl.closed && pl.length > 3);
-    if (waterRings.length && p.seaHatchMm > 0) blue.push(...hatchArea(b, 0, p.seaHatchMm, (x, y) => insideRings(waterRings, x, y)));
+    if (waterRings.length && p.seaHatchMm > 0) blue.push(...inSheet(hatchRings(waterRings, 0, p.seaHatchMm)));
     for (const pl of map.project(['waterway'])) blue.push(...clipPolyline(pl, b));
-    for (const pl of map.project(['other'], (w) => w.land === 'cliff')) black.push(...clipPolyline(pl, b));
+    for (const pl of map.project(['nature', 'other'], (w) => w.land === 'cliff')) black.push(...clipPolyline(pl, b));
     if (p.showTracks !== false) {
       for (const pl of map.project(['motorway', 'primary'])) for (const q of clipPolyline(pl, b)) black.push(...offsetPair(q, 0.45));
       for (const pl of map.project(['residential'])) black.push(...clipPolyline(pl, b));
+      for (const pl of map.project(['track'])) for (const q of clipPolyline(pl, b)) black.push(...dashed(q, 4, 0.6));
       for (const pl of map.project(['path'])) for (const q of clipPolyline(pl, b)) black.push(...dashed(q, 2, 0.5));
       for (const pl of map.project(['railway'])) black.push(...clipPolyline(pl, b));
-      const houses = map.project(['building']).filter((pl) => pl.closed && pl.length > 3);
+      // Hus som er mindre enn 0,6 mm på arket, blir bare prikker som fyller hele byen
+      const houses = map.project(['building']).filter((pl) => pl.closed && pl.length > 3 && Math.max(...pl.map((q) => Math.hypot(q[0] - pl[0][0], q[1] - pl[0][1]))) >= 0.6);
       for (const pl of houses) black.push(...clipPolyline(pl, b));
-      if (houses.length) black.push(...hatchArea(b, 45, 0.3, (x, y) => insideRings(houses, x, y)));
+      if (houses.length) black.push(...inSheet(hatchRings(houses, 45, 0.3)));
     }
   }
   progress?.(0.75);

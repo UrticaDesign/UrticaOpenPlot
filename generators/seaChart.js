@@ -107,7 +107,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
 
   const sea = (x, y) => sampleAt(grid, x, y) < 0.2;
   const shallow = [];
-  if (p.shallowM > 0) shallow.push(...hatchArea(b, 0, p.shallowSpacingMm ?? 1.2, (x, y) => { const v = sampleAt(grid, x, y); return v < 0 && v > -p.shallowM; }));
+  if (p.shallowM > 0) shallow.push(...hatchArea(b, 0, p.shallowSpacingMm ?? 1.2, (x, y) => { const v = sampleAt(grid, x, y); return v < -0.3 && v > -p.shallowM; }));
 
   // Dybdetall på et rutenett med litt tilfeldighet, bare i sjøen og ikke oppå tallene på kurvene
   const sound = [];

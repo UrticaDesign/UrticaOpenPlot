@@ -342,6 +342,14 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .map-results { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
 .map-results button { text-align: left; }
 #map-status.warn { color: var(--accent); }
+#map-text .field:has(input[type="text"]) { display: block; }
+#map-text .field input[type="text"] { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+.map-names { margin-top: 6px; }
+.map-names ul { list-style: none; margin: 6px 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.map-names li { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; margin: 4px 0; }
+.map-names li input { width: 100%; min-width: 0; }
+.map-names li button { min-width: 32px; min-height: 32px; }
+.map-names > button { display: block; }
 
 /* Lyd */
 #audio-section .audio-row { grid-template-columns: auto 1fr; align-items: center; }
@@ -993,7 +1001,7 @@ textarea.param-text.big { min-height: 18em; }
 body.resizing, body.resizing * { cursor: col-resize !important; user-select: none !important; }
 @media (max-width: 760px) and (orientation: portrait) { .panel-resizer { display: none; } }
 /* Bildet øverst i panelet når en bildealgoritme er valgt */
-#image-section.image-first { margin-top: 2px; }
+#image-section.image-first, #map-section.image-first { margin-top: 2px; }
 .made-by .app-version { display: block; font-size: 11px; margin-top: 2px; }
 /* Installer-knappen: fremgangsmåten for nettleseren som brukes nå */
 .install-here { border-left: 3px solid var(--accent, #e8792b); padding: 4px 8px; background: var(--overlay, rgba(0,0,0,.04)); border-radius: 4px; }

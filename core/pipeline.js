@@ -29,6 +29,8 @@ import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
 import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
+import { placeLabels, labelPolylines, clearBoxes } from './mapLabels.js';
+import { insideRings } from './fillEngine.js';
 
 // Bufrer siste bildemotor: forbehandling (blur, skarphet) skal ikke kjøres på nytt
 // når bare generator-parametere endres.
@@ -149,6 +151,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const variants = grid.cells.length > 1 && (series || !!globals.multiUpVariants);
   const runs = variants ? grid.cells.length : 1;
   const copies = [];
+  let mapLabels = [];
   const labels = [];
   const raws = [];
   for (let c = 0; c < runs; c++) {
@@ -204,6 +207,23 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       layers = distributeLayers(layers, globals.layerDistribution, layerCount, wholeBounds, runSeed, colors);
     }
     if (mapCtx) {
+      // Stedsnavn: eget lag, med fri plass i tegningen bak bokstavene
+      if (globals.mapNames && globals.mapNames !== 'none') {
+        const area = entries.map((e) => e.generator.meta.labelArea?.(wholeBounds, e.params)).find(Boolean);
+        mapLabels = placeLabels({
+          names: mapCtx.names, view: mapCtx.view, bounds: wholeBounds, level: globals.mapNames, labels: globals.mapLabels, scale: globals.mapNameScale ?? 1,
+          inside: mask || area ? (x, y) => (!mask || insideRings([mask], x, y)) && (!area || Math.hypot(x - area.cx, y - area.cy) < area.r) : null,
+        });
+        if (mapLabels.length) {
+          if (mapLabels.some((l) => l.original)) mapCtx.usedSources.add('osm');
+          if (globals.mapNamesClear !== false) {
+            const boxes = mapLabels.map((l) => l.box);
+            layers = layers.map((l) => ({ ...l, polylines: clearBoxes(l.polylines, boxes) }));
+          }
+          const idx = Math.min(MAX_LAYERS - 1, layers.reduce((m, l) => Math.max(m, l.layerIndex), -1) + 1);
+          layers.push({ layerIndex: idx, name: 'Stedsnavn', color: '#000000', polylines: labelPolylines(mapLabels) });
+        }
+      }
       const extra = [];
       if (globals.maskOutline) extra.push(mask ? [...mask, mask[0]] : [[wholeBounds.x, wholeBounds.y], [wholeBounds.x + wholeBounds.w, wholeBounds.y], [wholeBounds.x + wholeBounds.w, wholeBounds.y + wholeBounds.h], [wholeBounds.x, wholeBounds.y + wholeBounds.h], [wholeBounds.x, wholeBounds.y]]);
       append(extra, mapDecorations(mapCtx.view, paper, wholeBounds, { ...globals, title: mapCtx.name, sources: mapCtx.usedSources }));
@@ -353,6 +373,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     stats,
     notes: pen.notes,
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
+    // Stedsnavnene slik de ble plassert, så de kan flyttes og endres i tegningen (bare når arket har ett kart)
+    ...(mapLabels.length && grid.cells.length === 1 ? { mapLabels: mapLabels.map(({ id, own, text, original, x, y, box, rank }) => ({ id, own, text, original, x, y, box, rank })) } : {}),
   };
 }
 
@@ -860,7 +882,11 @@ function trackSources(ctx) {
   const used = new Set();
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
-    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]) used.add('dem'); return ctx[k]; } });
+    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() {
+      if (ctx[k]) used.add('dem');
+      if (ctx[k] && ctx.knownCoast) used.add('osm'); // høydene er rettet etter kysten i kartdataene
+      return ctx[k];
+    } });
     else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length) used.add('osm'); return ctx[k]; } });
     else out[k] = ctx[k];
   }
