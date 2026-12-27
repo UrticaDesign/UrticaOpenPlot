@@ -67,6 +67,7 @@
             <p class="muted export-menu-note">Innstillinger for G-code og den samlede nedlastingen står under «Eksport til andre formater».</p>
           </div>
         </div>
+        <button id="btn-share" type="button" aria-haspopup="dialog" title="Del tegningen med en lenke eller en QR-kode">🔗 Del</button>
       </div>
     </header>
 
@@ -458,7 +459,6 @@
             <button id="btn-share-link" type="button">Del lenke</button>
             <button id="btn-share-qr" type="button">QR-kode (PNG)</button>
           </div>
-          <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
         </div>
         <p id="preset-status" class="muted status"></p>
         <button id="btn-preset-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
@@ -640,6 +640,31 @@
           <button id="btn-hand-next" type="button">Neste →</button>
         </div>
         <p class="muted">Alt lagres med en gang i denne nettleseren. Last ned håndskriften som fil for å ta vare på den eller bruke den på en annen maskin.</p>
+      </div>
+    </div>
+
+    <div id="share-modal" class="compare-modal" hidden>
+      <div class="compare-box share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div class="compare-head"><strong id="share-title">Del tegningen</strong><button id="btn-share-close" type="button" title="Lukk">✕</button></div>
+        <p>Lenken åpner tegningen i programmet, klar til å endres. Den som får den, trenger ingen konto.</p>
+        <div id="share-missing" class="share-note" hidden>
+          <strong>Dette blir ikke med i lenken</strong>
+          <ul id="share-missing-list"></ul>
+          <button id="btn-share-file" type="button">Eksporter som fil</button>
+        </div>
+        <div id="share-private" class="share-note" hidden>
+          <strong>Dette kan den som får lenken, se</strong>
+          <div id="share-private-list"></div>
+          <p class="muted">Fjern krysset ved det som ikke skal være med. Tegningen i lenken bruker da programmets egne verdier i stedet.</p>
+        </div>
+        <div class="share-actions">
+          <button id="btn-share-send" type="button" class="primary" hidden>Del lenken …</button>
+          <button id="btn-share-copy" type="button">Kopier lenken</button>
+          <button id="btn-share-qr-save" type="button">Last ned QR-kode</button>
+        </div>
+        <p id="share-status" class="muted" role="status"></p>
+        <input id="share-link" class="no-i18n" type="text" readonly aria-label="Delelenken" hidden />
+        <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
       </div>
     </div>
 

@@ -819,7 +819,8 @@ Lagene hedder for eksempel `1 Lag 1`. Bruger du pause eller hastighed pr. lag, f
 
 - **Gem på enheden:** Skriv et navn under [[Lagrede oppsett]], og tryk på [[Lagre]]. Vælg opsætningen, og tryk på [[Bruk]] for at hente den.
 - **Flyt til en anden maskine:** Tryk på [[Eksporter som fil]], og importér filen på den anden maskine. En SVG fra Urtica OpenPlot kan også importeres.
-- **Del med andre:** [[Del lenke]] kopierer et link, der åbner programmet med de samme indstillinger. [[QR-kode (PNG)]] giver det samme som billede.
+- **Del med andre:** Tryk på [[🔗 Del]] øverst. [[Kopier lenken]] giver et link, der åbner programmet med de samme indstillinger. På mobil og tablet åbner [[Del lenken …]] enhedens egen delingsmenu. [[Last ned QR-kode]] giver det samme som billede.
+- **Se, hvad der følger med:** Vinduet viser steder, datoer og tekst, som den, der får linket, kan se. Fjern krydset ved det, der ikke skal med. Det siger også til, når et billede eller noget andet, du har uploadet, ikke kommer med.
 - **Brug en kode:** Indsæt indstillingskoden fra en PDF, og tryk på [[Bruk koden]].
 
 Opsætningerne gemmes kun i den browser, du bruger. Gem vigtige opsætninger som fil. Billeder følger ikke med i links og koder.
