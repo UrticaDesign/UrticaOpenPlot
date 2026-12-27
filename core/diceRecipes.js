@@ -620,6 +620,13 @@ export const DICE_RECIPES = {
     { backgroundMode: 'topo-contours', doubleTrackLine: true, contourIntervalM: 50, showElevationProfile: false },
     { backgroundMode: 'none', doubleTrackLine: true, profileHeightMm: [22, 32] },
   ] },
+  // Kartet er brukerens eget: bare fargene og merkene på punktene endres, og ingen lag eller punkter tas bort
+  qgisMap: { sets: [
+    { layerColors: 'file', pointMarker: 'circle', pointSizeMm: [1.4, 2.2] },
+    { layerColors: 'spread', pointMarker: 'dot', pointSizeMm: [1, 1.6] },
+    { layerColors: 'black', pointMarker: 'cross', pointSizeMm: [1.6, 2.4] },
+    { layerColors: 'file', pointMarker: 'square', pointSizeMm: [1.2, 1.8] },
+  ] },
   worldMap: { base: { panX: 0, panY: 0, zoom: 1, centerLat: [20, 50] }, sets: [
     { region: 'globe', centerLon: of(-90, -30, 10, 20, 100, 140), centerLat: [10, 45], showBorders: false, graticuleDeg: 15 },
     { region: 'world', showBorders: false, rippleCount: 3, rippleSpacingMm: 1, graticuleDeg: 30 },

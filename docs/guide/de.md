@@ -327,6 +327,7 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höhendaten, bei den fertigen Gebieten dabei |
 | [[gen:streetMap]], [[gen:figureGround]] | Straßendaten, aus dem Netz oder aus einer Datei |
 | [[gen:gpxTrack]] | Eine GPX-Datei von einer Tour |
+| [[gen:qgisMap]] | Eine oder mehrere Ebenen aus QGIS |
 | [[gen:orienteeringMap]] | Höhendaten. Wege und offenes Land brauchen auch Straßendaten |
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
@@ -339,7 +340,7 @@ Funktioniert [[Hent kartdata]] nicht, kannst du eine Datei herunterladen und ver
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
 3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß, wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Wähle in Urtica OpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
-5. Drücke auf [[Last opp kartfil (.gpx, .osm, .geojson)]] und wähle die Datei.
+5. Drücke auf [[Last opp kartfil (QGIS, GPX, OSM)]] und wähle die Datei.
 
 In overpass-turbo fügst du diese Abfrage ein, führst sie aus und exportierst das Ergebnis als GeoJSON oder als rohe OSM-Daten. Entferne die Zeile mit `building`, wenn das Gebiet größer als einige Kilometer ist.
 
@@ -372,7 +373,27 @@ Wähle [[gen:mapFromImage]] und lade das Bild unter [[Bilde]] hoch. Jede Farbe w
 
 ### Eigene Daten und QGIS {#qgis}
 
-Mit einer GeoJSON-Datei kannst du Schutzgebiete, Artenfunde oder eigene Orte auf die Karte legen. In QGIS klickst du mit der rechten Maustaste auf die Ebene, exportierst die Objekte als GeoJSON und wählst das Koordinatensystem EPSG:4326 (WGS 84). Bekommst du eine Meldung zu den Koordinaten, ist die Datei vermutlich in UTM gespeichert und muss neu exportiert werden.
+Karten und eigene Daten können in beide Richtungen zwischen QGIS und Urtica OpenPlot wechseln.
+
+**Aus QGIS**
+
+1. Klicke in QGIS mit der rechten Maustaste auf die Ebene, wähle den Export und speichere als GeoPackage. Mehrere Ebenen können in derselben Datei liegen. Speichere auch den Stil in der Datei, dann kommen die Farben mit.
+2. Wähle [[gen:qgisMap]] und drücke auf [[Last opp kartfil (QGIS, GPX, OSM)]]. Jede Ebene bekommt ihren eigenen Stift.
+3. Verwendest du eine andere Karte, kannst du beim Dateinamen auf [[Tegn hvert lag med egen penn]] drücken.
+
+GeoJSON, Shapefile und GPX gehen auch. Wähle .shp, .dbf und .prj gleichzeitig aus oder lege sie in eine Zip-Datei. Die Koordinaten können in WGS 84, UTM, NTM, SWEREF 99 oder DKTM sein. Ein Höhenmodell wird als GeoTIFF gespeichert und von den Karten mit Höhenlinien verwendet. Schreibe in [[Kilde for kartdataene (skrives nederst på kartet)]], von wem die Daten stammen.
+
+**Nach QGIS**
+
+1. Erstelle eine Karte und drücke auf [[Åpne kartet i QGIS (zip)]]. Du findest es auch unter [[Mer ▾]].
+2. Entpacke die Zip-Datei und öffne die Datei mit der Endung .qgs in QGIS 3.
+3. Die Zeichnung liegt an der richtigen Stelle, mit einer Ebene pro Stift. Die Kartendaten und das Höhenmodell liegen in einer Gruppe, die du einschalten kannst.
+
+**Und zurück**
+
+Lade die Zip-Datei hoch oder die geänderten Ebenen zusammen mit dem Kartenrahmen. Dann landet alles an derselben Stelle auf dem Blatt. Verschiebst oder drehst du den Kartenrahmen in QGIS, folgt die Karte.
+
+> Die Datei für QGIS enthält genaue Koordinaten. Denke daran, bevor du eine Karte deines Wohnorts teilst.
 
 Eine fertige Karte aus QGIS kann auch als SVG exportiert und mit [[gen:vectorImport]] geöffnet werden.
 

@@ -62,6 +62,7 @@
             <button type="button" role="menuitem" data-export="gcode">G-code</button>
             <button type="button" role="menuitem" data-export="hpgl">HPGL (.plt)</button>
             <button type="button" role="menuitem" data-export="dxf">DXF</button>
+            <button type="button" role="menuitem" data-export="qgis">Kart til QGIS (zip)</button>
             <button type="button" role="menuitem" data-export="bundle">Samlet nedlasting (zip)</button>
             <p class="muted export-menu-note">Innstillinger for G-code og den samlede nedlastingen står under «Eksport til andre formater».</p>
           </div>
@@ -271,9 +272,19 @@
         <div id="map-results" class="map-results"></div>
         <div class="preset-row">
           <button id="btn-map-fetch" type="button">Hent kartdata</button>
-          <label class="link">Last opp kartfil (.gpx, .osm, .geojson)<input id="map-file" type="file" accept=".gpx,.osm,.xml,.json,.geojson,application/gpx+xml,application/json" hidden /></label>
+          <label class="link">Last opp kartfil (QGIS, GPX, OSM)<input id="map-file" type="file" multiple accept=".gpx,.osm,.xml,.json,.geojson,.gpkg,.shp,.dbf,.prj,.shx,.cpg,.zip,.tif,.tiff,.asc,.qgs,.qgz,application/gpx+xml,application/json,application/geopackage+sqlite3,application/zip,image/tiff" hidden /></label>
         </div>
-        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button></p>
+        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button> <button id="btn-map-file-draw" type="button" class="link" hidden>Tegn hvert lag med egen penn</button></p>
+        <p id="map-file-note" class="muted" hidden></p>
+        <div class="preset-row">
+          <button id="btn-map-qgis" type="button">Åpne kartet i QGIS (zip)</button>
+        </div>
+        <p id="map-qgis-status" class="muted status warn" hidden></p>
+        <details class="explain"><summary>Slik virker QGIS begge veier</summary>
+          <p class="muted">Fra QGIS: høyreklikk på laget, velg Eksporter og lagre som GeoPackage. Last opp filen her. Flere lag kan ligge i samme fil. En høydemodell lagres som GeoTIFF. Skal flere filer brukes sammen, velges alle samtidig.</p>
+          <p class="muted">Til QGIS: trykk på knappen over, pakk ut zip-filen og åpne filen som slutter på .qgs. Hver penn er et eget lag, på riktig sted i terrenget.</p>
+          <p class="muted">Tilbake igjen: last opp zip-filen, eller lagene du har endret sammen med kartrammen. Flytter du kartrammen i QGIS, flytter kartet seg på arket.</p>
+        </details>
         <p id="map-status" class="muted status"></p>
         <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
         <details class="sub">

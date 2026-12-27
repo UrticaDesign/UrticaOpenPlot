@@ -327,6 +327,7 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Højdedata, følger med de færdige områder |
 | [[gen:streetMap]], [[gen:figureGround]] | Gadedata, hentes på nettet eller fra en fil |
 | [[gen:gpxTrack]] | En GPX-fil fra en tur |
+| [[gen:qgisMap]] | Et eller flere lag fra QGIS |
 | [[gen:orienteeringMap]] | Højdedata. Stier og åben mark kræver også gadedata |
 | [[gen:seaChart]] | Et kystområde. Ikke til navigation |
 | [[gen:worldMap]] | Ingenting, alt følger med |
@@ -339,7 +340,7 @@ Virker [[Hent kartdata]] ikke, kan du downloade en fil og bruge den:
 2. Vælg eksport i menuen øverst, og vælg området manuelt, hvis det er nødvendigt.
 3. Download filen `map.osm`. Er området for stort, så vælg et mindre, eller brug [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Vælg det færdige område, der dækker stedet, i Urtica OpenPlot, så får du også højdedata.
-5. Tryk på [[Last opp kartfil (.gpx, .osm, .geojson)]], og vælg filen.
+5. Tryk på [[Last opp kartfil (QGIS, GPX, OSM)]], og vælg filen.
 
 I overpass-turbo indsætter du denne forespørgsel, kører den og eksporterer resultatet som GeoJSON eller rå OSM-data. Fjern linjen med `building`, hvis området er større end nogle få kilometer.
 
@@ -372,7 +373,27 @@ Vælg [[gen:mapFromImage]], og upload billedet under [[Bilde]]. Hver farve blive
 
 ### Egne data og QGIS {#qgis}
 
-Du kan lægge beskyttede områder, artsfund eller egne steder på kortet med en GeoJSON-fil. I QGIS højreklikker du på laget, eksporterer objekterne som GeoJSON og vælger koordinatsystemet EPSG:4326 (WGS 84). Får du en besked om koordinaterne, er filen formentlig gemt i UTM og skal eksporteres igen.
+Kort og egne data kan gå begge veje mellem QGIS og Urtica OpenPlot.
+
+**Fra QGIS**
+
+1. Højreklik på laget i QGIS, vælg eksport, og gem som GeoPackage. Flere lag kan ligge i samme fil. Gem også stilen i filen, så følger farverne med.
+2. Vælg [[gen:qgisMap]], og tryk på [[Last opp kartfil (QGIS, GPX, OSM)]]. Hvert lag får sin egen pen.
+3. Bruger du et andet kort, kan du trykke på [[Tegn hvert lag med egen penn]] ved filnavnet.
+
+GeoJSON, Shapefile og GPX virker også. Vælg .shp, .dbf og .prj på én gang, eller læg dem i en zip-fil. Koordinaterne kan være i WGS 84, UTM, NTM, SWEREF 99 eller DKTM. En højdemodel gemmes som GeoTIFF og bruges af kortene med højdekurver. Skriv, hvem der har lavet dataene, i [[Kilde for kartdataene (skrives nederst på kartet)]].
+
+**Til QGIS**
+
+1. Lav et kort, og tryk på [[Åpne kartet i QGIS (zip)]]. Du finder det også under [[Mer ▾]].
+2. Pak zip-filen ud, og åbn filen, der ender på .qgs, i QGIS 3.
+3. Tegningen ligger det rigtige sted med ét lag per pen. Kortdataene og højdemodellen ligger i en gruppe, du kan slå til.
+
+**Tilbage igen**
+
+Upload zip-filen, eller de lag du har ændret sammen med kortrammen. Så havner alt samme sted på arket. Flytter eller drejer du kortrammen i QGIS, følger kortet efter.
+
+> Filen til QGIS indeholder nøjagtige koordinater. Tænk over det, før du deler et kort over dit hjemsted.
 
 Et færdigt kort fra QGIS kan også eksporteres som SVG og åbnes med [[gen:vectorImport]].
 

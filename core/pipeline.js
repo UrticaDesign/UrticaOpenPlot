@@ -27,7 +27,7 @@ import { optimizeLayers, computeStats } from './optimizer.js';
 import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
-import { buildMapContext } from './mapContext.js';
+import { buildMapContext, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
@@ -393,6 +393,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     stats,
     fillLayers,
     notes: pen.notes,
+    // Hvor kartet ligger i terrenget, til QGIS-eksporten. exact: tegningen er ikke flyttet eller dreid etterpå
+    mapFrame: mapCtx ? { boundsMm: wholeBounds, sources: [...mapCtx.usedSources], exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
     fit,
     ...(coal ? { charcoal: coal } : {}),
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
@@ -986,11 +988,11 @@ function now() {
 
 /** Noterer hvilke kartdata generatoren faktisk leser, så kildehenvisningen på kartet blir riktig. */
 function trackSources(ctx) {
-  const used = new Set();
+  const used = new Set(ctx.fileSources); // en tegning som har vært i QGIS, beholder kildene sine
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
-    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]) used.add('dem'); return ctx[k]; } });
-    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length) used.add('osm'); return ctx[k]; } });
+    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k] && !ctx.ownDem) used.add('dem'); return ctx[k]; } });
+    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length && !ctx.ownWays) used.add('osm'); return ctx[k]; } });
     else out[k] = ctx[k];
   }
   out.usedSources = used;

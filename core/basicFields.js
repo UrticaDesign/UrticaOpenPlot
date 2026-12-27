@@ -145,6 +145,7 @@ export const BASIC_FIELDS = {
   streetMap: F('includeMotorways includePrimaryRoads includeResidential includeFootpaths includeRailways includeWater includeBuildings doubleStrokeMajorRoads'),
   figureGround: F('fillBuildingsWithHatch hatchSpacingMm buildingFillPattern hatchAngleMode hatchAngleDeg includeStreetCenterlines'),
   gpxTrack: F('backgroundMode contourIntervalM doubleTrackLine showStartEndMarkers showElevationProfile'),
+  qgisMap: F('layerColors oneLayer sharedOnce showPoints pointMarker pointNames sourceText'),
   worldMap: F('region projection zoom showBorders showLakes showRivers graticuleDeg rippleCount rippleSpacingMm'),
   orienteeringMap: F('contourM showOpenLand showVegetation showMarsh showTracks northLinesMm controls'),
   seaChart: F('depthSet depthStepM shallowM soundings labelContours land compass'),
