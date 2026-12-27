@@ -8058,4 +8058,10 @@ export const SV = [
 "John Magne Grindeland och Øyvind Stranna Larsen i Store norske leksikon: lind. Fakta: snett hjärtformade blad med små sågtänder.",
 "Øystein Lofthus i Store norske leksikon: skogslönn. Fakta: handflikiga blad med spetsiga flikar.",
 "Charlotte Carne och Dominic Price: ”Identifying Trees in the Summer” (The Species Recovery Trust). Fakta: bladens form och kant, och alm som är längst på ena sidan.",
+"✂ Ta bort bakgrunden",
+"Hittar motivet och suddar bort allt runt det, även ram och text. Passar bilder med lugn, jämn bakgrund. Tryck igen för att få tillbaka bakgrunden. Rätta resultatet med ”Suddgummi” och ”Återställ”.",
+"Bakgrunden är för orolig för att tas bort automatiskt. Använd ”Suddgummi” i stället.",
+"Hittade inget motiv mot en jämn bakgrund. Använd ”Suddgummi” i stället.",
+"Bakgrunden är tillbaka.",
+"Bakgrunden är borttagen. Tryck igen för att få tillbaka den.",
 ];

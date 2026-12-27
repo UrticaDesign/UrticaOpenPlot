@@ -84,6 +84,7 @@ import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customS
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
 import { isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
+import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { MAP_SECTION } from './core/mapContext.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
@@ -708,6 +709,7 @@ function removeImage() {
   clearWoodPoints();
   // Beskjæring, viskelær og maling gjaldt bildet som er borte
   for (const k of CROP_KEYS) if (state.globals[k]) setGlobal(k, 0);
+  cut.added = null;
   eraser.mask = eraser.canvas = eraser.cache = eraser.paperCache = null;
   eraser.history.length = 0;
   eraser.version++;
@@ -8534,6 +8536,7 @@ const eraser = {
 
 function resetEraser() {
   if (!currentImage) return;
+  cut.added = null;
   eraser.mask = createMask(currentImage.width, currentImage.height);
   eraser.canvas = document.createElement('canvas');
   eraser.canvas.width = currentImage.width;
@@ -8716,6 +8719,51 @@ function lineEraseClear() {
   saveState();
 }
 
+/**
+ * «✂ Fjern bakgrunn» (Urtica 27. des.): motivet finnes av seg selv, og alt rundt viskes bort med viskelærets maske.
+ * cut.added er pikslene knappen selv visket bort, så et nytt trykk gir akkurat dem tilbake.
+ */
+const cut = { added: null };
+function cutBackgroundOn() {
+  if (!cut.added || !eraser.mask || cut.added.length !== eraser.mask.data.length) return false;
+  const m = eraser.mask.data;
+  for (let i = 0; i < m.length; i++) if (cut.added[i] && m[i]) return true;
+  cut.added = null; // angret eller nullstilt
+  return false;
+}
+function toggleCutBackground() {
+  if (!currentImage || !eraser.mask) return;
+  const m = eraser.mask.data;
+  const wasOn = cutBackgroundOn();
+  let added = null;
+  if (!wasOn) {
+    const found = findBackground(currentImage);
+    if (!found.ok) {
+      flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
+      return;
+    }
+    added = found.data;
+    for (let i = 0; i < m.length; i++) if (m[i]) added[i] = 0;
+  }
+  eraser.history.push(m.slice());
+  if (eraser.history.length > 20) eraser.history.shift();
+  if (wasOn) {
+    for (let i = 0; i < m.length; i++) if (cut.added[i]) m[i] = 0;
+    cut.added = null;
+  } else {
+    for (let i = 0; i < m.length; i++) if (added[i]) m[i] = 1;
+    cut.added = added;
+  }
+  recount(eraser.mask);
+  rebuildEraserCanvas();
+  eraser.version++;
+  updateEraserButtons();
+  flashStage(wasOn ? 'Bakgrunnen er tilbake.' : 'Bakgrunnen er fjernet. Trykk igjen for å få den tilbake.');
+  requestRedraw();
+  scheduleRecompute();
+  saveState();
+}
+
 function eraserUndo() {
   if (lineTool()) return lineEraseUndo();
   const prev = eraser.history.pop();
@@ -8771,6 +8819,12 @@ function eraserClear() {
 }
 
 function updateEraserButtons() {
+  const cutBtn = document.getElementById('btn-cut-background');
+  if (cutBtn) {
+    const on = cutBackgroundOn();
+    cutBtn.setAttribute('aria-pressed', String(on));
+    cutBtn.classList.toggle('on', on);
+  }
   const u = document.getElementById('btn-erase-undo');
   const c = document.getElementById('btn-erase-clear');
   if (lineTool()) {
@@ -9770,6 +9824,7 @@ function bindStageTools() {
     });
   }
   document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
+  document.getElementById('btn-cut-background')?.addEventListener('click', toggleCutBackground);
   // Når designet er ferdig (Urtica 27. des.): én lang linje av alt som berører hverandre, og én farge
   document.getElementById('btn-one-line')?.addEventListener('click', () => {
     const on = oneLineOn(state.globals);

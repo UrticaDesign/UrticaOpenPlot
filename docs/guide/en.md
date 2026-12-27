@@ -269,6 +269,8 @@ A detail at full size, before and after, is shown below the images. Click the ph
 
 Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenopprett]] paints it back. [[⤡ Krymp til det som er igjen]] crops the image to the subject. Press [[✓ Ferdig]] when you are done. The drawing is calculated again from the erased image.
 
+[[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
+
 To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image.
 
 ### Bring out or soften an area {#tone}
@@ -757,7 +759,7 @@ The drawings you make are yours.
 | The plot takes too long | See [Make the plot shorter](#optimaliser). |
 | The drawing is too dark or too dense | Increase the distance between the lines, or use [[− Demp]] on the area. |
 | Light areas are empty | Use [[✚ Forsterk]], or increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
-| The background is included | Turn on [[Fjern bakgrunn (papirtone, skygger)]], or use [[Viskelær]]. |
+| The background is included | Press [[✂ Fjern bakgrunn]] below the drawing, turn on [[Fjern bakgrunn (papirtone, skygger)]], or use [[Viskelær]]. |
 | The lines are broken into small pieces | Increase [[Hold svake streker sammen]] and [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Many small specks | Increase [[Fjern flekker mindre enn (mm²)|short]]. |
 | The seed changes nothing | The algorithm does not use randomness. Change the settings instead. |

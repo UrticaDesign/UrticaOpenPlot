@@ -8059,4 +8059,10 @@ export const KEYS = [
 "John Magne Grindeland og Øyvind Stranna Larsen i Store norske leksikon: lind. Fakta: skjevt hjerteformede blader med små sagtenner.",
 "Øystein Lofthus i Store norske leksikon: spisslønn. Fakta: håndflikete blader med spisse fliker.",
 "Charlotte Carne og Dominic Price: «Identifying Trees in the Summer» (The Species Recovery Trust). Fakta: form og kant på bladene, og alm som er lengst på den ene siden.",
+"✂ Fjern bakgrunn",
+"Finner motivet og visker bort alt rundt det, også ramme og tekst. Passer bilder med rolig, jevn bakgrunn. Trykk igjen for å få bakgrunnen tilbake. Rett på resultatet med «Viskelær» og «Gjenopprett».",
+"Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.",
+"Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.",
+"Bakgrunnen er tilbake.",
+"Bakgrunnen er fjernet. Trykk igjen for å få den tilbake.",
 ];

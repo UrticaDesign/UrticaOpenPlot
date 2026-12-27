@@ -8058,4 +8058,10 @@ export const DA = [
 "John Magne Grindeland og Øyvind Stranna Larsen i Store norske leksikon: lind. Fakta: skævt hjerteformede blade med små savtænder.",
 "Øystein Lofthus i Store norske leksikon: spidsløn. Fakta: håndlappede blade med spidse flige.",
 "Charlotte Carne og Dominic Price: «Identifying Trees in the Summer» (The Species Recovery Trust). Fakta: bladenes form og kant, og elm, der er længst på den ene side.",
+"✂ Fjern baggrund",
+"Finder motivet og visker alt omkring det væk, også ramme og tekst. Passer til billeder med rolig, jævn baggrund. Tryk igen for at få baggrunden tilbage. Ret resultatet med «Viskelæder» og «Gendan».",
+"Baggrunden er for urolig til at blive fjernet automatisk. Brug «Viskelæder» i stedet.",
+"Fandt ikke noget motiv mod en jævn baggrund. Brug «Viskelæder» i stedet.",
+"Baggrunden er tilbage.",
+"Baggrunden er fjernet. Tryk igen for at få den tilbage.",
 ];

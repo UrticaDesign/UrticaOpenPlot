@@ -8058,4 +8058,10 @@ export const EN = [
 "John Magne Grindeland and Øyvind Stranna Larsen in Store norske leksikon: lime. Facts: obliquely heart-shaped leaves with small saw teeth.",
 "Øystein Lofthus in Store norske leksikon: Norway maple. Facts: palmately lobed leaves with pointed lobes.",
 "Charlotte Carne and Dominic Price: «Identifying Trees in the Summer» (The Species Recovery Trust). Facts: shape and edge of the leaves, and elm that is longer on one side.",
+"✂ Remove background",
+"Finds the subject and erases everything around it, including frame and text. Suits images with a calm, even background. Press again to get the background back. Adjust the result with «Eraser» and «Restore».",
+"The background is too busy to remove automatically. Use «Eraser» instead.",
+"Found no subject against an even background. Use «Eraser» instead.",
+"The background is back.",
+"The background is removed. Press again to get it back.",
 ];

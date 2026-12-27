@@ -8058,4 +8058,10 @@ export const DE = [
 "John Magne Grindeland und Øyvind Stranna Larsen in Store norske leksikon: Linde. Fakten: schief herzförmige Blätter mit kleinen Sägezähnen.",
 "Øystein Lofthus in Store norske leksikon: Spitzahorn. Fakten: handförmig gelappte Blätter mit spitzen Lappen.",
 "Charlotte Carne und Dominic Price: „Identifying Trees in the Summer“ (The Species Recovery Trust). Fakten: Form und Rand der Blätter, und die Ulme, die auf einer Seite länger ist.",
+"✂ Hintergrund entfernen",
+"Findet das Motiv und radiert alles darum herum weg, auch Rahmen und Text. Passt zu Bildern mit ruhigem, gleichmäßigem Hintergrund. Drücke noch einmal, um den Hintergrund zurückzuholen. Bessere das Ergebnis mit „Radierer“ und „Wiederherstellen“ nach.",
+"Der Hintergrund ist zu unruhig, um ihn automatisch zu entfernen. Nimm stattdessen „Radierer“.",
+"Kein Motiv vor einem gleichmäßigen Hintergrund gefunden. Nimm stattdessen „Radierer“.",
+"Der Hintergrund ist zurück.",
+"Der Hintergrund ist entfernt. Drücke noch einmal, um ihn zurückzuholen.",
 ];
