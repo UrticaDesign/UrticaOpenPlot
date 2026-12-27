@@ -83,6 +83,9 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Schildkrötenpanzer | [[gen:turtleShell]] |
 | Bienenwaben, Wespennester und Hummelnester | [[gen:combs]] |
 | Korallen, von der Hirnkoralle bis zur Augenkoralle | [[gen:corals]] |
+| Felsritzungen: Schiffe, Tiere, Räder und Fußsohlen | [[gen:rockArt]] |
+| Alte Münzen und Goldbrakteaten | [[gen:coins]] |
+| Kerbschnitt, Akanthus und verschlungene Tiere | [[gen:woodCarving]] |
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Eine Karte von einem Ort, den du kennst | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, Brief oder Karte | [[gen:textFrame]] |
@@ -90,7 +93,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 
 ### Mit den Reglern anpassen {#glidebrytere}
 
-- Die Regler gehen von wenig (links) bis viel (rechts).
+- Bei den Reglern liegen das Feine, Detaillierte und die niedrigen Zahlen links, das Grobe, Einfache und die hohen Zahlen rechts. Ist die Zahl eine Anzahl, zum Beispiel Linien oder Punkte, sind es links wenige und rechts viele.
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
@@ -133,7 +136,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:cones]]:** Wähle [[Art]] und ziehe an [[Hvor åpen kongla er (%)]]. Mit 90° bei [[Se kongla fra (0° = siden, 90° = stilken)]] siehst du die Schuppen als Rosette. [[Naturlige ulikheter (%)]] macht die Schuppen verschieden, und unter „Form des Zapfens“ lässt sich der Zapfen biegen, ungleich öffnen und Schuppen verlieren. [[Fantasien går mot]] ergibt Locken, Blütenblätter, Stacheln oder einen verdrehten Zapfen. [[Tegn spiralene]] zeigt die kreuzenden Spiralen, zum Beispiel 8 in die eine und 13 in die andere Richtung. [[Fyll i skjellene]] kann jede zweite Spirale füllen. Eigene Fotos gelingen am besten mit einem Zapfen vor ruhigem Hintergrund.
 - **[[gen:cracks]]:** Unter [[Slags]] wählst du trockenen Lehm, Eis oder Eisblumen am Fenster. [[Ganger leira har vært våt og tørr]] ändert die Kreuzungen: beim ersten Mal rechte Winkel, nach mehreren Runden Sechsecke. Steht [[Bredde på sprekkene (mm)]] auf 0, wird jeder Riss als eine Linie gezeichnet. Kommen die Risse aus einem Foto ([[Sprekkene kommer fra]]), kannst du wählen, ob die Risse als Linien oder die Schollen als geschlossene Formen gezeichnet werden.
 - **[[gen:cobbles]]:** Wähle [[Leggemønster]] und [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] lässt die Steine alt aussehen, und [[Gress i fugene (%)]] setzt kleine Büschel in eine eigene Ebene. Ziehe an [[Fra virkelighet til fantasi (%)]], damit sich die Steine nach oben hin auflösen. Eigene Fotos gerade von oben bei flachem Seitenlicht aufnehmen.
-- **[[gen:stone]]:** Unter [[Slags stein]] wählst du Gneis, Quarzadern, glatten Fels, Marmor, Granit oder Kieselsteine. Im Gneis steuert [[Folder (%)]], wie stark sich die Lagen biegen, und [[Antall øyne av feltspat]] fügt große Kristalle ein. [[Fyll]] gibt den dunklen Lagen Ton. In eigenen Fotos von gebändertem Stein werden die Grenzen zwischen Hell und Dunkel gelesen; für Marmor wählst du Adern unter [[Tegn det som er lest, som]].
+- **[[gen:stone]]:** Unter [[Slags stein]] wählst du Gneis, Quarzadern, glatten Fels, Marmor, Granit oder Kieselsteine. Im Gneis steuert [[Folder (%)]], wie stark sich die Lagen biegen, und [[Antall øyne av feltspat]] fügt große Kristalle ein. [[Fyll]] gibt den dunklen Lagen Ton. In eigenen Fotos von gebändertem Stein werden die Grenzen zwischen Hell und Dunkel gelesen; für Marmor wählst du Adern unter [[Tegn det som er lest, som]]. Unter [[Steinen sees]] lässt sich der Stein im Mikroskop zeigen, als Dünnschliff. Wähle [[Bergart i tynnslipet]], mische die Minerale selbst oder zeichne Proben jedes Minerals mit Namen. [[Drei bordet i mikroskopet (°)]] macht einige Körner dunkel und andere hell, und jede Farbe liegt in einer eigenen Ebene. In eigenen Mikroskopfotos werden die Körner nach der Farbe gelesen.
 - **[[gen:water]]:** Unter [[Vannet viser]] wählst du Ringe von Tropfen, Kräuselwellen, eine Spiegelung oder das Lichtmuster am Grund. Wo sich Ringe treffen, addieren sich die Wellen. In der Spiegelung löst [[Uro i vannet (%)]] die Stämme stärker auf. [[Fyll]] schraffiert die Wellenberge. Eigene Fotos wirken am besten, wenn das Wasser deutliche helle und dunkle Felder hat.
 - **[[gen:beetleTracks]]:** Unter [[Slags barkbille]] wird die Art gewählt. Jede hat ihr eigenes Muster: Stern, Spazierstock, Möwe oder Fächer. [[Lengde på larvegangene (%)]] und [[Antall larver (%)]] machen das Muster dichter. Stufe 4 zeichnet auch die Holzfasern, auf einer eigenen Ebene. Eigene Fotos gerade auf die Rinde und in flachem Seitenlicht aufnehmen.
 - **[[gen:lichen]]:** Unter [[Slags lav]] stehen Landkartenflechte, Ringflechte und Blattflechte zur Wahl. [[Hvor mye av steinen som er dekket (%)]] bestimmt, ob die Flecken zu einer Karte zusammenwachsen. [[Bredde på den svarte kanten (mm)]] macht die Grenzen dicker. Geschlossene Flecken lassen sich mit [[Fyll]] füllen.
@@ -148,6 +151,9 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:turtleShell]]:** Wähle [[Art]] oder eine Sammlung. Jede Platte hat Ringe vom Wachsen, und [[Avstand mellom vekstringene (mm)]] bestimmt, wie dicht sie liegen. Rechte und linke Seite sind nie ganz gleich.
 - **[[gen:combs]]:** Wähle [[Slags bol]]. In der Wabe liegt die Brut in der Mitte, dann Pollen und dann Honig. [[Celler med innhold (%)]] auf 0 ergibt eine leere Wabe. Unter [[🛠 Alle innstillinger]] steuert [[Andel store celler (%)]], wie viele Zellen fünf oder sieben Ecken bekommen.
 - **[[gen:corals]]:** Wähle [[Slags korall]] und [[Størrelse på daler, kopper og greiner (mm)]]. Hirn-, Stern- und Pilzkoralle sind rund, während Hirschhornkoralle, Fächerkoralle und Augenkoralle nach oben wachsen. [[Hvor tett den vokser (%)]] ergibt mehr Äste oder Kelche.
+- **[[gen:rockArt]]:** [[Motiv]] wählen: Bauern der Bronzezeit, Jäger der Steinzeit oder eine einzelne Figur. Unter [[Slik er de laget]] stehen gepickt, Umriss, eine Linie pro Rille oder rot bemalt zur Wahl. [[Slitasje (%)]] lässt Wind und Wetter Teile der Figuren abtragen, und [[Slags fantasi]] ergibt Spiralen, wiederholte Umrisse oder Schiffe mit Beinen. Bei einem Foto [[Fotoet viser]] wählen: Bei seitlichem Licht wird jede Rille eine Linie, gemalte Figuren werden als Flächen gelesen. Felsritzungen stehen unter Schutz, also nicht betreten und keine Kreide verwenden.
+- **[[gen:coins]]:** [[Type]] wählen und einen eigenen [[Tekst rundt kanten]] schreiben. [[Bord rundt motivet]] ergibt Perlen, eine gedrehte Schnur oder gestempelte Dreiecke. Unter [[🛠 Alle innstillinger]] lassen sich die Münzen abnutzen, halbieren oder vierteln und drehen. Bei einem Foto einer Münze unter [[Formene tegnes som]] wählen, ob Umrisse oder eine Linie entlang der Mitte entstehen.
+- **[[gen:woodCarving]]:** [[Slags skjæring]] wählen. Kerbschnitt liegt auf einem Brett, einem langen Mangelbrett oder einem runden Deckel, wählbar unter [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestimmt, wie viele Rosetten oder Spiralen Platz haben. [[Slags fantasi]] spiegelt das Muster wie in einem Kaleidoskop, verwirbelt es oder lässt das Holz sich wellen.
 - **Licht und Schatten in den Naturmustern:** „☀ Licht“ auf der Zeichnung drücken und die Sonne dorthin ziehen, woher das Licht kommen soll. Nahe der Mitte steht das Licht hoch, am Kreis entlang niedrig. Der Schatten bekommt eine eigene Ebene. Er funktioniert für Muscheln und Schnecken, Federn, Skelette, Seeigel und Seesterne, Zapfen, Wintersteher, Zwiebel und Kohl, Pflastersteine, Kiesel, trockenen Lehm, Borkenkäferspuren, Flechten, Blätter, Bäume, Ringe und Kräuselungen im Wasser sowie für eigene Fotos der meisten davon.
 - **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
 - **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
@@ -195,7 +201,7 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 
 | Du möchtest | Ändere das |
 |---|---|
-| Mehr oder weniger Details im Strich | [[Hvor mange detaljer]] und [[Fineste detalj (grov ← → fin; mm)]] |
+| Mehr oder weniger Details im Strich | [[Detaljer (mange ← → få)|short]] und [[Fineste detalj (fin ← → grov; mm)]] |
 | Lockerere oder strengere Farbe | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Dichtere Farbe | [[Avstand mellom strøkene (mm)]] |
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
@@ -249,6 +255,16 @@ Dort gibt es außerdem:
 
 Zu jeder Art gibt es ein Testbild, sodass sie sich ohne eigenes Foto ausprobieren lässt. Das Bild vor dem Radieren oder Malen entzerren, denn beides beginnt danach von vorn.
 
+### Ein Bild bereinigen {#rensbilde}
+
+Stammt das Bild aus einem Buch, liegt es hinter Glas oder ist es verblasst, auf [[🧽 Rens bildet …]] unter dem Bild klicken. Das Programm schlägt vor, was für ein Bild es ist.
+
+- [[Fra en bok eller trykksak]] glättet die Druckpunkte und macht das Papier weiß.
+- [[Bak glass eller av noe blankt]] füllt weiße Lichtflecken mit der Farbe ringsum. Was darunter lag, lässt sich nicht zurückholen.
+- [[Svakt, falmet eller tåkete]] hebt den Kontrast.
+
+Unter den Bildern erscheint ein Ausschnitt in voller Größe, vorher und nachher. Auf das Foto tippen, um eine andere Stelle zu sehen. Bereinigen lässt sich mit Entzerren verbinden. Unter [[🛠 Alle innstillinger]] lässt sich jeder Schritt einzeln einstellen.
+
 ### Etwas aus dem Bild entfernen {#viskelaer}
 
 Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gjenopprett]] malt es zurück. [[⤡ Krymp til det som er igjen]] schneidet das Bild auf das Motiv zu. Drücke auf [[✓ Ferdig]], wenn du fertig bist. Die Zeichnung wird aus dem radierten Bild neu berechnet.
@@ -278,7 +294,7 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 [[gen:charcoalGuide]] macht aus einem Bild dünne Bleistiftstriche. Jeder Strich steht für einen dicken Kohlestrich, den du von Hand darüber zeichnest. Die Zahl am Strich ist der Ton: 1 ist der hellste, und der höchste ist der dunkelste.
 
 1. Probiere den Kohlestift auf einem losen Blatt aus, und stelle [[Bredeste kullstrek (mm)|short]] und [[Smaleste kullstrek (mm)|short]] nach deiner Messung ein.
-2. Wähle [[Antall toner eller farger]]. Mit [[Fargede kritt (farger fra bildet)]] ist jede Zahl eine Farbe. Mit [[Detaljer fra bildet (få ← → mange)|short]] wählst du, wie viel von Augen, Kanten und Mustern dabei ist. Mehr Details ergeben mehr kleine Striche.
+2. Wähle [[Antall toner eller farger]]. Mit [[Fargede kritt (farger fra bildet)]] ist jede Zahl eine Farbe. Mit [[Detaljer fra bildet (mange ← → få)|short]] wählst du, wie viel von Augen, Kanten und Mustern dabei ist. Mehr Details ergeben mehr kleine Striche.
 3. Wähle [[Antall grupper]]. Die kleinsten Striche kommen zuerst, und die Striche einer Gruppe liegen so weit auseinander, wie Platz ist. Die Liste im Panel zeigt den Abstand. Mehr Gruppen ergeben mehr Luft.
 4. Wechsle unter der Zeichnung zwischen [[● Kulltegningen]], [[✎ Strekene under]] und [[◐ Begge]]. Drücke [[▶ Tur for tur]], um zu sehen, wie ihr euch abwechselt.
 5. Lade die SVG herunter. Jede Gruppe ist eine eigene Ebene. Plotte Ebene 1, fülle die Striche mit Kohle, und plotte die nächste Ebene auf demselben Blatt. Lass das Blatt fest liegen, bis alle Gruppen fertig sind.
@@ -293,11 +309,11 @@ Die Kohle erscheint nur auf dem Bildschirm. Die Datei enthält nur die Bleistift
 2. Stelle [[Minste avstand mellom linjene, i mørke områder (mm)|short]] so ein, dass dunkle Bereiche nicht zu dicht werden, und [[Største avstand mellom linjene, i lyse områder (mm)|short]] so, dass auch helle Bereiche Linien bekommen.
 3. Wähle unter [[Trådene går]], ob die Fäden zwischen den Farbflecken den Konturen folgen, versteckt unter dunkleren Farben laufen oder den kürzesten Weg nehmen sollen.
 4. Drücke unter der Zeichnung auf [[🧵 Tråder]], um die Fäden gestrichelt und mit Länge zu sehen. Drücke auf einen Faden, um ihn auszuwählen, oder ziehe ihn dorthin, wo er verlaufen soll. Du kannst ihn auch mit einem anderen Fleck verbinden oder entfernen.
-5. Soll mehr vom Bild erscheinen, drücke oben in den Einstellungen auf „Feine Details“ oder „Sehr feine Details“. Passe dann [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] und [[Detalj (fin ← → grov; mm per rute)|short]] an. Feine Details bedeuten viel mehr Linie, also nimm einen dünnen Stift und rechne mit längerer Plotzeit.
+5. Soll mehr vom Bild erscheinen, drücke oben in den Einstellungen auf „Feine Details“ oder „Sehr feine Details“. Passe dann [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] und [[Detalj (fin ← → grov; mm per rute)|short]] an. Feine Details bedeuten viel mehr Linie, also nimm einen dünnen Stift und rechne mit längerer Plotzeit.
 
 Das Panel zeigt, ob jede Ebene eine zusammenhängende Linie ist. Das Ergebnis wird als SVG heruntergeladen. Möchtest du das ganze Bild als eine Linie ohne Kreuzungen, nimm [[gen:tspArt]].
 
-In [[gen:tspArt]] bestimmt [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Tydelige kanter og detaljer]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
+In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
 
 ## Karten und Touren {#kart}
 

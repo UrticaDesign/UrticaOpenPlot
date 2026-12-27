@@ -174,6 +174,13 @@ export function makeCone({ species, m, n, size, open = 0, tilt = 0, level = 3, l
       else if (level > 2) out.detail.push(...cut([[place(-0.1, 0), place(0, 0.07), place(0.1, 0)]], 0.2));
       if (fantasy < 0.5) for (const w of [-1, 1]) out.detail.push(...cut([[0.95, 0.72, 0.48, 0.24].map((u) => place(u * w, 0.035 * Math.sin(u * 9 + s.p1) * (0.4 + natural)))], 0.4));
     }
+    if (level === 2 && !shield && o.edge !== 'bract') {
+      // Skjell uten skjold og dekkblad får en kant innenfor omrisset. Fra nivå 3 er det rillene som viser formen.
+      out.detail.push(...cut([Array.from({ length: 21 }, (_, i) => {
+        const u = ((i / 20) * 2 - 1) * 0.84;
+        return place(u, edge(u) - 0.17);
+      })], 0.4));
+    }
     if (fantasy >= 0.15 && form === 'curl') {
       // Skjellet får en rull
       const turns = 1 + fantasy * 1.6;

@@ -242,6 +242,8 @@ export function scales(kind, b, { form = 'skin', size, width = 26, level = 3, ga
         }
       }
       if (level > 3 && q0.rings && e.w > 4) for (let r = -3; r <= 3; r++) inner.push([[r * 0.1, 0.5], [r * 0.27, 0.93 - 0.02 * r * r]]);
+      // Skjell uten vekstringer får en myk skygge langs den ene siden
+      if (level > 3 && !q0.rings && e.w > 1.6) for (const f of [0.78, 0.56]) inner.push(RINGS[q0.shape].filter((_, m) => m > 3 && m < 17).map(([a, l]) => [a * f, 0.5 + (l - 0.5) * f]));
       if (fantasy > 0.3 && e.w > 2.5) for (let r = 1; r < 4; r++) inner.push(RINGS[q0.shape].map(([a, l]) => [a * (1 - r * 0.24), 0.62 + (l - 0.62) * (1 - r * 0.24)]));
       if (q0.comb && e.w > 4) {
         const teeth = Math.round(clamp(e.w * 1.1, 5, 17));
@@ -305,6 +307,7 @@ export function scales(kind, b, { form = 'skin', size, width = 26, level = 3, ga
         const r = shrink(0.62);
         const cut = Math.floor(rng.range(0, 0.15) * r.length);
         out.fine.push(r.slice(cut, cut + Math.ceil(r.length * 0.4)));
+        if (level > 3) out.fine.push(shrink(0.42).slice(cut, cut + Math.ceil(r.length * 0.34)), shrink(0.8).slice(cut, cut + Math.ceil(r.length * 0.46)));
       }
     }
   }

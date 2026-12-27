@@ -27,7 +27,7 @@ export const meta = {
     { key: 'formLines', label: 'Hjelpekurver (halv ekvidistanse) i flatt terreng', type: 'checkbox', default: true },
     { key: 'cliffDeg', label: 'Stup og bratte skrenter fra (grader)', type: 'range', min: 20, max: 80, step: 1, default: 35, help: 'Bratt terreng over denne helningen tegnes som svarte stup med tagger nedover.' },
     { key: 'seaHatchMm', label: 'Hav og innsjøer: blå streker (mm mellom, 0 = bare strandlinje)', type: 'range', min: 0, max: 6, step: 0.1, default: 2.5 },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
     { key: 'smoothing', label: 'Utjevning av kurvene', type: 'range', min: 0, max: 3, step: 1, default: 1 },
     { type: 'heading', label: 'Fra kartdata (OpenStreetMap)' },
     { key: 'showOpenLand', label: 'Åpen mark (gul)', type: 'checkbox', default: true },

@@ -310,8 +310,9 @@ export function combs(kind, b, o) {
           out.brood.push(pupa);
           if (level > 2) for (let v = -0.7; v < 0.8; v += Math.max(0.16, (gap * 1.2) / (d * 0.36))) { const h = Math.sqrt(1 - v * v) * size * 0.27; out.brood.push([[m[0] - h, m[1] + v * d * 0.36], [m[0], m[1] + v * d * 0.36 + size * 0.05], [m[0] + h, m[1] + v * d * 0.36]]); }
         } else {
-          const lines = Math.max(2, Math.round((size * 0.45) / gap));
-          for (let v = 1; v < lines + 1; v++) out.depth.push([[a + v * gap * 0.6, ya + size * 0.06], [a + v * gap * 0.6, ya + d * (0.95 - 0.16 * v * rng.range(0.6, 1.1))]]);
+          const near = gap * (level > 3 ? 0.4 : 0.6);
+          const lines = Math.max(2, Math.round((size * 0.27) / near));
+          for (let v = 1; v < lines + 1; v++) out.depth.push([[a + v * near, ya + size * 0.06], [a + v * near, ya + d * (0.95 - 0.16 * v * (near / gap / 0.6) * rng.range(0.6, 1.1))]]);
         }
       }
       // Søylene som holder etasjen
@@ -367,7 +368,8 @@ export function combs(kind, b, o) {
         const n = Math.round((r * 0.85) / (gap * 1.15));
         for (let i = 1; i < n; i++) { const f = 1 - i / n; put('brood', [shadowSide(ring.map(([u, v]) => [mix(x - r * 0.2, u, f), mix(y - r * 0.25, v, f)]), [x, y], mix(0.3, 0.72, f))]); }
       }
-      if (level > 2) for (let i = 1; i < 1 + (r * 0.24) / gap; i++) put('depth', [shadowSide(ring.map(([u, v]) => [x + (u - x) * (1 - (i * gap) / r), y + (v - y) * (1 - (i * gap) / r)]), [x, y], 0.3)]);
+      const near = gap * (level > 3 ? 0.6 : 1);
+      if (level > 2) for (let i = 1; i < 1 + (r * 0.24) / near; i++) put('depth', [shadowSide(ring.map(([u, v]) => [x + (u - x) * (1 - (i * near) / r), y + (v - y) * (1 - (i * near) / r)]), [x, y], 0.3)]);
       if (fantasy > 0) for (let i = 1; i < 2 + fantasy * 4; i++) put('brood', [ring.map(([u, v], j) => { const f = 1 - i * 0.13 + 0.05 * Math.sin((j / 40) * TAU * 7); return [x + (u - x) * f, y + (v - y) * f]; })]);
     }
   }
