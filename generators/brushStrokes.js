@@ -14,7 +14,7 @@ export const meta = {
     { key: 'lengthMm', label: 'Lengde (mm)', type: 'range', min: 3, max: 150, step: 0.5, default: 28 },
     { key: 'lengthVariation', label: 'Variasjon i lengde', type: 'range', min: 0, max: 1, step: 0.01, default: 0.45 },
     { key: 'curvature', label: 'Krumning', type: 'range', min: 0, max: 1.5, step: 0.01, default: 0.45 },
-    { key: 'flowScale', label: 'Flytfeltets størrelse (små ← → store virvler)', type: 'range', min: 0.002, max: 0.04, step: 0.001, default: 0.012, reverse: true, showIf: { direction: 'flow' } },
+    { key: 'flowScale', label: 'Flytfeltets størrelse (små ← → store virvler; mm)', type: 'range', flip: 1, min: 0.002, max: 0.04, step: 0.001, default: 0.012, showIf: { direction: 'flow' } },
     { key: 'angleJitterDeg', label: 'Tilfeldig vinkel (°)', type: 'range', min: 0, max: 90, step: 1, default: 12 },
     { key: 'minGapMm', label: 'Minste avstand mellom strøk (mm)', type: 'range', min: 0, max: 15, step: 0.1, default: 2.5 },
     { type: 'heading', label: 'Strøkets bredde (flere linjer)' },

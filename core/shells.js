@@ -281,7 +281,10 @@ function snail(spec, { ribs, lines, level, mm, gap, age, fat, wobble, worn, view
   const per = Math.round(lines * (spec.blade ? 0.8 : 1.4));
   if (natural) {
     out.growth.push(...strokes());
-  } else if (level > 1) out.growth.push(...rule(Array.from({ length: count(per) }, (_, i) => U((i + 0.5) / per)).filter((u) => u > 0.01 && u < 0.995), 'v', lineV));
+  } else if (level > 1) {
+    // Uten fine ribber skiller tettheten av vekstlinjer nivå 2 fra nivå 3
+    out.growth.push(...rule(Array.from({ length: count(per) }, (_, i) => U((i + 0.5) / per)).filter((u, i) => u > 0.01 && u < 0.995 && (cords || level > 2 || i % 2 === 0)), 'v', lineV));
+  }
   if (cords && level > 2 && !natural) out.ribs.push(...rule(Array.from({ length: Math.round(cords * (level > 3 ? 1.6 : 1)) }, (_, i, a) => mix(v0, v1 * 0.86, (i + 0.6) / (cords * (level > 3 ? 1.6 : 1)))/ TAU), 'u', { n: surface.nu * 2 }));
   if (!cords && level > 3 && !natural) out.fine.push(...rule(Array.from({ length: 14 }, (_, i) => mix(v0, v1 * 0.8, (i + 0.5) / 14) / TAU), 'u', { n: surface.nu * 2 }));
   /** Strekene følger vekstlinjene. Avstanden mellom dem er den samme på små og store omganger. */

@@ -22,11 +22,11 @@ export const meta = {
   brushInPanel: true, // knappene «Forsterk» og «Demp» vises også øverst i panelet
   params: [
     { key: 'densityMode', label: 'Styr tettheten med', type: 'select', options: ['spacing', 'count'], labels: { spacing: 'Avstand mellom linjene', count: 'Antall punkter' }, default: 'spacing', help: 'Med avstand får hvert område så mange punkter som tonen trenger, og «Forsterk» og «Demp» i tegnevinduet virker bare der du maler. Med antall punkter fordeles et fast antall over hele bildet.' },
-    { key: 'lineSpacingMm', label: 'Finhet (grov ← → fin; mm mellom linjene i det mørkeste)', reverse: true, type: 'range', min: 0.3, max: 3, step: 0.05, default: 0.6, showIf: { densityMode: 'spacing' }, help: 'Omtrent 1,5 ganger bredden på pennen gir mørke flater uten at de gror igjen. Blir det flere enn 60 000 punkter, økes avstanden litt av seg selv.' },
+    { key: 'lineSpacingMm', label: 'Finhet (fin ← → grov; mm mellom linjene i det mørkeste)', type: 'range', min: 0.3, max: 3, step: 0.05, default: 0.6, showIf: { densityMode: 'spacing' }, help: 'Omtrent 1,5 ganger bredden på pennen gir mørke flater uten at de gror igjen. Blir det flere enn 60 000 punkter, økes avstanden litt av seg selv.' },
     { key: 'points', label: 'Antall punkter', type: 'range', min: 200, max: 60000, step: 100, default: 12000, showIf: { densityMode: 'count' } },
-    { key: 'edgeDetail', label: 'Tydelige kanter og detaljer', type: 'range', min: 0, max: 1, step: 0.05, default: 0.4, help: 'Flere punkter langs kantene i bildet, så øyne, konturer og små detaljer kommer tydeligere fram.' },
+    { key: 'edgeDetail', label: 'Kanter og detaljer (tydelige ← → som ellers)', type: 'range', flip: true, min: 0, max: 1, step: 0.05, default: 0.4, help: 'Flere punkter langs kantene i bildet, så øyne, konturer og små detaljer kommer tydeligere fram.' },
     { key: 'iterations', label: 'Utjevning (Lloyd-runder)', type: 'range', min: 0, max: 60, step: 1, default: 20 },
-    { key: 'densityResolutionMm', label: 'Detalj i tonen (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.1, max: 3, step: 0.05, default: 0.25 },
+    { key: 'densityResolutionMm', label: 'Detalj i tonen (fin ← → grov; mm per rute)', type: 'range', min: 0.1, max: 3, step: 0.05, default: 0.25 },
     { key: 'toneCurve', label: 'Tonekurve (høyere = mer kontrast)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 1.8 },
     { key: 'whiteThreshold', label: 'Ingen punkter der mørkhet er under', type: 'range', min: 0, max: 0.5, step: 0.005, default: 0.04 },
     ...TONE_PARAMS,

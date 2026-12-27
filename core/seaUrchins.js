@@ -309,7 +309,7 @@ export function urchin(kind, { mm = 60, level = 3, dressed = 'species', view = '
         poke(phi, v, longest * (0.7 + 0.5 * Math.sin(phi)) * (spines.swept && phi > 1.3 ? 1.25 : 1), 0);
       }
     } else if (level > 2) {
-      const far = Math.max(0.05, (gap * (level > 3 ? 2.2 : 3.4)) / mm);
+      const far = Math.max(level > 3 ? 0.036 : 0.05, (gap * (level > 3 ? 2.2 : 3.4)) / mm);
       for (let phi = 0.2; phi < (spec.holes ? Math.PI - 0.2 : last); phi += far) {
         const n = Math.round((TAU * around(phi)) / far);
         for (let i = 0; i < n; i++) {
