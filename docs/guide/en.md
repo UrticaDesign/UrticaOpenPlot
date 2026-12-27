@@ -84,6 +84,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, a letter or a card | [[gen:textFrame]] |
+| A word cloud or a pattern of words | [[gen:wordPattern]] |
 | Something to paint with a brush | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Adjust with the sliders {#glidebrytere}
@@ -114,6 +115,8 @@ Press [[⇄ Sammenlign]] to keep the drawing as variant A. Change something and 
 2. Press [[+ Legg til lag oppå]] and choose a new algorithm.
 3. Press a layer in the list to edit it. The tick box turns the layer on and off.
 4. Under [[Plassering på arket]] each layer can be moved, rotated and made smaller, so several designs can stand side by side.
+
+When a text or another drawing lies on top of a pattern, the layer can be given space around it. Choose for example [[Luft 1.5 mm]] at the layer in the list. The lines in the layers beneath are then cut away close to the strokes, so the text stands out clearly.
 
 Each layer gets its own layer number in the file and can be plotted with its own pen. When **[[Behold forrige algoritme som lag når du bytter]]** is ticked, a new algorithm is placed on top instead of replacing the old one.
 
@@ -414,6 +417,15 @@ Download the handwriting as a file, so you keep it safe and can use it on anothe
 ### Letters, cards and envelopes {#brev}
 
 Choose a [[Mal]]. Fill in the sender, recipient and greeting, and they are placed correctly. The fields `{dato}`, `{år}`, `{mottaker}` and `{avsender}` are replaced with the content. Envelopes are paper formats (C4, C5, C6 and DL) under [[Papir & layout]].
+
+### Make a word cloud or a pattern of words {#ordsky}
+
+1. Choose [[gen:wordPattern]], and write the words in [[Ordene dine]] with commas between them. A number after a word makes it larger, for example “sea 10”.
+2. Choose [[Mønster]]: word cloud, lines, waves, spiral, rings or along the edge of a shape.
+3. Choose which shape the words should fill under [[Ordene fyller]]. To use your own shape, upload it under [[Form]].
+4. Try [[Variant av mønsteret]] until the words are placed the way you like.
+
+You can also paste in a whole poem. In the word cloud, words that are repeated become the largest. In the other patterns the words stand in the same order as in the poem, over and over until the area is full. Large, medium and small words are in separate layers, so each can have its own pen. If someone else wrote the text, you need permission to use it.
 
 ## Paper, pen and colours {#papir}
 

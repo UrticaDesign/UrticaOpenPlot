@@ -726,6 +726,15 @@ export const DICE_RECIPES = {
     { fontStyle: 'broadnib', border: of('single', 'double'), sizeMm: [15, 19], borderGapMm: [3, 5] },
     { fontStyle: 'duplex', border: 'corner-ticks', sizeMm: [14, 18], letterSpacingMm: [1, 2] },
   ] },
+  wordPattern: { base: { shape: 'sheet', side: 'inside', handPct: 0 }, sets: [
+    { pattern: 'cloud', maxMm: [26, 36], minMm: [3.5, 4.5], angles: of('level', 'cross'), turnedPct: [20, 40], fontStyle: of('simplex', 'duplex') },
+    { pattern: 'cloud', shape: of('heart', 'circle', 'egg'), maxMm: [18, 26], minMm: [2.6, 3.4], repeat: [280, 360], angles: 'cross', turnedPct: [25, 45] },
+    { pattern: 'cloud', maxMm: [24, 32], angles: 'tilt', turnedPct: [40, 60], fontStyle: 'script', airMm: [1.4, 2] },
+    { pattern: 'spiral', shape: 'circle', sizeMm: [4.5, 6.5], lineSpacing: [1.6, 1.9] },
+    { pattern: 'waves', sizeMm: [5, 7], waveMm: [7, 14], waveLengthMm: [80, 130], lineSpacing: [1.6, 1.9] },
+    { pattern: 'lines', shape: of('tree', 'heart', 'cloud'), sizeMm: [3.4, 4.4], outline: true },
+    { pattern: 'rings', shape: of('circle', 'flower'), sizeMm: [4.5, 6], lineSpacing: [1.6, 1.9] },
+  ] },
   morseCode: { base: { autoSize: true, repeat: true, centerX: 0.5, centerY: 0.5 }, sets: [
     { layout: 'spiral', markStyle: 'filled', rowSpacing: [2.4, 3], unitMm: [1.8, 2.4], fillSpacingMm: 0.5, autoSize: false },
     { layout: 'rings', markStyle: of('outline', 'filled'), rowSpacing: [2.4, 3], unitMm: [2, 2.6], fillSpacingMm: 0.5, autoSize: false },

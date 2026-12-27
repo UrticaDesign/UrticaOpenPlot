@@ -33,6 +33,7 @@ export function compactPreset(preset, getDefaults, globalDefaults) {
       const o = { g: e.generatorId, p: diff(e.params, getDefaults(e.generatorId)) };
       if (e.enabled === false) o.off = 1;
       if (e.shapeArea && e.shapeArea !== 'global') o.a = e.shapeArea;
+      if (e.haloMm) o.h = e.haloMm;
       if (e.color) o.c = e.color;
       return o;
     });
@@ -49,7 +50,7 @@ export function expandPreset(c, getDefaults, globalDefaults) {
     globals: { ...globalDefaults, ...(c.G || {}) },
   };
   if (Array.isArray(c.s) && c.s.length > 1) {
-    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...(e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c }));
+    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...(e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', haloMm: e.h || undefined, color: e.c }));
   }
   return preset;
 }

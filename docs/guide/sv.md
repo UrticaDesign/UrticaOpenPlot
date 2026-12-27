@@ -84,6 +84,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Ett foto som teckning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | En karta över en plats du känner till | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, brev eller kort | [[gen:textFrame]] |
+| Ett ordmoln eller ett mönster av ord | [[gen:wordPattern]] |
 | Något att måla med pensel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Justera med reglagen {#glidebrytere}
@@ -114,6 +115,8 @@ Tryck på [[⇄ Sammenlign]] för att spara teckningen som variant A. Ändra nå
 2. Tryck på [[+ Legg til lag oppå]] och välj en ny algoritm.
 3. Tryck på ett lager i listan för att redigera det. Kryssrutan slår på och av lagret.
 4. Under [[Plassering på arket]] kan varje lager flyttas, roteras och göras mindre, så att flera designer kan stå sida vid sida.
+
+Ligger en text eller en annan teckning ovanpå ett mönster kan lagret få luft runt sig. Välj till exempel [[Luft 1.5 mm]] vid lagret i listan. Då klipps linjerna i lagren under bort nära strecken, så att texten syns tydligt.
 
 Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna. När **[[Behold forrige algoritme som lag når du bytter]]** är ikryssad läggs en ny algoritm ovanpå i stället för att ersätta den gamla.
 
@@ -414,6 +417,15 @@ Ladda ner handstilen som fil, så att du har den kvar och kan använda den på e
 ### Brev, kort och kuvert {#brev}
 
 Välj en [[Mal]]. Fyll i avsändare, mottagare och hälsning, så placeras de rätt. Fälten `{dato}`, `{år}`, `{mottaker}` och `{avsender}` byts ut mot innehållet. Kuvert finns som pappersformat (C4, C5, C6 och DL) under [[Papir & layout]].
+
+### Gör ett ordmoln eller ett mönster av ord {#ordsky}
+
+1. Välj [[gen:wordPattern]] och skriv orden i [[Ordene dine]] med komma emellan. En siffra efter ett ord gör det större, till exempel ”hav 10”.
+2. Välj [[Mønster]]: ordmoln, linjer, vågor, spiral, ringar eller längs kanten av en form.
+3. Välj vilken form orden ska fylla under [[Ordene fyller]]. Vill du använda en egen form laddar du upp den under [[Form]].
+4. Prova [[Variant av mønsteret]] tills orden ligger som du vill ha dem.
+
+En hel dikt kan också klistras in. I ordmolnet blir ord som upprepas störst. I de andra mönstren står orden i samma ordning som i dikten, om och om igen tills ytan är full. Stora, medelstora och små ord ligger i varsitt lager, så de kan få varsin penna. Har någon annan skrivit texten behöver du tillåtelse att använda den.
 
 ## Papper, penna och färger {#papir}
 

@@ -84,6 +84,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Et kart over et sted du kjenner | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
+| En ordsky eller et mønster av ord | [[gen:wordPattern]] |
 | Noe å male med pensel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Juster med glidebryterne {#glidebrytere}
@@ -114,6 +115,8 @@ Trykk [[⇄ Sammenlign]] for å ta vare på tegningen som variant A. Endre noe, 
 2. Trykk [[+ Legg til lag oppå]] og velg en ny algoritme.
 3. Trykk på et lag i listen for å redigere det. Avkrysningen slår laget av og på.
 4. Under [[Plassering på arket]] kan hvert lag flyttes, roteres og gjøres mindre, så flere design kan stå side om side.
+
+Ligger en tekst eller en annen tegning oppå et mønster, kan laget få luft rundt seg. Velg for eksempel [[Luft 1.5 mm]] ved laget i listen. Da klippes linjene i lagene under bort nær strekene, så teksten står rent.
 
 Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med **[[Behold forrige algoritme som lag når du bytter]]** krysset av, legges en ny algoritme oppå i stedet for å erstatte den gamle.
 
@@ -414,6 +417,15 @@ Last ned håndskriften som fil, så du har den i behold og kan bruke den på en 
 ### Brev, kort og konvolutt {#brev}
 
 Velg en [[Mal]]. Fyll ut avsender, mottaker og hilsen, så plasseres de riktig. Feltene `{dato}`, `{år}`, `{mottaker}` og `{avsender}` byttes ut med innholdet. Konvolutter finnes som papirformat (C4, C5, C6 og DL) under [[Papir & layout]].
+
+### Lag en ordsky eller et mønster av ord {#ordsky}
+
+1. Velg [[gen:wordPattern]], og skriv ordene i [[Ordene dine]] med komma mellom. Et tall etter et ord gjør det større, for eksempel «hav 10».
+2. Velg [[Mønster]]: ordsky, linjer, bølger, spiral, ringer eller langs kanten av en form.
+3. Velg hvilken form ordene skal fylle under [[Ordene fyller]]. Vil du bruke din egen form, last den opp under [[Form]].
+4. Prøv [[Variant av mønsteret]] til ordene ligger slik du liker.
+
+Et helt dikt kan også limes inn. I ordskyen blir ordene som gjentas, størst. I de andre mønstrene står ordene i samme rekkefølge som i diktet, om igjen til flaten er full. Store, middels og små ord ligger i hvert sitt lag, så de kan få hver sin penn. Er tekst laget av en annen, trenger du lov til å bruke den.
 
 ## Papir, penn og farger {#papir}
 

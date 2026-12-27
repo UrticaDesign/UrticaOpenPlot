@@ -3,6 +3,7 @@
 // p5 brukes kun til forhåndsvisning (og PNG). SVG bygges direkte fra polylinjene.
 
 import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './core/i18n.js';
+import { HALO_MM, haloOf } from './core/halo.js';
 import { translateDocument } from './core/i18nDom.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
@@ -279,6 +280,28 @@ function activateLayer(i) {
 /** Former et lag i stabelen kan ha for seg selv. */
 const STACK_OWN_SHAPES = ['circle', 'ellipse', 'rect', 'roundedRect', 'diamond', 'polygon', 'star', 'heart', 'drop', 'flower', 'cloud', 'text'];
 
+/** Luft rundt et lag: linjene i lagene under klippes bort nær strekene i laget. */
+function haloInput(e) {
+  const box = document.createElement('select');
+  box.className = 'stack-halo';
+  box.title = 'Luft rundt laget: linjene i lagene under klippes bort nær strekene, så for eksempel en tekst står rent';
+  const now = haloOf(e.haloMm);
+  for (const mm of [...new Set([...HALO_MM, now])].sort((a, b) => a - b)) {
+    const o = document.createElement('option');
+    o.value = mm;
+    o.textContent = mm ? tr(`Luft ${mm} mm`) : 'Ingen luft';
+    box.append(o);
+  }
+  box.value = now;
+  box.addEventListener('click', (ev) => ev.stopPropagation());
+  box.addEventListener('change', () => {
+    e.haloMm = haloOf(box.value) || undefined;
+    saveState();
+    scheduleRecompute();
+  });
+  return box;
+}
+
 function renderStack() {
   const list = document.getElementById('stack-list');
   list.innerHTML = '';
@@ -362,6 +385,7 @@ function renderStack() {
       stackColorInput(e),
       name,
       ...(area ? [area] : []),
+      ...(i > 0 ? [haloInput(e)] : []),
       mk('▲', 'Flytt opp (plottes tidligere)', () => move(-1), i === 0),
       mk('▼', 'Flytt ned (plottes senere)', () => move(1), i === state.stack.length - 1),
       mk('✕', 'Fjern laget', () => {
@@ -535,7 +559,7 @@ async function recompute() {
     stack: multi
       ? enabledStack().map((e) => {
           const g = getGenerator(e.generatorId);
-          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color };
+          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', haloMm: haloOf(e.haloMm), color: e.color };
         })
       : null,
     globals: { ...state.globals, uiLang: getLang() },
@@ -4739,7 +4763,7 @@ function exportMeta() {
     generator: state.generatorId,
     seed: g.seed,
     params: currentParams(),
-    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color })) : undefined,
+    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: e.color })) : undefined,
     globals: g,
     created: new Date().toISOString(),
     app: 'penplotter-generator',
@@ -5349,7 +5373,7 @@ function setupForField(preset) {
     if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
       throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
     }
-    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined };
+    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: isHexColor(e.color) ? e.color : undefined };
   });
   if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
   const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
@@ -6443,7 +6467,7 @@ function applyPreset(preset, opts = {}) {
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
   const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: isHexColor(e.color) ? e.color : undefined }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;

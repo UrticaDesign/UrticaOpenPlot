@@ -156,6 +156,7 @@ export const BASIC_FIELDS = {
 
   // Tekst, lyd og verktøy
   textFrame: F('template text sender recipient signOff cardFold cardBackText fontStyle fontFill fontFillSpacingMm fontFillAngleDeg sizeMm align position border titleBlockText'),
+  wordPattern: F('words pattern shape fontStyle maxMm angles repeat sizeMm lineSpacing wordVariation'),
   morseCode: F('text layout markStyle autoSize unitMm markHeight repeat showLetters'),
   audioWave: F('audioMode startTimeSec durationSec amplitudeMm waveformStyle mirrorWaveform rows barCount circularStyle turns radialCount ringCount densityRows scopeCopies pitchStyle rhythmLayout dotMaxMm lineCount'),
   penTest: F('testType swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),

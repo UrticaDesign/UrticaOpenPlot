@@ -275,6 +275,7 @@ export const ALGO_CREDITS = {
     ['Keltisk kors med ring', W('Celtic_cross')],
   ],
   textFrame: [['Egen énstrekskrift, inspirert av Allen V. Hersheys plotterskrifter (1967). Ingen Hershey-data er brukt.', W('Hershey_fonts')]],
+  wordPattern: [['Ordsky, kjent fra Jonathan Feinbergs Wordle (2008). Koden og pakkingen her er skrevet på nytt.', W('Tag_cloud')], ['Kalligram: tekst som danner et bilde', W('Calligram')], ['Mikrografi: bilder av små skrevne ord, en jødisk skrivekunst fra tidlig middelalder', W('Micrography')]],
   photoSketch: [SOBEL, HATCH],
   charcoalGuide: [['Kulltegning', W('Charcoal_(art)')], ['Dan Robbins og Palmer Paint Company: maling etter tall (1950)', W('Paint_by_number')], ['Aaron Hertzmann: «Painterly Rendering with Curved Brush Strokes of Multiple Sizes» (1998), brede strøk først og smalere etterpå', 'https://mrl.cs.nyu.edu/publications/painterly98/'], ['Bruno Jobard og Wilfrid Lefer: jevnt fordelte strømlinjer (1997)', 'https://doi.org/10.1007/978-3-7091-6876-9_5'], ['Graffarging: naboer får ulik gruppe', W('Graph_coloring')]],
   vectorize: [MARCHING, ['Stuart Lloyd: k-means-gruppering av farger (1957)', W('K-means_clustering')]],

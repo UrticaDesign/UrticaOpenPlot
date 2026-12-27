@@ -84,6 +84,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Eine Karte von einem Ort, den du kennst | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, Brief oder Karte | [[gen:textFrame]] |
+| Eine Wortwolke oder ein Muster aus Wörtern | [[gen:wordPattern]] |
 | Etwas zum Malen mit dem Pinsel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Mit den Reglern anpassen {#glidebrytere}
@@ -114,6 +115,8 @@ Drücke auf [[⇄ Sammenlign]], um die Zeichnung als Variante A aufzuheben. Änd
 2. Drücke auf [[+ Legg til lag oppå]] und wähle einen neuen Algorithmus.
 3. Drücke auf eine Ebene in der Liste, um sie zu bearbeiten. Das Kästchen schaltet die Ebene ein und aus.
 4. Unter [[Plassering på arket]] lässt sich jede Ebene verschieben, drehen und verkleinern, sodass mehrere Designs nebeneinander stehen können.
+
+Liegt ein Text oder eine andere Zeichnung über einem Muster, kann die Ebene Abstand um sich herum bekommen. Wähle zum Beispiel [[Luft 1.5 mm]] bei der Ebene in der Liste. Dann werden die Linien der Ebenen darunter nahe an den Strichen weggeschnitten, und der Text steht klar da.
 
 Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eigenen Stift geplottet werden. Ist **[[Behold forrige algoritme som lag når du bytter]]** angekreuzt, wird ein neuer Algorithmus darübergelegt, statt den alten zu ersetzen.
 
@@ -414,6 +417,15 @@ Lade die Handschrift als Datei herunter, damit du sie sicher aufbewahrst und auf
 ### Briefe, Karten und Umschläge {#brev}
 
 Wähle eine [[Mal]]. Trage Absender, Empfänger und Gruß ein, dann werden sie richtig platziert. Die Felder `{dato}`, `{år}`, `{mottaker}` und `{avsender}` werden durch den Inhalt ersetzt. Umschläge gibt es als Papierformat (C4, C5, C6 und DL) unter [[Papir & layout]].
+
+### Eine Wortwolke oder ein Muster aus Wörtern machen {#ordsky}
+
+1. Wähle [[gen:wordPattern]] und schreibe die Wörter mit Kommas dazwischen in [[Ordene dine]]. Eine Zahl nach einem Wort macht es größer, zum Beispiel „Meer 10“.
+2. Wähle [[Mønster]]: Wortwolke, Zeilen, Wellen, Spirale, Ringe oder entlang der Kante einer Form.
+3. Wähle unter [[Ordene fyller]], welche Form die Wörter füllen sollen. Für eine eigene Form lade sie unter [[Form]] hoch.
+4. Probiere [[Variant av mønsteret]], bis die Wörter so liegen, wie es dir gefällt.
+
+Auch ein ganzes Gedicht kann eingefügt werden. In der Wortwolke werden Wörter, die sich wiederholen, am größten. In den anderen Mustern stehen die Wörter in der gleichen Reihenfolge wie im Gedicht, immer wieder, bis die Fläche voll ist. Große, mittlere und kleine Wörter liegen in eigenen Ebenen und können so je einen eigenen Stift bekommen. Hat jemand anderes den Text geschrieben, brauchst du die Erlaubnis, ihn zu verwenden.
 
 ## Papier, Stift und Farben {#papir}
 
