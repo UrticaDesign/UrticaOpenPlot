@@ -21,7 +21,7 @@ const colorOf = (kind) => (DRAGONFLIES[kind] ?? BUTTERFLIES[kind])?.color ?? '#c
 export const meta = {
   id: 'wings',
   name: 'Vinger',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av vingene» bestemmer i stedet
   maxLayers: 9,
   // «Kom i gang»-knappene (core/starts.js)

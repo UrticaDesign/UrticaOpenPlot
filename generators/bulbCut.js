@@ -28,7 +28,7 @@ const LABELS = { cabbage: 'Rødkål, delt på langs', cabbageCross: 'Rødkål, d
 export const meta = {
   id: 'bulbCut',
   name: 'Løk og kål i snitt',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av snittet» bestemmer i stedet
   usesImage: photo,

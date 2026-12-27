@@ -18,7 +18,7 @@ const COLOR = '#5f5136';
 export const meta = {
   id: 'turtleShell',
   name: 'Skilpaddeskall',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av skallet» bestemmer i stedet
   // «Kom i gang»-knappene (core/starts.js)
   starts: [

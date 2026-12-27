@@ -38,7 +38,7 @@ const KIND_LABELS = {
 export const meta = {
   id: 'treeCrown',
   name: 'Trekroner',
-  category: 'Natur og kultur',
+  category: 'Natur',
   usesImage: photo,
   seedless: true, // «Variant av trærne» bestemmer i stedet
   wholeSheet: fictive,

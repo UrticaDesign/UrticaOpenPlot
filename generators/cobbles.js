@@ -24,7 +24,7 @@ const LABELS = { arches: 'Buer i striper (smågatestein)', rows: 'Rette rader i 
 export const meta = {
   id: 'cobbles',
   name: 'Brostein',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av steinene» bestemmer i stedet
   usesImage: photo,
