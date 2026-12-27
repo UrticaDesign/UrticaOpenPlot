@@ -87,6 +87,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, a letter or a card | [[gen:textFrame]] |
+| A poster with a heading and your own designs | [[gen:poster]] |
 | Something to paint with a brush | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Adjust with the sliders {#glidebrytere}
@@ -162,6 +163,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:jigsaw]] and [[gen:calendar]]:** Can be placed as a layer on top of another design.
 - **[[gen:jigsaw]]:** Choose a shape under [[Form]] and the pieces follow it: the edge of the shape becomes the edge of the puzzle, and several shapes give several puzzles. If you rotate, move or scale the design itself, the rectangular puzzle is cut off by the shape instead. So use the settings for the shape to rotate and move it.
 - **[[gen:calendar]]:** Choose a [[Oppsett]], for example [[Rund årskalender]] or [[Ukeplan]], and a [[Kant rundt kalenderen]]. Add a design of your own in [[Design i kalenderen]] as an SVG file or a saved setup (JSON). Under [[Plass til et design]] you choose where it goes. Without a file the area stays empty, so you can draw in it by hand. A design based on a photo or a map has to be loaded as SVG.
+- **[[gen:poster]]:** Choose a [[Oppsett]], and write [[Overskrift (flere linjer går fint)]] and the text below. Press [[🖼 Lag plakat av tegningen]] to put the drawing on your sheet into the poster; this also works when it is based on a photo or a map. In [[Design i plakaten]] you add more, as SVG files from other projects or saved setups (JSON), up to six in total. Without a design the poster gets a ready-made motif. Choose large sheets under [[Format]].
 
 ## From image to drawing {#bilde}
 

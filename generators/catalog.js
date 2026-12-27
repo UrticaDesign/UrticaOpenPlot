@@ -34,7 +34,7 @@ export const GROUPS = [
   ['Fantasiland og byer', ['landscape', 'fantasyMap', 'skyline', 'metroMap', 'cityMap']],
   ['Penselstrøk og akvarell', ['brushStrokes', 'enso', 'watercolorWash', 'brushDabs', 'inkBlot']],
   ['Maling fra foto', ['paintFromImage', 'paintByNumber']],
-  ['Tekst og kalender', ['textFrame', 'calendar']],
+  ['Tekst og kalender', ['textFrame', 'poster', 'calendar']],
   ['Lyd og morse', ['audioWave', 'morseCode']],
   ['Puslespill og pennetest', ['jigsaw', 'penTest']],
   ['Filer fra andre maskiner (eksperimentelt)', ['vectorImport']],
@@ -181,6 +181,7 @@ export const NAMES = {
   penTest: 'Pennetest og kalibrering',
   jigsaw: 'Puslespill',
   calendar: 'Kalender',
+  poster: 'Plakat',
 };
 
 export const DESCRIPTIONS = {
@@ -308,6 +309,7 @@ export const DESCRIPTIONS = {
   morseCode: 'Tekst som morsekode i rader, ringer eller spiral; teksten kan snakkes inn.',
   penTest: 'Testark for nye penner og papir.',
   jigsaw: 'Puslespillbrikker med knotter, til å tegne på et bilde eller skjære med laser eller kniv.',
+  poster: 'Overskrift, tekst og egne design satt sammen til en plakat. Last inn ett eller flere design, eller bruk et ferdig motiv.',
   calendar: 'Års-, måneds- og ukekalender i ni oppsett, med kanter og plass til et eget design. På fem språk.',
   hootNanny: 'En skive og to armer som møtes i pennen, som leken Hoot-Nanny (Magic Designer) fra 1930-årene.',
   meccanograph: 'Bordet går rundt mens to veiver svinger, som i meccanografen (Meccanograph) fra byggesettet Meccano.',

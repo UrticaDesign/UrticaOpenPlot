@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '08d7f6eec331';
+const VERSION = '19076107f526';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -23,6 +23,7 @@ const FILES = ["./",
   "core/audioSampler.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
+  "core/blockLetters.js",
   "core/boneShade.js",
   "core/borders.js",
   "core/bulbCut.js",
@@ -315,6 +316,7 @@ const FILES = ["./",
   "generators/phyllotaxis.js",
   "generators/physarum.js",
   "generators/pintograph.js",
+  "generators/poster.js",
   "generators/preciseLines.js",
   "generators/reactionDiffusion.js",
   "generators/reliefMap.js",
@@ -469,6 +471,7 @@ const FILES = ["./",
   "docs/guide/thumbs/phyllotaxis.jpg",
   "docs/guide/thumbs/physarum.jpg",
   "docs/guide/thumbs/pintograph.jpg",
+  "docs/guide/thumbs/poster.jpg",
   "docs/guide/thumbs/preciseLines.jpg",
   "docs/guide/thumbs/reactionDiffusion.jpg",
   "docs/guide/thumbs/reliefMap.jpg",

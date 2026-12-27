@@ -58,6 +58,7 @@ export const OWN_FILLS = {
   figureGround: checkbox('fillBuildingsWithHatch', 'buildingFillPattern', 'hatchSpacingMm', 'hatchAngleDeg', (v) => ({ hatchAngleDeg: v, hatchAngleMode: 'fixed' })),
   spaceColonization: plain('crownFill', 'crownFillSpacingMm', 'crownFillAngleDeg'),
   textFrame: plain('fontFill', 'fontFillSpacingMm', 'fontFillAngleDeg', { avail: (p) => p.fontStyle === 'uploaded' }),
+  poster: plain('titleFill', 'titleFillSpacingMm', 'titleFillAngleDeg', { avail: (p) => p.fontStyle === 'uploaded' || p.titleThickPct > 0 }),
   vectorize: {
     avail: (p) => p.mode !== 'edges',
     on: (p) => !!p.fillMode && p.fillMode !== 'none',

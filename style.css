@@ -1010,6 +1010,10 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .install-here { border-left: 3px solid var(--accent, #e8792b); padding: 4px 8px; background: var(--overlay, rgba(0,0,0,.04)); border-radius: 4px; }
 /* Designnavn og versjoner øverst i panelet */
 .design-name-box { margin: 6px 0 8px; }
+#btn-make-poster { width: 100%; margin: 6px 0 2px; }
+.design-list { list-style: none; margin: 6px 0; padding: 0; }
+.design-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 3px 0; }
+.design-list span { min-width: 0; overflow-wrap: anywhere; }
 .design-name-box input { width: 100%; box-sizing: border-box; }
 .design-version { margin: 3px 0 0; font-size: 12px; }
 .version-list { list-style: none; padding: 0; margin: 4px 0; max-height: 260px; overflow: auto; }

@@ -348,6 +348,11 @@ export const ALGO_CREDITS = {
   morseCode: [['Morsekode: Samuel Morse og Alfred Vail (1830- og 1840-årene)', W('Morse_code')], ['Internasjonal morsekode, ITU-R M.1677-1', 'https://www.itu.int/rec/R-REC-M.1677-1-200910-I/'], ['Web Speech API (talegjenkjenning)', 'https://webaudio.github.io/web-speech-api/']],
   jigsaw: [['Puslespill: John Spilsbury lagde de første (1760-årene)', W('Jigsaw_puzzle')], ['Idé til puslespill og kalender som plotterark: Plotcaster (Click Clack Labs)', 'https://www.plotcaster.com']],
   calendar: [['Ukenummer etter ISO 8601 (uke 1 har årets første torsdag)', W('ISO_week_date')], ['Idé til puslespill og kalender som plotterark: Plotcaster (Click Clack Labs)', 'https://www.plotcaster.com']],
+  poster: [
+    ['Plakaten som form: Jules Chéret og fargelitografiene hans (fra 1860-årene). Oppsettene og motivene her er laget for dette programmet.', W('Jules_Ch%C3%A9ret')],
+    ['Egen énstrekskrift, inspirert av Allen V. Hersheys plotterskrifter (1967). Ingen Hershey-data er brukt.', W('Hershey_fonts')],
+    MARCHING,
+  ],
   penTest: [['Nonius-skala: Pierre Vernier (1631)', W('Vernier_scale')]],
   hootNanny: [['Hoot-Nanny / Magic Designer, tegneleke (USA, 1930-årene). Bilde og historie hos The Henry Ford.', 'https://www.thehenryford.org/collections/explore/artifact/113660'], ['Stewart C. Russell (scruss): oppmåling av leken. Bare målene er brukt, koden her er egen.', 'https://gist.github.com/scruss/529a8ad86ea4906cd7db999b285574d0']],
   meccanograph: [['alansmeccano.org: Meccanograph etter Meccanos Super Model Leaflet 13 (1928)', 'https://alansmeccano.org/models/pic_110_Meccanograph_SML_13.htm'], ['Science Museum Group: Jack Taits Meccanograph (2012)', 'https://collection.sciencemuseumgroup.org.uk/objects/co8354632/meccanograph-drawing-machine-developed-and-built-by-dr-jack-tait-drawing-machine'], ['South East London Meccano Club: Universal Design Maker (Andreas Konkoly, Chris Fry)', 'https://selmec.org.uk/models/2185-universal-design-maker-meccanograph']],

@@ -30,7 +30,7 @@ import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
 import { applyEraseMarks } from './lineEraser.js';
-import { fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
+import { allDesigns, fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
 import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
 
 // Bufrer siste bildemotor: forbehandling (blur, skarphet) skal ikke kjøres på nytt
@@ -649,19 +649,21 @@ function needsImage(e) {
   return typeof u === 'function' ? !!u(e.params || {}) : !!u;
 }
 
-// Siste utregnede oppsett: kalenderen tegnes på nytt ved hver endring, men designet i den er ofte det samme
-let setupCache = { key: null, layers: null };
+// Siste utregnede oppsett: kalenderen og plakaten tegnes på nytt ved hver endring, men designene i dem er ofte de samme
+const setupCache = new Map();
+const SETUPS_KEPT = 8;
 
 /**
  * Et oppsett (JSON) som skal inn i et felt i en annen tegning: gir en funksjon (w, h) => lag i mm fra (0, 0).
- * Uten mål regnes det ut på sitt eget ark, slik det er lagret.
+ * Uten mål regnes det ut på sitt eget ark, slik det er lagret. Er det lastet inn flere design, sier index hvilket.
  */
 function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLang) {
-  if (data?.kind !== 'setup' || !getGenerator) return null;
-  return (w = 0, h = 0) => {
-    const key = [data.id, w.toFixed(3), h.toFixed(3), uiLang, fontData?.id].join('|');
-    if (setupCache.key === key) return setupCache.layers;
-    const { preset } = data;
+  const all = allDesigns(data);
+  if (!getGenerator || !all.some((d) => d.kind === 'setup')) return null;
+  return (w = 0, h = 0, index = 0) => {
+    const { id, preset } = all[index];
+    const key = [id, w.toFixed(3), h.toFixed(3), uiLang, fontData?.id].join('|');
+    if (setupCache.has(key)) return setupCache.get(key);
     // Et ark er minst 30 mm: et mindre felt regnes ut større og krympes
     const up = w && h ? Math.max(1, 30 / Math.min(w, h)) : 1;
     const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
@@ -674,7 +676,8 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
       color: preset.globals.penColors?.[l.layerIndex] || l.color,
       polylines: up === 1 ? l.polylines : l.polylines.map((pl) => pl.map(([x, y]) => [x / up, y / up])),
     }));
-    setupCache = { key, layers };
+    if (setupCache.size >= SETUPS_KEPT) setupCache.delete(setupCache.keys().next().value);
+    setupCache.set(key, layers);
     return layers;
   };
 }
