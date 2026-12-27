@@ -10,6 +10,7 @@ const SOURCES = [
   [(m) => m.usesMap, 'Velg et sted i kartdelen, og hent kartdata.'],
   [(m) => m.usesAudio, 'Velg en lydfil, ta opp lyd, eller bruk demolyden.'],
   [(m) => m.usesVector, 'Last opp filen fra den andre maskinen.'],
+  [(m, p) => m.usesSeismic && p.source === 'date', 'Velg dag og seismograf under «Seismograf», og trykk «Hent målinger».'],
   [(m) => m.usesModel, 'Velg en ferdig figur, eller last opp din egen modell.'],
 ];
 const HOW_MANY = 3;
@@ -17,7 +18,7 @@ const HOW_MANY = 3;
 /** { source, fields }: hva som trengs først (eller null), og navnene på de feltene som endrer mest. */
 export function howToUse(gen, params, needsImage) {
   const { id, params: defs } = gen.meta;
-  const source = needsImage ? 'Last opp et bilde, eller bruk demobildet.' : SOURCES.find(([has]) => has(gen.meta))?.[1] ?? null;
+  const source = needsImage ? 'Last opp et bilde, eller bruk demobildet.' : SOURCES.find(([has]) => has(gen.meta, params))?.[1] ?? null;
   const byKey = new Map(defs.filter((d) => d.key && d.label && !d.hidden).map((d) => [d.key, d]));
   const fields = [];
   for (const key of BASIC_FIELDS[id] || []) {
