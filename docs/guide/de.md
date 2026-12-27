@@ -42,7 +42,7 @@ Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
-Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Das Feld öffnet sich nur, wenn du darauf drückst, und schließt sich wieder, wenn du den Algorithmus wechselst. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
 
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 
@@ -70,6 +70,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Pflastersteine in Bögen und Fächern | [[gen:cobbles]] |
 | Stein: Gneis, Marmor und Granit | [[gen:stone]] |
 | Ringe, Wellen und Spiegelung im Wasser | [[gen:water]] |
+| Ein Erdbeben, gemessen von einem echten Seismografen | [[gen:seismograph]] |
 | Gänge von Borkenkäfern | [[gen:beetleTracks]] |
 | Flechten auf Stein | [[gen:lichen]] |
 | Muscheln, Schnecken und Nautilus | [[gen:shells]] |
@@ -136,6 +137,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:cobbles]]:** Wähle [[Leggemønster]] und [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] lässt die Steine alt aussehen, und [[Gress i fugene (%)]] setzt kleine Büschel in eine eigene Ebene. Ziehe an [[Fra virkelighet til fantasi (%)]], damit sich die Steine nach oben hin auflösen. Eigene Fotos gerade von oben bei flachem Seitenlicht aufnehmen.
 - **[[gen:stone]]:** Unter [[Slags stein]] wählst du Gneis, Quarzadern, glatten Fels, Marmor, Granit oder Kieselsteine. Im Gneis steuert [[Folder (%)]], wie stark sich die Lagen biegen, und [[Antall øyne av feltspat]] fügt große Kristalle ein. [[Fyll]] gibt den dunklen Lagen Ton. In eigenen Fotos von gebändertem Stein werden die Grenzen zwischen Hell und Dunkel gelesen; für Marmor wählst du Adern unter [[Tegn det som er lest, som]]. Unter [[Steinen sees]] lässt sich der Stein im Mikroskop zeigen, als Dünnschliff. Wähle [[Bergart i tynnslipet]], mische die Minerale selbst oder zeichne Proben jedes Minerals mit Namen. [[Drei bordet i mikroskopet (°)]] macht einige Körner dunkel und andere hell, und jede Farbe liegt in einer eigenen Ebene. In eigenen Mikroskopfotos werden die Körner nach der Farbe gelesen.
 - **[[gen:water]]:** Unter [[Vannet viser]] wählst du Ringe von Tropfen, Kräuselwellen, eine Spiegelung oder das Lichtmuster am Grund. Wo sich Ringe treffen, addieren sich die Wellen. In der Spiegelung löst [[Uro i vannet (%)]] die Stämme stärker auf. [[Fyll]] schraffiert die Wellenberge. Eigene Fotos wirken am besten, wenn das Wasser deutliche helle und dunkle Felder hat.
+- **[[gen:seismograph]]:** Wähle ein bekanntes Erdbeben unter [[Jordskjelv]], dann geht es auch ohne Internet. Für ein eigenes Datum wählst du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] und [[Lengde]] und drückst [[Hent målinger]]. [[Nyeste dag]] holt den letzten ganzen Tag, den die Station geliefert hat, meist einige Tage alt, und [[Finn jordskjelv denne dagen]] zeigt, was geschehen ist. Die Messungen reichen bis 1988 zurück. Unter [[Tegnes som]] wählst du Papiertrommel, Kammlinien, Spirale, drei Richtungen oder den Weg des Bodens. Die Quelle wird von selbst auf das Blatt geschrieben und sollte stehen bleiben, wenn die Zeichnung geteilt oder verkauft wird.
 - **[[gen:beetleTracks]]:** Unter [[Slags barkbille]] wird die Art gewählt. Jede hat ihr eigenes Muster: Stern, Spazierstock, Möwe oder Fächer. [[Lengde på larvegangene (%)]] und [[Antall larver (%)]] machen das Muster dichter. Stufe 4 zeichnet auch die Holzfasern, auf einer eigenen Ebene. Eigene Fotos gerade auf die Rinde und in flachem Seitenlicht aufnehmen.
 - **[[gen:lichen]]:** Unter [[Slags lav]] stehen Landkartenflechte, Ringflechte und Blattflechte zur Wahl. [[Hvor mye av steinen som er dekket (%)]] bestimmt, ob die Flecken zu einer Karte zusammenwachsen. [[Bredde på den svarte kanten (mm)]] macht die Grenzen dicker. Geschlossene Flecken lassen sich mit [[Fyll]] füllen.
 - **[[gen:shells]]:** Unter [[Slags skjell]] wird die Art gewählt, oder verschiedene Muscheln auf einem Blatt. [[Tegnemåte]] wechselt zwischen naturgetreuen Muscheln, mit kurzen Strichen nach Licht und Farbe, und einfachen, klaren Linien. [[Alder (%)]], [[Bredde (%)]] und [[Slitt av havet (%)]] ergeben natürliche Unterschiede, und [[Slags fantasi]] ergibt Stacheln, lose Spiralen und gekräuselte Ränder. Mit [[Skyggelegging]] lässt sich die Lichtquelle frei verschieben: „☀ Licht“ auf der Zeichnung drücken. [[Plassering]] legt sie in Reihen oder verstreut wie am Strand. [[Antall vekstlinjer]] ergibt einen hellen oder dunklen Ton. Eigene Fotos gelingen am besten mit einer Muschel vor ruhigem Hintergrund.
@@ -571,7 +573,7 @@ Drücke auf [[▶ Simuler]]. Der Punkt zeigt den Stift: rot, wenn er zeichnet, u
 | Taste | Knopf | Wofür |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotten aus Inkscape. Richtige Maße in Millimetern und eine Ebene pro Stift. |
-| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt steht groß „PDF“, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
+| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt stehen der Name Urtica OpenPlot, das Logo und „PDF“ auf einem orangen Feld, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
 | 3 | [[PNG]] | Zeigen oder teilen. |
 
 [[Mer ▾]] bietet weitere Formate: PDF nur mit der Zeichnung, eine SVG pro Ebene, G-code, HPGL, DXF und mehrere Dateien zusammen in einer Zip-Datei. Die Einstellungen dafür stehen unter [[Eksport til andre formater]].
@@ -685,6 +687,7 @@ Drücke oben auf [[📲 Installer]]. Dort stehen die Schritte für deinen Browse
 Das Programm hat keine Anmeldung und keine Nachverfolgung. Bilder, Ton, Schriften und Einstellungen bleiben im Browser. Es gibt zwei Ausnahmen:
 
 - Die Ortssuche und [[Hent kartdata]] senden das Suchwort oder den Kartenausschnitt an OpenStreetMap.
+- [[Hent målinger]] und [[Nyeste dag]] senden Station und Datum an den offenen Speicher von EarthScope bei Amazon. [[Finn jordskjelv denne dagen]] sendet das Datum an den USGS.
 - [[🎤 Snakk inn]] kann den Ton je nach Browser an Google, Microsoft oder Apple senden.
 
 ### Bevor du eine Datei teilst {#delefil}

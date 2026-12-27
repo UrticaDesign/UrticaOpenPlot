@@ -42,7 +42,7 @@ Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk d
 
 Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling for å lese forklaringen, og trykk igjen for å lukke den. Knappen ❔ øverst åpner eller lukker alle på en gang. Leter du etter noe bestemt, skriv det i feltet [[Søk i innstillingene]]. Søket finner også innstillinger som er skjult.
 
-Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstillinger du bør prøve først. Den blå knappen «?» på tegningen forklarer knappene der.
+Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstillinger du bør prøve først. Boksen åpnes bare når du trykker på den, og lukkes igjen når du bytter algoritme. Den blå knappen «?» på tegningen forklarer knappene der.
 
 ## Velg og juster en algoritme {#algoritme}
 
@@ -70,6 +70,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Brostein i buer og vifter | [[gen:cobbles]] |
 | Stein: gneis, marmor og granitt | [[gen:stone]] |
 | Ringer, bølger og speiling i vann | [[gen:water]] |
+| Et jordskjelv, målt av en ekte seismograf | [[gen:seismograph]] |
 | Ganger etter barkbiller | [[gen:beetleTracks]] |
 | Lav på stein | [[gen:lichen]] |
 | Skjell, snegler og nautil | [[gen:shells]] |
@@ -136,6 +137,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 - **[[gen:cobbles]]:** Velg [[Leggemønster]] og [[Bredde på steinene (mm)]]. [[Slitte hjørner (%)]] gjør steinene gamle, og [[Gress i fugene (%)]] lager små tuster i et eget lag. Dra i [[Fra virkelighet til fantasi (%)]] for å la steinene løse seg opp mot toppen. Egne foto tas rett ovenfra i lavt lys fra siden.
 - **[[gen:stone]]:** Under [[Slags stein]] velger du gneis, kvartsårer, svaberg, marmor, granitt eller rullestein. I gneis styrer [[Folder (%)]] hvor mye lagene bøyer seg, og [[Antall øyne av feltspat]] legger inn store krystaller. Med [[Fyll]] får de mørke lagene tone. I egne foto av båndet stein leses grensene mellom lyst og mørkt; for marmor velger du årer under [[Tegn det som er lest, som]]. Under [[Steinen sees]] kan steinen vises i mikroskop, som et tynnslip. Velg [[Bergart i tynnslipet]], bland mineralene selv eller tegn prøver av hvert mineral med navn. [[Drei bordet i mikroskopet (°)]] gjør noen korn mørke og andre lyse, og hver farge ligger i sitt eget lag. I egne mikroskopfoto leses kornene etter fargen.
 - **[[gen:water]]:** Under [[Vannet viser]] velger du ringer etter dråper, krusninger, speiling eller lysmønster på bunnen. Der ringer møtes, legges bølgene sammen. I speilingen gjør [[Uro i vannet (%)]] stammene mer oppløst. Med [[Fyll]] skraveres bølgetoppene. Egne foto virker best når vannet har tydelige lyse og mørke felt.
+- **[[gen:seismograph]]:** Velg et kjent jordskjelv under [[Jordskjelv]], så virker det også uten nett. For en egen dato velger du [[Seismograf]], [[Dato (UTC)]], [[Klokkeslett (UTC)]] og [[Lengde]] og trykker [[Hent målinger]]. [[Nyeste dag]] henter det siste hele døgnet stasjonen har levert, vanligvis noen få dager gammelt, og [[Finn jordskjelv denne dagen]] viser hva som skjedde. Målingene går tilbake til 1988. Under [[Tegnes som]] velger du papirtrommel, rygglinjer, spiral, tre retninger eller veien bakken gikk. Kilden skrives på arket av seg selv og bør stå på når tegningen deles eller selges.
 - **[[gen:beetleTracks]]:** Velg [[Slags barkbille]]. Hver art har sitt eget mønster: stjerne, spaserstokk, måke eller vifte. [[Lengde på larvegangene (%)]] og [[Antall larver (%)]] gjør mønsteret tettere. Med nivå 4 tegnes også fibrene i veden, i et eget lag. Egne foto tas rett mot barken i lavt lys fra siden.
 - **[[gen:lichen]]:** Under [[Slags lav]] velger du kartlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] bestemmer om flekkene vokser sammen til et kart. [[Bredde på den svarte kanten (mm)]] gjør grensene tykkere. Lukkede flekker kan fylles med [[Fyll]].
 - **[[gen:shells]]:** Velg [[Slags skjell]], eller ulike skjell på samme ark. [[Tegnemåte]] velger mellom naturtro skjell, med korte streker etter lys og farge, og enkle, rene linjer. [[Alder (%)]], [[Bredde (%)]] og [[Slitt av havet (%)]] gir naturlige forskjeller, og [[Slags fantasi]] gir pigger, løse spiraler og krusete kanter. Med [[Skyggelegging]] kan du dra lyskilden dit du vil: trykk «☀ Lys» på tegningen. [[Plassering]] legger dem på rekke eller strødd utover som på en strand. [[Antall vekstlinjer]] gir lys eller mørk tone. Egne foto virker best med ett skjell mot rolig bakgrunn.
@@ -571,7 +573,7 @@ Trykk [[▶ Simuler]]. Prikken viser pennen: rød når den tegner og hvit når d
 | Tast | Knapp | Bruk den til |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotting fra Inkscape. Riktig mål i millimeter og ett lag per penn. |
-| 2 | [[PDF med innstillinger]] | Arkiv. Forsiden har «PDF» i stor skrift, så filen er lett å finne blant de små bildene i mappen. Tegningen er på side 2, og deretter kommer alle innstillingene og en innstillingskode. |
+| 2 | [[PDF med innstillinger]] | Arkiv. Forsiden har navnet Urtica OpenPlot, logoen og «PDF» på et oransje felt, så filen er lett å finne blant de små bildene i mappen. Tegningen er på side 2, og deretter kommer alle innstillingene og en innstillingskode. |
 | 3 | [[PNG]] | Vise fram eller dele. |
 
 [[Mer ▾]] har flere formater: PDF med bare tegningen, én SVG per lag, G-code, HPGL, DXF og flere filer samlet i en zip. Innstillingene for dem ligger under [[Eksport til andre formater]].
@@ -685,6 +687,7 @@ Trykk [[📲 Installer]] øverst. Der står fremgangsmåten for nettleseren du b
 Programmet har ingen innlogging og ingen sporing. Bilder, lyd, skrifter og innstillinger blir i nettleseren. Det er to unntak:
 
 - Stedssøk og [[Hent kartdata]] sender søkeordet eller kartutsnittet til OpenStreetMap.
+- [[Hent målinger]] og [[Nyeste dag]] sender stasjon og dato til EarthScopes åpne lager hos Amazon. [[Finn jordskjelv denne dagen]] sender datoen til USGS.
 - [[🎤 Snakk inn]] kan sende lyden til Google, Microsoft eller Apple, avhengig av nettleseren.
 
 ### Før du deler en fil {#delefil}

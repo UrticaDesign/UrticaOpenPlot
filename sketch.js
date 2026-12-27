@@ -90,6 +90,8 @@ import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
+import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
+import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
 import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFile } from './core/mapFetcher.js';
 
 const STORAGE_KEY = 'penplotter-generator:v1';
@@ -228,6 +230,12 @@ function stackUsesAudio() {
   // Også når forstyrrelsen «Lyd» er valgt under Streker
   const fxAudio = [1, 2, 3].some((k) => state.globals[`fx${k}Type`] === 'audio');
   return fxAudio || currentGenerator().meta.usesAudio || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesAudio);
+}
+
+/** Innstillingene til seismografene som tegner en egen dato. */
+function seismicParams() {
+  const all = [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()];
+  return all.filter((e) => e.params && getGenerator(e.generatorId).meta.usesSeismic && e.params.source === 'date').map((e) => e.params);
 }
 
 /** Bruker noe i stabelen (eller det aktive laget) en 3D-modell? */
@@ -558,6 +566,7 @@ async function recompute() {
     image: needsImage && currentImage ? effectiveImage() : null,
     mapData: needsMap ? mapData : null,
     audioData: needsAudio ? currentAudio : null,
+    seismicData: seismicInput(),
     modelData: stackUsesModel() ? currentModel : null,
     vectorData: stackUsesVector() ? currentVector : null,
     designData: stackUsesDesign() ? calendarDesign : null,
@@ -948,6 +957,8 @@ function buildImagePanel() {
 function updateImagePanelVisibility() {
   document.getElementById('image-section').hidden = !stackUsesImage();
   document.getElementById('audio-section').hidden = !stackUsesAudio();
+  document.getElementById('seismic-section').hidden = !currentGenerator().meta.usesSeismic;
+  if (currentGenerator().meta.usesSeismic) refreshSeismicPanel();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
   document.getElementById('design-section').hidden = !stackUsesDesign();
@@ -1035,6 +1046,164 @@ function buildAudioPanel() {
     setAudio(createDemoAudio());
     scheduleRecompute();
   });
+}
+
+// ---------------------------------------------------------------- seismograf
+const SEISMIC_KEY = 'urtica-openplot:seismic:v1';
+const SEISMIC_KEEP = 4;
+const SEISMIC_MISSING = 'Målingene for denne datoen er ikke hentet ennå. Trykk «Hent målinger» under «Seismograf» (krever nett).';
+const seismicTraces = loadSeismic(); // hentede målinger, de nyeste sist: traceKey → måling
+let seismicJob = null;
+
+function loadSeismic() {
+  try {
+    return new Map(JSON.parse(localStorage.getItem(SEISMIC_KEY) || '[]').map((x) => [x.id, unpackTrace(x)]));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveSeismic() {
+  const list = [...seismicTraces.values()].slice(-SEISMIC_KEEP).map(packTrace);
+  // Er det ikke plass til alle, beholdes de nyeste
+  while (list.length) {
+    try {
+      localStorage.setItem(SEISMIC_KEY, JSON.stringify(list));
+      return;
+    } catch {
+      list.shift();
+    }
+  }
+}
+
+function seismicInput() {
+  const traces = {};
+  for (const p of seismicParams()) {
+    const id = traceKey(p);
+    if (seismicTraces.has(id)) traces[id] = seismicTraces.get(id);
+  }
+  const ids = Object.keys(traces).sort();
+  return ids.length ? { id: ids.join(), traces } : null;
+}
+
+const SEISMIC_FIELDS = { station: 'seismic-station', day: 'seismic-day', startTime: 'seismic-time', lengthMin: 'seismic-length' };
+
+function refreshSeismicPanel() {
+  const p = currentParams();
+  for (const [key, id] of Object.entries(SEISMIC_FIELDS)) document.getElementById(id).value = p[key];
+}
+
+function seismicStatus(text, warn = false) {
+  const el = document.getElementById('seismic-status');
+  el.textContent = text;
+  el.classList.toggle('warn', warn);
+}
+
+/** Endrer dato, klokkeslett, stasjon eller lengde, og går over til egen dato. */
+function setSeismic(values) {
+  const params = currentParams();
+  // Et helt døgn med alle bølgene blir et svart felt av havbølger. Da vises de lange bølgene, der fjerne jordskjelv synes
+  const long = (v) => Number(v) >= 360;
+  const length = values.lengthMin ?? params.lengthMin;
+  if (long(length) && (params.source !== 'date' || !long(params.lengthMin))) params.waves = 'long';
+  else if (!long(length) && long(params.lengthMin) && params.waves === 'long') params.waves = 'all';
+  const waves = params.waves;
+  const wasKnown = params.source !== 'date';
+  Object.assign(params, values, { source: 'date' });
+  refreshSeismicPanel();
+  if (wasKnown || genControls.get('waves')?.querySelector('select')?.value !== waves) buildGeneratorPanel();
+  scheduleRecompute();
+}
+
+/** Kjører ett oppslag om gangen; et nytt trykk avbryter det forrige. */
+async function seismicWork(message, work) {
+  seismicJob?.abort();
+  const job = new AbortController();
+  seismicJob = job;
+  seismicStatus(message);
+  try {
+    const done = await work(job.signal);
+    if (seismicJob === job) seismicStatus(done);
+  } catch (err) {
+    if (seismicJob !== job) return;
+    if (!(err instanceof SeismicError)) console.warn('[penplotter] Seismograf:', err);
+    seismicStatus(err instanceof SeismicError ? err.message : 'Målingene kunne ikke leses.', true);
+  }
+  if (seismicJob === job) {
+    seismicJob = null;
+    renderStageNotice();
+  }
+}
+
+function fetchSeismic() {
+  const params = currentParams();
+  if (!params.day) return fetchNewest();
+  setSeismic({});
+  const want = { station: params.station, day: params.day, startTime: params.startTime, lengthMin: params.lengthMin };
+  if (seismicTraces.has(traceKey(want))) return seismicWork('', async () => 'Målingene er hentet.');
+  return seismicWork('Henter målinger …', (signal) => loadTrace(want, signal));
+}
+
+async function loadTrace(want, signal) {
+  const trace = await fetchTrace(want, { signal });
+  if (signal.aborted) return '';
+  seismicTraces.set(trace.id, trace);
+  while (seismicTraces.size > 12) seismicTraces.delete(seismicTraces.keys().next().value);
+  saveSeismic();
+  scheduleRecompute();
+  return 'Målingene er hentet.';
+}
+
+function fetchNewest() {
+  const params = currentParams();
+  return seismicWork('Ser etter de nyeste målingene …', async (signal) => {
+    const day = await newestDay(params.station, { signal });
+    if (signal.aborted || params !== currentParams()) return '';
+    setSeismic({ day, startTime: '00:00', lengthMin: '1440' });
+    return loadTrace({ station: params.station, day, startTime: '00:00', lengthMin: '1440' }, signal);
+  });
+}
+
+function listQuakes() {
+  const box = document.getElementById('seismic-quakes');
+  box.replaceChildren();
+  return seismicWork('Søker …', async (signal) => {
+    const quakes = await findQuakes(currentParams().day, { signal });
+    if (signal.aborted) return '';
+    for (const q of quakes) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link no-i18n';
+      const time = new Date(q.time).toISOString();
+      b.textContent = `${time.slice(11, 16)} · M ${q.magnitude.toLocaleString(LANG_LOCALES[getLang()], { maximumFractionDigits: 1 })} · ${q.place}`;
+      b.addEventListener('click', () => {
+        setSeismic({ day: time.slice(0, 10), startTime: time.slice(11, 16), lengthMin: '120' });
+        fetchSeismic();
+      });
+      box.append(b);
+    }
+    return quakes.length ? 'Trykk på et jordskjelv for å hente målingene. Kilde: USGS.' : 'Ingen jordskjelv over styrke 4 denne dagen.';
+  });
+}
+
+function buildSeismicPanel() {
+  const { params } = getGenerator('seismograph').meta;
+  for (const [key, id] of Object.entries(SEISMIC_FIELDS)) {
+    const el = document.getElementById(id);
+    const def = params.find((d) => d.key === key);
+    for (const o of def.options ?? []) el.append(new Option(def.labels[o], o));
+    el.addEventListener('change', () => {
+      document.getElementById('seismic-quakes').replaceChildren();
+      seismicJob?.abort();
+      seismicJob = null;
+      seismicStatus('');
+      setSeismic({ [key]: el.value });
+    });
+  }
+  document.getElementById('seismic-day').max = new Date().toISOString().slice(0, 10);
+  document.getElementById('btn-seismic-fetch').addEventListener('click', fetchSeismic);
+  document.getElementById('btn-seismic-newest').addEventListener('click', fetchNewest);
+  document.getElementById('btn-seismic-quakes').addEventListener('click', listQuakes);
 }
 
 // ---------------------------------------------------------------- 3D-modell
@@ -1239,7 +1408,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -2036,7 +2205,7 @@ function bindUiLevel() {
 }
 
 /** Hjelpetekster under innstillingene: kan skjules for et mer kompakt panel. Huskes på enheten. */
-/** ❔ øverst åpner eller lukker alle forklaringene. */
+/** ❔ øverst åpner eller lukker alle forklaringene, unntatt «Om algoritmen», som bare lukkes. */
 function bindHelpToggle() {
   const btn = document.getElementById('btn-help-toggle');
   if (!btn) return;
@@ -2045,7 +2214,8 @@ function bindHelpToggle() {
     btn.setAttribute('aria-pressed', String(allHelpOpen));
     btn.title = allHelpOpen ? 'Skjul alle forklaringene' : 'Vis alle forklaringene';
     for (const b of document.querySelectorAll('.help-btn')) b._setOpen(allHelpOpen);
-    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen;
+    // «Om algoritmen» åpnes bare med et trykk på den selv
+    for (const d of document.querySelectorAll('details.explain')) d.open = allHelpOpen && d.id !== 'about-algo';
   });
 }
 
@@ -2680,6 +2850,12 @@ function buildGeneratorPanel() {
   const desc = document.getElementById('generator-desc');
   if (desc) desc.textContent = DESCRIPTIONS[id] || '';
   paintHowTo(gen);
+  // Lukket igjen for hver ny algoritme, også når den forrige sto åpen
+  const about = document.getElementById('about-algo');
+  if (about && about.dataset.gen !== id) {
+    about.open = false;
+    about.dataset.gen = id;
+  }
   const cred = document.getElementById('generator-credits');
   if (cred) {
     cred.innerHTML = '';
@@ -6394,6 +6570,30 @@ function paramRows(defs, values) {
   return defs.filter((d) => d.key && !d.previewOnly && isRelevant(d, ctx)).map((d) => [tr(d.label), formatParam(d, values[d.key])]);
 }
 
+/** Dekningen i logoen fra toppen av siden, til forsiden på PDF-en. Uten logo lages PDF-en likevel. */
+let pdfLogo = null;
+async function logoForPdf() {
+  if (pdfLogo) return pdfLogo;
+  try {
+    const img = document.querySelector('.brand-logo');
+    await img.decode();
+    const { naturalWidth: width, naturalHeight: height } = img;
+    const c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const alpha = ctx.getImageData(0, 0, width, height).data.filter((_, i) => i % 4 === 3);
+    let bytes = new Uint8Array(alpha);
+    const deflated = typeof CompressionStream === 'function';
+    if (deflated) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    pdfLogo = { alpha: bytes, width, height, deflated };
+  } catch (err) {
+    console.warn(err);
+  }
+  return pdfLogo;
+}
+
 async function downloadPDF() {
   if (!result) return;
   const gen = currentGenerator();
@@ -6466,6 +6666,7 @@ async function downloadPDF() {
     sections,
     image,
     coverLabel: tr('PDF med innstillinger'),
+    logo: await logoForPdf(),
     tr,
   });
   save(filename('pdf'), new Blob([bytes], { type: 'application/pdf' }), 'application/pdf');
@@ -9484,6 +9685,7 @@ function init() {
   buildImagePanel();
   buildMapPanel();
   buildAudioPanel();
+  buildSeismicPanel();
   buildModelPanel();
   buildVectorPanel();
   buildDesignPanel();
