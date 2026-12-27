@@ -2497,8 +2497,8 @@ function buildGeneratorPanel() {
       list.forEach((c, i) => { if (i) cred.append(' · '); cred.append(creditLink(c)); });
     }
     if (MOTIF_EXAMPLES[id]) {
-      cred.append(document.createElement('br'), document.createElement('br'), EXAMPLES_INTRO, ' ');
-      MOTIF_EXAMPLES[id].forEach((c, i) => { if (i) cred.append(' · '); cred.append(creditLink(c)); });
+      cred.append(document.createElement('br'), document.createElement('br'), EXAMPLES_INTRO);
+      for (const c of MOTIF_EXAMPLES[id]) cred.append(document.createElement('br'), '• ', creditLink(c));
     }
   }
   const root = document.getElementById('gen-params');
