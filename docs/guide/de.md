@@ -498,6 +498,16 @@ Unter [[Plotter-optimalisering]] ist das Wichtigste von Anfang an eingeschaltet:
 
 [[Plottehastighet (mm/s)]] beeinflusst nur die geschätzte Zeit, nicht die Geschwindigkeit des Plotters. Stelle den Wert ein, den du verwendest, dann stimmt die Zeit besser.
 
+### Alles als eine lange Linie zeichnen {#enlinje}
+
+Wenn das Design fertig ist, kann alles, was zusammenhängt oder sich berührt, als eine lange Linie gezeichnet werden:
+
+1. Drücke [[〰 Én linje]] bei der Zeichnung. Ebenen mit derselben Farbe werden zusammengelegt, damit die Linie über sie hinweg laufen kann.
+2. Drücke [[◑ Én farge]], wenn das Design mehrere Farben hat und alles mit einem Stift gezeichnet werden soll. Drücke noch einmal, um die Farben zurückzubekommen.
+3. Die Zahl neben den Knöpfen zeigt die Stifthübe jetzt und vorher. Teile, die nichts berühren, bekommen eine eigene Linie.
+
+An manchen Stellen muss der Stift über einen schon gezeichneten Strich zurückfahren. Unter [[Plotter-optimalisering]] steht, wie viel zweimal gezeichnet wird. Dort bestimmst du auch, was mit [[Lag med samme farge]] geschieht.
+
 ### Den Plot vor dem Start ansehen {#simuler}
 
 {{shot:sim}}

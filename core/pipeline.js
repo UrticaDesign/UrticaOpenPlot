@@ -22,6 +22,7 @@ import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTim
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
+import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
 import { buildMapContext } from './mapContext.js';
@@ -323,6 +324,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     const off = ([x, y]) => x < 0 || y < 0 || x > sheet.w || y > sheet.h;
     layers = layers.map((l) => (l.polylines.some((pl) => pl.some(off)) ? { ...l, polylines: l.polylines.flatMap((pl) => (pl.some(off) ? clipPolyline(pl, sheet) : [pl])) } : l));
   }
+  // Lag med samme farge (eller hele designet i én farge) samles, så linjene kan henge sammen på tvers av lagene
+  if (mergesColors(globals, penAllowsReverse(globals))) layers = mergeLayersByColor(layers, globals);
   // Registreringsmerker: samme kors i hvert hjørne på hvert lag, så pennene treffer hverandre
   if (globals.registrationMarks) {
     const reg = buildRegistrationMarks(paper, globals.regMarkSizeMm ?? 6, globals);
@@ -333,6 +336,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const nodesBefore = countPoints(layers);
   layers = optimizeLayers(layers, { ...globals, allowReverse: penAllowsReverse(globals), strokeDir: strokeDirectionOf(globals) });
   const nodesAfter = countPoints(layers);
+  const lineCount = layers.reduce((n, l) => n + (l.screenOnly ? 0 : l.polylines.length), 0);
   // Prøvestrek før hvert lag, akvarell-rekkefølge og gjenoppta fra en prosent (før dypping, så første dypp kommer med)
   layers = addPenTestStrokes(layers, globals, paper);
   if (globals.dipEnabled && globals.paintWetFirst) layers = markWetness(layers);
@@ -345,6 +349,11 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   stats.total.nodesBefore = nodesBefore;
   stats.total.nodesAfter = nodesAfter;
   stats.total.dips = pen.dips;
+  if (oneLineOn(globals)) {
+    const done = layers.filter((l) => l.oneLine);
+    stats.oneLine = { blocked: !penAllowsReverse(globals), before: 0, after: lineCount, retraceMm: 0 };
+    for (const l of done) { stats.oneLine.before += l.oneLine.before; stats.oneLine.retraceMm += l.oneLine.retraceMm; }
+  }
   const t2 = now();
 
   return {

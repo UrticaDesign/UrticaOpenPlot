@@ -498,6 +498,16 @@ Under [[Plotter-optimalisering]] är det viktigaste påslaget från början: dub
 
 [[Plottehastighet (mm/s)]] påverkar bara den beräknade tiden, inte plotterns fart. Ställ in den på det du använder, så stämmer tiden bättre.
 
+### Rita allt som en lång linje {#enlinje}
+
+När designen är klar kan allt som hänger ihop eller rör vid vartannat ritas som en lång linje:
+
+1. Tryck på [[〰 Én linje]] vid teckningen. Lager med samma färg slås ihop, så att linjen kan gå mellan dem.
+2. Tryck på [[◑ Én farge]] om designen har flera färger och allt ska ritas med en penna. Tryck igen för att få tillbaka färgerna.
+3. Siffran vid knapparna visar pennlyft nu och före. Delar som inte rör vid något får var sin linje.
+
+På vissa ställen måste pennan gå tillbaka över ett streck den har ritat. Under [[Plotter-optimalisering]] står det hur mycket som ritas två gånger. Där bestämmer du också vad som händer med [[Lag med samme farge]].
+
 ### Se plotten innan du börjar {#simuler}
 
 {{shot:sim}}
