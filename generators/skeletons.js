@@ -25,7 +25,7 @@ const drawnMany = (p) => !isPhoto(p) && p.count > 1;
 export const meta = {
   id: 'skeletons',
   name: 'Skjeletter',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av skjelettet» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

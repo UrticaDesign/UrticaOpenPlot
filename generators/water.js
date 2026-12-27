@@ -25,7 +25,7 @@ const fillable = (p) => !(photo(p) && p.readAs === 'flow');
 export const meta = {
   id: 'water',
   name: 'Vann og ringer',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av vannet» bestemmer i stedet
   usesImage: photo,
   wholeSheet: surfaceGrows,

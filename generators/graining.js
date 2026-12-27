@@ -22,7 +22,7 @@ const WOODS = {
 export const meta = {
   id: 'graining',
   name: 'Ådring',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av ådringen» bestemmer i stedet
   usesImage: (p) => p.source !== 'drawn',
   readsRawImage: true,

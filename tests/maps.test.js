@@ -51,7 +51,7 @@ function syntheticWays() {
 }
 
 const track = Array.from({ length: 80 }, (_, i) => [LAT - 0.02 + i * 0.0005, LON - 0.03 + i * 0.0008 + 0.002 * Math.sin(i / 5), 100 + i * 5]);
-const mapData = { id: 'syn', name: 'Testby', dem: syntheticDem(), ways: syntheticWays(), tracks: [track] };
+const mapData = { id: 'syn', name: 'Testby', dem: syntheticDem(), ways: syntheticWays(), tracks: [track], layers: [{ name: 'Fra QGIS', color: null, role: '', ways: syntheticWays(), points: [] }] };
 const mapGlobals = { ...defaultGlobals(), seed: 11, mapPreset: 'custom', mapLat: LAT, mapLon: LON, radiusKm: 2 };
 
 test('projeksjon: midtpunkt i sentrum, project/unproject går tur-retur', () => {

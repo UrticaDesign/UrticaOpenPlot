@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <!-- Bare programmets egen kode får kjøre. Lages av tools/csp.mjs -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YbCfDdjM4rs1MtrrXuKY5UJwOdWe63Y33TEZlZOcfvE='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://s3.amazonaws.com https://overpass-api.de https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r8Z1WlUEZ1+VRIZL+5QLQgPWZKgdvjjeARc24jjLBqE='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://s3.amazonaws.com https://overpass-api.de https://nominatim.openstreetmap.org https://earthscope-geophysical-data.s3.amazonaws.com https://earthquake.usgs.gov; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Urtica OpenPlot</title>
     <meta name="claude:search" content="Nettleserbasert generator for penplotter-kunst. Velg en algoritme som Joy Plot, Flow Field eller Schotter, juster parametere og seed, og last ned plotteklar SVG i millimeter. Mørkt arbeidsområde med kontrollpanel til venstre og arket i midten." />
@@ -62,6 +62,7 @@
             <button type="button" role="menuitem" data-export="gcode">G-code</button>
             <button type="button" role="menuitem" data-export="hpgl">HPGL (.plt)</button>
             <button type="button" role="menuitem" data-export="dxf">DXF</button>
+            <button type="button" role="menuitem" data-export="qgis">Kart til QGIS (zip)</button>
             <button type="button" role="menuitem" data-export="bundle">Samlet nedlasting (zip)</button>
             <p class="muted export-menu-note">Innstillinger for G-code og den samlede nedlastingen står under «Eksport til andre formater».</p>
           </div>
@@ -70,6 +71,8 @@
     </header>
 
     <aside id="panel">
+      <!-- Bare på mobil og nettbrett: det som ellers står i toppfeltet (core/mobileLayout.js) -->
+      <section id="phone-more" class="theme phone-more"><h2 class="theme-head">Språk og tall om plottet</h2></section>
       <section class="group algo-pick" id="algo-pick">
         <h2><span class="step-no">1</span> <span>Start her</span></h2>
         <div class="algo-box">
@@ -89,7 +92,7 @@
           <button type="button" data-uilevel="expert" title="Viser alle innstillinger">🛠 Alle innstillinger</button>
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
-        <details class="explain"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
+        <details class="explain" id="about-algo"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -113,6 +116,46 @@
 
       </section>
 
+
+      <section class="group image-first" id="map-section" hidden>
+        <h2>Kart</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, så følger veier, vann, natur og stedsnavn med. Under «Andre steder» kan du søke etter et sted, hente kartdata eller laste opp din egen kartfil.</p></details>
+        <div id="map-place"></div>
+        <p id="map-status" class="muted status"></p>
+        <details class="sub" id="map-text-section" open>
+          <summary>Tekst på kartet</summary>
+          <div id="map-text"></div>
+          <div id="map-names" class="map-names" hidden></div>
+        </details>
+        <details class="sub" id="map-more-places">
+          <summary>Andre steder: søk, hent eller last opp</summary>
+        <div class="preset-row">
+          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
+          <button id="btn-map-search" type="button">Søk</button>
+        </div>
+        <div id="map-results" class="map-results"></div>
+        <div class="preset-row">
+          <button id="btn-map-fetch" type="button">Hent kartdata</button>
+          <label class="link">Last opp kartfil (QGIS, GPX, OSM)<input id="map-file" type="file" multiple accept=".gpx,.osm,.xml,.json,.geojson,.gpkg,.shp,.dbf,.prj,.shx,.cpg,.zip,.tif,.tiff,.asc,.qgs,.qgz,application/gpx+xml,application/json,application/geopackage+sqlite3,application/zip,image/tiff" hidden /></label>
+        </div>
+        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button> <button id="btn-map-file-draw" type="button" class="link" hidden>Tegn hvert lag med egen penn</button></p>
+        <p id="map-file-note" class="muted" hidden></p>
+        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
+        </details>
+        <details class="sub">
+          <summary>Målestokk, form og pynt</summary>
+          <div id="map-params"></div>
+        </details>
+        <div class="preset-row">
+          <button id="btn-map-qgis" type="button">Åpne kartet i QGIS (zip)</button>
+        </div>
+        <p id="map-qgis-status" class="muted status warn" hidden></p>
+        <details class="explain"><summary>Slik virker QGIS begge veier</summary>
+          <p class="muted">Fra QGIS: høyreklikk på laget, velg Eksporter og lagre som GeoPackage. Last opp filen her. Flere lag kan ligge i samme fil. En høydemodell lagres som GeoTIFF. Skal flere filer brukes sammen, velges alle samtidig.</p>
+          <p class="muted">Til QGIS: trykk på knappen over, pakk ut zip-filen og åpne filen som slutter på .qgs. Hver penn er et eget lag, på riktig sted i terrenget.</p>
+          <p class="muted">Tilbake igjen: last opp zip-filen, eller lagene du har endret sammen med kartrammen. Flytter du kartrammen i QGIS, flytter kartet seg på arket.</p>
+        </details>
+      </section>
 
       <section class="group image-first" id="image-section" hidden>
         <h2>Bilde</h2>
@@ -241,26 +284,21 @@
         <p class="muted privacy-note">🔒 Opptak og lydfiler blir i nettleseren og lagres ikke. Spør før du tar opp andres stemmer.</p>
       </section>
 
-      <section class="group" id="map-section" hidden>
-        <h2>Kart</h2>
-        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, eller søk etter et sted. Hent så kartdata, og vent til kartet tegnes. Du kan også laste opp din egen kartfil.</p></details>
-        <div id="map-preset-row"></div>
+      <section class="group" id="seismic-section" hidden>
+        <h2>Seismograf</h2>
+        <label class="field"><span>Seismograf</span><select id="seismic-station"></select></label>
+        <label class="field"><span>Dato (UTC)</span><input id="seismic-day" type="date" min="1988-01-01" /></label>
+        <label class="field"><span>Klokkeslett (UTC)</span><input id="seismic-time" type="time" /></label>
+        <label class="field"><span>Lengde</span><select id="seismic-length"></select></label>
         <div class="preset-row">
-          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
-          <button id="btn-map-search" type="button">Søk</button>
+          <button id="btn-seismic-fetch" type="button">Hent målinger</button>
+          <button id="btn-seismic-newest" type="button">Nyeste dag</button>
         </div>
-        <div id="map-results" class="map-results"></div>
-        <div class="preset-row">
-          <button id="btn-map-fetch" type="button">Hent kartdata</button>
-          <label class="link">Last opp kartfil (.gpx, .osm, .geojson)<input id="map-file" type="file" accept=".gpx,.osm,.xml,.json,.geojson,application/gpx+xml,application/json" hidden /></label>
-        </div>
-        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button></p>
-        <p id="map-status" class="muted status"></p>
-        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
-        <details class="sub">
-          <summary>Område, målestokk, form og pynt</summary>
-          <div id="map-params"></div>
-        </details>
+        <button id="btn-seismic-quakes" type="button" class="link">Finn jordskjelv denne dagen</button>
+        <div id="seismic-quakes" class="map-results"></div>
+        <p id="seismic-status" class="muted status"></p>
+        <p class="muted privacy-note">🔒 «Hent målinger» og «Nyeste dag» sender stasjon og dato til EarthScopes åpne lager hos Amazon. «Finn jordskjelv denne dagen» sender datoen til USGS.</p>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Målingene går fra 1988 til noen få dager siden, og nye dager kommer til hele tiden. Klokkeslettet er UTC: norsk vintertid er én time foran, og sommertid to timer. Bølger fra jordskjelv langt borte bruker fra noen minutter til over en halvtime på å nå fram. Velger du seks timer eller mer, vises bare de lange bølgene, ellers fyller bølgene fra havet hele arket. Det kan endres under «Bølger som vises». De siste målingene du har hentet, huskes på denne enheten og kan tegnes uten nett.</p></details>
       </section>
 
       </section>
@@ -285,7 +323,7 @@
         <details class="sub faq"><summary>Hva er seed og terningen?</summary><p class="muted">Seed er startnummeret for tilfeldighetene: samme seed og samme innstillinger gir alltid samme tegning. 🎲 ved seed gir en ny variant av den samme tegningen. Terningen øverst i algoritmen gir et nytt design der innstillingene passer sammen; innstillinger med 🔒 endres ikke.</p></details>
         <details class="sub faq"><summary>Hva er forskjellen på Enkel og Alle innstillinger?</summary><p class="muted">Enkel viser de viktigste innstillingene for hver algoritme, og hvor på arket designet står. Nederst i hver seksjon står det hvor mange som er skjult, og et trykk der viser dem. Søket finner også skjulte innstillinger. Terningen kan også stille innstillinger som er skjult, men aldri dem du har låst eller endret selv. Alle innstillinger viser alt. Å bytte visning endrer ikke tegningen.</p></details>
         <details class="sub faq"><summary>Hvorfor er arket tomt?</summary><p class="muted">Noen algoritmer trenger et bilde, kartdata, en lydfil eller en vektorfil. Da står det en beskjed på arket om hva som mangler. Sjekk også at ikke alle lag er skjult i oversikten over lagene øverst til høyre.</p></details>
-        <details class="sub faq"><summary>Hvordan får jeg flere farger?</summary><p class="muted">Under «Penn, lag &amp; forhåndsvisning» velges antall lag og en farge for hvert lag. Hvert lag blir et eget lag i Inkscape, så du kan bytte penn mellom lagene.</p></details>
+        <details class="sub faq"><summary>Hvordan får jeg flere farger?</summary><p class="muted">Under «Penner og lag» velges antall lag og en farge for hvert lag. Hvert lag blir et eget lag i Inkscape, så du kan bytte penn mellom lagene.</p></details>
         <details class="sub faq"><summary>Plottingen tar for lang tid. Hva kan jeg gjøre?</summary><p class="muted">Se estimert tid øverst. Færre linjer i algoritmen, «Færre noder» og «Plotter-optimalisering» gjør plottet kortere.</p></details>
         <details class="sub faq"><summary>Hvordan lagrer jeg et oppsett?</summary><p class="muted">Nederst i panelet, under «Lagrede oppsett». Et navn foreslås av seg selv, og du kan skrive ditt eget.</p></details>
         <details class="sub faq"><summary>Hvorfor åpnes PDF-en i en ny fane i Firefox?</summary><p class="muted">Firefox lagrer PDF-en i Nedlastinger og åpner den i tillegg i en ny fane. Det er Firefox sin egen standard for PDF, og en nettside kan ikke slå den av. Filen er lagret uansett. Vil du at PDF-er bare skal lagres: Innstillinger › Generelt › Programmer › PDF › «Lagre fil». SVG, PNG og de andre formatene lastes ned direkte.</p></details>
@@ -310,6 +348,7 @@
         <ul class="privacy-list muted">
           <li>Programmet kjører i nettleseren din. Bilder, lyd, opptak og kartfiler sendes ikke til noen server.</li>
           <li>Unntak: stedssøk og «Hent kartdata» spør OpenStreetMap. Talegjenkjenning («🎤 Snakk inn») kan sende lyden til Google, Microsoft eller Apple, avhengig av nettleseren.</li>
+          <li>Seismografen henter målinger fra EarthScope (lagret hos Amazon) og jordskjelv fra USGS når du trykker på knappene. Da sendes stasjon og dato.</li>
           <li>SVG-filen inneholder vanligvis alle innstillingene, også kartsted, stjernekartets sted og dato, signatur og tekst du har skrevet. Slå det av under «Filnavn» før du deler filer offentlig.</li>
           <li>Del aldri bilder av andre uten lov, og vær varsom med kart, spor og stjernekart som avslører hjemsted, adresse eller viktige datoer.</li>
           <li>Innstillinger, lagrede oppsett, tekstutkast, skrifter, håndskrift, tema og siste bilde huskes bare på denne enheten.</li>
@@ -412,6 +451,7 @@
           <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
         </div>
         <p id="preset-status" class="muted status"></p>
+        <button id="btn-preset-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
         <div id="preset-gallery" class="preset-gallery" hidden></div>
       </details>
       <button id="btn-panel-top" type="button" class="panel-top" title="Tilbake til toppen av panelet">↑ Til toppen</button>
@@ -425,8 +465,10 @@
     <main id="stage">
       <div id="panel-resizer" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Dra for å endre bredden på panelet" title="Dra for å endre bredden på panelet. Dobbeltklikk for vanlig bredde."><span></span></div>
       <div class="stage-head">
+        <button id="btn-stage-back" type="button" class="back-btn" aria-haspopup="dialog" title="Tilbake til gruppen denne tegningen ligger i">‹ Tilbake</button>
         <button id="btn-home" type="button" class="home-btn" aria-haspopup="dialog" title="Til hovedsiden, der du velger hva du vil tegne">🏠 Hovedside</button>
         <div id="stage-title" class="stage-title" aria-live="polite"></div>
+        <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       </div>
       <div id="stage-notice" class="stage-notice" role="status" hidden><span></span></div>
       <div id="busy" class="busy" hidden>
@@ -437,7 +479,6 @@
         <p id="busy-warn" class="busy-warn" hidden>Dette tar tid. Innstillinger merket ⚠ gjør beregningen tung; senk dem, eller trykk Avbryt.</p>
       </div>
       <div id="canvas-holder"></div>
-      <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       <div id="stage-tools" data-tool="view">
         <div class="tool-row">
           <button id="btn-stage-help" type="button" class="stage-help-btn" aria-haspopup="dialog" title="Hva gjør knappene?" aria-label="Hva gjør knappene?">?</button>
@@ -449,7 +490,11 @@
           <button id="btn-zoom-page" type="button" title="Vis hele arket">Hele arket</button>
           <button id="btn-fit-margins" type="button" title="Endrer størrelsen og plasseringen, så hele designet er så stort det kan være uten å kuttes ved margen">⤢ Pass inn i margene</button>
           <button id="btn-stage-sim" type="button" class="view-toggle" title="Spill av plottet: se pennen tegne i riktig rekkefølge. Innstillinger under «Simulering av plottet».">▶ Simuler</button>
+          <button id="btn-show-travel" type="button" class="view-toggle" title="Vis eller skjul luftbevegelsene: der pennen flytter seg uten å tegne. Bare på skjermen.">⇢ Luft</button>
           <button id="btn-show-nodes" type="button" class="view-toggle" title="Vis eller skjul nodene (grønn = start, rød = slutt). Bare på skjermen.">• Noder</button>
+          <button id="btn-one-line" type="button" class="view-toggle" aria-pressed="false" title="Tegn alt som berører hverandre som én lang linje, også på tvers av lag med samme farge. Trykk igjen for å slå av.">〰 Én linje</button>
+          <button id="btn-one-color" type="button" class="view-toggle" aria-pressed="false" title="Gjør designet ensfarget: alle lag samles i én farge. Trykk igjen for å få fargene tilbake.">◑ Én farge</button>
+          <span id="one-line-info" class="zoom-level" hidden></span>
           <button id="btn-compare" type="button" class="view-toggle" title="Lagre denne varianten som A, endre noe, og trykk igjen for å se A og den nye ved siden av hverandre">⇄ Sammenlign</button>
         </div>
         <div class="tool-row coal-tools">
@@ -467,6 +512,7 @@
           <button id="btn-show-image" type="button" class="view-toggle" aria-pressed="false" title="Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke.">🖼 Vis bildet</button>
           <button type="button" data-tool="view" class="on" title="Dra for å flytte visningen, knip for å zoome">✋ Visning</button>
           <button type="button" data-tool="image" title="Dra for å flytte bildet, knip for å zoome bildet">Flytt bildet</button>
+          <button id="btn-cut-background" type="button" class="view-toggle" aria-pressed="false" title="Finner motivet og visker bort alt rundt det, også ramme og tekst. Passer bilder med rolig, jevn bakgrunn. Trykk igjen for å få bakgrunnen tilbake. Rett på resultatet med «Viskelær» og «Gjenopprett».">✂ Fjern bakgrunn</button>
           <button type="button" data-tool="erase" title="Mal over det som skal bort fra bildet">Viskelær</button>
           <button type="button" data-tool="restore" title="Mal tilbake det som er visket bort">Gjenopprett</button>
           <button type="button" data-tool="tone-up" class="tone-btn" title="Mal over et område som skal komme tydeligere fram: algoritmen tegner flere streker eller prikker der, i samme stil som resten">✚ Forsterk</button>
@@ -479,6 +525,11 @@
           <button type="button" data-tool="erase-lines" title="Mal over linjer som skal bort (virker i alle algoritmer)">Visk linjer</button>
           <button type="button" data-tool="erase-whole" title="Klikk eller trykk på en linje for å fjerne hele linja">Fjern hele linjer</button>
           <button type="button" class="done line-done" data-tool="view" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
+        </div>
+        <div class="tool-row fill-layer-tools">
+          <span>Valgt lag:</span> <b id="fill-layer-name"></b>
+          <button id="btn-fill-layer" type="button" title="Åpner «Fyll og skravering» for dette laget">▨ Endre fyllet</button>
+          <button id="btn-fill-all" type="button" title="Ikke velg noe lag">✕</button>
         </div>
         <div class="tool-row knot-tools">
           <button type="button" data-tool="knot" title="Trykk på et kryss for å gjøre det til en vending (brudd), eller omvendt. Trykk igjen for å angre.">✂ Endre knuten</button>
@@ -525,12 +576,28 @@
         </div>
       </div>
       <div id="layer-legend"></div>
+      <div id="phone-bar" class="phone-bar">
+        <span id="phone-zoom" class="phone-zoom"></span>
+        <button id="btn-phone-done" type="button" class="done" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
+        <button id="btn-phone-layers" type="button" aria-expanded="false" title="Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen." hidden>Lag</button>
+        <button id="btn-phone-tools" type="button" aria-expanded="false" title="Vis alle verktøyene for tegningen">🛠 Verktøy</button>
+      </div>
+      <nav id="panel-tabs" class="panel-tabs" aria-label="Snarveier til innstillingene">
+        <button type="button" data-go="pick"><i class="no-i18n" aria-hidden="true">✏️</i><span>Velg</span></button>
+        <button type="button" data-go="adjust"><i class="no-i18n" aria-hidden="true">🎚️</i><span>Juster</span></button>
+        <button type="button" data-go="paper"><i class="no-i18n" aria-hidden="true">📄</i><span>Papir</span></button>
+        <button type="button" data-go="form"><i class="no-i18n" aria-hidden="true">◩</i><span>Form</span></button>
+        <button type="button" data-go="more"><i class="no-i18n" aria-hidden="true">⋯</i><span>Mer</span></button>
+      </nav>
     </main>
 
     <dialog id="algo-dialog" class="algo-dialog" aria-labelledby="algo-dialog-title">
       <div class="algo-dialog-box">
         <div class="algo-dialog-head">
-          <button id="btn-algo-back" type="button" class="home-btn" hidden>🏠 Hovedside</button>
+          <div class="algo-nav">
+            <button id="btn-algo-up" type="button" class="back-btn" hidden>‹ Tilbake</button>
+            <button id="btn-algo-back" type="button" class="home-btn" hidden>🏠 Hovedside</button>
+          </div>
           <h2 id="algo-dialog-title" tabindex="-1">Hva vil du tegne?</h2>
           <button id="btn-algo-close" type="button" title="Lukk" aria-label="Lukk">✕</button>
           <input id="generator-search" type="search" placeholder="Søk etter algoritme …" autocomplete="off" aria-label="Søk etter algoritme" />
@@ -628,6 +695,24 @@
           apply();
         });
         apply();
+        // Mobil: stående (tegningen over fanene) eller liggende (panelet ved siden av). Et smalt vindu der
+        // tastaturet tar halve høyden, er fortsatt stående.
+        var side = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (min-width: 500px)');
+        var narrow = window.matchMedia('(max-width: 760px)');
+        // Nettbrett: finger som hovedpeker og god bredde. PC-er med berøringsskjerm har mus som hovedpeker.
+        var tablet = window.matchMedia('(pointer: coarse) and (min-width: 761px) and (max-width: 1400px) and (min-height: 501px)');
+        var mode = function () {
+          var c = document.body.classList;
+          c.toggle('side', side.matches || tablet.matches);
+          c.toggle('tablet', tablet.matches);
+          c.toggle('stacked', narrow.matches && !side.matches);
+          c.toggle('compact', side.matches || narrow.matches || tablet.matches);
+          window.dispatchEvent(new Event('layoutmode'));
+        };
+        side.addEventListener('change', mode);
+        narrow.addEventListener('change', mode);
+        tablet.addEventListener('change', mode);
+        mode();
       })();
     </script>
     <script type="module" src="sketch.js"></script>
