@@ -8636,7 +8636,7 @@ export const KEYS = [
 "Like stort utslag i alle fargene",
 "Bassen er ofte mye sterkere enn diskanten. Slå av for å vise den virkelige forskjellen.",
 "Bass",
-"Mellomtone",
+"Mellomregister",
 "Diskant",
 "Frekvensbånd #",
 "Idé til bass og diskant i hver sin farge: audioplotter av Max Albrecht (GPL-#). Koden her er egen.",

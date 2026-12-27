@@ -87,7 +87,7 @@ export function generate({ boundsMm: b, params: p, audioData, progress }) {
   return waveform(b, p, samples);
 }
 
-const BAND_NAMES = { 2: ['Bass', 'Diskant'], 3: ['Bass', 'Mellomtone', 'Diskant'] };
+const BAND_NAMES = { 2: ['Bass', 'Diskant'], 3: ['Bass', 'Mellomregister', 'Diskant'] };
 
 /** Den samme tegningen én gang for hvert frekvensbånd, dypest først. */
 function banded(b, p, samples, sampleRate) {

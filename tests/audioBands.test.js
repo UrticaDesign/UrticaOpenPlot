@@ -32,7 +32,7 @@ test('frekvensbånd: ett lag per farge, innenfor margen, i alle uttrykk og plass
     for (const bandPlacement of ['overlay', 'between', 'apart'])
       for (const o of [{ waveformStyle: 'bars' }, { waveformStyle: 'continuous', circularStyle: 'rings', radialBoth: true }, { waveformStyle: 'mirrored-envelope', bandEven: false }]) {
         const r = draw({ audioMode, bandPlacement, bandCount: 3, amplitudeMm: 50, ...o });
-        assert.deepEqual(r.layers.map((l) => l.name), ['Bass', 'Mellomtone', 'Diskant'], `${audioMode} ${bandPlacement}`);
+        assert.deepEqual(r.layers.map((l) => l.name), ['Bass', 'Mellomregister', 'Diskant'], `${audioMode} ${bandPlacement}`);
         const { x, y, w, h } = r.paper.boundsMm;
         for (const [a, c] of r.layers.flatMap((l) => l.polylines.flat())) assert.ok(a >= x - 1e-6 && a <= x + w + 1e-6 && c >= y - 1e-6 && c <= y + h + 1e-6);
       }
