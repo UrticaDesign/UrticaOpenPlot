@@ -47,6 +47,8 @@ export const DICE_RECIPES = {
     { intervalPreset: 'fourth', pendulumType: 'lateral-2', phaseX1: of(0, 20, 45), phaseY1: 90 },
     { intervalPreset: of('fifth', 'octave'), pendulumType: 'lateral-3', phaseX2: of(30, 45, 60), ampX2: [0.3, 0.5], ampY2: [0.3, 0.5] },
     { intervalPreset: of('octave', 'fifth'), pendulumType: 'rotary-4', rotaryTableSpeed: of(0.2, 0.25, 0.5), ampX2: [0.3, 0.5], ampY2: [0.3, 0.5] },
+    { pendulumType: 'twin-elliptic', against: 'opposite', swingsBig: of(1, 2, 3), swingsSmall: of(4, 5, 7), smallSize: [0.4, 0.65], ellipseBig: [0.75, 0.95], ellipseSmall: [0.8, 1], durationSec: [90, 130] },
+    { pendulumType: 'twin-elliptic', against: 'same', swingsBig: of(1, 2), swingsSmall: of(5, 7, 9), smallSize: [0.45, 0.7], ellipseBig: [0.8, 0.95], ellipseSmall: [0.85, 1], durationSec: [90, 130] },
   ] },
   pintograph: { base: { damping: [0.001, 0.0025] }, sets: [
     { speedRatio: 1.502, paperTurns: [0.4, 0.6], rotations: [60, 75], radius1Mm: [20, 24], radius2Mm: [14, 18] },
@@ -66,6 +68,62 @@ export const DICE_RECIPES = {
     { mode: 'planet-dance', planetPair: of('earth-mars', 'mercury-venus'), lineCount: [220, 280], showOrbits: false },
     { mode: 'epicycles', armCount: 3, symmetry: of(5, 6, 8), maxSpeed: [4, 7], radiusFalloff: [0.45, 0.6], rotations: [11, 15], irrational: [0.001, 0.0015], damping: [0.001, 0.002] },
   ] },
+  // ---------- Tegnemaskiner, dreiebenk og regnemaskiner ----------
+  hootNanny: { sets: [
+    { angleDeg: [50, 62], arm1: of('G', 'H', 'I'), arm2: of('I', 'J', 'K'), teeth1: 32, teeth2: 32, copies: [5, 7], copyStep: [0.7, 1] },
+    { angleDeg: [42, 50], arm1: of('J', 'K'), arm2: of('L', 'M'), teeth1: 40, teeth2: 40, copies: [5, 7], copyStep: [0.7, 0.9] },
+    { angleDeg: [55, 70], arm1: of('F', 'G', 'H'), arm2: of('I', 'J'), teeth1: 36, teeth2: of(27, 45), copies: 1 },
+  ] },
+  meccanograph: { sets: [
+    { lobes: of(4, 5, 6), turns: of(13, 17), copies: 1, armPct: [55, 65], crankPct: [26, 34], slidePct: [12, 20] },
+    { lobes: of(5, 6, 7, 8), turns: 1, copies: [11, 14], copyStepPct: [5, 6], armPct: [50, 58], crankPct: [22, 28], slidePct: [10, 16] },
+    { lobes: of(4, 5, 7), turns: of(9, 11, 13), copies: 1, armPct: [54, 62], crankPct: [30, 36], slidePct: [28, 36], phaseDeg: 90 },
+  ] },
+  cycloidotrope: { sets: [
+    { figures: 3, waves: of(31, 34, 37), turns: 7, swing: [20, 26], vary: [50, 70] },
+    { figures: 1, waves: of(29, 37, 41), turns: of(8, 11), swing: [18, 30] },
+    { figures: 4, waves: of(29, 31), turns: 6, swing: [18, 24], vary: [55, 75] },
+  ] },
+  roseEngine: { sets: [
+    { cam: of('sine', 'arch', 'petal'), waves: of(24, 30, 36, 48), waveMm: [1.2, 2], spacingMm: [1.8, 2.4], twistMode: 'alternate', twistPct: 50 },
+    { cam: of('petal', 'sine', 'ratchet'), waves: of(12, 16, 18), waveMm: [2.8, 4], spacingMm: [1.5, 2], twistMode: 'steady', twistPct: [6, 11], holePct: [10, 16] },
+    { cam: 'sine', waves: of(18, 24, 30), waveMm: [1.8, 2.6], spacingMm: [1.6, 2.1], twistMode: 'wave', twistPct: [35, 50], twistRings: [16, 26] },
+    { cam: 'sine', waves: of(10, 12, 16), waveMm: [3, 4], spacingMm: [1.8, 2.3], secondWaves: of(48, 60), secondPct: [20, 32], twistMode: 'steady', twistPct: [3, 6] },
+  ] },
+  geometricChuck: { sets: [
+    { machine: 'pen', side: of('in', 'out'), loops: of(11, 13, 17), turns: of(3, 4, 5), arm2: [50, 65], copies: 1 },
+    { machine: 'frame', loops: of(5, 6, 7), turns: 1, arm2: [45, 58], repeats: of(12, 16, 18), figurePct: [32, 38], copies: 1 },
+    { machine: 'pen', side: 'in', loops: of(5, 6, 8), turns: 1, arm2: [35, 50], copies: [5, 7], copyStep: [7, 10] },
+  ] },
+  ellipsograph: { sets: [
+    { narrowPct: [28, 45], copies: 24, turnDeg: 7.5 },
+    { narrowPct: [60, 75], copies: [30, 40], turnDeg: [3.5, 5], shrinkPct: [2.2, 3] },
+    { copies: 1, narrowPct: 0, rods: of(48, 60, 72), machine: false },
+    { narrowPct: [45, 60], copies: 12, turnDeg: 15 },
+  ] },
+  pantograph: { sets: [
+    { motif: 'leaf', copies: [14, 20], scalePct: [86, 90], turnDeg: [17, 24], spreadPct: [100, 120] },
+    { motif: of('star', 'flower'), copies: [18, 26], scalePct: [88, 91], turnDeg: [22, 34], spreadPct: [85, 110] },
+    { motif: of('spiral', 'arrow'), copies: [12, 18], scalePct: [85, 89], turnDeg: [24, 36], spreadPct: [100, 125] },
+  ] },
+  curveTracer: { sets: [
+    { machine: 'integraph', curve: of('square', 'saw'), periods: of(2, 3, 4), times: 3, between: [12, 18], heightPct: [38, 48] },
+    { machine: 'integraph', curve: 'random', times: of(4, 5), between: [10, 14], heightPct: [38, 48] },
+    { machine: 'cymagraph', layout: 'arch', profile: of('gothic', 'cornice', 'base'), lines: [32, 44] },
+    { machine: 'cymagraph', layout: 'bar', profile: of('gothic', 'cornice', 'base', 'random'), lines: [32, 44] },
+  ] },
+  harmonicSynth: { sets: [
+    { wave: of('square', 'saw', 'triangle'), build: 'add', waves: of(12, 20, 30), rows: [28, 34], periods: 2 },
+    { wave: 'beats', build: 'phase', waves: [16, 20], rows: [36, 44], periods: 1 },
+    { wave: 'random', build: 'phase', waves: of(7, 9, 11), rows: [46, 58], periods: 1 },
+    { wave: of('saw', 'square'), layout: 'ring', periods: of(5, 6, 8), rows: [24, 32], waves: of(8, 12) },
+  ] },
+  tideMachine: { sets: [
+    { tide: of('semi', 'mixed'), layout: 'days', days: [54, 62], heightMm: [11, 16] },
+    { tide: of('daily', 'shallow'), layout: 'days', days: [54, 62], heightMm: [11, 16] },
+    { tide: of('mixed', 'daily'), layout: 'ring', days: 365, perTurn: 29.5 },
+    { tide: of('mixed', 'semi'), layout: 'strip', days: of(45, 60), rows: of(6, 7) },
+  ] },
   guilloche: { sets: [
     { baseShape: 'circle', waveType: 'trochoid', bands: 3, strandCount: [8, 11], waveFrequency: of(36, 48, 60), bandWidthMm: [12, 16], envelopeLobes: of(6, 8, 12), loopSize: [0.5, 0.7] },
     { baseShape: 'circle', waveType: 'sine', bands: 2, strandCount: [10, 14], waveFrequency: of(24, 36), bandWidthMm: [18, 24], envelopeModulation: [0.2, 0.4], envelopeLobes: of(6, 8, 12) },
@@ -76,6 +134,7 @@ export const DICE_RECIPES = {
     { pendulumMode: 'double-pendulum', traceCount: 1, initialAngle1Deg: [80, 95], initialAngle2Deg: [0, 60], friction: [0.002, 0.004], steps: [6000, 8000] },
     { pendulumMode: 'double-pendulum', traceCount: 1, initialAngle1Deg: [95, 125], initialAngle2Deg: [-50, 30], friction: [0.002, 0.004], steps: [4500, 6500] },
     { pendulumMode: 'double-pendulum', traceCount: 1, initialAngle1Deg: [55, 85], initialAngle2Deg: [-80, -30], friction: [0.002, 0.004], steps: [4500, 6500] },
+    { pendulumMode: 'magnet-basins', magnetCount: of(3, 4, 5), basinFriction: [0.18, 0.3], basinHatchMm: [2, 3] },
   ] },
   modularCircle: { base: { sizePct: [90, 96] }, sets: [
     { mode: 'times', points: [180, 220], factor: of(2, 3, 4, 5) },
@@ -307,6 +366,35 @@ export const DICE_RECIPES = {
     { preset: 'fingerprints', iterations: [4000, 5000], contourLevels: of(1, 2) },
     { preset: 'mitosis', iterations: [4000, 5000], contourLevels: of(2, 3) },
     { preset: 'spots', iterations: [3000, 4000], contourLevels: of(2, 3) },
+  ] },
+  faraday: { sets: [
+    { pattern: of('ten', 'twelve', 'eight'), waveMm: [18, 24], levels: [6, 8] },
+    { pattern: of('hexagons', 'squares'), waveMm: [18, 24], levels: [6, 8] },
+    { pattern: 'hexagons', waveMm: [32, 38], second: [50, 65], secondRatio: 1.93, levels: [6, 8] },
+  ] },
+  eidophone: { sets: [
+    { layout: 'flower', baseHz: [55, 75], levels: 5, petalPct: [28, 40] },
+    { layout: 'plates', baseHz: [55, 75], levels: 4 },
+    { layout: 'flower', baseHz: [80, 110], levels: of(4, 5), petalPct: [34, 48] },
+  ] },
+  sandTable: { sets: [
+    { form: 'petals', points: of(5, 6, 7, 8), deepPct: [18, 30], grooveMm: [2.2, 3], twistDeg: [1.2, 2.2] },
+    { form: 'polygon', points: of(3, 4, 5, 6), grooveMm: [2, 2.8], twistDeg: [2, 3.5] },
+    { form: 'star', points: of(5, 6, 8), deepPct: [25, 40], grooveMm: [2.4, 3.2], twistDeg: [0.75, 1.75] },
+    { form: 'heart', grooveMm: [2.4, 3.2], twistDeg: of(0, 0.75) },
+    { form: 'spiral', loops: of(20.5, 24.5), loopMm: [6, 8], grooveMm: [7, 9] },
+    { form: 'petals', points: of(5, 6), back: true, twistDeg: 3, grooveMm: [5, 6.5] },
+  ] },
+  heleShaw: { sets: [
+    { cell: 'radial', tension: [32, 48], fronts: [11, 15] },
+    { cell: 'radial', tension: [65, 85], fronts: [16, 22] },
+    { cell: 'radial', tension: [5, 14], fronts: [3, 5] },
+  ] },
+  ferrofluid: { sets: [
+    { magnets: 'one', spacingMm: [22, 27], tiltDeg: [38, 48], levels: [12, 15] },
+    { magnets: 'one', spacingMm: [15, 19], tiltDeg: 0, levels: [7, 9] },
+    { magnets: of('two', 'three'), spacingMm: [15, 18], tiltDeg: [42, 52], levels: [10, 13] },
+    { lineStyle: 'rows', rowMm: [1.7, 2.2], spacingMm: [20, 26], tiltDeg: [42, 52] },
   ] },
   chladni: { base: { drawPlate: true, mix: of(-1, 1) }, sets: [
     { drawMode: 'contours', n: of(2, 3, 4), m: of(5, 6, 7), contourCount: [5, 7], contourSpread: [0.1, 0.16] },
@@ -860,5 +948,10 @@ export const DICE_RECIPES = {
     { when: { source: 'drawn' }, blot: 'drop', count: 1, sizeMm: [70, 90], blotFill: 'none', echoCount: [10, 14], echoMm: [3, 4], splashPct: 0 },
     { when: { source: 'photo' }, smoothMm: [0.2, 0.4] },
     { when: { source: 'photo' }, smoothMm: [0.4, 0.7], blotFillAngleDeg: of(-45, 35, 45) },
+  ] },
+  charcoalGuide: { sets: [
+    { levels: 4, detail: [0.6, 0.75], maxWidthMm: [9, 12], minWidthMm: [3, 4], angleDeg: of(-50, -40, 45) },
+    { levels: 3, detail: [0.5, 0.65], maxWidthMm: [12, 15], minWidthMm: [4, 5], groups: [4, 5], angleDeg: of(-50, 45) },
+    { levels: 5, detail: [0.7, 0.85], maxWidthMm: [7, 9], minWidthMm: [2.5, 3], follow: [0.85, 1] },
   ] },
 };
