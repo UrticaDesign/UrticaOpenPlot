@@ -32,21 +32,22 @@ export const MAP_SECTION = {
   ],
 };
 
+/** Utsnittet fra de globale innstillingene, slik makeMapView vil ha det. */
+export const mapViewOptions = (g) => ({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg });
+
+/** Er tegningen flyttet, dreid eller kopiert etter at kartet ble tegnet, passer den ikke lenger på koordinatene. */
+export function georeferenced(entries, globals, copies = 1) {
+  if (copies > 1 || (globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
+  return !entries.some(({ params: p = {} }) => p.designRotateDeg || p.designOffsetXPct || p.designOffsetYPct || (p.designScalePct ?? 100) !== 100);
+}
+
 const mergedCache = new WeakMap();
 
 /**
  * mapData: { id, name, dem?: { zoom, x0, y0, w, h, data }, ways?: [...], tracks?: [...] }
  */
 export function buildMapContext(mapData, g, boundsMm) {
-  const view = makeMapView({
-    lat: g.mapLat,
-    lon: g.mapLon,
-    radiusKm: g.radiusKm,
-    scaleMode: g.scaleMode,
-    scaleDenominator: Number(g.scaleDenominator),
-    rotationDeg: g.rotationDeg,
-    boundsMm,
-  });
+  const view = makeMapView({ ...mapViewOptions(g), boundsMm });
   let ways = mapData?.ways || [];
   if (ways.length && g.mergeConnectedWays !== false) {
     if (!mergedCache.has(mapData)) mergedCache.set(mapData, mergeWays(ways));
@@ -64,6 +65,11 @@ export function buildMapContext(mapData, g, boundsMm) {
     ways,
     tracks: mapData?.tracks || [],
     points: mapData?.points || [],
+    layers: mapData?.layers || [], // lagene i en fil fra QGIS, hvert for seg
+    // Brukerens egne data skal ikke krediteres de innebygde kildene
+    ownWays: !!mapData?.ownWays,
+    ownDem: !!mapData?.demFromFile,
+    fileSources: mapData?.fileSources || [],
     simplifyMm: tol,
     /** Punkter (artsfunn o.l.) projisert til mm, bare de synlige. */
     projectPoints() {

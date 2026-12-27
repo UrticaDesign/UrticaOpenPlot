@@ -16,6 +16,7 @@ import { shapeRings, shapeOutline, clipToShape, shapeTester, wallJoin } from './
 import { applyStrokeEffects, hasStrokeEffects } from './strokeEffects.js';
 import { applyGlobalFill, applyOwnFill, fillActive } from './globalFill.js';
 import { ownFillExtended } from './ownFill.js';
+import { layerFillPlan } from './layerFill.js';
 import { isKnotSource } from './knotFill.js';
 import { applySymmetry } from './symmetry.js';
 import { extentOf, growth } from './fitMargins.js';
@@ -23,9 +24,10 @@ import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTim
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
+import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
-import { buildMapContext } from './mapContext.js';
+import { buildMapContext, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
@@ -126,7 +128,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const layerCount = Math.max(1, Math.min(6, Math.round(globals.layerCount ?? 1)));
   const colors = globals.layerColors || DEFAULT_LAYER_COLORS;
 
-  const fillImage = !!globals.fillShow && globals.fillShow !== 'design' && globals.fillDensityVariation === 'image';
+  const fillImage = (!!globals.fillShow && globals.fillShow !== 'design' && globals.fillDensityVariation === 'image') || !!layerFillPlan(entries, globals)?.usesImage;
   const imageSampler = usesImage || (fillImage && inputs.image) ? getSampler(inputs.image, drawBounds, globals) : null;
   if (usesImage && !imageSampler) {
     return { paper, layers: [], stats: computeStats([]), timing: { generateMs: 0, postMs: 0 }, missingImage: true };
@@ -161,13 +163,18 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const charcoal = []; // kullstrekene i hver kopi (Støttet kulltegning)
   const labels = [];
   const raws = [];
+  let fillLayers = [];
   for (let c = 0; c < runs; c++) {
     const step = series && runs > 1 ? seriesStep(globals, entries, c, runs) : null;
     if (labelMm) labels.push(seriesLabel(step.label, cell0.x, cell0.y + cell0.h, cell0.w, labelMm));
     const runSeed = c === 0 || (step && !step.newSeed) ? seed : hashSeed(seed, 5000 + c) >>> 0;
     const exactWalls = exactGlobals.map((g) => (g ? exactWallFor(g, wholeBounds, runSeed) : null));
+    const now2 = step ? step.entries : entries;
+    const plan = layerFillPlan(now2, globals); // lag med sitt eget fyll
+    const owned = now2.map(() => new Map());
     let layers = generateAll({
-      entries: step ? step.entries : entries,
+      entries: now2,
+      ownFillLayers: owned,
       exactWalls,
       paper,
       uiLang: globals.uiLang || 'nb',
@@ -182,8 +189,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       mapCtx,
       extents: c === 0 && measure ? fit.extents : null,
       progress: (f) => report((c + f) / runs),
-      collectOwnFill: ownFill,
-      fillGuides: fillActive(globals) && isKnotSource(globals.fillSource),
+      collectOwnFill: plan ? plan.collects : ownFill,
+      fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || !!plan?.knots,
       shapeWall: tiles ? null : shapeWallFor(globals, drawBounds, runSeed),
       shapeOutline: !tiles && entries.some((e) => e.generator.meta.shapeAware) ? shapeWallFor(globals, drawBounds, runSeed, true) : null,
     });
@@ -194,11 +201,12 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       charcoal.push(placeCharcoal(coal, globals, drawBounds, wholeBounds, tiles, runSeed, colors, exactWalls));
     }
     // Mønsterets egne felt, når noe i «Fyll og skravering» er endret (før symmetrien, som fyllet mønstrene tegner selv)
-    if (ownFill) layers = applyOwnFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null);
+    if (c === 0) fillLayers = listFillLayers(layers, owned);
+    if (ownFill || plan) layers = applyOwnFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null, plan);
     // Symmetri: én sektor kopieres rundt midten (speiling, rotasjon eller kalejdoskop)
     layers = applySymmetry(layers, drawBounds, globals);
     // Fyll: lukkede former, formen eller hele området (design, fyll eller begge)
-    layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null);
+    layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null, plan);
     // Streffekter (forstyrrelser, avrunding, noder, doble streker) for alle algoritmer
     const beforeFx = c === 0 && measure && !usesImage && !usesMap && hasStrokeEffects(globals) ? extentOf(layers) : null;
     layers = applyStrokeEffects(layers, globals, drawBounds, runSeed, colors, { audio: inputs?.audioData });
@@ -347,6 +355,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     const off = ([x, y]) => x < 0 || y < 0 || x > sheet.w || y > sheet.h;
     layers = layers.map((l) => (l.polylines.some((pl) => pl.some(off)) ? { ...l, polylines: l.polylines.flatMap((pl) => (pl.some(off) ? clipPolyline(pl, sheet) : [pl])) } : l));
   }
+  // Lag med samme farge (eller hele designet i én farge) samles, så linjene kan henge sammen på tvers av lagene
+  if (mergesColors(globals, penAllowsReverse(globals))) layers = mergeLayersByColor(layers, globals);
   // Registreringsmerker: samme kors i hvert hjørne på hvert lag, så pennene treffer hverandre
   if (globals.registrationMarks) {
     const reg = buildRegistrationMarks(paper, globals.regMarkSizeMm ?? 6, globals);
@@ -357,6 +367,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const nodesBefore = countPoints(layers);
   layers = optimizeLayers(layers, { ...globals, allowReverse: penAllowsReverse(globals), strokeDir: strokeDirectionOf(globals) });
   const nodesAfter = countPoints(layers);
+  const lineCount = layers.reduce((n, l) => n + (l.screenOnly ? 0 : l.polylines.length), 0);
   // Prøvestrek før hvert lag, akvarell-rekkefølge og gjenoppta fra en prosent (før dypping, så første dypp kommer med)
   layers = addPenTestStrokes(layers, globals, paper);
   if (globals.dipEnabled && globals.paintWetFirst) layers = markWetness(layers);
@@ -369,13 +380,21 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   stats.total.nodesBefore = nodesBefore;
   stats.total.nodesAfter = nodesAfter;
   stats.total.dips = pen.dips;
+  if (oneLineOn(globals)) {
+    const done = layers.filter((l) => l.oneLine);
+    stats.oneLine = { blocked: !penAllowsReverse(globals), before: 0, after: lineCount, retraceMm: 0 };
+    for (const l of done) { stats.oneLine.before += l.oneLine.before; stats.oneLine.retraceMm += l.oneLine.retraceMm; }
+  }
   const t2 = now();
 
   return {
     paper,
     layers,
     stats,
+    fillLayers,
     notes: pen.notes,
+    // Hvor kartet ligger i terrenget, til QGIS-eksporten. exact: tegningen er ikke flyttet eller dreid etterpå
+    mapFrame: mapCtx ? { boundsMm: wholeBounds, sources: [...mapCtx.usedSources], exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
     fit,
     ...(coal ? { charcoal: coal } : {}),
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
@@ -680,7 +699,7 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
 }
 
 /** Kjører alle generatorene i stabelen i ett tegneområde og slår sammen lagene. */
-function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false, extents = null, renderSetup = null }) {
+function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, ownFillLayers = null, tile = false, extents = null, renderSetup = null }) {
   const rng = createRng(seed);
   const noise = createNoise(hashSeed(seed, 99));
   const byIndex = new Map();
@@ -706,6 +725,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
       audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
+      seismicData: entry.generator.meta.usesSeismic ? inputs.seismicData ?? null : null,
       modelData: entry.generator.meta.usesModel ? inputs.modelData ?? null : null,
       vectorData: entry.generator.meta.usesVector ? inputs.vectorData ?? null : null,
       designData: entry.generator.meta.usesDesign ? inputs.designData ?? null : null,
@@ -713,11 +733,15 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       fontData: entry.generator.meta.usesFont ? inputs.fontData ?? null : null,
       uiLang,
       fillGuides,
-      collectOwnFill,
+      collectOwnFill: typeof collectOwnFill === 'function' ? (layer) => collectOwnFill(k, layer) : collectOwnFill,
+      ownFillLayers: ownFillLayers?.[k],
       tile,
       // Lag med egen formregel (lagstabelen) får ikke veggen
       shapeWall: exactWalls[k] ? exactWalls[k] : entry.shapeArea && entry.shapeArea !== 'global' ? null : entry.generator.meta.shapeAware ? shapeOutline : shapeWall,
     });
+    // Lag med bare fyll har ingen egne streker å finne rom mellom
+    const mine = ownFillLayers?.[k];
+    if (mine) for (const l of raw || []) if (!l.guide && mine.has(l.layerIndex) && l.polylines.length > mine.get(l.layerIndex)) mine.set(l.layerIndex, -1);
     extents?.push(placedExtent(entry, raw || [], eb, boundsMm, recompute));
     let maxIdx = -1;
     const turned = recompute
@@ -735,6 +759,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
         color: entry.color || (layer.color && layer.color.toLowerCase() !== '#000000' ? layer.color : colors[idx % colors.length]),
         shapeArea: entry.shapeArea,
         stackIndex: k, // hvilket lag i lagstabelen linjene kommer fra
+        fillKey: `${k}:${local}`, // laget som kan få sitt eget fyll
       };
       // Felt i mønsteret som «Fyll og skravering» skal fylle
       if (layer.guide === 'own') {
@@ -767,12 +792,25 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (layer.threads) target.threads = layer.threads;
       if (layer.patches) target.patches = layer.patches;
       if (layer.photo) target.photo = layer.photo; // «Årringer fra foto»: avlesningen, bare til skjermen
+      if (layer.blot) target.blot = layer.blot; // «Blekk-klatt»: omrisset, så klatten kan bli form for andre mønstre
       if (layer.droppedPatches) target.droppedPatches = layer.droppedPatches;
       for (const pl of layer.polylines) target.polylines.push(pl);
     }
     base += Math.max(1, maxIdx + 1);
   });
   return [...byIndex.values()].sort((a, b) => a.layerIndex - b.layerIndex).concat(guides);
+}
+
+/** Lagene som kan få sitt eget fyll. own: mønsteret har eget fyll der, i så mange lag som ownCount sier. fillOnly: laget har ikke annet enn fyllet. */
+function listFillLayers(layers, owned) {
+  const seen = new Map();
+  for (const l of layers) {
+    const t = l.guide === 'own' ? l.target : l.guide ? null : l;
+    if (!t || seen.has(t.fillKey) || !(l.guide || l.polylines.length)) continue;
+    const [k, sub] = t.fillKey.split(':');
+    seen.set(t.fillKey, { key: t.fillKey, stackIndex: Number(k), sub, layerIndex: t.layerIndex, name: t.name, color: t.color, own: owned[k].has(Number(sub)), ownCount: owned[k].size, fillOnly: (owned[k].get(Number(sub)) ?? -1) >= 0 });
+  }
+  return [...seen.values()].sort((a, b) => a.layerIndex - b.layerIndex);
 }
 
 // Feltene som skal fylles, klippes ikke: fyllet i dem klippes når det er tegnet
@@ -950,11 +988,11 @@ function now() {
 
 /** Noterer hvilke kartdata generatoren faktisk leser, så kildehenvisningen på kartet blir riktig. */
 function trackSources(ctx) {
-  const used = new Set();
+  const used = new Set(ctx.fileSources); // en tegning som har vært i QGIS, beholder kildene sine
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
-    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]) used.add('dem'); return ctx[k]; } });
-    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length) used.add('osm'); return ctx[k]; } });
+    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k] && !ctx.ownDem) used.add('dem'); return ctx[k]; } });
+    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length && !ctx.ownWays) used.add('osm'); return ctx[k]; } });
     else out[k] = ctx[k];
   }
   out.usedSources = used;

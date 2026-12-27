@@ -50,7 +50,7 @@ async function settled(page) {
 }
 
 // Disse viser ingenting riktig uten egne kartdata, og får en merknad i stedet for et bilde
-const NEEDS_FILE = new Set(['streetMap', 'figureGround', 'gpxTrack']);
+const NEEDS_FILE = new Set(['streetMap', 'figureGround', 'gpxTrack', 'qgisMap']);
 
 async function thumbs() {
   const dir = path.join(root, 'docs/guide/thumbs');
