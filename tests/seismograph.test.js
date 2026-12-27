@@ -147,13 +147,15 @@ test('nyeste dag og listen over jordskjelv', async () => {
   const now = Date.parse('2026-12-27T10:00:00Z');
   const { fetchFake } = store({ 'miniseed/IU/2026/357/KONO.IU.2026.357': new Uint8Array(5) });
   assert.equal(await withFetch(fetchFake, () => newestDay('KONO', { now })), '2026-12-23');
-  let asked = '';
+  const asked = [];
   const fake = async (url) => {
-    asked = url;
+    asked.push(decodeURIComponent(url));
     return Response.json({ features: [{ properties: { mag: 9.1, place: 'Japan', time: 5 }, geometry: { coordinates: [1, 2, 29] } }, { properties: { mag: null, time: 6 } }] });
   };
   assert.deepEqual(await withFetch(fake, () => findQuakes('2011-03-11')), [{ magnitude: 9.1, place: 'Japan', time: 5, depthKm: 29 }]);
-  assert.match(decodeURIComponent(asked), /starttime=2011-03-11T00:00:00.000Z&endtime=2011-03-12T00:00:00.000Z/);
+  // Verden og Norden hentes for seg, og samme skjelv står bare én gang
+  assert.deepEqual([asked.length, asked.filter((u) => u.includes('minlatitude=54')).length], [2, 1]);
+  assert.match(asked[0], /starttime=2011-03-11T00:00:00.000Z&endtime=2011-03-12T00:00:00.000Z/);
 });
 
 test('verdiene pakkes uten tap, og retningene beholder forholdet mellom seg', () => {

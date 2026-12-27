@@ -172,13 +172,20 @@ export async function newestDay(station, { now = Date.now(), signal } = {}) {
 
 const USGS = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
 
-/** Jordskjelv over en styrke ett døgn (UTC), de sterkeste først: [{ magnitude, place, time, depthKm }]. */
-export async function findQuakes(day, { minMagnitude = 4, signal } = {}) {
+// Skjelv i Norden er sjelden blant de sterkeste i verden, og hentes derfor for seg, også de svakere
+const NORDIC = { minlatitude: 54, maxlatitude: 82, minlongitude: -25, maxlongitude: 35, minmagnitude: 3 };
+
+/** De sterkeste jordskjelvene i verden et døgn (UTC), og de sterkeste i Norden: [{ magnitude, place, time, depthKm }]. */
+export async function findQuakes(day, { signal } = {}) {
   const t0 = parseUtc(day);
   if (t0 === null) throw new SeismicError(BAD_DATE);
-  const q = new URLSearchParams({ format: 'geojson', starttime: new Date(t0).toISOString(), endtime: new Date(t0 + DAY).toISOString(), minmagnitude: minMagnitude, orderby: 'magnitude', limit: 12 });
-  const json = await (await ask(`${USGS}?${q}`, { signal })).json();
-  return (json.features ?? [])
+  const list = async (more) => {
+    const q = new URLSearchParams({ format: 'geojson', starttime: new Date(t0).toISOString(), endtime: new Date(t0 + DAY).toISOString(), orderby: 'magnitude', ...more });
+    return (await (await ask(`${USGS}?${q}`, { signal })).json()).features ?? [];
+  };
+  const all = (await Promise.all([list({ minmagnitude: 4, limit: 12 }), list({ ...NORDIC, limit: 6 })])).flat();
+  return [...new Map(all.map((f) => [f.properties?.time, f])).values()]
     .filter((f) => Number.isFinite(f.properties?.mag) && Number.isFinite(f.properties?.time))
-    .map((f) => ({ magnitude: f.properties.mag, place: String(f.properties.place ?? '').slice(0, 80), time: f.properties.time, depthKm: f.geometry?.coordinates?.[2] ?? null }));
+    .map((f) => ({ magnitude: f.properties.mag, place: String(f.properties.place ?? '').slice(0, 80), time: f.properties.time, depthKm: f.geometry?.coordinates?.[2] ?? null }))
+    .sort((a, b) => b.magnitude - a.magnitude);
 }
