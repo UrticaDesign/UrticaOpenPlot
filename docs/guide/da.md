@@ -113,6 +113,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 
 - **[[gen:celticKnot]]:** Vælg en [[Stil]] først. Tryk på [[✂ Endre knuten]] under tegningen, og tryk på et kryds for at gøre det til en vending. Tryk en gang til for at fortryde.
 - **[[gen:noodles]]:** Vælg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer, hvor store båndene bliver, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Vælg en form under [[Form]], så holder båndene sig inde i den.
+- **[[gen:maze]]:** Vælg [[Sekskantede ruter]] eller [[Trekantede ruter]] under [[Form]] i panelet til labyrinten. Er en form som hjerte eller cirkel valgt til hele tegningen, bygges labyrinten inde i den. [[Tegn løsningen på eget lag]] viser vejen i en egen farve.
 - **[[gen:spaceFilling]]:** Start med få niveauer. Hvert niveau gør linjen meget længere.
 - **[[gen:wood]]:** Vælg [[Treslag]] og [[Detaljgrad]] først. Med [[Kreativt: fyll valgte deler med mønster]] kan du for eksempel kun fylde kerneveddet. Øg [[Minste avstand mellom linjene (mm)]], hvis blækket flyder sammen. Med [[Snitt]] vælger du endetræ eller planke. I en planke styrer [[Lengde på buene]] og [[Avstand fra margen]] katedralmønstret, og årringene bøjer sig rundt om knasterne. [[Stående årringer (skåret gjennom margen)]] giver lige linjer, og i eg og bøg vises spejl. Under [[Tørkesprekker]] kan du lade årringene brydes, og [[Etikett med latinsk navn og antall årringer]] skriver navnet nederst på arket.
 - **[[gen:wood]] fra foto:** Vælg [[Leses fra et foto]] under [[Årringene kommer fra]], og upload et foto af endetræ, taget lige ovenfra i jævnt lys. Programmet finder marven, barken og årringene og skriver, hvor tydelige de er. Sidder marven forkert, trykker du [[◎ Marg]] på tegningen og trykker midt i den. Med [[◌ Bark]] sætter du punkter lige inden for barken. Træk i [[Foto / tegning]] for at se billedet mod tegningen. Vælg blå kanal under [[Les årringene i]], hvis de er svage. Er billedet af en planke, vælger du det under [[Bildet viser]]. Så følges årringene langs fibrene, også rundt om knaster. Med [[Jevne linjer langs fibrene]] bliver også svage træsorter pæne. Under [[Tegningen viser]] vælger du, om kun fotoet skal tegnes, eller om træet skal fortsætte i en fiktiv del. Den fiktive del bruger årringenes bredder fra fotoet og ligger i egne lag. Træk i [[Fra virkelighet til fantasi (%)]] for at gøre den vildere.
@@ -158,6 +159,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Stregtegning, gravure eller håndskrift | [[gen:centerline]] | Uskarpe fotos og støj |
 | Portræt eller motiv midt i billedet | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer langt fra midten |
 | Tydeligt lys og skygge | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå baggrund med meget struktur |
+| Stort, tydeligt motiv til et mønster | [[gen:photoTiles]] | Uro i hele billedet |
 | Bløde overgange | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flade, grå billeder |
 | Klare farveflader eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange næsten ens farver |
 | Enkelt motiv med mørke omrids | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
@@ -180,6 +182,17 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 | Farve, der ligger lidt ved siden af stregen | [[Forskyv fargen sidelengs (mm)]] |
 
 Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver først og stregen til sidst.
+
+### Tegn et foto med fire trykfarver {#trykkfarger}
+
+Fire penne kan blande alle farverne i billedet, som en avis gør: cyan, magenta, gul og sort.
+
+1. Vælg [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] eller [[gen:photoTiles]], og indlæs billedet.
+2. Vælg [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. Har du kun to penne, vælger du [[Sort + én farge]].
+3. Juster [[Farger: styrke]] og [[Sort: styrke]], til billedet ser rigtigt ud.
+4. Plot gul først, så cyan og magenta, og sort til sidst. Hver farve er et eget lag.
+
+I [[gen:photoTiles]] vælger du [[Stil]]: felter, der bliver mindre, hvor billedet har detaljer, eller fliser med linjer, der hænger sammen.
 
 ### Lav korssting i farver fra billedet {#korssting}
 

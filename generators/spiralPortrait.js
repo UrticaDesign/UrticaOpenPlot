@@ -4,6 +4,7 @@
 // bildet tegnes i én uavbrutt strek (med «Løft pennen på hvitt» av blir det bokstavelig talt én linje).
 
 import { modulateGuide } from '../core/waveModulation.js';
+import { drawInks, printParams } from '../core/printColors.js';
 
 export const meta = {
   id: 'spiralPortrait',
@@ -29,6 +30,8 @@ export const meta = {
     { key: 'penLiftOnWhite', label: 'Løft pennen på hvitt', type: 'checkbox', default: false },
     { key: 'whiteThreshold', label: 'Hvitt under (mørkhet)', type: 'range', min: 0, max: 0.5, step: 0.005, default: 0.05 },
     { key: 'minSegmentMm', label: 'Min. segment (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 1 },
+    { type: 'heading', label: 'Trykkfarger' },
+    ...printParams({ angles: false }),
   ],
 };
 
@@ -87,7 +90,21 @@ export function spiralGuide(type, cx, cy, spacing, ds, rMax, hole = 0) {
   return { xs: Float64Array.from(xs), ys: Float64Array.from(ys), nx: Float64Array.from(nx), ny: Float64Array.from(ny) };
 }
 
-export function generate({ boundsMm: b, params: p, imageSampler: img, progress }) {
+/** Dreier ledekurven om midten, så spiralene til de ulike fargene ligger mellom hverandre. */
+function turnGuide(g, cx, cy, angle) {
+  if (!angle) return g;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const turn = (xs, ys, ox, oy) => [xs.map((x, i) => ox + (x - ox) * c - (ys[i] - oy) * s), ys.map((y, i) => oy + (xs[i] - ox) * s + (y - oy) * c)];
+  const [xs, ys] = turn(g.xs, g.ys, cx, cy);
+  const [nx, ny] = turn(g.nx, g.ny, 0, 0);
+  return { xs, ys, nx, ny };
+}
+
+export function generate(ctx) {
+  return drawInks(ctx, 'Spiral', (one, ink) => drawSpiral(one, (ink.index / ink.count) * Math.PI * 2));
+}
+
+function drawSpiral({ boundsMm: b, params: p, imageSampler: img, progress }, turn) {
   const cx = b.x + b.w * p.centerXRatio;
   const cy = b.y + b.h * p.centerYRatio;
   // Lang nok til å dekke hele tegneområdet fra senteret
@@ -95,7 +112,7 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, progress }
   const fDark = Math.max(p.minFreq, p.maxFreq) / 10;
   const ds = Math.min(p.arcStepMm, 1 / (Math.max(fDark, 0.01) * 12));
   progress?.(0.1);
-  const guide = spiralGuide(p.spiralType, cx, cy, p.spiralSpacingMm, ds, rMax, Math.max(0, p.spiralHoleMm ?? 0));
+  const guide = turnGuide(spiralGuide(p.spiralType, cx, cy, p.spiralSpacingMm, ds, rMax, Math.max(0, p.spiralHoleMm ?? 0)), cx, cy, turn);
   progress?.(0.3);
   const inside = (x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
   const ampMax = Math.min(p.maxAmplitudeMm, (p.spiralSpacingMm / 2) * p.lineFill);
@@ -115,5 +132,5 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, progress }
     minSegmentMm: p.minSegmentMm,
   });
   progress?.(1);
-  return [{ layerIndex: 0, color: '#000000', name: 'Spiral', polylines: lines }];
+  return lines;
 }

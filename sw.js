@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '5c19e81e9100';
+const VERSION = '48b9906d55fd';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -128,6 +128,7 @@ const FILES = ["./",
   "core/polyline.js",
   "core/preciseLines.js",
   "core/presetManager.js",
+  "core/printColors.js",
   "core/prng.js",
   "core/proportions.js",
   "core/ranges.js",
@@ -270,6 +271,7 @@ const FILES = ["./",
   "generators/paintFromImage.js",
   "generators/penTest.js",
   "generators/photoSketch.js",
+  "generators/photoTiles.js",
   "generators/phyllotaxis.js",
   "generators/physarum.js",
   "generators/pintograph.js",
@@ -402,6 +404,7 @@ const FILES = ["./",
   "docs/guide/thumbs/paintFromImage.jpg",
   "docs/guide/thumbs/penTest.jpg",
   "docs/guide/thumbs/photoSketch.jpg",
+  "docs/guide/thumbs/photoTiles.jpg",
   "docs/guide/thumbs/phyllotaxis.jpg",
   "docs/guide/thumbs/physarum.jpg",
   "docs/guide/thumbs/pintograph.jpg",

@@ -6,6 +6,7 @@
 // hver på sitt eget lag, så rastrene ikke danner moaré.
 
 import { TONE_PARAMS, makeTone } from '../core/toneControls.js';
+import { INK, INK_NAMES as NAMES } from '../core/printColors.js';
 
 export const meta = {
   id: 'halftone',
@@ -95,8 +96,6 @@ function symbol(shape, cx, cy, r, spacing, angle) {
   return out;
 }
 
-const INK = { c: '#00a3e0', m: '#e6007e', y: '#f2c500', k: '#000000' };
-const NAMES = { c: 'Cyan', m: 'Magenta', y: 'Gul', k: 'Sort' };
 const CLASSIC = { c: 15, m: 75, y: 0, k: 45 };
 
 export function generate({ boundsMm: b, params: p, imageSampler: img, progress }) {

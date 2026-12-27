@@ -113,6 +113,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 
 - **[[gen:celticKnot]]:** Wähle zuerst einen [[Stil]]. Drücke unter der Zeichnung auf [[✂ Endre knuten]] und dann auf eine Kreuzung, um sie in eine Kehre zu verwandeln. Drücke noch einmal, um es rückgängig zu machen.
 - **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin.
+- **[[gen:maze]]:** Wähle [[Sekskantede ruter]] oder [[Trekantede ruter]] unter [[Form]] im Bereich für das Labyrinth. Ist für die ganze Zeichnung eine Form wie Herz oder Kreis gewählt, wird das Labyrinth darin gebaut. [[Tegn løsningen på eget lag]] zeigt den Weg in einer eigenen Farbe.
 - **[[gen:spaceFilling]]:** Beginne mit wenigen Stufen. Jede Stufe macht die Linie viel länger.
 - **[[gen:wood]]:** Wähle zuerst [[Treslag]] und [[Detaljgrad]]. Mit [[Kreativt: fyll valgte deler med mønster]] kannst du zum Beispiel nur das Kernholz füllen. Erhöhe [[Minste avstand mellom linjene (mm)]], wenn die Tinte ineinanderläuft. Mit [[Snitt]] wählst du Hirnholz oder Brett. Beim Brett steuern [[Lengde på buene]] und [[Avstand fra margen]] das Fladermuster, und die Jahresringe biegen sich um die Äste. [[Stående årringer (skåret gjennom margen)]] ergibt gerade Linien, bei Eiche und Buche mit Spiegeln. Unter [[Tørkesprekker]] kannst du die Jahresringe unterbrechen lassen, und [[Etikett med latinsk navn og antall årringer]] schreibt den Namen unten auf das Blatt.
 - **[[gen:wood]] von einem Foto:** Wähle [[Leses fra et foto]] unter [[Årringene kommer fra]] und lade ein Foto von Hirnholz hoch, gerade von oben bei gleichmäßigem Licht aufgenommen. Das Programm findet Mark, Rinde und Jahresringe und zeigt, wie deutlich sie sind. Sitzt das Mark falsch, drücke [[◎ Marg]] auf der Zeichnung und tippe in seine Mitte. Mit [[◌ Bark]] setzt du Punkte knapp innerhalb der Rinde. Ziehe [[Foto / tegning]], um Bild und Zeichnung zu vergleichen. Wähle unter [[Les årringene i]] den blauen Kanal, wenn die Ringe schwach sind. Zeigt das Bild ein Brett, wähle das unter [[Bildet viser]]. Dann werden die Jahresringe entlang der Fasern verfolgt, auch um Äste herum. Mit [[Jevne linjer langs fibrene]] sehen auch schwach gezeichnete Hölzer gut aus. Unter [[Tegningen viser]] wählst du, ob nur das Foto gezeichnet wird oder ob das Holz in einem fiktiven Teil weitergeht. Der fiktive Teil verwendet die Ringbreiten aus dem Foto und liegt in eigenen Ebenen. Ziehe [[Fra virkelighet til fantasi (%)]], um ihn wilder zu machen.
@@ -158,6 +159,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Strichzeichnung, Stich oder Handschrift | [[gen:centerline]] | Unscharfe Fotos und Rauschen |
 | Porträt oder Motiv in der Bildmitte | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Kleine Details weit weg von der Mitte |
 | Deutliches Licht und Schatten | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grauer Hintergrund mit viel Struktur |
+| Großes, klares Motiv für ein Muster | [[gen:photoTiles]] | Unruhe im ganzen Bild |
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
@@ -180,6 +182,17 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
+
+Vier Stifte können alle Farben im Bild mischen, wie es eine Zeitung macht: Cyan, Magenta, Gelb und Schwarz.
+
+1. Wähle [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] oder [[gen:photoTiles]] und lade das Bild.
+2. Wähle [[CMYK: fire penner (cyan, magenta, gul, sort)]] unter [[Farger]]. Hast du nur zwei Stifte, wähle [[Sort + én farge]].
+3. Passe [[Farger: styrke]] und [[Sort: styrke]] an, bis das Bild richtig aussieht.
+4. Plotte zuerst Gelb, dann Cyan und Magenta und zuletzt Schwarz. Jede Farbe ist eine eigene Ebene.
+
+In [[gen:photoTiles]] wählst du [[Stil]]: Quadrate, die bei Details kleiner werden, oder Fliesen mit verbundenen Linien.
 
 ### Kreuzstich in Farben aus dem Bild {#korssting}
 
