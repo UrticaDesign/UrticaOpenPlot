@@ -23,10 +23,13 @@ import eucecryphalus from '../core/plates/eucecryphalus.js';
 import eucecryphalusTop from '../core/plates/eucecryphalusTop.js';
 import rhaphidococcus from '../core/plates/rhaphidococcus.js';
 import cladococcus from '../core/plates/cladococcus.js';
+import surirella from '../core/plates/surirella.js';
+import asterolampra from '../core/plates/asterolampra.js';
+import astroschema from '../core/plates/astroschema.js';
 import theopilium from '../core/plates/theopilium.js';
 import theopiliumTop from '../core/plates/theopiliumTop.js';
 
-export const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, theopilium, theopiliumTop, eucyrtidium, eucecryphalus, eucecryphalusTop, rhaphidococcus, cladococcus, limosa };
+export const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, theopilium, theopiliumTop, eucyrtidium, eucecryphalus, eucecryphalusTop, rhaphidococcus, cladococcus, surirella, asterolampra, astroschema, limosa };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
@@ -47,6 +50,9 @@ const LABELS = {
   eucecryphalusTop: 'Eucecryphalus gegenbauri sett ovenfra (Haeckel 1862, tavle V, fig. 14)',
   rhaphidococcus: 'Rhaphidococcus simplex, navnet på plansjen (Haeckel 1862, tavle XIII, fig. 5)',
   cladococcus: 'Cladococcus bifurcus, navnet på plansjen (Haeckel 1862, tavle XIII, fig. 7)',
+  surirella: 'Surirella macraeana, kiselalge (Haeckel, «Kunstformen der Natur», tavle 4, fig. 14)',
+  asterolampra: 'Asterolampra eximia, kiselalge (Haeckel, «Kunstformen der Natur», tavle 4, fig. 16)',
+  astroschema: 'Asteroschema brachiatum, slangestjerne, på plansjen «Astroschema brachiatum» (Haeckel, «Kunstformen der Natur», tavle 10, fig. 4)',
   limosa: 'Limosa lapponica, skjelett, på plansjen «Limosa rufa» (Eyton, bind 2)',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
