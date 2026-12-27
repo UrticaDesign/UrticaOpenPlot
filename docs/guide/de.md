@@ -306,6 +306,16 @@ Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gje
 
 Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild.
 
+### Knoten verschieben {#noder}
+
+Treffen die Linien nicht richtig zusammen, drücke [[✥ Flytt noder]] unter der Zeichnung und zoome hinein. Das geht in allen Algorithmen.
+
+- **Von Hand:** Ziehe einen Knoten dorthin, wo er hingehört. Ist [[🧲 Fest]] an, rastet er an Knoten und Linien in der Nähe ein. Mit [[🔗 Flytt sammen]] kommen alle Linien mit, die sich dort treffen. Tippe auf einen Knoten oder eine Linie, um [[＋ Ny node]], [[✕ Slett node]] und [[✂ Del linjen]] zu nutzen.
+- **Halbautomatisch:** [[✨ Finn feil]] setzt einen Ring um Enden, die nicht ankommen, verstreute Kreuzungen, Haken und Stummel. Tippe auf einen Ring, um die Stelle zu beheben.
+- **Automatisch:** [[Rett alle]] behebt alle Ringe auf einmal. [[Rekkevidde]] legt fest, wie nah etwas liegen muss, um zusammenzugehören.
+
+Die Änderungen bleiben in gespeicherten Setups erhalten. Lege Größe und Platzierung zuerst fest: Gibt es den Knoten nach einer geänderten Einstellung nicht mehr, wartet die Änderung, bis die Linie wieder da ist. In Knoten und Geweben sind die Lücken Absicht, behebe dort also nicht alle.
+
 ### Einen Bereich hervorheben oder abschwächen {#tone}
 
 Wird ein Bereich fast leer oder zu dicht, kannst du darauf malen:

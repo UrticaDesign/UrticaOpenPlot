@@ -66,7 +66,8 @@ import { seedDemo } from './core/seedDemo.js';
 import { parsePoints, formatPoints } from './generators/woodPhoto.js';
 import { refreshRelevance, isRelevant } from './core/relevance.js';
 import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel.js';
-import { applyEraseMarks } from './core/lineEraser.js';
+import { cleanLineEdits, createEditCache } from './core/lineEdits.js';
+import { createNodeTool } from './core/nodeTool.js';
 import { computeStats } from './core/optimizer.js';
 import { mergesColors, oneLineOn } from './core/oneLine.js';
 import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
@@ -543,6 +544,7 @@ async function buildImageLayers() {
   state.globals.penColors = [];
   state.globals.penWidths = [];
   state.globals.eraseMarks = [];
+  state.globals.lineEdits = [];
   lineEraseHistory.length = 0;
   setGlobal('layerDistribution', 'generator');
   document.getElementById('generator-select').value = state.generatorId;
@@ -626,7 +628,10 @@ async function recompute() {
     rawResult = await client.run(request, (v) => setBusy(true, v));
     if (rerollIfUgly(request)) return;
     sheetQr = state.globals.qrOnSheet ? await buildSheetQr() : null;
+    const waited = result?.waitingEdits || 0;
     deriveResult();
+    nodeTool?.reset();
+    if (result.waitingEdits > waited) flashStage(`${result.waitingEdits} av ${state.globals.lineEdits.length} endringer av noder passer ikke med disse innstillingene. De er tatt vare på og kommer tilbake når linjene er der igjen.`);
   } catch (err) {
     if (err && err.cancelled) return; // erstattet av en nyere jobb eller avbrutt
     console.error('[penplotter] Feil i generator:', err);
@@ -3768,6 +3773,7 @@ function switchGenerator(newId) {
     state.globals.eraseMarks = [];
     lineEraseHistory.length = 0;
   }
+  if (state.globals.lineEdits?.length) state.globals.lineEdits = [];
   syncActiveLayer();
   buildGeneratorPanel();
   renderStack();
@@ -4524,21 +4530,23 @@ function penColors() {
   return Array.isArray(state.globals.penColors) ? state.globals.penColors : [];
 }
 
-/** Bruker linjeviskelærets merker på det generatoren ga (raskt, uten ny beregning). */
+const editCache = createEditCache();
+/** Bruker linjeviskelærets merker og endringene av noder på det generatoren ga (raskt, uten ny beregning). */
 function deriveResult() {
   if (!rawResult) return;
   const marks = state.globals.eraseMarks || [];
   const qr = state.globals.qrOnSheet && sheetQr ? sheetQr : null;
-  if (!marks.length && !qr) {
+  const edited = marks.length || state.globals.lineEdits?.length ? editCache(rawResult.layers, marks, state.globals.lineEdits) : null;
+  if (!edited && !qr) {
     result = rawResult;
     return;
   }
-  let layers = marks.length ? applyEraseMarks(rawResult.layers, marks) : rawResult.layers;
+  let layers = edited ? edited.layers : rawResult.layers;
   if (qr) {
     const idx = Math.min(11, layers.reduce((m, l) => Math.max(m, l.layerIndex), -1) + 1);
     layers = [...layers, { layerIndex: idx, name: 'QR-kode med innstillingene', color: '#111111', polylines: qr }];
   }
-  result = { ...rawResult, layers, stats: computeStats(layers.filter((l) => !l.screenOnly), state.globals.plotSpeedMmPerSec ?? 50) };
+  result = { ...rawResult, layers, waitingEdits: edited?.waiting.length || 0, stats: computeStats(layers.filter((l) => !l.screenOnly), state.globals.plotSpeedMmPerSec ?? 50) };
   const one = rawResult.stats.oneLine;
   if (one) result.stats.oneLine = { ...one, after: result.stats.total.polylines };
 }
@@ -7523,6 +7531,8 @@ function applyPreset(saved, opts = {}) {
     state.stack = [{ generatorId: gen.meta.id, params: { ...state.paramsByGenerator[gen.meta.id] }, enabled: true }];
     state.activeLayer = 0;
   }
+  // Endringer av noder hører til tegningen i oppsettet, ikke til den som var
+  state.globals.lineEdits = cleanLineEdits(preset.globals?.lineEdits);
   knownPlacesInState(state);
   // Oppsett fra da knuten hadde sitt eget fyll: fyllet flyttes til «Fyll og skravering»
   Object.assign(state.globals, moveKnotFill([
@@ -8063,7 +8073,7 @@ function createSketch(holder) {
 
       // Noder: punktene linjene består av (grønn = start, rød = slutt, blå = punkter underveis)
       syncViewToggles();
-      if (g.showNodes) {
+      if (g.showNodes && tool !== 'nodes') {
         const total = result.stats.total.points || 0;
         const all = total <= 80000;
         const r = Math.max(0.12, 1.6 / s);
@@ -8108,6 +8118,7 @@ function createSketch(holder) {
       drawLabelDrag(p.drawingContext, s);
       drawWoodPhoto(p.drawingContext, s);
       if (tool === 'light') drawLight(p.drawingContext, s);
+      if (tool === 'nodes' && !simActive()) nodeTool.draw(p.drawingContext, s);
 
       // Trådene mellom fargeklattene (Sammenhengende skisse): stiplet, med lengde, bare på skjermen
       if (threadsEditable() && (tool === 'threads' || threadSel)) {
@@ -8554,7 +8565,7 @@ function buildSimRow() {
 // og viskelær som maler bort deler av bildet før det går til generatorene.
 const view = { zoom: 1, panX: 0, panY: 0, locked: false };
 const clampZoom = (z) => (view.locked ? view.zoom : Math.max(0.5, Math.min(24, z)));
-let tool = 'view'; // 'view' | 'image' | 'erase' | 'restore' | 'erase-lines' | 'erase-whole' | 'tone-up' | 'tone-down' | 'tone-erase'
+let tool = 'view'; // 'view' | 'image' | 'erase' | 'restore' | 'erase-lines' | 'erase-whole' | 'tone-up' | 'tone-down' | 'tone-erase' | 'nodes'
 const TONE_TOOLS = new Set(['tone-up', 'tone-down', 'tone-erase']);
 const toneTool = () => TONE_TOOLS.has(tool);
 let brushCursor = null; // [xMm, yMm]
@@ -8898,6 +8909,7 @@ function paintAt(aMm, bMm, value) {
   eraser.version++;
 }
 
+let nodeTool = null; // «✥ Flytt noder», lages i bindStageTools
 const lineEraseHistory = [];
 const lineTool = () => tool === 'erase-lines' || tool === 'erase-whole';
 
@@ -9094,6 +9106,7 @@ function setTool(t) {
   document.getElementById('stage-tools').dataset.tool = t;
   document.getElementById('canvas-holder')?.classList.toggle('knot-cursor', t === 'knot' || t === 'pith' || t === 'bark' || t === 'light');
   brushCursor = null;
+  nodeTool?.reset();
   updateEraserButtons();
   if (woodPhotoOn()) updateWoodTools();
   requestRedraw();
@@ -9708,6 +9721,24 @@ function bindStageTools() {
     return { d: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
   };
 
+  nodeTool = createNodeTool({
+    result: () => result,
+    globals: () => state.globals,
+    scale: () => viewTransform().s,
+    hidden: (idx) => hiddenLayers.has(idx),
+    active: () => tool === 'nodes',
+    view: () => {
+      const [x0, y0] = screenToMm(0, 0), [x1, y1] = screenToMm(holder.clientWidth, holder.clientHeight);
+      return { x0, y0, x1, y1 };
+    },
+    refresh: refreshAfterErase,
+    save: saveState,
+    redraw: requestRedraw,
+    flash: flashStage,
+    nodeColors: () => ({ node: markColor('markNodeColor', 'blue', 1), start: markColor('markStartColor', 'green', 1), end: markColor('markEndColor', 'red', 1) }),
+  });
+  nodeTool.bind();
+
   const startSingle = (pt, e) => {
     const panButton = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2);
     const label = tool === 'view' && !panButton ? mapLabelAt(screenToMm(pt[0], pt[1])) : null;
@@ -9718,6 +9749,11 @@ function bindStageTools() {
     if (tool === 'view' || panButton) {
       // Et kort trykk uten å dra velger laget (se pickFillLayer)
       gesture = { type: 'pan', last: pt, start: pt, tap: !panButton };
+    } else if (tool === 'nodes') {
+      // Dra i en node flytter den. Ellers flyttes visningen, og et kort trykk velger et sted på en linje.
+      const mm = screenToMm(pt[0], pt[1]), touch = e.pointerType === 'touch';
+      const grabbed = !nodeTool.onSpot(mm, touch) && nodeTool.down(mm, touch);
+      gesture = { type: grabbed ? 'node' : 'node-tap', start: pt, last: pt, touch, moved: false };
     } else if (tool === 'threads') {
       const mm = screenToMm(pt[0], pt[1]);
       const { s: sc } = viewTransform();
@@ -9791,6 +9827,7 @@ function bindStageTools() {
     } else if (pointers.size === 2) {
       // To fingre: avbryt et påbegynt visk eller penselstrøk og start klyping
       if (gesture?.type === 'pending') clearTimeout(gesture.timer);
+      if (gesture?.type === 'node') nodeTool.up(true);
       if (gesture?.type === 'line-erase') {
         state.globals.eraseMarks = gesture.before;
         refreshAfterErase();
@@ -9827,8 +9864,13 @@ function bindStageTools() {
     if (gesture?.type === 'pending' && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 10) commitPending();
     if (!gesture || gesture.type === 'pending') return;
     const { s } = viewTransform();
-    if ((gesture.type === 'knot-tap' || gesture.type === 'thread-relink') && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 8) {
+    if ((gesture.type === 'knot-tap' || gesture.type === 'node-tap' || gesture.type === 'thread-relink') && Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > 8) {
       gesture = { type: 'pan', last: gesture.last };
+    }
+    if (gesture.type === 'node') {
+      gesture.moved ||= Math.hypot(pt[0] - gesture.start[0], pt[1] - gesture.start[1]) > (gesture.touch ? 6 : 3);
+      if (gesture.moved) nodeTool.move(screenToMm(pt[0], pt[1]));
+      return;
     }
     if (gesture.type === 'light') {
       moveLight(screenToMm(pt[0], pt[1]));
@@ -9937,6 +9979,8 @@ function bindStageTools() {
       gesture = null;
       if (e.type === 'pointerup') startSingle(start, { pointerType: 'touch', button: 0 });
     }
+    if (gesture?.type === 'node') nodeTool.up(e.type !== 'pointerup');
+    if (gesture?.type === 'node-tap' && e.type === 'pointerup') nodeTool.tap(screenToMm(gesture.start[0], gesture.start[1]), gesture.touch);
     if (gesture?.type === 'knot-tap') {
       if (gesture.threads) {
         threadSel = null;

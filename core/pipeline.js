@@ -32,7 +32,7 @@ import { harmonize, harmonyOf } from './harmonize.js';
 import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, progressOf, spiralCopies } from './gradualCopies.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
-import { applyEraseMarks } from './lineEraser.js';
+import { applyDrawingEdits } from './lineEdits.js';
 import { fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
 import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
 import { placeLabels, labelPolylines, clearBoxes } from './mapLabels.js';
@@ -742,7 +742,7 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
     const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
     const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, color: e.color }));
     let { layers } = runPipeline({ generator: getGenerator(preset.generatorId), params: preset.params, stack, globals, inputs: { fontData } });
-    if (!w && preset.globals.eraseMarks?.length) layers = applyEraseMarks(layers, preset.globals.eraseMarks);
+    if (!w && (preset.globals.eraseMarks?.length || preset.globals.lineEdits?.length)) layers = applyDrawingEdits(layers, preset.globals.eraseMarks, preset.globals.lineEdits).layers;
     layers = layers.filter((l) => !l.screenOnly).map((l) => ({
       layerIndex: l.layerIndex,
       name: l.name,
