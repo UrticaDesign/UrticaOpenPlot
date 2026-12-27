@@ -122,9 +122,12 @@ test('bregner: utrulling, slitasje og fantasi endrer bladet, og alt blir på ark
   for (const species of Object.keys(LEAVES)) for (const fantasyForm of ['curl', 'spikes', 'frill', 'lobes']) onSheet(draw('leafVeins', { species, fantasy: 100, fantasyForm, natural: 100, damage: 50, leafFill: 'parallel' }), `${species} ${fantasyForm}`);
 });
 
+// Blader i ett stykke. Rogn, ask og hestekastanje har småblader
+const SINGLE = Object.keys(LEAVES).filter((k) => !LEAVES[k].compound && !LEAVES[k].hand);
+
 test('blader: gnag og hull gir lukkede ringer, og ulikheter gir ulike blader', () => {
   const own = (k) => ({ rng: createRng(k), noise: createNoise(k) });
-  for (const species of Object.keys(LEAVES).filter((k) => !LEAVES[k].compound)) {
+  for (const species of SINGLE) {
     const leaf = makeLeaf({ species, natural: 0.8, ...own(4) });
     const holes = bites(leaf.rims, 0.6, own(5));
     const rings = subtract(leaf.rim, holes);
@@ -153,7 +156,7 @@ test('vinterstander: en skjult kapsel går helt bort, uten lokk eller stilk igje
 });
 
 test('blader: det som er gnagd løs, faller av, og stilken sitter fast', () => {
-  for (const species of Object.keys(LEAVES).filter((k) => !LEAVES[k].compound)) for (const leafVariation of [1, 2, 3]) {
+  for (const species of SINGLE) for (const leafVariation of [1, 2, 3]) {
     const all = lines(draw('leafVeins', { species, damage: 100, leafVariation, detail: '2' }), 0);
     const big = all.reduce((m, pl) => (isClosed(pl, 1.5) && length(pl) > length(m) ? pl : m), [[0, 0]]);
     // Alle strekene ligger helt eller delvis i det største stykket, eller i enden av stilken
@@ -168,7 +171,7 @@ test('blader: uten skjevhet er halvdelene like, og med skjevhet er de ulike', ()
     const { rim } = makeLeaf({ species: 'lime', level: 1, rng: createRng(4), noise: createNoise(4), ...o });
     return Math.max(...rim.map(([x, y]) => Math.min(...rim.map(([a, b]) => Math.hypot(a + x, b - y)))));
   };
-  for (const species of Object.keys(LEAVES).filter((k) => !LEAVES[k].compound && !LEAVES[k].sickle)) {
+  for (const species of SINGLE.filter((k) => !LEAVES[k].sickle)) {
     assert.ok(uneven({ species, skew: 0, local: 0 }) < 0.004, species);
     assert.ok(uneven({ species }) > 0.012, species);
   }

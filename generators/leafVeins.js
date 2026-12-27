@@ -18,6 +18,10 @@ const LABELS = {
   elm: 'Alm: tannet blad med skjev grunn',
   rowan: 'Rogn: blad delt i småblader',
   ash: 'Ask: blad delt i store småblader',
+  chestnut: 'Hestekastanje: sju småblader i en vifte',
+  ginkgo: 'Ginkgo: vifte der nervene deler seg i to',
+  monstera: 'Monstera: spalter og hull',
+  waterlily: 'Hvit nøkkerose: rundt flyteblad',
   lily: 'Liljekonvall: buenervet blad',
   mixed: 'Ulike blader på samme ark',
 };

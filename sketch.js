@@ -833,7 +833,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'bark', 'succulents', 'gills']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -880,6 +880,12 @@ const WOOD_TESTS = [
   { cut: 'bones', name: 'Testbilde av froskeskjelett', make: () => naturalDemo('frogBones') },
   { cut: 'urchin', name: 'Testbilde av et kråkebolleskall', make: () => naturalDemo('urchinTest') },
   { cut: 'urchin', name: 'Testbilde av en sanddollar', make: () => naturalDemo('sandDollar') },
+  { cut: 'bark', name: 'Testbilde av eikebark', make: () => naturalDemo('oakBark') },
+  { cut: 'bark', name: 'Testbilde av furubark', make: () => naturalDemo('pineBark') },
+  { cut: 'succulent', name: 'Testbilde av en rosett', make: () => naturalDemo('rosette') },
+  { cut: 'succulent', name: 'Testbilde av fikenkaktus', make: () => naturalDemo('pearCactus') },
+  { cut: 'gills', name: 'Testbilde av skiver under en hatt', make: () => naturalDemo('capGills') },
+  { cut: 'gills', name: 'Testbilde av kantarell', make: () => naturalDemo('capRibs') },
   { cut: 'marbled', name: 'Testbilde av kammet marmorpapir', make: () => naturalDemo('marbledPaper') },
   { cut: 'marbled', name: 'Testbilde av steinmarmorert papir', make: () => naturalDemo('turkishPaper') },
   { cut: 'grained', name: 'Testbilde av en flate ådret som furu', make: () => naturalDemo('paintedPine') },
@@ -897,7 +903,9 @@ const WOOD_TESTS = [
 /** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
 const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
 /** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, bregne, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot' };
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', bark: 'bark', succulents: 'succulent', gills: 'gills' };
+// Leses på samme måte som lav, kongler og skjell, men har egne testbilder
+const OWN_TESTS = { ferns: 'fern', bark: 'bark', succulents: 'succulent', gills: 'gills' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
 let woodDemoAuto = false;
 async function matchDemoImage() {
@@ -9253,7 +9261,8 @@ function updateWoodBox() {
     box.innerHTML = '<p class="wood-found"></p><p class="hint wood-help"></p><div class="param-heading">Prøv med et testbilde</div><div class="brush-row"></div><details class="explain"><summary>Forklaring</summary><p class="hint">Testbildene er regnet ut av programmet. Ingen foto er kopiert.</p></details>';
     document.getElementById('gen-params')?.before(box);
   }
-  const cut = read.leaf && state.generatorId === 'ferns' ? 'fern' : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
+  const own = OWN_TESTS[state.generatorId];
+  const cut = own ? own : read.beetle ? 'beetle' : read.lichen ? 'lichen' : read.shell ? 'shell' : read.feather ? 'feather' : read.bones ? 'bones' : read.culture ? read.culture : read.urchin ? 'urchin' : read.marbled ? 'marbled' : read.grained ? 'grained' : read.marbleVeins ? 'marbleVeins' : read.blot ? 'blot' : read.stone ? 'stone' : read.water ? 'water' : read.cracks ? 'cracks' : read.cobbles ? 'cobbles' : read.cut ? 'cut' : read.cone ? 'cone' : read.leaf ? 'leaf' : read.seeds ? 'seeds' : read.web ? 'web' : read.tree ? 'tree' : read.plank ? 'plank' : 'end';
   if (box.dataset.cut !== cut) {
     box.dataset.cut = cut;
     const row = box.querySelector('.brush-row');

@@ -36,7 +36,7 @@ const hasTest = (p) => isShaped(p) && !STARS[p.species] && p.species !== 'stars'
 export const meta = {
   id: 'seaUrchins',
   name: 'Kråkeboller og sjøstjerner',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av dyret» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

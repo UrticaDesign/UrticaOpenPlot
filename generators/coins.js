@@ -31,7 +31,7 @@ const many = (p) => isShaped(p) && p.count > 1;
 export const meta = {
   id: 'coins',
   name: 'Mynter og brakteater',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av pregingen» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,

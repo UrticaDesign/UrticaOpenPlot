@@ -44,7 +44,10 @@ const levels = (id, extra) => {
 
 for (const [id, key, kinds] of [
   ['cones', 'species', ['spruce', 'cedar']],
-  ['leafVeins', 'species', ['birch', 'rowan', 'ash', 'maple', 'lily']],
+  ['leafVeins', 'species', ['birch', 'rowan', 'ash', 'maple', 'lily', 'ginkgo', 'chestnut', 'monstera', 'waterlily']],
+  ['bark', 'species', ['oak', 'plane', 'cherry', 'beech']],
+  ['succulents', 'species', ['echeveria', 'agave', 'barrel', 'pear']],
+  ['gills', 'species', ['field', 'bolete', 'hedgehog', 'chanterelle']],
   ['ferns', 'species', ['bracken', 'maleFern', 'ostrichFern', 'hartsTongue']],
   ['shells', 'species', ['wentletrap', 'pelican', 'snail', 'nautilus']],
   ['seaUrchins', 'species', ['echinocorys', 'asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'encrinus', 'pentacrinites']],
