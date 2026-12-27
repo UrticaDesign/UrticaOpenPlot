@@ -14,7 +14,7 @@ export const meta = {
     { key: 'patternSet', label: 'Mønster', type: 'select', options: ['slash-backslash', 'plus-cross', 'curved-arcs', 'orthogonal', 'triangle'], labels: { 'slash-backslash': '/ og \\', 'plus-cross': 'Pluss og kryss', 'curved-arcs': 'Buer', orthogonal: 'Rette vinkler', triangle: 'Trekanter' }, default: 'slash-backslash' },
     { key: 'probability', label: 'Sannsynlighet for første variant', type: 'range', min: 0.05, max: 0.95, step: 0.01, default: 0.5 },
     { key: 'noiseControlled', label: 'Styr med støy', type: 'checkbox', default: false },
-    { key: 'noiseScale', label: 'Støyskala', type: 'range', min: 0.005, max: 0.15, step: 0.005, default: 0.03, showIf: { noiseControlled: true } },
+    { key: 'noiseScale', label: 'Formstørrelse (små ← → store; mm)', type: 'range', flip: 1, min: 0.005, max: 0.15, step: 0.005, default: 0.03, showIf: { noiseControlled: true } },
     { key: 'paddingMm', label: 'Luft i rutene (mm)', type: 'range', min: 0, max: 3, step: 0.1, default: 0 },
     { key: 'doubleStroke', label: 'Dobbel strek', type: 'checkbox', default: false },
     { key: 'doubleStrokeOffsetMm', label: 'Avstand i dobbel strek (mm)', type: 'range', min: 0.3, max: 3, step: 0.05, default: 0.6, showIf: { doubleStroke: true } },

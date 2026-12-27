@@ -2,6 +2,7 @@
 // lys, fossiler, fantasi og foto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spine } from '../core/echinoParts.js';
 import { insideRings } from '../core/fillEngine.js';
 import { naturalDemo } from '../core/naturalDemo.js';
 import { createNoise } from '../core/noise.js';
@@ -63,7 +64,7 @@ test('antallene følger kildene: hull, armer og stråler', () => {
 });
 
 test('det som er bak en pigg, er skjult', () => {
-  const r = draw({ species: 'slate', detail: '2' });
+  const r = draw({ species: 'slate', detail: '2', spines: 'full' });
   const spines = named(r, 'Pigger og finner').filter((pl) => pl.length > 12 && Math.hypot(pl[0][0] - pl.at(-1)[0], pl[0][1] - pl.at(-1)[1]) < 1e-6);
   assert.ok(spines.length > 3);
   // Hele pigger ligger øverst: ingen strek fra skallet går gjennom midten av dem
@@ -80,18 +81,38 @@ test('lyset flytter skyggen, og hullene i sanddollaren er tomme', () => {
     return s.reduce((m, q) => m + q[0], 0) / s.length;
   };
   assert.ok(middle({ lightDeg: 270 }) > middle({ lightDeg: 90 }) + 10, 'lys fra venstre gir skygge til høyre');
-  for (const shade of ['form', 'straight', 'cross', 'dots']) for (const species of ['slate', 'asterias', 'encrinus']) assert.ok(named(draw({ species, shade }), 'Lys og skygge').length > 50, `${species} ${shade}`);
+  for (const shade of ['form', 'straight', 'cross', 'dots']) for (const species of ['slate', 'asterias', 'encrinus']) assert.ok(named(draw({ species, shade, spines: 'full' }), 'Lys og skygge').length > 50, `${species} ${shade}`);
   assert.equal(named(draw(), 'Lys og skygge').length, 0);
 });
 
 test('variant, naturlig variasjon, lengde, mangler og fantasi endrer dyret, og samme valg gir samme tegning', () => {
-  const key = (p) => JSON.stringify(lines(draw({ detail: '1', ...p })));
+  const key = (p) => JSON.stringify(lines(draw({ detail: '1', spines: 'full', ...p })));
   for (const species of ['pencil', 'ophiothrix']) {
     const base = key({ species });
     assert.equal(base, key({ species }));
     for (const change of [{ seaVariation: 2 }, { naturalPct: 180 }, { longPct: 160 }, { missingPct: 60 }]) assert.notEqual(base, key({ species, ...change }), `${species} ${JSON.stringify(change)}`);
   }
   for (const species of SEA_KINDS) for (const fantasyForm of SEA_FANTASIES) onSheet(draw({ species, detail: '1', fantasy: 100, fantasyForm, spines: 'full' }), `${species} ${fantasyForm}`);
+});
+
+test('skallene er uten pigger fra start, og hver art har sine egne pigger', () => {
+  assert.equal(defaultParams(getGenerator('seaUrchins')).spines, 'bare');
+  assert.equal(named(draw(), 'Pigger og finner').length, 0);
+  assert.ok(named(draw({ spines: 'full' }), 'Pigger og finner').length > 300);
+  const all = Object.values(URCHINS).map((u) => JSON.stringify(u.spines));
+  assert.equal(new Set(all).size, all.length);
+  // Lengden mot skallet: korte hos rød kråkebolle, lange hos diademkråkebollen
+  const reach = (kind) => one(kind, { dressed: 'full', view: 'top' }).filter((q) => q.key === 'spines').flatMap((q) => q.ring).reduce((m, [x, y]) => Math.max(m, Math.hypot(x, y)), 0);
+  assert.ok(reach('edible') < 1.35 && reach('green') > reach('edible') && reach('green') < 1.75 && reach('pencil') > 2.2 && reach('diadema') > 3);
+});
+
+test('en pigg er tykkest nær festet eller ytterst, etter arten, og kan bøye av', () => {
+  const at = (shape, bend = 0) => spine([0, 0], [1, 0], { w: 0.05, z: 1, shape, mm: 60, bend, rng: createRng(3) })[0].ring;
+  const wide = (ring, x) => Math.max(...ring.filter((q) => Math.abs(q[0] - x) < 0.04).map((q) => Math.abs(q[1])));
+  assert.ok(wide(at('point'), 0.1) > wide(at('point'), 0.9) * 2);
+  assert.ok(wide(at('club'), 0.1) * 2 < wide(at('club'), 0.6));
+  assert.ok(wide(at('peg'), 0.9) > wide(at('peg'), 0.1) * 0.5);
+  assert.ok(Math.max(...at('point', 0.2).map((q) => q[1])) > 0.15);
 });
 
 test('fossiler ligger i en steinplate', () => {

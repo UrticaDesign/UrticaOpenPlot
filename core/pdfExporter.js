@@ -8,6 +8,8 @@
 // Med drawingOnly har filen bare tegningen, i full størrelse.
 // DOM-fri: bildet sendes inn som JPEG-bytes.
 
+import { widthOf } from './penInfo.js';
+
 const MM = 72 / 25.4; // punkter per mm
 const A4 = { w: 210, h: 297 };
 
@@ -79,10 +81,10 @@ function drawingPage(layers, paper, penWidthMm, fullSize = false) {
   const k = fit * MM; // mm -> pt
   const ops = [];
   ops.push('1 J 1 j'); // runde ender og hjørner
-  ops.push(`${fmt(Math.max(0.1, penWidthMm * k))} w`);
   for (const layer of layers) {
     const [r, g, b] = hexToRgb(layer.color);
     ops.push(`${fmt(r)} ${fmt(g)} ${fmt(b)} RG`);
+    ops.push(`${fmt(Math.max(0.003, widthOf(layer, penWidthMm) * k))} w`); // 0,001 mm = 0,003 pt
     for (const pl of layer.polylines) {
       if (pl.length < 2) continue;
       let s = `${fmt(pl[0][0] * k)} ${fmt((paper.heightMm - pl[0][1]) * k)} m`;
