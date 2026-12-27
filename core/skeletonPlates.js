@@ -5,10 +5,10 @@ import archaeopteryx from './skeletonPlates/archaeopteryx.js';
 import stegosaurus from './skeletonPlates/stegosaurus.js';
 import triceratops from './skeletonPlates/triceratops.js';
 
-/* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene har streker (main) og flatene mellom dem (cells). */
+/* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene har streker (main), korte kvister med en løs ende (twigs) og flatene mellom dem (cells). */
 const PLATES = { archaeopteryx, triceratops, stegosaurus };
 export const PLATE_KINDS = Object.keys(PLATES);
-const LAYERS = ['bones', 'ribs', 'main', 'cells', 'inner', 'shade', 'plume', 'stone'];
+const LAYERS = ['bones', 'ribs', 'main', 'cells', 'inner', 'twigs', 'shade', 'plume', 'stone'];
 
 const points = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i], flat[2 * i + 1]]);
 export function insideRing(ring, [x, y]) {
@@ -20,7 +20,7 @@ const middle = (l) => l[l.length >> 1];
 
 /** Småbiter av naboknoklene som ble med i utsnittet: klynger av streker som ligger for seg selv og er under to prosent av tegningen. */
 function dropStrays(plate) {
-  const items = ['main', 'inner', 'shade'].flatMap((key) => plate[key].map((line) => {
+  const items = ['main', 'inner', 'twigs', 'shade'].flatMap((key) => plate[key].map((line) => {
     const [xs, ys] = [line.map((q) => q[0]), line.map((q) => q[1])];
     const size = line.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) : 0), 0);
     return { key, line, size, box: [Math.min(...xs) - 8, Math.min(...ys) - 8, Math.max(...xs) + 8, Math.max(...ys) + 8], group: -1 };
@@ -39,7 +39,7 @@ function dropStrays(plate) {
     sizes.push(sum);
   }
   const least = sizes.reduce((s, v) => s + v, 0) * 0.02;
-  for (const key of ['main', 'inner', 'shade']) plate[key] = items.filter((q) => q.key === key && sizes[q.group] >= least).map((q) => q.line);
+  for (const key of ['main', 'inner', 'twigs', 'shade']) plate[key] = items.filter((q) => q.key === key && sizes[q.group] >= least).map((q) => q.line);
 }
 
 /** Plansjen som punktlister, hele eller én del. Fjær og stein hører bare til hele skjelettet. Deler som mangler, gir hele skjelettet. */

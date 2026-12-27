@@ -50,23 +50,35 @@ def run(k,low=62,high=95,size=61):
     segs=[]
     for p in T.join_straight(T.skeleton_paths(ink)):
         q=np.array([(x,y) for y,x in p],float)
-        if len(q)<2 or L(q)<12:continue
+        if len(q)<2 or L(q)<3:continue
         iw=np.median(wid[q[:,1].astype(int).clip(0,h*S-1),q[:,0].astype(int).clip(0,w*S-1)])
         if len(q)>9:
             for i in(0,1):q[3:-3,i]=np.convolve(q[:,i],np.ones(7)/7,'valid')
         segs.append((q,iw,np.mean(od[q[:,1].astype(int).clip(0,h*S-1),q[:,0].astype(int).clip(0,w*S-1)]<22)))
     from scipy.spatial import cKDTree
+    # Fylte flekker tegnes som omriss, og strekene som går inn i dem, møter omrisset
+    rim=[measure.approximate_polygon(c[:,::-1],1) for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float),1.5),.5) if len(c)>40]
+    n0=len(segs);met,_=T.meet([measure.approximate_polygon(q,1).astype(float) for q,*_ in segs]+rim,T.ink_hat(big,False,size),low,snap=6,gap=32,cone=.5,proof=.5)
+    # Hvor mange løse ender hver strek har
+    dense=lambda q:np.vstack([np.linspace(u,v,max(2,int(np.hypot(*(v-u))/2))) for u,v in zip(q,q[1:])])
+    pts=[dense(q) for q in met];own=np.concatenate([np.full(len(q),i) for i,q in enumerate(pts)]);tree=cKDTree(np.vstack(pts))
+    loose=np.zeros(len(met),int)
+    for i,q in enumerate(met):
+        for e in(q[0],q[-1]):
+            at={own[j] for j in tree.query_ball_point(e,3)}-{i};loose[i]+=not at
+    twig=[]
     mid=np.array([q[len(q)//2] for q,*_ in segs]);di=np.array([(q[-1]-q[0])/max(1,np.hypot(*(q[-1]-q[0]))) for q,*_ in segs]);le=np.array([L(q) for q,*_ in segs]);ch=np.array([np.hypot(*(q[-1]-q[0])) for q,*_ in segs])
     tr=cKDTree(mid)
     for i,(q,iw,edge) in enumerate(segs):
-        near=[j for j in tr.query_ball_point(mid[i],42) if j!=i and abs(di[i]@di[j])>.93 and abs((mid[j]-mid[i])@np.array([-di[i][1],di[i][0]]))>5 and le[j]<200]
-        r=measure.approximate_polygon(q,1)
-        if edge>.6 and le[i]>24:main.append(r)
-        elif le[i]<170 and ch[i]>.9*le[i] and len(near)>=2 and iw<11:shade.append(r)
+        near=[j for j in tr.query_ball_point(mid[i],42) if j!=i and abs(di[i]@di[j])>.93 and abs((mid[j]-mid[i])@np.array([-di[i][1],di[i][0]]))>5 and 12<=le[j]<200]
+        r=met[i]
+        if le[i]<12 and loose[i]:continue
+        if edge>.6:main.append(r)
+        elif 12<=le[i]<170 and ch[i]>.9*le[i] and len(near)>=2 and iw<11:shade.append(r)
         elif iw>=7.5 or le[i]>260:main.append(r)
+        elif le[i]<90 and loose[i]:twig.append(r)
         else:inner.append(r)
-    for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float),1.5),.5):
-        if len(c)>40:inner.append(measure.approximate_polygon(c[:,::-1],1))
+    inner+=met[n0:]
     # Flatene mellom strekene: hver knokkel, eller del av en knokkel, som strekene lukker inne
     free=(ndi.distance_transform_edt(~wall)>3)&(od>16);lab,n=ndi.label(free);out=0
     cells=[]
@@ -77,7 +89,7 @@ def run(k,low=62,high=95,size=61):
         m=ndi.binary_dilation(m,iterations=5)
         c=max(measure.find_contours(m.astype(float),.5),key=len);c=measure.approximate_polygon(c[:,::-1]+[sl[1].start-8,sl[0].start-8],2)
         if len(c)>3:cells.append(c)
-    D=dict(main=main,inner=inner,shade=shade,cells=cells)
+    D=dict(main=main,inner=inner,twigs=twig,shade=shade,cells=cells)
     fl=lambda q:np.round(q).astype(int).flatten().tolist()
     js=[f'// core/skeletonPlates/{k}.js',{'triceratops':'// Triceratops prorsus, plansje LXXI','stegosaurus':'// Stegosaurus ungulatus, plansje LII'}[k]+' i O. C. Marsh: «The Dinosaurs of North America» (1896, fri for opphavsrett).','// Laget av tools/trace_marsh.py. Mål i halve bildepunkter i skannet. Hver linje er [x, y, x, y, …].','','export default {',f'  w: {w*S},',f'  h: {h*S},','  parts: '+json.dumps({a:fl(np.array(b)*S) for a,b in PARTS[k].items()},separators=(',',':'))+',']
     for key,v in D.items():

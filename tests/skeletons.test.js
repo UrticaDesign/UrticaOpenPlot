@@ -158,3 +158,23 @@ test('dyrene med plansje er sporet, delene er utsnitt, lyset kan flyttes, og gam
   assert.equal(gen.upgradeParams({ species: 'archaeopteryx' }).look, 'built');
   assert.equal(gen.upgradeParams({ species: 'archaeopteryx', look: 'plate' }).look, 'plate');
 });
+
+test('strekene i kobberstikkene møtes, ende mot ende eller ende mot strek', async () => {
+  const { skeletonPlate } = await import('../core/skeletonPlates.js');
+  for (const kind of ['triceratops', 'stegosaurus']) {
+    const plate = skeletonPlate(kind);
+    const all = [...plate.main, ...plate.inner, ...plate.shade, ...plate.twigs];
+    const near = ([x, y], line) => line.some((b, i) => {
+      if (!i) return false;
+      const a = line[i - 1];
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y) < 4;
+    });
+    const boxes = all.map((l) => [Math.min(...l.map((q) => q[0])) - 4, Math.min(...l.map((q) => q[1])) - 4, Math.max(...l.map((q) => q[0])) + 4, Math.max(...l.map((q) => q[1])) + 4]);
+    const meets = (e, own) => all.some((l, i) => l !== own && e[0] > boxes[i][0] && e[1] > boxes[i][1] && e[0] < boxes[i][2] && e[1] < boxes[i][3] && near(e, l));
+    const ends = plate.main.flatMap((l) => [[l[0], l], [l.at(-1), l]]);
+    const met = ends.filter(([e, l]) => meets(e, l)).length / ends.length;
+    assert.ok(met > 0.93, `${kind}: ${met.toFixed(3)}`);
+  }
+});

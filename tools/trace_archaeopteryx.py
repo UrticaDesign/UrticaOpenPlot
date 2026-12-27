@@ -151,6 +151,10 @@ print({k:(len(v),sum(len(q) for q in v)) for k,v in dict(rings=rings,shade=shade
 from skimage.measure import approximate_polygon
 import trace_feathers as TF
 feath=TF.merge(TF.feathers(np.asarray(im.convert('L')).astype(np.float32)),feath)
+# Ribbein og fjærstreker møter hverandre og knoklene, ende mot ende eller ende mot strek, når gapet er lite
+ones=np.full((int(H)+1,int(W)+1),99.);fl_=lambda l:[np.asarray(q,float) for q in l]
+bony,_=T.meet(fl_(ribs)+fl_(rings)+fl_(inner),ones,1,snap=6,gap=16,cone=.7);ribs=bony[:len(ribs)];inner=bony[len(ribs)+len(rings):]
+soft,_=T.meet(fl_(feath)+fl_(rings),ones,1,snap=6,gap=16,cone=.85);feath=soft[:len(feath)]
 d=dict(rings=rings,shade=shade,inner=inner,ribs=ribs,feath=feath,stone=stone,W=W,H=H)
 def flat(ls,tol=.7,least=2):
     o=[]

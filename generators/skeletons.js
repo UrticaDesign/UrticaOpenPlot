@@ -175,14 +175,16 @@ function plateMake(p, b, { alone }) {
     const bones = [...drawn, ...placed(cellsWithHoles(plate.cells))];
     for (const { ring, holes } of drawn) out.main.push(ring, ...holes.filter((h) => length(h) >= least * 2));
     put('main', plate.ribs);
-    put('main', plate.main, 0.35); // Omrisset i et kobberstikk er delt i korte biter der skyggestrekene møter det
-    if (level > 1) put('fine', plate.inner, level === 2 ? 2.5 : 0.35);
+    // Strekene i et kobberstikk er delt der de møtes. Korte biter må være med, ellers blir det hull i linjene.
+    put('main', plate.main, JOINT);
+    if (level > 1) put('fine', plate.inner, plate.main.length ? JOINT : level === 2 ? 2.5 : 0.35);
+    if (level > 2) put('fine', plate.twigs, 0.35);
     put('plume', plate.plume, level === 1 ? 4 : 0.8);
     put('stone', plate.stone, level === 1 ? 4 : 0.8);
     if (lit && !ownLight) {
       // Strekene i plansjens skygge står tett. Avstanden i mm bestemmer hvor mange som blir med.
       const step = Math.max(1, Math.round((p.shadeSpacingMm * (level === 1 ? 2 : 1) * 100) / Math.max(20, p.shadePct) / (PLATE_HATCH[p.species] * k)));
-      put('shadow', plate.shade.filter((_, j) => j % step === 0), 0.3);
+      put('shadow', plate.shade.filter((_, j) => j % step === 0), 0.2);
     } else if (tone > 0.02) {
       const rng = createRng(500 + i);
       for (const { ring, holes } of bones) out.shadow.push(...cutAway(edgeShade(ring, { light, spacing: p.shadeSpacingMm * (level === 1 ? 2 : 1), tone, rng }), holes.map((h) => ({ ring: h }))));
@@ -192,6 +194,7 @@ function plateMake(p, b, { alone }) {
   });
   return out;
 }
+const JOINT = 0.08; // mm. Den korteste biten som holder to streker sammen
 const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12 }; // Avstanden mellom skyggestrekene i plansjens egne mål
 
 /** Eldre oppsett ble tegnet før plansjene kom, og skal se ut som før. */
