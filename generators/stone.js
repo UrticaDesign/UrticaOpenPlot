@@ -77,7 +77,7 @@ export const meta = {
     { type: 'heading', label: 'Lese steinen i fotoet' },
     { key: 'readAs', label: 'Tegn det som er lest, som', type: 'select', options: ['bands', 'flow', 'veins', 'cells'], labels: { bands: 'Grensene mellom lyst og mørkt', flow: 'Strømlinjer langs lagene', veins: 'Årer, som enkle streker', cells: 'Steiner, som lukkede former' }, default: 'bands', showIf: photo },
     { key: 'flowMm', label: 'Avstand mellom strømlinjene (mm)', type: 'range', min: 0.8, max: 12, step: 0.1, default: 3, showIf: (p) => photo(p) && p.readAs === 'flow' },
-    { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
+    { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, showIf: photo },
     { key: 'tone', label: 'Linjene er', type: 'select', options: ['auto', 'light', 'dark'], labels: { auto: 'Finn det ut av bildet', light: 'Lysere enn resten', dark: 'Mørkere enn resten' }, default: 'auto', showIf: lined },
     { key: 'area', label: 'Bildet viser', type: 'select', options: ['auto', 'subject', 'whole'], labels: { auto: 'Finn det ut av bildet', subject: 'Hele motivet mot en bakgrunn', whole: 'Et nærbilde uten bakgrunn' }, default: 'whole', showIf: lined },

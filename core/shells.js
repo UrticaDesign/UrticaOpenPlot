@@ -211,7 +211,8 @@ function snail(spec, { ribs, lines, level, mm, gap, age, fat, wobble, worn, view
   const count = (per) => Math.max(1, Math.round(per * span));
   if (folds) out.ribs.push(...rule(Array.from({ length: count(folds) }, (_, i) => U((i + (spec.blade ? 0 : 0.5)) / folds)).filter((u) => u > 0 && u < 1), 'v', { ...lineV, to: (spec.blade ? v1 : deg(spec.knobs ? 20 : 45)) / TAU }));
   const per = Math.round(lines * (spec.blade ? 0.8 : 1.4));
-  if (level > 1) out.growth.push(...rule(Array.from({ length: count(per) }, (_, i) => U((i + 0.5) / per)).filter((u) => u > 0.01 && u < 0.995), 'v', lineV));
+  // Uten fine ribber skiller tettheten av vekstlinjer nivå 2 fra nivå 3
+  if (level > 1) out.growth.push(...rule(Array.from({ length: count(per) }, (_, i) => U((i + 0.5) / per)).filter((u, i) => u > 0.01 && u < 0.995 && (cords || level > 2 || i % 2 === 0)), 'v', lineV));
   if (cords && level > 2) out.ribs.push(...rule(Array.from({ length: Math.round(cords * (level > 3 ? 1.6 : 1)) }, (_, i, a) => mix(v0, v1 * 0.86, (i + 0.6) / (cords * (level > 3 ? 1.6 : 1)))/ TAU), 'u', { n: surface.nu * 2 }));
   if (!cords && level > 3) out.fine.push(...rule(Array.from({ length: 14 }, (_, i) => mix(v0, v1 * 0.8, (i + 0.5) / 14) / TAU), 'u', { n: surface.nu * 2 }));
   if (marks === 'bands') out.marks.push(...[0.2, 0.42, 0.62].flatMap((c) => rule([0, 1, 2, 3].map((i) => mix(v0, v1 * 0.85, c + i * 0.022) / TAU), 'u', { n: surface.nu * 2 })));

@@ -84,7 +84,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 
 ### Juster med glidebryterne {#glidebrytere}
 
-- Glidebryterne går fra lite til venstre til mye til høyre.
+- Glidebryterne har det fine, detaljerte og de lave tallene til venstre, og det grove, enkle og de høye tallene til høyre. Der tallet er et antall, for eksempel linjer eller punkter, er det få til venstre og mange til høyre.
 - Trykk på tallet for å skrive inn en verdi. Den kan også ligge utenfor området til glidebryteren.
 - ⚠ under en innstilling betyr at verdien gjør beregningen tung.
 - ☆ ved en innstilling samler den under [[★ Favoritter]].
@@ -183,7 +183,7 @@ Et foto kan bli en presis strektegning med løse farger under, ett lag per farge
 
 | Du vil ha | Endre dette |
 |---|---|
-| Flere eller færre detaljer i streken | [[Hvor mange detaljer]] og [[Fineste detalj (grov ← → fin; mm)]] |
+| Flere eller færre detaljer i streken | [[Detaljer (mange ← → få)|short]] og [[Fineste detalj (fin ← → grov; mm)]] |
 | Løsere eller strammere farge | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Tettere farge | [[Avstand mellom strøkene (mm)]] |
 | Farge som ligger litt ved siden av streken | [[Forskyv fargen sidelengs (mm)]] |
@@ -266,7 +266,7 @@ Algoritmen tegner området på nytt i samme stil som resten. Still inn [[Større
 [[gen:charcoalGuide]] gjør et bilde om til tynne blyantstreker. Hver strek står for en tykk kullstrek som du tegner over for hånd. Tallet ved streken er tonen: 1 er lysest, og det høyeste er mørkest.
 
 1. Prøv kullstiften på et løst ark, og still [[Bredeste kullstrek (mm)|short]] og [[Smaleste kullstrek (mm)|short]] etter det du måler.
-2. Velg [[Antall toner eller farger]]. Med [[Fargede kritt (farger fra bildet)]] er hvert tall en farge. Med [[Detaljer fra bildet (få ← → mange)|short]] velger du hvor mye av øyne, kanter og mønster som blir med. Flere detaljer gir flere små streker.
+2. Velg [[Antall toner eller farger]]. Med [[Fargede kritt (farger fra bildet)]] er hvert tall en farge. Med [[Detaljer fra bildet (mange ← → få)|short]] velger du hvor mye av øyne, kanter og mønster som blir med. Flere detaljer gir flere små streker.
 3. Velg [[Antall grupper]]. De minste strekene kommer først, og strekene i en gruppe ligger så langt fra hverandre som det er plass til. Listen i panelet viser avstanden. Flere grupper gir mer luft.
 4. Bytt mellom [[● Kulltegningen]], [[✎ Strekene under]] og [[◐ Begge]] under tegningen. Trykk [[▶ Tur for tur]] for å se hvordan dere bytter på.
 5. Last ned SVG. Hver gruppe er et eget lag. Plott lag 1, fyll strekene med kull, og plott neste lag på samme ark. La arket ligge fast til alle gruppene er ferdige.
@@ -281,11 +281,11 @@ Kullet vises bare på skjermen. Filen har bare blyantstrekene. [[Pause før hver
 2. Still [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så mørke områder ikke blir for tette, og [[Største avstand mellom linjene, i lyse områder (mm)|short]] så lyse områder også får linjer.
 3. Velg under [[Trådene går]] om trådene mellom fargeklattene skal følge konturene, gå skjult under mørkere farger eller ta korteste vei.
 4. Trykk [[🧵 Tråder]] under tegningen for å se trådene stiplet, med lengde. Trykk på en tråd for å velge den, eller dra den dit den skal gå. Du kan også koble den til en annen klatt eller fjerne den.
-5. Vil du ha med mer av bildet, trykk «Fine detaljer» eller «Svært fine detaljer» øverst i innstillingene. Juster deretter med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] og [[Detalj (fin ← → grov; mm per rute)|short]]. Fine detaljer gir mye mer strek, så bruk en tynn penn og regn med lengre plottetid.
+5. Vil du ha med mer av bildet, trykk «Fine detaljer» eller «Svært fine detaljer» øverst i innstillingene. Juster deretter med [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] og [[Detalj (fin ← → grov; mm per rute)|short]]. Fine detaljer gir mye mer strek, så bruk en tynn penn og regn med lengre plottetid.
 
 Panelet viser om hvert lag er én sammenhengende linje. Resultatet lastes ned som SVG. Vil du ha hele bildet som én linje uten kryssinger, bruk [[gen:tspArt]].
 
-I [[gen:tspArt]] bestemmer [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]] hvor tett linjen ligger. Omtrent 1,5 ganger pennens bredde passer ofte. [[Tydelige kanter og detaljer]] får fram øyne og konturer. Med [[✚ Forsterk]] og [[− Demp]] øverst i innstillingene maler du deler av tegningen sterkere eller svakere. Resten beholder tettheten sin.
+I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hvor tett linjen ligger. Omtrent 1,5 ganger pennens bredde passer ofte. [[Kanter og detaljer (tydelige ← → som ellers)|short]] får fram øyne og konturer. Med [[✚ Forsterk]] og [[− Demp]] øverst i innstillingene maler du deler av tegningen sterkere eller svakere. Resten beholder tettheten sin.
 
 ## Kart og turer {#kart}
 

@@ -84,7 +84,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 
 ### Justera med reglagen {#glidebrytere}
 
-- Reglagen går från lite till vänster till mycket till höger.
+- Reglagen har det fina, detaljerade och de låga talen till vänster, och det grova, enkla och de höga talen till höger. Där talet är ett antal, till exempel linjer eller punkter, är det få till vänster och många till höger.
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
@@ -183,7 +183,7 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 
 | Du vill ha | Ändra detta |
 |---|---|
-| Fler eller färre detaljer i strecket | [[Hvor mange detaljer]] och [[Fineste detalj (grov ← → fin; mm)]] |
+| Fler eller färre detaljer i strecket | [[Detaljer (mange ← → få)|short]] och [[Fineste detalj (fin ← → grov; mm)]] |
 | Lösare eller stramare färg | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Tätare färg | [[Avstand mellom strøkene (mm)]] |
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
@@ -266,7 +266,7 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 [[gen:charcoalGuide]] gör om en bild till tunna blyertsstreck. Varje streck står för ett tjockt kolstreck som du ritar över för hand. Siffran vid strecket är tonen: 1 är ljusast, och den högsta är mörkast.
 
 1. Prova kolstiftet på ett löst ark, och ställ in [[Bredeste kullstrek (mm)|short]] och [[Smaleste kullstrek (mm)|short]] efter det du mäter.
-2. Välj [[Antall toner eller farger]]. Med [[Fargede kritt (farger fra bildet)]] är varje siffra en färg. Med [[Detaljer fra bildet (få ← → mange)|short]] väljer du hur mycket av ögon, kanter och mönster som kommer med. Fler detaljer ger fler små streck.
+2. Välj [[Antall toner eller farger]]. Med [[Fargede kritt (farger fra bildet)]] är varje siffra en färg. Med [[Detaljer fra bildet (mange ← → få)|short]] väljer du hur mycket av ögon, kanter och mönster som kommer med. Fler detaljer ger fler små streck.
 3. Välj [[Antall grupper]]. De minsta strecken kommer först, och strecken i en grupp ligger så långt från varandra som det finns plats för. Listan i panelen visar avståndet. Fler grupper ger mer luft.
 4. Växla mellan [[● Kulltegningen]], [[✎ Strekene under]] och [[◐ Begge]] under teckningen. Tryck [[▶ Tur for tur]] för att se hur ni turas om.
 5. Ladda ner SVG. Varje grupp är ett eget lager. Plotta lager 1, fyll strecken med kol, och plotta nästa lager på samma ark. Låt arket ligga fast tills alla grupper är klara.
@@ -281,11 +281,11 @@ Kolet visas bara på skärmen. Filen har bara blyertsstrecken. [[Pause før hver
 2. Ställ in [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så att mörka områden inte blir för täta, och [[Største avstand mellom linjene, i lyse områder (mm)|short]] så att även ljusa områden får linjer.
 3. Välj under [[Trådene går]] om trådarna mellan färgfläckarna ska följa konturerna, gå dolda under mörkare färger eller ta den kortaste vägen.
 4. Tryck på [[🧵 Tråder]] under teckningen för att se trådarna streckade, med längd. Tryck på en tråd för att välja den, eller dra den dit den ska gå. Du kan också koppla den till en annan fläck eller ta bort den.
-5. Vill du ha med mer av bilden, tryck på ”Fina detaljer” eller ”Mycket fina detaljer” överst i inställningarna. Justera sedan med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] och [[Detalj (fin ← → grov; mm per rute)|short]]. Fina detaljer ger mycket mer streck, så använd en tunn penna och räkna med längre plottningstid.
+5. Vill du ha med mer av bilden, tryck på ”Fina detaljer” eller ”Mycket fina detaljer” överst i inställningarna. Justera sedan med [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] och [[Detalj (fin ← → grov; mm per rute)|short]]. Fina detaljer ger mycket mer streck, så använd en tunn penna och räkna med längre plottningstid.
 
 Panelen visar om varje lager är en sammanhängande linje. Resultatet laddas ner som SVG. Vill du ha hela bilden som en linje utan korsningar, använd [[gen:tspArt]].
 
-I [[gen:tspArt]] bestämmer [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Tydelige kanter og detaljer]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
+I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
 
 ## Kartor och turer {#kart}
 

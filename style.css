@@ -448,10 +448,6 @@ details.explain > .gen-desc { font-size: 13.5px; line-height: 1.45; }
 #stage-tools.has-image .line-tools .line-done { display: none; }
 #stage-tools[data-tool='erase-lines'] .brush-tools,
 #stage-tools[data-tool='erase-whole'] .brush-tools { display: flex; }
-/* Snudd glidebryter (lav verdi = mer): fyllingen går fra høyre */
-input[type='range'].reversed::-webkit-slider-runnable-track {
-  background: linear-gradient(to left, var(--accent) 0 var(--fill), var(--track) var(--fill) 100%);
-}
 /* Angre, gjør om og nullstill alt øverst */
 .history-actions { display: flex; gap: 6px; margin-left: auto; margin-right: 12px; }
 .history-actions button { padding: 6px 10px; }

@@ -84,7 +84,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 
 ### Mit den Reglern anpassen {#glidebrytere}
 
-- Die Regler gehen von wenig (links) bis viel (rechts).
+- Bei den Reglern liegen das Feine, Detaillierte und die niedrigen Zahlen links, das Grobe, Einfache und die hohen Zahlen rechts. Ist die Zahl eine Anzahl, zum Beispiel Linien oder Punkte, sind es links wenige und rechts viele.
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
@@ -183,7 +183,7 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 
 | Du möchtest | Ändere das |
 |---|---|
-| Mehr oder weniger Details im Strich | [[Hvor mange detaljer]] und [[Fineste detalj (grov ← → fin; mm)]] |
+| Mehr oder weniger Details im Strich | [[Detaljer (mange ← → få)|short]] und [[Fineste detalj (fin ← → grov; mm)]] |
 | Lockerere oder strengere Farbe | [[Hvor løst det fargelegges (presist ← → løst)]] |
 | Dichtere Farbe | [[Avstand mellom strøkene (mm)]] |
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
@@ -266,7 +266,7 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 [[gen:charcoalGuide]] macht aus einem Bild dünne Bleistiftstriche. Jeder Strich steht für einen dicken Kohlestrich, den du von Hand darüber zeichnest. Die Zahl am Strich ist der Ton: 1 ist der hellste, und der höchste ist der dunkelste.
 
 1. Probiere den Kohlestift auf einem losen Blatt aus, und stelle [[Bredeste kullstrek (mm)|short]] und [[Smaleste kullstrek (mm)|short]] nach deiner Messung ein.
-2. Wähle [[Antall toner eller farger]]. Mit [[Fargede kritt (farger fra bildet)]] ist jede Zahl eine Farbe. Mit [[Detaljer fra bildet (få ← → mange)|short]] wählst du, wie viel von Augen, Kanten und Mustern dabei ist. Mehr Details ergeben mehr kleine Striche.
+2. Wähle [[Antall toner eller farger]]. Mit [[Fargede kritt (farger fra bildet)]] ist jede Zahl eine Farbe. Mit [[Detaljer fra bildet (mange ← → få)|short]] wählst du, wie viel von Augen, Kanten und Mustern dabei ist. Mehr Details ergeben mehr kleine Striche.
 3. Wähle [[Antall grupper]]. Die kleinsten Striche kommen zuerst, und die Striche einer Gruppe liegen so weit auseinander, wie Platz ist. Die Liste im Panel zeigt den Abstand. Mehr Gruppen ergeben mehr Luft.
 4. Wechsle unter der Zeichnung zwischen [[● Kulltegningen]], [[✎ Strekene under]] und [[◐ Begge]]. Drücke [[▶ Tur for tur]], um zu sehen, wie ihr euch abwechselt.
 5. Lade die SVG herunter. Jede Gruppe ist eine eigene Ebene. Plotte Ebene 1, fülle die Striche mit Kohle, und plotte die nächste Ebene auf demselben Blatt. Lass das Blatt fest liegen, bis alle Gruppen fertig sind.
@@ -281,11 +281,11 @@ Die Kohle erscheint nur auf dem Bildschirm. Die Datei enthält nur die Bleistift
 2. Stelle [[Minste avstand mellom linjene, i mørke områder (mm)|short]] so ein, dass dunkle Bereiche nicht zu dicht werden, und [[Største avstand mellom linjene, i lyse områder (mm)|short]] so, dass auch helle Bereiche Linien bekommen.
 3. Wähle unter [[Trådene går]], ob die Fäden zwischen den Farbflecken den Konturen folgen, versteckt unter dunkleren Farben laufen oder den kürzesten Weg nehmen sollen.
 4. Drücke unter der Zeichnung auf [[🧵 Tråder]], um die Fäden gestrichelt und mit Länge zu sehen. Drücke auf einen Faden, um ihn auszuwählen, oder ziehe ihn dorthin, wo er verlaufen soll. Du kannst ihn auch mit einem anderen Fleck verbinden oder entfernen.
-5. Soll mehr vom Bild erscheinen, drücke oben in den Einstellungen auf „Feine Details“ oder „Sehr feine Details“. Passe dann [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] und [[Detalj (fin ← → grov; mm per rute)|short]] an. Feine Details bedeuten viel mehr Linie, also nimm einen dünnen Stift und rechne mit längerer Plotzeit.
+5. Soll mehr vom Bild erscheinen, drücke oben in den Einstellungen auf „Feine Details“ oder „Sehr feine Details“. Passe dann [[Fine streker fra bildet (alle ← → ingen)|short]], [[Linjene følger lys og skygge i klatten]] und [[Detalj (fin ← → grov; mm per rute)|short]] an. Feine Details bedeuten viel mehr Linie, also nimm einen dünnen Stift und rechne mit längerer Plotzeit.
 
 Das Panel zeigt, ob jede Ebene eine zusammenhängende Linie ist. Das Ergebnis wird als SVG heruntergeladen. Möchtest du das ganze Bild als eine Linie ohne Kreuzungen, nimm [[gen:tspArt]].
 
-In [[gen:tspArt]] bestimmt [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Tydelige kanter og detaljer]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
+In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
 
 ## Karten und Touren {#kart}
 
