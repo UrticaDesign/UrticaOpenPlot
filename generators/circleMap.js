@@ -23,7 +23,7 @@ export const meta = {
     { key: 'subtitle', label: 'Tekst nederst', type: 'select', options: ['coords', 'custom', 'none'], labels: { coords: 'Koordinatene', custom: 'Egen tekst', none: 'Ingen' }, default: 'coords' },
     { key: 'subtitleText', label: 'Egen tekst nederst', type: 'text', default: '', showIf: { subtitle: 'custom' } },
     { key: 'textSizeMm', label: 'Tekststørrelse (mm)', type: 'range', min: 3, max: 20, step: 0.5, default: 7 },
-    { key: 'content', label: 'Innhold', type: 'select', options: ['auto', 'streets', 'contours', 'both'], labels: { auto: 'Gater hvis kartdata finnes, ellers høydekoter', streets: 'Gater og vann', contours: 'Høydekoter og strand', both: 'Begge' }, default: 'auto' },
+    { key: 'content', noRandom: true, label: 'Innhold', type: 'select', options: ['auto', 'streets', 'contours', 'both'], labels: { auto: 'Gater hvis kartdata finnes, ellers høydekoter', streets: 'Gater og vann', contours: 'Høydekoter og strand', both: 'Begge' }, default: 'auto' },
     { key: 'contourCount', label: 'Høydekoter: omtrent antall', type: 'range', min: 4, max: 60, step: 1, default: 20 },
     { key: 'seaHatchMm', label: 'Hav skravert (mm mellom, 0 = av)', type: 'range', min: 0, max: 5, step: 0.1, default: 1.5 },
     { key: 'rings', label: 'Avstandsringer (km mellom, 0 = av)', type: 'range', min: 0, max: 10, step: 0.25, default: 0 },
