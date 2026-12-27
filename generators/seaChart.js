@@ -18,6 +18,7 @@ export const meta = {
   name: 'Sjøkart med dybdekurver',
   category: 'Kart (Skandinavia)',
   usesMap: true,
+  usesDepths: true,
   needs: ['dem'],
   params: [
     { key: 'depthSet', label: 'Dybdekurver', type: 'select', options: ['chart', 'even'], labels: { chart: 'Som på sjøkart (2, 5, 10, 20, 50 … m)', even: 'Jevne steg' }, default: 'chart', help: 'Havdybder finnes i høydedataene for mange av kystområdene i kartlisten. Der dataene ikke har havbunnen (for eksempel i fjordene), vises bare strandlinjen.' },

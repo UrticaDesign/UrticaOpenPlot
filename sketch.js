@@ -1315,6 +1315,13 @@ function demCovers(dem, lat, lon) {
   return px >= dem.x0 && px < dem.x0 + dem.w && py >= dem.y0 && py < dem.y0 + dem.h;
 }
 
+/** Dekker høydemodellen hele sirkelen rundt (lat, lon)? */
+const demReaches = (dem, lat, lon, radiusKm) => {
+  const dLat = radiusKm / 110.54;
+  const dLon = radiusKm / (111.32 * Math.cos((lat * Math.PI) / 180));
+  return demCovers(dem, lat + dLat, lon - dLon) && demCovers(dem, lat - dLat, lon + dLon);
+};
+
 /**
  * Et ferdig område som dekker kartet rundt (lat, lon): brukes når et eget område ikke kan hentes fra nettet.
  * Midtpunktet og halve radien rundt må være dekket. Ellers ville kartet stoppe midt på arket uten beskjed.
@@ -1330,7 +1337,7 @@ const presetCovering = (lat, lon) => {
 function mapRadiusKm() {
   const g = state.globals;
   if (g.scaleMode !== 'scale') return g.radiusKm;
-  const b = result?.paper?.boundsMm || { w: 170, h: 257 };
+  const b = result?.mapFrame?.boundsMm || result?.paper?.boundsMm || { w: 170, h: 257 };
   return Math.max(0.3, Math.min(40, (Math.min(b.w, b.h) / 2) * Number(g.scaleDenominator) / 1e6));
 }
 
@@ -1355,9 +1362,15 @@ async function ensureMapData() {
     let failed = false;
     let extra = {};
     if (!preset && liveMap) {
-      ({ dem, ways, name } = liveMap);
+      ({ dem, ways, name, extra = {} } = liveMap);
     } else {
       const base = preset || presetCovering(g.mapLat, g.mapLon);
+      // Et lagret oppsett eller en ny økt med et eget område: kartdataene hentes én gang av seg selv
+      const spot = `${g.mapLat},${g.mapLon}`;
+      if (!base && !mapFile && spot !== autoMapSpot) {
+        autoMapSpot = spot;
+        setTimeout(() => state.globals.mapPreset === 'custom' && !liveMap && !mapFile && fetchLiveMap(), 0);
+      }
       if (base) {
         mapStatus(`Laster kartdata for ${base.name} …`);
         try {
@@ -1392,7 +1405,7 @@ async function ensureMapData() {
         failed = false;
         if (mapNotice === MAP_OFFLINE) mapNotice = '';
       }
-      if (!preset && mapFile.name) name = mapFile.name;
+      if (!preset && !liveMap && mapFile.name) name = mapFile.name;
     }
     if (mapKey() === key) mapData = { id: key, name, dem, ways, ...extra, ...(mapFile?.names?.length ? { names: mapFile.names } : {}), tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], fileSources: mapFile?.sources || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
   })();
@@ -1487,8 +1500,11 @@ function renderStageNotice() {
   el.hidden = !text;
 }
 
-/** Henter høydedata og OpenStreetMap for et eget område (krever nett utenfor testsiden). */
+/** Henter høydedata, veier, vann, natur og navn for et eget område (krever nett). */
+let liveMapTurn = 0;
+let autoMapSpot = '';
 async function fetchLiveMap(name = '') {
+  const turn = ++liveMapTurn;
   const g = state.globals;
   const lat = g.mapLat;
   const lon = g.mapLon;
@@ -1496,25 +1512,43 @@ async function fetchLiveMap(name = '') {
   mapNotice = '';
   mapStatus('Henter høydedata og kartdata …');
   const [demRes, osmRes] = await Promise.allSettled([fetchDem(lat, lon, r), fetchOsm(lat, lon, r)]);
+  if (turn !== liveMapTurn) return; // brukeren har valgt noe annet imens
   const dem = demRes.status === 'fulfilled' ? demRes.value : null;
-  const ways = osmRes.status === 'fulfilled' ? osmRes.value : [];
+  const { ways = [], ...extra } = osmRes.status === 'fulfilled' ? osmRes.value : {};
   if (!dem && osmRes.status !== 'fulfilled') {
     const fallback = presetCovering(lat, lon);
     mapNotice =
-      'Henting fra nettet er blokkert her. På testsiden virker de ferdige områdene og kartfiler du laster opp' +
+      'Kartdata kunne ikke hentes. Sjekk at maskinen er på nett, og prøv igjen. Uten nett kan du laste opp din egen kartfil' +
       (fallback ? ` (høydedata fra «${fallback.name}» brukes).` : '.');
     liveMap = null;
   } else {
     if (!dem) mapNotice = `Høydedata kunne ikke hentes (${demRes.reason?.message || 'feil'}).`;
     else if (osmRes.status !== 'fulfilled' && mapNeeds().has('osm')) mapNotice = `Gatedata kunne ikke hentes (${osmRes.reason?.message || 'feil'}).`;
-    liveMap = { key: `${lat.toFixed(4)},${lon.toFixed(4)},${r.toFixed(2)}`, dem, ways, name: name || liveMap?.name || '' };
+    liveMap = { key: `${lat.toFixed(4)},${lon.toFixed(4)},${r.toFixed(2)}`, radiusKm: r, dem, ways, extra, name: name || g.mapPlaceName || '' };
   }
   setGlobal('mapPreset', 'custom');
   mapData = null;
   scheduleRecompute();
 }
 
+/** Flyttes et eget område ut av det som er hentet, hentes nye kartdata av seg selv når brukeren har sluttet å dra. */
+let autoMapTimer = null;
+function queueLiveMap() {
+  clearTimeout(autoMapTimer);
+  const g = state.globals;
+  if (mapFile) return;
+  const live = g.mapPreset === 'custom' && liveMap;
+  if (live ? live.dem && mapRadiusKm() > live.radiusKm / 3 && demReaches(live.dem, g.mapLat, g.mapLon, mapRadiusKm()) : presetCovering(g.mapLat, g.mapLon)) return;
+  autoMapTimer = setTimeout(() => {
+    if (mapFile) return;
+    // Et helt annet sted skal ikke hete det samme som det forrige
+    if (live && !(live.dem && demCovers(live.dem, state.globals.mapLat, state.globals.mapLon))) setGlobal('mapPlaceName', '');
+    fetchLiveMap();
+  }, 1200);
+}
+
 function goToPlace(r) {
+  clearTimeout(autoMapTimer);
   mapNotice = '';
   document.getElementById('map-results').innerHTML = '';
   if (r.preset) {
@@ -1531,7 +1565,9 @@ function goToPlace(r) {
   }
   setGlobal('scaleMode', 'radius');
   liveMap = null;
-  fetchLiveMap(r.name);
+  const place = r.name.split(',')[0].trim();
+  setGlobal('mapPlaceName', place);
+  fetchLiveMap(place);
 }
 
 async function searchMap() {
@@ -1546,7 +1582,7 @@ async function searchMap() {
     results.push(...(await searchPlace(q)));
     mapNotice = '';
   } catch {
-    mapNotice = results.length ? '' : 'Stedssøk er blokkert her. Velg et ferdig område, skriv inn koordinater, eller last opp en kartfil.';
+    mapNotice = results.length ? '' : 'Stedssøket svarte ikke. Sjekk at maskinen er på nett, og prøv igjen. Koordinater kan også skrives inn under «Målestokk, form og pynt».';
   }
   for (const r of results) {
     const b = document.createElement('button');
@@ -1567,12 +1603,17 @@ async function handleMapFiles(files) {
     const f = await readMapFiles(files);
     mapFile = { id: `${files[0].name}-${Date.now().toString(36)}`, name: f.frame?.title || f.name, ways: f.ways, tracks: f.tracks, points: f.points, layers: f.layers, dem: f.dem || null, sources: f.frame?.sources || [] };
     mapNotice = '';
-    liveMap = null;
+    // Ligger filen inne i et sted som er hentet fra nettet, beholdes det som er hentet
+    const nearLive = !f.frame && state.globals.mapPreset === 'custom' && liveMap && haversineM(state.globals.mapLat, state.globals.mapLon, f.lat, f.lon) / 1000 < liveMap.radiusKm * 1.5;
+    if (!nearLive) {
+      liveMap = null;
+      setGlobal('mapPlaceName', '');
+    }
     // Ligger filen inne i det valgte faste området (for eksempel verneområder), beholdes området
     // med høydedataene, og filen legges oppå. Ellers flyttes kartet til filen.
     // Har filen en kartramme fra Urtica OpenPlot, havner kartet på nøyaktig samme sted som før.
     const pre = getMapPreset(state.globals.mapPreset);
-    const inside = !f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5;
+    const inside = nearLive || (!f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5);
     if (!inside) {
       const exact = (v, d) => +v.toFixed(f.frame ? d + 3 : d);
       setGlobal('mapPreset', 'custom');
@@ -1636,16 +1677,18 @@ const editLabel = (label, change) =>
     } else l.edits[label.id] = { ...(l.edits[label.id] || {}), ...change };
   });
 
+/** Feltet kartet er tegnet i: tegneområdet uten teksten under. */
+const mapBounds = () => result.mapFrame?.boundsMm || result.paper.boundsMm;
 function currentMapView() {
   const g = state.globals;
-  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: result.paper.boundsMm });
+  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: mapBounds() });
 }
 function mapLabelAt([x, y]) {
   if (!mapNamesOn()) return null;
   return (result?.mapLabels || []).find(({ box: q }) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) || null;
 }
 function moveLabel(label, mm) {
-  const b = result.paper.boundsMm;
+  const b = mapBounds();
   const w = label.box.w / 2 + 0.1, h = label.box.h / 2 + 0.3;
   const x = Math.max(b.x + w, Math.min(b.x + b.w - w, mm[0])), y = Math.max(b.y + h, Math.min(b.y + b.h - h, mm[1]));
   editLabel(label, { p: currentMapView().unproject(x, y) });
@@ -2639,6 +2682,8 @@ function onGlobalChange(key, value) {
 
   // Ferdig område: midtpunkt og radius følger området
   if (key === 'mapPreset' && value !== 'custom') {
+    liveMapTurn++;
+    setGlobal('mapPlaceName', '');
     const p = getMapPreset(value);
     if (p) {
       setGlobal('mapLat', p.lat);
@@ -2647,6 +2692,8 @@ function onGlobalChange(key, value) {
       setGlobal('scaleMode', 'radius');
     }
   }
+
+  if (['mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'scaleMode', 'scaleDenominator'].includes(key)) queueLiveMap();
 
   if (key === 'shapeType') renderStack();
   if ((key === 'shapeImageThreshold' || key === 'shapeImagePart') && (shapeSourceImage || shapeSourceSvg)) {
