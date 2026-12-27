@@ -458,6 +458,7 @@ export const IMAGE_NEEDS = {
   stone: 'Beste bilde: ren stein tatt rett mot flaten, i jevnt lys. Våt stein viser årene tydeligst.',
   paintedMarble: 'Beste bilde: en marmorplate, en søyle eller en marmorert flate, tatt rett forfra i jevnt lys uten gjenskinn.',
   inkBlot: 'Beste bilde: en svart form på hvit bunn, tegnet i Krita eller Procreate, eller tusj på hvitt papir i jevnt lys.',
+  crazing: 'Beste bilde: glasur eller batikk tatt rett mot flaten i jevnt lys uten gjenskinn, med mørke sprekker på lys bunn.',
   graining: 'Beste bilde: en ådret dør, et møbel eller en planke, tatt rett forfra i jevnt lys uten gjenskinn i lakken.',
   marbling: 'Beste bilde: marmorert papir, suminagashi eller stoff, tatt rett ovenfra i jevnt lys, med tydelig forskjell på fargene.',
   water: 'Beste bilde: vann med tydelige lyse og mørke felt, skarpt og uten mye annet i bildet.',

@@ -967,6 +967,15 @@ export const DICE_RECIPES = {
     { when: { source: 'motif' }, dropMm: [11, 13], combMm: [6, 8], strokes: 3, minGapMm: 0.5 },
     { when: { source: 'motif' }, dropMm: [12, 15], combMm: [8, 10], strokes: 4, minGapMm: 0.5 },
   ] },
+  crazing: { base: { crazeVariation: [1, 99] }, sets: [
+    { when: { source: 'drawn' }, kind: 'two', object: of('vase', 'jar'), sizeMm: [18, 26], smallPct: [55, 70] },
+    { when: { source: 'drawn' }, kind: 'fine', object: of('plate', 'bowl'), sizeMm: [9, 14] },
+    { when: { source: 'drawn' }, kind: 'raku', object: of('jar', 'bowl', 'vase'), sizeMm: [22, 32], crackMm: [0.8, 1.4], shade: 'form' },
+    { when: { source: 'drawn' }, kind: 'snow', object: of('sheet', 'plate'), sizeMm: [22, 34], smallPct: [45, 70] },
+    { when: { source: 'drawn' }, kind: 'batik', motif: of('flowers', 'leaves'), motifMm: [40, 62], sizeMm: [14, 20], dyeFill: 'parallel' },
+    { when: { source: 'drawn' }, kind: 'batik', motif: 'none', pullPct: [55, 85], sizeMm: [18, 28] },
+    ...PHOTO,
+  ] },
   graining: { base: { grainVariation: [1, 99] }, sets: [
     { when: { source: 'drawn' }, wood: of('pine', 'oak', 'walnut'), layout: 'boards', count: of(2, 3), lineMm: [1.4, 1.8] },
     { when: { source: 'drawn' }, wood: of('oak', 'pine', 'ash'), layout: 'sheet', lineMm: [1.6, 2], sizePct: [110, 150] },

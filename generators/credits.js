@@ -128,6 +128,12 @@ export const ALGO_CREDITS = {
     ['Kultur- og turismedepartementet i Tyrkia: ebru. Fakta: mønstrene battal, gelgit, taraklı og hatip.', 'https://yakegm.ktb.gov.tr/TR-345124/ebru-turkish-art-of-marbling.html'],
     ['UNESCO: ebru, tyrkisk marmorering, på listen over menneskehetens immaterielle kulturarv (2014)', 'https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644'],
   ],
+  crazing: [
+    ['Brian Wyvill, Kees van Overveld og Sheelagh Carpendale: «Rendering Cracks in Batik» (2004). Metoden for hvordan sprekkene vokser; koden er skrevet på nytt.', 'https://cspages.ucalgary.ca/~blob/pdf/batik.pdf'],
+    ['Wikipedia: Ge ware. Fakta: kinesisk glasur med brede, mørke sprekker og fine, lysere sprekker imellom.', 'https://en.wikipedia.org/wiki/Ge_ware'],
+    ['Ceramic Arts Network: snøflaksprekker. Fakta: glasuren sprekker i skråstilte lag som ligger over hverandre.', 'https://ceramicartsnetwork.org/daily/article/Crazy-Beautiful-Crazing-Uncovering-the-Mysteries-of-Snowflake-Crackle-Glazes'],
+    ['UNESCO: indonesisk batikk, på listen over menneskehetens immaterielle kulturarv (2009). Figurene her er egne og etterligner ingen tradisjonelle mønstre.', 'https://ich.unesco.org/en/RL/indonesian-batik-00170'],
+  ],
   graining: [
     ['Arne Gunnarsjaa i Store norske leksikon: ådring. Fakta: imitasjonsådring og dekorativ ådring, i Norge særlig fra 1830-årene til 1920-årene.', 'https://snl.no/%C3%A5dring'],
     ['Slots- og Kulturstyrelsen: «Imitationsmaling» (Arne Bäck og Søren Vadstrup, 2012). Fakta: ådrekammer, pensler og hvordan speilene i eik lages.', 'https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/9.10_Imitationsmaling.pdf'],
