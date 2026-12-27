@@ -234,6 +234,8 @@ export function scales(kind, b, { form = 'skin', size, width = 26, level = 3, ga
       const seen = q0.shape === 'grain' ? 0.08 : 0.42; // så langt inn begynner den synlige delen
       const inner = [];
       if (q0.keel && e.w > 1.3) inner.push([[0, seen], [0.02 * (e.seed - 0.5), 0.7], [0, 0.96]]);
+      // Karpen har verken kjøl eller flekker, så nivå 2 får én vekstring i hvert skjell
+      if (level === 2 && kind === 'carp') inner.push(RINGS[q0.shape].filter((_, m) => m > 5 && m < 35).map(([a, l]) => [a * 0.66, 0.42 + (l - 0.42) * 0.66]));
       if (level > 2 && q0.rings) {
         const n = Math.round(clamp((e.w * 0.36 * q0.rings) / Math.max(0.55, gap), 1, 9));
         for (let r = 1; r <= n; r++) {
