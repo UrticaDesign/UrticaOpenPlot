@@ -535,6 +535,8 @@ I [[gen:celticKnot]] kan du välja [[Inni båndet]], [[Rommene mellom båndene]]
 
 Mönster med egen fyllning fungerar på samma sätt, till exempel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] och [[gen:lowPoly]]. Slå på fyllningen i panelen för mönstret och tryck på [[Flere valg for fyllet]] för att ge den luft mot kanten, varierande täthet eller fylla bara några av fälten. Då står [[Hva fylles]] på [[Mønsterets egne felt (fliser, ruter, celler …)]].
 
+Finns det flera lager kan varje lager få en egen fyllning. Tryck på lagret i teckningen, eller välj det under [[Fyllet gjelder]] högst upp i [[Fyll og skravering]]. Tryck på [[▨ Endre fyllet]], så gäller valen bara det lagret. Lager med egen fyllning är märkta med ✎. [[↺ Bruk samme fyll som alle lag]] hämtar tillbaka den gemensamma fyllningen. I [[gen:celticKnot]] kan bandet och rummen mellan banden ha olika fyllning.
+
 > Avståndet mellan fyllningens streck bör inte vara mindre än pennans bredd. Annars kan papperet bli blött och slitet.
 
 ## Ram, märken, signatur och kopior {#ramme}
