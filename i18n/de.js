@@ -8150,7 +8150,6 @@ export const DE = [
 "⬇ Laden",
 "🛠 Werkzeuge",
 "Ebenen (#)",
-"Teile der Einstellungen",
 "Ebenen anzeigen. Tippe auf eine Ebene, um sie auf dem Bildschirm aus- oder einzublenden.",
 "Alle Werkzeuge für die Zeichnung anzeigen",
 "Eine lange Linie aus allem, was sich berührt",
@@ -8529,4 +8528,6 @@ export const DE = [
 "Hier fehlen Höhendaten. Eines der Gebiete in der Liste wählen oder Kartendaten unter „Andere Orte“ abrufen oder hochladen.",
 "Hier fehlen Straßen, Gewässer und Gebäude. Eines der Gebiete in der Liste wählen oder Kartendaten unter „Andere Orte“ abrufen oder hochladen (eine .osm-Datei entsteht auf openstreetmap.org mit „Export“).",
 "Straßen, Gewässer und Ortsnamen für das Gebiet konnten nicht abgerufen werden. Die Karte braucht beim ersten Gebrauch eines Gebiets eine Verbindung: verbinden und das Gebiet neu wählen.",
+"Abkürzungen zu den Einstellungen",
+"Sprache und Zahlen zum Plot",
 ];

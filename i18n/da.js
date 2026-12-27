@@ -8150,7 +8150,6 @@ export const DA = [
 "⬇ Download",
 "🛠 Værktøjer",
 "Lag (#)",
-"Dele af indstillingerne",
 "Vis lagene. Tryk på et lag for at skjule eller vise det på skærmen.",
 "Vis alle værktøjerne til tegningen",
 "Én lang linje af alt, der rører hinanden",
@@ -8529,4 +8528,6 @@ export const DA = [
 "Der mangler højdedata her. Vælg et af områderne i listen, eller hent eller upload kortdata under «Andre steder».",
 "Her mangler veje, vand og bygninger. Vælg et af områderne i listen, eller hent eller upload kortdata under «Andre steder» (en .osm-fil laves på openstreetmap.org med «Eksporter»).",
 "Veje, vand og stednavne for området kunne ikke hentes. Kortet kræver net, første gang et område bruges: opret forbindelse, og vælg området igen.",
+"Genveje til indstillingerne",
+"Sprog og tal om plottet",
 ];

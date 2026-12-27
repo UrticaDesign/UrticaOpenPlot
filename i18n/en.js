@@ -8150,7 +8150,6 @@ export const EN = [
 "⬇ Download",
 "🛠 Tools",
 "Layers (#)",
-"Parts of the settings",
 "Show the layers. Tap a layer to hide or show it on the screen.",
 "Show all the tools for the drawing",
 "One long line of everything that touches",
@@ -8529,4 +8528,6 @@ export const EN = [
 "Elevation data is missing here. Choose one of the areas in the list, or fetch or upload map data under “Other places”.",
 "Roads, water and buildings are missing here. Choose one of the areas in the list, or fetch or upload map data under “Other places” (an .osm file is made at openstreetmap.org with “Export”).",
 "Roads, water and place names for the area could not be fetched. The map needs a connection the first time an area is used: connect, and choose the area again.",
+"Shortcuts to the settings",
+"Language and plot figures",
 ];
