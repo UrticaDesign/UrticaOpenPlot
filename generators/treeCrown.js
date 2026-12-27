@@ -3,6 +3,7 @@
 // Tegnes som greinverk (én strek per grein, tykke greiner som kontur) eller som silhuett med lysåpninger, klar
 // for penn eller skjæremaskin. Resten av veien er den samme for begge: en maske og en liste med greiner.
 
+import { withLatin } from '../core/latinNames.js';
 import { distanceTo, groundRow, growthHabit, mainTree, morph, readBranches, regions, skeleton, smoothPath, tidy, treeness } from '../core/treePhoto.js';
 import { growTwigs, leaves, roots } from '../core/treeFiction.js';
 import { growTree, TREE_FANTASIES, TREE_KINDS, TREES } from '../core/treeGrow.js';
@@ -55,7 +56,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Treet kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Regnes ut etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
-    { key: 'species', label: 'Art', type: 'select', options: [...TREE_KINDS, 'mixed'], labels: KIND_LABELS, default: 'oak', onPick: { mixed: { count: { min: 9 } } }, showIf: drawn, help: 'Formen på kronen og retningen på greinene følger beskrivelser av artene. Antall greiner og målene er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: [...TREE_KINDS, 'mixed'], labels: withLatin('treeCrown', KIND_LABELS), default: 'oak', onPick: { mixed: { count: { min: 9 } } }, showIf: drawn, help: 'Formen på kronen og retningen på greinene følger beskrivelser av artene. Antall greiner og målene er anslag.' },
     { key: 'style', label: 'Tegn treet som', type: 'select', options: ['branches', 'silhouette'], labels: { branches: 'Greinverk: én strek per grein (uten blader)', silhouette: 'Silhuett: omriss med lysåpninger (med blader)' }, default: 'branches' },
     {
       key: 'detail',

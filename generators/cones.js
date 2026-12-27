@@ -7,6 +7,7 @@ import { echoRings } from '../core/echoRings.js';
 import { FILL_LABELS, FILL_PATTERNS, fillRings } from '../core/fillEngine.js';
 import { awayFrom, dropEchoes } from '../core/fold.js';
 import { gridSpots } from '../core/gridSpots.js';
+import { withLatin } from '../core/latinNames.js';
 import { createNoise } from '../core/noise.js';
 import { coverFill, ownFiller } from '../core/ownFill.js';
 import { readLines } from '../core/photoLines.js';
@@ -47,7 +48,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Kongla kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut etter art', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Art', type: 'select', options: [...Object.keys(CONES), 'mixed'], labels: LABELS, default: 'pine', onPick: { mixed: { count: { min: 11 } } }, showIf: shaped, help: 'Spiralene er målt i kilden for svartfuru (8 og 13) og lerk (5 og 8). Resten av formen er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: [...Object.keys(CONES), 'mixed'], labels: withLatin('cones', LABELS), default: 'pine', onPick: { mixed: { count: { min: 11 } } }, showIf: shaped, help: 'Spiralene er målt i kilden for svartfuru (8 og 13) og lerk (5 og 8). Resten av formen er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare skjellene', 2: 'Nivå 2: også skjold, dekkblad eller kant på skjellene', 3: 'Nivå 3: også riller', 4: 'Nivå 4: tette riller som skygge' }, default: '3', noRandom: true,

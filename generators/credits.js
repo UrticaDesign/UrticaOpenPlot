@@ -202,7 +202,7 @@ export const ALGO_CREDITS = {
     ['Coralpedia: Gorgonia ventalina. Fakta: greinene danner et nett i ett plan.', 'https://coralpedia.bio.warwick.ac.uk/en/octocorals/gorgonia_ventalina'],
     ['Wikipedia: Fungia (CC BY-SA). Fakta: rund skive, smal munn og kraftige plater.', 'https://en.wikipedia.org/wiki/Fungia'],
     ['University of Florida IFAS: staghorn coral. Fakta: smale, runde greiner med kopper vendt mot tuppen.', 'https://edis.ifas.ufl.edu/publication/fa210'],
-    ['Naturalis: Marine Species Identification Portal, øyekorall (Lophelia pertusa). Fakta: greiner som gror sammen, og kopper på opptil 12 mm.', 'https://ns-anthozoa.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=117409'],
+    ['Naturalis: Marine Species Identification Portal, øyekorall (Desmophyllum pertusum, i kilden Lophelia pertusa). Fakta: greiner som gror sammen, og kopper på opptil 12 mm.', 'https://ns-anthozoa.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=117409'],
   ],
   rockArt: [
     ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
@@ -523,6 +523,12 @@ export const DATA_CREDITS = [
   ['Natural Earth (naturalearthdata.com): kyst, grenser, innsjøer og elver i verdenskartet, fri bruk (public domain)', 'https://www.naturalearthdata.com/about/terms-of-use/'],
   ['OpenStreetMap: kartdata © OpenStreetMap-bidragsytere, lisens ODbL. Stedssøk med Nominatim og gatedata med Overpass følger bruksreglene deres.', 'https://www.openstreetmap.org/copyright'],
   ['Overture Maps Foundation: veiene, vannet, bygningene, naturen og stedsnavnene i de ferdige kartområdene er OpenStreetMap-data hentet gjennom Overture Maps (ODbL). Noen få severdigheter er plassert etter åpne stedsdata samme sted (CDLA-Permissive-2.0).', 'https://docs.overturemaps.org/attribution/'],
+  ['Global Biodiversity Information Facility (GBIF): kontroll av gjeldende latinske artsnavn', 'https://www.gbif.org/species/search'],
+  ['Artsdatabanken: latinske navn på norske arter', 'https://artsdatabanken.no/'],
+  ['Store norske leksikon: norske og latinske navn på sopp og skilpadder', 'https://snl.no/'],
+  ['IUCN: vurderingen fra 2025 som deler sjiraffene i fire arter', 'https://iucn.org/node/44421'],
+  ['Mammal Diversity Database: latinsk navn på snøleopard', 'https://www.mammaldiversity.org/taxon/1006024'],
+  ['Wikimedia Commons: kontroll av latinske artsnavn mot kategoriene for hver art', 'https://commons.wikimedia.org/'],
   ['Demolyden er laget av programmet selv. Demobildet (ammonitt-gravyr) er lastet opp av eieren av prosjektet.', ''],
 ];
 
