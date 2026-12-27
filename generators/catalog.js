@@ -220,7 +220,7 @@ export const DESCRIPTIONS = {
   torusKnot: 'En tråd som snor seg i en matematisk knute, med en liten åpning der den går under seg selv.',
   maze: 'Rektangulær eller rund labyrint, med løsningen på eget lag.',
   cellularAutomaton: 'Ruter som slås av og på etter enkle regler, rad for rad. Bygger på Wolframs regler og Conways Game of Life.',
-  crossStitch: 'Bildet som korssting: halve, hele og doble kryss, med baksting langs kantene.',
+  crossStitch: 'Bildet som korssting i farger fra bildet. Velg antall farger, og hvor tett kryssene skal stå.',
   schotter: 'Kvadrater i ryddige rader som blir mer og mer uordnet nedover arket.',
   truchet: 'Fliser med buer eller diagonaler som danner sammenhengende mønstre.',
   tenPrint: 'Tilfeldige / og \\ som danner en labyrint (etter et kjent program fra 1982).',

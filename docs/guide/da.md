@@ -159,7 +159,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Bløde overgange | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flade, grå billeder |
 | Klare farveflader eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange næsten ens farver |
 | Enkelt motiv med mørke omrids | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
-| Ikon eller lille motiv med få toner | [[gen:crossStitch]] | Detaljerige fotos |
+| Ét tydeligt motiv med klare farver | [[gen:crossStitch]] | Detaljerige fotos |
 
 ### Farvelæg et foto i flere lag {#fargelag}
 
@@ -179,6 +179,23 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 
 Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver først og stregen til sidst.
 
+### Lav korssting i farver fra billedet {#korssting}
+
+Billedet bliver til krydser som i broderi, med ét lag pr. farve. Hver farve kan have sin egen pen.
+
+1. Vælg [[gen:crossStitch]], og indlæs billedet.
+2. Vælg [[Antall farger fra bildet (lag)]]. Farverne hentes fra billedet, og hver af dem kan skiftes under pennefarver.
+3. Træk i [[Forstør bildet (ganger)]], hvis motivet er lille. Med [[Flytt bildet]] trækker du det på plads på arket, og [[Vis hele bildet]] går tilbage.
+4. Vælg [[Størrelse på kryssene (mm)]] og [[Avstand mellom kryssene (mm)]]. Ved 0 mødes krydsene i samme punkt.
+
+| Du vil have | Ændr dette |
+|---|---|
+| Flere detaljer | Mindre [[Størrelse på kryssene (mm)]] eller større [[Forstør bildet (ganger)]] |
+| Mere luft og hurtigere plotning | [[Avstand mellom kryssene (mm)]] |
+| Færre løse krydser | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halve og dobbelte krydser efter lyset | [[Kryssene i hver farge]] |
+| Én pen | [[Farger]]: [[Én farge, etter lys og mørke]] |
+
 ### Gør billedet klar {#bildeklar}
 
 Åbn [[Bildejustering (beskjæring, bakgrunn, tone …)]] under billedet.
@@ -186,7 +203,7 @@ Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver
 - **Beskær** til motivet, så det fylder arket.
 - **Baggrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjælper, når baggrunden er lys og jævn.
 - **Tone:** Mørke områder får mange streger. Er tegningen for mørk, så øg [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for bleg, så øg [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontrol:** [[Vis bildet under (kun skjerm)]] viser fotoet svagt under stregerne. Det kommer ikke med i filen.
+- **Kontrol:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bag stregerne til og fra. Det samme gør [[Vis bildet under (kun skjerm)]] i indstillingerne. Tegningen ændres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Invertering** giver hvide streger på sort papir. Brug så en hvid gelpen eller en anden dækkende pen.
 
 ### Ret et skævt foto op {#rettopp}
@@ -577,6 +594,8 @@ Denne del er eksperimentel. Test altid i luften eller på et prøvestykke først
 | Silhouette Cameo | DXF eller SVG | Den gratis udgave af Silhouette Studio læser DXF. |
 | CNC-fræser | G-code eller DXF | Hvert lag kan have sin egen dybde. |
 | Broderimaskine | PES, JEF, DST eller EXP | Enkle stregtegninger bliver bedst. |
+
+**Sting og trådender:** Under [[Sting]] vælges enkelt løbesting, bean stitch med 3, 5 eller 7 tråde i hvert sting eller satinsting med egen bredde og afstand. [[Feste av trådender]] bestemmer, hvordan tråden låses i starten og slutningen af hver linje: et helt sting frem og tilbage, små hæftesting, en lille stjerne eller uden hæftning. Satinsting passer bedst til enkle linjer med god plads omkring.
 
 **Broderimaskine fra Janome eller Elna:** Vælg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]], som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen kun liggende, drejes den 90° i filen. Sy en prøve først. Har maskinen brug for et andet format, kan en PES-fil laves om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis udvidelse til Inkscape.
 
