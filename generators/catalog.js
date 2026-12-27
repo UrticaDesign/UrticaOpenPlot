@@ -307,7 +307,7 @@ export const DESCRIPTIONS = {
   combs: 'Bikaker med honning og yngel, vepsebol av stripet papir og krukkene i et humlebol.',
   corals: 'Seks slags koraller, fra hjernekorallens buktende daler til øyekorallen i norske fjorder.',
   seaUrchins: 'Kråkeboller, sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.',
-  oldPlates: 'Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, Haeckels foraminiferer og Eytons fugleskjelett.',
+  oldPlates: 'Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, Haeckels encellede dyr og Eytons fugleskjelett.',
   rockArt: 'Skip, dyr, hjul og mennesker hugget eller malt på berg. Regnes ut, eller leses fra et foto.',
   coins: 'Gamle mynter og gullsmykker med motiv, perler og din egen tekst. Regnes ut, eller leses fra et foto.',
   woodCarving: 'Karveskurd, bladranker, dyr i slyng og flettede bånd. Regnes ut, eller leses fra et foto.',

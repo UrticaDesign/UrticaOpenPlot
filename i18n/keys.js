@@ -8938,7 +8938,7 @@ export const KEYS = [
 "Blochs tarpon, alle strekene",
 "Amphicoryna fra Haeckels strekark",
 "Streker fra plansjen",
-"Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, Haeckels foraminiferer og Eytons fugleskjelett.",
+"Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, Haeckels encellede dyr og Eytons fugleskjelett.",
 "Ernst Haeckel: «Kunstformen der Natur» (#–#), tavle #, «Thalamophora», litografert av Adolf Giltsch. Fig. #, # og # er sporet strek for strek fra bokens egen strekutgave av tavlen (dekkarket med figurnumre), i eksemplaret som Smithsonian Libraries har skannet for Biodiversity Heritage Library. Skannet er merket «Public domain». Et lite utsnitt av arket følger med programmet og kan vises bak tegningen.",
 "Den fargelagte tavlen i samme verk, skannet av University of Illinois Urbana-Champaign for Biodiversity Heritage Library.",
 "Marcus Elieser Bloch: «Naturgeschichte der Fische» (#–#), plansje CCCCIII, «Clupea cyprinoides», tegnet av Charles Plumier og stukket av J. F. Hennig. Originalbildet er skannet av Ernst Mayr Library ved Harvard for Biodiversity Heritage Library og merket «Public domain». Strekene er sporet strek for strek fra skannet, og omrisset følger kanten av fargeleggingen. Et lite bilde av plansjen følger med programmet og kan vises bak tegningen.",
@@ -8975,4 +8975,6 @@ export const KEYS = [
 "Eucyrtidium carinatum, navnet på plansjen (Haeckel #, tavle VII, fig. #)",
 "Ernst Haeckel: «Die Radiolarien (Rhizopoda radiaria)» (#), atlaset, tavle VII, «Eucyrtidium», tegnet av Haeckel og stukket i kobber av Wagenschieber. Fig. #, # og # er sporet strek for strek fra skannet som Ernst Mayr Library ved Harvard har laget for Biodiversity Heritage Library, merket «Not in copyright». Tonen i stikket er ikke tegnet med. Et lite bilde av hver figur følger med programmet og kan vises bak tegningen.",
 "GBIF: «Eucyrtidium cranoides» på Haeckels tavle står i dag som Theopilium cranoides i en sjekkliste i GBIF. For «Eucyrtidium carinatum» ble det ikke funnet noe nyere navn i WoRMS eller GBIF, så navnet på tavlen er brukt.",
+"Sammenhengende linjer: helt omriss og hele ringer",
+"På Haeckels strekark er ribbene på Amphicoryna bare lyse felt uten strek. Derfor er de ikke tegnet. Radiolariene har et valg for sammenhengende linjer: da tegnes det ytre omrisset som én hel strek langs kanten av skallet i skannet, og ringer som nesten er lukket, lukkes.",
 ];

@@ -41,9 +41,9 @@ PLATES = {
     'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True, clean=True, skip=[(206, 246, 234, 290)]),
     'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900,
                         needles=[(710, 700, 330), (510, 260, 190), (910, 250, 190)]),
-    'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(150, 345, 680, 1172), clean=True, open=3),
-    'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3),
-    'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3),
+    'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(128, 345, 680, 1180), clean=True, open=3, low=8, silhouette=14),
+    'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3, low=8, silhouette=14),
+    'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3, low=8, silhouette=14),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 3848), shade=True, clean=True, skip=[(226, 570, 277, 620), (150, 0, 196, 48)]),
 }
 
@@ -89,9 +89,10 @@ def ink_flat(small, up):
     return d, ndi.gaussian_filter(big, 1.0)
 
 
-def build_clean(pid, cfg, scans, root, up=3, low=15, high=45):
+def build_clean(pid, cfg, scans, root, up=3, high=45):
     """Koordinatorens merknad 27. des.: taggene ble vaklende biter, bakgrunnen og figurnummeret ble tegnet med."""
     from skimage import filters
+    low = cfg.get('low', 15)
     small = Image.open(os.path.join(scans, cfg['source'] + '.jpg')).convert('RGB').crop(cfg['crop'])
     rgb = small.resize((small.width * up, small.height * up), Image.BICUBIC)
     d, hat = ink_flat(small, up)
@@ -106,9 +107,49 @@ def build_clean(pid, cfg, scans, root, up=3, low=15, high=45):
         shell[y0:y1, x0:x1] = False
     grow = lambda m: np.asarray(Image.fromarray(m).resize(rgb.size, Image.NEAREST))
     lines, groups, joins, loose = trace(rgb, False, low, high, 0, grow(keep), far=40 * up, shortest=cfg.get('shortest', 8) * up, tol=0.35 * up, speck=18 * up * up, thick=12 * up,
-                                        snap=3 * up, gap=12 * up, cone=0.5, proof=0.5, groups=True, hat=hat)
+                                        snap=3 * up, gap=12 * up, cone=0.5, proof=0.5, groups=True, hat=hat, lonely=(30 * up, 9 * up))
+    # En ring som er lukket i skannet, skal være én lukket strek (Urtica: strekene skal møtes). Sporingen mister ofte et
+    # lite stykke på den lyse siden av en pore. Små åpninger lukkes, større bare der skannet viser blekk i åpningen.
+    for i, st in enumerate(lines):
+        length = float(np.hypot(*np.diff(st, axis=0).T).sum())
+        gap = float(np.hypot(*(st[0] - st[-1])))
+        if len(st) < 4 or gap < 1 or gap > 0.3 * length:
+            continue
+        xs, ys = np.linspace(st[-1][0], st[0][0], 12), np.linspace(st[-1][1], st[0][1], 12)
+        seen = hat[np.clip(ys.round().astype(int), 0, hat.shape[0] - 1), np.clip(xs.round().astype(int), 0, hat.shape[1] - 1)]
+        if gap <= 5 * up or (gap <= 16 * up and seen.mean() >= 0.45 * low):
+            lines[i] = np.vstack([st, st[:1]])
     tone = tone_grid(rgb, grow(ndi.binary_erosion(shell, iterations=8)), 10 * up + 1) if cfg.get('shade') else None
-    write(pid, cfg, root, rgb, small, [], lines, [], groups, joins, loose, tone)
+    # Valget «sammenhengende linjer» (Urtica 27. des. 22:11): hele det ytre omrisset som én lukket strek, tatt fra kanten
+    # av skallets tone i skannet (config `silhouette` = hvor mye mørkere enn papiret; bare der motivet står på lyst papir). `edge` er de sporede strekene som ligger langs denne kanten og som omrisset da erstatter,
+    # `rings` er nesten lukkede ringer (porer) som da lukkes helt.
+    from scipy.spatial import cKDTree
+    more = {}
+    if cfg.get('silhouette'):
+        # Kanten av skallets tone mot papiret: den følger originalen også der blekkstreken er svak eller borte
+        big = np.asarray(Image.fromarray(np.asarray(small).astype(np.float32).min(axis=2)).resize(rgb.size, Image.BICUBIC))
+        dark = (np.median(big) - ndi.gaussian_filter(big, 2.0)) > cfg['silhouette']
+        lab, n = ndi.label(dark)
+        body = ndi.binary_fill_holes(lab == 1 + int(np.argmax(ndi.sum(dark, lab, range(1, n + 1)))))
+        rim = max(measure.find_contours(np.pad(ndi.gaussian_filter(body.astype(float), 1.5), 2), 0.5), key=len)[:, ::-1] - 2
+    else:
+        rim = None
+    contour = np.round(measure.approximate_polygon(rim, 0.3 * up)).astype(int) if rim is not None else None
+    tree = cKDTree(rim) if rim is not None else None
+    edge, rings = [], []
+    for i, st in enumerate(lines):
+        seg = np.hypot(*np.diff(st, axis=0).T)
+        length = float(seg.sum())
+        t = np.concatenate([[0], np.cumsum(seg)])
+        u = np.linspace(0, t[-1], max(2, int(t[-1] / 3) + 1))
+        dense = np.column_stack([np.interp(u, t, st[:, 0]), np.interp(u, t, st[:, 1])])
+        if tree is not None and (tree.query(dense)[0] < 5 * up).mean() >= 0.6:
+            edge.append(i)
+            continue
+        gap = float(np.hypot(*(st[0] - st[-1])))
+        if len(st) >= 4 and 1 <= gap <= min(0.35 * length, 20 * up):
+            rings.append(i)
+    write(pid, cfg, root, rgb, small, [], lines, [], groups, joins, loose, tone, {'contour': contour.flatten().tolist() if contour is not None else None, 'edge': edge, 'rings': rings})
 
 
 def build_key(pid, cfg, scans, root):
@@ -215,11 +256,11 @@ def tone_grid(rgb, region, size, across=240):
     return {'w': small.shape[1], 'h': small.shape[0], 'levels': ''.join(str(int(v)) for v in np.minimum(9, small.astype(int) * 10 // 256).flatten())}
 
 
-def write(pid, cfg, root, rgb, picture, edge, lines, rays, groups, joins, loose, tone):
+def write(pid, cfg, root, rgb, picture, edge, lines, rays, groups, joins, loose, tone, more=None):
     flat = lambda group: [s.flatten().tolist() for s in group]
     ids = {}
     data = {'w': rgb.width, 'h': rgb.height, 'outline': flat(edge), 'lines': flat(lines), 'rays': flat(rays), 'groups': [ids.setdefault(g, len(ids)) for g in groups],
-            'joins': joins, 'near': loose, 'tone': tone}
+            'joins': joins, 'near': loose, 'tone': tone, **(more or {})}
     os.makedirs(os.path.join(root, 'core/plates'), exist_ok=True)
     os.makedirs(os.path.join(root, 'assets/plates'), exist_ok=True)
     with open(os.path.join(root, f'core/plates/{pid}.js'), 'w') as f:
@@ -227,6 +268,7 @@ def write(pid, cfg, root, rgb, picture, edge, lines, rays, groups, joins, loose,
                 f'// (utsnitt {cfg["crop"]}). Hver linje er [x, y, x, y, …] i bildepunkter, i et rutenett på w × h. Lengste først.\n'
                 f'// groups: hvilken sammenhengende gruppe hver strek i lines hører til (streker som møtes).\n'
                 f'// joins: forbindelser der skannet viser blekk [x, y, x, y, strek, strek] · near: løse ender som peker mot en strek [.., avstand]\n'
+                f'// contour: hele det ytre omrisset som én lukket strek · edge: strekene det erstatter · rings: nesten lukkede ringer (bare noen motiver)\n'
                 f'// tone: de svake skyggene i motivet, et rutenett med ett siffer per rute (0 = lyst, 9 = mørkest). Ikke rediger for hånd.\n'
                 f'export default {json.dumps(data, separators=(",", ":"))};\n')
     small = picture.copy()

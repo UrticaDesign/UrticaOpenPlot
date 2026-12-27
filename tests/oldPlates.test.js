@@ -109,3 +109,15 @@ test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender innt
   const far = out.find((l) => l.layerIndex === 2).polylines.flatMap((pl) => [toStroke(pl[0]), toStroke(pl[pl.length - 1])]).sort((a, c) => a - c);
   assert.ok(far[Math.floor(far.length * 0.9)] < 0.35, `90 % av endene skal ligge under 0,35 mm fra en strek, fikk ${far[Math.floor(far.length * 0.9)]}`);
 });
+
+test('sammenhengende linjer: helt ytre omriss fra skannet erstatter bitene langs kanten', () => {
+  const d = DATA.theopilium;
+  assert.ok(d.contour.length > 200 && d.edge.length > 0);
+  assert.deepEqual(d.contour.slice(0, 2), d.contour.slice(-2));
+  const ink = run({ motif: 'theopilium', detail: '3' }), whole = run({ motif: 'theopilium', detail: '3', plateJoin: 'whole' });
+  assert.equal(whole[0].polylines.length, ink[0].polylines.length - d.edge.length + 1);
+  const [first] = whole[0].polylines;
+  assert.ok(Math.hypot(first[0][0] - first.at(-1)[0], first[0][1] - first.at(-1)[1]) < 1e-9);
+  // Motiver uten slik kant får samme streker, bare flere forbindelser
+  assert.equal(run({ motif: 'megalops', plateJoin: 'whole' })[1].polylines.length, run({ motif: 'megalops' })[1].polylines.length);
+});

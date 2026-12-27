@@ -8937,7 +8937,7 @@ export const EN = [
 "Bloch’s tarpon, every line",
 "Amphicoryna from Haeckel’s line sheet",
 "Lines from the plate",
-"Motifs traced line by line from old natural history plates: Bloch’s fishes, Haeckel’s foraminifera and Eyton’s bird skeleton.",
+"Motifs traced stroke by stroke from old natural history plates: Bloch’s fish, Haeckel’s single-celled animals and Eyton’s bird skeleton.",
 "Ernst Haeckel: “Kunstformen der Natur” (#–#), plate #, “Thalamophora”, lithographed by Adolf Giltsch. Figs. #, # and # are traced line by line from the book’s own line version of the plate (the cover sheet with figure numbers), in the copy that Smithsonian Libraries scanned for the Biodiversity Heritage Library. The scan is marked “Public domain”. A small detail of the sheet comes with the program and can be shown behind the drawing.",
 "The coloured plate in the same work, scanned by the University of Illinois Urbana-Champaign for the Biodiversity Heritage Library.",
 "Marcus Elieser Bloch: “Naturgeschichte der Fische” (#–#), plate CCCCIII, “Clupea cyprinoides”, drawn by Charles Plumier and engraved by J. F. Hennig. The original image was scanned by the Ernst Mayr Library at Harvard for the Biodiversity Heritage Library and is marked “Public domain”. The lines are traced line by line from the scan, and the outline follows the edge of the colouring. A small picture of the plate comes with the program and can be shown behind the drawing.",
@@ -8974,4 +8974,6 @@ export const EN = [
 "Eucyrtidium carinatum, the name on the plate (Haeckel #, plate VII, fig. #)",
 "Ernst Haeckel: “Die Radiolarien (Rhizopoda radiaria)” (#), the atlas, plate VII, “Eucyrtidium”, drawn by Haeckel and engraved in copper by Wagenschieber. Figs. #, # and # are traced stroke by stroke from the scan made by the Ernst Mayr Library at Harvard for the Biodiversity Heritage Library, marked “Not in copyright”. The tone of the engraving is not drawn. A small picture of each figure comes with the program and can be shown behind the drawing.",
 "GBIF: “Eucyrtidium cranoides” on Haeckel’s plate is listed today as Theopilium cranoides in a checklist in GBIF. For “Eucyrtidium carinatum” no newer name was found in WoRMS or GBIF, so the name on the plate is used.",
+"Continuous lines: whole outline and whole rings",
+"On Haeckel’s line sheet the ribs of Amphicoryna are only light areas without a line. That is why they are not drawn. The radiolarians have a choice for continuous lines: the outer outline is then drawn as one whole line along the edge of the shell in the scan, and rings that are almost closed are closed.",
 ];

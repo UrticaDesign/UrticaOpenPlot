@@ -237,14 +237,15 @@ def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0):
     return strokes, [find(k) for k in range(n)], joins, near
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None, hat=None):
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None, hat=None, lonely=None):
     """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
     forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120, `thick` rundt 25 og dobbel `snap` og `gap`.
     Tette skraveringer (kobberstikk) trenger streng `cone` og `proof`, ellers hektes nabostreker sammen i endene.
     Med `groups` gis også gruppen hver strek hører til (streker som møtes, er i samme gruppe), og forbindelsene
     mellom løse ender og nærmeste strek: se meet(). `extra` er ferdige streker som skal med (rette kalknåler funnet for seg),
     og `drop(strek)` sier hvilke sporede streker de erstatter. `hat` er et eget mål for blekk (samme størrelse som bildet),
-    brukt i stedet for ink_hat() der bunnen er grå og kornete: se ink_flat() i build_plates.py."""
+    brukt i stedet for ink_hat() der bunnen er grå og kornete: se ink_flat() i build_plates.py. `lonely` = (lengde, avstand)
+    tar bort korte streker som ligger for seg selv, lenger enn avstanden fra alle andre streker (flekker i papiret)."""
     ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick, hat=hat)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
@@ -265,6 +266,24 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
             arr = sm
         if drop is None or not drop(arr):
             out.append((length, measure.approximate_polygon(arr, tol)))
+    if lonely and len(out) > 1:
+        from scipy.spatial import cKDTree
+        dense = []
+        for _, st in out:  # punkter tett langs hver strek
+            seg = np.hypot(*np.diff(st, axis=0).T)
+            t = np.concatenate([[0], np.cumsum(seg)])
+            u = np.linspace(0, t[-1], max(2, int(t[-1] / 3) + 1))
+            dense.append(np.column_stack([np.interp(u, t, st[:, 0]), np.interp(u, t, st[:, 1])]))
+        owner = np.concatenate([np.full(len(d), i) for i, d in enumerate(dense)])
+        tree = cKDTree(np.vstack(dense))
+        keep = []
+        for i, (length, st) in enumerate(out):
+            if length < lonely[0]:
+                near_other = any(owner[j] != i for p in dense[i] for j in tree.query_ball_point(p, lonely[1]))
+                if not near_other:
+                    continue
+            keep.append((length, st))
+        out = keep
     out += [(float(np.hypot(*np.diff(e, axis=0).T).sum()), np.asarray(e, float)) for e in extra]
     out.sort(key=lambda t: -t[0])
     strokes, group, joins, near = meet([s for _, s in out], ink_hat(rgb, light, size, blur) if hat is None else hat, low, snap, gap, cone, proof, far)

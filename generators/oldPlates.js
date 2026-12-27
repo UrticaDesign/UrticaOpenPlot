@@ -74,11 +74,11 @@ export const meta = {
     },
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
     {
-      key: 'plateJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink',
-      labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Lukk også der en ende peker mot en strek like ved' },
+      key: 'plateJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near', 'whole'], default: 'ink',
+      labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Lukk også der en ende peker mot en strek like ved', whole: 'Sammenhengende linjer: helt omriss og hele ringer' },
       help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan sammenlignes med originalen bak.',
     },
-    { key: 'plateJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 8, step: 0.1, default: 1, showIf: (p) => p.plateJoin === 'near' },
+    { key: 'plateJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 8, step: 0.1, default: 1, showIf: (p) => p.plateJoin === 'near' || p.plateJoin === 'whole' },
     { key: 'plateShade', label: 'Svake skygger fra originalen', type: 'checkbox', default: true, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone, help: 'Den myke tonen i originalen tegnes som fin skravering i sitt eget lag: tettere der originalen er mørkere. Selve strekene endres ikke.' },
     { key: 'plateShadeMm', label: 'Avstand mellom skyggestrekene (mm, tett ← → glissent)', type: 'range', min: 0.3, max: 2.5, step: 0.1, default: 1, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone && p.plateShade !== false },
     { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
@@ -107,11 +107,16 @@ export function generate({ boundsMm: b, params: p }) {
   const len = groupLengths(motif, d);
   const hasOutline = p.plateOutline !== false && d.outline.length > 0;
   const kept = strokes.map((_, i) => len[i] >= least && !(hasOutline && p.plateStrokes === false));
-  const lines = strokes.filter((_, i) => kept[i]).map(place);
+  const mode = ['scan', 'ink', 'near', 'whole'].includes(p.plateJoin) ? p.plateJoin : 'ink';
+  // «Sammenhengende linjer» (Urtica 27. des. 22:11): det ytre omrisset tegnes som én lukket strek fra kanten av motivet
+  // i skannet og erstatter bitene som ligger langs kanten. Ringer som nesten er lukket, lukkes.
+  const whole = mode === 'whole' && d.contour;
+  const edge = new Set(whole ? d.edge : []), rings = new Set(mode === 'whole' && d.rings ? d.rings : []);
+  const lines = strokes.map((s, i) => (kept[i] && !edge.has(i) ? place(rings.has(i) ? [...s, s[0], s[1]] : s) : null)).filter(Boolean);
+  if (whole && !(hasOutline && p.plateStrokes === false)) lines.unshift(place(d.contour));
   // Forbindelsene over hull (Urtica 27. des.): der skannet viser blekk, og etter valg der en løs ende peker mot en strek
-  const mode = ['scan', 'ink', 'near'].includes(p.plateJoin) ? p.plateJoin : 'ink';
   const bridge = (j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]];
-  const joins = pickJoins(d, mode, kept, (p.plateJoinMm ?? 1) / k).map(bridge);
+  const joins = pickJoins(d, mode === 'whole' ? 'near' : mode, kept.map((on, i) => on && !edge.has(i)), (p.plateJoinMm ?? 1) / k).map(bridge);
   const shade = SHADOWS_OFFERED && d.tone && p.plateShade !== false ? shadeLines(d, k, x0, y0, p.plateShadeMm ?? 1) : [];
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
   // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene

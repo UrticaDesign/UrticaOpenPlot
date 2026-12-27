@@ -8937,7 +8937,7 @@ export const DE = [
 "Blochs Tarpun, alle Striche",
 "Amphicoryna von Haeckels Strichblatt",
 "Striche von der Tafel",
-"Motive, Strich für Strich von alten Naturtafeln nachgezogen: Blochs Fische, Haeckels Foraminiferen und Eytons Vogelskelett.",
+"Motive, Strich für Strich von alten Naturtafeln abgepaust: Blochs Fische, Haeckels Einzeller und Eytons Vogelskelett.",
 "Ernst Haeckel: „Kunstformen der Natur“ (#–#), Tafel #, „Thalamophora“, lithografiert von Adolf Giltsch. Fig. #, # und # sind Strich für Strich von der Strichfassung der Tafel im Buch selbst nachgezogen (dem Deckblatt mit Figurennummern), in dem Exemplar, das die Smithsonian Libraries für die Biodiversity Heritage Library gescannt haben. Der Scan ist als „Public domain“ gekennzeichnet. Ein kleiner Ausschnitt des Blattes wird mit dem Programm geliefert und kann hinter der Zeichnung gezeigt werden.",
 "Die farbige Tafel im selben Werk, gescannt von der University of Illinois Urbana-Champaign für die Biodiversity Heritage Library.",
 "Marcus Elieser Bloch: „Naturgeschichte der Fische“ (#–#), Tafel CCCCIII, „Clupea cyprinoides“, gezeichnet von Charles Plumier und gestochen von J. F. Hennig. Das Originalbild wurde von der Ernst Mayr Library in Harvard für die Biodiversity Heritage Library gescannt und ist als „Public domain“ gekennzeichnet. Die Striche sind Strich für Strich vom Scan nachgezogen, und der Umriss folgt dem Rand der Kolorierung. Ein kleines Bild der Tafel wird mit dem Programm geliefert und kann hinter der Zeichnung gezeigt werden.",
@@ -8974,4 +8974,6 @@ export const DE = [
 "Eucyrtidium carinatum, der Name auf der Tafel (Haeckel #, Tafel VII, Fig. #)",
 "Ernst Haeckel: „Die Radiolarien (Rhizopoda radiaria)“ (#), der Atlas, Tafel VII, „Eucyrtidium“, gezeichnet von Haeckel und in Kupfer gestochen von Wagenschieber. Fig. #, # und # sind Strich für Strich vom Scan abgepaust, den die Ernst Mayr Library in Harvard für die Biodiversity Heritage Library angefertigt hat, gekennzeichnet als „Not in copyright“. Der Ton des Stichs ist nicht gezeichnet. Ein kleines Bild jeder Figur liegt dem Programm bei und kann hinter der Zeichnung gezeigt werden.",
 "GBIF: „Eucyrtidium cranoides“ auf Haeckels Tafel steht heute als Theopilium cranoides in einer Checkliste in GBIF. Für „Eucyrtidium carinatum“ wurde in WoRMS und GBIF kein neuerer Name gefunden, daher wird der Name auf der Tafel verwendet.",
+"Zusammenhängende Linien: ganzer Umriss und ganze Ringe",
+"Auf Haeckels Strichblatt sind die Rippen von Amphicoryna nur helle Flächen ohne Strich. Deshalb sind sie nicht gezeichnet. Die Radiolarien haben eine Wahl für zusammenhängende Linien: Dann wird der äußere Umriss als ein ganzer Strich entlang der Kante der Schale im Scan gezeichnet, und fast geschlossene Ringe werden geschlossen.",
 ];
