@@ -128,7 +128,7 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
 
   // Rammen: tegneområdet på arket. Flyttes den i QGIS, flytter kartet seg når den lastes opp igjen
   const corners = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h], [b.x, b.y]].map(lonLat);
-  const frameProps = { urtica: 'kartramme', tittel: title, rotasjon: num(view.rotationDeg), malestokk: Math.round(view.scaleDenominator), bredde_mm: num(b.w), hoyde_mm: num(b.h) };
+  const frameProps = { urtica: 'kartramme', tittel: title, kilder: (mapFrame.sources || []).join(','), rotasjon: num(view.rotationDeg), malestokk: Math.round(view.scaleDenominator), bredde_mm: num(b.w), hoyde_mm: num(b.h) };
   const frame = addVector({ title: tr('Kartramme (tegneområdet på arket)'), color: '#c9a227', dash: true, file: 'kartramme', widthMm: 0.4 }, [{ type: 'Feature', properties: frameProps, geometry: { type: 'LineString', coordinates: corners } }]);
 
   const lats = corners.map((c) => c[1]);

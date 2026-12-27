@@ -143,6 +143,7 @@ test('tur-retur gjennom QGIS-filen: alt havner på samme sted på arket', async 
     assert.equal((await unzip(zip)).length, files.length);
     const back = await readGisFiles([{ name: 'prove.zip', bytes: zip }]);
     assert.equal(back.frame.title, 'Prøve');
+    assert.deepEqual(back.frame.sources, result.mapFrame.sources);
     assert.ok(Math.abs(back.frame.rotationDeg - deg) < 0.001, `${back.frame.rotationDeg}`);
     const g2 = { ...globals, mapLat: back.frame.lat, mapLon: back.frame.lon, radiusKm: back.frame.radiusKm, rotationDeg: back.frame.rotationDeg };
     const again = runPipeline({ generator, params: defaultParams(generator), globals: g2, inputs: { mapData: { id: 'b', name: 'Prøve', ...back } } });
@@ -180,6 +181,11 @@ test('kildene følger med til QGIS, og egne data krediteres ikke OpenStreetMap',
   assert.match(files.at(-1).data, /OpenStreetMap contributors/);
   assert.match(files.at(-1).data, /Kartverket/);
   assert.ok(files.some((f) => f.name === 'lag/kartdata_veier.geojson'));
+  // Kildene følger tegningen gjennom QGIS og tilbake
+  const { generator, globals } = await drawn();
+  const sourcesOf = (fileSources) => runPipeline({ generator, params: defaultParams(generator), globals, inputs: { mapData: { ...mapData, ownWays: true, demFromFile: true, fileSources } } }).mapFrame;
+  assert.deepEqual(sourcesOf([]).sources, []);
+  assert.deepEqual(sourcesOf(['dem']).sources, ['dem']);
   const own = exportQgis({ layers: result.layers, mapFrame: result.mapFrame, mapData: { ...mapData, demFromFile: true }, own: new Set(mapData.ways), baseName: 'x' });
   assert.doesNotMatch(own.at(-1).data, /OpenStreetMap|Kartverket/);
 });

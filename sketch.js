@@ -1079,7 +1079,7 @@ async function ensureMapData() {
       }
       if (!preset && mapFile.name) name = mapFile.name;
     }
-    if (mapKey() === key) mapData = { id: key, name, dem, ways, tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
+    if (mapKey() === key) mapData = { id: key, name, dem, ways, tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], fileSources: mapFile?.sources || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
   })();
   mapLoading = { key, promise };
   try {
@@ -1232,7 +1232,7 @@ async function handleMapFiles(files) {
   mapStatus('Leser kartfilen …');
   try {
     const f = await readMapFiles(files);
-    mapFile = { id: `${files[0].name}-${Date.now().toString(36)}`, name: f.frame?.title || f.name, ways: f.ways, tracks: f.tracks, points: f.points, layers: f.layers, dem: f.dem || null };
+    mapFile = { id: `${files[0].name}-${Date.now().toString(36)}`, name: f.frame?.title || f.name, ways: f.ways, tracks: f.tracks, points: f.points, layers: f.layers, dem: f.dem || null, sources: f.frame?.sources || [] };
     mapNotice = '';
     liveMap = null;
     // Ligger filen inne i det valgte faste området (for eksempel verneområder), beholdes området

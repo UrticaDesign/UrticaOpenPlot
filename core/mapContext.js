@@ -69,6 +69,7 @@ export function buildMapContext(mapData, g, boundsMm) {
     // Brukerens egne data skal ikke krediteres de innebygde kildene
     ownWays: !!mapData?.ownWays,
     ownDem: !!mapData?.demFromFile,
+    fileSources: mapData?.fileSources || [],
     simplifyMm: tol,
     /** Punkter (artsfunn o.l.) projisert til mm, bare de synlige. */
     projectPoints() {

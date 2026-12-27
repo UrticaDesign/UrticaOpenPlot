@@ -745,5 +745,5 @@ export function frameFromWay(way) {
   const angles = edges.map(([x, y]) => (((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360);
   let rotationDeg = [...angles, ...angles.map((a) => (a + 180) % 360)].sort((a, b) => off(a) - off(b))[0];
   if (rotationDeg > 359.995 || rotationDeg < 0.005) rotationDeg = 0;
-  return { lat, lon, radiusKm, rotationDeg, title: way.tags?.tittel || '' };
+  return { lat, lon, radiusKm, rotationDeg, title: way.tags?.tittel || '', sources: String(way.tags?.kilder || '').split(',').filter((s) => s === 'osm' || s === 'dem') };
 }

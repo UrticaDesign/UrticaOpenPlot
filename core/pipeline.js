@@ -353,7 +353,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     stats,
     notes: pen.notes,
     // Hvor kartet ligger i terrenget, til QGIS-eksporten. exact: tegningen er ikke flyttet eller dreid etterpå
-    mapFrame: mapCtx ? { boundsMm: wholeBounds, exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
+    mapFrame: mapCtx ? { boundsMm: wholeBounds, sources: [...mapCtx.usedSources], exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
   };
 }
@@ -859,7 +859,7 @@ function now() {
 
 /** Noterer hvilke kartdata generatoren faktisk leser, så kildehenvisningen på kartet blir riktig. */
 function trackSources(ctx) {
-  const used = new Set();
+  const used = new Set(ctx.fileSources); // en tegning som har vært i QGIS, beholder kildene sine
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
     if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k] && !ctx.ownDem) used.add('dem'); return ctx[k]; } });
