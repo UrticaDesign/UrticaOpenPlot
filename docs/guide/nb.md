@@ -203,7 +203,7 @@ Bildet blir til kryss som i broderi, med ett lag per farge. Hver farge kan ha si
 - **Beskjær** til motivet, så det fyller arket.
 - **Bakgrunn:** [[Fjern bakgrunn (papirtone, skygger)]] hjelper når bakgrunnen er lys og jevn.
 - **Tone:** Mørke områder får mange streker. Er tegningen for mørk, øk [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for blek, øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontroll:** [[Vis bildet under (kun skjerm)]] viser fotoet svakt under strekene. Det kommer ikke med i filen.
+- **Kontroll:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bak strekene av og på. Det samme gjør [[Vis bildet under (kun skjerm)]] i innstillingene. Tegningen endres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Inverter** gir hvite streker på svart papir. Bruk da en hvit gelpenn eller en annen dekkende penn.
 - **Fjern:** [[✕ Fjern bildet]] tar bildet bort fra arket og fra lageret på enheten. Bildefilen din røres ikke.
 
@@ -258,6 +258,7 @@ Algoritmen tegner området på nytt i samme stil som resten. Still inn [[Større
 2. Still [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så mørke områder ikke blir for tette, og [[Største avstand mellom linjene, i lyse områder (mm)|short]] så lyse områder også får linjer.
 3. Velg under [[Trådene går]] om trådene mellom fargeklattene skal følge konturene, gå skjult under mørkere farger eller ta korteste vei.
 4. Trykk [[🧵 Tråder]] under tegningen for å se trådene stiplet, med lengde. Trykk på en tråd for å velge den, eller dra den dit den skal gå. Du kan også koble den til en annen klatt eller fjerne den.
+5. Vil du ha med mer av bildet, trykk «Fine detaljer» eller «Svært fine detaljer» øverst i innstillingene. Juster deretter med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] og [[Detalj (fin ← → grov; mm per rute)|short]]. Fine detaljer gir mye mer strek, så bruk en tynn penn og regn med lengre plottetid.
 
 Panelet viser om hvert lag er én sammenhengende linje. Resultatet lastes ned som SVG. Vil du ha hele bildet som én linje uten kryssinger, bruk [[gen:tspArt]].
 
