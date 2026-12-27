@@ -6606,6 +6606,8 @@ export const DA = [
 "Hæftesting: længde (mm)",
 "For stjernen er dette afstanden fra midten til spidserne.",
 "Bean stitch, satinsting og hæftesting: beskrivelserne hos Ink/Stitch (GPL-#.#). Koden her er skrevet på ny.",
+"🖼 Vis billedet",
+"Vis eller skjul billedet bag stregerne. Kun på skærmen; tegningen og filen ændres ikke.",
 "Løse, åbne strøg",
 "Zigzag uden at løfte pennen",
 "Legende løkker og krøller",

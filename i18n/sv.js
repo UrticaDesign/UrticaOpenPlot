@@ -6606,6 +6606,8 @@ export const SV = [
 "Fäststygn: längd (mm)",
 "För stjärnan är detta avståndet från mitten till spetsarna.",
 "Bean stitch, satinstygn och fäststygn: beskrivningarna hos Ink/Stitch (GPL-#.#). Koden här är skriven på nytt.",
+"🖼 Visa bilden",
+"Visa eller dölj bilden bakom strecken. Bara på skärmen; teckningen och filen ändras inte.",
 "Lösa, öppna drag",
 "Sicksack utan att lyfta pennan",
 "Lekfulla öglor och krusiduller",
