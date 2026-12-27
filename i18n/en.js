@@ -7874,4 +7874,13 @@ export const EN = [
 "Keep calm lines apart",
 "On a calm day all the lines are about equally high. The height of the whole drawing is then lowered, so the lines do not run together.",
   "Choose a day and a seismograph under “Seismograph”, and press “Get recordings”.",
+"Choose",
+"Adjust",
+"More",
+"⬇ Download",
+"🛠 Tools",
+"Layers (#)",
+"Parts of the settings",
+"Show the layers. Tap a layer to hide or show it on the screen.",
+"Show all the tools for the drawing",
 ];

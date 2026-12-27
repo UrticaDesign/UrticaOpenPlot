@@ -7874,4 +7874,13 @@ export const SV = [
 "Håll lugna linjer isär",
 "En lugn dag blir alla linjer ungefär lika höga. Då sänks höjden på hela teckningen, så att linjerna inte flyter ihop.",
   "Välj dag och seismograf under ”Seismograf”, och tryck på ”Hämta mätningar”.",
+"Välj",
+"Justera",
+"Mer",
+"⬇ Ladda ned",
+"🛠 Verktyg",
+"Lager (#)",
+"Delar av inställningarna",
+"Visa lagren. Tryck på ett lager för att dölja eller visa det på skärmen.",
+"Visa alla verktyg för teckningen",
 ];

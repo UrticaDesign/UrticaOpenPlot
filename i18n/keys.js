@@ -7875,4 +7875,13 @@ export const KEYS = [
 "Hold rolige linjer fra hverandre",
 "På en rolig dag blir alle linjene omtrent like høye. Da senkes høyden på hele tegningen, så linjene ikke flyter sammen.",
   "Velg dag og seismograf under «Seismograf», og trykk «Hent målinger».",
+"Velg",
+"Juster",
+"Mer",
+"⬇ Last ned",
+"🛠 Verktøy",
+"Lag (#)",
+"Deler av innstillingene",
+"Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen.",
+"Vis alle verktøyene for tegningen",
 ];

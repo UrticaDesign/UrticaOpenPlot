@@ -608,69 +608,6 @@ body.searching .level-more { display: none; }
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   }
 }
-/* Mobil liggende (lav skjerm): panelet til venstre og tegningen til høyre, som på større skjermer */
-@media (orientation: landscape) and (max-height: 500px) {
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    grid-template-columns: var(--panel-user, minmax(240px, 42%)) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: 'top top' 'panel stage';
-  }
-  #topbar { flex-wrap: nowrap; padding: 4px 8px; gap: 6px; overflow-x: auto; }
-  .actions { width: auto; }
-  .actions button { flex: none; white-space: nowrap; padding: 7px 8px; }
-  #panel { overflow-y: auto; border-right: 1px solid var(--line); padding-bottom: 40px; }
-  #stage { min-height: 0; border-bottom: none; }
-  .to-drawing.show { display: none; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  #topbar .brand { display: none; }
-  #stage-tools button { padding: 5px 7px; }
-}
-
-/* Mobil, stående: tegningen står fast øverst mens innstillingene ruller under den.
-   Høyden kan veksles mellom liten, middels og stor med knappen oppe til høyre på tegningen. */
-.stage-size { display: none; }
-@media (max-width: 760px) and (orientation: portrait) {
-  /* body må ikke være en egen rullebeholder, ellers virker ikke «sticky» */
-  body { grid-template-rows: auto auto auto; overflow: visible; }
-  #stage {
-    position: sticky;
-    top: 0;
-    z-index: 25;
-    height: 40vh;
-    height: 40svh;
-    min-height: 200px;
-    background: var(--bg);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  }
-  body.stage-s #stage { height: 26vh; height: 26svh; min-height: 150px; }
-  body.stage-l #stage { height: 62vh; height: 62svh; }
-  .stage-size {
-    display: block;
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    z-index: 6;
-    padding: 6px 10px;
-    font-size: 13px;
-    border-radius: 16px;
-    opacity: 0.92;
-  }
-  .to-drawing.show { display: none; }
-  /* Verktøyene på én stripe nederst som kan rulles sidelengs, så de dekker lite av tegningen */
-  #stage-tools {
-    left: 0; right: 0; bottom: 0; max-width: none;
-    flex-direction: row; flex-wrap: nowrap; gap: 4px; align-items: center;
-    overflow-x: auto; padding: 3px 4px; background: var(--overlay);
-    border-top: 1px solid var(--line); -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  }
-  #stage-tools .tool-row { flex-wrap: nowrap; flex: 0 0 auto; padding: 1px; gap: 2px; border: none; background: none; }
-  #stage-tools .tool-row + .tool-row { border-left: 1px solid var(--line); padding-left: 4px; }
-  #stage-tools button { white-space: nowrap; }
-  #stage-tools button { padding: 5px 7px; font-size: 12px; min-width: 30px; }
-  #stage-tools .zoom-level { font-size: 12px; min-width: 3em; }
-}
 .qr-preview { display: block; width: 160px; height: 160px; image-rendering: pixelated; margin: 6px 0; border: 1px solid var(--line); }
 .share-box { margin-top: 10px; }
 
@@ -918,10 +855,6 @@ button.algo-step { border-style: solid; }
 .back-btn[hidden] { display: none; }
 .template-back { width: 100%; margin: 8px 0; white-space: normal; }
 .stage-title:empty { display: none; }
-@media (max-width: 760px) and (orientation: portrait) {
-  .stage-head { left: 100px; top: 6px; max-width: calc(100% - 106px); gap: 6px; }
-  .stage-title { font-size: 13px; }
-}
 
 /* «↑ Til toppen»: står fast nederst i panelet når det er rullet ned */
 .panel-top {
@@ -1042,7 +975,6 @@ textarea.param-text.big { min-height: 18em; }
 }
 .panel-resizer:hover span, .panel-resizer.dragging span { background: var(--accent); height: 96px; }
 body.resizing, body.resizing * { cursor: col-resize !important; user-select: none !important; }
-@media (max-width: 760px) and (orientation: portrait) { .panel-resizer { display: none; } }
 /* Bildet øverst i panelet når en bildealgoritme er valgt */
 #image-section.image-first { margin-top: 2px; }
 .made-by .app-version { display: block; font-size: 11px; margin-top: 2px; }
@@ -1121,3 +1053,112 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 #stack-list li .stack-color { display: inline-flex; align-items: center; gap: 2px; }
 #stack-list li .stack-color input { width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; cursor: pointer; }
 #stack-list li .stack-color input:disabled { opacity: 0.3; cursor: default; }
+
+/* ---------------------------------------------------------------- Mobil (Urtica 27. des.)
+   compact = mobil og nettbrett, stacked = stående mobil, side = panelet ved siden av (liggende mobil og
+   nettbrett), tablet = nettbrett. Klassene settes i index.html.
+   Én topplinje, tegningen uten noe oppå, og faner som viser én del av innstillingene om gangen. */
+.stage-size, .phone-bar, .panel-tabs, .phone-more { display: none; }
+body.side { grid-template-columns: var(--panel-user, minmax(240px, 42%)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'top top' 'panel stage'; overflow: hidden; }
+html:has(> body.side), body.side { height: 100%; overflow: hidden; }
+/* body må ikke være en egen rullebeholder, ellers virker ikke «sticky» */
+body.stacked { --stage-h: 52svh; grid-template-rows: auto auto auto; overflow: visible; }
+body.stacked.stage-s { --stage-h: 38svh; }
+body.stacked.stage-l { --stage-h: 72svh; }
+
+body.compact #topbar { position: relative; z-index: 30; flex-wrap: nowrap; gap: 6px; padding: 5px 8px; }
+body.compact #topbar .brand { flex: 1 1 0; min-width: 0; flex-wrap: wrap; height: 32px; overflow: hidden; align-content: flex-start; line-height: 32px; } /* logoen går ut på en skjult linje når den ikke får plass */
+body.compact .brand-logo { height: 32px; margin: 0 0 0 10px; }
+body.compact #topbar button { min-height: 38px; padding: 6px 11px; }
+body.compact .history-actions { margin: 0; }
+body.compact #btn-undo, body.compact #btn-redo { font-size: 19px; min-width: 42px; line-height: 1; }
+body.compact .actions { width: auto; margin: 0; }
+body.compact .actions > button { display: none; } /* PNG, PDF og SVG står først i menyen */
+body.compact #btn-export-more { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+body.compact .export-menu { z-index: 60; max-height: calc(100svh - 60px); overflow-y: auto; }
+body.compact #topbar .export-menu button { min-height: 42px; }
+body.compact .export-menu kbd { display: none; }
+
+body.compact #stage { flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; background: var(--bg); overflow: visible; }
+body.stacked #stage { position: sticky; top: 0; z-index: 25; height: var(--stage-h); min-height: 270px; border-bottom: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); }
+body.compact .panel-resizer { display: none; }
+body.compact .stage-head { position: static; flex: none; max-width: none; padding: 4px 8px; gap: 6px; background: var(--panel); border-bottom: 1px solid var(--line); }
+body.compact .stage-title:not(:empty) { flex: 1; padding: 0 2px; font-size: 12.5px; line-height: 1.2; background: none; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.compact .stage-head button { min-height: 34px; padding: 4px 9px; font-size: 13px; pointer-events: auto; }
+body.stacked .stage-size { display: block; flex: none; }
+body.compact #canvas-holder { flex: 1 1 0; min-height: 0; height: auto; overflow: hidden; }
+body.compact .busy, body.compact .stage-notice { top: 48px; }
+
+/* Linjen under tegningen: zoom, lag og verktøy */
+body.compact .phone-bar { display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 8px; background: var(--panel); border-top: 1px solid var(--line); }
+.phone-bar button { min-height: 36px; padding: 4px 10px; white-space: nowrap; }
+.phone-zoom { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.phone-zoom button { min-width: 38px; font-size: 16px; }
+.phone-zoom .zoom-level { min-width: 3.4em; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.phone-bar button[aria-expanded='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.phone-bar .done { background: #2b8a3e; border-color: #2b8a3e; color: #fff; }
+#stage-tools[data-tool='view'] ~ .phone-bar .done { display: none; }
+
+/* Verktøyene ligger i et ark som åpnes. Lukket vises bare feltene til verktøyet som er i bruk. */
+body.compact #stage-tools { position: static; flex: none; max-width: none; gap: 0; align-items: stretch; background: var(--panel); }
+body.compact #stage-tools .tool-row { border: none; border-radius: 0; background: none; padding: 4px 8px; gap: 6px; }
+body.compact #stage-tools button { min-height: 36px; font-size: 13px; }
+body.compact:not(.sheet-tools) #stage-tools .tool-row { display: none; border-top: 1px solid var(--line); max-height: 92px; overflow-y: auto; }
+body.compact:not(.sheet-tools) #stage-tools .done { display: none; }
+body.compact:not(.sheet-tools) #stage-tools:is([data-tool='erase'], [data-tool='restore'], [data-tool='erase-lines'], [data-tool='erase-whole']) .brush-tools,
+body.compact:not(.sheet-tools) #stage-tools[data-tool^='tone-'] .tone-tools,
+body.compact:not(.sheet-tools) #stage-tools[data-tool='knot'] .knot-tools,
+body.compact:not(.sheet-tools) #stage-tools[data-tool='threads'] .thread-tools,
+body.compact:not(.sheet-tools) #stage-tools[data-tool='light'] .light-tools,
+body.compact:not(.sheet-tools) #stage-tools:is([data-tool='pith'], [data-tool='bark']) .wood-tools,
+body.compact:not(.sheet-tools) #stage-tools.has-coal[data-tool='view'] .coal-tools,
+body.compact:not(.sheet-tools) #stage-tools.has-fill-layer[data-tool='view'] .fill-layer-tools { display: flex; }
+body.compact #fill-layer-name { flex: 1; max-width: none; }
+body.compact.sheet-tools #stage-tools,
+body.compact.sheet-layers #layer-legend {
+  position: absolute; top: 100%; bottom: auto; left: 0; right: 0; z-index: 8;
+  max-width: none; max-height: calc(100svh - var(--stage-h)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px 0 16px; border-radius: 0 0 14px 14px; background: var(--panel); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+body.compact.sheet-tools #stage-tools .tool-row + .tool-row { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
+body.compact #layer-legend { display: none; }
+body.compact.sheet-layers #layer-legend:not(:empty) { display: grid; justify-content: stretch; gap: 0; font-size: 14px; color: var(--text); }
+body.compact #layer-legend .legend-item { min-height: 42px; padding: 6px 16px; text-align: left; border-radius: 0; }
+body.compact #layer-legend .legend-item + .legend-item { border-top: 1px solid var(--line); }
+/* Liggende: arkene legger seg over tegningen, og linjen under blir stående */
+body.side.sheet-tools #stage-tools, body.side.sheet-layers #layer-legend { top: 0; bottom: 45px; max-height: none; border-radius: 0; }
+
+/* Fanene */
+body.compact .panel-tabs { display: grid; grid-template-columns: repeat(5, 1fr); flex: none; background: var(--panel); border-top: 1px solid var(--line); }
+.panel-tabs button { display: grid; justify-items: center; gap: 1px; min-width: 0; min-height: 46px; padding: 4px 2px; border: none; border-top: 3px solid transparent; border-radius: 0; background: none; font-size: 12px; color: var(--text-2); }
+.panel-tabs i { font-style: normal; font-size: 16px; line-height: 1.15; }
+.panel-tabs button[aria-current='true'] { border-top-color: #2a7f4a; background: color-mix(in srgb, #2e9d58 14%, var(--panel)); color: var(--text); font-weight: 700; }
+body.side .panel-tabs { position: sticky; top: 0; z-index: 12; margin: 0 -14px 6px; border-top: none; border-bottom: 1px solid var(--line); }
+body.compact[data-ptab='pick']:not(.searching) #panel [data-tab]:not([data-tab='pick']),
+body.compact[data-ptab='adjust']:not(.searching) #panel [data-tab]:not([data-tab='adjust']),
+body.compact[data-ptab='form']:not(.searching) #panel [data-tab]:not([data-tab='form']),
+body.compact[data-ptab='paper']:not(.searching) #panel [data-tab]:not([data-tab='paper']),
+body.compact[data-ptab='more']:not(.searching) #panel [data-tab]:not([data-tab='more']),
+body.compact.searching #panel > [data-tab='pick'],
+body.compact.searching #phone-more,
+body.compact:not([data-ptab='more']) .made-by { display: none !important; }
+body.compact #panel section.theme { margin-top: 6px; }
+body.compact .phone-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+body.compact .phone-more .stats { order: 0; display: flex; flex: 1 1 100%; max-height: none; gap: 2px 14px; white-space: normal; }
+.phone-more button, .phone-more select { min-height: 40px; }
+body.side #panel { overflow-y: auto; border-right: 1px solid var(--line); padding: 0 14px 40px; }
+body.stacked #panel { overflow: visible; min-height: calc(100svh - var(--stage-h)); padding-top: 6px; }
+body.stacked #panel :is(details, section, #stack) { scroll-margin-top: calc(var(--stage-h) + 8px); }
+body.compact .to-drawing.show { display: none; }
+
+/* Nettbrett: som liggende mobil, men med plass til en fast panelbredde, skillelinjen og et lavere ark */
+body.tablet { grid-template-columns: var(--panel-user, 340px) minmax(0, 1fr); }
+body.tablet .panel-resizer { display: flex; }
+body.tablet .stage-head { padding: 7px 12px 7px 18px; gap: 8px; }
+body.tablet .stage-title:not(:empty) { font-size: 15px; }
+body.tablet .phone-bar { padding: 6px 12px 6px 18px; }
+body.tablet .phone-bar button { min-height: 40px; padding: 4px 14px; }
+body.tablet .panel-tabs button { min-height: 52px; }
+body.tablet.sheet-tools #stage-tools, body.tablet.sheet-layers #layer-legend { top: auto; bottom: 53px; max-height: 60%; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2); }
+body.tablet.sheet-tools #stage-tools { padding: 8px 10px; }
+body.tablet.sheet-layers #layer-legend { left: auto; right: 12px; min-width: 300px; }

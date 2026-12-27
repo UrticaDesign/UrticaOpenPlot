@@ -7874,4 +7874,13 @@ export const DE = [
 "Ruhige Linien getrennt halten",
 "An einem ruhigen Tag werden alle Linien etwa gleich hoch. Dann wird die Höhe der ganzen Zeichnung verringert, damit die Linien nicht ineinanderlaufen.",
   "Wähle Tag und Seismograph unter „Seismograf“ und drücke „Messungen holen“.",
+"Wählen",
+"Anpassen",
+"Mehr",
+"⬇ Laden",
+"🛠 Werkzeuge",
+"Ebenen (#)",
+"Teile der Einstellungen",
+"Ebenen anzeigen. Tippe auf eine Ebene, um sie auf dem Bildschirm aus- oder einzublenden.",
+"Alle Werkzeuge für die Zeichnung anzeigen",
 ];
