@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'b7ec416eed77';
+const VERSION = '33fd33ef7485';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-49b9757bbd13';
+const GUIDE = 'urtica-openplot-guide-06be0305ddde';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -30,7 +30,6 @@ const FILES = ["./",
   "core/cobbles.js",
   "core/colorHelp.js",
   "core/colorWheel.js",
-  "core/combs.js",
   "core/cones.js",
   "core/convex.js",
   "core/crackNet.js",
@@ -56,7 +55,6 @@ const FILES = ["./",
   "core/geoProjection.js",
   "core/globalFill.js",
   "core/glyphText.js",
-  "core/graining.js",
   "core/gridSpots.js",
   "core/harmonize.js",
   "core/harmony.js",
@@ -103,7 +101,6 @@ const FILES = ["./",
   "core/overlap.js",
   "core/ownFill.js",
   "core/paintSegment.js",
-  "core/paintedMarble.js",
   "core/paper.js",
   "core/pdfExporter.js",
   "core/penProfile.js",
@@ -234,7 +231,6 @@ const FILES = ["./",
   "generators/flowHatching.js",
   "generators/fractals.js",
   "generators/gpxTrack.js",
-  "generators/graining.js",
   "generators/greedyLines.js",
   "generators/guilloche.js",
   "generators/halftone.js",
@@ -252,7 +248,6 @@ const FILES = ["./",
   "generators/lissajous.js",
   "generators/lowPoly.js",
   "generators/mapFromImage.js",
-  "generators/marbling.js",
   "generators/mathCurves.js",
   "generators/maze.js",
   "generators/meshModel.js",
@@ -267,7 +262,6 @@ const FILES = ["./",
   "generators/orienteeringMap.js",
   "generators/paintByNumber.js",
   "generators/paintFromImage.js",
-  "generators/paintedMarble.js",
   "generators/penTest.js",
   "generators/photoSketch.js",
   "generators/phyllotaxis.js",
@@ -370,7 +364,6 @@ const FILES = ["./",
   "docs/guide/thumbs/flowField.jpg",
   "docs/guide/thumbs/flowHatching.jpg",
   "docs/guide/thumbs/fractals.jpg",
-  "docs/guide/thumbs/graining.jpg",
   "docs/guide/thumbs/greedyLines.jpg",
   "docs/guide/thumbs/guilloche.jpg",
   "docs/guide/thumbs/halftone.jpg",
@@ -387,7 +380,6 @@ const FILES = ["./",
   "docs/guide/thumbs/lissajous.jpg",
   "docs/guide/thumbs/lowPoly.jpg",
   "docs/guide/thumbs/mapFromImage.jpg",
-  "docs/guide/thumbs/marbling.jpg",
   "docs/guide/thumbs/mathCurves.jpg",
   "docs/guide/thumbs/maze.jpg",
   "docs/guide/thumbs/meshModel.jpg",
@@ -401,7 +393,6 @@ const FILES = ["./",
   "docs/guide/thumbs/orienteeringMap.jpg",
   "docs/guide/thumbs/paintByNumber.jpg",
   "docs/guide/thumbs/paintFromImage.jpg",
-  "docs/guide/thumbs/paintedMarble.jpg",
   "docs/guide/thumbs/penTest.jpg",
   "docs/guide/thumbs/photoSketch.jpg",
   "docs/guide/thumbs/phyllotaxis.jpg",
@@ -473,7 +464,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=49b9757bbd13', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=06be0305ddde', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

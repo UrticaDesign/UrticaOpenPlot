@@ -1,5 +1,5 @@
 // core/algoPicker.js
-// Velgeren for algoritmer: område → gruppe → bilder. Erstatter den lange nedtrekkslisten.
+// Velgeren for algoritmer i tre lag: område → gruppe → tegning. Hvert lag viser bare noen få valg.
 // Selve valget går fortsatt gjennom #generator-select (skjult), så resten av programmet er uendret.
 // Områder og grupper står i generators/catalog.js. Nye algoritmer dukker opp av seg selv.
 
@@ -23,6 +23,12 @@ export function buildAreas(metas) {
   const rest = [...byGroup].filter(([g]) => !placed.has(g)).map(([name, items]) => ({ name, items }));
   if (rest.length) areas.push({ name: 'Annet', groups: rest });
   return areas.filter((a) => a.groups.length).map((a) => ({ ...a, count: a.groups.reduce((n, g) => n + g.items.length, 0) }));
+}
+
+/** Hvor en algoritme ligger: [område, gruppenavn], eller null. */
+export function placeOf(areas, id) {
+  for (const a of areas) for (const g of a.groups) if (g.items.some((m) => m.id === id)) return [a, g.name];
+  return null;
 }
 
 /** Alt søket leter i for én algoritme, på norsk og på valgt språk. */
@@ -100,6 +106,8 @@ const ns = 'http://www.w3.org/2000/svg';
   return box;
 }
 
+const ALL = '*'; // alle gruppene i et område under hverandre
+
 /**
  * Kobler velgeren til <dialog id="algo-dialog">.
  * findNamed(tekst) kan gi id-er som søket peker direkte på, se searchAlgos.
@@ -114,8 +122,9 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   const areas = buildAreas(metas);
   const byId = new Map(metas.map((m) => [m.id, m]));
   let area = null; // valgt område, eller null for oversikten
-  let group = ''; // valgt gruppe i området, eller '' for alle
+  let group = ''; // valgt gruppe i området, ALL for alle, eller '' når gruppen ikke er valgt ennå
   const steps = document.getElementById('algo-steps');
+  const path = document.getElementById('algo-path');
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
   function card(meta, showGroup) {
@@ -159,23 +168,67 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     return s;
   }
 
-  function areaTile(a) {
+  /** En flis med tre små bilder, navn og en kort linje. Brukes for både områder og grupper. */
+  function tile({ name, info, samples, items, noI18n = '' }, open) {
     const b = el('button', 'area-tile');
     b.type = 'button';
-    b.dataset.area = a.name;
-    if (a.groups.some((g) => g.items.some((m) => m.id === current()))) b.classList.add('current');
-    // Ett bilde fra hver av de første gruppene, fylt opp fra den første hvis området har få grupper
-    const samples = [...new Set([...a.groups.map((g) => g.items[0]), ...a.groups[0].items])].slice(0, 3);
+    if (items.some((m) => m.id === current())) b.classList.add('current');
     const pics = el('span', 'area-pics');
-    pics.append(...samples.map((m) => algoThumb(m.id)));
-    b.append(pics, el('strong', '', a.name), el('small', '', THEME_INFO[a.name] || ''));
-    b.addEventListener('click', () => {
-      area = a;
-      group = '';
-      render();
-      title.focus({ preventScroll: true });
-    });
+    pics.append(...samples.slice(0, 3).map((m) => algoThumb(m.id)));
+    b.append(pics, el('strong', noI18n, name), el('small', noI18n, info));
+    b.addEventListener('click', open);
     return b;
+  }
+
+  function areaTile(a) {
+    const items = a.groups.flatMap((g) => g.items);
+    // Ett bilde fra hver av de første gruppene, fylt opp fra den første hvis området har få grupper
+    const samples = [...new Set([...a.groups.map((g) => g.items[0]), ...a.groups[0].items])];
+    const b = tile({ name: a.name, info: THEME_INFO[a.name] || '', samples, items }, () => go(a));
+    b.dataset.area = a.name;
+    return b;
+  }
+
+  function groupTile(g) {
+    const info = g.items.map((m) => splitName(tr(m.name))[0]).join(', ');
+    const b = tile({ name: groupLabel(g.name, tr), info, samples: g.items, items: g.items, noI18n: 'no-i18n' }, () => go(area, g.name));
+    b.dataset.group = g.name;
+    return b;
+  }
+
+  /** Bytter lag: ingen argumenter er områdene, ett er gruppene i et område, to er tegningene i en gruppe. */
+  function go(a = null, g = '') {
+    area = a;
+    group = g;
+    search.value = '';
+    render();
+    title.focus({ preventScroll: true });
+  }
+
+  /** Raden som viser de tre lagene: det som er valgt (kan byttes), der du er nå, og det som gjenstår. */
+  function showPath() {
+    const level = !area ? 0 : !group ? 1 : 2;
+    const chosen = [area && tr(area.name), group === ALL ? tr('Alle') : group && groupLabel(group, tr)];
+    const back = [() => go(), () => go(area)];
+    path.replaceChildren(
+      ...['Område', 'Gruppe', 'Tegning'].map((name, i) => {
+        const li = el('li');
+        const step = el(i < level ? 'button' : 'span', 'algo-step');
+        step.append(el('small', '', name));
+        if (i < level) {
+          step.type = 'button';
+          step.dataset.level = i;
+          step.append(el('strong', 'no-i18n', chosen[i]), el('em', '', 'Bytt'));
+          step.addEventListener('click', back[i]);
+        } else if (i === level) {
+          step.classList.add('now');
+          step.setAttribute('aria-current', 'step');
+          step.append(el('strong', '', 'Velg her'));
+        }
+        li.append(step);
+        return li;
+      }),
+    );
   }
 
   function showHome() {
@@ -189,26 +242,19 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     if (last.length) view.append(section('Sist brukt', last));
   }
 
-  function showArea() {
-    if (area.groups.length > 1) {
-      const chips = el('div', 'algo-themes');
-      chips.setAttribute('role', 'group');
-      chips.setAttribute('aria-label', 'Gruppe');
-      for (const name of ['', ...area.groups.map((g) => g.name)]) {
-        const c = el('button', 'theme-chip no-i18n', name ? groupLabel(name, tr) : tr('Alle'));
-        c.type = 'button';
-        c.dataset.group = name;
-        c.setAttribute('aria-pressed', String(name === group));
-        c.addEventListener('click', () => {
-          group = name;
-          render();
-          [...view.querySelectorAll('.theme-chip')].find((x) => x.dataset.group === name)?.focus({ preventScroll: true });
-        });
-        chips.append(c);
-      }
-      view.append(chips);
-    }
-    for (const g of area.groups) if (!group || g.name === group) view.append(section(groupLabel(g.name, tr), g.items, false, 'no-i18n'));
+  function showGroups() {
+    const tiles = el('div', 'area-grid');
+    tiles.append(...area.groups.map(groupTile));
+    view.append(tiles);
+    if (area.groups.length < 2) return;
+    const all = el('button', 'algo-all', 'Vis alle i området');
+    all.type = 'button';
+    all.addEventListener('click', () => go(area, ALL));
+    view.append(all);
+  }
+
+  function showDrawings() {
+    for (const g of area.groups) if (group === ALL || g.name === group) view.append(section(groupLabel(g.name, tr), g.items, false, 'no-i18n'));
   }
 
   function showSearch(q) {
@@ -224,19 +270,19 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     search.classList.remove('no-match');
     back.hidden = !area && !q;
     steps.hidden = !starting || !!area || !!q;
-    title.textContent = q || !area ? 'Hva vil du tegne?' : area.name;
+    title.textContent = q || !area ? 'Hva vil du tegne?' : group ? 'Velg en tegning' : 'Velg en gruppe';
+    path.hidden = !!q || !steps.hidden;
+    showPath();
     if (q) showSearch(q);
-    else if (area) showArea();
+    else if (area && group) showDrawings();
+    else if (area) showGroups();
     else showHome();
     view.scrollTop = 0;
+    view.parentElement.scrollTop = 0;
   }
 
   back.addEventListener('click', () => {
-    // Fra et søk går veien tilbake dit søket startet
-    if (search.value.trim()) search.value = '';
-    else area = null;
-    render();
-    title.focus({ preventScroll: true });
+    go();
   });
   search.addEventListener('input', render);
   document.getElementById('btn-algo-close').addEventListener('click', () => dialog.close());
@@ -247,17 +293,16 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   return {
-    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. */
-    open({ withSearch = false, start = false } = {}) {
+    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til gruppen med den valgte tegningen. */
+    open({ withSearch = false, start = false, atCurrent = false } = {}) {
       starting = start;
-      area = null;
-      group = '';
+      [area, group] = (atCurrent && placeOf(areas, current())) || [null, ''];
       search.value = '';
       render();
       dialog.showModal();
       view.scrollTop = 0;
       // På berøringsskjerm dekker tastaturet bildene, så feltet får fokus bare når søk er valgt
-      if (withSearch || (!start && matchMedia('(pointer: fine)').matches)) search.focus();
+      if (withSearch || (!start && !atCurrent && matchMedia('(pointer: fine)').matches)) search.focus();
       else title.focus({ preventScroll: true });
     },
   };

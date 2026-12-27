@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyStart } from '../core/starts.js';
 import { isAdvanced } from '../core/uiLevel.js';
-import { GROUPS } from '../generators/catalog.js';
+import { GROUPS, THEMES } from '../generators/catalog.js';
 import { PLACEMENT_PARAMS, defaultParams, getGenerator } from '../generators/index.js';
 
-const nature = GROUPS.filter(([name]) => /^(Natur|Kultur|Håndverks)mønstre$/.test(name)).flatMap(([, ids]) => ids);
+const nature = GROUPS.filter(([name]) => THEMES.find(([area]) => area === 'Natur og kultur')[1].includes(name)).flatMap(([, ids]) => ids);
 const placement = new Set(PLACEMENT_PARAMS.map((d) => d.key));
 
 test('alle algoritmene i «Natur og kultur» har utgangspunkt med gyldige verdier', () => {
