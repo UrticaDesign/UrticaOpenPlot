@@ -9121,4 +9121,8 @@ export const EN = [
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), plate #, public domain. Scanned by Smithsonian Libraries, at the Internet Archive. Traced line by line.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), plate # (Triceratops prorsus) and plate # (Stegosaurus ungulatus), public domain. Scanned by Harold B. Lee Library, at the Internet Archive. Traced line by line.",
 "Triceratops",
+"Eurasian lynx (Lynx lynx)",
+"Western capercaillie (Tetrao urogallus)",
+"H. M. Ducrotay de Blainville: «Ostéographie» (#), genus Felis, plate # (lynx), public domain. Scanned by the Library of Congress, at the Internet Archive. Traced line by line.",
+"T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (capercaillie), drawn by J. Erxleben, public domain. Scanned by Smithsonian Libraries, at the Internet Archive. Traced line by line.",
 ];

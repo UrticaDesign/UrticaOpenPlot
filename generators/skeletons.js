@@ -18,12 +18,13 @@ import { cutAway } from '../core/woodDetails.js';
 
 const LABELS = {
   cod: 'Torsk (Gadus morhua)', herring: 'Sild (Clupea harengus)', pigeon: 'Due (Columba livia)', trex: 'Tyrannosaurus rex (dinosaur)', triceratops: 'Triceratops horridus (dinosaur)', stegosaurus: 'Stegosaurus stenops (dinosaur)', diplodocus: 'Diplodocus carnegii (dinosaur)',
-  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Stenopterygius quadriscissus (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Frosk (Rana temporaria)', mixed: 'Ulike arter på samme ark',
+  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Stenopterygius quadriscissus (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Frosk (Rana temporaria)', lynx: 'Gaupe (Lynx lynx)', capercaillie: 'Storfugl (Tetrao urogallus)', mixed: 'Ulike arter på samme ark',
 };
 const PART_LABELS = { whole: 'Hele skjelettet', skull: 'Hodeskallen', chest: 'Ryggvirvler og ribbein', fore: 'Arm, vinge eller brystfinne', hind: 'Bekken og bein eller bukfinne', tail: 'Halen' };
 const FORMS = { wings: 'Vinger som en drage', heads: 'Flere hoder', swap: 'Hode fra en annen art', spikes: 'Pigger langs ryggen' };
 const hasPlate = (p) => isShaped(p) && PLATE_KINDS.includes(p.species);
-const traced = (p) => hasPlate(p) && p.look === 'plate';
+const PLATE_ONLY = PLATE_KINDS.filter((k) => !SKELETON_KINDS.includes(k)); // finnes bare som plansje
+const traced = (p) => hasPlate(p) && (p.look === 'plate' || PLATE_ONLY.includes(p.species));
 const built = (p) => isShaped(p) && !traced(p);
 const canPlume = (p) => isShaped(p) && PLUMED.includes(p.species);
 const plumed = (p) => canPlume(p) && p.plumes;
@@ -50,8 +51,8 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Skjelettene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Art', type: 'select', options: [...SKELETON_KINDS, 'mixed'], labels: LABELS, default: 'triceratops', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'Antall virvler, fingre og tenner følger kildene der de er oppgitt. Formene er tegnet for programmet, og er anslag.' },
-    { key: 'look', label: 'Tegnemåte for skjelettet', type: 'select', options: ['plate', 'built'], labels: { plate: 'Etter en gammel plansje', built: 'Bygget opp knokkel for knokkel' }, default: 'plate', showIf: hasPlate, noRandom: true, help: 'Plansjen er sporet strek for strek, så hver knokkel har formen fra originalen. Den oppbygde tegningen kan bøyes, spres og gjøres om til fantasi. Dinosaurplansjene viser Triceratops prorsus og Stegosaurus ungulatus.' },
+    { key: 'species', label: 'Art', type: 'select', options: [...SKELETON_KINDS, ...PLATE_ONLY, 'mixed'], labels: LABELS, default: 'triceratops', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'Antall virvler, fingre og tenner følger kildene der de er oppgitt. Formene er tegnet for programmet, og er anslag.' },
+    { key: 'look', label: 'Tegnemåte for skjelettet', type: 'select', options: ['plate', 'built'], labels: { plate: 'Etter en gammel plansje', built: 'Bygget opp knokkel for knokkel' }, default: 'plate', showIf: (p) => hasPlate(p) && !PLATE_ONLY.includes(p.species), noRandom: true, help: 'Plansjen er sporet strek for strek, så hver knokkel har formen fra originalen. Den oppbygde tegningen kan bøyes, spres og gjøres om til fantasi. Dinosaurplansjene viser Triceratops prorsus og Stegosaurus ungulatus.' },
     { key: 'part', label: 'Vis', type: 'select', options: ['whole', ...SKELETON_PARTS], labels: PART_LABELS, default: 'whole', showIf: isShaped, help: 'Mangler arten den delen, vises en annen. Slangen har for eksempel ingen bein.' },
     { key: 'plumes', label: 'Avtrykk av fjærene', type: 'checkbox', default: false, showIf: canPlume, help: 'Urfuglen ligger som i fossilet fra Berlin, med vingene spredt og nakken bøyd bakover. I den oppbygde tegningen er fjærene anslag. Bare antall svingfjær på hånden følger en kilde.' },
     { key: 'plumeMm', label: 'Avstand mellom strålene i fjærene (mm)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.8, showIf: (p) => plumed(p) && !traced(p) },
@@ -195,7 +196,7 @@ function plateMake(p, b, { alone }) {
   return out;
 }
 const JOINT = 0.08; // mm. Den korteste biten som holder to streker sammen
-const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12 }; // Avstanden mellom skyggestrekene i plansjens egne mål
+const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12, capercaillie: 13, lynx: 13 }; // Avstanden mellom skyggestrekene i plansjens egne mål
 
 /** Eldre oppsett ble tegnet før plansjene kom, og skal se ut som før. */
 export const upgradeParams = (params) => (params.look === undefined ? { species: 'trex', ...params, look: 'built' } : params);

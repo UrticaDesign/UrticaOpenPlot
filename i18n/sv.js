@@ -9121,4 +9121,8 @@ export const SV = [
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), plansch #, fri för all användning. Skannad av Smithsonian Libraries, hos Internet Archive. Spårad streck för streck.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), plansch # (Triceratops prorsus) och plansch # (Stegosaurus ungulatus), fri för all användning. Skannad av Harold B. Lee Library, hos Internet Archive. Spårad streck för streck.",
 "Triceratops",
+"Lodjur (Lynx lynx)",
+"Tjäder (Tetrao urogallus)",
+"H. M. Ducrotay de Blainville: «Ostéographie» (#), släktet Felis, plansch # (lodjur), fri för all användning. Skannad av Library of Congress, hos Internet Archive. Spårad streck för streck.",
+"T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (tjäder), tecknad av J. Erxleben, fri för all användning. Skannad av Smithsonian Libraries, hos Internet Archive. Spårad streck för streck.",
 ];

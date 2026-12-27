@@ -9122,4 +9122,8 @@ export const KEYS = [
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), tavle #, fri til all bruk. Skannet av Smithsonian Libraries, hos Internet Archive. Sporet strek for strek.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), plansje # (Triceratops prorsus) og plansje # (Stegosaurus ungulatus), fri til all bruk. Skannet av Harold B. Lee Library, hos Internet Archive. Sporet strek for strek.",
 "Triceratops",
+"Gaupe (Lynx lynx)",
+"Storfugl (Tetrao urogallus)",
+"H. M. Ducrotay de Blainville: «Ostéographie» (#), slekten Felis, plansje # (gaupe), fri til all bruk. Skannet av Library of Congress, hos Internet Archive. Sporet strek for strek.",
+"T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (storfugl), tegnet av J. Erxleben, fri til all bruk. Skannet av Smithsonian Libraries, hos Internet Archive. Sporet strek for strek.",
 ];

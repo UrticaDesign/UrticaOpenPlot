@@ -9121,4 +9121,8 @@ export const DA = [
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), tavle #, fri til al brug. Skannet af Smithsonian Libraries, hos Internet Archive. Sporet streg for streg.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), planche # (Triceratops prorsus) og planche # (Stegosaurus ungulatus), fri til al brug. Skannet af Harold B. Lee Library, hos Internet Archive. Sporet streg for streg.",
 "Triceratops",
+"Los (Lynx lynx)",
+"Tjur (Tetrao urogallus)",
+"H. M. Ducrotay de Blainville: «Ostéographie» (#), slægten Felis, planche # (los), fri til al brug. Skannet af Library of Congress, hos Internet Archive. Sporet streg for streg.",
+"T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (tjur), tegnet af J. Erxleben, fri til al brug. Skannet af Smithsonian Libraries, hos Internet Archive. Sporet streg for streg.",
 ];

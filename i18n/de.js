@@ -9121,4 +9121,8 @@ export const DE = [
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), Tafel #, gemeinfrei. Gescannt von Smithsonian Libraries, im Internet Archive. Strich für Strich nachgezeichnet.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), Tafel # (Triceratops prorsus) und Tafel # (Stegosaurus ungulatus), gemeinfrei. Gescannt von Harold B. Lee Library, im Internet Archive. Strich für Strich nachgezeichnet.",
 "Triceratops",
+"Luchs (Lynx lynx)",
+"Auerhuhn (Tetrao urogallus)",
+"H. M. Ducrotay de Blainville: «Ostéographie» (#), Gattung Felis, Tafel # (Luchs), gemeinfrei. Gescannt von der Library of Congress, im Internet Archive. Strich für Strich nachgezeichnet.",
+"T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (Auerhuhn), gezeichnet von J. Erxleben, gemeinfrei. Gescannt von Smithsonian Libraries, im Internet Archive. Strich für Strich nachgezeichnet.",
 ];
