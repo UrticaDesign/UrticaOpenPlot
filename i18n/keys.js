@@ -8042,4 +8042,11 @@ export const KEYS = [
 "Beste bilde: farget stoff lagt flatt og tatt rett ovenfra i jevnt lys, med tydelig forskjell på hvitt og farge.",
 "Wikipedia: Shibori. Fakta: hvordan stoffet brettes, bindes, surres og sys i kanoko, kumo, nui, arashi og itajime, og hvilket mønster det gir.",
 "JAANUS, Columbia University: shibori-zome. Fakta: mønsteret mokume, som ligner treårer, og verkstedene i Kyoto, Narumi og Arimatsu.",
+"Avtrykk av fjærene",
+"Urfuglen ligger som i fossilet fra Berlin, med vingene spredt og nakken bøyd bakover. Antall svingfjær på hånden følger kilden. Resten av fjærene er anslag.",
+"Avstand mellom strålene i fjærene (mm)",
+"Avtrykk av fjær",
+"Wikipedia: Specimens of Archaeopteryx (CC BY-SA). Fakta: stillingen i fossilet fra Berlin, med spredte vinger, nakken bøyd bakover og avtrykk av fjær på vinger, hale og bein.",
+"Kiat og O’Connor: Functional constraints on the number and shape of flight feathers (PNAS, #). Fakta: tolv svingfjær på hånden hos Archaeopteryx.",
+"Christiansen og Bonde: Body plumage in Archaeopteryx (Comptes Rendus Palevol, #). Fakta: halefjær i én rad på hver side, fjær på leggen i omtrent # grader og fjær langs ryggen.",
 ];

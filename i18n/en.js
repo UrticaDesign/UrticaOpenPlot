@@ -8041,4 +8041,11 @@ export const EN = [
 "Best image: dyed cloth laid flat and taken straight from above in even light, with a clear difference between white and dye.",
 "Wikipedia: Shibori. Facts: how the cloth is folded, bound, wrapped and stitched in kanoko, kumo, nui, arashi and itajime, and the pattern it gives.",
 "JAANUS, Columbia University: shibori-zome. Facts: the mokume pattern, which looks like wood grain, and the workshops in Kyoto, Narumi and Arimatsu.",
+"Feather impressions",
+"The early bird lies as in the Berlin fossil, with its wings spread and its neck bent back. The number of flight feathers on the hand follows the source. The other feathers are estimates.",
+"Spacing between the feather barbs (mm)",
+"Feather impressions (layer)",
+"Wikipedia: Specimens of Archaeopteryx (CC BY-SA). Facts: the pose of the Berlin fossil, with spread wings, the neck bent back and feather impressions on wings, tail and legs.",
+"Kiat and O’Connor: Functional constraints on the number and shape of flight feathers (PNAS, #). Facts: twelve flight feathers on the hand of Archaeopteryx.",
+"Christiansen and Bonde: Body plumage in Archaeopteryx (Comptes Rendus Palevol, #). Facts: tail feathers in one row on each side, feathers on the lower leg at about # degrees and feathers along the back.",
 ];

@@ -8041,4 +8041,11 @@ export const DE = [
 "Bestes Bild: gefärbter Stoff, flach ausgelegt und gerade von oben bei gleichmäßigem Licht aufgenommen, mit deutlichem Unterschied zwischen Weiß und Farbe.",
 "Wikipedia: Shibori. Fakten: wie der Stoff bei Kanoko, Kumo, Nui, Arashi und Itajime gefaltet, gebunden, gewickelt und genäht wird und welches Muster entsteht.",
 "JAANUS, Columbia University: shibori-zome. Fakten: das Muster Mokume, das wie Holzmaserung aussieht, und die Werkstätten in Kyoto, Narumi und Arimatsu.",
+"Abdrücke der Federn",
+"Der Urvogel liegt wie im Berliner Fossil, mit ausgebreiteten Flügeln und nach hinten gebogenem Hals. Die Zahl der Schwungfedern an der Hand folgt der Quelle. Die übrigen Federn sind geschätzt.",
+"Abstand zwischen den Federästen (mm)",
+"Federabdrücke",
+"Wikipedia: Specimens of Archaeopteryx (CC BY-SA). Fakten: die Haltung des Berliner Fossils mit ausgebreiteten Flügeln, nach hinten gebogenem Hals und Federabdrücken an Flügeln, Schwanz und Beinen.",
+"Kiat und O’Connor: Functional constraints on the number and shape of flight feathers (PNAS, #). Fakten: zwölf Schwungfedern an der Hand von Archaeopteryx.",
+"Christiansen und Bonde: Body plumage in Archaeopteryx (Comptes Rendus Palevol, #). Fakten: Schwanzfedern in einer Reihe auf jeder Seite, Federn am Unterschenkel in etwa # Grad und Federn entlang des Rückens.",
 ];

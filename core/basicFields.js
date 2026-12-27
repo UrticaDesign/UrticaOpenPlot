@@ -75,7 +75,7 @@ export const BASIC_FIELDS = {
   coins: F('source coin legend detail count coinVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   woodCarving: F('source carving shape detail sizeMm carvingVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
-  skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
+  skeletons: F('source species plumes part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation natural unfold fantasy fantasyForm fiction photoPct sensitivity leafFill'),
   seedHeads: F('source species detail count seedVariation fantasy fiction photoPct threshold thickMm seedFill dew'),
   spiderWeb: F('source species detail count webVariation damage fantasy fantasyForm sensitivity fiction dew'),

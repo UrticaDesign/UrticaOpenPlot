@@ -8041,4 +8041,11 @@ export const SV = [
 "Bästa bild: färgat tyg lagt platt och taget rakt uppifrån i jämnt ljus, med tydlig skillnad mellan vitt och färg.",
 "Wikipedia: Shibori. Fakta: hur tyget viks, binds, lindas och sys i kanoko, kumo, nui, arashi och itajime, och vilket mönster det ger.",
 "JAANUS, Columbia University: shibori-zome. Fakta: mönstret mokume, som liknar trädådring, och verkstäderna i Kyoto, Narumi och Arimatsu.",
+"Avtryck av fjädrarna",
+"Urfågeln ligger som i fossilet från Berlin, med utbredda vingar och halsen böjd bakåt. Antalet vingpennor på handen följer källan. Övriga fjädrar är uppskattningar.",
+"Avstånd mellan strålarna i fjädrarna (mm)",
+"Avtryck av fjädrar",
+"Wikipedia: Specimens of Archaeopteryx (CC BY-SA). Fakta: ställningen i fossilet från Berlin, med utbredda vingar, halsen böjd bakåt och avtryck av fjädrar på vingar, stjärt och ben.",
+"Kiat och O’Connor: Functional constraints on the number and shape of flight feathers (PNAS, #). Fakta: tolv vingpennor på handen hos Archaeopteryx.",
+"Christiansen och Bonde: Body plumage in Archaeopteryx (Comptes Rendus Palevol, #). Fakta: stjärtfjädrar i en rad på varje sida, fjädrar på underbenet i cirka # grader och fjädrar längs ryggen.",
 ];

@@ -370,7 +370,95 @@ export const SKELETONS = {
     wing: [8, 26], topView: true, length: 62,
   },
 };
+/*
+ * Archaeopteryx slik fossilet i Berlin ligger: på ryggen med vingene spredt, nakken bøyd bakover og beina til siden.
+ * plumes: avtrykkene av fjærene, i den rekkefølgen de dekker hverandre. Tolv svingfjær på hånden er fra kilden,
+ * de andre antallene er anslag.
+ */
+const LAID_WING = { shoulder: [0.7, -1], elbow: [5.2, -5.6], wrist: [9, 0.4], hand: [11, 4.6], tip: [13.2, 8.6] };
+const laidLimb = (k, z) => {
+  const w = LAID_WING;
+  const m = ([x, y]) => [x * k, y];
+  return { part: 'fore', z, joints: [w.shoulder, w.elbow, w.wrist].map(m), w: [0.95, 0.8], two: 0.6 * k, metas: [[[9, 0.4], [11, 4]], [[9.4, 0.2], [11.6, 3.7]]].map((l) => l.map(m)), digits: [[[8.7, 0.8], [8.5, 2.8], [8, 4]], [[11, 4], [12.1, 5.8], [12.9, 7.6], [13, 9]], [[11.6, 3.7], [12.9, 4.8], [14, 5.6], [14.8, 6.8]]].map((l) => l.map(m)), dw: 0.42, claw: 1.2 };
+};
+const LAID = {
+  archaeopteryx: {
+    skull: { at: [7, 7.4], len: 5.4, ang: 158 },
+    regions: [
+      { part: 'neck', pts: [[7, 7.4], [4.4, 8.9], [1.6, 8.2], [-0.4, 5.6], [-0.6, 2.6], [0, 0]], n: 9, h: [0.8, 1], up: [0.5, 0.5, 0.7], down: [0.2, 0.2], lean: 0.2 },
+      { part: 'chest', local: true, pts: [[0, 0], [1, -4], [1.4, -8.2]], n: 13, h: [1, 1], up: [1, 1.2], lean: 0.15, ribs: { l: [3, 4.4, 5, 5.2, 4.6, 3.6, 2.4], w: 0.26, sweep: 0.3, bulge: 0.12 } },
+      { part: 'hind', pts: [[1.4, -8.2], [1.9, -11.2]], n: 5, h: [1, 0.9], up: [0.9, 0.9], lean: 0.1, z: -5 },
+      { part: 'tail', pts: [[1.9, -11.2], [3.4, -18], [6.4, -25.6], [10.4, -33]], n: 22, h: [0.9, 0.7, 0.5, 0.3], up: [1, 0.5, 0.2, 0.05], down: [1.4, 1, 0.6, 0.2], lean: 0.8, grow: 1.3 },
+    ],
+    plates: [
+      { part: 'hind', z: 30, pts: [[1.9, -6.4], [2.7, -8.2], [2.7, -11], [1.3, -13.4], [0.4, -12.6], [0, -11], [-0.8, -9.8], [0.2, -8.6], [0.8, -7]] },
+      { part: 'hind', z: 28, bone: [[-0.4, -9.8], [-3.2, -10.8], [-5.8, -12.8], [-6.8, -13.8]], w: 0.55 }, { part: 'hind', z: 27, pts: [[0.2, -11.4], [0.2, -12.4], [-1.6, -14.8], [-3.6, -16], [-4, -15.4], [-1.9, -13.4]] },
+      { part: 'fore', z: 62, pts: [[1, -0.2], [0.2, -1.4], [1.6, -4], [2.4, -6.8], [3, -6.6], [2.6, -3.6], [1.9, -1.2]] },
+      { part: 'chest', z: 58, bone: [[-2.6, 0.2], [-1.2, -1.6], [0.2, -1.8], [1.4, -0.4]], w: 0.55 },
+      ...Array.from({ length: 10 }, (_, i) => ({ part: 'chest', z: 18 - i, bone: [[-5.4 + i * 0.12, -1.8 - i * 0.74], [-4.7 + i * 0.12, -2.6 - i * 0.74], [-3.7 + i * 0.12, -3.2 - i * 0.74]], w: 0.14 })),
+    ],
+    limbs: [
+      laidLimb(1, 80), laidLimb(-1, 78),
+      { part: 'hind', z: 70, joints: [[0.6, -9.8], [-4.8, -12.6], [-1.8, -20.6], [-5.6, -24.2]], w: [0.9, 0.75, 0.65], two: 0.3, digits: [[[-5.6, -24.2], [-7.4, -24.8], [-8.8, -24.6], [-10, -25.2]], [[-5.6, -24.4], [-7, -25.6], [-8.4, -26.2], [-9.4, -27]], [[-5.4, -24.6], [-6.2, -26], [-7, -27], [-7.4, -28]], [[-5, -24], [-4.4, -25], [-4.6, -25.8]]], dw: 0.5, claw: 1.1 },
+      { part: 'hind', z: 66, joints: [[0.6, -9.8], [-5.6, -9.4], [-9.4, -17], [-13.6, -19.8]], w: [0.9, 0.75, 0.65], two: 0.3, digits: [[[-13.6, -19.8], [-15.4, -20], [-16.8, -19.6], [-18, -20]], [[-13.6, -20], [-15, -21], [-16.4, -21.4], [-17.4, -22.2]], [[-13.4, -20.2], [-14, -21.6], [-14.8, -22.6], [-15.2, -23.6]]], dw: 0.5, claw: 1.1 },
+    ],
+    plumes: laidPlumes(),
+    wing: [0, 0], length: 50,
+  },
+};
+
+/** Fjærene i avtrykket. at: der skaftet sitter, a: retning i grader, l: lengde, w: bredde, bow: bøy, lead: siden med den smale fanen. */
+function laidPlumes() {
+  const out = [];
+  const W = LAID_WING;
+  const on = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+  for (const k of [1, -1]) {
+    const put = (part, at, a, l, w, bow) => out.push({ part, at: [at[0] * k, at[1]], a: k > 0 ? a : 180 - a, l, w, bow: bow * k, lead: k });
+    // Den indre fjæren dekker den ytre
+    for (let i = 11; i >= 0; i--) put('fore', on(W.elbow, W.wrist, 0.04 + (0.9 * i) / 11), mix(-88, -58, i / 11), mix(8.6, 10.8, i / 11), 2, -0.16);
+    for (let i = 0; i < 12; i++) put('fore', i < 6 ? on(W.wrist, W.hand, i / 6) : on(W.hand, W.tip, (i - 6) / 6.5), mix(-54, 34, (i / 11) ** 0.94), profile([11, 11.6, 12.4, 13.2, 13.6, 13, 10], i / 11), 1.75, -0.22);
+  }
+  const plain = (part, at, a, l, w, bow, lead) => out.push({ part, at, a, l, w, bow, lead });
+  // Halen: én rad på hver side, lengst og rettest ytterst
+  const tail = walker(curve([[1.9, -11.2], [3.4, -18], [6.4, -25.6], [10.4, -33]], { steps: 14 }));
+  for (let i = 0; i < 16; i++) {
+    const t = 0.14 + (0.85 * i) / 15;
+    const { p, d } = tail(t);
+    const line = Math.atan2(d[1], d[0]) / RAD;
+    for (const k of [-1, 1]) plain('tail', p, line + k * mix(40, 7, (i / 15) ** 1.3), profile([5, 7, 8.4, 9, 9.6, 10.4], i / 15), 1.5, -0.12 * k, k);
+  }
+  // Beina: korte dekkfjær langs lår og legg, omtrent 40 grader ut fra knokkelen
+  for (const [a, b] of [[[-4.8, -12.6], [-1.8, -20.6]], [[-5.6, -9.4], [-9.4, -17]]]) for (let i = 0; i < 9; i++) {
+    const line = Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD;
+    for (const k of [-1, 1]) plain('hind', on(a, b, 0.06 + (0.86 * i) / 8), line + k * 40, profile([2.6, 3.6, 3.4, 2.4], i / 8), 0.62, -0.2 * k, k);
+  }
+  // Åtte nesten parallelle fjær rett ut fra ryggen
+  for (let i = 0; i < 8; i++) plain('chest', [0.9 + i * 0.07, -1.6 - i * 0.78], -8 - i * 2.4, 4.4, 0.8, -0.1, 1);
+  return out;
+}
+
+/** Omrisset av én fjær: først kanten på den smale siden fra posen til spissen, så den brede siden tilbake. axis: skaftet, med like mange punkter. */
+const PLUME_STEPS = 48;
+function plume(q, z) {
+  const [axis, lead, trail] = [[], [], []];
+  let p = q.at;
+  for (let i = 0; i <= PLUME_STEPS; i++) {
+    const s = i / PLUME_STEPS;
+    const a = q.a * RAD + q.bow * s * s;
+    const d = [Math.cos(a), Math.sin(a)];
+    if (i) p = add(p, d, q.l / PLUME_STEPS);
+    const wide = q.w * Math.min(1, 0.25 + s * 5) * (s > 0.8 ? Math.max(0, 1 - ((s - 0.8) / 0.2) ** 2) ** 0.62 : 1);
+    const n = [-d[1] * q.lead, d[0] * q.lead];
+    axis.push(p);
+    lead.push(add(p, n, wide * 0.32));
+    trail.push(add(p, n, -wide * 0.68));
+  }
+  return { ring: [...lead, ...trail.reverse(), lead[0]], axis, plume: true, z, part: q.part };
+}
+
 export const SKELETON_KINDS = Object.keys(SKELETONS);
+/** Arter som kan vises med avtrykk av fjær. */
+export const PLUMED = Object.keys(LAID);
 export const SKELETON_PARTS = ['skull', 'chest', 'fore', 'hind', 'tail'];
 export const SKELETON_FANTASIES = ['wings', 'heads', 'swap', 'spikes'];
 const SWAPS = ['trex', 'triceratops', 'cat', 'pigeon', 'cod', 'ichthyosaur', 'diplodocus'];
@@ -465,8 +553,9 @@ function spineBones(r, z, tops, topView) {
       const { sweep, bulge, w, sides, hook } = r.ribs;
       for (const s of topView && sides ? [-1, 1] : [-1]) {
         // I profil henger ribbeina rett ned på arket. Ovenfra følger de kroppen.
-        const down = topView ? [up[0] * s, up[1] * s] : [0, -1];
-        const back = topView ? d : [1, 0];
+        const free = topView || r.local;
+        const down = free ? [up[0] * s, up[1] * s] : [0, -1];
+        const back = free ? d : [1, 0];
         const root = add(p, down, topView ? h * 0.35 : -h * 0.1);
         const spot = (u) => add(add(root, down, L * u * (1 - 0.12 * u * u)), back, L * (sweep * u * (1.25 - 0.5 * u) + bulge * Math.sin(Math.PI * u) - bulge * u * u));
         out.push({ ring: thinBone([0, 0.12, 0.3, 0.5, 0.7, 0.88, 1].map(spot), w, w * 0.55, 3), z: zi + (topView ? -0.7 : 8), part: r.part, pitch: l, step: i, small: w < 0.3 });
@@ -569,11 +658,14 @@ function finBones(q) {
  * Alle knoklene til ett skjelett, sortert med de fremste først.
  * @param {object} o  part: 'whole' eller en del. fantasy 0–1, form, rng. pose: tall fra −1 til 1 for hode og hale.
  *   supple 0–1.5: hvor mye nakke, rygg, hale og bein er bøyd. round 0–1: avrundede knokler.
- *   axis: midtlinjen i en virvel. pitch og step: avstanden til neste i rekken og nummeret, så små tegninger kan forenkles.
+ *   plumes: dyret ligger som i et kjent fossil, med avtrykk av fjærene (bare arter i LAID).
+ *   axis: midtlinjen i en virvel eller en fjær. pitch og step: avstanden til neste i rekken og nummeret, så små tegninger kan forenkles.
  * @returns {{ ring?, line?, axis?, pitch?, step?, holes?, lines?, z, part, sharp?, small?, big?, far? }[]}  punktene har y nedover
  */
-export function skeleton(kind, { part = 'whole', fantasy = 0, form = 'wings', rng, pose = [0, 0], supple = 0, round = 0 } = {}) {
-  const spec = SKELETONS[kind];
+export function skeleton(kind, { part = 'whole', fantasy = 0, form = 'wings', rng, pose = [0, 0], supple: soften = 0, round = 0, plumes = false } = {}) {
+  const laid = plumes && LAID[kind];
+  const spec = laid || SKELETONS[kind];
+  const supple = laid ? 0 : soften; // fossilet ligger slik det ble funnet
   const strange = fantasy > 0;
   const tops = [];
   const out = [];
@@ -606,7 +698,7 @@ export function skeleton(kind, { part = 'whole', fantasy = 0, form = 'wings', rn
     out.push(...skullBones(skullKind, s, 100 + z));
     if (neck) out.push(...spineBones({ ...neck, pts: neck.pts.map(lean) }, z, z ? [] : tops, spec.topView));
   };
-  head(pose[0] * 0.16, 0);
+  head(laid ? 0 : pose[0] * 0.16, 0);
   if (strange && form === 'heads') {
     const n = 1 + Math.round(fantasy * 3);
     for (let i = 0; i < n; i++) head((i % 2 ? -1 : 1) * (0.32 + 0.3 * Math.floor(i / 2)) * (neck ? 1.15 : spec.topView ? 2 : 1.4) + pose[0] * 0.1, -140 * (i + 1));
@@ -617,7 +709,7 @@ export function skeleton(kind, { part = 'whole', fantasy = 0, form = 'wings', rn
   // Halen svinger opp og så ned igjen
   const wave = tail0 && supple && !swims && !spec.topView ? flex(tailPts, (u) => supple * 0.75 * Math.sin(4.3 * u + 0.5 * pose[1]) * u ** 0.6) : null;
   const along = wave ? follow(tailPts, wave) : (p) => p;
-  const bend = (p) => (tail0 && !spec.fins ? turn(p, tail0.pts[0], pose[1] * 0.13 * clampUnit(len(sub(p, tail0.pts[0])) / (spec.length * 0.3))) : p);
+  const bend = (p) => (tail0 && !spec.fins && !laid ? turn(p, tail0.pts[0], pose[1] * 0.13 * clampUnit(len(sub(p, tail0.pts[0])) / (spec.length * 0.3))) : p);
   for (const r of rest) out.push(...spineBones(r.part === 'tail' ? { ...r, pts: (r === tail0 && wave ? wave : r.pts).map(bend) } : r, 0, tops, spec.topView));
   for (const q of spec.plates ?? []) {
     const ring = q.pts ? curve(q.pts, { closed: true, steps: 5 }) : thinBone(q.bone, q.w, q.w * 0.7);
@@ -668,6 +760,7 @@ export function skeleton(kind, { part = 'whole', fantasy = 0, form = 'wings', rn
     return { ...q, ...(q.ring && { ring: soft(whole(q.ring)) }), ...(q.line && { line: whole(q.line) }), ...(q.axis && { axis: whole(q.axis) }), holes: (q.holes ?? []).map((h) => soft(whole(h))), lines: (q.lines ?? []).map(whole) };
   };
   let list = supple || round ? out.map(shape) : out;
+  if (laid) list = [...list, ...laid.plumes.map((q, i) => plume(q, -400 - i))];
   if (part !== 'whole') {
     const has = (k) => out.some((q) => q.part === k && !q.far);
     // Arter uten bein eller hale viser den delen som ligger nærmest

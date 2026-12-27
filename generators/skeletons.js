@@ -10,7 +10,7 @@ import { createNoise } from '../core/noise.js';
 import { length, resample } from '../core/polyline.js';
 import { surfaceGrows } from '../core/photoSurface.js';
 import { createRng } from '../core/prng.js';
-import { SKELETONS, SKELETON_FANTASIES, SKELETON_KINDS, SKELETON_PARTS, skeleton } from '../core/skeletons.js';
+import { PLUMED, SKELETONS, SKELETON_FANTASIES, SKELETON_KINDS, SKELETON_PARTS, skeleton } from '../core/skeletons.js';
 import { stoneAround } from '../core/stoneSlab.js';
 import { cutAway } from '../core/woodDetails.js';
 
@@ -20,6 +20,8 @@ const LABELS = {
 };
 const PART_LABELS = { whole: 'Hele skjelettet', skull: 'Hodeskallen', chest: 'Ryggvirvler og ribbein', fore: 'Arm, vinge eller brystfinne', hind: 'Bekken og bein eller bukfinne', tail: 'Halen' };
 const FORMS = { wings: 'Vinger som en drage', heads: 'Flere hoder', swap: 'Hode fra en annen art', spikes: 'Pigger langs ryggen' };
+const canPlume = (p) => isShaped(p) && PLUMED.includes(p.species);
+const plumed = (p) => canPlume(p) && p.plumes;
 const drawnMany = (p) => !isPhoto(p) && p.count > 1;
 
 export const meta = {
@@ -37,7 +39,7 @@ export const meta = {
     { name: 'Fiskebein', params: { species: 'cod' } },
     { name: 'Hodeskaller på rekke', params: { species: 'mixed', part: 'skull', count: 12 } },
     { name: 'Slangeskjelett', params: { species: 'adder' } },
-    { name: 'Fossil i stein', params: { species: 'ichthyosaur', stone: true, scatterPct: 12 } },
+    { name: 'Fossil i stein', params: { species: 'archaeopteryx', plumes: true, stone: true } },
     { name: 'Drage', params: { species: 'trex', fantasy: 50, fantasyForm: 'wings' } },
     { name: 'Eget foto av et skjelett', params: { source: 'photo' } },
   ],
@@ -45,6 +47,8 @@ export const meta = {
     { key: 'source', label: 'Skjelettene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
     { key: 'species', label: 'Art', type: 'select', options: [...SKELETON_KINDS, 'mixed'], labels: LABELS, default: 'trex', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'Antall virvler, fingre og tenner følger kildene der de er oppgitt. Formene er tegnet for programmet, og er anslag.' },
     { key: 'part', label: 'Vis', type: 'select', options: ['whole', ...SKELETON_PARTS], labels: PART_LABELS, default: 'whole', showIf: isShaped, help: 'Mangler arten den delen, vises en annen. Slangen har for eksempel ingen bein.' },
+    { key: 'plumes', label: 'Avtrykk av fjærene', type: 'checkbox', default: false, showIf: canPlume, help: 'Urfuglen ligger som i fossilet fra Berlin, med vingene spredt og nakken bøyd bakover. Antall svingfjær på hånden følger kilden. Resten av fjærene er anslag.' },
+    { key: 'plumeMm', label: 'Avstand mellom strålene i fjærene (mm)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.8, showIf: plumed },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
       labels: { 1: 'Nivå 1: enkle omriss, smale knokler som én strek', 2: 'Nivå 2: alle knokler, sømmer og mørke hulrom', 3: 'Nivå 3: også streker i beinet og fine sprekker' }, default: '2', noRandom: true,
@@ -52,7 +56,7 @@ export const meta = {
     },
     { key: 'count', label: 'Antall skjeletter', type: 'range', min: 1, max: 24, step: 1, default: 1, showIf: isShaped },
     { key: 'skeletonVariation', label: 'Variant av skjelettet', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: isShaped },
-    { key: 'supplePct', label: 'Myk kroppsholdning (%)', type: 'range', min: 0, max: 150, step: 5, default: 60, showIf: (p) => isShaped(p) && p.species !== 'adder' && p.part !== 'skull', help: 'Hvor mye nakke, rygg, hale og bein er bøyd. Null gir en rett og stiv stilling.' },
+    { key: 'supplePct', label: 'Myk kroppsholdning (%)', type: 'range', min: 0, max: 150, step: 5, default: 60, showIf: (p) => isShaped(p) && p.species !== 'adder' && p.part !== 'skull' && !plumed(p), help: 'Hvor mye nakke, rygg, hale og bein er bøyd. Null gir en rett og stiv stilling.' },
     { key: 'roundPct', label: 'Avrundede knokler (%)', type: 'range', min: 0, max: 100, step: 5, default: 50, showIf: isShaped, help: 'Høye verdier gir myke, runde former. Tenner, klør og horn er alltid spisse.' },
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: SKELETON_FANTASIES, labels: FORMS, default: 'wings', showIf: (p) => isShaped(p) && p.fantasy > 0 },
@@ -84,7 +88,7 @@ function animal(p, kind, seed) {
   const size = SKELETONS[kind].length;
   const pose = [rng.range(-1, 1) * natural, rng.range(-1, 1) * natural];
   const slim = 1 + rng.range(-0.06, 0.06) * natural;
-  let bones = skeleton(kind, { part: p.part, fantasy: p.fantasy / 100, form: p.fantasyForm, rng, pose, supple: p.supplePct / 100, round: p.roundPct / 100 });
+  let bones = skeleton(kind, { part: p.part, fantasy: p.fantasy / 100, form: p.fantasyForm, rng, pose, supple: p.supplePct / 100, round: p.roundPct / 100, plumes: Boolean(p.plumes) && p.species === kind });
   // En myk forskyvning gjør hvert dyr litt forskjellig uten at ledd slipper hverandre
   const soft = (q, k) => noise.simplex2((q[0] / size) * 2.2 + k, (q[1] / size) * 2.2 - k) * size * 0.012 * natural;
   bones = bones.map((q) => shift(q, (v) => [v[0] + soft(v, 3), v[1] * slim + soft(v, 40)]));
@@ -153,7 +157,7 @@ function make(p, b, { alone }) {
   const light = low > 0.01 ? [sun[0] / low, sun[1] / low] : [0, -1];
   // Lavt lys gir bredere skygge. «Streker som følger formen» er korte streker fra kanten, som i et kobberstikk.
   const tone = lit && p.shade === 'form' ? Math.min(1.3, (0.78 * low * p.shadePct) / 100) : 0;
-  const out = { main: [], sharp: [], hollow: [], shadow: [], fine: [], stone: [], cells: [], solids: [] };
+  const out = { main: [], sharp: [], hollow: [], shadow: [], fine: [], plume: [], stone: [], cells: [], solids: [] };
   const every = [];
   made.forEach(({ bones, box }, i) => {
     const k = Math.min(spots[i].w / (box[2] - box[0]), spots[i].h / (box[3] - box[1])) * 0.985;
@@ -168,6 +172,12 @@ function make(p, b, { alone }) {
       if (crowd && !raw.axis && raw.step % Math.ceil(tight / (raw.pitch * k))) continue;
       const q = shift(raw, place);
       const put = (key, lines, shortest = 0.25) => out[key].push(...cutAway(lines, front, shortest));
+      if (q.plume) {
+        // Et avtrykk er svakt: omriss og skaft er hele, og strålene mangler her og der
+        put('plume', plumeLines(q, { spacing: p.plumeMm, level, noise, rng }), 0.5);
+        front.push({ ring: q.ring, box: frameOf(q.ring), plume: true });
+        continue;
+      }
       if (q.line) {
         if (level > 1) put('fine', [q.line]);
         continue;
@@ -202,10 +212,35 @@ function make(p, b, { alone }) {
       if (p.boneFill !== 'none') out.cells.push([q.ring, ...front.filter((f) => touches(f.box, frameOf(q.ring))).map((f) => f.ring), ...q.holes]);
       front.push({ ring: q.ring, box: frameOf(q.ring), holes: q.holes, big: q.big });
     }
-    if (lit && front.length && (p.shade !== 'form' || p.castShadow)) out.solids.push(boneSolid(front.map((f) => ({ holes: [], ...f })), { plain: p.shade === 'form' ? sun : null }));
+    const solid = front.filter((f) => !f.plume);
+    if (lit && solid.length && (p.shade !== 'form' || p.castShadow)) out.solids.push(boneSolid(solid.map((f) => ({ holes: [], ...f })), { plain: p.shade === 'form' ? sun : null }));
     every.push(...front);
   });
   if (p.stone && every.length) out.stone = stoneAround(b, every, seed + 800, level);
+  return out;
+}
+/** Strekene i avtrykket av én fjær: skaftet, kanten på begge sider og strålene i fanen. */
+function plumeLines({ ring, axis }, { spacing, level, noise, rng }) {
+  const n = axis.length;
+  const sides = [ring.slice(0, n), ring.slice(n, 2 * n).reverse()];
+  const out = [axis.slice(0, -1), [...sides[0].slice(1), ...sides[1].slice(1, -1).reverse()]];
+  if (level === 1) return out;
+  const at = (l, s) => {
+    const f = Math.max(0, Math.min(1, s)) * (n - 1);
+    const i = Math.min(n - 2, Math.floor(f));
+    return [0, 1].map((c) => l[i][c] + (l[i + 1][c] - l[i][c]) * (f - i));
+  };
+  const total = length(axis);
+  sides.forEach((edge, k) => {
+    // Strålene skrår fram mot spissen
+    const reach = Math.hypot(edge[n >> 1][0] - axis[n >> 1][0], edge[n >> 1][1] - axis[n >> 1][1]) * 1.5;
+    for (let d = total * 0.06 + (k * spacing) / 2; d < total - reach * 0.6; d += spacing) {
+      const [p, q] = [at(axis, d / total), at(edge, (d + reach) / total)];
+      if (noise.simplex2(p[0] * 0.09 + 7, p[1] * 0.09) < -0.58) continue;
+      const [a, b] = [rng.range(0, 0.08), rng.range(0.86, 1)];
+      out.push([a, b].map((t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]));
+    }
+  });
   return out;
 }
 /** Fine streker langs en knokkel, som i beinvevet i skaftet. Svært smale og runde knokler får ingen. */
@@ -232,6 +267,6 @@ function inside(ring, [x, y]) {
 }
 
 export const generate = naturePattern({
-  parts: [['main', 'Knokler'], ['sharp', 'Tenner, klør og horn', '#7a5a34'], ['hollow', 'Hulrom', '#6f6458'], ['fine', 'Fine detaljer', '#8a7d6c'], ['stone', 'Stein', '#a08a6c']],
+  parts: [['main', 'Knokler'], ['sharp', 'Tenner, klør og horn', '#7a5a34'], ['hollow', 'Hulrom', '#6f6458'], ['fine', 'Fine detaljer', '#8a7d6c'], ['plume', 'Avtrykk av fjær', '#8a6f52'], ['stone', 'Stein', '#a08a6c']],
   make, kind: 'bones', fillKey: 'boneFill', seedKey: 'skeletonVariation', minCell: 1.5, joined: true, photoRelief: { body: 0.8 },
 });

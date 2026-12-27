@@ -122,3 +122,18 @@ test('myk holdning og avrundede knokler: beina står på samme sted, hodet henge
   const mean = (l) => l.reduce((s, q) => s + sharpest(q.ring), 0) / l.length;
   assert.ok(mean(thigh(1)) < mean(thigh(0)) * 0.6, `${mean(thigh(1))} ${mean(thigh(0))}`);
 });
+
+test('Archaeopteryx med avtrykk av fjær: tolv svingfjær på hver hånd, like mange halefjær på hver side, og av som standard', () => {
+  const plumes = skeleton('archaeopteryx', { plumes: true, rng: createRng(1) }).filter((q) => q.plume);
+  const fore = plumes.filter((q) => q.part === 'fore');
+  assert.equal(fore.length, 2 * (12 + 12));
+  assert.equal(plumes.filter((q) => q.part === 'tail').length % 2, 0);
+  assert.ok(!skeleton('archaeopteryx', { rng: createRng(1) }).some((q) => q.plume));
+  assert.ok(!skeleton('pigeon', { plumes: true, rng: createRng(1) }).some((q) => q.plume), 'bare arter med kjent avtrykk');
+  const draw = (more) => runPipeline({ generator: getGenerator('skeletons'), params: { ...defaultParams(getGenerator('skeletons')), species: 'archaeopteryx', ...more }, globals: { ...defaultGlobals(), seed: 2 }, inputs: {} }).layers;
+  assert.ok(!draw({}).some((l) => l.name === 'Avtrykk av fjær'));
+  const lines = (more) => draw({ plumes: true, stone: true, ...more }).find((l) => l.name === 'Avtrykk av fjær').polylines;
+  assert.ok(lines({ plumeMm: 0.6 }).length > lines({ plumeMm: 1.6 }).length * 1.5, 'tettere stråler');
+  assert.ok(lines({ detail: '1' }).length < 700, 'nivå 1 er bare omriss og skaft');
+  for (const pl of lines({})) for (const [x, y] of pl) assert.ok(x > 19 && x < 191 && y > 19 && y < 278);
+});
