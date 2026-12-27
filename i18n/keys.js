@@ -8151,7 +8151,7 @@ export const KEYS = [
 "⬇ Last ned",
 "🛠 Verktøy",
 "Lag (#)",
-"Deler av innstillingene",
+"Snarveier til innstillingene",
 "Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen.",
 "Vis alle verktøyene for tegningen",
 "Én lang linje av alt som berører hverandre",
@@ -8490,4 +8490,5 @@ export const KEYS = [
 "Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.",
 "Bakgrunnen er tilbake.",
 "Bakgrunnen er fjernet. Trykk igjen for å få den tilbake.",
+"Språk og tall om plottet",
 ];

@@ -8150,7 +8150,7 @@ export const DE = [
 "⬇ Laden",
 "🛠 Werkzeuge",
 "Ebenen (#)",
-"Teile der Einstellungen",
+"Abkürzungen zu den Einstellungen",
 "Ebenen anzeigen. Tippe auf eine Ebene, um sie auf dem Bildschirm aus- oder einzublenden.",
 "Alle Werkzeuge für die Zeichnung anzeigen",
 "Eine lange Linie aus allem, was sich berührt",
@@ -8489,4 +8489,5 @@ export const DE = [
 "Kein Motiv vor einem gleichmäßigen Hintergrund gefunden. Nimm stattdessen „Radierer“.",
 "Der Hintergrund ist zurück.",
 "Der Hintergrund ist entfernt. Drücke noch einmal, um ihn zurückzuholen.",
+"Sprache und Zahlen zum Plot",
 ];

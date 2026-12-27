@@ -8150,7 +8150,7 @@ export const SV = [
 "⬇ Ladda ned",
 "🛠 Verktyg",
 "Lager (#)",
-"Delar av inställningarna",
+"Genvägar till inställningarna",
 "Visa lagren. Tryck på ett lager för att dölja eller visa det på skärmen.",
 "Visa alla verktyg för teckningen",
 "En lång linje av allt som rör vid vartannat",
@@ -8489,4 +8489,5 @@ export const SV = [
 "Hittade inget motiv mot en jämn bakgrund. Använd ”Suddgummi” i stället.",
 "Bakgrunden är tillbaka.",
 "Bakgrunden är borttagen. Tryck igen för att få tillbaka den.",
+"Språk och siffror om plotten",
 ];

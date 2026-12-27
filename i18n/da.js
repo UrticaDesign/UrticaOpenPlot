@@ -8150,7 +8150,7 @@ export const DA = [
 "⬇ Download",
 "🛠 Værktøjer",
 "Lag (#)",
-"Dele af indstillingerne",
+"Genveje til indstillingerne",
 "Vis lagene. Tryk på et lag for at skjule eller vise det på skærmen.",
 "Vis alle værktøjerne til tegningen",
 "Én lang linje af alt, der rører hinanden",
@@ -8489,4 +8489,5 @@ export const DA = [
 "Fandt ikke noget motiv mod en jævn baggrund. Brug «Viskelæder» i stedet.",
 "Baggrunden er tilbage.",
 "Baggrunden er fjernet. Tryk igen for at få den tilbage.",
+"Sprog og tal om plottet",
 ];

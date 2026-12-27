@@ -8150,7 +8150,7 @@ export const EN = [
 "⬇ Download",
 "🛠 Tools",
 "Layers (#)",
-"Parts of the settings",
+"Shortcuts to the settings",
 "Show the layers. Tap a layer to hide or show it on the screen.",
 "Show all the tools for the drawing",
 "One long line of everything that touches",
@@ -8489,4 +8489,5 @@ export const EN = [
 "Found no subject against an even background. Use «Eraser» instead.",
 "The background is back.",
 "The background is removed. Press again to get it back.",
+"Language and plot figures",
 ];
