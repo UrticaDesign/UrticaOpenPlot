@@ -705,7 +705,9 @@ function fanLeaf(o, { species, level = 3, sides = 1, gap = 0.03, cell = 0.03, te
     if (lily) return (1 - 0.13 * Math.sin((a * Math.PI) / 2) ** 2 + 0.02 * Math.cos(a * 5)) * wide(v) * (1 + 0.02 * rough * n(1, v + 3, 2.2) + 0.008 * rough * n(2, v, 9)) * (1 - 0.32 * Math.max(0, (a - 0.93) / 0.07) ** 2.4);
     const round = 1 - 0.1 * a ** 2 - 0.3 * Math.max(0, (a - 0.86) / 0.14) ** 2.2;
     const notch = 1 - cleft * Math.exp(-((Math.abs(v - side) / (0.05 + 0.05 * cleft)) ** 1.25));
-    const frill = 0.03 * rough * n(1, v + 3, 3) + teeth * (0.016 * n(2, v, 9) + 0.012 * n(3, v, 21));
+    // Uten lokale skjevheter er bølgene i kanten like på begge sider
+    const both = (k, f) => mix(n(k, a, f), n(k, v, f), Math.min(1, local));
+    const frill = 0.03 * rough * n(1, v + 3, 3) + teeth * (0.016 * both(2, 9) + 0.012 * both(3, 21));
     return round * notch * wide(v) * (1 + frill);
   };
   // Sidene av viften er litt hule: den er smalest ved stilken
