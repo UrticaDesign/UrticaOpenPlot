@@ -36,7 +36,7 @@ Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer
 
 Øverst i panelet vælger du [[🌱 Enkel]] eller [[🛠 Alle innstillinger]]. Enkel viser de vigtigste indstillinger for hver algoritme og [[Plassering på arket]] med rotation, størrelse og flytning. Tegningen er den samme, og intet går tabt, når du skifter.
 
-Algoritmerne i «Natur og kultur» har også [[Kom i gang]] øverst: Tryk på et udgangspunkt, og alle felterne sættes for dig. Ændr derefter det, du vil. [[🛠 Alle innstillinger]] har de samme felter som [[🌱 Enkel]], og alle de andre.
+Algoritmerne i «Natur og kultur» har også [[Kom i gang]] øverst: Tryk på et udgangspunkt, og alle felterne sættes for dig. Ændr derefter det, du vil. [[🛠 Alle innstillinger]] har de samme felter som [[🌱 Enkel]], og alle de andre. Kan du ikke lide resultatet, henter [[‹ Tilbake til det du hadde]] tegningen fra før. Knappen kommer også, når du bruger en gemt opsætning.
 
 Nederst i hver sektion står der, hvor mange indstillinger der er skjult. Tryk dér for at vise dem uden at skifte visning. Finder du ikke en indstilling fra vejledningen, så tryk dér, søg efter den, eller skift til [[🛠 Alle innstillinger]]. Terningen kan også ændre skjulte indstillinger, men aldrig dem, du har låst eller selv ændret.
 
@@ -48,7 +48,7 @@ Boksen [[Om algoritmen]] fortæller også, hvordan algoritmen bruges, og hvilke 
 
 ### Find den rigtige algoritme {#finn}
 
-Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Vælg så en gruppe og til sidst en tegning. Rækken øverst viser de tre lag [[Område]], [[Gruppe]] og [[Tegning]], og [[Bytt]] fører dig tilbage til et lag. [[Vis alle i området]] viser alle grupperne samlet. Tryk på billedet af den valgte tegning for at se andre i samme gruppe. Søgningen finder algoritmer efter navn eller efter det, de gør. Favoritterne og de senest brugte ligger under områderne. Knappen [[🏠 Hovedside]] øverst over tegningen fører dig altid tilbage til oversigten. [Alle algoritmerne](#alle) vises samlet, med eksempelbilleder.
+Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Vælg så en gruppe og til sidst en tegning. Rækken øverst viser de tre lag [[Område]], [[Gruppe]] og [[Tegning]], og [[Bytt]] fører dig tilbage til et lag. [[‹ Tilbake]] går ét trin tilbage, både i oversigten og over tegningen. [[Vis alle i området]] viser alle grupperne samlet. Tryk på billedet af den valgte tegning for at se andre i samme gruppe. Søgningen finder algoritmer efter navn eller efter det, de gør. Favoritterne og de senest brugte ligger under områderne. Knappen [[🏠 Hovedside]] øverst over tegningen fører dig altid tilbage til oversigten. [Alle algoritmerne](#alle) vises samlet, med eksempelbilleder.
 
 | Du vil have | Prøv |
 |---|---|

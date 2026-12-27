@@ -36,7 +36,7 @@ Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das 
 
 Oben im Panel wählst du [[🌱 Enkel]] oder [[🛠 Alle innstillinger]]. Die einfache Ansicht zeigt die wichtigsten Einstellungen für jeden Algorithmus und [[Plassering på arket]] mit Drehung, Größe und Position. Die Zeichnung bleibt gleich, und beim Wechseln geht nichts verloren.
 
-Die Algorithmen in „Natur und Kultur“ haben oben auch [[Kom i gang]]: Drücke auf einen Ausgangspunkt, dann werden alle Felder für dich eingestellt. Ändere danach, was du möchtest. [[🛠 Alle innstillinger]] hat dieselben Felder wie [[🌱 Enkel]] und alle anderen.
+Die Algorithmen in „Natur und Kultur“ haben oben auch [[Kom i gang]]: Drücke auf einen Ausgangspunkt, dann werden alle Felder für dich eingestellt. Ändere danach, was du möchtest. [[🛠 Alle innstillinger]] hat dieselben Felder wie [[🌱 Enkel]] und alle anderen. Gefällt dir das Ergebnis nicht, holt [[‹ Tilbake til det du hadde]] die vorherige Zeichnung zurück. Der Knopf erscheint auch, wenn du ein gespeichertes Setup verwendest.
 
 Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick darauf, um sie zu zeigen, ohne die Ansicht zu wechseln. Findest du eine Einstellung aus dieser Anleitung nicht, klick dort, such danach oder wechsle zu [[🛠 Alle innstillinger]]. Der Würfel kann auch ausgeblendete Einstellungen ändern, aber nie die, die du gesperrt oder selbst geändert hast.
 
@@ -48,7 +48,7 @@ Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und w
 
 ### Den richtigen Algorithmus finden {#finn}
 
-Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe und zuletzt eine Zeichnung. Die Zeile oben zeigt die drei Ebenen [[Område]], [[Gruppe]] und [[Tegning]], und [[Bytt]] bringt dich zu einer Ebene zurück. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
+Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe und zuletzt eine Zeichnung. Die Zeile oben zeigt die drei Ebenen [[Område]], [[Gruppe]] und [[Tegning]], und [[Bytt]] bringt dich zu einer Ebene zurück. [[‹ Tilbake]] geht einen Schritt zurück, in der Übersicht und über der Zeichnung. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
 
 | Du möchtest | Probiere |
 |---|---|

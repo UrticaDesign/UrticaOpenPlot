@@ -117,6 +117,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
+  const up = document.getElementById('btn-algo-up');
   const search = document.getElementById('generator-search');
   const view = document.getElementById('algo-view');
   const areas = buildAreas(metas);
@@ -269,6 +270,8 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     view.innerHTML = '';
     search.classList.remove('no-match');
     back.hidden = !area && !q;
+    up.hidden = starting && !area && !q; // aller første gang er det ingen tegning å gå tilbake til
+    up.title = tr(area || q ? 'Ett steg tilbake' : 'Tilbake til tegningen');
     steps.hidden = !starting || !!area || !!q;
     title.textContent = q || !area ? 'Hva vil du tegne?' : group ? 'Velg en tegning' : 'Velg en gruppe';
     path.hidden = !!q || !steps.hidden;
@@ -281,8 +284,13 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     view.parentElement.scrollTop = 0;
   }
 
-  back.addEventListener('click', () => {
-    go();
+  back.addEventListener('click', () => go());
+  // Ett steg tilbake: fra et søk dit søket startet, ellers ett lag opp, og fra områdene til tegningen
+  up.addEventListener('click', () => {
+    if (search.value.trim()) go(area, group);
+    else if (group) go(area);
+    else if (area) go();
+    else dialog.close();
   });
   search.addEventListener('input', render);
   document.getElementById('btn-algo-close').addEventListener('click', () => dialog.close());
