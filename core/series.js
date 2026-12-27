@@ -1,7 +1,9 @@
 // core/series.js
 // Serier på ett ark: hver kopi viser et nytt trinn av den samme tegningen, med en liten etikett under. DOM-fri.
 
+import { BASIC_FIELDS } from './basicFields.js';
 import { isRelevant } from './relevance.js';
+import { formatShown, sliderScale } from './sliderScale.js';
 import { t } from './i18n.js';
 import { textPolylines, textWidth } from './strokeFont.js';
 
@@ -30,6 +32,62 @@ const stepIn = (defs, mode) => {
   return null;
 };
 
+/** Innstillingene som kan endres litt for hver kopi: tallene som gjelder for designet slik det er nå. */
+// Størrelse og dreining av hele designet (design…) styres heller av «Litt etter litt»
+export function changeable({ generator: g, params: own }) {
+  const params = { ...Object.fromEntries(g.meta.params.filter((d) => d.key).map((d) => [d.key, d.default])), ...own };
+  return g.meta.params.filter((d) => d.key && d.type === 'range' && !d.key.startsWith('design') && isRelevant(d, params));
+}
+/** Innstillingen brukeren har valgt, eller den første av hovedinnstillingene når den ikke finnes i verktøyet. */
+export function changeField(entries, key, fallback = true) {
+  for (const [at, e] of entries.entries()) {
+    const def = key && key !== 'auto' && changeable(e).find((d) => d.key === key);
+    if (def) return { at, def };
+  }
+  if (!fallback) return null;
+  const defs = changeable(entries[0]);
+  const def = (BASIC_FIELDS[entries[0].generator.meta.id] || []).map((k) => defs.find((d) => d.key === k)).find(Boolean) || defs[0];
+  return def ? { at: 0, def } : null;
+}
+const valueAt = (def, fromPct, toPct, t) => {
+  if (def.flip) {
+    // Samme vei og samme skala som skyveren i panelet
+    const { min, max, fromPos } = sliderScale(def);
+    const v = fromPos(min + ((max - min) * (fromPct + (toPct - fromPct) * t)) / 100);
+    return Math.max(def.min, Math.min(def.max, v));
+  }
+  const v = def.min + ((def.max - def.min) * (fromPct + (toPct - fromPct) * t)) / 100;
+  const step = def.step || 1;
+  return Number(Math.max(def.min, Math.min(def.max, def.min + Math.round((v - def.min) / step) * step)).toFixed(4));
+};
+/** «Rutestørrelse (mm)» blir «Rutestørrelse» på etiketten. */
+const shortName = (def, lang) => t(def.label, lang).split(/[:(]/)[0].trim();
+
+/** En eller to innstillinger som endres gradvis. I et rutenett endres den første bortover og den andre nedover. */
+function changeStep(g, entries, k, n, progress) {
+  const a = changeField(entries, g.seriesKeyA || 'auto');
+  const picked = changeField(entries, g.seriesKeyB, false);
+  const b = picked && a && picked.at === a.at && picked.def === a.def ? null : picked;
+  if (!a) return null;
+  let ta = progress ?? (n > 1 ? k / (n - 1) : 0), tb = ta;
+  const cols = g.multiUpCols ?? 1, rows = g.multiUpRows ?? 1;
+  if (b && ['grid', 'mirror', 'rotate'].includes(g.multiUpLayout || 'grid') && cols > 1 && rows > 1) {
+    ta = (k % cols) / (cols - 1);
+    tb = Math.floor(k / cols) / (rows - 1);
+  }
+  const lang = g.uiLang || 'nb';
+  const out = entries.slice();
+  const label = [];
+  const put = ({ at, def }, from, to, t01) => {
+    const v = valueAt(def, from, to, t01);
+    out[at] = { ...out[at], params: { ...out[at].params, [def.key]: v } };
+    label.push(`${shortName(def, lang)} ${def.flip ? formatShown(def, v) : v}`);
+  };
+  put(a, g.seriesFromA ?? 10, g.seriesToA ?? 90, ta);
+  if (b) put(b, g.seriesFromB ?? 10, g.seriesToB ?? 90, tb);
+  return { entries: out, newSeed: false, label: label.join(', ') };
+}
+
 export const seriesOn = (g) => !!g.series && g.series !== 'none';
 
 // «Ulike arter på samme ark» er ikke en egen art
@@ -39,7 +97,7 @@ const choices = (def) => def.options.filter((o) => o !== 'mixed');
 export function seriesGrid(g, entries, b) {
   if (!seriesOn(g) || (g.multiUpLayout || 'grid') !== 'grid' || (g.multiUpCols ?? 1) * (g.multiUpRows ?? 1) > 1) return g;
   const role = entries.map((e) => roleOf(e, g.series)).find(Boolean);
-  const n = role?.type === 'select' ? Math.min(12, choices(role).length) : role?.labels ? Math.min(12, role.values.length) : 6;
+  const n = g.series === 'change' ? (changeField(entries, g.seriesKeyB, false) ? 16 : 9) : role?.type === 'select' ? Math.min(12, choices(role).length) : role?.labels ? Math.min(12, role.values.length) : 6;
   // Rutene skal ha omtrent samme form som arket, og ingen rader skal stå tomme
   let best = null;
   for (let cols = 1; cols <= n; cols++) {
@@ -51,7 +109,9 @@ export function seriesGrid(g, entries, b) {
 }
 
 /** Trinn k av n: innstillingene til hver algoritme, frøet som skal brukes, og teksten under. */
-export function seriesStep(g, entries, k, n) {
+export function seriesStep(g, entries, k, n, progress = null) {
+  const change = g.series === 'change' ? changeStep(g, entries, k, n, progress) : null;
+  if (change) return change;
   const at = entries.findIndex((e) => roleOf(e, g.series));
   const lang = g.uiLang || 'nb';
   const variant = `${t('Variant', lang)} ${k + 1}`;

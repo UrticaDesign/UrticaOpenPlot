@@ -57,6 +57,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
 | The rings of a log or board you have photographed | [[gen:wood]] |
@@ -134,6 +135,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 ### Tips for some algorithms {#tips}
 
 - **[[gen:celticKnot]]:** Choose a [[Stil]] first. Press [[✂ Endre knuten]] below the drawing, and press a crossing to turn it into a bend. Press once more to undo it.
+- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it.
+- **[[gen:maze]]:** Choose [[Sekskantede ruter]] or [[Trekantede ruter]] under [[Form]] in the panel for the maze. If a shape such as a heart or circle is chosen for the whole drawing, the maze is built inside it. [[Tegn løsningen på eget lag]] shows the way in a colour of its own.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
 - **[[gen:wood]] from a photo:** Choose [[Leses fra et foto]] under [[Årringene kommer fra]], and upload a photo of end grain, taken straight from above in even light. The program finds the pith, the bark and the rings, and tells you how clear they are. If the pith is in the wrong place, press [[◎ Marg]] on the drawing and tap the middle of it. With [[◌ Bark]] you set points just inside the bark. Drag [[Foto / tegning]] to compare the image with the drawing. Choose the blue channel under [[Les årringene i]] if the rings are faint. If the image shows a board, choose that under [[Bildet viser]]. The rings are then followed along the grain, also around knots. [[Jevne linjer langs fibrene]] makes faint woods look good too. Under [[Tegningen viser]] you choose whether only the photo is drawn, or whether the wood continues in a fictional part. The fictional part uses the ring widths from the photo and lies in its own layers. Drag [[Fra virkelighet til fantasi (%)]] to make it wilder.
@@ -203,6 +206,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
+| A large, clear subject for a pattern | [[gen:photoTiles]] | Busy pictures |
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
@@ -225,6 +229,17 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+### Draw a photo with four printing colours {#trykkfarger}
+
+Four pens can mix every colour in the picture, as a newspaper does: cyan, magenta, yellow and black.
+
+1. Choose [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] or [[gen:photoTiles]], and load the picture.
+2. Choose [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. If you only have two pens, choose [[Sort + én farge]].
+3. Adjust [[Farger: styrke]] and [[Sort: styrke]] until the picture looks right.
+4. Plot yellow first, then cyan and magenta, and black last. Each colour is a layer of its own.
+
+In [[gen:photoTiles]] you choose [[Stil]]: squares that get smaller where the picture has detail, or tiles with lines that join up.
 
 ### Make cross-stitch in colours from the image {#korssting}
 
@@ -454,6 +469,8 @@ Choose [[gen:starMap]] and set the place, date, time and time zone. The map show
 3. Choose [[Uttrykk]], for example sound wave, spiral, spectrogram or rhythm dots.
 4. Choose which part of the sound to draw with [[Start (sekunder)|short]] and [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] splits a sound wave, a vinyl wave or radial bars into, for example, bass, midrange and treble. Each colour gets its own layer and can be drawn with its own pen. Under [[Fargene ligger]], choose whether the colours lie on top of, between or beside each other.
+
 Sound can also make waves in the lines of other algorithms. Choose the sound type under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Write in Morse code {#morse}
@@ -582,6 +599,8 @@ If there are several layers, each layer can have its own fill. Click the layer i
 - **Signature:** Turn on [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` and `{seed}` are filled in. You can also upload your own signature as SVG.
 - **Several copies:** [[Flere kopier på arket]] arranges the drawing in rows and columns, for example for cards. Each copy can be the same or a new variant. The cutting marks are on a layer of their own.
 - **A series on one sheet:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] makes one cell for each step: more and more fantasy, new species, new variants or new levels of detail. The name of the step is written under each drawing, on a layer of its own.
+- **Little by little:** the copies in [[Flere kopier på arket]] can become gradually smaller and turn a little more each time. Choose [[Størrelse på den siste kopien (%)]] and [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] you also find [[Spiral inn mot midten]] and [[Inni hverandre]], where each copy sits in an opening in the one before.
+- **A sample sheet of settings:** choose [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. The sheet then shows the same design with different values, and the value is written under each drawing. Choose [[Enda en innstilling som endres]] as well to see every combination of two.
 - **Harmonise the drawing:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gives softer curves, more even weight and clear main lines. Turn on [[Vis den rå tegningen bak (bare på skjermen)]] to compare. With [[Rå tegning, uendret]] everything is as before.
 - **Tiles:** [[Lag en flis]] in [[Flere kopier på arket]] turns the pattern into a tile that can be repeated without the seam showing. Choose the number in [[Fliser i bredden]]: one to use the tile in another program, more to see them together.
 - **Thick and thin strokes:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] can give thick main lines and thin small strokes, or a line that varies as if drawn by hand. Set [[Strektykkelse (mm, 0 = pennens egen)]] first.
