@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { GENERATORS } from '../generators/index.js';
 import { THEMES, THEME_INFO } from '../generators/catalog.js';
 import { t } from '../core/i18n.js';
-import { buildAreas, searchAlgos, splitName, groupLabel, ICONS } from '../core/algoPicker.js';
+import { buildAreas, searchAlgos, splitName, groupLabel, placeOf, ICONS } from '../core/algoPicker.js';
 
 const metas = GENERATORS.map((g) => g.meta);
 const nb = (s) => s;
@@ -55,5 +55,18 @@ test('navn med parentes deles i navn og tillegg', () => {
 test('gruppenavn mister forstavelsen inne i området', () => {
   assert.equal(groupLabel('Foto: konturer og skisser', nb), 'Konturer og skisser');
   assert.equal(groupLabel('Foto: konturer og skisser', (s) => t(s, 'en')), 'Contours and sketches');
-  assert.equal(groupLabel('Ekte steder og stjernehimmel', nb), 'Ekte steder og stjernehimmel');
+  assert.equal(groupLabel('Kyst, hav og elver', nb), 'Kyst, hav og elver');
+});
+
+test('tre lag: hvert område har minst to grupper, og ingen gruppe har mange tegninger', () => {
+  for (const a of buildAreas(metas)) {
+    assert.ok(a.groups.length >= 2 && a.groups.length <= 6, `${a.name}: ${a.groups.length} grupper`);
+    for (const g of a.groups) assert.ok(g.items.length <= 9, `${g.name}: ${g.items.length} tegninger, del gruppen i catalog.js`);
+  }
+});
+
+test('placeOf finner området og gruppen til en algoritme', () => {
+  const [area, group] = placeOf(buildAreas(metas), 'celticKnot');
+  assert.deepEqual([area.name, group], ['Geometriske mønstre', 'Knuter og labyrinter']);
+  assert.equal(placeOf(buildAreas(metas), 'finnes-ikke'), null);
 });

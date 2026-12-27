@@ -63,7 +63,7 @@ import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLo
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
-import { createAlgoPicker, algoThumb, buildAreas } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { saveLastImage, loadLastImage, clearLastImage } from './core/imageStore.js';
@@ -150,6 +150,13 @@ function loadState() {
   // brukes bare når et lagret oppsett eller en delt lenke hentes fram igjen.
   for (const p of [base.paramsByGenerator.tspArt, ...(base.stack || []).filter((e) => e.generatorId === 'tspArt').map((e) => e.params)]) {
     if (p) delete p.pointCount;
+  }
+  // Korssting fikk farger og avstand (Urtica 26. des.): de gamle målene brukes bare i lagrede oppsett og lenker
+  for (const p of [base.paramsByGenerator.crossStitch, ...(base.stack || []).filter((e) => e.generatorId === 'crossStitch').map((e) => e.params)]) {
+    if (p) {
+      delete p.cellMm;
+      delete p.stitchInset;
+    }
   }
   // Knuten hadde sitt eget fyll en kort tid: nå er det samme fyll som «Fyll og skravering»
   {
@@ -1898,6 +1905,7 @@ function onGlobalChange(key, value) {
   syncSharedFill(key);
   if (/^fxCenter[XY]Pct$/.test(key)) showFocusCross({ key, type: 'range', min: 0 }, value, state.globals);
   favControls.get(key)?._set?.(value);
+  zoomControls.get(key)?._set?.(value);
   if (key === 'fileNamePreset' && value !== 'custom' && FILENAME_PRESETS[value]) setGlobal('fileNameTemplate', FILENAME_PRESETS[value]);
   if (key === 'fileNameTemplate' || key === 'fileNamePreset' || key === 'fileTitle' || key === 'designVersions') updateFilenamePreview();
   if (key === 'layerCount') refreshGenRelevance();
@@ -1986,6 +1994,7 @@ function setGlobal(key, value) {
   globalControls.get(key)?._set(value);
   syncSharedFill(key);
   favControls.get(key)?._set?.(value);
+  zoomControls.get(key)?._set?.(value);
   if (!relevanceQueued) {
     relevanceQueued = true;
     queueMicrotask(() => {
@@ -2821,6 +2830,13 @@ function paintAlgoCard() {
   const { meta } = currentGenerator();
   document.getElementById('algo-current-pic').replaceChildren(algoThumb(meta.id));
   document.getElementById('algo-current-name').textContent = meta.name;
+  paintAlgoPlace();
+}
+/** «Område › Gruppe» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
+function paintAlgoPlace() {
+  const { meta } = currentGenerator();
+  const place = placeOf(buildAreas([meta]), meta.id);
+  document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -2865,7 +2881,7 @@ function buildGeneratorSelect() {
       switchGenerator(id);
     },
   });
-  document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open());
+  document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
@@ -4464,6 +4480,7 @@ function updateLegend() {
   updateThreadBox();
   updateWoodBox();
   updateBrushBox();
+  updateZoomBox();
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
   if (!result || result.layers.length < 2) return;
@@ -5065,7 +5082,7 @@ async function downloadMaker() {
     if (g.makerMachine === 'embroidery') {
       const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
       const name = (state.globals.fileTitle || currentGenerator().meta.id || 'design').slice(0, 16);
-      const bytes = g.embFormat === 'dst' ? Maker.exportDST(pat, name) : g.embFormat === 'exp' ? Maker.exportEXP(pat) : Maker.exportPES(pat, name);
+      const bytes = g.embFormat === 'dst' ? Maker.exportDST(pat, name) : g.embFormat === 'exp' ? Maker.exportEXP(pat) : g.embFormat === 'jef' ? Maker.exportJEF(pat) : Maker.exportPES(pat, name);
       const mime = 'application/octet-stream';
       save(`${base}.${g.embFormat}`, new Blob([bytes], { type: mime }), mime);
       const st = pat.stats;
@@ -5073,6 +5090,11 @@ async function downloadMaker() {
       if (st.scale < 0.999 && g.embHoop !== 'free') msg.push(`Tegningen er skalert til ${fmt(st.scale * 100)} % for å passe i rammen.`);
       if (st.stitches > 60000) msg.push('Svært mange sting: velg en enklere tegning eller lengre sting.');
       if (!st.fits) msg.push('Designet er større enn rammen.');
+      if (g.embFormat === 'jef' && st.stitches) {
+        const h = Maker.jefHoop(st);
+        if (h.turned) msg.push('Tegningen er dreid 90° så den passer i rammen.');
+        msg.push(h.fits ? `Ramme i filen: ${h.hoop[0]} × ${h.hoop[1]} mm.` : 'JEF har ingen ramme som er stor nok (største er 200 × 200 mm). Sjekk at maskinen din godtar filen.');
+      }
       return makerStatus(msg, !st.fits || st.stitches > 60000);
     }
   } catch (err) {
@@ -5091,11 +5113,11 @@ async function handleVectorFile(file) {
     if (file.size > 30 * 1024 * 1024) throw new Error('Filen er større enn 30 MB.');
     const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
     const kind = detectKind(file.name, head);
-    if (!kind) throw new Error('Ukjent filtype. Bruk SVG, DXF, G-code, HPGL, DST, EXP eller PES.');
+    if (!kind) throw new Error('Ukjent filtype. Bruk SVG, DXF, G-code, HPGL, DST, EXP, JEF eller PES.');
     const parsed = BINARY_KINDS.has(kind) ? parseVectorFile(file.name, { bytes: new Uint8Array(await file.arrayBuffer()) }) : parseVectorFile(file.name, { text: await file.text() });
     const n = parsed.layers.reduce((s2, l) => s2 + (l.travel ? 0 : l.polylines.length), 0);
     currentVector = { id: `${file.name}:${file.size}:${Date.now()}`, ...parsed };
-    const kindName = { svg: 'SVG', dxf: 'DXF', gcode: 'G-code', hpgl: 'HPGL', dst: 'DST', exp: 'EXP', pes: 'PES' }[kind];
+    const kindName = { svg: 'SVG', dxf: 'DXF', gcode: 'G-code', hpgl: 'HPGL', dst: 'DST', exp: 'EXP', jef: 'JEF', pes: 'PES' }[kind];
     document.getElementById('vector-name').textContent = `${file.name} · ${kindName} · ${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`;
     const z = parsed.gcode?.zLevels?.length > 1 ? `${parsed.gcode.zLevels.length} Z-høyder.` : '';
     sentenceStatus(status, [...(parsed.notes || []), z.trim()]);
@@ -7419,7 +7441,7 @@ function setTool(t) {
   tool = t;
   if (t === 'view') imageOffInTool = false;
   if (t === 'light') openLight();
-  for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
+  for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
   document.getElementById('stage-tools').dataset.tool = t;
   document.getElementById('canvas-holder')?.classList.toggle('knot-cursor', t === 'knot' || t === 'pith' || t === 'bark' || t === 'light');
   brushCursor = null;
@@ -7577,6 +7599,58 @@ function updateThreadBox() {
   note.className = 'hint';
   note.textContent = tr('Trykk «🧵 Tråder» på tegningen for å se trådene stiplet. Velg en tråd for å beholde, flytte, koble om eller fjerne den.');
   box.append(ul, explainBox(note));
+}
+
+/** «Forstør og flytt bildet» øverst i panelet for algoritmer som har meta.zoomInPanel. Samme verdier som under «Bildejustering». */
+const zoomControls = new Map();
+const ZOOM_FIELDS = { zoom: 'Forstør bildet (ganger)', offsetXMm: 'Flytt bildet sidelengs (mm)', offsetYMm: 'Flytt bildet opp/ned (mm)' };
+function updateZoomBox() {
+  const old = document.getElementById('zoom-box');
+  if (!currentGenerator().meta.zoomInPanel || !currentImage) {
+    old?.remove();
+    zoomControls.clear();
+    return;
+  }
+  if (old) return;
+  const box = document.createElement('div');
+  box.id = 'zoom-box';
+  box.className = 'brush-box';
+  const h = document.createElement('div');
+  h.className = 'param-heading';
+  h.textContent = 'Forstør og flytt bildet';
+  box.append(h);
+  for (const [key, label] of Object.entries(ZOOM_FIELDS)) {
+    const def = { ...IMAGE_SECTION.params.find((d) => d.key === key), label };
+    const ctrl = buildControl(def, () => state.globals[key], (v) => {
+      globalControls.get(key)?._set(v); // samme glidebryter under «Bildejustering»
+      onGlobalChange(key, v);
+    });
+    zoomControls.set(key, ctrl);
+    box.append(ctrl);
+  }
+  const row = document.createElement('div');
+  row.className = 'brush-row';
+  const drag = document.createElement('button');
+  drag.type = 'button';
+  drag.dataset.tool = 'image';
+  drag.textContent = 'Flytt bildet';
+  drag.classList.toggle('on', tool === 'image');
+  drag.addEventListener('click', () => setTool(tool === 'image' ? 'view' : 'image'));
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.textContent = 'Vis hele bildet';
+  reset.addEventListener('click', () => {
+    setGlobal('zoom', 1);
+    setGlobal('offsetXMm', 0);
+    setGlobal('offsetYMm', 0);
+    scheduleRecompute();
+  });
+  row.append(drag, reset);
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = 'Motivet blir større og får flere kryss, og det som havner utenfor tegneområdet, blir ikke med. Med «Flytt bildet» kan bildet dras rett på arket, og klyping eller musehjul forstørrer det.';
+  box.append(row, explainBox(note));
+  document.getElementById('gen-params')?.before(box);
 }
 
 // ---------------------------------------------------------------- lyskilden: en sol som dras på arket
@@ -8422,6 +8496,7 @@ function applyLanguage(lang) {
   translateDocument();
   markGuideLang();
   showInstallHere();
+  paintAlgoPlace();
 }
 
 init();

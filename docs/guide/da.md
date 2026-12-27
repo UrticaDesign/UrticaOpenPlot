@@ -46,7 +46,7 @@ Forklaringerne er lukket fra start. Tryk på »?« ved navnet på en indstilling
 
 ### Find den rigtige algoritme {#finn}
 
-Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Så vises algoritmerne i området med et billede af hver. Knapperne øverst viser kun én gruppe ad gangen. Søgningen finder algoritmer efter navn eller efter det, de gør. Favoritterne og de senest brugte ligger under områderne. Knappen [[🏠 Hovedside]] øverst over tegningen fører dig altid tilbage til oversigten. [Alle algoritmerne](#alle) vises samlet, med eksempelbilleder.
+Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Vælg så en gruppe og til sidst en tegning. Rækken øverst viser de tre lag [[Område]], [[Gruppe]] og [[Tegning]], og [[Bytt]] fører dig tilbage til et lag. [[Vis alle i området]] viser alle grupperne samlet. Tryk på billedet af den valgte tegning for at se andre i samme gruppe. Søgningen finder algoritmer efter navn eller efter det, de gør. Favoritterne og de senest brugte ligger under områderne. Knappen [[🏠 Hovedside]] øverst over tegningen fører dig altid tilbage til oversigten. [Alle algoritmerne](#alle) vises samlet, med eksempelbilleder.
 
 | Du vil have | Prøv |
 |---|---|
@@ -158,7 +158,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Bløde overgange | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flade, grå billeder |
 | Klare farveflader eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange næsten ens farver |
 | Enkelt motiv med mørke omrids | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
-| Ikon eller lille motiv med få toner | [[gen:crossStitch]] | Detaljerige fotos |
+| Ét tydeligt motiv med klare farver | [[gen:crossStitch]] | Detaljerige fotos |
 
 ### Farvelæg et foto i flere lag {#fargelag}
 
@@ -177,6 +177,23 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 | Farve, der ligger lidt ved siden af stregen | [[Forskyv fargen sidelengs (mm)]] |
 
 Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver først og stregen til sidst.
+
+### Lav korssting i farver fra billedet {#korssting}
+
+Billedet bliver til krydser som i broderi, med ét lag pr. farve. Hver farve kan have sin egen pen.
+
+1. Vælg [[gen:crossStitch]], og indlæs billedet.
+2. Vælg [[Antall farger fra bildet (lag)]]. Farverne hentes fra billedet, og hver af dem kan skiftes under pennefarver.
+3. Træk i [[Forstør bildet (ganger)]], hvis motivet er lille. Med [[Flytt bildet]] trækker du det på plads på arket, og [[Vis hele bildet]] går tilbage.
+4. Vælg [[Størrelse på kryssene (mm)]] og [[Avstand mellom kryssene (mm)]]. Ved 0 mødes krydsene i samme punkt.
+
+| Du vil have | Ændr dette |
+|---|---|
+| Flere detaljer | Mindre [[Størrelse på kryssene (mm)]] eller større [[Forstør bildet (ganger)]] |
+| Mere luft og hurtigere plotning | [[Avstand mellom kryssene (mm)]] |
+| Færre løse krydser | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halve og dobbelte krydser efter lyset | [[Kryssene i hver farge]] |
+| Én pen | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Gør billedet klar {#bildeklar}
 
@@ -575,16 +592,9 @@ Denne del er eksperimentel. Test altid i luften eller på et prøvestykke først
 | Klistermærker (print and cut) | Zip med tryk og skærelinje | Margen nok til hjørnemærkerne. |
 | Silhouette Cameo | DXF eller SVG | Den gratis udgave af Silhouette Studio læser DXF. |
 | CNC-fræser | G-code eller DXF | Hvert lag kan have sin egen dybde. |
-| Broderimaskine | PES, DST eller EXP. JEF laves via PES, se under tabellen | Enkle stregtegninger bliver bedst. |
+| Broderimaskine | PES, JEF, DST eller EXP | Enkle stregtegninger bliver bedst. |
 
-**Broderimaskine fra Janome eller Elna:** Disse maskiner bruger JEF (`.jef`). Urtica OpenPlot laver ikke selv JEF, men en PES-fil kan laves om gratis:
-
-1. Download tegningen som PES.
-2. Installér [Ink/Stitch](https://inkstitch.org/), en gratis udvidelse til Inkscape.
-3. Åbn PES-filen i Inkscape, og vælg at gemme en kopi.
-4. Vælg JEF som filtype. Fremgangsmåden står også [hos Ink/Stitch](https://inkstitch.org/docs/import-export).
-
-Tjek, at tegningen kan være i broderirammen, og sy en prøve først.
+**Broderimaskine fra Janome eller Elna:** Vælg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]], som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen kun liggende, drejes den 90° i filen. Sy en prøve først. Har maskinen brug for et andet format, kan en PES-fil laves om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis udvidelse til Inkscape.
 
 Vil du den modsatte vej, åbner [[gen:vectorImport]] en fil fra en anden maskine eller et tegneprogram og tegner den med pen. Lav tekst om til kurver først. Styrer du plotteren uden Inkscape, findes G-code til GRBL, Marlin og Klipper under [[Eksport til andre formater]].
 
