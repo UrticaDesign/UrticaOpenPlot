@@ -72,6 +72,9 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Fjær fra fugler og fjærkledde dinosaurer | [[gen:feathers]] |
 | Skjeletter, hodeskaller og fossiler | [[gen:skeletons]] |
 | Kråkeboller, sanddollar og sjøstjerner | [[gen:seaUrchins]] |
+| Helleristninger: skip, dyr, hjul og fotsåler | [[gen:rockArt]] |
+| Gamle mynter og gullbrakteater | [[gen:coins]] |
+| Karveskurd, akantus og dyr i slyng | [[gen:woodCarving]] |
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Et kart over et sted du kjenner | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
@@ -130,6 +133,9 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 - **[[gen:feathers]]:** Velg [[Art]], fra nøtteskrike og kattugle til påfugl og Microraptor. [[Plassering]] legger flere fjær på rekke, i vifte, i krans eller strødd utover. [[Slitasje og glipper i fanen (%)]] gjør fjæren mer brukt. Under [[Slags fantasi]] kan endene rulle seg til spiraler, eller fanen få påfugløyne.
 - **[[gen:skeletons]]:** Velg [[Art]], fra torsk og katt til Tyrannosaurus, og hele skjelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] bøyer nakke, rygg, hale og bein, og [[Avrundede knokler (%)]] gjør formene rundere. [[Skyggelegging]] gir skygge, og lyset flyttes med «☀ Lys» på tegningen. Under [[🛠 Alle innstillinger]] kan knoklene spres og legges i en steinplate, som et funn. Med [[Slags fantasi]] får dyret vinger, flere hoder eller pigger.
 - **[[gen:seaUrchins]]:** Velg [[Art]]. Listen har kråkeboller, sjømus, sanddollar, sjøstjerner, slangestjerner og sjøliljer, både nålevende og fossile. [[Pigger på skallet]] viser dyret med pigger eller som et tomt skall. Med [[Skyggelegging]] kan du flytte lyset. Under [[🛠 Alle innstillinger]] kan du velge hvordan [[Skallet sees]], og legge fossiler i en steinplate. Med [[Slags fantasi]] får dyrene andre antall stråler, kvister eller spiraler.
+- **[[gen:rockArt]]:** Velg [[Motiv]]: bronsealderens bønder, steinalderens jegere, eller én figur alene. Under [[Slik er de laget]] velger du hugget, omriss, én strek per fure eller malt med rødt. [[Slitasje (%)]] lar vær og vind ta deler av figurene, og [[Slags fantasi]] gir spiraler, gjentatte omriss eller skip med bein. Med et foto velger du [[Fotoet viser]]: i skrått lys blir hver fure én strek, og malte figurer leses som flater. Helleristninger er fredet, så gå ikke på dem og bruk ikke kritt.
+- **[[gen:coins]]:** Velg [[Type]], og skriv din egen [[Tekst rundt kanten]]. [[Bord rundt motivet]] gir perler, tvunnet snor eller stemplede trekanter. Under [[🛠 Alle innstillinger]] kan du slite myntene, dele dem i to eller fire og dreie dem. Har du et foto av en mynt, velger du under [[Formene tegnes som]] om du vil ha omriss eller én strek langs midten.
+- **[[gen:woodCarving]]:** Velg [[Slags skjæring]]. Karveskurd kan ligge på en fjøl, et langt mangletre eller et rundt lokk, valgt under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestemmer hvor mange rosetter eller spiraler det blir plass til. [[Slags fantasi]] speiler mønsteret som i et kaleidoskop, virvler det eller får treet til å bølge.
 - **Lys og skygge i naturmønstrene:** Trykk «☀ Lys» på tegningen, og dra sola dit lyset skal komme fra. Nær midten står lyset høyt, og langs sirkelen er det lavt. Skyggen får sitt eget lag. Den virker for skjell, fjær, skjeletter, kråkeboller og sjøstjerner, kongler, vinterstander, løk og kål, brostein, rullestein, tørr leire, barkbillespor, lav, blader, trær, ringer og krusninger i vann, og for egne foto av de fleste av dem.
 - **[[gen:harmonograph]]:** Små endringer i avstemmingen gir helt nye figurer.
 - **[[gen:landscape]] og de andre fiktive verdenene:** Bytt seed til du liker stedet. Etterpå justerer du detaljene.

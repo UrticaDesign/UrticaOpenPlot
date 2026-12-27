@@ -73,7 +73,7 @@ export const meta = {
     { key: 'turnDeg', label: 'Drei myntene (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, showIf: isShaped },
     { key: 'airPct', label: 'Luft mellom myntene (%)', type: 'range', min: 0, max: 60, step: 1, default: 8, showIf: many },
 
-    ...photoFields({ heading: 'Lese mynten i fotoet', area: 'auto', grow: 'Fiktiv del: flere mynter rundt fotoet' }).flatMap((f) => (f.key === 'sensitivity' ? [...culturePhotoFields('side'), f] : [f])),
+    ...photoFields({ heading: 'Lese mynten i fotoet', area: 'auto', grow: 'Fiktiv del: flere mynter rundt fotoet' }).flatMap((f) => (f.key === 'sensitivity' ? [...culturePhotoFields('side', { form: 'outline', depth: 'raised' }), f] : [f])),
     ...fillFields('coinFill'),
   ],
 };
@@ -228,6 +228,7 @@ function make(p, b, { alone, avoid = null }) {
     const natural = p.naturalPct / 100;
     const R = least * 0.96 * (n > 1 ? 1 - Math.min(0.3, 0.14 * natural * rng.random()) : 1);
     if (R < 2) return;
+    if (avoid && spot.x + R > avoid.x && spot.x - R < avoid.x + avoid.w && spot.y + R > avoid.y && spot.y - R * 1.2 < avoid.y + avoid.h) return;
     const noise = createNoise(seed + i * 31 + 7);
     const q = coin(kind, p, R, rng, seed + i * 31);
     const cy = spot.y + (looped ? R * 0.1 : 0);
@@ -273,7 +274,6 @@ function make(p, b, { alone, avoid = null }) {
     out.cells.push(...cells);
     plates.push({ rings: rim }, ...cells.map((rings) => ({ rings })));
   });
-  if (avoid) for (const key of ['main', 'motif', 'text', 'border', 'fine']) out[key] = out[key].filter((l) => l.every(([x, y]) => x < avoid.x || y < avoid.y || x > avoid.x + avoid.w || y > avoid.y + avoid.h));
   if (isLit(p)) out.solids = relief(plates, { round: 1.6 });
   return out;
 }

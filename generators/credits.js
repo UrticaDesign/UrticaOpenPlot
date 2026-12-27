@@ -131,6 +131,23 @@ export const ALGO_CREDITS = {
     ['Wikipedia: Microraptor (CC BY-SA). Fakta: asymmetriske svingfjær og blåsvart glans.', 'https://en.wikipedia.org/wiki/Microraptor'],
     ['Wikipedia: Caudipteryx (CC BY-SA). Fakta: symmetriske fjær og bånd på halefjærene.', 'https://en.wikipedia.org/wiki/Caudipteryx'],
   ],
+  rockArt: [
+    ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
+    ['Sola historielag: Helleristninger, bronsealderens signatur, av Tor Erik Hansen. Fakta: skipene før og etter omtrent 500 f.Kr., skålgroper, fotsåler, prikkhogging og rester av rød maling.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/'],
+    ['Miljølære: Arkeologiske kulturminner. Fakta: fredning og sikringssonen på fem meter.', 'https://www.miljolare.no/fagstoff/felles/perm/pdf/arkeologiske-kulturminner.pdf'],
+    ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
+  ],
+  coins: [
+    ['Historisk museum, Universitetet i Oslo: Mynten som etablerte Norges pengevesen. Fakta: treenighetsknute på den ene siden, kors på den andre, og omskrift.', 'https://www.historiskmuseum.no/utstillinger/gull-verdt/mynten-som-etablerte-norges-pengevesen.html'],
+    ['Wikipedia: Bracteate (CC BY-SA). Fakta: typene A, B, C og D, perlerand, hempe og de ensidige myntene fra middelalderen.', 'https://en.wikipedia.org/wiki/Bracteate'],
+    ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
+  ],
+  woodCarving: [
+    ['Store norske leksikon: karveskurd, av Lars Mæhlum. Fakta: passer og linjal, rosetter med seks og åtte blader, trekanter og firkanter.', 'https://snl.no/karveskurd'],
+    ['Store norske leksikon: akantus. Fakta: flikete blader, ranker og mangletre.', 'https://snl.no/akantus'],
+    ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
+    ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
+  ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],
     ['Naturalis: Marine Species Identification Portal, pigghuder i Nordsjøen. Fakta: porer hos grønn kråkebolle, furen hos sjømus, armer og pigger hos korstroll, slangestjerne og fjærstjerne.', 'https://ns-echinodermata.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=122112'],

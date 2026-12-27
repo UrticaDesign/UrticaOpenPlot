@@ -63,7 +63,7 @@ export const meta = {
     { key: 'wearPct', label: 'Slitasje (%)', type: 'range', min: 0, max: 90, step: 1, default: 0, showIf: isShaped },
     { key: 'frame', label: 'Kant rundt', type: 'checkbox', default: true, showIf: isShaped },
 
-    ...photoFields({ heading: 'Lese utskjæringen i fotoet', area: 'whole', grow: 'Fiktiv del: mønsteret fortsetter utenfor fotoet' }).flatMap((f) => (f.key === 'sensitivity' ? [...culturePhotoFields('side'), f] : [f])),
+    ...photoFields({ heading: 'Lese utskjæringen i fotoet', area: 'whole', grow: 'Fiktiv del: mønsteret fortsetter utenfor fotoet' }).flatMap((f) => (f.key === 'sensitivity' ? [...culturePhotoFields('side', { form: 'outline', depth: 'raised' }), f] : [f])),
     ...fillFields('carvingFill'),
   ],
 };
