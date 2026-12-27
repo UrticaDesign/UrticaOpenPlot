@@ -15,6 +15,7 @@ import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
 import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
+import { HAND_CURLS, HAND_LABELS, HAND_STYLES, handOn } from './handDrawn.js';
 import { PEN_WIDTH_MIN, PEN_WIDTH_MAX } from './penInfo.js';
 import { DISTURBANCES, DISTURBANCE_LABELS, NODE_TYPES, NODE_LABELS } from './strokeEffects.js';
 
@@ -76,6 +77,67 @@ export const GLOBAL_SECTIONS = [
       { key: 'shapeOutline', label: 'Kant rundt formen', type: 'select', options: ['none', 'single', 'double'], labels: { none: 'Ingen', single: 'Enkel strek', double: 'Dobbel strek' }, default: 'single', showIf: { shapeType: '!none' } },
       { key: 'shapeOutlineGapMm', label: 'Avstand dobbel kant (mm)', type: 'range', min: 0.3, max: 8, step: 0.1, default: 1.2, showIf: { shapeType: '!none', shapeOutline: 'double' } },
       { key: 'shapeOutlineLayer', label: 'Kantens lag', type: 'select', options: ['first', 'own'], labels: { first: 'Samme som lag 1', own: 'Eget lag (egen penn)' }, default: 'first', showIf: { shapeType: '!none', shapeOutline: '!none' } },
+    ],
+  },
+  {
+    title: 'Velg hånd',
+    about: 'Får tegningen til å se ut som den er tegnet for hånd. Velg en av de åtte hendene, og juster så hvor mye den skal merkes.',
+    params: [
+      { key: 'handStyle', label: 'Tegnet med', type: 'select', options: HAND_STYLES, labels: HAND_LABELS, default: 'none', help: 'Virker på alt som tegnes, uansett algoritme: mønster, fyll, skygge, tekst og ramme. Signatur, merker og QR-kode endres ikke.', helpByValue: { calm: 'Som en rolig, øvd hånd: strekene lever litt, og hjørnene møtes nesten.', sketch: 'Strekene går forbi hjørnene, og mange av dem tegnes en gang til.', playful: 'Svingete streker, luft der pennen løftes, og en krøll her og der.', architect: 'Rette, sikre streker som krysser i hjørnene, med tynne hjelpestreker i et eget lag.', quick: 'Fort gjort: små detaljer hoppes over, hjørnene blir runde, og pennen slenger når den løftes.', child: 'Store svinger, skjeve linjer og former som ikke helt går opp.', nervous: 'Tett, fin skjelving og korte strøk.', ink: 'Strekene er bredest på midten, som når splitten i pennen åpner seg. Strøket går fram og tilbake for å bli bredt.' } },
+      { key: 'handAmountPct', label: 'Hvor håndtegnet (%)', type: 'range', min: 10, max: 250, step: 5, default: 100, showIf: handOn },
+      { key: 'handVariant', label: 'Variant av hånden', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: handOn, help: 'Samme hånd og samme tegning, men strekene faller litt annerledes.' },
+      { key: 'handParts', label: 'Hva som tegnes for hånd', type: 'select', options: ['all', 'lines', 'shade'], labels: { all: 'Alt', lines: 'Bare strekene, ikke fyll og skygge', shade: 'Bare fyll og skygge' }, default: 'all', showIf: handOn, help: 'Virker når fyllet eller skyggen ligger i et eget lag.' },
+      { key: 'handFade', label: 'Hvor det er løsest', type: 'select', options: ['all', 'center', 'edges', 'top', 'bottom', 'patches'], labels: { all: 'Likt overalt', center: 'Midt på, og presist mot kantene', edges: 'Mot kantene, og presist midt på', top: 'Øverst', bottom: 'Nederst', patches: 'I flekker' }, default: 'all', showIf: handOn },
+      { key: 'handLayers', advanced: true, label: 'Gjelder for', type: 'select', options: ['all', '1', '2', '3', '4', '5', '6', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'], labels: { all: 'Alle lag', 1: 'Bare lag 1', 2: 'Bare lag 2', 3: 'Bare lag 3', 4: 'Bare lag 4', 5: 'Bare lag 5', 6: 'Bare lag 6', x1: 'Alle unntatt lag 1', x2: 'Alle unntatt lag 2', x3: 'Alle unntatt lag 3', x4: 'Alle unntatt lag 4', x5: 'Alle unntatt lag 5', x6: 'Alle unntatt lag 6' }, default: 'all', showIf: handOn },
+    ],
+  },
+  {
+    title: 'Hånden: strekens liv',
+    about: 'Bestemmer hvor rolig eller urolig streken er: om den svinger, skjelver, bøyer seg eller blir bredere på midten.',
+    params: [
+      { key: 'handDriftMm', label: 'Sving i hele tegningen (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.4, showIf: handOn },
+      { key: 'handDriftScaleMm', advanced: true, label: 'Lengden på svingene (mm)', type: 'range', min: 5, max: 150, step: 1, default: 32, showIf: handOn },
+      { key: 'handShakeMm', label: 'Skjelving i hvert strøk (mm)', type: 'range', min: 0, max: 3, step: 0.01, default: 0.12, showIf: handOn },
+      { key: 'handShakeScaleMm', advanced: true, label: 'Lengden på skjelvingen (mm)', type: 'range', min: 1, max: 60, step: 0.5, default: 16, showIf: handOn },
+      { key: 'handBowPct', advanced: true, label: 'Bue i rette strøk (%)', type: 'range', min: 0, max: 200, step: 1, default: 0, showIf: handOn },
+      { key: 'handTiltDeg', advanced: true, label: 'Skjeve strøk (°)', type: 'range', min: 0, max: 10, step: 0.1, default: 0, showIf: handOn },
+      { key: 'handLazyMm', advanced: true, label: 'Små detaljer glattes ut (mm)', type: 'range', min: 0, max: 5, step: 0.05, default: 0, showIf: handOn },
+      { key: 'handPressMm', advanced: true, label: 'Trykk: tykkere midt i strøket (mm)', type: 'range', min: 0, max: 4, step: 0.05, default: 0, showIf: handOn, help: 'Strøket tegnes fram og tilbake ved siden av seg selv, så det blir bredere enn pennen.' },
+    ],
+  },
+  {
+    title: 'Hånden: hjørner og ender',
+    about: 'Bestemmer hva hånden gjør der streker møtes og slutter: går forbi hjørnet, runder det av eller lager en liten krok.',
+    params: [
+      { key: 'handCornersMm', label: 'Strekene går forbi hjørnene (mm)', type: 'range', min: 0, max: 15, step: 0.05, default: 0.35, showIf: handOn },
+      { key: 'handCornerRoundMm', advanced: true, label: 'Runde hjørner uten å løfte pennen (mm)', type: 'range', min: 0, max: 20, step: 0.1, default: 0, showIf: handOn, help: 'Over 0 tegnes hjørnene i én bevegelse, og strekene går ikke lenger forbi dem.' },
+      { key: 'handEndsMm', advanced: true, label: 'Ender som bommer (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.2, showIf: handOn },
+      { key: 'handClosePastMm', advanced: true, label: 'Lukkede former går forbi starten (mm)', type: 'range', min: 0, max: 30, step: 0.1, default: 0.5, showIf: handOn },
+      { key: 'handHookMm', advanced: true, label: 'Krok der pennen løftes (mm)', type: 'range', min: 0, max: 8, step: 0.05, default: 0, showIf: handOn },
+    ],
+  },
+  {
+    title: 'Hånden: luft og gjentakelser',
+    about: 'Gir luft der pennen løftes, og lar noen streker bli tegnet flere ganger, slik man gjør når man skisser.',
+    params: [
+      { key: 'handLiftMm', label: 'Løft pennen omtrent hver (mm, 0 = aldri)', type: 'range', min: 0, max: 400, step: 1, default: 0, showIf: handOn },
+      { key: 'handGapMm', advanced: true, label: 'Luften der pennen løftes (mm)', type: 'range', min: 0, max: 15, step: 0.1, default: 1, showIf: (g) => handOn(g) && g.handLiftMm > 0 },
+      { key: 'handSkipPct', advanced: true, label: 'Streker som blir glemt (%)', type: 'range', min: 0, max: 80, step: 1, default: 0, showIf: handOn },
+      { key: 'handAgainPct', label: 'Streker som tegnes en gang til (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: handOn },
+      { key: 'handAgainCount', advanced: true, label: 'Hvor mange ganger til', type: 'range', min: 1, max: 6, step: 1, default: 1, showIf: (g) => handOn(g) && g.handAgainPct > 0 },
+      { key: 'handAgainMm', advanced: true, label: 'Hvor langt fra den første (mm)', type: 'range', min: 0, max: 5, step: 0.05, default: 0.25, showIf: (g) => handOn(g) && g.handAgainPct > 0 },
+    ],
+  },
+  {
+    title: 'Hånden: krøller og påfunn',
+    about: 'Legger til små påfunn: krøller, hjerter eller stjerner i enden av strekene, blekkprikker og tynne hjelpestreker.',
+    params: [
+      { key: 'handCurls', label: 'Antall krøller på tegningen', type: 'range', min: 0, max: 300, step: 1, default: 0, showIf: handOn },
+      { key: 'handCurlStyle', label: 'Slags krøll', type: 'select', options: HAND_CURLS, labels: { spiral: 'Spiral', loop: 'Løkker', wave: 'Bølge', heart: 'Hjerte', star: 'Stjerne', mixed: 'Blandet' }, default: 'spiral', showIf: (g) => handOn(g) && g.handCurls > 0 },
+      { key: 'handCurlMm', label: 'Størrelse på krøllene (mm)', type: 'range', min: 0.5, max: 15, step: 0.1, default: 2.5, showIf: (g) => handOn(g) && g.handCurls > 0 },
+      { key: 'handGuides', label: 'Hjelpestreker gjennom rette sider (eget lag)', type: 'checkbox', default: false, showIf: handOn },
+      { key: 'handGuideMm', advanced: true, label: 'Hvor langt hjelpestrekene går forbi (mm)', type: 'range', min: 1, max: 60, step: 0.5, default: 10, showIf: (g) => handOn(g) && g.handGuides },
+      { key: 'handDotsPct', advanced: true, label: 'Blekkprikk der pennen settes ned (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: handOn },
     ],
   },
   {
@@ -146,12 +208,12 @@ export const GLOBAL_SECTIONS = [
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
       { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
-      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'own'] } },
+      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
       { key: 'fillAngleCount', label: 'Antall retninger', type: 'range', min: 1, max: 4, step: 1, default: 1, showIf: { fillShow: '!design', fillPattern: ['cross', 'parallel', 'wavy', 'zigzag'] } },
       { key: 'fillCrossAngleDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 5, max: 175, step: 1, default: 90, showIf: (g) => g.fillShow !== 'design' && (g.fillPattern === 'cross' || (['parallel', 'wavy', 'zigzag'].includes(g.fillPattern) && g.fillAngleCount > 1)) },
       { key: 'fillAngleMode', label: 'Vinkel per form', type: 'select', options: ['fixed', 'alternate', 'jitter', 'random'], labels: { fixed: 'Lik for alle', alternate: 'Annenhver dreid', jitter: 'Litt variasjon', random: 'Helt tilfeldig' }, default: 'fixed', showIf: (g) => g.fillShow !== 'design' && g.fillPattern !== 'concentric' && !TILE_PATTERNS.includes(g.fillPattern) },
       { key: 'fillAngleStepDeg', label: 'Dreiing / variasjon (°)', type: 'range', min: 1, max: 180, step: 1, default: 90, showIf: { fillShow: '!design', fillAngleMode: ['alternate', 'jitter'] } },
-      { key: 'fillSpacingJitter', label: 'Ujevn avstand', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'dots', 'circles'] } },
+      { key: 'fillSpacingJitter', label: 'Ujevn avstand', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'dots', 'circles', 'loose', 'scribble', 'loops'] } },
       { key: 'fillWaveAmpMm', label: 'Bølgehøyde (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.8, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillWaveLenMm', label: 'Bølgelengde (mm)', type: 'range', min: 0.5, max: 60, step: 0.1, default: 5, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillDotSizeMm', label: 'Prikk- eller sirkelstørrelse (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 0.4, showIf: { fillShow: '!design', fillPattern: ['dots', 'circles', 'stipple'] } },
