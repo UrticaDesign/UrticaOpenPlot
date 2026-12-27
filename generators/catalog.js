@@ -5,14 +5,17 @@
 
 export const GROUPS = [
   ['Kurver og spiraler', ['mathCurves', 'lissajous', 'spirograph', 'epicycles', 'modularCircle', 'spaceFilling', 'fractals', 'torusKnot']],
-  ['Tegnemaskiner og pendler', ['harmonograph', 'pintograph', 'cycloidMachine', 'guilloche', 'chaosPendulum']],
+  ['Tegnemaskiner og pendler', ['harmonograph', 'pintograph', 'cycloidMachine', 'hootNanny', 'meccanograph', 'cycloidotrope', 'chaosPendulum']],
+  ['Dreiebenk og gravering', ['guilloche', 'roseEngine', 'geometricChuck']],
+  ['Tegneinstrumenter og regnemaskiner', ['ellipsograph', 'pantograph', 'curveTracer', 'harmonicSynth', 'tideMachine']],
   ['Fliser og rutenett', ['truchet', 'schotter', 'tenPrint', 'tessellation', 'mondrian', 'rhythm']],
   ['Knuter og labyrinter', ['celticKnot', 'maze']],
   ['Celler og sirkler', ['voronoi', 'circlePacking', 'cellularAutomaton']],
   ['Optiske illusjoner', ['opArt', 'moire']],
   ['Bølger, strømmer og åser', ['flowField', 'joyPlot', 'noiseTopo', 'sandLines']],
   ['Greiner, koraller og krystaller', ['differentialGrowth', 'spaceColonization', 'lSystem', 'reactionDiffusion', 'phyllotaxis', 'substrate', 'physarum', 'dla']],
-  ['Krefter og bevegelse', ['attractors', 'chladni', 'fieldLines', 'boids']],
+  ['Krefter og bevegelse', ['attractors', 'fieldLines', 'boids']],
+  ['Lyd, sand og væsker', ['chladni', 'eidophone', 'faraday', 'sandTable', 'heleShaw', 'ferrofluid']],
   ['Trær og planter', ['wood', 'treeCrown', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'lichen']],
   ['Stein, leire og vann', ['stone', 'cobbles', 'cracks', 'water']],
   ['Dyr og fossiler', ['shells', 'seaUrchins', 'feathers', 'skeletons', 'spiderWeb', 'beetleTracks']],
@@ -38,9 +41,9 @@ export const GROUPS = [
 
 /** Områder (nivå 1) over gruppene (nivå 2), for velgeren i core/algoPicker.js. Hver gruppe må stå i ett område. */
 export const THEMES = [
-  ['Spiraler, kurver og 3D', ['Kurver og spiraler', 'Tegnemaskiner og pendler', 'Optiske illusjoner', '3D-former']],
+  ['Spiraler, kurver og 3D', ['Kurver og spiraler', 'Tegnemaskiner og pendler', 'Dreiebenk og gravering', 'Tegneinstrumenter og regnemaskiner', 'Optiske illusjoner', '3D-former']],
   ['Geometriske mønstre', ['Fliser og rutenett', 'Knuter og labyrinter', 'Celler og sirkler']],
-  ['Organiske mønstre', ['Bølger, strømmer og åser', 'Greiner, koraller og krystaller', 'Krefter og bevegelse']],
+  ['Organiske mønstre', ['Bølger, strømmer og åser', 'Greiner, koraller og krystaller', 'Krefter og bevegelse', 'Lyd, sand og væsker']],
   ['Natur og kultur', ['Trær og planter', 'Stein, leire og vann', 'Dyr og fossiler', 'Håndverksmønstre']],
   ['Foto til tegning', ['Foto: farge og strek i lag', 'Foto: konturer og skisser', 'Foto: skravering og korte streker', 'Foto: prikker, raster og korssting', 'Foto: sammenhengende linjer']],
   ['Kart og landskap', ['Terreng og høyder', 'Kyst, hav og elver', 'Gater, turer og steder', 'Verden og stjernehimmel', 'Fantasiland og byer']],
@@ -289,6 +292,21 @@ export const DESCRIPTIONS = {
   penTest: 'Testark for nye penner og papir.',
   jigsaw: 'Puslespillbrikker med knotter, til å tegne på et bilde eller skjære med laser eller kniv.',
   calendar: 'Års-, måneds- og ukekalender i ni oppsett, med kanter og plass til et eget design. På fem språk.',
+  hootNanny: 'En skive og to armer som møtes i pennen, som leken Hoot-Nanny (Magic Designer) fra 1930-årene.',
+  meccanograph: 'Bordet går rundt mens to veiver svinger, som i meccanografen (Meccanograph) fra byggesettet Meccano.',
+  cycloidotrope: 'Flettede rosetter risset i en rund glassplate, som i cycloidotropen til gamle lysbildeapparater.',
+  roseEngine: 'Bølgende ringer som på gamle lommeur. En dreiebenk (rose engine) vugger mot et kamhjul.',
+  geometricChuck: 'Løkker av tannhjul på tannhjul: geometrisk kjoks, geometrisk penn og episykloidramme.',
+  ellipsograph: 'Nøyaktige ellipser, tegnet av en stang som glir i to spor (Arkimedes\' trammel).',
+  pantograph: 'Kopierer et motiv i mindre målestokk, snudd eller speilvendt. Pantograf og eidograf.',
+  curveTracer: 'Følg en kurve og se den bli rundere, eller tegn profilen til lister og buer (cymograf).',
+  harmonicSynth: 'Mange myke bølger legges sammen til firkanter, tagger og interferens (Fourier-synthesizer).',
+  tideMachine: 'Flo og fjære fra månen og solen, for datoene du velger. Eksempler, ikke for bruk til sjøs.',
+  faraday: 'Ruter, sekskanter og stjerner på vann som rister av lyd (cymatikk, Faraday-bølger).',
+  eidophone: 'Blomster og stjerner av toner, slik en stemme former pulver på en membran.',
+  sandTable: 'En kule som ruller i sand uten å løftes. Hele tegningen er én linje.',
+  heleShaw: 'Runde fingre som brer seg når en tynn væske presses inn i en tykk.',
+  ferrofluid: 'Piggene i en magnetisk væske, rett ovenfra eller på skrå.',
 };
 
 /** Gruppen en algoritme hører til (faller tilbake til meta.category). */
