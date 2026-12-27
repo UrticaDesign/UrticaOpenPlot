@@ -9,6 +9,7 @@ import { FRAME_STYLES, FRAME_STYLE_LABELS, REG_STYLES, REG_STYLE_LABELS } from '
 import { DEFAULT_FILENAME_TEMPLATE, FILENAME_PRESETS, FILENAME_PRESET_LABELS } from './svgExporter.js';
 import { SYMMETRY_MODES, SYMMETRY_LABELS } from './symmetry.js';
 import { FILL_PATTERNS, FILL_LABELS, TILE_PATTERNS } from './fillEngine.js';
+import { isSashiko } from './sashiko.js';
 import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
@@ -149,6 +150,7 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillWaveLenMm', label: 'Bølgelengde (mm)', type: 'range', min: 0.5, max: 60, step: 0.1, default: 5, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillDotSizeMm', label: 'Prikk- eller sirkelstørrelse (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 0.4, showIf: { fillShow: '!design', fillPattern: ['dots', 'circles', 'stipple'] } },
       { key: 'fillTileMm', label: 'Mønsterstørrelse (mm)', type: 'range', min: 2, max: 40, step: 0.5, default: 6, showIf: { fillShow: '!design', fillPattern: TILE_PATTERNS } },
+      { key: 'fillStitchMm', label: 'Lengde på stingene i sashiko (mm, 0 = hele streker)', type: 'range', min: 0, max: 8, step: 0.1, default: 1.5, showIf: (g) => g.fillShow !== 'design' && isSashiko(g.fillPattern) },
       { key: 'fillContourMax', label: 'Antall konturlinjer innover (0 = helt inn)', type: 'range', min: 0, max: 40, step: 1, default: 0, showIf: { fillShow: '!design', fillPattern: 'concentric' }, help: 'Konturlinjene følger formens kant innover, som i «Mal fra bilde». Med for eksempel 3 blir bare kanten markert med tre linjer, og midten står tom.' },
       { key: 'fillInsetMm', label: 'Luft mot kanten (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 0, showIf: { fillShow: '!design' } },
       { type: 'heading', label: 'Tetthet', showIf: { fillShow: '!design' } },

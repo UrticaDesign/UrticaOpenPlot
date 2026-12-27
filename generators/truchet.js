@@ -6,7 +6,7 @@
 // tilfeldig fyll av felt, og fyllets tetthet/vinkel kan variere over arket.
 
 import { clipPolyline } from '../core/clipper.js';
-import { patternFill, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
+import { patternFill, FILL_PATTERNS, FILL_LABELS, MIXED_FILLS } from '../core/fillEngine.js';
 import { ownFiller } from '../core/ownFill.js';
 
 const STYLE_LABELS = {
@@ -255,7 +255,7 @@ export function generate(ctx) {
       let ang = (p.fillAngleDeg * Math.PI) / 180;
       if (p.fillAngleFollows) ang += r.angle;
       if (p.fillAngleJitterDeg) ang += rng.range(-1, 1) * (p.fillAngleJitterDeg * Math.PI) / 180;
-      const pat = p.fillPattern === 'mixed' ? rng.pick(FILL_PATTERNS) : p.fillPattern;
+      const pat = p.fillPattern === 'mixed' ? rng.pick(MIXED_FILLS) : p.fillPattern;
       own.fill({ to: fill, layer: p.separateLayers ? 3 : 0, name: p.separateLayers ? 'Fyll' : 'Truchet', rings: [r.poly], pattern: pat, spacing: sp, angle: ang, extra: { insetMm: 0.25 }, draw: () => patternFill(r.poly, pat, sp, ang, rng, noise, { insetMm: 0.25 }) });
     }
   }

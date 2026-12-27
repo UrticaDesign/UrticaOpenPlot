@@ -289,11 +289,22 @@ In [[gen:tspArt]] bestimmt [[Finhet (grov ← → fin; mm mellom linjene i det m
 | Karte | Daten, die sie braucht |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höhendaten, bei den fertigen Gebieten dabei |
-| [[gen:streetMap]], [[gen:figureGround]] | Straßendaten, bei den fertigen Gebieten dabei |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:gpxTrack]] | Eine GPX-Datei von einer Tour |
 | [[gen:orienteeringMap]] | Höhendaten und Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
+
+### Die Karte als Grundlage für Muster verwenden {#kartgrunnlag}
+
+[[gen:mapFill]] füllt jedes Gebiet einer echten Karte mit einem eigenen Muster: Meer, Seen, Wald, Acker, Wiese, Moor, Sand, Gebäude und das übrige Land. Küste, Häuser und Straßen liegen immer dort, wo die Karte es sagt. Nur die Muster ändern sich, wenn du auf den Würfel drückst.
+
+1. Wähle den Ort unter [[Kart]].
+2. Wähle [[Mønster]] und [[Mønsterstørrelse (mm; fin ← → grov)|short]] für jedes Gebiet. Elf der Muster sind Sashiko, traditionelle japanische Stickerei. Es gibt sie auch in [[Fyll og skravering]] und in anderen Algorithmen mit Füllung.
+3. [[Sy mønstrene med sting]] teilt die Linien in kurze Stiche. Schalte es aus für durchgehende Linien, die viel schneller gezeichnet sind.
+4. Schalte [[🔒 Lås kartet som grunnlag]] ein, wenn die Karte so liegt, wie du sie haben willst. Dann lassen sich Ort und Größe nicht aus Versehen ändern.
+
+Du kannst auch jede andere Zeichnung in die Karte legen: Drücke [[+ Legg til lag oppå]], wähle den Algorithmus und dann bei der Ebene das Gebiet unter [[I et område på kartet]]. Strömungslinien können zum Beispiel nur im Meer liegen. Stelle zuerst das Muster im selben Gebiet auf [[Ingen (åpent)]].
 
 ### Straßendaten selbst holen {#osm}
 

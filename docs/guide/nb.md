@@ -289,11 +289,22 @@ I [[gen:tspArt]] bestemmer [[Finhet (grov ← → fin; mm mellom linjene i det m
 | Kart | Data det trenger |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Høydedata, følger med de ferdige områdene |
-| [[gen:streetMap]], [[gen:figureGround]] | Gatedata, følger med de ferdige områdene |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Gatedata, følger med de ferdige områdene |
 | [[gen:gpxTrack]] | En GPX-fil fra en tur |
 | [[gen:orienteeringMap]] | Høydedata og gatedata, følger med de ferdige områdene |
 | [[gen:seaChart]] | Et kystområde. Ikke til navigasjon |
 | [[gen:worldMap]] | Ingenting, alt følger med |
+
+### Bruk kartet som grunnlag for mønstre {#kartgrunnlag}
+
+[[gen:mapFill]] fyller hvert område på et ekte kart med sitt eget mønster: hav, innsjøer, skog, åker, eng, myr, sand, bygninger og resten av landet. Kysten, husene og veiene ligger alltid der kartet sier. Bare mønstrene endres når du trykker på terningen.
+
+1. Velg stedet under [[Kart]].
+2. Velg [[Mønster]] og [[Mønsterstørrelse (mm; fin ← → grov)|short]] for hvert område. Elleve av mønstrene er sashiko, tradisjonelt japansk broderi. De finnes også i [[Fyll og skravering]] og i andre algoritmer med fyll.
+3. [[Sy mønstrene med sting]] deler strekene i korte sting. Slå det av for hele streker, som går mye raskere å tegne.
+4. Slå på [[🔒 Lås kartet som grunnlag]] når kartet ligger slik du vil. Da kan ikke stedet eller størrelsen endres ved et uhell.
+
+Du kan også legge en hvilken som helst annen tegning i kartet: trykk [[+ Legg til lag oppå]], velg algoritmen, og velg området under [[I et område på kartet]] ved laget. Strømlinjer kan for eksempel ligge bare i havet. Sett mønsteret i samme område til [[Ingen (åpent)]] først.
 
 ### Hent gatedata selv {#osm}
 

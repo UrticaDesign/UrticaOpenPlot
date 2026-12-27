@@ -5,7 +5,7 @@
 // passer sammen, og hjørnene kan rundes. To fyll kan kombineres i samme rute.
 
 import { hatchConvex, closed } from '../core/convex.js';
-import { patternFill, EXTRA_FILLS, EXTRA_FILL_LABELS, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
+import { patternFill, EXTRA_FILLS, EXTRA_FILL_LABELS, FILL_PATTERNS, FILL_LABELS, MIXED_EXTRA_FILLS, MIXED_FILLS } from '../core/fillEngine.js';
 import { roundRing } from '../core/shapes.js';
 import { ownFiller } from '../core/ownFill.js';
 
@@ -126,7 +126,7 @@ export function generate(ctx) {
     if (bent) ring = densify(ring, 1.5).map(warp);
     return ring;
   };
-  const extraPick = () => (p.secondFill === 'mixed' ? rng.pick(FILL_PATTERNS) : p.secondFill);
+  const extraPick = () => (p.secondFill === 'mixed' ? rng.pick(MIXED_FILLS) : p.secondFill);
   for (const L of leaves) {
     const x = L.x + pad;
     const y = L.y + pad;
@@ -148,7 +148,7 @@ export function generate(ctx) {
       if (p.secondFillOnEmpty) extra();
       continue;
     }
-    const mode = p.fillMode === 'mixed' ? rng.pick(['hatch', 'cross-hatch', 'concentric-rects', 'diagonals', 'hatch']) : p.fillMode === 'mixed-all' ? rng.pick(['hatch', 'cross-hatch', 'concentric-rects', ...EXTRA_FILLS]) : p.fillMode;
+    const mode = p.fillMode === 'mixed' ? rng.pick(['hatch', 'cross-hatch', 'concentric-rects', 'diagonals', 'hatch']) : p.fillMode === 'mixed-all' ? rng.pick(['hatch', 'cross-hatch', 'concentric-rects', ...MIXED_EXTRA_FILLS]) : p.fillMode;
     let sp = rng.range(Math.min(p.hatchSpacingMinMm, p.hatchSpacingMaxMm), Math.max(p.hatchSpacingMinMm, p.hatchSpacingMaxMm));
     if (p.fillSpacingByDepth) {
       const t = Math.min(1, Math.sqrt((w * h) / (b.w * b.h)) * 2);
