@@ -650,11 +650,14 @@ export const DICE_RECIPES = {
     { audioMode: 'spectrogram', lineCount: [55, 75] },
     { audioMode: 'freqRings', ringCount: [18, 24] },
   ] },
-  calendar: { base: { textScale: 1, showTitle: true }, sets: [
-    { fontStyle: 'simplex', grid: 'none' },
-    { fontStyle: 'simplex', grid: 'lines', weekNumbers: false },
-    { fontStyle: 'script', grid: 'none', weekNumbers: false },
-    { fontStyle: 'simplex', grid: 'none', yearCols: 3, weekNumbers: false },
+  calendar: { base: { textScale: 1, showTitle: true, borderPadMm: [4, 7] }, sets: [
+    { layout: 'year', fontStyle: 'simplex', grid: 'none', border: of('double', 'corner-ticks', 'inner-round') },
+    { layout: 'year', fontStyle: 'script', grid: 'none', weekNumbers: false, border: of('vine', 'wavy', 'none') },
+    { layout: 'month', fontStyle: 'simplex', grid: of('lines', 'rounded', 'boxes'), border: of('none', 'single') },
+    { layout: 'circle', fontStyle: 'simplex', weekNumbers: false },
+    { layout: 'quarter', fontStyle: 'simplex', grid: of('none', 'lines'), border: of('none', 'double') },
+    { layout: 'yearRows', fontStyle: 'simplex', border: of('none', 'corner-brackets') },
+    { layout: 'monthList', border: of('hearts', 'vine', 'roses'), borderSizeMm: [6, 8] },
   ] },
   penTest: { sets: [
     { testType: 'full-sheet', steps: [7, 9], minSpacingMm: [0.25, 0.35], maxSpacingMm: [1.8, 2.2] },
