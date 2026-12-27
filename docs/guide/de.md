@@ -57,6 +57,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Dicke Bänder, die über- und untereinander verlaufen | [[gen:noodles]] |
 | Etwas Organisches | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Jahresringe in einem Baumstamm oder einem Brett | [[gen:wood]] |
 | Die Jahresringe eines Stamms oder Bretts, das du fotografiert hast | [[gen:wood]] |
@@ -134,6 +135,8 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 ### Tipps zu einigen Algorithmen {#tips}
 
 - **[[gen:celticKnot]]:** Wähle zuerst einen [[Stil]]. Drücke unter der Zeichnung auf [[✂ Endre knuten]] und dann auf eine Kreuzung, um sie in eine Kehre zu verwandeln. Drücke noch einmal, um es rückgängig zu machen.
+- **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin.
+- **[[gen:maze]]:** Wähle [[Sekskantede ruter]] oder [[Trekantede ruter]] unter [[Form]] im Bereich für das Labyrinth. Ist für die ganze Zeichnung eine Form wie Herz oder Kreis gewählt, wird das Labyrinth darin gebaut. [[Tegn løsningen på eget lag]] zeigt den Weg in einer eigenen Farbe.
 - **[[gen:spaceFilling]]:** Beginne mit wenigen Stufen. Jede Stufe macht die Linie viel länger.
 - **[[gen:wood]]:** Wähle zuerst [[Treslag]] und [[Detaljgrad]]. Mit [[Kreativt: fyll valgte deler med mønster]] kannst du zum Beispiel nur das Kernholz füllen. Erhöhe [[Minste avstand mellom linjene (mm)]], wenn die Tinte ineinanderläuft. Mit [[Snitt]] wählst du Hirnholz oder Brett. Beim Brett steuern [[Lengde på buene]] und [[Avstand fra margen]] das Fladermuster, und die Jahresringe biegen sich um die Äste. [[Stående årringer (skåret gjennom margen)]] ergibt gerade Linien, bei Eiche und Buche mit Spiegeln. Unter [[Tørkesprekker]] kannst du die Jahresringe unterbrechen lassen, und [[Etikett med latinsk navn og antall årringer]] schreibt den Namen unten auf das Blatt.
 - **[[gen:wood]] von einem Foto:** Wähle [[Leses fra et foto]] unter [[Årringene kommer fra]] und lade ein Foto von Hirnholz hoch, gerade von oben bei gleichmäßigem Licht aufgenommen. Das Programm findet Mark, Rinde und Jahresringe und zeigt, wie deutlich sie sind. Sitzt das Mark falsch, drücke [[◎ Marg]] auf der Zeichnung und tippe in seine Mitte. Mit [[◌ Bark]] setzt du Punkte knapp innerhalb der Rinde. Ziehe [[Foto / tegning]], um Bild und Zeichnung zu vergleichen. Wähle unter [[Les årringene i]] den blauen Kanal, wenn die Ringe schwach sind. Zeigt das Bild ein Brett, wähle das unter [[Bildet viser]]. Dann werden die Jahresringe entlang der Fasern verfolgt, auch um Äste herum. Mit [[Jevne linjer langs fibrene]] sehen auch schwach gezeichnete Hölzer gut aus. Unter [[Tegningen viser]] wählst du, ob nur das Foto gezeichnet wird oder ob das Holz in einem fiktiven Teil weitergeht. Der fiktive Teil verwendet die Ringbreiten aus dem Foto und liegt in eigenen Ebenen. Ziehe [[Fra virkelighet til fantasi (%)]], um ihn wilder zu machen.
@@ -203,6 +206,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Strichzeichnung, Stich oder Handschrift | [[gen:centerline]] | Unscharfe Fotos und Rauschen |
 | Porträt oder Motiv in der Bildmitte | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Kleine Details weit weg von der Mitte |
 | Deutliches Licht und Schatten | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grauer Hintergrund mit viel Struktur |
+| Großes, klares Motiv für ein Muster | [[gen:photoTiles]] | Unruhe im ganzen Bild |
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
@@ -225,6 +229,17 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
+
+Vier Stifte können alle Farben im Bild mischen, wie es eine Zeitung macht: Cyan, Magenta, Gelb und Schwarz.
+
+1. Wähle [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] oder [[gen:photoTiles]] und lade das Bild.
+2. Wähle [[CMYK: fire penner (cyan, magenta, gul, sort)]] unter [[Farger]]. Hast du nur zwei Stifte, wähle [[Sort + én farge]].
+3. Passe [[Farger: styrke]] und [[Sort: styrke]] an, bis das Bild richtig aussieht.
+4. Plotte zuerst Gelb, dann Cyan und Magenta und zuletzt Schwarz. Jede Farbe ist eine eigene Ebene.
+
+In [[gen:photoTiles]] wählst du [[Stil]]: Quadrate, die bei Details kleiner werden, oder Fliesen mit verbundenen Linien.
 
 ### Kreuzstich in Farben aus dem Bild {#korssting}
 
@@ -454,6 +469,8 @@ Wähle [[gen:starMap]] und gib Ort, Datum, Uhrzeit und Zeitzone an. Die Karte ze
 3. Wähle [[Uttrykk]], zum Beispiel Schallwelle, Spirale, Spektrogramm oder Rhythmuspunkte.
 4. Wähle mit [[Start (sekunder)|short]] und [[Lengde (sekunder)|short]], welcher Teil des Klangs gezeichnet werden soll.
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] teilt eine Schallwelle, eine Vinylwelle oder radiale Balken zum Beispiel in Bass, Mitten und Höhen. Jede Farbe bekommt eine eigene Ebene und kann mit einem eigenen Stift gezeichnet werden. Wähle unter [[Fargene ligger]], ob die Farben über-, in- oder nebeneinander liegen.
+
 Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den Typ Klang unter [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Mit Morse schreiben {#morse}
@@ -582,6 +599,8 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 - **Signatur:** Schalte [[Skriv signatur i margen]] unter [[Signatur]] ein. `{år}`, `{dato}` und `{seed}` werden ausgefüllt. Du kannst auch deine eigene Unterschrift als SVG hochladen.
 - **Mehrere Kopien:** [[Flere kopier på arket]] verteilt die Zeichnung in Reihen und Spalten, zum Beispiel für Karten. Jede Kopie kann gleich oder eine neue Variante sein. Die Schneidemarken liegen auf einer eigenen Ebene.
 - **Serie auf einem Blatt:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] macht für jeden Schritt ein Feld: immer mehr Fantasie, neue Arten, neue Varianten oder neue Detailstufen. Der Name des Schritts steht unter jeder Zeichnung, auf einer eigenen Ebene.
+- **Nach und nach:** Die Kopien in [[Flere kopier på arket]] können allmählich kleiner werden und sich jedes Mal etwas mehr drehen. Wähle [[Størrelse på den siste kopien (%)]] und [[Den siste kopien er dreid (°)]]. Unter [[Oppstilling]] gibt es auch [[Spiral inn mot midten]] und [[Inni hverandre]], wobei jede Kopie in einer Öffnung der vorigen liegt.
+- **Probeblatt mit Einstellungen:** Wähle [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. Das Blatt zeigt dann dasselbe Design mit verschiedenen Werten, und der Wert steht unter jeder Zeichnung. Wähle auch [[Enda en innstilling som endres]], um alle Mischungen von zweien zu sehen.
 - **Zeichnung harmonisieren:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gibt weichere Kurven, gleichmäßigeres Gewicht und klare Hauptlinien. Zum Vergleichen [[Vis den rå tegningen bak (bare på skjermen)]] einschalten. Mit [[Rå tegning, uendret]] ist alles wie vorher.
 - **Kacheln:** [[Lag en flis]] in [[Flere kopier på arket]] macht aus dem Muster eine Kachel, die sich ohne sichtbare Naht wiederholen lässt. Die Anzahl steht in [[Fliser i bredden]]: eine, um die Kachel in einem anderen Programm zu verwenden, mehrere, um sie zusammen zu sehen.
 - **Dicke und dünne Striche:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] kann dicke Hauptlinien und dünne kleine Striche geben, oder einen Strich, der wie von Hand gezeichnet schwankt. Zuerst [[Strektykkelse (mm, 0 = pennens egen)]] einstellen.

@@ -57,6 +57,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Ellipser, forstørrede kopier og bølger fra gamle instrumenter | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Lyd, vibrasjon og væsker som mønster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Et mønster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Tykke bånd som går over og under hverandre | [[gen:noodles]] |
 | Noe organisk | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årringer i en trestamme eller en planke | [[gen:wood]] |
 | Årringene i en stokk eller planke du har tatt bilde av | [[gen:wood]] |
@@ -134,6 +135,8 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 ### Tips til noen algoritmer {#tips}
 
 - **[[gen:celticKnot]]:** Velg en [[Stil]] først. Trykk [[✂ Endre knuten]] under tegningen, og trykk på et kryss for å gjøre det til en vending. Trykk en gang til for å angre.
+- **[[gen:noodles]]:** Velg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer hvor store båndene blir, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Velg en form under [[Form]], så holder båndene seg inne i den.
+- **[[gen:maze]]:** Velg [[Sekskantede ruter]] eller [[Trekantede ruter]] under [[Form]] i panelet for labyrinten. Er en form som hjerte eller sirkel valgt for hele tegningen, bygges labyrinten inne i den. [[Tegn løsningen på eget lag]] viser veien i en egen farge.
 - **[[gen:spaceFilling]]:** Start med få nivåer. Hvert nivå gjør linjen mye lengre.
 - **[[gen:wood]]:** Velg [[Treslag]] og [[Detaljgrad]] først. Med [[Kreativt: fyll valgte deler med mønster]] kan du fylle for eksempel bare kjerneveden. Øk [[Minste avstand mellom linjene (mm)]] hvis blekket flyter sammen. Med [[Snitt]] velger du endeved eller planke. I en planke styrer [[Lengde på buene]] og [[Avstand fra margen]] katedralmønsteret, og årringene bøyer seg rundt kvistene. [[Stående årringer (skåret gjennom margen)]] gir rette linjer, og i eik og bøk vises speil. Under [[Tørkesprekker]] kan du la årringene brytes, og [[Etikett med latinsk navn og antall årringer]] skriver navnet nederst på arket.
 - **[[gen:wood]] fra foto:** Velg [[Leses fra et foto]] under [[Årringene kommer fra]], og last opp et foto av endeved, tatt rett ovenfra i jevnt lys. Programmet finner margen, barken og årringene, og skriver hvor tydelige de er. Sitter margen feil, trykker du [[◎ Marg]] på tegningen og trykker midt i den. Med [[◌ Bark]] setter du punkter rett innenfor barken. Dra [[Foto / tegning]] for å se bildet mot tegningen. Velg [[Les årringene i]] blå kanal hvis de er svake. Er bildet av en planke, velger du det under [[Bildet viser]]. Da følges årringene langs fibrene, også rundt kvister. Med [[Jevne linjer langs fibrene]] blir også svake treslag pene. Under [[Tegningen viser]] velger du om bare fotoet skal tegnes, eller om veden skal fortsette i en fiktiv del. Den fiktive delen bruker årringbreddene fra fotoet og ligger i egne lag. Dra i [[Fra virkelighet til fantasi (%)]] for å gjøre den villere.
@@ -203,6 +206,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 | Strektegning, gravyr eller håndskrift | [[gen:centerline]] | Uskarpe foto og støy |
 | Portrett eller motiv midt i bildet | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer langt fra midten |
 | Tydelig lys og skygge | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå bakgrunn med mye struktur |
+| Stort, tydelig motiv til et mønster | [[gen:photoTiles]] | Uro i hele bildet |
 | Myke overganger | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flate, grå bilder |
 | Klare fargeflater eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange nesten like farger |
 | Enkelt motiv med mørke omriss | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
@@ -225,6 +229,17 @@ Et foto kan bli en presis strektegning med løse farger under, ett lag per farge
 | Farge som ligger litt ved siden av streken | [[Forskyv fargen sidelengs (mm)]] |
 
 Best resultat gir et skarpt foto med jevn bakgrunn. Plott lyse farger først og streken til slutt.
+
+### Tegn et foto med fire trykkfarger {#trykkfarger}
+
+Fire penner kan blande alle fargene i bildet, slik en avis gjør: cyan, magenta, gul og sort.
+
+1. Velg [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] eller [[gen:photoTiles]], og last inn bildet.
+2. Velg [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. Har du bare to penner, velger du [[Sort + én farge]].
+3. Juster [[Farger: styrke]] og [[Sort: styrke]] til bildet ser riktig ut.
+4. Plott gul først, så cyan og magenta, og sort til slutt. Hver farge er et eget lag.
+
+I [[gen:photoTiles]] velger du [[Stil]]: ruter som blir mindre der bildet har detaljer, eller fliser med linjer som henger sammen.
 
 ### Lag korssting i farger fra bildet {#korssting}
 
@@ -454,6 +469,8 @@ Velg [[gen:starMap]], og sett sted, dato, klokkeslett og tidssone. Kartet viser 
 3. Velg [[Uttrykk]], for eksempel lydbølge, spiral, spektrogram eller rytmeprikker.
 4. Velg hvilken del av lyden som skal tegnes med [[Start (sekunder)|short]] og [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] deler en lydbølge, en vinylbølge eller radiale søyler i for eksempel bass, mellomtone og diskant. Hver farge får sitt eget lag og kan tegnes med sin egen penn. Velg om fargene skal ligge oppå, mellom eller ved siden av hverandre under [[Fargene ligger]].
+
 Lyd kan også lage bølger i strekene til andre algoritmer. Velg typen lyd under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Skriv med morse {#morse}
@@ -582,6 +599,8 @@ Er det flere lag, kan hvert lag få sitt eget fyll. Trykk på laget i tegningen,
 - **Signatur:** Slå på [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` og `{seed}` fylles inn. Du kan også laste opp din egen underskrift som SVG.
 - **Flere kopier:** [[Flere kopier på arket]] fordeler tegningen i rader og kolonner, for eksempel til kort. Hver kopi kan være lik eller en ny variant. Skjæremerkene ligger på et eget lag.
 - **Serie på ett ark:** [[Serie: hver kopi viser]] i [[Flere kopier på arket]] lager en rute for hvert trinn: mer og mer fantasi, nye arter, nye varianter eller nye detaljnivåer. Navnet på trinnet står under hver tegning, i et eget lag.
+- **Litt etter litt:** kopiene i [[Flere kopier på arket]] kan bli gradvis mindre og dreies litt mer for hver gang. Velg [[Størrelse på den siste kopien (%)]] og [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] finnes også [[Spiral inn mot midten]] og [[Inni hverandre]], der hver kopi ligger i en åpning i den forrige.
+- **Prøveark med innstillinger:** velg [[En innstilling som endres gradvis]] i [[Serie: hver kopi viser]]. Arket viser da det samme designet med ulike verdier, og verdien står under hver tegning. Velg også [[Enda en innstilling som endres]] for å se alle blandingene av to.
 - **Harmoniser tegningen:** [[Harmonisering]] i [[Harmoniske proporsjoner]] gir mykere kurver, jevnere tyngde og tydelige hovedlinjer. Slå på [[Vis den rå tegningen bak (bare på skjermen)]] for å sammenligne. Med [[Rå tegning, uendret]] er alt som før.
 - **Fliser:** [[Lag en flis]] i [[Flere kopier på arket]] gjør mønsteret om til en flis som kan gjentas uten at skjøten vises. Velg antall i [[Fliser i bredden]]: én for å bruke flisen i et annet program, flere for å se dem sammen.
 - **Tykke og tynne streker:** [[Tykkelsen langs streken]] i [[Streker: forstyrrelser, hjørner og noder]] kan gi tykke hovedlinjer og tynne småstreker, eller en strek som varierer som om den er tegnet for hånd. Sett [[Strektykkelse (mm, 0 = pennens egen)]] først.
