@@ -550,7 +550,6 @@ async function buildImageLayers() {
   renderStack();
   applyAutoOrientation();
   scheduleRecompute();
-  mobile?.reveal(document.getElementById('stack'));
   document.getElementById('stack').scrollIntoView({ block: 'nearest' });
 }
 
@@ -2584,7 +2583,6 @@ function bindSettingsSearch() {
         ms.value = input.value.trim();
         input.value = '';
         run();
-        mobile?.reveal(mapSec);
         mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         searchMap();
       });
@@ -3510,7 +3508,6 @@ const selectedFillItem = () => (fillSub === null ? null : fillItems().find((it) 
 function openFillSection() {
   const det = globalControls.get('fillShow').closest('details');
   det.open = true;
-  mobile?.reveal(det);
   // På mobil står tegningen fast øverst og ville dekket listen over lag
   const stage = document.getElementById('stage');
   det.style.scrollMarginTop = getComputedStyle(stage).position === 'sticky' ? `${stage.offsetHeight + 8}px` : '';
@@ -3965,7 +3962,7 @@ function buildGeneratorSelect() {
     choose: (id) => {
       sel.value = id;
       switchGenerator(id);
-      mobile?.setTab('adjust'); // neste steg på mobil
+      mobile?.nextStep(); // neste steg på mobil
     },
   });
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
@@ -4823,7 +4820,6 @@ function openInstallSection() {
   showInstallHere();
   const how = document.getElementById('install-how');
   if (how && !installPrompt) how.open = true;
-  mobile?.reveal(sec);
   sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Brukerveiledningen som PDF (Urtica 25. des.): én fil per språk i assets/guide, lagret i appen for bruk uten nett
