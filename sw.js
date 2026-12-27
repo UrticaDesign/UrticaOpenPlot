@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '200ab5f1d613';
+const VERSION = '26811fe7b162';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-2bc96d04b975';
+const GUIDE = 'urtica-openplot-guide-2bba406eb5eb';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -34,6 +34,7 @@ const FILES = ["./",
   "core/connectDetails.js",
   "core/convex.js",
   "core/crackNet.js",
+  "core/crs.js",
   "core/customShape.js",
   "core/cutDemo.js",
   "core/delaunay.js",
@@ -50,10 +51,13 @@ const FILES = ["./",
   "core/feathers.js",
   "core/ferns.js",
   "core/fillEngine.js",
+  "core/fitMargins.js",
   "core/fold.js",
   "core/fontOutline.js",
   "core/frame.js",
   "core/geoProjection.js",
+  "core/gisExport.js",
+  "core/gisImport.js",
   "core/globalFill.js",
   "core/glyphText.js",
   "core/gridSpots.js",
@@ -153,6 +157,7 @@ const FILES = ["./",
   "core/spiderWeb.js",
   "core/splitPhoto.js",
   "core/splitPlot.js",
+  "core/sqliteReader.js",
   "core/starCatalog.js",
   "core/starData.js",
   "core/starts.js",
@@ -269,6 +274,7 @@ const FILES = ["./",
   "generators/physarum.js",
   "generators/pintograph.js",
   "generators/preciseLines.js",
+  "generators/qgisMap.js",
   "generators/reactionDiffusion.js",
   "generators/reliefMap.js",
   "generators/rhythm.js",
@@ -465,7 +471,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=2bc96d04b975', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=2bba406eb5eb', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

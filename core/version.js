@@ -1,4 +1,4 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Utgaven av Urtica OpenPlot: vises i panelet og brukes til å se etter nye utgaver.
-export const APP_VERSION = '200ab5f1d613';
-export const APP_BUILT = '2026-12-27T10:20Z';
+export const APP_VERSION = '26811fe7b162';
+export const APP_BUILT = '2026-12-27T10:32Z';
