@@ -118,7 +118,8 @@ export function generate(ctx) {
   });
   const { w, h, words, tall } = got;
   progress?.(0.3);
-  const info = { text: true, clarity: got.clarity, words: words.length, lines: got.lines, columns: got.columns, whole: true, place: photoPlace(img, b) };
+  const place = photoPlace(img, b);
+  const info = { text: true, clarity: got.clarity, words: words.length, lines: got.lines, columns: got.columns, whole: true, place: { x: place.x, y: place.y, w: place.w, h: place.h, flip: place.flip } };
   if (!words.length) return [{ layerIndex: 0, name: 'Bokstaver', color: '#1f2a37', polylines: [], photo: info }];
 
   // ---- Omrissene, i bildets egne ruter
