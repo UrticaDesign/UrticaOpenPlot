@@ -405,6 +405,8 @@ Under [[Penntype, pensel og maling]] väljer du vad som sitter i plottern. Valet
 
 [[Profil for penn og papir]] sparar papper och penna tillsammans. Välj en färdig profil eller spara en egen. När kontrollen är på säger programmet till om strecken ligger för tätt för pennan eller papperet.
 
+Knappen [[Kontroll]] ovanför teckningen samlar det som bör ses över innan du plottar: linjer utanför arket, ställen där pennan hackar eller sliter på papperet, många pennlyft och lång tid. Röda ringar visar var. Under [[Kontroll før nedlasting]] ställer du in gränserna och kan låta programmet fråga innan en fil laddas ner. Kontrollen ändrar aldrig teckningen.
+
 ### Använd flera färger {#farger}
 
 1. Öka [[Antall lag]] under [[Penn, lag & forhåndsvisning]].

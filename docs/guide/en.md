@@ -405,6 +405,8 @@ Under [[Penntype, pensel og maling]] you choose what is in the plotter. The choi
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
+The [[Kontroll]] button above the drawing gathers what you should look at before plotting: lines outside the sheet, places where the pen stutters or wears the paper, many pen lifts and a long plotting time. Red rings show where. Under [[Kontroll før nedlasting]] you set the limits, and can have the program ask before a file is downloaded. The check never changes the drawing.
+
 ### Use several colours {#farger}
 
 1. Increase [[Antall lag]] under [[Penn, lag & forhåndsvisning]].

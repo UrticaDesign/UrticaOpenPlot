@@ -405,6 +405,8 @@ Unter [[Penntype, pensel og maling]] wählst du, was im Plotter steckt. Die Wahl
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
 
+Die Schaltfläche [[Kontroll]] über der Zeichnung sammelt, was vor dem Plotten angesehen werden sollte: Linien außerhalb des Blatts, Stellen, an denen der Stift ruckelt oder das Papier abnutzt, viele Stifthübe und lange Dauer. Rote Ringe zeigen, wo. Unter [[Kontroll før nedlasting]] stellst du die Grenzen ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird. Die Kontrolle verändert die Zeichnung nie.
+
 ### Mehrere Farben verwenden {#farger}
 
 1. Erhöhe [[Antall lag]] unter [[Penn, lag & forhåndsvisning]].

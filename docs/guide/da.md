@@ -405,6 +405,8 @@ Under [[Penntype, pensel og maling]] vælger du, hvad der sidder i plotteren. Va
 
 [[Profil for penn og papir]] husker papir og pen sammen. Vælg en færdig profil, eller gem din egen. Når tjekket er slået til, giver programmet besked, hvis stregerne ligger for tæt til pennen eller papiret.
 
+Knappen [[Kontroll]] over tegningen samler det, der bør ses på, før du plotter: linjer uden for arket, steder hvor pennen hakker eller slider på papiret, mange penneløft og lang tid. Røde ringe viser hvor. Under [[Kontroll før nedlasting]] indstiller du grænserne og kan lade programmet spørge, før en fil downloades. Kontrollen ændrer aldrig tegningen.
+
 ### Brug flere farver {#farger}
 
 1. Øg [[Antall lag]] under [[Penn, lag & forhåndsvisning]].

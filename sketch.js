@@ -61,6 +61,7 @@ import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel
 import { applyEraseMarks } from './core/lineEraser.js';
 import { computeStats } from './core/optimizer.js';
 import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
+import { checkPlot } from './core/plotCheck.js';
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
@@ -563,6 +564,7 @@ async function recompute() {
   paintStackColors();
   updateStats();
   scheduleProfileCheck();
+  schedulePlotCheck();
   updateLegend();
   updateFilenamePreview();
   if (needsMap) updateMapStatus();
@@ -1678,7 +1680,7 @@ function buildGlobalPanel() {
       btn.id = 'btn-export-other';
       btn.className = 'primary export-other';
       btn.textContent = 'Last ned i valgt format';
-      btn.addEventListener('click', () => downloadOther());
+      btn.addEventListener('click', () => (state.globals.exportFormat === 'pdf' ? downloadOther() : checkFirst(() => downloadOther())));
       // Knappen for samlet nedlasting legges under avkrysningene for formatene
       const all = document.createElement('button');
       all.type = 'button';
@@ -1717,7 +1719,7 @@ const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penn, lag & forhåndsvisning', 'Penntype, pensel og maling', 'Harmoniske proporsjoner'] },
   { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
-  { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
+  { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Kontroll før nedlasting', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
   { id: 'save', title: 'Lagring og deling', ids: ['preset-section'] },
 ];
@@ -2058,6 +2060,7 @@ function onGlobalChange(key, value) {
     return;
   }
 
+  if (/^checkMax|^penWidthMm$/.test(key)) schedulePlotCheck();
   if (PREVIEW_ONLY_KEYS.has(key)) {
     saveState();
     updateLegend();
@@ -3139,7 +3142,7 @@ function bindTopControls() {
     else setSeed(randomSeed());
   });
   document.getElementById('btn-reset-params').addEventListener('click', resetGenerator);
-  document.getElementById('btn-svg').addEventListener('click', downloadSVG);
+  document.getElementById('btn-svg').addEventListener('click', () => checkFirst(downloadSVG));
   document.getElementById('btn-png').addEventListener('click', downloadPNG);
   document.getElementById('btn-pdf').addEventListener('click', downloadPDF);
   document.getElementById('btn-cancel').addEventListener('click', cancelCompute);
@@ -3155,11 +3158,12 @@ function bindTopControls() {
     // Urtica 25. des.: 1 = SVG, 2 = PDF med innstillinger, 3 = PNG.
     // Både tallrekken og talltastaturet (e.code Numpad1–3 virker også når Num Lock er av).
     const num = { Digit1: '1', Numpad1: '1', Digit2: '2', Numpad2: '2', Digit3: '3', Numpad3: '3' }[e.code] || e.key;
-    if (e.key === 's' || e.key === 'S' || num === '1') { e.preventDefault(); downloadSVG(); }
+    if (e.key === 's' || e.key === 'S' || num === '1') { e.preventDefault(); checkFirst(downloadSVG); }
     else if (num === '2') { e.preventDefault(); downloadPDF(); }
     else if (num === '3') { e.preventDefault(); downloadPNG(); }
   });
   bindExportMenu();
+  bindPlotCheck();
 }
 
 /** «Mer ▾» øverst: alle formater samlet på ett sted. */
@@ -3187,11 +3191,12 @@ function bindExportMenu() {
     if (!item) return;
     close();
     const k = item.dataset.export;
-    if (k === 'svg') downloadSVG();
+    if (k === 'svg') checkFirst(downloadSVG);
     else if (k === 'pdfSettings') downloadPDF();
     else if (k === 'png') downloadPNG();
-    else if (k === 'bundle') downloadBundle();
-    else downloadOther(k);
+    else if (k === 'bundle') checkFirst(downloadBundle);
+    else if (k === 'pdf') downloadOther(k);
+    else checkFirst(() => downloadOther(k));
   });
 }
 
@@ -7034,9 +7039,120 @@ function createSketch(holder) {
           ctx.setLineDash([]);
         }
       }
+      drawCheckSpots(p, s);
       p.pop();
     };
   }, holder);
+}
+
+// ---------------------------------------------------------------- kontroll før nedlasting (core/plotCheck.js)
+const plotCheck = { timer: 0, of: null, report: null, spots: null, go: null };
+
+function runPlotCheck() {
+  clearTimeout(plotCheck.timer);
+  if (!result) return null;
+  const g = state.globals;
+  const key = `${g.checkMaxMinutes}|${g.checkMaxLifts}|${g.penWidthMm}|${g.profileCheck}`;
+  if (plotCheck.of === result && plotCheck.key === key) return plotCheck.report;
+  const seconds = result.stats?.total?.seconds || 0;
+  const profile = g.profileCheck === false ? null : evaluateProfile(analyzeDrawing(result.layers, result.paper, g.penWidthMm), g, currentGenerator(), currentParams(), seconds);
+  plotCheck.of = result;
+  plotCheck.key = key;
+  plotCheck.report = checkPlot({ layers: result.layers, paper: result.paper, globals: g, stats: result.stats?.total, profile });
+  return plotCheck.report;
+}
+
+function schedulePlotCheck() {
+  clearTimeout(plotCheck.timer);
+  if (plotCheck.spots) showCheckSpots(null);
+  plotCheck.timer = setTimeout(updateCheckButton, 250);
+}
+
+function updateCheckButton() {
+  const btn = document.getElementById('btn-plot-check');
+  const report = runPlotCheck();
+  btn.hidden = !report || report.items[0].id === 'empty';
+  if (btn.hidden) return;
+  btn.classList.remove('good', 'ok', 'warn');
+  btn.classList.add(report.level);
+  btn.querySelector('.mark').textContent = plotCheck.spots ? '✕' : { good: '✓', ok: '✓', warn: '⚠' }[report.level];
+  btn.querySelector('.word').textContent = tr(plotCheck.spots ? 'Skjul merkene' : 'Kontroll');
+  btn.querySelector('.n').textContent = report.warnings && !plotCheck.spots ? String(report.warnings) : '';
+}
+
+/** Røde ringer i tegningen der kontrollen fant noe. Bare på skjermen, aldri i filen. */
+function showCheckSpots(spots) {
+  plotCheck.spots = spots;
+  updateCheckButton();
+  requestRedraw();
+}
+
+function openPlotCheck(go = null) {
+  const dialog = document.getElementById('check-dialog');
+  const report = runPlotCheck();
+  if (!report) return;
+  plotCheck.go = go;
+  document.getElementById('btn-check-go').hidden = !go;
+  document.getElementById('btn-check-close').textContent = tr(go ? 'Avbryt' : 'Lukk');
+  const button = (label, run) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = tr(label);
+    b.addEventListener('click', () => {
+      dialog.close();
+      run();
+    });
+    return b;
+  };
+  document.getElementById('check-list').replaceChildren(...report.items.map((it) => {
+    const li = document.createElement('li');
+    li.className = it.level;
+    const mark = document.createElement('span');
+    mark.className = 'mark no-i18n';
+    mark.textContent = { good: '✓', ok: 'i', warn: '⚠' }[it.level];
+    const text = document.createElement('span');
+    text.textContent = tr(it.text);
+    li.append(mark, text);
+    const row = document.createElement('div');
+    row.className = 'row';
+    if (it.spots?.length) row.append(button('Vis på tegningen', () => showCheckSpots(it.spots)));
+    if (it.fix) row.append(button(it.fix.label, () => {
+      setGlobal(it.fix.key, it.fix.to);
+      recordNow();
+      saveState();
+      scheduleRecompute();
+    }));
+    if (row.childElementCount) li.append(row);
+    return li;
+  }));
+  if (!dialog.open) dialog.showModal();
+}
+
+/** Filer til plotteren: spør først når brukeren har slått det på og noe bør sjekkes. */
+function checkFirst(download) {
+  if (state.globals.checkAsk && runPlotCheck()?.level === 'warn') openPlotCheck(download);
+  else download();
+}
+
+function bindPlotCheck() {
+  const dialog = document.getElementById('check-dialog');
+  document.getElementById('btn-plot-check').addEventListener('click', () => (plotCheck.spots ? showCheckSpots(null) : openPlotCheck()));
+  document.getElementById('btn-check-close').addEventListener('click', () => dialog.close());
+  document.getElementById('btn-check-go').addEventListener('click', () => {
+    dialog.close();
+    plotCheck.go?.();
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+}
+
+function drawCheckSpots(p, s) {
+  if (!plotCheck.spots) return;
+  p.noFill();
+  p.stroke(216, 30, 30, 220);
+  p.strokeWeight(2 / s);
+  for (const [x, y] of plotCheck.spots) p.circle(x, y, Math.max(5, 14 / s));
 }
 
 // ---------------------------------------------------------------- simulering av plottet (steg 8)

@@ -868,10 +868,28 @@ button.algo-step { border-style: solid; }
 /* Til hovedsiden (velgeren): alltid synlig over tegningen, og inne i velgeren */
 .home-btn { flex: none; pointer-events: auto; background: #2a7f4a; border-color: #2a7f4a; color: #fff; font-weight: 600; min-height: 34px; white-space: nowrap; }
 .home-btn:hover { background: #226a3d; }
+/* «Kontroll» over tegningen, og vinduet med funnene */
+.check-btn { flex: none; pointer-events: auto; min-height: 34px; white-space: nowrap; font-weight: 600; }
+.check-btn.good .mark { color: #2e9d57; }
+.check-btn.ok .mark { color: #b07a10; }
+.check-btn.warn { border-color: #d04a3a; }
+.check-btn.warn .mark { color: #d04a3a; }
+.check-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); overflow: auto; }
+.check-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.check-dialog h2 { margin: 0 0 10px; font-size: 17px; }
+.check-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.check-list li { display: grid; grid-template-columns: 1.4em 1fr; gap: 6px; line-height: 1.45; }
+.check-list li > .mark { font-weight: 700; }
+.check-list li.warn > .mark { color: #d04a3a; }
+.check-list li.ok > .mark { color: #b07a10; }
+.check-list li.good > .mark { color: #2e9d57; }
+.check-list .row { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.check-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 .stage-title:empty { display: none; }
 @media (max-width: 760px) and (orientation: portrait) {
   .stage-head { left: 100px; top: 6px; max-width: calc(100% - 106px); gap: 6px; }
   .stage-title { font-size: 13px; }
+  .check-btn .word { display: none; }
 }
 
 /* «↑ Til toppen»: står fast nederst i panelet når det er rullet ned */

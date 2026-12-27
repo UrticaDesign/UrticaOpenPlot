@@ -404,6 +404,17 @@ GLOBAL_SECTIONS.push({
   ],
 });
 
+// Kontroll før nedlasting (core/plotCheck.js). Endrer aldri tegningen.
+GLOBAL_SECTIONS.push({
+  title: 'Kontroll før nedlasting',
+  about: 'Ser etter linjer utenfor arket, hakking, slitasje, tid og penneløft. Tegningen endres ikke.',
+  params: [
+    { key: 'checkAsk', label: 'Spør før nedlasting når noe bør sjekkes', type: 'checkbox', default: false, previewOnly: true, help: 'Gjelder filer til plotteren: SVG, G-code, HPGL og DXF. Knappen «Kontroll» over tegningen viser funnene uansett.' },
+    { key: 'checkMaxMinutes', label: 'Si fra når plottet tar lengre tid enn (minutter, 0 = av)', type: 'range', min: 0, max: 600, step: 10, default: 180, previewOnly: true },
+    { key: 'checkMaxLifts', label: 'Si fra når det blir flere penneløft enn (0 = av)', type: 'range', min: 0, max: 30000, step: 250, default: 6000, previewOnly: true },
+  ],
+});
+
 // Andre eksportformater. Påvirker bare filen som lastes ned, ikke tegningen.
 export const EXPORT_SECTION = {
   title: 'Eksport til andre formater',
@@ -530,6 +541,9 @@ export const PREVIEW_ONLY_KEYS = new Set([
   'showImageUnderlay',
   'monochromePreview',
   'splitPlotMinutes',
+  'checkAsk',
+  'checkMaxMinutes',
+  'checkMaxLifts',
   ...EXPORT_SECTION.params.filter((d) => d.key).map((d) => d.key),
   ...MAKER_SECTION.params.filter((d) => d.key).map((d) => d.key),
 ]);
