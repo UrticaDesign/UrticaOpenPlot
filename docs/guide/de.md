@@ -30,25 +30,25 @@ Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapi
 | 5 | Zahlen zum Plot | Anzahl der Linien und Stifthebungen, Meter Strich und geschätzte Plotzeit. |
 | 6 | Herunterladen | SVG, PDF und PNG. [[Mer ▾]] zeigt alle Formate. |
 
-Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe.
+Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe. Unter der Zeichnung sind fünf Reiter: [[Velg]], [[Juster]], [[Form]], [[Papir]] und [[Mer]]. Jeder Reiter zeigt seinen Teil der Einstellungen. Die Werkzeuge auf dem Blatt liegen hinter [[🛠 Verktøy]], und [[Lag]] zeigt die Ebenen, wenn die Zeichnung mehrere hat. Alle Dateiformate stehen unter [[⬇ Last ned]]. Sprache, Zahlen zum Plot, gespeicherte Setups und Hilfe stehen unter [[Mer]]. Auf dem Tablet stehen dieselben Reiter im Bereich neben der Zeichnung.
 
 ### Einfach oder alle Einstellungen {#niva}
 
 Oben im Panel wählst du [[🌱 Enkel]] oder [[🛠 Alle innstillinger]]. Die einfache Ansicht zeigt die wichtigsten Einstellungen für jeden Algorithmus und [[Plassering på arket]] mit Drehung, Größe und Position. Die Zeichnung bleibt gleich, und beim Wechseln geht nichts verloren.
 
-Die Algorithmen in „Natur und Kultur“ haben oben auch [[Kom i gang]]: Drücke auf einen Ausgangspunkt, dann werden alle Felder für dich eingestellt. Ändere danach, was du möchtest. [[🛠 Alle innstillinger]] hat dieselben Felder wie [[🌱 Enkel]] und alle anderen.
+Die Algorithmen in „Natur und Kultur“ haben oben auch [[Kom i gang]]: Drücke auf einen Ausgangspunkt, dann werden alle Felder für dich eingestellt. Ändere danach, was du möchtest. [[🛠 Alle innstillinger]] hat dieselben Felder wie [[🌱 Enkel]] und alle anderen. Gefällt dir das Ergebnis nicht, holt [[‹ Tilbake til det du hadde]] die vorherige Zeichnung zurück. Der Knopf erscheint auch, wenn du ein gespeichertes Setup verwendest.
 
 Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick darauf, um sie zu zeigen, ohne die Ansicht zu wechseln. Findest du eine Einstellung aus dieser Anleitung nicht, klick dort, such danach oder wechsle zu [[🛠 Alle innstillinger]]. Der Würfel kann auch ausgeblendete Einstellungen ändern, aber nie die, die du gesperrt oder selbst geändert hast.
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
-Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
+Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und welche Einstellungen du zuerst probieren solltest. Das Feld öffnet sich nur, wenn du darauf drückst, und schließt sich wieder, wenn du den Algorithmus wechselst. Der blaue Knopf „?“ auf der Zeichnung erklärt die Knöpfe dort.
 
 ## Einen Algorithmus wählen und anpassen {#algoritme}
 
 ### Den richtigen Algorithmus finden {#finn}
 
-Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe und zuletzt eine Zeichnung. Die Zeile oben zeigt die drei Ebenen [[Område]], [[Gruppe]] und [[Tegning]], und [[Bytt]] bringt dich zu einer Ebene zurück. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
+Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe und zuletzt eine Zeichnung. Die Zeile oben zeigt die drei Ebenen [[Område]], [[Gruppe]] und [[Tegning]], und [[Bytt]] bringt dich zu einer Ebene zurück. [[‹ Tilbake]] geht einen Schritt zurück, in der Übersicht und über der Zeichnung. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
 
 | Du möchtest | Probiere |
 |---|---|
@@ -156,7 +156,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
 - **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
 - **[[gen:roseEngine]]:** Wähle zuerst [[Kamhjul]] und ziehe dann an [[Bølger på kamhjulet]]. [[Rosetten vris]] bestimmt, ob die Ringe ein Korbmuster, einen Wirbel oder Bögen bilden.
-- **[[gen:tideMachine]]:** Wähle [[Slags tidevann]] und [[Fra dato (år-måned-dag)]]. Die Höhen sind Beispiele und gelten nicht für einen bestimmten Hafen. Nutze sie nie auf See.
+- **[[gen:tideMachine]]:** Wähle [[Slags tidevann]] und [[Fra dato (år-måned-dag)]]. Mit [[Et ekte sted i Norge]] wählst du [[Sted]], von Oslo bis Spitzbergen. Die anderen Angaben sind Beispiele. Nutze die Zeichnung nie auf See.
 - **[[gen:eidophone]]:** Gib [[Toner]] wie A4 C5 E5 ein, oder wähle [[Leses fra lyden]] und lade einen Klang hoch. Hohe Töne ergeben mehr Blütenblätter.
 - **[[gen:sandTable]]:** Die ganze Zeichnung ist eine Linie ohne Stifthub. Erhöhe [[Avstand mellom sporene (mm)]], wenn die Mitte zu dunkel wird.
 - **[[gen:landscape]] und die anderen erfundenen Welten:** Wechsle den Seed, bis dir der Ort gefällt. Danach passt du die Details an.
