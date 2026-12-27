@@ -1033,7 +1033,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .brush-box .brush-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .brush-box button[data-tool='tone-up'].on { background: #1c6ed6; color: #fff; }
 .brush-box button[data-tool='tone-down'].on { background: #e08a00; color: #fff; }
-.brush-box button[data-tool='tone-erase'].on { background: var(--accent); color: var(--on-accent); }
+.brush-box button[data-tool='tone-erase'].on, .brush-box button[data-tool='image'].on { background: var(--accent); color: var(--on-accent); }
 .thread-box ul li > i.swatch { vertical-align: middle; }
 /* Fargesirkelen (alle fargevalg) */
 .color-wheel { position: fixed; z-index: 1000; background: var(--panel, #fff); color: var(--text, #222); border: 1px solid var(--track, #ccc); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.25); padding: 10px; width: 250px; box-sizing: border-box; }
@@ -1063,6 +1063,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .layer-recipe button { width: 100%; }
 #stack-list li, #stack-list li:has(.stack-area) { display: flex; flex-wrap: wrap; }
 #stack-list li .stack-name { flex: 1 1 130px; }
+#stack-list li .stack-hand { max-width: 150px; }
+.hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
 #stack-list li .stack-color { display: inline-flex; align-items: center; gap: 2px; }
 #stack-list li .stack-color input { width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; cursor: pointer; }
 #stack-list li .stack-color input:disabled { opacity: 0.3; cursor: default; }

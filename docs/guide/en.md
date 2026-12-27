@@ -158,7 +158,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
-| Icon or small subject with few tones | [[gen:crossStitch]] | Highly detailed photos |
+| One distinct subject with clear colours | [[gen:crossStitch]] | Highly detailed photos |
 
 ### Colour a photo in several layers {#fargelag}
 
@@ -177,6 +177,23 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+### Make cross-stitch in colours from the image {#korssting}
+
+The image becomes crosses as in embroidery, with one layer per colour. Each colour can have its own pen.
+
+1. Choose [[gen:crossStitch]] and load the image.
+2. Set [[Antall farger fra bildet (lag)]]. The colours come from the image, and each of them can be changed under pen colours.
+3. Drag [[Forstør bildet (ganger)]] if the subject is small. [[Flytt bildet]] lets you drag it into place on the sheet, and [[Vis hele bildet]] goes back.
+4. Set [[Størrelse på kryssene (mm)]] and [[Avstand mellom kryssene (mm)]]. At 0 the crosses meet in the same point.
+
+| You want | Change this |
+|---|---|
+| More detail | Smaller [[Størrelse på kryssene (mm)]] or larger [[Forstør bildet (ganger)]] |
+| More space and faster plotting | [[Avstand mellom kryssene (mm)]] |
+| Fewer stray crosses | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Half and double crosses by the light | [[Kryssene i hver farge]] |
+| One pen | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Prepare the image {#bildeklar}
 
@@ -415,21 +432,30 @@ You can use your own shape from an SVG file or an image. A black shape on a whit
 
 ### Make it look hand-drawn {#handtegnet}
 
-[[Håndtegnet uttrykk]] works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
+[[Håndtegnet uttrykk]] is a module of its own in the panel. It works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
 
-1. Open [[Håndtegnet uttrykk]] and choose a hand under [[Tegnet med]].
-2. Adjust [[Hvor håndtegnet (%)]].
-3. Under [[🛠 Alle innstillinger]] you can control wobble, corners, gaps and curls separately, and choose which layer it applies to.
+1. Open [[Velg hånd]] and choose under [[Tegnet med]].
+2. Adjust [[Hvor håndtegnet (%)]]. [[Variant av hånden]] gives the same lines in a slightly different way, and [[🎲 Overrask meg]] mixes two hands.
+3. Under [[🛠 Alle innstillinger]] everything can be adjusted separately.
 
 | Hand | What the lines look like |
 |---|---|
 | [[Rolig hånd]] | A little life, and the corners almost meet |
 | [[Rask skisse]] | Run past the corners, and many are drawn twice |
 | [[Leken og løs]] | Sway, have gaps where the pen lifts, and get a curl here and there |
+| [[Arkitektskisse]] | Straight, cross at the corners, with thin construction lines in their own layer |
+| [[Rask gest]] | Round corners, fewer details and a hook where the pen lifts |
+| [[Barnetegning]] | Big wobbles and shapes that do not quite close |
+| [[Skjelvende hånd]] | Tight, fine tremor and short strokes |
+| [[Fjærpenn og blekk]] | Widest in the middle of the stroke |
+
+The other parts of the module are [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] and [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] can be everything, only the lines, or only fill and shading. With [[Hvor det er løsest]] the drawing can go from precise to loose across the sheet.
+
+When several drawings lie on top of each other, each can have its own hand. Choose it in the list of layers.
 
 Loose, open shading is a separate choice. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] and [[Lekne løkker og krøller]] are found both under [[Skyggelegging]] in the nature patterns and under [[Fyllmønster]] in [[Fyll og skravering]].
 
-> A quick sketch uses more ink and takes longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
+> Quick sketch and quill use more ink and take longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
 
 ### Change the strokes {#streker}
 
@@ -594,6 +620,8 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | Silhouette Cameo | DXF or SVG | The free version of Silhouette Studio reads DXF. |
 | CNC router | G-code or DXF | Each layer can have its own depth. |
 | Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
+
+**Stitches and thread ends:** Under [[Sting]] you can choose a running stitch, bean stitch with 3, 5 or 7 threads in each stitch, or satin stitch with its own width and distance. [[Feste av trådender]] decides how the thread is locked at the start and end of every line: one full stitch back and forth, small tie stitches, a small star or not secured. Satin stitch works best for simple lines with plenty of space around them.
 
 **Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
 

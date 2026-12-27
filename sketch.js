@@ -7,6 +7,7 @@ import { translateDocument } from './core/i18nDom.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
+import { HAND_LABELS, HAND_STYLES, handPreset, randomHand } from './core/handDrawn.js';
 import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
 import * as Maker from './core/makerspace.js';
 import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.js';
@@ -150,6 +151,13 @@ function loadState() {
   // brukes bare når et lagret oppsett eller en delt lenke hentes fram igjen.
   for (const p of [base.paramsByGenerator.tspArt, ...(base.stack || []).filter((e) => e.generatorId === 'tspArt').map((e) => e.params)]) {
     if (p) delete p.pointCount;
+  }
+  // Korssting fikk farger og avstand (Urtica 26. des.): de gamle målene brukes bare i lagrede oppsett og lenker
+  for (const p of [base.paramsByGenerator.crossStitch, ...(base.stack || []).filter((e) => e.generatorId === 'crossStitch').map((e) => e.params)]) {
+    if (p) {
+      delete p.cellMm;
+      delete p.stitchInset;
+    }
   }
   // Knuten hadde sitt eget fyll en kort tid: nå er det samme fyll som «Fyll og skravering»
   {
@@ -339,11 +347,24 @@ function renderStack() {
         scheduleRecompute();
       });
     }
+    // Hver algoritme på arket kan ha sin egen hånd (modulet «Håndtegnet uttrykk»)
+    const hand = document.createElement('select');
+    hand.className = 'stack-area stack-hand';
+    hand.title = 'Hvilken hånd som tegner dette laget';
+    for (const [v, t] of [['global', '✍ Som valgt i Velg hånd'], ...HAND_STYLES.map((k) => [k, k === 'none' ? 'Ikke håndtegnet' : HAND_LABELS[k]])]) hand.append(new Option(t, v));
+    hand.value = e.hand || 'global';
+    hand.addEventListener('click', (ev) => ev.stopPropagation());
+    hand.addEventListener('change', () => {
+      e.hand = hand.value;
+      saveState();
+      scheduleRecompute();
+    });
     li.append(
       on,
       stackColorInput(e),
       name,
       ...(area ? [area] : []),
+      hand,
       mk('▲', 'Flytt opp (plottes tidligere)', () => move(-1), i === 0),
       mk('▼', 'Flytt ned (plottes senere)', () => move(1), i === state.stack.length - 1),
       mk('✕', 'Fjern laget', () => {
@@ -517,7 +538,7 @@ async function recompute() {
     stack: multi
       ? enabledStack().map((e) => {
           const g = getGenerator(e.generatorId);
-          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color };
+          return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color, hand: e.hand };
         })
       : null,
     globals: { ...state.globals, uiLang: getLang() },
@@ -1511,6 +1532,7 @@ function buildGlobalPanel() {
       if (def.key === 'shapeType') det.append(buildCustomShapeRow());
       if (def.key === 'signatureSource') det.append(buildSignatureRow());
       if (def.key === 'showNodes') det.append(buildMarksOffRow());
+      if (def.key === 'handParts') det.append(buildHandRow());
       if (def.key === 'simMode') det.append(buildSimRow());
     }
     const rs = document.createElement('button');
@@ -1520,6 +1542,9 @@ function buildGlobalPanel() {
     rs.addEventListener('click', () => {
       const defs = defaultGlobals();
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
+      // Feltene for hånden går tilbake til hånden som er valgt, ikke til en annen hånd
+      const hand = handPreset(state.globals.handStyle);
+      for (const def of section.params) if (def.key in hand) setGlobal(def.key, hand[def.key]);
       if (section.params.some((d) => d.key === 'fillShow')) linkFill();
       if (section.params.some((d) => d.key === 'shapeType')) state.globals.customShape = null;
       if (section.params.some((d) => d.key === 'layerDistribution')) state.globals.penColors = [];
@@ -1629,7 +1654,8 @@ function buildGlobalPanel() {
  *  Det viktigste står øverst; lagrede oppsett står nederst. */
 const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penn, lag & forhåndsvisning', 'Penntype, pensel og maling', 'Harmoniske proporsjoner'] },
-  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Håndtegnet uttrykk', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
+  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering'] },
+  { id: 'hand', title: 'Håndtegnet uttrykk', sections: ['Velg hånd', 'Hånden: strekens liv', 'Hånden: hjørner og ender', 'Hånden: luft og gjentakelser', 'Hånden: krøller og påfunn'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
@@ -1898,6 +1924,8 @@ function onGlobalChange(key, value) {
   syncSharedFill(key);
   if (/^fxCenter[XY]Pct$/.test(key)) showFocusCross({ key, type: 'range', min: 0 }, value, state.globals);
   favControls.get(key)?._set?.(value);
+  zoomControls.get(key)?._set?.(value);
+  if (key === 'handStyle') useHand(handPreset(value));
   if (key === 'fileNamePreset' && value !== 'custom' && FILENAME_PRESETS[value]) setGlobal('fileNameTemplate', FILENAME_PRESETS[value]);
   if (key === 'fileNameTemplate' || key === 'fileNamePreset' || key === 'fileTitle' || key === 'designVersions') updateFilenamePreview();
   if (key === 'layerCount') refreshGenRelevance();
@@ -1986,6 +2014,7 @@ function setGlobal(key, value) {
   globalControls.get(key)?._set(value);
   syncSharedFill(key);
   favControls.get(key)?._set?.(value);
+  zoomControls.get(key)?._set?.(value);
   if (!relevanceQueued) {
     relevanceQueued = true;
     queueMicrotask(() => {
@@ -4446,6 +4475,31 @@ function markColor(key, fallback, alpha) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 /** Knapp som slår av alle merker på skjermen på én gang: marg-guide, luftbevegelser og noder. */
+/** Skriver verdiene for en hånd inn i feltene i modulet «Håndtegnet uttrykk». */
+function useHand(values) {
+  for (const [key, v] of Object.entries(values)) setGlobal(key, v);
+}
+/** Knappene i «Velg hånd»: en tilfeldig hånd, og tilbake til hånden slik den var. */
+function buildHandRow() {
+  const row = document.createElement('div');
+  row.className = 'marks-off-row hand-row';
+  const add = (text, title, values) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.title = title;
+    b.addEventListener('click', () => {
+      useHand(values());
+      saveState();
+      scheduleRecompute();
+    });
+    row.append(b);
+  };
+  add('🎲 Overrask meg', 'Lager en tilfeldig hånd ved å blande to av hendene. Selve tegningen er den samme.', () => randomHand(Math.random));
+  add('↺ Hånden slik den var', 'Setter alle feltene for hånden tilbake til hånden som er valgt', () => ({ ...handPreset(state.globals.handStyle), handAmountPct: 100, handVariant: 1 }));
+  return row;
+}
+
 function buildMarksOffRow() {
   const row = document.createElement('div');
   row.className = 'marks-off-row';
@@ -4471,6 +4525,7 @@ function updateLegend() {
   updateThreadBox();
   updateWoodBox();
   updateBrushBox();
+  updateZoomBox();
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
   if (!result || result.layers.length < 2) return;
@@ -4540,7 +4595,7 @@ function exportMeta() {
     generator: state.generatorId,
     seed: g.seed,
     params: currentParams(),
-    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color })) : undefined,
+    stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand })) : undefined,
     globals: g,
     created: new Date().toISOString(),
     app: 'penplotter-generator',
@@ -5070,7 +5125,7 @@ async function downloadMaker() {
       return makerStatus(`G-code for fres: dybder ${stats.depths.map((d) => fmt(d, 2)).join(', ')} mm, omtrent ${fmt(stats.cutMm / 1000, 1)} m fresing, cirka ${fmt(Math.max(1, stats.minutes))} min uten flytting.`);
     }
     if (g.makerMachine === 'embroidery') {
-      const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
+      const pat = Maker.makeStitches(layers, { stitchMm: g.embStitchMm, type: g.embStitchType, passes: Number(g.embBeanPasses) || 3, satinMm: g.embSatinMm, satinGapMm: g.embSatinGapMm, tie: g.embTie, tieCount: g.embTieCount, tieMm: g.embTieMm, trimMm: g.embTrimMm, hoop: g.embHoop, fitToHoop: g.embHoop !== 'free' });
       const name = (state.globals.fileTitle || currentGenerator().meta.id || 'design').slice(0, 16);
       const bytes = g.embFormat === 'dst' ? Maker.exportDST(pat, name) : g.embFormat === 'exp' ? Maker.exportEXP(pat) : g.embFormat === 'jef' ? Maker.exportJEF(pat) : Maker.exportPES(pat, name);
       const mime = 'application/octet-stream';
@@ -6111,7 +6166,7 @@ function applyPreset(preset, opts = {}) {
   state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
   const stack = (preset.stack || []).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;
@@ -7416,7 +7471,7 @@ function bindToneControls() {
 function setTool(t) {
   tool = t;
   if (t === 'light') openLight();
-  for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
+  for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
   document.getElementById('stage-tools').dataset.tool = t;
   document.getElementById('canvas-holder')?.classList.toggle('knot-cursor', t === 'knot' || t === 'pith' || t === 'bark' || t === 'light');
   brushCursor = null;
@@ -7573,6 +7628,58 @@ function updateThreadBox() {
   note.className = 'hint';
   note.textContent = tr('Trykk «🧵 Tråder» på tegningen for å se trådene stiplet. Velg en tråd for å beholde, flytte, koble om eller fjerne den.');
   box.append(ul, explainBox(note));
+}
+
+/** «Forstør og flytt bildet» øverst i panelet for algoritmer som har meta.zoomInPanel. Samme verdier som under «Bildejustering». */
+const zoomControls = new Map();
+const ZOOM_FIELDS = { zoom: 'Forstør bildet (ganger)', offsetXMm: 'Flytt bildet sidelengs (mm)', offsetYMm: 'Flytt bildet opp/ned (mm)' };
+function updateZoomBox() {
+  const old = document.getElementById('zoom-box');
+  if (!currentGenerator().meta.zoomInPanel || !currentImage) {
+    old?.remove();
+    zoomControls.clear();
+    return;
+  }
+  if (old) return;
+  const box = document.createElement('div');
+  box.id = 'zoom-box';
+  box.className = 'brush-box';
+  const h = document.createElement('div');
+  h.className = 'param-heading';
+  h.textContent = 'Forstør og flytt bildet';
+  box.append(h);
+  for (const [key, label] of Object.entries(ZOOM_FIELDS)) {
+    const def = { ...IMAGE_SECTION.params.find((d) => d.key === key), label };
+    const ctrl = buildControl(def, () => state.globals[key], (v) => {
+      globalControls.get(key)?._set(v); // samme glidebryter under «Bildejustering»
+      onGlobalChange(key, v);
+    });
+    zoomControls.set(key, ctrl);
+    box.append(ctrl);
+  }
+  const row = document.createElement('div');
+  row.className = 'brush-row';
+  const drag = document.createElement('button');
+  drag.type = 'button';
+  drag.dataset.tool = 'image';
+  drag.textContent = 'Flytt bildet';
+  drag.classList.toggle('on', tool === 'image');
+  drag.addEventListener('click', () => setTool(tool === 'image' ? 'view' : 'image'));
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.textContent = 'Vis hele bildet';
+  reset.addEventListener('click', () => {
+    setGlobal('zoom', 1);
+    setGlobal('offsetXMm', 0);
+    setGlobal('offsetYMm', 0);
+    scheduleRecompute();
+  });
+  row.append(drag, reset);
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = 'Motivet blir større og får flere kryss, og det som havner utenfor tegneområdet, blir ikke med. Med «Flytt bildet» kan bildet dras rett på arket, og klyping eller musehjul forstørrer det.';
+  box.append(row, explainBox(note));
+  document.getElementById('gen-params')?.before(box);
 }
 
 // ---------------------------------------------------------------- lyskilden: en sol som dras på arket

@@ -158,7 +158,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Bløde overgange | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flade, grå billeder |
 | Klare farveflader eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange næsten ens farver |
 | Enkelt motiv med mørke omrids | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
-| Ikon eller lille motiv med få toner | [[gen:crossStitch]] | Detaljerige fotos |
+| Ét tydeligt motiv med klare farver | [[gen:crossStitch]] | Detaljerige fotos |
 
 ### Farvelæg et foto i flere lag {#fargelag}
 
@@ -177,6 +177,23 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 | Farve, der ligger lidt ved siden af stregen | [[Forskyv fargen sidelengs (mm)]] |
 
 Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver først og stregen til sidst.
+
+### Lav korssting i farver fra billedet {#korssting}
+
+Billedet bliver til krydser som i broderi, med ét lag pr. farve. Hver farve kan have sin egen pen.
+
+1. Vælg [[gen:crossStitch]], og indlæs billedet.
+2. Vælg [[Antall farger fra bildet (lag)]]. Farverne hentes fra billedet, og hver af dem kan skiftes under pennefarver.
+3. Træk i [[Forstør bildet (ganger)]], hvis motivet er lille. Med [[Flytt bildet]] trækker du det på plads på arket, og [[Vis hele bildet]] går tilbage.
+4. Vælg [[Størrelse på kryssene (mm)]] og [[Avstand mellom kryssene (mm)]]. Ved 0 mødes krydsene i samme punkt.
+
+| Du vil have | Ændr dette |
+|---|---|
+| Flere detaljer | Mindre [[Størrelse på kryssene (mm)]] eller større [[Forstør bildet (ganger)]] |
+| Mere luft og hurtigere plotning | [[Avstand mellom kryssene (mm)]] |
+| Færre løse krydser | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halve og dobbelte krydser efter lyset | [[Kryssene i hver farge]] |
+| Én pen | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Gør billedet klar {#bildeklar}
 
@@ -415,21 +432,30 @@ Du kan bruge din egen form fra en SVG-fil eller et billede. En sort form på hvi
 
 ### Få det til at se håndtegnet ud {#handtegnet}
 
-[[Håndtegnet uttrykk]] virker på alt, der tegnes, uanset algoritme: mønster, fyld, skygge, tekst og ramme.
+[[Håndtegnet uttrykk]] er et eget modul i panelet. Det virker på alt, der tegnes, uanset algoritme: mønster, fyld, skygge, tekst og ramme.
 
-1. Åbn [[Håndtegnet uttrykk]], og vælg en hånd under [[Tegnet med]].
-2. Juster [[Hvor håndtegnet (%)]].
-3. Under [[🛠 Alle innstillinger]] kan du styre rysten, hjørner, luft og krøller hver for sig og vælge, hvilket lag det gælder for.
+1. Åbn [[Velg hånd]], og vælg under [[Tegnet med]].
+2. Juster [[Hvor håndtegnet (%)]]. [[Variant av hånden]] giver de samme streger på en lidt anden måde, og [[🎲 Overrask meg]] blander to hænder.
+3. Under [[🛠 Alle innstillinger]] kan alt justeres hver for sig.
 
 | Hånd | Sådan bliver stregerne |
 |---|---|
 | [[Rolig hånd]] | Lever lidt, og hjørnerne mødes næsten |
 | [[Rask skisse]] | Går forbi hjørnerne, og mange tegnes to gange |
 | [[Leken og løs]] | Svinger, har luft hvor pennen løftes, og får en krølle hist og her |
+| [[Arkitektskisse]] | Lige, krydser i hjørnerne og har tynde hjælpestreger i et eget lag |
+| [[Rask gest]] | Runde hjørner, færre detaljer og en krog, hvor pennen løftes |
+| [[Barnetegning]] | Store sving og former, der ikke helt går op |
+| [[Skjelvende hånd]] | Tæt, fin rysten og korte strøg |
+| [[Fjærpenn og blekk]] | Bredest midt i strøget |
+
+De andre dele af modulet er [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] og [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kan være alt, kun stregerne eller kun fyld og skygge. Med [[Hvor det er løsest]] kan tegningen gå fra præcis til løs hen over arket.
+
+Ligger flere tegninger oven på hinanden, kan hver af dem få sin egen hånd. Vælg den i listen over lagene.
 
 Løs og åben skygge vælger du for sig. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] og [[Lekne løkker og krøller]] findes både under [[Skyggelegging]] i naturmønstrene og under [[Fyllmønster]] i [[Fyll og skravering]].
 
-> En hurtig skitse bruger mere blæk og længere tid, fordi mange streger tegnes to gange. Brug [[Rolig hånd]] eller [[Av]], når linjerne skal skæres eller passe præcist sammen.
+> Hurtig skitse og fjerpen bruger mere blæk og længere tid, fordi mange streger tegnes to gange. Brug [[Rolig hånd]] eller [[Av]], når linjerne skal skæres eller passe præcist sammen.
 
 ### Ændr stregerne {#streker}
 
@@ -594,6 +620,8 @@ Denne del er eksperimentel. Test altid i luften eller på et prøvestykke først
 | Silhouette Cameo | DXF eller SVG | Den gratis udgave af Silhouette Studio læser DXF. |
 | CNC-fræser | G-code eller DXF | Hvert lag kan have sin egen dybde. |
 | Broderimaskine | PES, JEF, DST eller EXP | Enkle stregtegninger bliver bedst. |
+
+**Sting og trådender:** Under [[Sting]] vælges enkelt løbesting, bean stitch med 3, 5 eller 7 tråde i hvert sting eller satinsting med egen bredde og afstand. [[Feste av trådender]] bestemmer, hvordan tråden låses i starten og slutningen af hver linje: et helt sting frem og tilbage, små hæftesting, en lille stjerne eller uden hæftning. Satinsting passer bedst til enkle linjer med god plads omkring.
 
 **Broderimaskine fra Janome eller Elna:** Vælg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]], som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen kun liggende, drejes den 90° i filen. Sy en prøve først. Har maskinen brug for et andet format, kan en PES-fil laves om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis udvidelse til Inkscape.
 

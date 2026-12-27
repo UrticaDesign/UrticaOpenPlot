@@ -158,7 +158,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
-| Symbol oder kleines Motiv mit wenigen Tönen | [[gen:crossStitch]] | Detailreiche Fotos |
+| Ein deutliches Motiv mit klaren Farben | [[gen:crossStitch]] | Detailreiche Fotos |
 
 ### Ein Foto in mehreren Ebenen ausmalen {#fargelag}
 
@@ -177,6 +177,23 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+### Kreuzstich in Farben aus dem Bild {#korssting}
+
+Aus dem Bild werden Kreuze wie in der Stickerei, mit einer Ebene pro Farbe. Jede Farbe kann einen eigenen Stift haben.
+
+1. Wähle [[gen:crossStitch]] und lade das Bild.
+2. Stelle [[Antall farger fra bildet (lag)]] ein. Die Farben kommen aus dem Bild, und jede lässt sich unter den Stiftfarben ändern.
+3. Ziehe an [[Forstør bildet (ganger)]], wenn das Motiv klein ist. Mit [[Flytt bildet]] ziehst du es auf dem Blatt an seinen Platz, und [[Vis hele bildet]] führt zurück.
+4. Stelle [[Størrelse på kryssene (mm)]] und [[Avstand mellom kryssene (mm)]] ein. Bei 0 treffen sich die Kreuze im selben Punkt.
+
+| Du möchtest | Ändere das |
+|---|---|
+| Mehr Details | Kleinere [[Størrelse på kryssene (mm)]] oder größeres [[Forstør bildet (ganger)]] |
+| Mehr Luft und schnelleres Plotten | [[Avstand mellom kryssene (mm)]] |
+| Weniger einzelne Kreuze | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halbe und doppelte Kreuze nach dem Licht | [[Kryssene i hver farge]] |
+| Einen Stift | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Das Bild vorbereiten {#bildeklar}
 
@@ -415,21 +432,30 @@ Du kannst eine eigene Form aus einer SVG-Datei oder einem Bild verwenden. Eine s
 
 ### Es handgezeichnet aussehen lassen {#handtegnet}
 
-[[Håndtegnet uttrykk]] wirkt auf alles, was gezeichnet wird, egal mit welchem Algorithmus: Muster, Füllung, Schatten, Text und Rahmen.
+[[Håndtegnet uttrykk]] ist ein eigenes Modul im Panel. Es wirkt auf alles, was gezeichnet wird, egal mit welchem Algorithmus: Muster, Füllung, Schatten, Text und Rahmen.
 
-1. Öffne [[Håndtegnet uttrykk]] und wähle unter [[Tegnet med]] eine Hand.
-2. Passe [[Hvor håndtegnet (%)]] an.
-3. Unter [[🛠 Alle innstillinger]] kannst du Zittern, Ecken, Luft und Kringel einzeln steuern und wählen, für welche Ebene es gilt.
+1. Öffne [[Velg hånd]] und wähle unter [[Tegnet med]].
+2. Passe [[Hvor håndtegnet (%)]] an. [[Variant av hånden]] zeichnet dieselben Striche etwas anders, und [[🎲 Overrask meg]] mischt zwei Hände.
+3. Unter [[🛠 Alle innstillinger]] lässt sich alles einzeln anpassen.
 
 | Hand | So werden die Striche |
 |---|---|
 | [[Rolig hånd]] | Leben ein wenig, und die Ecken treffen sich fast |
 | [[Rask skisse]] | Laufen über die Ecken hinaus, und viele werden zweimal gezeichnet |
 | [[Leken og løs]] | Schwingen, haben Luft, wo der Stift abhebt, und hier und da einen Kringel |
+| [[Arkitektskisse]] | Gerade, kreuzen sich an den Ecken, mit dünnen Hilfsstrichen in einer eigenen Ebene |
+| [[Rask gest]] | Runde Ecken, weniger Details und ein Haken, wo der Stift abhebt |
+| [[Barnetegning]] | Große Schwünge und Formen, die nicht ganz aufgehen |
+| [[Skjelvende hånd]] | Dichtes, feines Zittern und kurze Striche |
+| [[Fjærpenn og blekk]] | In der Strichmitte am breitesten |
+
+Die anderen Teile des Moduls sind [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] und [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kann alles sein, nur die Striche oder nur Füllung und Schatten. Mit [[Hvor det er løsest]] kann die Zeichnung über das Blatt von präzise zu locker übergehen.
+
+Liegen mehrere Zeichnungen übereinander, kann jede ihre eigene Hand bekommen. Wähle sie in der Liste der Ebenen.
 
 Lockere, offene Schatten wählst du getrennt. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] und [[Lekne løkker og krøller]] findest du sowohl unter [[Skyggelegging]] in den Naturmustern als auch unter [[Fyllmønster]] in [[Fyll og skravering]].
 
-> Eine schnelle Skizze braucht mehr Tinte und mehr Zeit, weil viele Striche zweimal gezeichnet werden. Nimm [[Rolig hånd]] oder [[Av]], wenn die Linien geschnitten werden oder genau zusammenpassen sollen.
+> Schnelle Skizze und Feder brauchen mehr Tinte und mehr Zeit, weil viele Striche zweimal gezeichnet werden. Nimm [[Rolig hånd]] oder [[Av]], wenn die Linien geschnitten werden oder genau zusammenpassen sollen.
 
 ### Die Striche verändern {#streker}
 
@@ -594,6 +620,8 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | Silhouette Cameo | DXF oder SVG | Die kostenlose Version von Silhouette Studio liest DXF. |
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
 | Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
+
+**Stiche und Fadenenden:** Unter [[Sting]] wählst du einfachen Laufstich, Bean Stitch mit 3, 5 oder 7 Fäden pro Stich oder Satinstich mit eigener Breite und eigenem Abstand. [[Feste av trådender]] bestimmt, wie der Faden am Anfang und Ende jeder Linie gesichert wird: ein ganzer Stich hin und zurück, kleine Vernähstiche, ein kleiner Stern oder ohne Vernähen. Satinstich passt am besten zu einfachen Linien mit viel Platz ringsum.
 
 **Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
 

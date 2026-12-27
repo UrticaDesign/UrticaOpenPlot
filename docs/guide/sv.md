@@ -158,7 +158,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Mjuka övergångar | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Platta, grå bilder |
 | Tydliga färgytor eller logotyp | [[gen:vectorize]], [[gen:connectedSketch]] | Många nästan lika färger |
 | Enkelt motiv med mörka konturer | [[gen:stringArt]], [[gen:greedyLines]] | Många små detaljer |
-| Ikon eller litet motiv med få toner | [[gen:crossStitch]] | Detaljrika foton |
+| Ett tydligt motiv med klara färger | [[gen:crossStitch]] | Detaljrika foton |
 
 ### Färglägg ett foto i flera lager {#fargelag}
 
@@ -177,6 +177,23 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
 
 Ett skarpt foto med jämn bakgrund ger bäst resultat. Plotta ljusa färger först och strecket sist.
+
+### Gör korsstygn i färger från bilden {#korssting}
+
+Bilden blir till kors som i broderi, med ett lager per färg. Varje färg kan ha sin egen penna.
+
+1. Välj [[gen:crossStitch]] och läs in bilden.
+2. Välj [[Antall farger fra bildet (lag)]]. Färgerna hämtas från bilden, och var och en kan bytas under pennfärger.
+3. Dra i [[Forstør bildet (ganger)]] om motivet är litet. Med [[Flytt bildet]] drar du det på plats på arket, och [[Vis hele bildet]] går tillbaka.
+4. Välj [[Størrelse på kryssene (mm)]] och [[Avstand mellom kryssene (mm)]]. Vid 0 möts korsen i samma punkt.
+
+| Du vill ha | Ändra detta |
+|---|---|
+| Fler detaljer | Mindre [[Størrelse på kryssene (mm)]] eller större [[Forstør bildet (ganger)]] |
+| Mer luft och snabbare plottning | [[Avstand mellom kryssene (mm)]] |
+| Färre lösa kors | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halva och dubbla kors efter ljuset | [[Kryssene i hver farge]] |
+| En penna | [[Farger]]: [[Én farge, etter lys og mørke]] |
 
 ### Förbered bilden {#bildeklar}
 
@@ -415,21 +432,30 @@ Du kan använda en egen form från en SVG-fil eller en bild. En svart form på v
 
 ### Få det att se handritat ut {#handtegnet}
 
-[[Håndtegnet uttrykk]] fungerar på allt som ritas, oavsett algoritm: mönster, fyllning, skugga, text och ram.
+[[Håndtegnet uttrykk]] är en egen modul i panelen. Den fungerar på allt som ritas, oavsett algoritm: mönster, fyllning, skugga, text och ram.
 
-1. Öppna [[Håndtegnet uttrykk]] och välj en hand under [[Tegnet med]].
-2. Justera [[Hvor håndtegnet (%)]].
-3. Under [[🛠 Alle innstillinger]] kan du styra darrning, hörn, luft och krusiduller var för sig och välja vilket lager det gäller för.
+1. Öppna [[Velg hånd]] och välj under [[Tegnet med]].
+2. Justera [[Hvor håndtegnet (%)]]. [[Variant av hånden]] ger samma streck på ett lite annat sätt, och [[🎲 Overrask meg]] blandar två händer.
+3. Under [[🛠 Alle innstillinger]] kan allt justeras var för sig.
 
 | Hand | Så blir strecken |
 |---|---|
 | [[Rolig hånd]] | Lever lite, och hörnen möts nästan |
 | [[Rask skisse]] | Går förbi hörnen, och många ritas två gånger |
 | [[Leken og løs]] | Svänger, har luft där pennan lyfts och får en krusidull här och där |
+| [[Arkitektskisse]] | Raka, korsar varandra i hörnen och har tunna hjälpstreck i ett eget lager |
+| [[Rask gest]] | Runda hörn, färre detaljer och en krok där pennan lyfts |
+| [[Barnetegning]] | Stora svängar och former som inte riktigt går ihop |
+| [[Skjelvende hånd]] | Tät, fin darrning och korta drag |
+| [[Fjærpenn og blekk]] | Bredast mitt i draget |
+
+Modulens andra delar är [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] och [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kan vara allt, bara strecken eller bara fyllning och skugga. Med [[Hvor det er løsest]] kan teckningen gå från precis till lös över arket.
+
+Ligger flera teckningar ovanpå varandra kan var och en få sin egen hand. Välj den i listan över lagren.
 
 Lös och öppen skugga väljer du för sig. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] och [[Lekne løkker og krøller]] finns både under [[Skyggelegging]] i naturmönstren och under [[Fyllmønster]] i [[Fyll og skravering]].
 
-> En snabb skiss använder mer bläck och tar längre tid, eftersom många streck ritas två gånger. Använd [[Rolig hånd]] eller [[Av]] när linjerna ska skäras eller passa ihop exakt.
+> Snabb skiss och fjäderpenna använder mer bläck och tar längre tid, eftersom många streck ritas två gånger. Använd [[Rolig hånd]] eller [[Av]] när linjerna ska skäras eller passa ihop exakt.
 
 ### Ändra strecken {#streker}
 
@@ -594,6 +620,8 @@ Den här delen är experimentell. Testa alltid i luften eller på en provbit fö
 | Silhouette Cameo | DXF eller SVG | Gratisversionen av Silhouette Studio läser DXF. |
 | CNC-fräs | G-code eller DXF | Varje lager kan ha sitt eget djup. |
 | Broderimaskin | PES, JEF, DST eller EXP | Enkla linjeteckningar blir bäst. |
+
+**Stygn och trådändar:** Under [[Sting]] väljs enkelt förstygn, bean stitch med 3, 5 eller 7 trådar i varje stygn, eller satinstygn med egen bredd och eget avstånd. [[Feste av trådender]] avgör hur tråden låses i början och slutet av varje linje: ett helt stygn fram och tillbaka, små fäststygn, en liten stjärna eller utan fästning. Satinstygn passar bäst till enkla linjer med gott om plats runt om.
 
 **Broderimaskin från Janome eller Elna:** Välj JEF som [[Filformat]] och en [[Broderiramme (mm)|short]] som maskinen har, till exempel 126 × 110 eller 140 × 200 mm. Om teckningen bara passar liggande vrids den 90° i filen. Sy ett prov först. Behöver maskinen ett annat format kan en PES-fil göras om med [Ink/Stitch](https://inkstitch.org/docs/import-export), ett gratis tillägg till Inkscape.
 
