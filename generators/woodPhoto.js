@@ -24,7 +24,7 @@ const fictive = (p) => (p.fiction ?? 'none') !== 'none';
 export const meta = {
   id: 'woodPhoto',
   name: 'Årringer fra foto',
-  category: 'Natur og kultur',
+  category: 'Natur',
   usesImage: true,
   seedless: true,
   // En fiktiv del trenger plass utenfor fotoet, så tegneområdet krympes ikke til bildets format

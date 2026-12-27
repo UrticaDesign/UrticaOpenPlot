@@ -21,7 +21,7 @@ const INKS = [['Farge 1', '#1f3d5c'], ['Farge 2', '#a8433a'], ['Farge 3', '#c08a
 export const meta = {
   id: 'marbling',
   name: 'Marmorering med kam',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av mønsteret» bestemmer i stedet
   usesImage: (p) => p.source !== 'drawn',
   readsRawImage: true,

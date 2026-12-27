@@ -37,7 +37,7 @@ const fillable = (p) => !thin(p) && !(photo(p) && p.readAs === 'flow');
 export const meta = {
   id: 'stone',
   name: 'Årer og lag i stein',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av steinen» bestemmer i stedet
   usesImage: photo,
   wholeSheet: surfaceGrows,

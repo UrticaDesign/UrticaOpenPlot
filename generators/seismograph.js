@@ -31,7 +31,7 @@ export const QUAKES = {
 export const meta = {
   id: 'seismograph',
   name: 'Seismograf (ekte målinger)',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true,
   usesSeismic: true,
   fileVariant: 'quake',
