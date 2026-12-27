@@ -1,6 +1,6 @@
 // core/mobileLayout.js
-// Mobilvisningen (Urtica 27. des.): én topplinje, en fri tegning og faner som viser én del av innstillingene
-// om gangen. Klassene compact, stacked (stående) og side (liggende) settes på <body> av skriptet i index.html.
+// Visningen på mobil og nettbrett (Urtica 27. des.): én topplinje, en fri tegning og faner som viser én del av
+// innstillingene om gangen. Klassene compact, stacked, side og tablet settes på <body> av skriptet i index.html.
 // Knapper flyttes, de lages ikke på nytt, så alt virker likt på alle skjermer og ingenting forsvinner.
 
 /** Hvilken fane hver del av panelet hører til. Deler som ikke står her, vises alltid. */
