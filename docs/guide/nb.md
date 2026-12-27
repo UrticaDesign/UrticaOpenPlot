@@ -57,6 +57,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Ellipser, forstørrede kopier og bølger fra gamle instrumenter | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Lyd, vibrasjon og væsker som mønster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Et mønster som fyller arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Tykke bånd som går over og under hverandre | [[gen:noodles]] |
 | Noe organisk | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årringer i en trestamme eller en planke | [[gen:wood]] |
 | Årringene i en stokk eller planke du har tatt bilde av | [[gen:wood]] |
@@ -134,6 +135,8 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 ### Tips til noen algoritmer {#tips}
 
 - **[[gen:celticKnot]]:** Velg en [[Stil]] først. Trykk [[✂ Endre knuten]] under tegningen, og trykk på et kryss for å gjøre det til en vending. Trykk en gang til for å angre.
+- **[[gen:noodles]]:** Velg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer hvor store båndene blir, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Velg en form under [[Form]], så holder båndene seg inne i den.
+- **[[gen:maze]]:** Velg [[Sekskantede ruter]] eller [[Trekantede ruter]] under [[Form]] i panelet for labyrinten. Er en form som hjerte eller sirkel valgt for hele tegningen, bygges labyrinten inne i den. [[Tegn løsningen på eget lag]] viser veien i en egen farge.
 - **[[gen:spaceFilling]]:** Start med få nivåer. Hvert nivå gjør linjen mye lengre.
 - **[[gen:wood]]:** Velg [[Treslag]] og [[Detaljgrad]] først. Med [[Kreativt: fyll valgte deler med mønster]] kan du fylle for eksempel bare kjerneveden. Øk [[Minste avstand mellom linjene (mm)]] hvis blekket flyter sammen. Med [[Snitt]] velger du endeved eller planke. I en planke styrer [[Lengde på buene]] og [[Avstand fra margen]] katedralmønsteret, og årringene bøyer seg rundt kvistene. [[Stående årringer (skåret gjennom margen)]] gir rette linjer, og i eik og bøk vises speil. Under [[Tørkesprekker]] kan du la årringene brytes, og [[Etikett med latinsk navn og antall årringer]] skriver navnet nederst på arket.
 - **[[gen:wood]] fra foto:** Velg [[Leses fra et foto]] under [[Årringene kommer fra]], og last opp et foto av endeved, tatt rett ovenfra i jevnt lys. Programmet finner margen, barken og årringene, og skriver hvor tydelige de er. Sitter margen feil, trykker du [[◎ Marg]] på tegningen og trykker midt i den. Med [[◌ Bark]] setter du punkter rett innenfor barken. Dra [[Foto / tegning]] for å se bildet mot tegningen. Velg [[Les årringene i]] blå kanal hvis de er svake. Er bildet av en planke, velger du det under [[Bildet viser]]. Da følges årringene langs fibrene, også rundt kvister. Med [[Jevne linjer langs fibrene]] blir også svake treslag pene. Under [[Tegningen viser]] velger du om bare fotoet skal tegnes, eller om veden skal fortsette i en fiktiv del. Den fiktive delen bruker årringbreddene fra fotoet og ligger i egne lag. Dra i [[Fra virkelighet til fantasi (%)]] for å gjøre den villere.
@@ -203,6 +206,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 | Strektegning, gravyr eller håndskrift | [[gen:centerline]] | Uskarpe foto og støy |
 | Portrett eller motiv midt i bildet | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Små detaljer langt fra midten |
 | Tydelig lys og skygge | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grå bakgrunn med mye struktur |
+| Stort, tydelig motiv til et mønster | [[gen:photoTiles]] | Uro i hele bildet |
 | Myke overganger | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flate, grå bilder |
 | Klare fargeflater eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange nesten like farger |
 | Enkelt motiv med mørke omriss | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
@@ -225,6 +229,17 @@ Et foto kan bli en presis strektegning med løse farger under, ett lag per farge
 | Farge som ligger litt ved siden av streken | [[Forskyv fargen sidelengs (mm)]] |
 
 Best resultat gir et skarpt foto med jevn bakgrunn. Plott lyse farger først og streken til slutt.
+
+### Tegn et foto med fire trykkfarger {#trykkfarger}
+
+Fire penner kan blande alle fargene i bildet, slik en avis gjør: cyan, magenta, gul og sort.
+
+1. Velg [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] eller [[gen:photoTiles]], og last inn bildet.
+2. Velg [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. Har du bare to penner, velger du [[Sort + én farge]].
+3. Juster [[Farger: styrke]] og [[Sort: styrke]] til bildet ser riktig ut.
+4. Plott gul først, så cyan og magenta, og sort til slutt. Hver farge er et eget lag.
+
+I [[gen:photoTiles]] velger du [[Stil]]: ruter som blir mindre der bildet har detaljer, eller fliser med linjer som henger sammen.
 
 ### Lag korssting i farger fra bildet {#korssting}
 
@@ -342,7 +357,7 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 1. Velg området [[Kart og landskap]] og en kartalgoritme.
 2. Velg et sted under [[Område]] i seksjonen [[Kart]]. Til de ferdige områdene følger det med høydedata, veier, vann, bygninger, natur og stedsnavn.
 3. Under [[Tekst på kartet]] skriver du din egen overskrift og velger hvor mange stedsnavn som vises. Åpne [[Målestokk, form og pynt]] for målestokk, form og målestav.
-4. Vil du ha et annet sted, åpne [[Andre steder: søk, hent eller last opp]], søk etter det og trykk [[Hent kartdata]]. Søket dekker Norge, Sverige og Danmark.
+4. Vil du ha et annet sted, se [Kart over et annet sted](#andresteder).
 
 **Rediger stedsnavnene:** Velg [[De viktigste]], [[Flere]] eller [[Alle]] under [[Stedsnavn på kartet]]. Da kan du dra et navn i tegningen for å flytte det, og skrive om, ta bort eller legge til navn under [[Rediger stedsnavnene]]. Kilden til navnene er OpenStreetMap, og den står på kartet.
 
@@ -355,6 +370,47 @@ I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det m
 | [[gen:orienteeringMap]] | Høydedata og gatedata, følger med de ferdige områdene |
 | [[gen:seaChart]] | Et kystområde. Ikke til navigasjon |
 | [[gen:worldMap]] | Ingenting, alt følger med |
+
+### Zoom inn, og velg hva kartet viser {#kartinnhold}
+
+**Fyll hele arket:** Trykk [[🔍 Fyll arket med stedet]] i seksjonen [[Kart]]. Øya på kartet blir så stor som det er plass til. Med [[👆 Pek ut noe i kartet]] trykker du på en innsjø, skog, park eller bygning, og den fyller arket. [[↺ Hele området]] går tilbake.
+
+**Ta bort eller endre det som er tegnet:** I [[gen:orienteeringMap]] har alt sitt eget valg. Slå av [[Fyll i havet (blå bakgrunn)]] for å få bort de blå strekene. Under skog, åpen mark, kratt, myr, vann og bygninger velger du [[Mønster]], for eksempel streker, prikker eller sashiko. De blå loddrette strekene er nordlinjer. Sett [[Nordlinjer (mm mellom, 0 = av)]] til 0 for å få dem bort.
+
+Skogen vises med små trær. Vil du ha den hvit, slik den er på vanlige orienteringskart, slår du av [[Skog (trær)]]. Mønstre kan også velges i [[gen:coastline]], [[gen:seaChart]] og [[gen:circleMap]].
+
+### Kart over et annet sted {#andresteder}
+
+Du kan lage kart over hvilket som helst sted i Norge, Sverige og Danmark. Du trenger ingen konto, men maskinen må være på nett. Slik gjør du det med Råbjerg Mile, den store vandreklitten i Nordjylland:
+
+1. Velg området [[Kart og landskap]] og tegningen [[gen:topoContours]].
+2. Åpne [[Andre steder: søk, hent eller last opp]] i seksjonen [[Kart]].
+3. Skriv `Råbjerg Mile` i søkefeltet, trykk [[Søk]] og velg treffet i listen.
+4. Vent noen sekunder. Høydedata, veier, vann, bygninger, natur og stedsnavn hentes av seg selv.
+5. Juster [[Radius (km)]] til stedet fyller arket. Går du mye utenfor det som er hentet, hentes nye data av seg selv.
+6. Bytt gjerne til [[gen:streetMap]] eller et annet kart. Dataene følger med. I store byer hentes bare hovedveiene når radiusen er stor, så velg en mindre radius hvis du vil ha alle gatene.
+
+**Finnes ikke stedet i søket?** Søk etter en by i nærheten, eller åpne [[Målestokk, form og pynt]] og skriv inn breddegrad og lengdegrad. Kartdataene hentes når du slutter å flytte kartet.
+
+| Land | Høydedata som hentes | Last ned selv |
+|---|---|---|
+| Danmark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), krever gratis bruker |
+| Norge | Terrengdata fra Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Sverige | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Veier, vann, bygninger, natur og stedsnavn kommer fra OpenStreetMap, gjennom Overture Maps.
+
+**Hvis hentingen ikke virker:**
+
+1. Sjekk at maskinen er på nett, vent litt og trykk [[Hent kartdata]].
+2. Mangler bare høydene, last ned en høydemodell som GeoTIFF fra tabellen over, og last den opp med [[Last opp kartfil (QGIS, GPX, OSM)]].
+3. Mangler bare veiene, se [Hent gatedata selv](#osm). Begge filene kan lastes opp samtidig.
+
+**Uten nett:** Et sted du har søkt opp, lagres ikke på maskinen. Eksporter tegningen mens du er på nett. Kartfiler du laster opp selv, virker også uten nett.
+
+**Kilden på kartet:** Navnet på dem som har laget dataene, skrives nederst av seg selv. La teksten stå når du deler eller selger kartet, for det krever lisensene. Bruker du din egen fil, skriver du kilden selv.
+
+> Høydene er målt fra fly på en bestemt dag. Råbjerg Mile flytter seg flere meter i året, så klitten kan ligge litt annerledes i dag.
 
 ### Bruk kartet som grunnlag for mønstre {#kartgrunnlag}
 
@@ -369,11 +425,11 @@ Du kan også legge en hvilken som helst annen tegning i kartet: trykk [[+ Legg t
 
 ### Hent gatedata selv {#osm}
 
-De ferdige områdene har gatedata fra før. For andre steder, når [[Hent kartdata]] ikke virker, kan du laste ned en fil og bruke den:
+De ferdige områdene har gatedata fra før. For andre steder, når [[Hent kartdata]] ikke virker, kan du laste ned en fil og bruke den. Se [Kart over et annet sted](#andresteder) først.
 
 1. Gå til [openstreetmap.org](https://www.openstreetmap.org/) og finn stedet.
 2. Velg eksport i menyen øverst, og velg området manuelt om nødvendig.
-3. Last ned filen `map.osm`. Er området for stort, velg et mindre eller bruk [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Last ned filen `map.osm`. Er området for stort (over 50 000 punkter), velg et mindre eller bruk [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Velg det ferdige området som dekker stedet i Urtica OpenPlot, så får du høydedata også.
 5. Trykk [[Last opp kartfil (QGIS, GPX, OSM)]] og velg filen.
 
@@ -453,6 +509,8 @@ Velg [[gen:starMap]], og sett sted, dato, klokkeslett og tidssone. Kartet viser 
 2. Last opp en lydfil under [[Lyd]], eller trykk [[● Ta opp]].
 3. Velg [[Uttrykk]], for eksempel lydbølge, spiral, spektrogram eller rytmeprikker.
 4. Velg hvilken del av lyden som skal tegnes med [[Start (sekunder)|short]] og [[Lengde (sekunder)|short]].
+
+[[Del lyden i farger (1 = hele lyden i én)|short]] deler en lydbølge, en vinylbølge eller radiale søyler i for eksempel bass, mellomtone og diskant. Hver farge får sitt eget lag og kan tegnes med sin egen penn. Velg om fargene skal ligge oppå, mellom eller ved siden av hverandre under [[Fargene ligger]].
 
 Lyd kan også lage bølger i strekene til andre algoritmer. Velg typen lyd under [[Streker: forstyrrelser, hjørner og noder]].
 
@@ -543,13 +601,40 @@ Under [[Harmoniske proporsjoner]] kan du plassere og forme tegningen etter det g
 
 Du kan bruke en egen form fra en SVG-fil eller et bilde. En svart form på hvit bakgrunn virker best. [[Mange former på arket]] gir et rutenett eller en spredning av former.
 
+### Få det til å se håndtegnet ut {#handtegnet}
+
+[[Håndtegnet uttrykk]] er et eget modul i panelet. Det virker på alt som tegnes, uansett algoritme: mønster, fyll, skygge, tekst og ramme.
+
+1. Åpne [[Velg hånd]], og velg under [[Tegnet med]].
+2. Juster [[Hvor håndtegnet (%)]]. [[Variant av hånden]] gir de samme strekene på en litt annen måte, og [[🎲 Overrask meg]] blander to hender.
+3. Under [[🛠 Alle innstillinger]] kan alt justeres hver for seg.
+
+| Hånd | Slik blir strekene |
+|---|---|
+| [[Rolig hånd]] | Lever litt, og hjørnene møtes nesten |
+| [[Rask skisse]] | Går forbi hjørnene, og mange tegnes to ganger |
+| [[Leken og løs]] | Svinger, har luft der pennen løftes, og får en krøll her og der |
+| [[Arkitektskisse]] | Rette, krysser i hjørnene og har tynne hjelpestreker i et eget lag |
+| [[Rask gest]] | Runde hjørner, færre detaljer og en krok der pennen løftes |
+| [[Barnetegning]] | Store svinger og former som ikke helt går opp |
+| [[Skjelvende hånd]] | Tett, fin skjelving og korte strøk |
+| [[Fjærpenn og blekk]] | Bredest midt i strøket |
+
+De andre delene av modulet er [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] og [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kan være alt, bare strekene eller bare fyll og skygge. Med [[Hvor det er løsest]] kan tegningen gå fra presis til løs over arket.
+
+Ligger flere tegninger oppå hverandre, kan hver av dem få sin egen hånd. Velg den i listen over lagene.
+
+Løs og åpen skygge velger du for seg. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] og [[Lekne løkker og krøller]] står både under [[Skyggelegging]] i naturmønstrene og under [[Fyllmønster]] i [[Fyll og skravering]].
+
+> Rask skisse og fjærpenn bruker mer blekk og lengre tid, fordi mange streker tegnes to ganger. Bruk [[Rolig hånd]] eller [[Av]] når linjene skal kuttes eller passe nøyaktig sammen.
+
 ### Endre strekene {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] virker på alle algoritmene.
 
 | Du vil | Bruk |
 |---|---|
-| Få et håndtegnet preg | Håndskjelving eller støy under [[Forstyrrelse 1]] |
+| Få et håndtegnet preg | [[Håndtegnet uttrykk]] |
 | Bøye hele tegningen | Bølger, virvel, linse eller ringer i vann |
 | Runde av skarpe hjørner | [[Avrunding av hjørner]] |
 | Få en tykkere linje enn pennen gir | [[Tykkere strek]] |
@@ -575,6 +660,37 @@ Er det flere lag, kan hvert lag få sitt eget fyll. Trykk på laget i tegningen,
 
 > Avstanden mellom fyllstrekene bør ikke være mindre enn pennens bredde. Ellers kan papiret bli vått og slitt.
 
+### Legg avansert skygge på tegningen {#skygge}
+
+[[Avansert skyggelegging]] gir skygge til alle tegninger, også dem som ikke har [[Lys og skygge]] selv.
+
+Vil du slippe å velge selv, trykker du [[✨ Foreslå skygge til designet]]. Programmet måler flatene i tegningen og viser seks varianter der avstand og strøk passer til dem, med omtrentlig tegnetid. Trykk på den du liker.
+
+1. Åpne [[Avansert skyggelegging]], og velg [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Velg et [[Ferdig uttrykk]], for eksempel [[Myk blyant]] eller [[Radering med krysskravering]].
+3. Trykk [[☀ Lys]] på tegningen, og dra sola dit lyset skal komme fra.
+4. Juster resten: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] og [[Form på flatene]].
+
+| Du vil | Velg |
+|---|---|
+| Gi hele tegningen form som en pute eller en figur | [[Hele tegneområdet]] eller [[Formen fra Form-seksjonen]] |
+| Skygge etter et foto | [[Lys og mørke i et bilde]] |
+| Bruke tre penner til skyggen | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmønstre som brostein, skjell og skjeletter har egen skyggelegging. Da er det den samme skyggen begge steder: endrer du den ene, følger den andre med.
+
+Vil du at skyggen skal se gravert eller håndtegnet ut, velger du strekmåten under [[Skyggelegging]]. Feltene under [[Strøkene]] skifter etter hva du velger:
+
+| Du vil ha | Velg | Juster |
+|---|---|---|
+| Kobberstikk | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Pengeseddel | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Tresnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Tegning med penn | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skisse med raske strøk | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] gjør skyggen mer ujevn, uansett strekmåte. Tett skygge tar lang tid å plotte. Øk [[Tetteste avstand i skyggen (mm)]] når det haster.
+
 ## Ramme, merker, signatur og kopier {#ramme}
 
 - **Ramme:** Slå på [[Vis ramme]] under [[Ramme & merker]], og velg [[Rammestil]]. Rammen kan ligge rundt motivet eller langs arkkanten.
@@ -582,6 +698,8 @@ Er det flere lag, kan hvert lag få sitt eget fyll. Trykk på laget i tegningen,
 - **Signatur:** Slå på [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` og `{seed}` fylles inn. Du kan også laste opp din egen underskrift som SVG.
 - **Flere kopier:** [[Flere kopier på arket]] fordeler tegningen i rader og kolonner, for eksempel til kort. Hver kopi kan være lik eller en ny variant. Skjæremerkene ligger på et eget lag.
 - **Serie på ett ark:** [[Serie: hver kopi viser]] i [[Flere kopier på arket]] lager en rute for hvert trinn: mer og mer fantasi, nye arter, nye varianter eller nye detaljnivåer. Navnet på trinnet står under hver tegning, i et eget lag.
+- **Litt etter litt:** kopiene i [[Flere kopier på arket]] kan bli gradvis mindre og dreies litt mer for hver gang. Velg [[Størrelse på den siste kopien (%)]] og [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] finnes også [[Spiral inn mot midten]] og [[Inni hverandre]], der hver kopi ligger i en åpning i den forrige.
+- **Prøveark med innstillinger:** velg [[En innstilling som endres gradvis]] i [[Serie: hver kopi viser]]. Arket viser da det samme designet med ulike verdier, og verdien står under hver tegning. Velg også [[Enda en innstilling som endres]] for å se alle blandingene av to.
 - **Harmoniser tegningen:** [[Harmonisering]] i [[Harmoniske proporsjoner]] gir mykere kurver, jevnere tyngde og tydelige hovedlinjer. Slå på [[Vis den rå tegningen bak (bare på skjermen)]] for å sammenligne. Med [[Rå tegning, uendret]] er alt som før.
 - **Fliser:** [[Lag en flis]] i [[Flere kopier på arket]] gjør mønsteret om til en flis som kan gjentas uten at skjøten vises. Velg antall i [[Fliser i bredden]]: én for å bruke flisen i et annet program, flere for å se dem sammen.
 - **Tykke og tynne streker:** [[Tykkelsen langs streken]] i [[Streker: forstyrrelser, hjørner og noder]] kan gi tykke hovedlinjer og tynne småstreker, eller en strek som varierer som om den er tegnet for hånd. Sett [[Strektykkelse (mm, 0 = pennens egen)]] først.
@@ -752,7 +870,7 @@ Trykk [[📲 Installer]] øverst. Der står fremgangsmåten for nettleseren du b
 
 Programmet har ingen innlogging og ingen sporing. Bilder, lyd, skrifter og innstillinger blir i nettleseren. Det er to unntak:
 
-- Stedssøk og [[Hent kartdata]] sender søkeordet eller kartutsnittet til OpenStreetMap.
+- Stedssøket sender søkeordet til OpenStreetMap. Kartdata for andre steder hentes fra åpne kartfliser hos Amazon (AWS), som kan se hvilket kartutsnitt du henter.
 - [[Hent målinger]] og [[Nyeste dag]] sender stasjon og dato til EarthScopes åpne lager hos Amazon. [[Finn jordskjelv denne dagen]] sender datoen til USGS.
 - [[🎤 Snakk inn]] kan sende lyden til Google, Microsoft eller Apple, avhengig av nettleseren.
 
@@ -781,12 +899,63 @@ Gode steder å lete, der du må sjekke lisensen for hvert bilde: [Wikimedia Comm
 
 Tegningene du lager, er dine.
 
+## Filer og grenser {#grenser}
+
+Filene du laster opp, leses i nettleseren. De fleste har ingen fast grense for størrelse, men minnet i enheten setter en grense. Mobil og nettbrett tåler mindre enn en datamaskin. Laster siden seg selv på nytt når du åpner en stor fil, er minnet trolig fullt. Bruk da en mindre fil.
+
+### Filer du laster opp {#filgrenser}
+
+| Fil | Grense | Tips |
+|---|---|---|
+| Bilde | Ingen fast grense. Bildet krympes til 1600 piksler på den lengste siden. | Er motivet lite, beskjær bildet før du laster det opp. Da får motivet flere piksler. |
+| 3D-modell (STL eller OBJ) | Ingen fast grense. Over 200 000 trekanter får du beskjed om at det kan ta tid. | Lagre som binær STL, og forenkle modellen. Se rådene under. |
+| SVG, DXF, G-code, HPGL og broderifiler, også design i kalenderen | 30 MB | Slett lag du ikke trenger, og forenkle linjene i Inkscape. |
+| Skriftfil | 15 MB | Bruk TTF, OTF eller WOFF. WOFF2 kan ikke leses. |
+| Lyd | De første 2 minuttene leses. Utsnittet kan starte i det første minuttet og vare i 30 sekunder. Opptak stopper etter 30 sekunder. | Klipp ut den delen du vil tegne først. |
+| Kartfil (QGIS, GPX, OSM, GeoTIFF) | Ingen fast grense for filene. Stedet må ligge i Skandinavia, og kartet viser høyst 30 km radius. BigTIFF kan ikke leses. | Velg et lite område, og ta bare med dataene du trenger. |
+
+### Råd om 3D-modeller {#stlrad}
+
+- **Binær STL:** En STL lagret som tekst er nesten fire ganger så stor, og tegningen blir den samme.
+- **Færre trekanter:** Forenkle til under 200 000 trekanter i Blender eller i programmet du skriver ut 3D-modeller med. På A4 synes forskjellen sjelden.
+- **Mens du prøver:** Bruk en forenklet modell til vinkel, lys og størrelse er på plass, og last så opp den fine.
+
+### Hvor lang tid store filer tar {#filtid}
+
+Tidene er målt med enkle testfiler i Chrome på en kraftig maskin. iPhone og iPad er ikke målt og bruker trolig lengre tid.
+
+| Fil | Innhold | Tid |
+|---|---|---|
+| STL, 10 MB | 200 000 trekanter | 1 sekund |
+| STL, 100 MB | 2 millioner trekanter | 9 sekunder |
+| STL, 200 MB | 4 millioner trekanter | 22 sekunder |
+| SVG, 29 MB | 92 000 linjer | 10 sekunder |
+| Foto | 108 megapiksler | 2 sekunder |
+| GPX, 48 MB | 500 000 punkter | 4 sekunder |
+| GeoJSON, 30 MB | 100 000 gater | 5 sekunder |
+
+### Andre grenser {#andregrenser}
+
+| Hva | Grense | Tips |
+|---|---|---|
+| Eget papirformat | 30 til 1000 mm per side | Del større motiver på flere ark. |
+| Lag i filen | 12 | Er det flere, havner resten i det siste laget. |
+| Antall punkter | 30 000 i [[gen:stippling]] og 60 000 i [[gen:tspArt]] | Bruk få punkter mens du prøver deg fram. |
+| [[PNG]] | 12 000 piksler på den lengste siden. Større ark får lavere oppløsning enn du valgte. | 300 dpi er nok til utskrift. Blir bildet tomt på iPhone eller iPad, velg færre dpi. |
+| [[Hent kartdata]] | Gater hentes for høyst 15 km radius, og bygninger når radien er 4 km eller mindre. | Bruk en mindre radius for å få med alle gatene. |
+| Egne navn på kartet | 200 navn på høyst 80 tegn | Bruk korte navn, så de får plass. |
+| JEF-fil til broderi | 200 × 200 mm | Velg PES eller DST til større rammer. |
+| [[QR-kode (PNG)]] | Omtrent 2300 tegn i lenken | Bruk [[Del lenke]] eller [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steg | Lagre et oppsett før du prøver noe helt nytt. |
+| [[Versjoner]] | 60 for hvert design. Deretter slettes den eldste. | Eksporter viktige versjoner som fil. |
+| Lagringsplass | Omtrent 5 MB til sammen for oppsett, versjoner, skrifter og håndskrift. Safari kan slette alt etter sju dager uten bruk. | Blir det fullt, slett gamle oppsett og versjoner, eller bruk [[Eksporter som fil]]. |
+
 ## Feilsøking {#feil}
 
 | Problem | Prøv dette |
 |---|---|
 | Arket er tomt | Les beskjeden på arket. Noen algoritmer trenger et bilde, en kartfil eller en lydfil. Sjekk også at lagene ikke er skjult. |
-| Beregningen tar lang tid | Senk innstillinger merket ⚠, eller trykk [[Avbryt]]. Bruk lite detalj mens du prøver deg fram. |
+| Beregningen tar lang tid | Senk innstillinger merket ⚠, eller trykk [[Avbryt]]. Bruk lite detalj mens du prøver deg fram. Store filer, se [Filer og grenser](#grenser). |
 | Plottet tar for lang tid | Se [Gjør plottet kortere](#optimaliser). |
 | Tegningen er for mørk eller for tett | Øk avstanden mellom linjene, eller bruk [[− Demp]] på området. |
 | Lyse områder blir tomme | Bruk [[✚ Forsterk]], eller øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
@@ -794,7 +963,7 @@ Tegningene du lager, er dine.
 | Strekene blir delt opp i små biter | Øk [[Hold svake streker sammen]] og [[Lukk glipper opp til (mm)|short]] i [[gen:centerline]]. |
 | Mange små flekker | Øk [[Fjern flekker mindre enn (mm²)|short]]. |
 | Seed endrer ingenting | Algoritmen bruker ikke tilfeldighet. Endre innstillingene i stedet. |
-| Kartet mangler gater | Velg et ferdig område, eller hent gatedata, se [Hent gatedata selv](#osm). |
+| Kartet mangler gater | Velg et ferdig område, eller hent kartdata, se [Kart over et annet sted](#andresteder). |
 | Tegningen har feil størrelse i Inkscape | Sjekk papirformatet i begge programmene, og at filen ikke er skalert ved import. |
 | Fargene treffer ikke hverandre | Slå på registreringsmerker, og ikke flytt arket mellom lagene. |
 | Kulepennen starter uten blekk | Bruk [[Prøvestrek i margen før hvert lag]] eller [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

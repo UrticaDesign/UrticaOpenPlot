@@ -2,6 +2,7 @@
 // By- og gatekart (Kategori 10 #1): veinett, vann, jernbane og bygninger fra OpenStreetMap,
 // fordelt på pennelag etter type. Store veier kan tegnes med dobbel strek.
 
+import { append } from '../core/polyline.js';
 import { landPattern, landSymbol } from '../core/landPattern.js';
 
 export const meta = {
@@ -85,20 +86,20 @@ export function generate({ params: p, mapData: map, boundsMm: b }) {
     if (g.major && p.doubleStrokeMajorRoads) lines = lines.flatMap((pl) => [offsetPolyline(pl, p.roadWidthMm / 2), offsetPolyline(pl, -p.roadWidthMm / 2)]);
     const idx = p.layerAssignment === 'single-layer' ? 0 : g.idx;
     if (!byIdx.has(idx)) byIdx.set(idx, []);
-    byIdx.get(idx).push(...lines);
+    append(byIdx.get(idx), lines);
   }
   // Natur: små karttegn inne i flatene, og enkelttrær der kartdataene har dem
   const nature = [];
   if (p.includeNature && map.projectCover)
     for (const cover of ['forest', 'park', 'scrub', 'heath', 'marsh', 'meadow', 'sand', 'rock']) {
       const rings = map.projectCover(cover);
-      if (rings.length) nature.push(...landPattern(rings, cover, b, p.natureSpacingMm ?? 4.5, p.natureSizeMm ?? 1.8));
+      if (rings.length) append(nature, landPattern(rings, cover, b, p.natureSpacingMm ?? 4.5, p.natureSizeMm ?? 1.8));
     }
   if (p.includeDetails !== false && map.projectTrees) for (const [x, y] of map.projectTrees()) nature.push(...landSymbol('park', x, y, 1.4));
   if (nature.length) {
     const idx = p.layerAssignment === 'single-layer' ? 0 : 4;
     if (!byIdx.has(idx)) byIdx.set(idx, []);
-    byIdx.get(idx).push(...nature);
+    append(byIdx.get(idx), nature);
   }
   // Punkter (artsfunn, kulturminner …) som små merker på eget lag
   if (p.includePoints !== false && map.projectPoints) {
@@ -106,7 +107,7 @@ export function generate({ params: p, mapData: map, boundsMm: b }) {
     if (pts.length) {
       const idx = p.layerAssignment === 'single-layer' ? 0 : 5;
       if (!byIdx.has(idx)) byIdx.set(idx, []);
-      byIdx.get(idx).push(...pts.flatMap(([x, y]) => pointMarker(p.pointMarker || 'circle', x, y, (p.pointSizeMm ?? 1.5) / 2)));
+      append(byIdx.get(idx), pts.flatMap(([x, y]) => pointMarker(p.pointMarker || 'circle', x, y, (p.pointSizeMm ?? 1.5) / 2)));
     }
   }
   if (!byIdx.size) return [];

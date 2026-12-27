@@ -5,6 +5,7 @@
 import { boneSolid, edgeShade } from '../core/boneShade.js';
 import { gridSpots } from '../core/gridSpots.js';
 import { isLit, lightFields, lightFrom } from '../core/light.js';
+import { isLoose } from '../core/looseStrokes.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
 import { surfaceGrows } from '../core/photoSurface.js';
@@ -121,6 +122,7 @@ function make(p, b, { alone }) {
   const lit = isLit(p);
   const sun = lightFrom(p.lightDeg, p.lightHeightDeg);
   const low = Math.hypot(sun[0], sun[1]);
+  const edges = p.shade !== 'dots' && !isLoose(p.shade);
   const light = low > 0.01 ? [sun[0] / low, sun[1] / low] : [0, -1];
   const tone = lit ? Math.min(1.3, (0.78 * low * p.shadePct) / 100) : 0;
   const out = { main: [], knobs: [], spines: [], fine: [], stone: [], cells: [], shadow: [], solids: [] };
@@ -146,7 +148,7 @@ function make(p, b, { alone }) {
       for (const [key, pl] of q.lines) put(key, [pl.map(place)]);
       if (!ring) continue;
       // Pigger og ledd får korte streker fra kanten. Skallet og de store flatene skraveres som en form i rommet.
-      if (lit && p.shade !== 'dots' && !q.round) put('shadow', edgeShade(ring, { light, spacing: p.shadeSpacingMm, tone, rng }));
+      if (lit && edges && !q.round) put('shadow', edgeShade(ring, { light, spacing: p.shadeSpacingMm, tone, rng }));
       if (p.seaFill !== 'none' && (q.round || q.key === 'spines')) {
         const mine = boxOf([ring]);
         out.cells.push([ring, ...front.filter((f) => f.box[0] <= mine[2] && mine[0] <= f.box[2] && f.box[1] <= mine[3] && mine[1] <= f.box[3]).map((f) => f.ring), ...holes]);
@@ -166,9 +168,9 @@ function make(p, b, { alone }) {
             return got && { n: [...spin(got.n), got.n[2]], z: got.z * k };
           } };
         }
-        // Piggene er høyere enn skallet under. Uten prikker har de allerede fått strekene sine.
+        // Piggene er høyere enn skallet under. Med korte streker fra kanten har de allerede fått strekene sine.
         const lift = part.round ? 0 : liftOf(part.z, k);
-        return { ring, holes, relief: part.round ? 0.55 : 0.9, lift, ...(p.shade !== 'dots' && !part.round && { n: sun }) };
+        return { ring, holes, relief: part.round ? 0.55 : 0.9, lift, ...(edges && !part.round && { n: sun }) };
       });
       out.solids.push(boneSolid(solid));
     }

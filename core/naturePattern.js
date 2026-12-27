@@ -11,7 +11,7 @@ import { joinSurface, readSurface, surfaceGrows } from './photoSurface.js';
 import { subjectBox } from './splitPhoto.js';
 import { createRng } from './prng.js';
 import { relief } from './relief.js';
-import { shadeLines } from './shade.js';
+import { shadeTones, toneLayers } from './shade.js';
 import { cutAway } from './woodDetails.js';
 import { divide } from './woodFiction.js';
 
@@ -79,18 +79,22 @@ export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2
     let cells = [];
     let fiction = [];
     let info;
-    let shade = [];
+    let shade = [[]]; // én liste, eller én for hver tone (core/advShade.js)
     if (isDrawn(p)) {
       const q = make(p, b, { size: null, alone: false });
       lists = parts.map(([key]) => q[key] ?? []);
       cells = q.cells;
-      if (isLit(p)) shade = [...(q.shadow ?? []), ...shadeLines(p, q.solids ?? [], { seed })];
+      if (isLit(p)) {
+        shade = shadeTones(p, q.solids ?? [], { seed });
+        const last = shade.length - 1;
+        shade[last] = [...(q.shadow ?? []), ...shade[last]];
+      }
     } else {
       const got = read(p, b, ctx.imageSampler, { kind, gap: 0.4, minSize: minCell, cells: p[fillKey] !== 'none' || (photoRelief && isLit(p)), joined, progress: ctx.progress });
       info = got.info;
       lists = [[...got.rims, ...got.main], got.side, got.fine];
       if (p.fiction !== 'split') cells = withHoles(got.cells);
-      if (photoRelief && isLit(p)) shade = shadeLines(p, relief(cells.map((rings) => ({ rings })), photoRelief), { seed });
+      if (photoRelief && isLit(p)) shade = shadeTones(p, relief(cells.map((rings) => ({ rings })), photoRelief), { seed });
       if (surfaceGrows(p)) ({ lists, fiction } = joinSurface(p, b, got, lists, (box) => {
         // Den fiktive halvdelen legges over motivet i fotoet, så de to sidene møtes
         const split = p.fiction === 'split';
@@ -120,7 +124,7 @@ export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2
       ...parts.map(([, name, color], i) => ({ layerIndex: i, name: isPhoto(p) && i ? weak[i - 1] : name, color, polylines: clip(lists[i] ?? []), ...(info && i === 0 && { photo: info }) })),
       { layerIndex: n, name: 'Fyll', color: '#9a8f80', polylines: clip(fills) },
       { layerIndex: n + 1, name: 'Fiktiv del', color: '#1f6f8b', polylines: clip(fiction) },
-      { layerIndex: n + 2, name: 'Lys og skygge', color: '#4a4f57', polylines: clip(shade) },
+      ...toneLayers(shade.map(clip), n + 2),
     ];
     if (!p.partLayers) return [{ ...layers[0], polylines: layers.flatMap((l) => l.polylines) }, ...own.guides];
     return [...layers.filter((l) => l.photo || l.polylines.length), ...own.guides];

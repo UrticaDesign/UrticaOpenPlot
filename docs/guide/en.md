@@ -57,6 +57,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
 | The rings of a log or board you have photographed | [[gen:wood]] |
@@ -134,6 +135,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 ### Tips for some algorithms {#tips}
 
 - **[[gen:celticKnot]]:** Choose a [[Stil]] first. Press [[✂ Endre knuten]] below the drawing, and press a crossing to turn it into a bend. Press once more to undo it.
+- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it.
+- **[[gen:maze]]:** Choose [[Sekskantede ruter]] or [[Trekantede ruter]] under [[Form]] in the panel for the maze. If a shape such as a heart or circle is chosen for the whole drawing, the maze is built inside it. [[Tegn løsningen på eget lag]] shows the way in a colour of its own.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
 - **[[gen:wood]] from a photo:** Choose [[Leses fra et foto]] under [[Årringene kommer fra]], and upload a photo of end grain, taken straight from above in even light. The program finds the pith, the bark and the rings, and tells you how clear they are. If the pith is in the wrong place, press [[◎ Marg]] on the drawing and tap the middle of it. With [[◌ Bark]] you set points just inside the bark. Drag [[Foto / tegning]] to compare the image with the drawing. Choose the blue channel under [[Les årringene i]] if the rings are faint. If the image shows a board, choose that under [[Bildet viser]]. The rings are then followed along the grain, also around knots. [[Jevne linjer langs fibrene]] makes faint woods look good too. Under [[Tegningen viser]] you choose whether only the photo is drawn, or whether the wood continues in a fictional part. The fictional part uses the ring widths from the photo and lies in its own layers. Drag [[Fra virkelighet til fantasi (%)]] to make it wilder.
@@ -203,6 +206,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
+| A large, clear subject for a pattern | [[gen:photoTiles]] | Busy pictures |
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
@@ -225,6 +229,17 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+### Draw a photo with four printing colours {#trykkfarger}
+
+Four pens can mix every colour in the picture, as a newspaper does: cyan, magenta, yellow and black.
+
+1. Choose [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] or [[gen:photoTiles]], and load the picture.
+2. Choose [[CMYK: fire penner (cyan, magenta, gul, sort)]] under [[Farger]]. If you only have two pens, choose [[Sort + én farge]].
+3. Adjust [[Farger: styrke]] and [[Sort: styrke]] until the picture looks right.
+4. Plot yellow first, then cyan and magenta, and black last. Each colour is a layer of its own.
+
+In [[gen:photoTiles]] you choose [[Stil]]: squares that get smaller where the picture has detail, or tiles with lines that join up.
 
 ### Make cross-stitch in colours from the image {#korssting}
 
@@ -342,7 +357,7 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 1. Choose the area [[Kart og landskap]] and a map algorithm.
 2. Choose a place under [[Område]] in the [[Kart]] section. The ready-made areas come with elevation data, roads, water, buildings, nature and place names.
 3. Under [[Tekst på kartet]] you write your own heading and choose how many place names are shown. Open [[Målestokk, form og pynt]] for the scale, the shape and the scale bar.
-4. If you want another place, open [[Andre steder: søk, hent eller last opp]], search for it and press [[Hent kartdata]]. The search covers Norway, Sweden and Denmark.
+4. If you want another place, see [A map of another place](#andresteder).
 
 **Edit the place names:** Choose [[De viktigste]], [[Flere]] or [[Alle]] under [[Stedsnavn på kartet]]. Then you can drag a name in the drawing to move it, and rewrite, remove or add names under [[Rediger stedsnavnene]]. The names come from OpenStreetMap, and the source is written on the map.
 
@@ -355,6 +370,47 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 | [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
+
+### Zoom in, and choose what the map shows {#kartinnhold}
+
+**Fill the whole sheet:** Press [[🔍 Fyll arket med stedet]] in the [[Kart]] section. The island on the map becomes as large as there is room for. With [[👆 Pek ut noe i kartet]] you tap a lake, forest, park or building, and it fills the sheet. [[↺ Hele området]] goes back.
+
+**Remove or change what is drawn:** In [[gen:orienteeringMap]] everything has its own setting. Turn off [[Fyll i havet (blå bakgrunn)]] to remove the blue lines. Under forest, open land, scrub, marsh, water and buildings you choose [[Mønster]], for example lines, dots or sashiko. The blue vertical lines are north lines. Set [[Nordlinjer (mm mellom, 0 = av)]] to 0 to remove them.
+
+The forest is shown with small trees. If you want it white, as on ordinary orienteering maps, turn off [[Skog (trær)]]. Patterns can also be chosen in [[gen:coastline]], [[gen:seaChart]] and [[gen:circleMap]].
+
+### A map of another place {#andresteder}
+
+You can make a map of any place in Norway, Sweden and Denmark. You need no account, but the computer must be online. This is how to do it with Råbjerg Mile, the large moving dune in northern Jutland:
+
+1. Choose the area [[Kart og landskap]] and the drawing [[gen:topoContours]].
+2. Open [[Andre steder: søk, hent eller last opp]] in the [[Kart]] section.
+3. Type `Råbjerg Mile` in the search box, press [[Søk]] and choose the result in the list.
+4. Wait a few seconds. Elevation data, roads, water, buildings, nature and place names are fetched automatically.
+5. Adjust [[Radius (km)]] until the place fills the sheet. If you go far outside what has been fetched, new data is fetched automatically.
+6. Switch to [[gen:streetMap]] or another map if you like. The data comes along. In large cities only the main roads are fetched when the radius is large, so choose a smaller radius if you want every street.
+
+**Is the place not in the search?** Search for a town nearby, or open [[Målestokk, form og pynt]] and enter the latitude and longitude. The map data is fetched when you stop moving the map.
+
+| Country | Elevation data that is fetched | Download it yourself |
+|---|---|---|
+| Denmark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), needs a free user account |
+| Norway | Terrain data from Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Sweden | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Roads, water, buildings, nature and place names come from OpenStreetMap, through Overture Maps.
+
+**If fetching does not work:**
+
+1. Check that the computer is online, wait a little and press [[Hent kartdata]].
+2. If only the elevations are missing, download an elevation model as GeoTIFF from the table above and upload it with [[Last opp kartfil (QGIS, GPX, OSM)]].
+3. If only the roads are missing, see [Get street data yourself](#osm). Both files can be uploaded at the same time.
+
+**Offline:** A place you have searched for is not saved on the computer. Export the drawing while you are online. Map files you upload yourself also work offline.
+
+**The source on the map:** The names of those who made the data are written at the bottom automatically. Leave the text on when you share or sell the map, because the licences require it. If you use your own file, write the source yourself.
+
+> The elevations were measured from an aircraft on a particular day. Råbjerg Mile moves several metres a year, so the dune may lie slightly differently today.
 
 ### Use the map as a base for patterns {#kartgrunnlag}
 
@@ -369,11 +425,11 @@ You can also put any other drawing into the map: press [[+ Legg til lag oppå]],
 
 ### Get street data yourself {#osm}
 
-The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that:
+The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that. See [A map of another place](#andresteder) first.
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
-3. Download the file `map.osm`. If the area is too large, choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Download the file `map.osm`. If the area is too large (more than 50,000 points), choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. In Urtica OpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
 5. Press [[Last opp kartfil (QGIS, GPX, OSM)]] and choose the file.
 
@@ -453,6 +509,8 @@ Choose [[gen:starMap]] and set the place, date, time and time zone. The map show
 2. Upload an audio file under [[Lyd]], or press [[● Ta opp]].
 3. Choose [[Uttrykk]], for example sound wave, spiral, spectrogram or rhythm dots.
 4. Choose which part of the sound to draw with [[Start (sekunder)|short]] and [[Lengde (sekunder)|short]].
+
+[[Del lyden i farger (1 = hele lyden i én)|short]] splits a sound wave, a vinyl wave or radial bars into, for example, bass, midrange and treble. Each colour gets its own layer and can be drawn with its own pen. Under [[Fargene ligger]], choose whether the colours lie on top of, between or beside each other.
 
 Sound can also make waves in the lines of other algorithms. Choose the sound type under [[Streker: forstyrrelser, hjørner og noder]].
 
@@ -543,13 +601,40 @@ Under [[Harmoniske proporsjoner]] you can place and shape the drawing by the gol
 
 You can use your own shape from an SVG file or an image. A black shape on a white background works best. [[Mange former på arket]] gives a grid or a scatter of shapes.
 
+### Make it look hand-drawn {#handtegnet}
+
+[[Håndtegnet uttrykk]] is a module of its own in the panel. It works on everything that is drawn, whatever the algorithm: pattern, fill, shading, text and frame.
+
+1. Open [[Velg hånd]] and choose under [[Tegnet med]].
+2. Adjust [[Hvor håndtegnet (%)]]. [[Variant av hånden]] gives the same lines in a slightly different way, and [[🎲 Overrask meg]] mixes two hands.
+3. Under [[🛠 Alle innstillinger]] everything can be adjusted separately.
+
+| Hand | What the lines look like |
+|---|---|
+| [[Rolig hånd]] | A little life, and the corners almost meet |
+| [[Rask skisse]] | Run past the corners, and many are drawn twice |
+| [[Leken og løs]] | Sway, have gaps where the pen lifts, and get a curl here and there |
+| [[Arkitektskisse]] | Straight, cross at the corners, with thin construction lines in their own layer |
+| [[Rask gest]] | Round corners, fewer details and a hook where the pen lifts |
+| [[Barnetegning]] | Big wobbles and shapes that do not quite close |
+| [[Skjelvende hånd]] | Tight, fine tremor and short strokes |
+| [[Fjærpenn og blekk]] | Widest in the middle of the stroke |
+
+The other parts of the module are [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] and [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] can be everything, only the lines, or only fill and shading. With [[Hvor det er løsest]] the drawing can go from precise to loose across the sheet.
+
+When several drawings lie on top of each other, each can have its own hand. Choose it in the list of layers.
+
+Loose, open shading is a separate choice. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] and [[Lekne løkker og krøller]] are found both under [[Skyggelegging]] in the nature patterns and under [[Fyllmønster]] in [[Fyll og skravering]].
+
+> Quick sketch and quill use more ink and take longer, because many lines are drawn twice. Use [[Rolig hånd]] or [[Av]] when the lines will be cut or must fit together exactly.
+
 ### Change the strokes {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] works on all the algorithms.
 
 | You want to | Use |
 |---|---|
-| Get a hand-drawn look | Hand tremor or noise under [[Forstyrrelse 1]] |
+| Get a hand-drawn look | [[Håndtegnet uttrykk]] |
 | Bend the whole drawing | Waves, swirl, lens or ripples in water |
 | Round off sharp corners | [[Avrunding av hjørner]] |
 | Get a thicker line than the pen gives | [[Tykkere strek]] |
@@ -575,6 +660,37 @@ If there are several layers, each layer can have its own fill. Click the layer i
 
 > The distance between the fill lines should not be smaller than the width of the pen. Otherwise the paper can become wet and worn.
 
+### Add advanced shading to the drawing {#skygge}
+
+[[Avansert skyggelegging]] shades any drawing, including those that have no [[Lys og skygge]] of their own.
+
+If you would rather not choose everything yourself, press [[✨ Foreslå skygge til designet]]. The program measures the surfaces in the drawing and shows six versions with spacing and strokes to suit them, with the approximate drawing time. Press the one you like.
+
+1. Open [[Avansert skyggelegging]] and choose [[Finn det ut av tegningen]] under [[Legg skygge på]].
+2. Choose a [[Ferdig uttrykk]], for example [[Myk blyant]] or [[Radering med krysskravering]].
+3. Press [[☀ Lys]] on the drawing and drag the sun to where the light should come from.
+4. Adjust the rest: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] and [[Form på flatene]].
+
+| You want to | Choose |
+|---|---|
+| Give the whole drawing the form of a cushion or a figure | [[Hele tegneområdet]] or [[Formen fra Form-seksjonen]] |
+| Shade from a photo | [[Lys og mørke i et bilde]] |
+| Use three pens for the shading | [[Tre lag: lys, mellom og mørk tone]] |
+
+Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
+
+To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
+
+| You want | Choose | Adjust |
+|---|---|---|
+| Copperplate engraving | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Banknote | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Woodcut | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Pen drawing | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Sketch with quick strokes | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] makes the shading more uneven, whichever kind of line you use. Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
+
 ## Frame, marks, signature and copies {#ramme}
 
 - **Frame:** Turn on [[Vis ramme]] under [[Ramme & merker]] and choose [[Rammestil]]. The frame can go around the design or along the edge of the sheet.
@@ -582,6 +698,8 @@ If there are several layers, each layer can have its own fill. Click the layer i
 - **Signature:** Turn on [[Skriv signatur i margen]] under [[Signatur]]. `{år}`, `{dato}` and `{seed}` are filled in. You can also upload your own signature as SVG.
 - **Several copies:** [[Flere kopier på arket]] arranges the drawing in rows and columns, for example for cards. Each copy can be the same or a new variant. The cutting marks are on a layer of their own.
 - **A series on one sheet:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] makes one cell for each step: more and more fantasy, new species, new variants or new levels of detail. The name of the step is written under each drawing, on a layer of its own.
+- **Little by little:** the copies in [[Flere kopier på arket]] can become gradually smaller and turn a little more each time. Choose [[Størrelse på den siste kopien (%)]] and [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] you also find [[Spiral inn mot midten]] and [[Inni hverandre]], where each copy sits in an opening in the one before.
+- **A sample sheet of settings:** choose [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. The sheet then shows the same design with different values, and the value is written under each drawing. Choose [[Enda en innstilling som endres]] as well to see every combination of two.
 - **Harmonise the drawing:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gives softer curves, more even weight and clear main lines. Turn on [[Vis den rå tegningen bak (bare på skjermen)]] to compare. With [[Rå tegning, uendret]] everything is as before.
 - **Tiles:** [[Lag en flis]] in [[Flere kopier på arket]] turns the pattern into a tile that can be repeated without the seam showing. Choose the number in [[Fliser i bredden]]: one to use the tile in another program, more to see them together.
 - **Thick and thin strokes:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] can give thick main lines and thin small strokes, or a line that varies as if drawn by hand. Set [[Strektykkelse (mm, 0 = pennens egen)]] first.
@@ -752,7 +870,7 @@ Press [[📲 Installer]] at the top. It shows the steps for the browser you use.
 
 The program has no login and no tracking. Images, sound, fonts and settings stay in the browser. There are two exceptions:
 
-- Place search and [[Hent kartdata]] send the search word or the map area to OpenStreetMap.
+- The place search sends the search word to OpenStreetMap. Map data for other places is fetched from open map tiles at Amazon (AWS), who can see which map area you fetch.
 - [[Hent målinger]] and [[Nyeste dag]] send the station and date to EarthScope's open storage at Amazon. [[Finn jordskjelv denne dagen]] sends the date to USGS.
 - [[🎤 Snakk inn]] may send the sound to Google, Microsoft or Apple, depending on the browser.
 
@@ -781,12 +899,63 @@ Good places to look, where you must check the licence of each image: [Wikimedia 
 
 The drawings you make are yours.
 
+## Files and limits {#grenser}
+
+The files you upload are read in the browser. Most have no fixed size limit, but the memory in your device sets one. Phones and tablets can handle less than a computer. If the page reloads by itself when you open a large file, the memory is probably full. Use a smaller file instead.
+
+### Files you upload {#filgrenser}
+
+| File | Limit | Tips |
+|---|---|---|
+| Image | No fixed limit. The image is reduced to 1600 pixels on the longest side. | If the subject is small, crop the image before you upload it. The subject then gets more pixels. |
+| 3D model (STL or OBJ) | No fixed limit. Above 200,000 triangles you are told that it may take a while. | Save as binary STL, and simplify the model. See the advice below. |
+| SVG, DXF, G-code, HPGL and embroidery files, also designs in the calendar | 30 MB | Delete layers you do not need, and simplify the lines in Inkscape. |
+| Font file | 15 MB | Use TTF, OTF or WOFF. WOFF2 cannot be read. |
+| Sound | The first 2 minutes are read. The excerpt can start within the first minute and last 30 seconds. Recording stops after 30 seconds. | Cut out the part you want to draw first. |
+| Map file (QGIS, GPX, OSM, GeoTIFF) | No fixed limit for the files. The place must be in Scandinavia, and the map shows a radius of at most 30 km. BigTIFF cannot be read. | Choose a small area, and include only the data you need. |
+
+### Advice on 3D models {#stlrad}
+
+- **Binary STL:** An STL saved as text is almost four times as large, and the drawing is the same.
+- **Fewer triangles:** Simplify to less than 200,000 triangles in Blender or in the program you use for 3D printing. The difference is rarely visible on A4.
+- **While you experiment:** Use a simplified model until the angle, light and size are right, and then upload the detailed one.
+
+### How long large files take {#filtid}
+
+The times were measured with simple test files in Chrome on a powerful machine. iPhone and iPad have not been measured and probably take longer.
+
+| File | Content | Time |
+|---|---|---|
+| STL, 10 MB | 200,000 triangles | 1 second |
+| STL, 100 MB | 2 million triangles | 9 seconds |
+| STL, 200 MB | 4 million triangles | 22 seconds |
+| SVG, 29 MB | 92,000 lines | 10 seconds |
+| Photo | 108 megapixels | 2 seconds |
+| GPX, 48 MB | 500,000 points | 4 seconds |
+| GeoJSON, 30 MB | 100,000 streets | 5 seconds |
+
+### Other limits {#andregrenser}
+
+| What | Limit | Tips |
+|---|---|---|
+| Custom paper size | 30 to 1000 mm per side | Split larger designs over several sheets. |
+| Layers in the file | 12 | If there are more, the rest end up in the last layer. |
+| Number of points | 30,000 in [[gen:stippling]] and 60,000 in [[gen:tspArt]] | Use few points while you experiment. |
+| [[PNG]] | 12,000 pixels on the longest side. Larger sheets get a lower resolution than you chose. | 300 dpi is enough for printing. If the picture is empty on iPhone or iPad, choose a lower dpi. |
+| [[Hent kartdata]] | Streets are fetched for a radius of at most 15 km, and buildings when the radius is 4 km or less. | Use a smaller radius to include all the streets. |
+| Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
+| JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
+| [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
+| Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
+
 ## Troubleshooting {#feil}
 
 | Problem | Try this |
 |---|---|
 | The sheet is empty | Read the message on the sheet. Some algorithms need an image, a map file or an audio file. Also check that the layers are not hidden. |
-| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. |
+| The calculation takes a long time | Lower settings marked ⚠, or press [[Avbryt]]. Use low detail while you experiment. For large files, see [Files and limits](#grenser). |
 | The plot takes too long | See [Make the plot shorter](#optimaliser). |
 | The drawing is too dark or too dense | Increase the distance between the lines, or use [[− Demp]] on the area. |
 | Light areas are empty | Use [[✚ Forsterk]], or increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
@@ -794,7 +963,7 @@ The drawings you make are yours.
 | The lines are broken into small pieces | Increase [[Hold svake streker sammen]] and [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Many small specks | Increase [[Fjern flekker mindre enn (mm²)|short]]. |
 | The seed changes nothing | The algorithm does not use randomness. Change the settings instead. |
-| The map has no streets | Choose a ready-made area, or get street data, see [Get street data yourself](#osm). |
+| The map has no streets | Choose a ready-made area, or fetch map data, see [A map of another place](#andresteder). |
 | The drawing has the wrong size in Inkscape | Check the paper format in both programs, and that the file was not scaled on import. |
 | The colours do not line up | Turn on registration marks, and do not move the sheet between the layers. |
 | The ballpoint pen starts without ink | Use [[Prøvestrek i margen før hvert lag]] or [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

@@ -3,15 +3,16 @@
 // Mønstrene lages over områdets ramme og klippes eksakt mot ringene.
 // Brukes av den globale «Fyll»-seksjonen og av algoritmer som skraverer.
 
-import { append } from './polyline.js';
-import { clipToShape } from './shapes.js';
+import { LOOSE_GAP, LOOSE_LABELS, LOOSE_STYLES, isLoose, loosen } from './looseStrokes.js';
+import { append, simplify } from './polyline.js';
+import { clipToShape, shapeTester } from './shapes.js';
 import { isolines } from './marchingSquares.js';
 import { SASHIKO, SASHIKO_LABELS, isSashiko, sashikoLines } from './sashiko.js';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 
-export const FILL_PATTERNS = ['parallel', 'cross', 'wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO];
+export const FILL_PATTERNS = ['parallel', 'cross', 'wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO, ...LOOSE_STYLES];
 /** Mønstre som bruker «Mønsterstørrelse» (tileMm). */
 export const TILE_PATTERNS = ['herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO];
 export const FILL_LABELS = {
@@ -31,6 +32,7 @@ export const FILL_LABELS = {
   seigaiha: 'Seigaiha-bølger (japanske buer)',
   basketweave: 'Kurvfletting',
   ...SASHIKO_LABELS,
+  ...LOOSE_LABELS,
 };
 
 /** Ramme rundt ringene. */
@@ -102,6 +104,12 @@ export function fillRings(rings, o = {}, rng = null, noise = null) {
     case 'basketweave':
       append(lines, basketweave(b, sp, o));
       break;
+    case 'loose':
+    case 'scribble':
+    case 'loops': {
+      const rows = clipToShape(lineField(b, angle, sp * LOOSE_GAP[pattern], { ...o, spacingJitter: Math.max(pattern === 'loops' ? 0.1 : 0.3, o.spacingJitter ?? 0) }, 'parallel', rand), region, 'inside');
+      return loosen(rows, { style: pattern, sp, rand, inside: shapeTester(region) }).map((pl) => simplify(pl, 0.03));
+    }
     case 'spiral':
       lines.push(spiral(b, sp, o, rand));
       break;
@@ -465,13 +473,13 @@ export function insetRings(region, d) {
 // ---------------------------------------------------------------- for algoritmer med egen skravering
 
 /** Mønstre algoritmene kan bruke i tillegg til sin egen skravering. */
-export const EXTRA_FILLS = ['wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO];
+export const EXTRA_FILLS = ['wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO, ...LOOSE_STYLES];
 export const EXTRA_FILL_LABELS = Object.fromEntries(EXTRA_FILLS.map((k) => [k, FILL_LABELS[k]]));
 
 /** Mønstrene «Blandet» velger blant. Listen er fast, så lagrede tegninger ikke endres når det kommer nye mønstre. */
-export const MIXED_FILLS = FILL_PATTERNS.filter((k) => !isSashiko(k));
+export const MIXED_FILLS = FILL_PATTERNS.filter((k) => !isSashiko(k) && !isLoose(k));
 /** Som MIXED_FILLS, uten de rette linjene. */
-export const MIXED_EXTRA_FILLS = EXTRA_FILLS.filter((k) => !isSashiko(k));
+export const MIXED_EXTRA_FILLS = EXTRA_FILLS.filter((k) => !isSashiko(k) && !isLoose(k));
 
 /** Fyller én lukket form (polygon) med et mønster. Avstand i mm, vinkel i radianer. */
 export function patternFill(poly, pattern, spacing, angleRad = 0, rng = null, noise = null, extra = {}) {

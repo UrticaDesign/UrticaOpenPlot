@@ -279,6 +279,14 @@ export const DICE_RECIPES = {
     { type: 'hankin-hex', tileSizeMm: [30, 42], contactAngleDeg: of(55, 60, 65), layerMode: 'single' },
     { type: 'penrose-rhombs', generations: 6, hatchSpacingMm: [1.8, 2.2], layerMode: 'separate' },
   ] },
+  noodles: { sets: [
+    { style: 'noodles', cellMm: [10, 14], crossing: [0.5, 0.8], noodleFill: 'none', pens: 1 },
+    { style: 'noodles', cellMm: [9, 12], noodleFill: 'concentric', noodleFillSpacingMm: [1, 1.4], pens: of(1, 2) },
+    { style: 'snakes', cellMm: [13, 17], patternMm: [1.8, 2.6], pens: of(1, 2) },
+    { style: 'pipes', cellMm: [13, 18] },
+    { style: 'ropes', cellMm: [13, 17], patternMm: [1.8, 2.6] },
+    { style: 'tracks', cellMm: [14, 20] },
+  ] },
   celticKnot: { base: { layerMode: 'single' }, sets: [
     { style: of('panel', 'quatrefoil', 'plait'), cols: of(6, 7, 8) },
     { style: 'frame' },
@@ -294,6 +302,9 @@ export const DICE_RECIPES = {
     { shape: 'circle', cellMm: [6, 9], straightness: [0.1, 0.4] },
     { shape: 'rect', cellMm: [10, 13], straightness: [0.3, 0.6], wallStyle: 'double' },
     { shape: 'circle', cellMm: [9, 12], straightness: [0.2, 0.4], wallStyle: 'double' },
+    { shape: 'hex', cellMm: [6, 9], straightness: [0.1, 0.5] },
+    { shape: 'hex', cellMm: [11, 14], straightness: [0.2, 0.5], wallStyle: 'double' },
+    { shape: 'triangle', cellMm: [6, 9], straightness: [0.2, 0.7] },
   ] },
   cellularAutomaton: { sets: [
     { kind: 'elementary', start: 'single', rule: of(90, 150, 105, 73), cellMm: [2.4, 3.2], cellStyle: of('square', 'hatch') },
@@ -481,6 +492,14 @@ export const DICE_RECIPES = {
     { mode: 'wavy', ringSpacingMm: [2.4, 2.9], waveFreq: [8, 11], maxAmplitudeMm: [1.1, 1.5] },
     { mode: 'wavy', ringSpacingMm: [1.8, 2.2], centerXRatio: of(0, 1), centerYRatio: of(0, 1), waveFreq: [7, 10] },
     { mode: 'wavy', ringSpacingMm: [1.8, 2.2], waveFreq: [7, 10], penLiftOnWhite: false },
+  ] },
+  photoTiles: { base: { colorMode: 'mono', gridAngleDeg: 0 }, sets: [
+    { style: 'squares', cellPattern: 'lines', cellOutline: false, minCellMm: [2.4, 3.2], lineMm: [0.6, 0.8] },
+    { style: 'squares', cellPattern: 'squares', cellOutline: true, minCellMm: [2.6, 3.6], lineMm: [0.7, 0.9] },
+    { style: 'squares', cellPattern: of('circles', 'spiral'), cellOutline: false, minCellMm: [4, 5], lineMm: [0.6, 0.8] },
+    { style: 'truchet', tileKind: 'arcs', tileMm: [8, 11], lineMm: [0.65, 0.85] },
+    { style: 'truchet', tileKind: 'diagonals', tileTurn: of('random', 'form'), tileMm: [7, 11], lineMm: [0.75, 0.95] },
+    { style: 'truchet', tileKind: 'straight', tileMm: [10, 14], lineMm: [0.65, 0.85] },
   ] },
   halftone: { base: { colorMode: 'mono', ringSpacingMm: [0.5, 0.65] }, sets: [
     { cellSizeMm: [3, 4], gridType: 'hex', shape: 'concentric-circles', gridAngleDeg: of(0, 15, 45) },
@@ -747,11 +766,12 @@ export const DICE_RECIPES = {
     { layout: 'rings', markStyle: of('outline', 'filled'), rowSpacing: [2.4, 3], unitMm: [2, 2.6], fillSpacingMm: 0.5, autoSize: false },
     { layout: 'rows', markStyle: 'filled', rowSpacing: [2.8, 3.4], fillSpacingMm: 0.5 },
   ] },
-  audioWave: { base: { centerX: 0.5, centerY: 0.5 }, sets: [
+  audioWave: { base: { bandCount: 1, centerX: 0.5, centerY: 0.5 }, sets: [
     { audioMode: 'waveform', waveformStyle: 'bars', rows: of(3, 4, 5), barCount: [90, 120], barWidthMm: 0 },
     { audioMode: 'radialBars', radialCount: [160, 220], innerRadiusPct: [25, 35] },
     { audioMode: 'circular', circularStyle: 'rings', turns: [22, 30] },
     { audioMode: 'spectrogram', lineCount: [55, 75] },
+    { audioMode: 'waveform', waveformStyle: 'bars', bandCount: 3, bandPlacement: 'apart', rows: of(1, 2), barCount: [90, 120], barWidthMm: 0 },
     { audioMode: 'freqRings', ringCount: [18, 24] },
   ] },
   calendar: { base: { textScale: 1, showTitle: true, borderPadMm: [4, 7] }, sets: [
