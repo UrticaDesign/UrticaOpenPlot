@@ -6618,4 +6618,6 @@ export const DE = [
 "Vernähstiche: Länge (mm)",
 "Beim Stern ist das der Abstand von der Mitte zu den Spitzen.",
 "Bean Stitch, Satinstich und Vernähstiche: die Beschreibungen bei Ink/Stitch (GPL-#.#). Der Code hier ist neu geschrieben.",
+"🖼 Bild zeigen",
+"Bild hinter den Strichen ein- oder ausblenden. Nur auf dem Bildschirm; Zeichnung und Datei ändern sich nicht."
 ];

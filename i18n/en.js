@@ -6618,4 +6618,6 @@ export const EN = [
 "Tie stitches: length (mm)",
 "For the star, this is the distance from the centre to the points.",
 "Bean stitch, satin stitch and tie stitches: the descriptions at Ink/Stitch (GPL-#.#). The code here is written from scratch.",
+"🖼 Show image",
+"Show or hide the image behind the lines. On screen only; the drawing and the file do not change."
 ];
