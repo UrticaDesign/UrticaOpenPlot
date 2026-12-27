@@ -30,7 +30,7 @@ Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne ka
 | 5 | Tal om plottet | Antal linjer og penløft, meter streg og beregnet plottetid. |
 | 6 | Download | SVG, PDF og PNG. [[Mer ▾]] viser alle formaterne. |
 
-Knib med to fingre, eller brug musehjulet for at zoome. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde.
+Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer mod det sted, hvor musemarkøren er. Når udsnittet er, som du vil have det, trykker du på [[🔓 Lås zoom]]. Så ændres zoomen ikke ved et uheld, men arket kan stadig flyttes. Tryk på knappen igen for at låse op. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde.
 
 ### Enkel eller alle indstillinger {#niva}
 
@@ -38,7 +38,7 @@ Knib med to fingre, eller brug musehjulet for at zoome. [[Hele arket]] viser hel
 
 Algoritmerne i «Natur og kultur» har også [[Kom i gang]] øverst: Tryk på et udgangspunkt, og alle felterne sættes for dig. Ændr derefter det, du vil. [[🛠 Alle innstillinger]] har de samme felter som [[🌱 Enkel]], og alle de andre.
 
-Nederst i hver sektion står der, hvor mange indstillinger der er skjult. Tryk dér for at vise dem uden at skifte visning. Finder du ikke en indstilling fra vejledningen, så tryk dér, søg efter den, eller skift til [[🛠 Alle innstillinger]]. Terningen lader skjulte indstillinger være, men en ny stil kan have egne værdier for dem.
+Nederst i hver sektion står der, hvor mange indstillinger der er skjult. Tryk dér for at vise dem uden at skifte visning. Finder du ikke en indstilling fra vejledningen, så tryk dér, søg efter den, eller skift til [[🛠 Alle innstillinger]]. Terningen kan også ændre skjulte indstillinger, men aldrig dem, du har låst eller selv ændret.
 
 Forklaringerne er lukket fra start. Tryk på »?« ved navnet på en indstilling for at læse forklaringen, og tryk igen for at lukke den. Knappen ❔ øverst åbner eller lukker alle på én gang. Leder du efter noget bestemt, så skriv det i feltet [[Søk i innstillingene]]. Søgningen finder også indstillinger, der er skjult.
 
@@ -87,12 +87,13 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].
 - [[↶ Angre]] går ét trin tilbage, ↷ går frem igen, og [[⟲ Nullstill]] sætter alt tilbage til start. Også en nulstilling kan fortrydes.
+- [[⤢ Pass inn i margene]] under tegningen gør hele designet så stort, det kan være, uden at noget skæres af ved margenen. Er billedet forstørret eller flyttet, lægges hele billedet på plads igen. [[↶ Angre]] henter det gamle tilbage.
 
 ### Terningen og seed {#seed}
 
 Mange algoritmer bruger tilfældighed, og du kan styre den på to måder:
 
-- **Terningen** ([[🎲 Tilfeldig design]]) vælger nye indstillinger. Det, du har låst med 🔒 eller selv ændret, bevares. [[Glem mine endringer]] slipper dem fri igen, bortset fra det, der er låst.
+- **Terningen** ([[🎲 Tilfeldig design]]) giver et nyt design. Hvert værktøj har flere afprøvede sammensætninger, og terningen vælger en af dem og varierer tallene inden for det, der passer sammen. Bliver tegningen næsten tom eller helt sort, kaster programmet selv igen. Det, du har låst med 🔒 eller selv ændret, bevares. [[Glem mine endringer]] slipper dem fri igen, bortset fra det, der er låst.
 - **Seed** er tallet, der starter tilfældigheden. Et nyt tal giver en ny variant i samme stil. Samme seed og samme indstillinger giver altid nøjagtig samme tegning.
 
 Nogle algoritmer er ren matematik eller følger et billede. Der ændrer seed ingenting, og programmet gør opmærksom på det.
@@ -208,8 +209,9 @@ Billedet bliver til krydser som i broderi, med ét lag pr. farve. Hver farve kan
 - **Beskær** til motivet, så det fylder arket.
 - **Baggrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjælper, når baggrunden er lys og jævn.
 - **Tone:** Mørke områder får mange streger. Er tegningen for mørk, så øg [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for bleg, så øg [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontrol:** [[Vis bildet under (kun skjerm)]] viser fotoet svagt under stregerne. Det kommer ikke med i filen.
+- **Kontrol:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bag stregerne til og fra. Det samme gør [[Vis bildet under (kun skjerm)]] i indstillingerne. Tegningen ændres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Invertering** giver hvide streger på sort papir. Brug så en hvid gelpen eller en anden dækkende pen.
+- **Fjern:** [[✕ Fjern bildet]] tager billedet væk fra arket og fra lageret på enheden. Din billedfil røres ikke.
 
 ### Ret et skævt foto op {#rettopp}
 
@@ -272,6 +274,7 @@ Algoritmen tegner området på ny i samme stil som resten. Indstil [[Størrelse]
 2. Indstil [[Minste avstand mellom linjene, i mørke områder (mm)|short]], så mørke områder ikke bliver for tætte, og [[Største avstand mellom linjene, i lyse områder (mm)|short]], så lyse områder også får linjer.
 3. Vælg under [[Trådene går]], om trådene mellem farveklatterne skal følge konturerne, gå skjult under mørkere farver eller tage den korteste vej.
 4. Tryk på [[🧵 Tråder]] under tegningen for at se trådene stiplet, med længde. Tryk på en tråd for at vælge den, eller træk den derhen, hvor den skal gå. Du kan også forbinde den med en anden klat eller fjerne den.
+5. Vil du have mere af billedet med, så tryk på »Fine detaljer« eller »Meget fine detaljer« øverst i indstillingerne. Justér derefter med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] og [[Detalj (fin ← → grov; mm per rute)|short]]. Fine detaljer giver meget mere streg, så brug en tynd pen, og regn med længere plottetid.
 
 Panelet viser, om hvert lag er én sammenhængende linje. Resultatet downloades som SVG. Vil du have hele billedet som én linje uden krydsninger, så brug [[gen:tspArt]].
 

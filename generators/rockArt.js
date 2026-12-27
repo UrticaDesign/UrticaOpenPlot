@@ -48,7 +48,7 @@ export const meta = {
     { name: 'Eget foto av en helleristning', params: { source: 'photo' } },
   ],
   params: [
-    { key: 'source', label: 'Figurene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', help: 'Helleristninger er fredet, med fem meter rundt. Ikke gå på dem, og ikke bruk kritt, maling eller papir på dem. Ta bildet fra siden av feltet i lavt lys, morgen eller kveld.' },
+    { key: 'source', label: 'Figurene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Helleristninger er fredet, med fem meter rundt. Ikke gå på dem, og ikke bruk kritt, maling eller papir på dem. Ta bildet fra siden av feltet i lavt lys, morgen eller kveld.' },
     { key: 'figure', label: 'Motiv', type: 'select', options: ['farmers', 'hunters', 'all', ...FARMERS, ...HUNTERS], labels: LABELS, default: 'farmers', showIf: isShaped, help: 'Figurene er tegnet for programmet ut fra beskrivelser, og ikke etter bestemte felt. Hjul med eiker er vanlige i bronsealderen, men lignende tegn har vært misbrukt i nyere tid. Ringer eller spiral er et trygt bytte.' },
     { key: 'look', label: 'Slik er de laget', type: 'select', options: Object.keys(LOOKS), labels: LOOKS, default: 'peck', showIf: isShaped, noRandom: true },
     {
