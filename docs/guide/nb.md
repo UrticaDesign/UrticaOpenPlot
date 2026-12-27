@@ -46,7 +46,7 @@ Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Da vises algoritmene i området med et bilde av hver. Knappene øverst viser bare én gruppe om gangen. Søket finner algoritmer etter navn eller etter det de gjør. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, og til slutt en tegning. Raden øverst viser de tre lagene [[Område]], [[Gruppe]] og [[Tegning]], og [[Bytt]] tar deg tilbake til et lag. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
