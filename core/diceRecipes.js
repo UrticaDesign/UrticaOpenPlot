@@ -123,6 +123,8 @@ export const DICE_RECIPES = {
     { tide: of('daily', 'shallow'), layout: 'days', days: [54, 62], heightMm: [11, 16] },
     { tide: of('mixed', 'daily'), layout: 'ring', days: 365, perTurn: 29.5 },
     { tide: of('mixed', 'semi'), layout: 'strip', days: of(45, 60), rows: of(6, 7) },
+    { when: { tide: 'harbour' }, tide: 'harbour', layout: 'days', days: [54, 62], heightMm: [11, 16] },
+    { when: { tide: 'harbour' }, tide: 'harbour', layout: 'ring', days: 365, perTurn: 29.5 },
   ] },
   guilloche: { sets: [
     { baseShape: 'circle', waveType: 'trochoid', bands: 3, strandCount: [8, 11], waveFrequency: of(36, 48, 60), bandWidthMm: [12, 16], envelopeLobes: of(6, 8, 12), loopSize: [0.5, 0.7] },
@@ -618,6 +620,13 @@ export const DICE_RECIPES = {
     { backgroundMode: 'topo-contours', doubleTrackLine: true, contourIntervalM: 50, showElevationProfile: false },
     { backgroundMode: 'none', doubleTrackLine: true, profileHeightMm: [22, 32] },
   ] },
+  // Kartet er brukerens eget: bare fargene og merkene på punktene endres, og ingen lag eller punkter tas bort
+  qgisMap: { sets: [
+    { layerColors: 'file', pointMarker: 'circle', pointSizeMm: [1.4, 2.2] },
+    { layerColors: 'spread', pointMarker: 'dot', pointSizeMm: [1, 1.6] },
+    { layerColors: 'black', pointMarker: 'cross', pointSizeMm: [1.6, 2.4] },
+    { layerColors: 'file', pointMarker: 'square', pointSizeMm: [1.2, 1.8] },
+  ] },
   worldMap: { base: { panX: 0, panY: 0, zoom: 1, centerLat: [20, 50] }, sets: [
     { region: 'globe', centerLon: of(-90, -30, 10, 20, 100, 140), centerLat: [10, 45], showBorders: false, graticuleDeg: 15 },
     { region: 'world', showBorders: false, rippleCount: 3, rippleSpacingMm: 1, graticuleDeg: 30 },
@@ -788,10 +797,43 @@ export const DICE_RECIPES = {
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },
     { species: of('maple', 'oak', 'aspen'), count: 1, turnDeg: [-12, 12] },
-    { species: of('maleFern', 'ladyFern', 'bracken', 'polypody'), count: 1, bend: [0.05, 0.25] },
-    { species: 'maleFern', count: 1, unfold: [50, 65] },
+    { species: of('oak', 'lime', 'elm'), count: 1, skewPct: [130, 180], localPct: [120, 170], turnDeg: [-12, 12] },
+    { species: of('birch', 'beech', 'maple'), count: 1, shade: 'form', ...LIGHT },
+    { species: of('ginkgo', 'monstera', 'waterlily', 'chestnut'), count: 1 },
     { species: 'mixed', count: [10, 13], layout: 'wreath', detail: '2' },
     { species: 'mixed', count: of(6, 9), layout: 'plate', detail: '2' },
+    ...PHOTO,
+  ] },
+  bark: { base: { barkVariation: [1, 99] }, sets: [
+    { species: of('oak', 'ash'), sizeMm: [14, 22], deepPct: [40, 65] },
+    { species: of('pine', 'spruce'), sizeMm: [18, 28], deepPct: [30, 60], detail: '3' },
+    { species: 'plane', sizeMm: [18, 28], detail: of('2', '3') },
+    { species: of('birch', 'cherry', 'beech'), sizeMm: [18, 28], marksPct: [40, 70] },
+    { species: 'ash', sizeMm: [14, 20], fantasy: [60, 90] },
+    ...PHOTO,
+  ] },
+  succulents: { base: { succulentVariation: [1, 99] }, sets: [
+    { species: of('echeveria', 'houseleek', 'aeonium', 'agave'), arrange: 'rows', count: 1, tiltDeg: of(0, 0, 45) },
+    { species: of('barrel', 'nipple'), arrange: 'rows', count: 1, tiltDeg: [0, 50], flowerPct: of(0, 60) },
+    { species: of('pear', 'saguaro'), arrange: 'rows', count: of(1, 3), flowerPct: of(0, 40) },
+    { species: of('echeveria', 'houseleek'), arrange: 'bed', bedMm: [70, 95], detail: '2' },
+    { species: 'mixed', arrange: 'rows', count: 9, detail: '2' },
+    ...PHOTO,
+  ] },
+  gills: { base: { gillVariation: [1, 99] }, sets: [
+    { species: of('field', 'agaric', 'russula', 'waxcap'), arrange: 'rows', count: 1, tiltDeg: of(0, 45) },
+    { species: 'chanterelle', arrange: 'rows', count: 1, tiltDeg: of(0, 50) },
+    { species: of('bolete', 'hedgehog'), arrange: 'rows', count: 1, tiltDeg: [0, 40] },
+    { species: 'mixed', arrange: 'rows', count: 8, detail: '2' },
+    { species: of('field', 'russula'), arrange: 'rows', count: 1, fantasy: [60, 100] },
+    ...PHOTO,
+  ] },
+  ferns: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
+    { species: of('maleFern', 'ladyFern', 'bracken', 'polypody'), count: 1, bend: [0.05, 0.25] },
+    { species: 'maleFern', count: 1, unfold: [50, 65] },
+    { species: of('ostrichFern', 'oakFern'), count: 1, bend: [-0.15, 0.15] },
+    { species: 'mixedFerns', count: of(6, 9), layout: 'plate', detail: '2' },
+    { species: 'maleFern', count: 1, fantasy: [55, 75], detail: '2' },
     ...PHOTO,
   ] },
   seedHeads: { base: { seedVariation: [1, 99], fantasy: 0 }, sets: [
@@ -993,6 +1035,21 @@ export const DICE_RECIPES = {
     { species: of('stars', 'urchins'), count: of(6, 9), detail: '2' },
     { species: 'asterias', count: [7, 9], naturalPct: [90, 120], detail: '2' },
     ...PHOTO,
+  ] },  // Med egen dato er dagen, stasjonen og utsnittet brukerens valg, så da byttes bare måten den tegnes på
+  seismograph: { sets: [
+    { when: { source: 'known' }, quake: of('tohoku', 'sumatra', 'kamtsjatka', 'chile', 'nepal', 'tyrkia'), style: 'drum', rows: [20, 28], amplitudeMm: [24, 34] },
+    { when: { source: 'known' }, quake: of('tohoku', 'chile', 'kamtsjatka', 'sumatra', 'myanmar'), style: 'ridge', rows: [34, 46], amplitudeMm: [20, 28] },
+    { when: { source: 'known' }, quake: of('sumatra', 'tohoku', 'chile', 'nepal', 'haiti'), style: 'spiral', turns: [10, 14], amplitudeMm: [12, 18] },
+    // Bare de sterke bølgene: de rolige delene blir en svart klatt i midten
+    { when: { source: 'known' }, quake: of('kamtsjatka', 'tohoku'), style: 'motion', plane: of('above', 'side'), fromPct: [23, 27], toPct: [44, 50] },
+    { when: { source: 'known' }, quake: of('sumatra', 'chile'), style: 'motion', plane: of('above', 'side'), fromPct: [36, 40], toPct: [58, 64] },
+    { when: { source: 'known' }, quake: of('janmayen', 'skaane', 'kobe'), style: 'three' },
+    { when: { source: 'known' }, quake: 'svalbard', style: 'three', toPct: [20, 28] },
+    { when: { source: 'known' }, quake: 'dagmar', style: of('drum', 'ridge'), rows: [26, 34], amplitudeMm: [4, 7] },
+    { when: { source: 'date' }, style: 'drum', rows: [20, 28], amplitudeMm: [22, 32] },
+    { when: { source: 'date' }, style: 'ridge', rows: [34, 46], amplitudeMm: [20, 28] },
+    { when: { source: 'date' }, style: 'spiral', turns: [10, 14], amplitudeMm: [12, 18] },
+    { when: { source: 'date' }, style: 'three' },
   ] },
   marbling: { base: { marbleVariation: [1, 99], colors: of(1, 2) }, sets: [
     { when: { source: 'drawn' }, pattern: 'nonpareil', dropMm: [15, 20], combMm: [10, 14], handPct: [20, 40] },

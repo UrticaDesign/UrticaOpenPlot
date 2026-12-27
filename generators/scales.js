@@ -18,7 +18,7 @@ const whole = (p) => longBodied(p) && p.form !== 'skin';
 export const meta = {
   id: 'scales',
   name: 'Skinn og skjell',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av skjellene» bestemmer i stedet
   maxLayers: 7,
   // «Kom i gang»-knappene (core/starts.js)

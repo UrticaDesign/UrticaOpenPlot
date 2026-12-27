@@ -39,7 +39,7 @@ const choices = (def) => def.options.filter((o) => o !== 'mixed');
 export function seriesGrid(g, entries, b) {
   if (!seriesOn(g) || (g.multiUpLayout || 'grid') !== 'grid' || (g.multiUpCols ?? 1) * (g.multiUpRows ?? 1) > 1) return g;
   const role = entries.map((e) => roleOf(e, g.series)).find(Boolean);
-  const n = role?.type === 'select' ? Math.min(12, choices(role).length) : 6;
+  const n = role?.type === 'select' ? Math.min(12, choices(role).length) : role?.labels ? Math.min(12, role.values.length) : 6;
   // Rutene skal ha omtrent samme form som arket, og ingen rader skal stå tomme
   let best = null;
   for (let cols = 1; cols <= n; cols++) {

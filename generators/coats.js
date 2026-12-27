@@ -18,7 +18,7 @@ const haired = (p) => p.look !== 'outline';
 export const meta = {
   id: 'coats',
   name: 'Pels',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av pelsen» bestemmer i stedet
   // «Kom i gang»-knappene (core/starts.js)
   starts: [

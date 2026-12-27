@@ -16,7 +16,7 @@ const is = (...kinds) => (p) => kinds.includes(p.kind);
 export const meta = {
   id: 'combs',
   name: 'Bikake og vepsebol',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av bolet» bestemmer i stedet
   maxLayers: 8,
   // «Kom i gang»-knappene (core/starts.js)

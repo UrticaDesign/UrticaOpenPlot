@@ -21,7 +21,7 @@ const fromTop = (p) => p.view === 'top' && canTop(p);
 export const meta = {
   id: 'jellyfish',
   name: 'Maneter',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av maneten» bestemmer i stedet
   maxLayers: 6,
   // «Kom i gang»-knappene (core/starts.js)

@@ -17,7 +17,7 @@ const is = (...kinds) => (p) => kinds.includes(p.kind);
 export const meta = {
   id: 'corals',
   name: 'Koraller',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av korallen» bestemmer i stedet
   maxLayers: 6,
   // «Kom i gang»-knappene (core/starts.js)
