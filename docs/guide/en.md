@@ -349,6 +349,8 @@ Choose [[gen:starMap]] and set the place, date, time and time zone. The map show
 3. Choose [[Uttrykk]], for example sound wave, spiral, spectrogram or rhythm dots.
 4. Choose which part of the sound to draw with [[Start (sekunder)|short]] and [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] splits a sound wave, a vinyl wave or radial bars into, for example, bass, midrange and treble. Each colour gets its own layer and can be drawn with its own pen. Under [[Fargene ligger]], choose whether the colours lie on top of, between or beside each other.
+
 Sound can also make waves in the lines of other algorithms. Choose the sound type under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Write in Morse code {#morse}

@@ -349,6 +349,8 @@ Velg [[gen:starMap]], og sett sted, dato, klokkeslett og tidssone. Kartet viser 
 3. Velg [[Uttrykk]], for eksempel lydbølge, spiral, spektrogram eller rytmeprikker.
 4. Velg hvilken del av lyden som skal tegnes med [[Start (sekunder)|short]] og [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] deler en lydbølge, en vinylbølge eller radiale søyler i for eksempel bass, mellomtone og diskant. Hver farge får sitt eget lag og kan tegnes med sin egen penn. Velg om fargene skal ligge oppå, mellom eller ved siden av hverandre under [[Fargene ligger]].
+
 Lyd kan også lage bølger i strekene til andre algoritmer. Velg typen lyd under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Skriv med morse {#morse}

@@ -349,6 +349,8 @@ Välj [[gen:starMap]] och ange plats, datum, klockslag och tidszon. Kartan visar
 3. Välj [[Uttrykk]], till exempel ljudvåg, spiral, spektrogram eller rytmprickar.
 4. Välj vilken del av ljudet som ska ritas med [[Start (sekunder)|short]] och [[Lengde (sekunder)|short]].
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] delar en ljudvåg, en vinylvåg eller radiella staplar i till exempel bas, mellanregister och diskant. Varje färg får ett eget lager och kan ritas med en egen penna. Välj under [[Fargene ligger]] om färgerna ska ligga ovanpå, mellan eller bredvid varandra.
+
 Ljud kan också göra vågor i strecken i andra algoritmer. Välj typen ljud under [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Skriv med morse {#morse}

@@ -349,6 +349,8 @@ Wähle [[gen:starMap]] und gib Ort, Datum, Uhrzeit und Zeitzone an. Die Karte ze
 3. Wähle [[Uttrykk]], zum Beispiel Schallwelle, Spirale, Spektrogramm oder Rhythmuspunkte.
 4. Wähle mit [[Start (sekunder)|short]] und [[Lengde (sekunder)|short]], welcher Teil des Klangs gezeichnet werden soll.
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] teilt eine Schallwelle, eine Vinylwelle oder radiale Balken zum Beispiel in Bass, Mitten und Höhen. Jede Farbe bekommt eine eigene Ebene und kann mit einem eigenen Stift gezeichnet werden. Wähle unter [[Fargene ligger]], ob die Farben über-, in- oder nebeneinander liegen.
+
 Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den Typ Klang unter [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Mit Morse schreiben {#morse}

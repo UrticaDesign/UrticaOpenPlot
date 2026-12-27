@@ -138,7 +138,7 @@ export const BASIC_FIELDS = {
   // Tekst, lyd og verktøy
   textFrame: F('template text sender recipient signOff cardFold cardBackText fontStyle fontFill fontFillSpacingMm fontFillAngleDeg sizeMm align position border titleBlockText'),
   morseCode: F('text layout markStyle autoSize unitMm markHeight repeat showLetters'),
-  audioWave: F('audioMode startTimeSec durationSec amplitudeMm waveformStyle mirrorWaveform rows barCount circularStyle turns radialCount ringCount densityRows scopeCopies pitchStyle rhythmLayout dotMaxMm lineCount'),
+  audioWave: F('audioMode bandCount startTimeSec durationSec amplitudeMm waveformStyle rows barCount circularStyle turns radialCount ringCount densityRows scopeCopies pitchStyle rhythmLayout dotMaxMm lineCount'),
   penTest: F('testType swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),
   vectorImport: F('fit sizePct scalePct rotateDeg mirror layerMode'),
 };
