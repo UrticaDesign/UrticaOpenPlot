@@ -650,15 +650,13 @@ export const DICE_RECIPES = {
     { audioMode: 'spectrogram', lineCount: [55, 75] },
     { audioMode: 'freqRings', ringCount: [18, 24] },
   ] },
-  calendar: { base: { textScale: 1, showTitle: true }, sets: [
-    { fontStyle: 'simplex', grid: 'none' },
-    { fontStyle: 'simplex', grid: 'lines', weekNumbers: false },
-    { fontStyle: 'script', grid: 'none', weekNumbers: false },
-    { fontStyle: 'simplex', grid: 'none', yearCols: 3, weekNumbers: false },
-    { layout: 'year', border: of('vine', 'double', 'inner-round'), borderSizeMm: [6, 8], weekNumbers: false },
-    { layout: 'month', grid: of('rounded', 'circles'), border: of('none', 'roses', 'meander'), borderSizeMm: [6, 8] },
-    { layout: 'quarter', grid: of('none', 'rounded'), border: of('none', 'rounded', 'double') },
-    { layout: 'circle', grid: of('lines', 'boxes') },
+  calendar: { base: { textScale: 1, showTitle: true, borderPadMm: [4, 7] }, sets: [
+    { layout: 'year', fontStyle: 'simplex', grid: 'none', border: of('double', 'corner-ticks', 'inner-round') },
+    { layout: 'year', fontStyle: 'script', grid: 'none', weekNumbers: false, border: of('vine', 'wavy', 'none') },
+    { layout: 'month', fontStyle: 'simplex', grid: of('lines', 'rounded', 'boxes'), border: of('none', 'single') },
+    { layout: 'circle', fontStyle: 'simplex', weekNumbers: false },
+    { layout: 'quarter', fontStyle: 'simplex', grid: of('none', 'lines'), border: of('none', 'double') },
+    { layout: 'yearRows', fontStyle: 'simplex', border: of('none', 'corner-brackets') },
     { layout: 'monthList', border: of('hearts', 'vine', 'roses'), borderSizeMm: [6, 8] },
   ] },
   penTest: { sets: [
