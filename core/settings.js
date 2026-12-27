@@ -9,11 +9,13 @@ import { FRAME_STYLES, FRAME_STYLE_LABELS, REG_STYLES, REG_STYLE_LABELS } from '
 import { DEFAULT_FILENAME_TEMPLATE, FILENAME_PRESETS, FILENAME_PRESET_LABELS } from './svgExporter.js';
 import { SYMMETRY_MODES, SYMMETRY_LABELS } from './symmetry.js';
 import { FILL_PATTERNS, FILL_LABELS, TILE_PATTERNS } from './fillEngine.js';
+import { isSashiko } from './sashiko.js';
 import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
 import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
 import { HAND_CURLS, HAND_LABELS, HAND_STYLES, handOn } from './handDrawn.js';
+import { PEN_WIDTH_MIN, PEN_WIDTH_MAX } from './penInfo.js';
 import { DISTURBANCES, DISTURBANCE_LABELS, NODE_TYPES, NODE_LABELS } from './strokeEffects.js';
 
 // core/settings.js
@@ -31,6 +33,7 @@ const MARK_COLOR_LABELS = { green: 'Grønn', red: 'Rød', blue: 'Blå', orange: 
 const KNOT_SOURCE_HELP = 'Gjelder bare «Keltiske knuter og flettverk». Andre mønstre får ikke fyll med dette valget.';
 const OWN_SOURCE_HELP = 'Mønstre som har sitt eget fyll, for eksempel Truchet, Schotter, Mondrian, Voronoi, Low poly og sirkelpakking. Mønster, avstand og vinkel er de samme innstillingene som i panelet for mønsteret, og resten av valgene her legges oppå. Hvilket lag fyllet får, velges i panelet for mønsteret.';
 
+// type 'part' deler en stor seksjon i underdeler som åpnes hver for seg (open: åpen fra start).
 export const GLOBAL_SECTIONS = [
   {
     title: 'Form (avgrens mønsteret)',
@@ -197,7 +200,7 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillHoles', label: 'Former inni former', type: 'select', options: ['each', 'evenodd'], labels: { each: 'Hver form fylles for seg', evenodd: 'Hull blir tomme (annenhver ring)' }, default: 'each', showIf: { fillShow: '!design', fillSource: 'closed' } },
       { key: 'fillMinAreaMm2', label: 'Minste form som fylles (mm²)', type: 'range', min: 0, max: 400, step: 1, default: 4, showIf: { fillShow: '!design', fillSource: ['faces', 'closed'] } },
       { key: 'fillBackground', label: 'Fyll også rommet rundt alt (bakgrunnen)', type: 'checkbox', default: false, showIf: { fillShow: '!design', fillSource: 'faces' } },
-      { key: 'fillFaceResolutionMm', label: 'Nøyaktighet for rommene (grov ← → fin)', reverse: true, type: 'range', min: 0.2, max: 1.5, step: 0.05, default: 0.35, showIf: { fillShow: '!design', fillSource: 'faces' } },
+      { key: 'fillFaceResolutionMm', label: 'Nøyaktighet for rommene (fin ← → grov)', type: 'range', min: 0.2, max: 1.5, step: 0.05, default: 0.35, showIf: { fillShow: '!design', fillSource: 'faces' } },
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
       { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
@@ -211,6 +214,7 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillWaveLenMm', label: 'Bølgelengde (mm)', type: 'range', min: 0.5, max: 60, step: 0.1, default: 5, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillDotSizeMm', label: 'Prikk- eller sirkelstørrelse (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 0.4, showIf: { fillShow: '!design', fillPattern: ['dots', 'circles', 'stipple'] } },
       { key: 'fillTileMm', label: 'Mønsterstørrelse (mm)', type: 'range', min: 2, max: 40, step: 0.5, default: 6, showIf: { fillShow: '!design', fillPattern: TILE_PATTERNS } },
+      { key: 'fillStitchMm', label: 'Lengde på stingene i sashiko (mm, 0 = hele streker)', type: 'range', min: 0, max: 8, step: 0.1, default: 1.5, showIf: (g) => g.fillShow !== 'design' && isSashiko(g.fillPattern) },
       { key: 'fillContourMax', label: 'Antall konturlinjer innover (0 = helt inn)', type: 'range', min: 0, max: 40, step: 1, default: 0, showIf: { fillShow: '!design', fillPattern: 'concentric' }, help: 'Konturlinjene følger formens kant innover, som i «Mal fra bilde». Med for eksempel 3 blir bare kanten markert med tre linjer, og midten står tom.' },
       { key: 'fillInsetMm', label: 'Luft mot kanten (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 0, showIf: { fillShow: '!design' } },
       { type: 'heading', label: 'Tetthet', showIf: { fillShow: '!design' } },
@@ -277,16 +281,38 @@ export const GLOBAL_SECTIONS = [
     ],
   },
   {
-    title: 'Penntype, pensel og maling',
-    about: 'Fortell hva slags penn eller pensel som sitter i plotteren. Med pensel kan plotteren også dyppe i vann og maling underveis.',
+    title: 'Penner og lag',
+    about: 'Alt om pennene på ett sted: hvor brede de er, hvilke farger de har, og hvor langt blekket rekker. Velg bredden først. Hver penn blir et eget lag i filen.',
     params: [
+      { type: 'part', label: 'Pennen', open: true },
       { key: 'penType', label: 'Penntype', type: 'select', options: PEN_TYPE_IDS, labels: PEN_TYPE_LABELS, helpByValue: PEN_TYPE_HELP, default: 'none' },
+      { key: 'penWidthMm', label: 'Pennetykkelse (mm)', type: 'number', min: PEN_WIDTH_MIN, max: PEN_WIDTH_MAX, decimals: 3, quick: [0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1, 2, 5, 10], default: 0.4, help: 'Skriv bredden selv, fra 0,001 til 100 mm med opptil tre desimaler, eller trykk på en vanlig bredde. Gjelder alle pennene som ikke har fått sin egen bredde under «Farge og bredde for hver penn».' },
       { key: 'penTypeAffects', label: 'La pennens egenskaper påvirke designet', type: 'checkbox', default: true, showIf: { penType: '!none' }, help: 'Slå av for å bare få rådene, uten at tegningen endres.' },
       { key: 'penMinStrokeMm', label: 'Fjern strøk kortere enn (mm)', type: 'range', min: 0, max: 5, step: 0.05, default: 0.3, showIf: { penType: '!none', penTypeAffects: true } },
       { key: 'penPasses', label: 'Antall ganger hver linje tegnes', type: 'range', min: 1, max: 5, step: 1, default: 1, showIf: { penType: '!none', penTypeAffects: true }, help: 'To eller tre ganger gir mørkere blyant og sterkere akvarell.' },
       { key: 'penStrokeDirection', label: 'Retning på strøkene', type: 'select', options: ['any', 'down', 'right', 'down-right', 'up'], labels: { any: 'Valgfri (kortest vei)', down: 'Ovenfra og ned', right: 'Fra venstre mot høyre', 'down-right': 'Skrått ned mot høyre', up: 'Nedenfra og opp' }, default: 'any', showIf: { penType: '!none', penTypeAffects: true }, help: 'Pensel og dyppepenn bør trekkes mot deg. Med plotteren foran deg betyr det ofte ovenfra og ned.' },
+      { key: 'allowReverse', advanced: true, label: 'Pennen kan tegne linjer baklengs', type: 'checkbox', default: true, help: 'Slå av for pensel, dyppepenn og skrå penner der retningen på strøket betyr noe.' },
       { key: 'penStartFlourishMm', label: 'Startsløyfe for kulepenn (mm, 0 = av)', type: 'range', min: 0, max: 3, step: 0.1, default: 0, showIf: { penType: 'ballpoint', penTypeAffects: true }, help: 'En bitte liten sirkel der streken starter, så blekket flyter før streken begynner.' },
-      { type: 'heading', label: 'Dypping i vann og maling' },
+      { type: 'part', label: 'Farge og bredde for hver penn' },
+      { key: 'layerCount', label: 'Antall lag', type: 'range', min: 1, max: 6, step: 1, default: 1 },
+      { key: 'singleColor', label: 'Ensfarget design (alle lag samles i én farge)', type: 'checkbox', default: false, help: 'Gjør et design med flere farger om til ett lag med én penn. Fargen velges under «Pennefarger». Slå av for å få fargene og lagene tilbake.' },
+      { key: 'layerDistribution', advanced: true, label: 'Lagfordeling (hvilken penn tegner hva)', type: 'select', options: DISTRIBUTIONS, labels: DISTRIBUTION_LABELS, default: 'generator', showIf: (g) => g.layerCount > 1 },
+      { key: 'monochromePreview', label: 'Vis alle lag i én farge', type: 'checkbox', default: false, previewOnly: true },
+      { type: 'part', label: 'Blekk, fart og prøvestrek' },
+      { key: 'penInkMeters', label: 'Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)', type: 'number', min: 0, max: 100000, decimals: 0, default: 0, previewOnly: true, help: 'Står ofte på pakken eller hos produsenten. Da vises det hvor mye av pennen tegningen bruker, og om du bør ha en ny klar.' },
+      { key: 'layerSpeeds', advanced: true, label: 'Fart per lag (%), for eksempel «1:30, 3:80»', type: 'text', singleLine: true, default: '', help: 'Lagnummer og fart i prosent. Blir lagkoder (+S) i SVG-filen som iDraw/AxiDraw-programmet leser: tregere for tusj og pensel, raskere for kulepenn.' },
+      { key: 'penTestStroke', advanced: true, label: 'Prøvestrek i margen før hvert lag', type: 'checkbox', default: false, help: 'En liten sikksakk i hjørnet før hvert lag, så blekket flyter før motivet begynner. Hold margen der minst 10 mm.' },
+      { key: 'penTestCorner', advanced: true, label: 'Prøvestreken i', type: 'select', options: ['tl', 'tr', 'bl', 'br'], labels: { tl: 'Øvre venstre hjørne', tr: 'Øvre høyre hjørne', bl: 'Nedre venstre hjørne', br: 'Nedre høyre hjørne' }, default: 'tl', showIf: { penTestStroke: true } },
+      { type: 'part', label: 'Luftbevegelser og merker på skjermen' },
+      { key: 'showPenUpTravel', label: 'Vis luftbevegelser (pen-up)', type: 'checkbox', default: false, help: 'Stiplede linjer viser hvor pennen flytter seg uten å tegne. Samme bryter som knappen «⇢ Luft» ved tegningen. Vises bare på skjermen.' },
+      { key: 'showMarginGuide', label: 'Vis marg-guide', type: 'checkbox', default: true },
+      { key: 'showNodes', label: 'Vis noder (punktene linjene består av)', type: 'checkbox', default: false, previewOnly: true, help: 'Grønn = der pennen settes ned, rød = der den løftes, blå = punkter underveis. Vises bare på skjermen.' },
+      { type: 'heading', label: 'Farger på merkene (bare på skjermen)', advanced: true },
+      { key: 'markStartColor', advanced: true, label: 'Der pennen settes ned', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'green', previewOnly: true },
+      { key: 'markEndColor', advanced: true, label: 'Der pennen løftes', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'red', previewOnly: true },
+      { key: 'markNodeColor', advanced: true, label: 'Punkter underveis', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'blue', previewOnly: true },
+      { key: 'markTravelColor', advanced: true, label: 'Luftbevegelser', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'red', previewOnly: true },
+      { type: 'part', label: 'Dypping i vann og maling' },
       { key: 'dipEnabled', label: 'Dypp pennen i kar med maling eller blekk', type: 'checkbox', default: false, help: 'Plotteren kjører til karene ved start av hvert lag og hver gang strekklengden under er brukt opp. Karene står på arket, utenfor tegneområdet.' },
       { key: 'dipEveryMm', label: 'Dypp etter så mye strek (mm)', type: 'range', min: 10, max: 1000, step: 5, default: 120, showIf: { dipEnabled: true }, help: 'Dyppepenn: 40–80 mm. Pensel med akvarell: 100–250 mm. Prøv med et testark først.' },
       { key: 'dipSequence', label: 'Rekkefølge', type: 'select', options: ['paint', 'water-paint', 'rinse-on-layer'], labels: { paint: 'Bare maling eller blekk', 'water-paint': 'Vann, så maling hver gang', 'rinse-on-layer': 'Skyll i vann ved nytt lag, ellers maling' }, default: 'paint', showIf: { dipEnabled: true } },
@@ -310,24 +336,6 @@ export const GLOBAL_SECTIONS = [
       { key: 'paintWetFirst', label: 'Våte flater først (akvarell)', type: 'checkbox', default: false, showIf: { dipEnabled: true }, help: 'Lag med mye maling per flate (vask, fyll, store flater) plottes før tynne detaljer, som i akvarellmaling: vått først, så tørre detaljer til slutt.' },
       { key: 'paintDryMinutes', label: 'Tørketid før hvert lag (minutter, 0 = av)', type: 'range', min: 0, max: 60, step: 1, default: 0, showIf: { dipEnabled: true }, help: 'Plotteren tar pause før hvert lag, og tørketiden står i lagnavnet så den vises i Inkscape og iDraw-programmet.' },
       { key: 'dipGradientSteps', label: 'Blekk-gradering: vanndypp mellom hvert malingsdypp (0 = av)', type: 'range', min: 0, max: 8, step: 1, default: 0, showIf: { dipEnabled: true, dipWater: true }, help: 'Etter malingsdyppet dyppes penselen bare i vann noen ganger, så blekket blir lysere og lysere (fra mørk til lys tone) før neste malingsdypp.' },
-    ],
-  },
-  {
-    title: 'Penn, lag & forhåndsvisning',
-    about: 'Her bestemmes hvor tykk pennen er, hvor mange penner du bruker, og hvilke farger de har. Hver penn blir et eget lag i filen.',
-    params: [
-      { key: 'penWidthMm', label: 'Pennetykkelse (mm)', type: 'select', options: [0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.8, 1.0, 1.5, 2, 3, 5], default: 0.4 },
-      { key: 'layerCount', label: 'Antall lag', type: 'range', min: 1, max: 6, step: 1, default: 1 },
-      { key: 'layerDistribution', advanced: true, label: 'Lagfordeling (hvilken penn tegner hva)', type: 'select', options: DISTRIBUTIONS, labels: DISTRIBUTION_LABELS, default: 'generator', showIf: (g) => g.layerCount > 1 },
-      { key: 'monochromePreview', label: 'Vis alle lag i én farge', type: 'checkbox', default: false, previewOnly: true },
-      { key: 'showMarginGuide', label: 'Vis marg-guide', type: 'checkbox', default: true },
-      { key: 'showPenUpTravel', label: 'Vis luftbevegelser (pen-up)', type: 'checkbox', default: false },
-      { key: 'showNodes', label: 'Vis noder (punktene linjene består av)', type: 'checkbox', default: false, previewOnly: true, help: 'Grønn = der pennen settes ned, rød = der den løftes, blå = punkter underveis. Vises bare på skjermen.' },
-      { type: 'heading', label: 'Farger på merkene (bare på skjermen)', advanced: true },
-      { key: 'markStartColor', advanced: true, label: 'Der pennen settes ned', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'green', previewOnly: true },
-      { key: 'markEndColor', advanced: true, label: 'Der pennen løftes', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'red', previewOnly: true },
-      { key: 'markNodeColor', advanced: true, label: 'Punkter underveis', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'blue', previewOnly: true },
-      { key: 'markTravelColor', advanced: true, label: 'Luftbevegelser', type: 'select', options: MARK_COLOR_KEYS, labels: MARK_COLOR_LABELS, default: 'red', previewOnly: true },
     ],
   },
   {
@@ -413,7 +421,7 @@ export const GLOBAL_SECTIONS = [
     title: 'Flere kopier på arket',
     about: 'Tegner samme motiv flere ganger på ett ark, for eksempel til kort eller klistremerker. Kopiene kan være like, eller litt ulike hver gang.',
     params: [
-      { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: 'Laget for «Natur og kultur». Rutenettet velges av seg selv så lenge kolonner og rader står på 1. Algoritmer uten slike valg får en ny variant i hver kopi.' },
+      { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: 'Laget for «Natur» og «Kultur og håndverk». Rutenettet velges av seg selv så lenge kolonner og rader står på 1. Algoritmer uten slike valg får en ny variant i hver kopi.' },
       { key: 'seriesLabels', label: 'Etikett under hver tegning', type: 'checkbox', default: true, showIf: { series: '!none' } },
       { key: 'seriesLabelMm', label: 'Høyde på etikettene (mm)', type: 'range', min: 1.5, max: 12, step: 0.1, default: 3.5, showIf: (g) => g.series && g.series !== 'none' && g.seriesLabels !== false },
       { key: 'multiUpLayout', label: 'Oppstilling', type: 'select', options: ['grid', 'brick', 'mirror', 'rotate', 'random', 'circle', 'cascade'], labels: { grid: 'Rutenett', brick: 'Forskjøvet (som murstein)', mirror: 'Rutenett, annenhver speilvendt', rotate: 'Rutenett, annenhver rotert', random: 'Tilfeldig spredt', circle: 'I ring', cascade: 'Trapp (diagonalt, mindre og mindre)' }, default: 'grid' },
@@ -443,11 +451,11 @@ export const GLOBAL_SECTIONS = [
       { key: 'dedupeToleranceMm', advanced: true, label: 'Duplikat-toleranse (mm)', type: 'range', min: 0.01, max: 0.5, step: 0.01, default: 0.05, showIf: { enableDeduplication: true } },
       { key: 'enableLineJoining', label: 'Slå sammen linjer', type: 'checkbox', default: true },
       { key: 'joinToleranceMm', advanced: true, label: 'Samle linjer: største mellomrom som lukkes (mm)', type: 'range', min: 0.05, max: 5, step: 0.05, default: 0.15, showIf: { enableLineJoining: true }, help: 'Linjebiter med ender nærmere enn dette, blir én linje. Større tall samler oppdelte linjer (for eksempel fra vektorisering), men kan binde sammen linjer som skulle vært adskilt.' },
-      { key: 'penLiftMode', label: 'Linjer som henger sammen', type: 'select', options: ['ends', 'network', 'network-cross'], labels: { ends: 'Slå sammen der endene møtes', network: 'Tegn i ett strøk gjennom knutepunkter (også T-kryss)', 'network-cross': 'Tegn i ett strøk, også gjennom kryss' }, default: 'ends', showIf: { enableLineJoining: true },
-        helpByValue: { ends: 'Linjer som slutter der en annen begynner, tegnes uten løft. Rask og trygg.', network: 'Linjer som berører hverandre blir et nett, og pennen følger linjene gjennom møtepunktene. Gir mye færre løft i mønstre som rutenett, Truchet, labyrinter og trær.', 'network-cross': 'Som over, men pennen kan også svinge der linjer krysser. Færrest løft. Kan ta litt lenger tid å beregne.' } },
+      { key: 'penLiftMode', label: 'Linjer som henger sammen', type: 'select', options: ['ends', 'network', 'network-cross', 'one-line'], labels: { ends: 'Slå sammen der endene møtes', network: 'Tegn i ett strøk gjennom knutepunkter (også T-kryss)', 'network-cross': 'Tegn i ett strøk, også gjennom kryss', 'one-line': 'Én lang linje av alt som berører hverandre' }, default: 'ends', showIf: { enableLineJoining: true },
+        helpByValue: { ends: 'Linjer som slutter der en annen begynner, tegnes uten løft. Rask og trygg.', network: 'Linjer som berører hverandre blir et nett, og pennen følger linjene gjennom møtepunktene. Gir mye færre løft i mønstre som rutenett, Truchet, labyrinter og trær.', 'network-cross': 'Som over, men pennen kan også svinge der linjer krysser. Færre løft. Kan ta litt lenger tid å beregne.', 'one-line': 'Alt som henger sammen eller berører hverandre, tegnes uten å løfte pennen. Der det trengs, går pennen tilbake over en strek som allerede er tegnet, så den streken kan bli litt mørkere. Deler som ikke berører noe, får hver sin linje.' } },
+      { key: 'mergeSameColor', label: 'Lag med samme farge', type: 'select', options: ['auto', 'on', 'off'], labels: { auto: 'Samles når «Én lang linje» er valgt', on: 'Samles alltid til ett lag', off: 'Beholdes hver for seg' }, default: 'auto', help: 'Når lag med samme farge samles, kan linjene henge sammen på tvers av lagene, og de plottes med samme penn uten stopp mellom.' },
       { key: 'enablePathSorting', label: 'Sorter rekkefølgen (kortest vei mellom linjene)', type: 'checkbox', default: true, help: 'Skjer automatisk. Plotteren tar nærmeste linje hver gang, så pennen flyttes kortest mulig i luften.' },
       { key: 'sortQuality', label: 'Sortering', type: 'select', options: ['nearest', 'better'], labels: { nearest: 'Rask (nærmeste nabo)', better: 'Grundigere (2-opt, kortere luftvei)' }, default: 'nearest', showIf: { enablePathSorting: true } },
-      { key: 'allowReverse', advanced: true, label: 'Pennen kan tegne linjer baklengs', type: 'checkbox', default: true, help: 'Slå av for pensel, dyppepenn og skrå penner der retningen på strøket betyr noe.' },
       { key: 'strokeDirection', advanced: true, label: 'Samme retning på alle strekene', type: 'select', options: ['any', 'right', 'left', 'down', 'up', 'down-right'], labels: { any: 'Valgfri (kortest vei)', right: 'Fra venstre mot høyre', left: 'Fra høyre mot venstre', down: 'Ovenfra og ned', up: 'Nedenfra og opp', 'down-right': 'Skrått ned mot høyre' }, default: 'any', help: 'Kulepenn og fineliner gir ofte jevnere blekk og likere skravering når alle strekene går samme vei. Pennen løftes da litt oftere, så plottet tar noe lenger tid. Penntypens egen retning gjelder først, hvis den er valgt.' },
       { key: 'penDownGapMm', advanced: true, label: 'Hopp over små mellomrom uten løft (mm, 0 = av)', type: 'range', min: 0, max: 5, step: 0.05, default: 0, help: 'Korte hopp tegnes som en liten strek i stedet for et løft. Sparer tid i tette mønstre, men streken synes.' },
       { key: 'nodeReduce', label: 'Færre noder', type: 'select', options: ['exact', 'percent', 'simplify', 'off'], labels: { exact: 'Uten å endre formen', percent: 'Glidebryter, små detaljer beskyttes', simplify: 'Forenkle med fast grense i mm (formen endres)', off: 'Av (behold alle punkter)' }, default: 'exact',
@@ -458,9 +466,6 @@ export const GLOBAL_SECTIONS = [
       { key: 'nodeSimplifyMm', label: 'Hvor mye formen kan endres (mm)', type: 'range', min: 0.05, max: 10, step: 0.05, default: 0.5, showIf: { nodeReduce: 'simplify' }, help: 'Største avstand en linje kan flytte seg. Lite tall = nesten lik, stort tall = grove, kantete former.' },
       { key: 'plotSpeedMmPerSec', label: 'Plottehastighet (mm/s)', type: 'range', min: 10, max: 150, step: 1, default: 50, help: 'Brukes til å anslå tiden. Selve hastigheten stilles i Inkscape (iDraw-utvidelsen).' },
       { key: 'splitPlotMinutes', label: 'Del opp lange plott: høyst minutter per fil (0 = av)', type: 'range', min: 0, max: 120, step: 5, default: 0, help: 'SVG-nedlastingen blir en zip med flere filer som plottes etter hverandre på samme ark. Mellom filene kan pennen sjekkes, blekket fylles og papiret kontrolleres. Filene har samme størrelse og lag, så alt havner på riktig sted.' },
-      { key: 'layerSpeeds', advanced: true, label: 'Fart per lag (%), for eksempel «1:30, 3:80»', type: 'text', singleLine: true, default: '', help: 'Lagnummer og fart i prosent. Blir lagkoder (+S) i SVG-filen som iDraw/AxiDraw-programmet leser: tregere for tusj og pensel, raskere for kulepenn.' },
-      { key: 'penTestStroke', advanced: true, label: 'Prøvestrek i margen før hvert lag', type: 'checkbox', default: false, help: 'En liten sikksakk i hjørnet før hvert lag, så blekket flyter før motivet begynner. Hold margen der minst 10 mm.' },
-      { key: 'penTestCorner', advanced: true, label: 'Prøvestreken i', type: 'select', options: ['tl', 'tr', 'bl', 'br'], labels: { tl: 'Øvre venstre hjørne', tr: 'Øvre høyre hjørne', bl: 'Nedre venstre hjørne', br: 'Nedre høyre hjørne' }, default: 'tl', showIf: { penTestStroke: true } },
       { key: 'resumePct', advanced: true, label: 'Gjenoppta et avbrutt plott: start ved (% av strekene)', type: 'range', min: 0, max: 99, step: 0.5, default: 0, help: 'Fjerner det som allerede er tegnet, i samme rekkefølge som plotteren tegner. Se hvor langt plottet kom, og sett prosenten litt lavere. Husk å sette den tilbake til 0 etterpå.' },
     ],
   },
@@ -595,6 +600,7 @@ export const PREVIEW_ONLY_KEYS = new Set([
   'markNodeColor',
   'markTravelColor',
   'penWidthMm',
+  'penInkMeters',
   'paperBackground',
   'showMarginGuide',
   'showPenUpTravel',
@@ -617,5 +623,6 @@ export function defaultGlobals() {
   for (const def of IMAGE_SECTION.params) out[def.key] = def.default;
   for (const def of MAP_SECTION.params) if (def.key) out[def.key] = def.default;
   out.seed = 48291;
+  out.singleColorHex = '#111111'; // fargen til «Ensfarget design»
   return out;
 }

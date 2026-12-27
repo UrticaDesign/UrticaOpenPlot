@@ -30,7 +30,7 @@ export const meta = {
     { key: 'land', label: 'Land', type: 'select', options: ['blank', 'hatch', 'contours'], labels: { blank: 'Tomt (bare strandlinje)', hatch: 'Skravert', contours: 'Høydekoter' }, default: 'hatch' },
     { key: 'compass', label: 'Kompassrose', type: 'select', options: ['none', 'simple', 'full'], labels: { none: 'Ingen', simple: 'Enkel (nordpil og ring)', full: 'Full (360°-skala)' }, default: 'full' },
     { key: 'compassMm', label: 'Kompassrose: diameter (mm)', type: 'range', min: 20, max: 120, step: 1, default: 50, showIf: (p) => p.compass !== 'none' },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
     { key: 'smoothing', label: 'Utjevning', type: 'range', min: 0, max: 3, step: 1, default: 2 },
   ],
 };
@@ -107,7 +107,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
 
   const sea = (x, y) => sampleAt(grid, x, y) < 0.2;
   const shallow = [];
-  if (p.shallowM > 0) shallow.push(...hatchArea(b, 0, p.shallowSpacingMm ?? 1.2, (x, y) => { const v = sampleAt(grid, x, y); return v < 0 && v > -p.shallowM; }));
+  if (p.shallowM > 0) shallow.push(...hatchArea(b, 0, p.shallowSpacingMm ?? 1.2, (x, y) => { const v = sampleAt(grid, x, y); return v < -0.3 && v > -p.shallowM; }));
 
   // Dybdetall på et rutenett med litt tilfeldighet, bare i sjøen og ikke oppå tallene på kurvene
   const sound = [];

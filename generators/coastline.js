@@ -24,7 +24,7 @@ export const meta = {
     { key: 'hatchSpacingMm', label: 'Skraveringsavstand (mm)', type: 'range', min: 0.8, max: 4, step: 0.1, default: 1.5, showIf: (p) => p.hatchLand || p.hatchWater },
     { key: 'hatchAngleDeg', label: 'Skraveringsvinkel (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: (p) => p.hatchLand || p.hatchWater },
     { key: 'minIslandAreaMm2', label: 'Fjern øyer mindre enn (mm²)', type: 'range', min: 0, max: 20, step: 0.5, default: 1.5 },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.5 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.5 },
     { key: 'includeLakes', label: 'Innsjøer fra OSM (når kartdata har det)', type: 'checkbox', default: true },
   ],
 };
@@ -86,7 +86,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
     })
     .flatMap(smoothAll);
   const layers = [{ layerIndex: 0, color: '#000000', name: 'Kystlinje', polylines: coast }];
-  const lakes = p.includeLakes ? map.project(['water', 'coastline']) : [];
+  const lakes = p.includeLakes ? map.project(map.knownCoast ? ['water'] : ['water', 'coastline']) : [];
   if (lakes.length) layers[0].polylines.push(...lakes);
 
   // Bølger: koter i avstandsfeltet ut fra land

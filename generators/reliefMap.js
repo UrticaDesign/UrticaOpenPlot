@@ -26,7 +26,7 @@ export const meta = {
     { key: 'shadeLevels', label: 'Skyggelag', type: 'range', min: 1, max: 4, step: 1, default: 3, showIf: (p) => p.style === 'shade' || p.style === 'both' },
     { key: 'hachureLengthMm', label: 'Lengste bakkestrek (mm)', type: 'range', min: 0.5, max: 8, step: 0.1, default: 2.5, showIf: (p) => p.style === 'hachures' || p.style === 'both' },
     { key: 'showCoast', label: 'Strandlinje', type: 'checkbox', default: true },
-    { key: 'gridResolutionMm', label: 'Detalj (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
+    { key: 'gridResolutionMm', label: 'Detalj (fin ← → grov; mm per rute)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.6 },
     { key: 'smoothing', label: 'Utjevning', type: 'range', min: 0, max: 3, step: 1, default: 2 },
   ],
 };
@@ -40,8 +40,14 @@ export function generate({ boundsMm: b, params: p, mapData: map, rng, progress }
   let hi = 0;
   for (const v of landGrid.data) if (v > hi) hi = v;
   const exa = p.exaggeration > 0 ? p.exaggeration : hi > 600 ? 0.8 : hi > 250 ? 1.5 : 4;
-  const mpm = (map.view?.metersPerMm ?? 10) / exa;
-  const grad = gradients(landGrid, mpm);
+  const base = map.view?.metersPerMm ?? 10;
+  let grad = gradients(landGrid, base / exa);
+  if (!(p.exaggeration > 0)) {
+    // Svært flatt land (Læsø, Samsø, København): hev høydene til de bratteste bakkene faktisk vises
+    const steep = Array.from(grad.slope).filter((s, k) => grid.data[k] > 0.2 && s > 0).sort((a, c) => a - c);
+    const top = steep.length ? steep[Math.floor(steep.length * 0.9)] : 0;
+    if (top > 0 && top < 8) grad = gradients(landGrid, base / exa / Math.min(40, Math.tan((14 * Math.PI) / 180) / Math.tan((top * Math.PI) / 180)));
+  }
   const cellAt = (x, y) => {
     const i = Math.max(0, Math.min(grid.cols - 1, Math.floor((x - grid.x0) / grid.cellMm)));
     const j = Math.max(0, Math.min(grid.rows - 1, Math.floor((y - grid.y0) / grid.cellMm)));

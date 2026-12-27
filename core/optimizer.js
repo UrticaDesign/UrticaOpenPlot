@@ -4,6 +4,7 @@
 
 import { SpatialHash } from './spatialHash.js';
 import { routeNetwork, improveOrder, bridgeGaps } from './penRoute.js';
+import { oneLineOn, routeOneLine } from './oneLine.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -175,13 +176,24 @@ export function optimizeLayers(layers, opts = {}) {
   const mode = opts.penLiftMode || 'ends';
   return layers.map((layer) => {
     let pls = cleanPolylines(layer.polylines);
+    let oneLine = null;
     // Lag der linjen med vilje går tilbake over seg selv (Sammenhengende skisse), skal ikke deles opp
     if (opts.enableDeduplication && !layer.keepRetrace) pls = dedupePolylines(pls, opts.dedupeToleranceMm ?? 0.05);
     // Fast strekretning: snu bitene etter at duplikatene er fjernet (de kan ha blitt delt opp)
     if (opts.strokeDir && opts.strokeDir !== 'any') pls = pls.map((pl) => orientPolyline(pl, opts.strokeDir));
     if (opts.enableLineJoining) {
       // Nettverk-ruting snur linjer, så den brukes bare når snuing er lov
-      if (allowReverse && (mode === 'network' || mode === 'network-cross')) {
+      if (allowReverse && oneLineOn(opts) && !layer.screenOnly) {
+        // Én lang linje: alt som berører hverandre i laget, i ett strøk
+        const joined = joinPolylines(pls, opts.joinToleranceMm ?? 0.1);
+        if (joined.length > 1) {
+          // Linjer som går tilbake over seg selv, ryddes først; ruten legger selv til det som trengs
+          const r = routeOneLine(layer.keepRetrace && opts.enableDeduplication ? dedupePolylines(pls, opts.dedupeToleranceMm ?? 0.05) : pls, { toleranceMm: opts.joinToleranceMm ?? 0.1 });
+          pls = r.polylines;
+          oneLine = { before: joined.length, retraceMm: r.retraceMm };
+        } else pls = joined;
+        oneLine ||= { before: joined.length, retraceMm: 0 };
+      } else if (allowReverse && (mode === 'network' || mode === 'network-cross')) {
         pls = joinPolylines(pls, opts.joinToleranceMm ?? 0.1);
         pls = routeNetwork(pls, { toleranceMm: opts.joinToleranceMm ?? 0.1, crossings: mode === 'network-cross' });
       } else if (allowReverse) pls = joinPolylines(pls, opts.joinToleranceMm ?? 0.1);
@@ -200,7 +212,7 @@ export function optimizeLayers(layers, opts = {}) {
     else if (nr === 'simplify') pls = pls.map((pl) => reduceNodes(pl, Math.max(0.01, opts.nodeSimplifyMm ?? 0.5)));
     if ((opts.penDownGapMm ?? 0) > 0) pls = bridgeGaps(pls, opts.penDownGapMm);
     if (pls.length) pos = pls[pls.length - 1][pls[pls.length - 1].length - 1];
-    return { ...layer, polylines: pls };
+    return oneLine ? { ...layer, polylines: pls, oneLine } : { ...layer, polylines: pls };
   });
 }
 
