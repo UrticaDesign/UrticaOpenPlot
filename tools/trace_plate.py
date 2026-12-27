@@ -237,12 +237,13 @@ def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0):
     return strokes, [find(k) for k in range(n)], joins, near
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False):
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None):
     """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
     forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120, `thick` rundt 25 og dobbel `snap` og `gap`.
     Tette skraveringer (kobberstikk) trenger streng `cone` og `proof`, ellers hektes nabostreker sammen i endene.
     Med `groups` gis også gruppen hver strek hører til (streker som møtes, er i samme gruppe), og forbindelsene
-    mellom løse ender og nærmeste strek: se meet()."""
+    mellom løse ender og nærmeste strek: se meet(). `extra` er ferdige streker som skal med (rette kalknåler funnet for seg),
+    og `drop(strek)` sier hvilke sporede streker de erstatter."""
     ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
@@ -261,7 +262,9 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
             sm[2:-2, 0] = np.convolve(arr[:, 0], k, 'valid')
             sm[2:-2, 1] = np.convolve(arr[:, 1], k, 'valid')
             arr = sm
-        out.append((length, measure.approximate_polygon(arr, tol)))
+        if drop is None or not drop(arr):
+            out.append((length, measure.approximate_polygon(arr, tol)))
+    out += [(float(np.hypot(*np.diff(e, axis=0).T).sum()), np.asarray(e, float)) for e in extra]
     out.sort(key=lambda t: -t[0])
     strokes, group, joins, near = meet([s for _, s in out], ink_hat(rgb, light, size, blur), low, snap, gap, cone, proof, far)
     strokes = [np.round(s).astype(int) for s in strokes]

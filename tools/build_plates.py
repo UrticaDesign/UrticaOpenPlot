@@ -7,7 +7,8 @@ Internet Archive (samme skann som Biodiversity Heritage Library) til en mappe, �
 
 Bruk:  python3 tools/build_plates.py <mappe med skann> [id ...]
 """
-import json, os, sys
+import json
+import math, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -24,6 +25,8 @@ IIIF = 'https://iiif.archive.org/iiif/3/{}%24{}/full/max/0/default.jpg'  # (Inte
 # mask='ink': motivet finnes der strekene ligger tett (til plansjer der papiret er for ujevnt i fargen til å skilles fra fisken)
 # shade: lagre også de svake skyggene (tone), til skravering i eget lag
 # skip: rektangler i skannet som ikke hører til motivet
+# needles: kalknåler (bare Globigerina). Verdien er skallets kuler (x, y, radius) i utsnittet; utenfor dem tegnes bare
+#   de rette nålene som skannet viser, se needles().
 # crop: utsnitt i skannet · rays: også lyse, tynne streker utenfor motivet (kalknåler)
 PLATES = {
     'megalops': dict(source='bloch-403', scan=('DMarcusElieserBplatBlocB', 164), kind='engraving', crop=(180, 738, 4003, 2278), low=22, high=36, size=13),
@@ -33,7 +36,8 @@ PLATES = {
     # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
     'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True),
     'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True),
-    'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900),
+    'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900,
+                        needles=[(710, 700, 330), (510, 260, 190), (910, 250, 190)]),
     'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 4020), shade=True),
 }
 
@@ -80,7 +84,18 @@ def build_key(pid, cfg, scans, root):
         near = (xx - cx) ** 2 + (yy - cy) ** 2 < r * r
     else:
         near = ndi.binary_dilation(key_mask(rgb, *t), iterations=14)
-    lines, groups, joins, loose = trace(rgb, False, *t, near, far=80, shortest=cfg.get('shortest', 24), tol=1.2, speck=160, blur=1.6, thick=25, snap=6, gap=cfg.get('gap', 32), cone=0.5, proof=0.5, groups=True)
+    extra, drop = [], None
+    if cfg.get('needles'):
+        balls = [(2 * x, 2 * y, 2 * r) for x, y, r in cfg['needles']]
+        outside = lambda p: all((p[0] - x) ** 2 + (p[1] - y) ** 2 > (r + 12) ** 2 for x, y, r in balls)
+        drop = lambda arr: all(outside(p) for p in arr)
+        for x0, y0, x1, y1 in needles(small):
+            # nålen klippes til sirkelen rundt motivet
+            pts = [(2 * (x0 + (x1 - x0) * i / 200), 2 * (y0 + (y1 - y0) * i / 200)) for i in range(201)]
+            pts = [p for p in pts if near[min(rgb.height - 1, int(p[1])), min(rgb.width - 1, int(p[0]))]]
+            if len(pts) > 20:
+                extra.append(np.array([pts[0], pts[-1]], float))
+    lines, groups, joins, loose = trace(rgb, False, *t, near, far=80, shortest=cfg.get('shortest', 24), tol=1.2, speck=160, blur=1.6, thick=25, snap=6, gap=cfg.get('gap', 32), cone=0.5, proof=0.5, groups=True, extra=extra, drop=drop)
     rays = []
     region = near if cfg.get('circle') else ndi.binary_erosion(near, iterations=14)
     if cfg.get('shade'):
@@ -92,6 +107,61 @@ def build_key(pid, cfg, scans, root):
         if inside.sum() > 0.6 * region.sum():
             region = inside
     write(pid, cfg, root, rgb, small, [], lines, rays, groups, joins, loose, tone_grid(rgb, region, 21) if cfg.get('shade') else None)
+
+
+def needles(rgb, least=60):
+    """Kalknålene på Globigerina (Urtica 27. des.: strekene skal møtes, og bare der skannet støtter det). Nålene er
+    rette: lyse streker mot den grå bunnen og noen få mørke. Vanlig sporing deler dem i biter. Her finnes rette stykker
+    i skannet, og hvert stykke forlenges bare så langt skannet viser streken (høyst 4 bildepunkter uten). Stykker på
+    samme linje slås sammen. Gir [(x0, y0, x1, y1)] i utsnittets bildepunkter."""
+    from skimage import transform
+    g = ndi.gaussian_filter(np.asarray(rgb).astype(np.float32).mean(axis=2), 1.0)
+    h, w = g.shape
+
+    def find(resp, high, low):
+        sk = morphology.skeletonize(morphology.remove_small_objects(resp > high, max_size=11))
+        soft = ndi.gaussian_filter(resp, 0.7)
+        found = []
+        for (x0, y0), (x1, y1) in transform.probabilistic_hough_line(sk, threshold=20, line_length=least, line_gap=5, theta=np.linspace(-np.pi / 2, np.pi / 2, 720, endpoint=False), rng=1):
+            length = math.hypot(x1 - x0, y1 - y0)
+            ux, uy = (x1 - x0) / length, (y1 - y0) / length
+
+            def walk(px, py, dx, dy):
+                miss, last, step = 0, (px, py), 0
+                while miss <= 4:
+                    step += 1
+                    x, y = px + dx * step, py + dy * step
+                    if not (2 <= x < w - 2 and 2 <= y < h - 2):
+                        break
+                    if max(soft[int(round(y - ux * o)), int(round(x + uy * o))] for o in (-1, 0, 1)) >= low:
+                        miss, last = 0, (x, y)
+                    else:
+                        miss += 1
+                return last
+            found.append((*walk(x0, y0, -ux, -uy), *walk(x1, y1, ux, uy)))
+        return found
+
+    rays = []
+    both = find(ndi.white_tophat(g, size=11), 26, 17) + find(ndi.black_tophat(g, size=11), 50, 30)
+    for s in sorted(both, key=lambda s: -math.hypot(s[2] - s[0], s[3] - s[1])):
+        length = math.hypot(s[2] - s[0], s[3] - s[1])
+        ux, uy = (s[2] - s[0]) / length, (s[3] - s[1]) / length
+        same = False
+        for k in rays:
+            lk = math.hypot(k[2] - k[0], k[3] - k[1])
+            kx, ky = (k[2] - k[0]) / lk, (k[3] - k[1]) / lk
+            if abs(ux * ky - uy * kx) > 0.05:
+                continue
+            on = 0
+            for px, py in ((s[0], s[1]), (s[2], s[3]), ((s[0] + s[2]) / 2, (s[1] + s[3]) / 2)):
+                if abs((px - k[0]) * ky - (py - k[1]) * kx) < 4.5 and -4 <= (px - k[0]) * kx + (py - k[1]) * ky <= lk + 4:
+                    on += 1
+            if on >= 2:
+                same = True
+                break
+        if not same:
+            rays.append(s)
+    return rays
 
 
 def tone_grid(rgb, region, size, across=240):
