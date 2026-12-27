@@ -34,7 +34,8 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 - **Bilde til tegning:** last opp et foto eller en tegning. Knappen «Foreslå innstillinger» tilpasser
   algoritmen til bildet.
 - **Felles verktøy for alle algoritmer:** former og maler, fyll og skravering, forstyrrelser og avrundede
-  hjørner, rammer og registreringsmerker, signatur, flere kopier på ett ark, utstillingsoppsett,
+  hjørner, rammer og registreringsmerker, signatur, flere kopier på ett ark (også gradvis
+  mindre, dreid eller endret, i spiral eller inni hverandre), utstillingsoppsett,
   harmoniske proporsjoner (det gylne snitt og 12 andre regler) og fargehjelp.
 - **Skrift og brev:** énstreksskrifter for plotter, hvilken som helst skriftfil (TTF, OTF, WOFF) med kant
   rundt bokstavene og fyll etter valg, egen håndskrift som du tegner selv (enkeltbokstaver eller

@@ -323,6 +323,9 @@ export const ENGINE_CREDITS = [
 /** Designlære: harmoniske proporsjoner og farger. */
 export const DESIGN_CREDITS = [
   ['Inspirasjon: Plot Lab av Lenka Planietová (flere generatorer i samme tegning, hvert lag plassert for seg)', 'https://plotlab.studio/about'],
+  ['Inspirasjon: Sandify av bidragsyterne på GitHub (MIT), gradvis gjentakelse av en tegning. Koden her er egen.', 'https://github.com/jeffeb3/sandify'],
+  ['Inspirasjon: Urpflanze av Gennaro Bosone (GPL-3.0), gradvis gjentakelse av en tegning. Koden her er egen.', 'https://github.com/genbs/urpflanze'],
+  ['Inspirasjon: SuperformulaSVG av Jason Webb, prøveark med mange varianter. Koden her er egen.', 'https://github.com/jasonwebb/SuperformulaSVG'],
   ['Inspirasjon: Plotcaster av Click Clack Labs (puslespill, kalender, Marlin- og Klipper-G-code)', 'https://www.plotcaster.com'],
   ['Det gylne snitt (Euklid: «Elementer», bok VI)', W('Golden_ratio')],
   ['Fibonacci-tallene (Leonardo av Pisa, «Liber Abaci», 1202)', W('Fibonacci_sequence')],

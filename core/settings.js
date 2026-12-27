@@ -9,6 +9,7 @@ import { FRAME_STYLES, FRAME_STYLE_LABELS, REG_STYLES, REG_STYLE_LABELS } from '
 import { DEFAULT_FILENAME_TEMPLATE, FILENAME_PRESETS, FILENAME_PRESET_LABELS } from './svgExporter.js';
 import { SYMMETRY_MODES, SYMMETRY_LABELS } from './symmetry.js';
 import { FILL_PATTERNS, FILL_LABELS, TILE_PATTERNS } from './fillEngine.js';
+import { INWARD } from './gradualCopies.js';
 import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
@@ -29,6 +30,9 @@ const MARK_COLOR_LABELS = { green: 'Grønn', red: 'Rød', blue: 'Blå', orange: 
 
 const KNOT_SOURCE_HELP = 'Gjelder bare «Keltiske knuter og flettverk». Andre mønstre får ikke fyll med dette valget.';
 const OWN_SOURCE_HELP = 'Mønstre som har sitt eget fyll, for eksempel Truchet, Schotter, Mondrian, Voronoi, Low poly og sirkelpakking. Mønster, avstand og vinkel er de samme innstillingene som i panelet for mønsteret, og resten av valgene her legges oppå. Hvilket lag fyllet får, velges i panelet for mønsteret.';
+
+/** Er det flere kopier på arket? */
+const manyCopies = (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || (!!g.multiUpLayout && ['random', 'circle', 'cascade', ...INWARD].includes(g.multiUpLayout)) || (!!g.series && g.series !== 'none');
 
 export const GLOBAL_SECTIONS = [
   {
@@ -340,20 +344,34 @@ export const GLOBAL_SECTIONS = [
   {
     title: 'Flere kopier på arket',
     params: [
-      { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: 'Laget for «Natur og kultur». Rutenettet velges av seg selv så lenge kolonner og rader står på 1. Algoritmer uten slike valg får en ny variant i hver kopi.' },
+      { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'change', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', change: 'En innstilling som endres gradvis', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: '«En innstilling som endres gradvis» passer til alle verktøy. De andre er laget for «Natur og kultur», og andre verktøy får da en ny variant i hver kopi. Rutenettet velges av seg selv så lenge kolonner og rader står på 1.' },
+      { key: 'seriesKeyA', label: 'Innstilling som endres', type: 'select', options: ['auto'], labels: { auto: 'Velges av seg selv' }, default: 'auto', dynamic: 'ranges', showIf: { series: 'change' }, help: 'Alle tallene i verktøyet kan velges. Etiketten under hver tegning viser verdien, så den er lett å finne igjen.' },
+      { key: 'seriesFromA', label: 'Første kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 10, showIf: { series: 'change' } },
+      { key: 'seriesToA', label: 'Siste kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 90, showIf: { series: 'change' } },
+      { key: 'seriesKeyB', label: 'Enda en innstilling som endres', type: 'select', options: ['none'], labels: { none: 'Ingen' }, default: 'none', dynamic: 'ranges', showIf: { series: 'change' }, help: 'I et rutenett endres den første bortover og denne nedover, så arket viser alle blandingene. Ellers endres begge samtidig.' },
+      { key: 'seriesFromB', label: 'Den andre: første kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 10, showIf: { series: 'change', seriesKeyB: '!none' } },
+      { key: 'seriesToB', label: 'Den andre: siste kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 90, showIf: { series: 'change', seriesKeyB: '!none' } },
       { key: 'seriesLabels', label: 'Etikett under hver tegning', type: 'checkbox', default: true, showIf: { series: '!none' } },
       { key: 'seriesLabelMm', label: 'Høyde på etikettene (mm)', type: 'range', min: 1.5, max: 12, step: 0.1, default: 3.5, showIf: (g) => g.series && g.series !== 'none' && g.seriesLabels !== false },
-      { key: 'multiUpLayout', label: 'Oppstilling', type: 'select', options: ['grid', 'brick', 'mirror', 'rotate', 'random', 'circle', 'cascade'], labels: { grid: 'Rutenett', brick: 'Forskjøvet (som murstein)', mirror: 'Rutenett, annenhver speilvendt', rotate: 'Rutenett, annenhver rotert', random: 'Tilfeldig spredt', circle: 'I ring', cascade: 'Trapp (diagonalt, mindre og mindre)' }, default: 'grid' },
-      { key: 'multiUpCols', label: 'Kolonner (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1 },
-      { key: 'multiUpRows', label: 'Rader (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1 },
-      { key: 'multiUpCount', label: 'Antall kopier', type: 'range', min: 1, max: 60, step: 1, default: 6, showIf: { multiUpLayout: ['random', 'circle', 'cascade'] } },
+      { key: 'multiUpLayout', label: 'Oppstilling', type: 'select', options: ['grid', 'brick', 'mirror', 'rotate', 'random', 'circle', 'cascade', 'spiral', 'nested'], labels: { spiral: 'Spiral inn mot midten', nested: 'Inni hverandre', grid: 'Rutenett', brick: 'Forskjøvet (som murstein)', mirror: 'Rutenett, annenhver speilvendt', rotate: 'Rutenett, annenhver rotert', random: 'Tilfeldig spredt', circle: 'I ring', cascade: 'Trapp (diagonalt, mindre og mindre)' }, default: 'grid' },
+      { key: 'multiUpCols', label: 'Kolonner (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1, showIf: (g) => !INWARD.includes(g.multiUpLayout) },
+      { key: 'multiUpRows', label: 'Rader (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1, showIf: (g) => !INWARD.includes(g.multiUpLayout) },
+      { key: 'multiUpCount', label: 'Antall kopier', type: 'range', min: 1, max: 60, step: 1, default: 6, showIf: { multiUpLayout: ['random', 'circle', 'cascade', 'spiral', 'nested'] } },
       { key: 'multiUpScaleJitter', label: 'Variasjon i størrelse', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0.3, showIf: { multiUpLayout: ['random', 'cascade'] } },
       { key: 'multiUpRotJitterDeg', label: 'Variasjon i rotasjon (°)', type: 'range', min: 0, max: 180, step: 1, default: 20, showIf: { multiUpLayout: 'random' } },
       { key: 'multiUpOverlap', label: 'Kopiene kan overlappe', type: 'checkbox', default: false, showIf: { multiUpLayout: 'random' } },
-      { key: 'multiUpRotateCopies', label: 'Vend kopiene mot midten', type: 'checkbox', default: true, showIf: { multiUpLayout: 'circle' } },
-      { key: 'multiUpGapMm', label: 'Mellomrom (mm)', type: 'range', min: 0, max: 40, step: 0.5, default: 6, showIf: (g) => g.multiUpCols > 1 || g.multiUpRows > 1 },
-      { key: 'multiUpVariants', label: 'Ny variant i hver kopi (ny seed)', type: 'checkbox', default: false, showIf: (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || ['random', 'circle', 'cascade'].includes(g.multiUpLayout) },
+      { key: 'multiUpRotateCopies', label: 'Vend kopiene mot midten', type: 'checkbox', default: true, showIf: { multiUpLayout: ['circle', 'spiral'] } },
+      { key: 'multiUpGapMm', label: 'Mellomrom (mm)', type: 'range', min: 0, max: 40, step: 0.5, default: 6, showIf: (g) => !INWARD.includes(g.multiUpLayout) && (g.multiUpCols > 1 || g.multiUpRows > 1) },
+      { key: 'multiUpVariants', label: 'Ny variant i hver kopi (ny seed)', type: 'checkbox', default: false, showIf: (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || ['random', 'circle', 'cascade', 'spiral', 'nested'].includes(g.multiUpLayout) },
       { key: 'cutMarks', label: 'Skjæremerker (eget lag)', type: 'checkbox', default: true, showIf: (g) => (g.multiUpCols > 1 || g.multiUpRows > 1) && (g.multiUpLayout || 'grid') === 'grid' },
+      { type: 'heading', label: 'Litt etter litt' },
+      { key: 'multiUpInnerPct', label: 'Størrelse på den innerste kopien (%)', type: 'range', min: 2, max: 100, step: 1, default: 15, showIf: { multiUpLayout: INWARD } },
+      { key: 'multiUpTurns', label: 'Runder i spiralen', type: 'range', min: 0.25, max: 8, step: 0.05, default: 2, showIf: { multiUpLayout: 'spiral' } },
+      { key: 'multiUpOpen', label: 'Hver kopi ligger i en åpning i den forrige', type: 'checkbox', default: true, showIf: { multiUpLayout: 'nested' }, help: 'Uten åpningen tegnes kopiene oppå hverandre.' },
+      { key: 'multiUpOpenMm', label: 'Luft rundt åpningen (mm)', type: 'range', min: 0, max: 20, step: 0.1, default: 1.5, showIf: { multiUpLayout: 'nested', multiUpOpen: true } },
+      { key: 'multiUpLastPct', label: 'Størrelse på den siste kopien (%)', type: 'range', min: 5, max: 100, step: 1, default: 100, showIf: (g) => manyCopies(g) && !INWARD.includes(g.multiUpLayout) },
+      { key: 'multiUpTurnDeg', label: 'Den siste kopien er dreid (°)', type: 'range', min: -720, max: 720, step: 1, default: 0, showIf: manyCopies, help: 'Kopiene imellom dreies litt mer for hver gang. En dreid kopi krympes når den ellers ville gått ut av ruten sin.' },
+      { key: 'multiUpDirection', label: 'Endringen går', type: 'select', options: ['order', 'cols', 'rows', 'center'], labels: { order: 'Fra kopi til kopi', cols: 'Fra venstre til høyre', rows: 'Ovenfra og ned', center: 'Fra midten og ut' }, default: 'order', showIf: (g) => manyCopies(g) && !INWARD.includes(g.multiUpLayout) && ((g.multiUpLastPct ?? 100) < 100 || !!g.multiUpTurnDeg || g.series === 'change') },
       { type: 'heading', label: 'Fliser som passer sammen' },
       { key: 'tileMode', label: 'Lag en flis', type: 'select', options: ['none', 'auto', 'mirror'], labels: { none: 'Nei', auto: 'Ja, uten synlig skjøt der det går, ellers speilet', mirror: 'Ja, alltid speilet' }, default: 'none', help: 'En flis kan legges side om side så mange ganger du vil, og linjene møtes over kantene. Leire, granitt og rullestein fortsetter på den motsatte siden. Alle andre mønstre speiles, så kantene alltid møtes. Virker ikke for kart.' },
       { key: 'tileAcross', label: 'Fliser i bredden', type: 'range', min: 1, max: 8, step: 1, default: 2, showIf: { tileMode: '!none' }, help: '1 gir én flis til bruk i et annet program. Flere viser hvordan flisene ser ut sammen.' },

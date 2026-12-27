@@ -27,6 +27,7 @@ import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } fr
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
 import { buildMapContext } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
+import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, progressOf, spiralCopies } from './gradualCopies.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
 import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
@@ -100,7 +101,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   if (upGlobals.seriesCount) grid.cells.length = Math.min(grid.cells.length, upGlobals.seriesCount);
   const cell0 = grid.base || grid.cells[0];
   // Etikettene får en stripe under hver tegning
-  const labelMm = series && grid.cells.length > 1 && globals.seriesLabels !== false ? Math.min(globals.seriesLabelMm ?? 3.5, cell0.h / 6) : 0;
+  const labelMm = series && grid.cells.length > 1 && !INWARD.includes(grid.layout) && globals.seriesLabels !== false ? Math.min(globals.seriesLabelMm ?? 3.5, cell0.h / 6) : 0;
   let drawBounds = labelMm ? { ...cell0, h: cell0.h - labelMm * 1.7 } : cell0;
 
   // Bildegeneratorer: tilpass tegneområdet til bildets format (ingenting av bildet kuttes)
@@ -147,6 +148,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const exactGlobals = entries.map((e) => exactShapeGlobals(e, globals));
 
   const ownFill = ownFillExtended(globals);
+  const progress = progressOf(grid.cells, globals);
   const variants = grid.cells.length > 1 && (series || !!globals.multiUpVariants);
   const runs = variants ? grid.cells.length : 1;
   const copies = [];
@@ -158,7 +160,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const labels = [];
   const raws = [];
   for (let c = 0; c < runs; c++) {
-    const step = series && runs > 1 ? seriesStep(globals, entries, c, runs) : null;
+    const step = series && runs > 1 ? seriesStep(upGlobals, entries, c, runs, progress[c]) : null;
     if (labelMm) labels.push(seriesLabel(step.label, cell0.x, cell0.y + cell0.h, cell0.w, labelMm));
     const runSeed = c === 0 || (step && !step.newSeed) ? seed : hashSeed(seed, 5000 + c) >>> 0;
     const exactWalls = exactGlobals.map((g) => (g ? exactWallFor(g, wholeBounds, runSeed) : null));
@@ -240,8 +242,17 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   else {
     const byIdx = new Map();
     const ccx = cell0.x + cell0.w / 2, ccy = cell0.y + cell0.h / 2;
+    const plain = { x: cell0.x, y: cell0.y, w: cell0.w, h: cell0.h };
+    const nested = grid.layout === 'nested' && globals.multiUpOpen !== false;
+    const hulls = globals.multiUpTurnDeg || INWARD.includes(grid.layout) ? copies.map(hullOf) : [];
+    const moves = [];
     grid.cells.forEach((cell, k) => {
-      const t = grid.transforms?.[k];
+      // Gradvis gjentakelse: hver kopi litt mindre og litt mer dreid
+      const grade = gradeOf(globals, progress[k]);
+      const at = grid.transforms?.[k] || { cx: cell.x + cell.w / 2, cy: cell.y + cell.h / 2, rot: 0, scale: 1, mirror: false };
+      const hull = hulls[variants ? k : 0];
+      const fitted = grid.diameter ? fillCircle(hull, plain, grid.diameter) : grade.rot && grid.layout !== 'nested' ? fitTurn(hull, plain, grade.rot) : 1;
+      const t = grade.rot || grade.scale * fitted !== 1 ? { ...at, rot: at.rot + grade.rot, scale: at.scale * grade.scale * fitted } : grid.transforms?.[k];
       let move;
       if (!t || (!t.rot && t.scale === 1 && !t.mirror)) {
         const dx = (t ? t.cx - cell0.w / 2 : cell.x) - cell0.x;
@@ -254,10 +265,15 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
           return [t.cx + u * c - v * s2, t.cy + u * s2 + v * c];
         };
       }
+      moves.push(move);
+    });
+    moves.forEach((move, k) => {
+      const ring = nested && k + 1 < moves.length ? hulls[variants ? k + 1 : 0].map(moves[k + 1]) : null;
       for (const l of copies[variants ? k : 0]) {
         if (!byIdx.has(l.layerIndex)) byIdx.set(l.layerIndex, { ...l, polylines: [] });
         const tl = byIdx.get(l.layerIndex);
-        for (const pl of l.polylines) tl.polylines.push(pl.map(move));
+        const moved = l.polylines.map((pl) => pl.map(move));
+        append(tl.polylines, grid.layout === 'nested' ? openFor(moved, ring, Math.max(0, globals.multiUpOpenMm ?? 1.5), wholeBounds) : moved);
       }
     });
     layers = [...byIdx.values()].sort((a, b) => a.layerIndex - b.layerIndex);
@@ -783,9 +799,14 @@ export function multiUpCells(b, g = {}) {
   const rows = Math.max(1, Math.min(12, Math.round(g.multiUpRows ?? 1)));
   const layout = g.multiUpLayout || 'grid';
   const count = Math.max(1, Math.round(g.multiUpCount ?? 6));
-  const special = ['random', 'circle', 'cascade'].includes(layout);
+  const special = ['random', 'circle', 'cascade', ...INWARD].includes(layout);
   if (cols * rows === 1 && !special) return { cols, rows, gap: 0, cells: [b], layout: 'grid' };
   if (special && count === 1) return { cols, rows, gap: 0, cells: [b], layout: 'grid' };
+  if (INWARD.includes(layout)) {
+    const { w, h, transforms, diameter } = layout === 'spiral' ? spiralCopies(b, g, count) : nestedCopies(b, g, count);
+    const cells = transforms.map((t) => ({ x: t.cx - (w * t.scale) / 2, y: t.cy - (h * t.scale) / 2, w: w * t.scale, h: h * t.scale }));
+    return { cols: 1, rows: 1, gap: 0, cells, bounds: b, layout, transforms, diameter, base: { x: b.x, y: b.y, w, h } };
+  }
   const gap = Math.max(0, g.multiUpGapMm ?? 6);
   const w = Math.max(1, (b.w - gap * (cols - 1)) / cols);
   const h = Math.max(1, (b.h - gap * (rows - 1)) / rows);

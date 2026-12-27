@@ -13,6 +13,7 @@ import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.j
 import { exportGcode, exportHPGL, exportDXF, exportLayerSVGs } from './core/exporters.js';
 import { buildZip } from './core/zip.js';
 import { runPipeline, DEFAULT_LAYER_COLORS, shapeWallFor } from './core/pipeline.js';
+import { changeable } from './core/series.js';
 import { FILENAME_PRESETS, exportSVG, buildFilename, DEFAULT_FILENAME_TEMPLATE } from './core/svgExporter.js';
 import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
@@ -1844,7 +1845,33 @@ function paintLevelMore(box, n, [more, less], refresh) {
   if (btn._text !== text) btn.textContent = btn._text = text;
 }
 
+/** Valglister som følger verktøyet: «Innstilling som endres» viser tallene som gjelder nå. */
+function refreshDynamicSelects() {
+  let defs = null;
+  for (const [key, wrap] of globalControls) {
+    if (wrap._def?.dynamic !== 'ranges') continue;
+    if (!defs) {
+      const seen = new Set();
+      defs = state.stack
+        .map((e, i) => (i === state.activeLayer ? { ...e, generatorId: state.generatorId, params: currentParams() } : e))
+        .filter((e) => e.enabled !== false)
+        .flatMap((e) => changeable({ generator: getGenerator(e.generatorId), params: e.params })).filter((d) => !seen.has(d.key) && seen.add(d.key));
+    }
+    const input = wrap.querySelector('select');
+    const list = [...wrap._def.options.map((o) => [o, wrap._def.labels[o]]), ...defs.map((d) => [d.key, d.label])];
+    const sig = JSON.stringify(list);
+    if (wrap._list !== sig) {
+      wrap._list = sig;
+      input.replaceChildren(...list.map(([v, text]) => Object.assign(document.createElement('option'), { value: v, textContent: text })));
+    }
+    // Finnes ikke innstillingen i dette verktøyet, vises det som brukes i stedet
+    const want = String(state.globals[key]);
+    input.value = list.some(([v]) => v === want) ? want : wrap._def.options[0];
+  }
+}
+
 function refreshGlobalRelevance() {
+  refreshDynamicSelects();
   for (const det of globalSections) {
     const whole = !!det._section?.advanced;
     const hide = beginner() && !whole ? (d) => isAdvanced(d) : null;
@@ -2701,6 +2728,7 @@ function refreshGenRelevance() {
   const cond = currentGenerator().meta.suggestGlobalsIf;
   if (sg) sg.hidden = !!cond && !cond(currentParams());
   updateSeedNote();
+  refreshDynamicSelects();
 }
 
 /** Alle algoritmene i det skjulte nedtrekket. Velgeren (core/algoPicker.js) er det brukeren ser. */
