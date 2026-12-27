@@ -10,6 +10,7 @@ import { createDepthBuffer, fillTriangle } from '../core/raster.js';
 import { isolines } from '../core/marchingSquares.js';
 
 export const meta = {
+  bleeds: true, // fjell og skyer fortsetter ut av bildet, og kuttes med vilje ved kanten
   id: 'landscape',
   name: 'Landskap i perspektiv',
   category: 'Prosedyrelle verdener',

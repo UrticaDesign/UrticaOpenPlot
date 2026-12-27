@@ -20,6 +20,7 @@ import { addLayers, advOn, advUsesImage, applyAdvShade, hasOwnShade, shadeMoreOf
 import { isLit } from './light.js';
 import { isKnotSource } from './knotFill.js';
 import { applySymmetry } from './symmetry.js';
+import { extentOf, growth } from './fitMargins.js';
 import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTime } from './plotExtras.js';
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
@@ -153,6 +154,11 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const variants = grid.cells.length > 1 && (series || !!globals.multiUpVariants);
   const runs = variants ? grid.cells.length : 1;
   const copies = [];
+  // Til «Pass inn i margene»: hvor langt lagene og formen går før noe klippes ved margen
+  const fit = { bounds: drawBounds, extents: [], growMm: 0, shapeBox: null };
+  const shaped = !!globals.shapeType && globals.shapeType !== 'none';
+  // Fliser og former kutter mønsteret med vilje, så der måles ikke lagene
+  const measure = !tiles && !shaped;
   const labels = [];
   const raws = [];
   let noShade = false; // skyggen er på, men fant ingenting å legge seg på
@@ -175,6 +181,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       imageSampler,
       inputs,
       mapCtx,
+      extents: c === 0 && measure ? fit.extents : null,
       progress: (f) => report((c + f) / runs),
       collectOwnFill: ownFill,
       fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || globals.advSource === 'auto',
@@ -196,7 +203,9 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       noShade = layers.length > 0 && globals.advLayer !== 'same' && !layers.some((l) => l.shade);
     }
     // Streffekter (forstyrrelser, avrunding, noder, doble streker) for alle algoritmer
+    const beforeFx = c === 0 && measure && !usesImage && !usesMap && hasStrokeEffects(globals) ? extentOf(layers) : null;
     layers = applyStrokeEffects(layers, globals, drawBounds, runSeed, colors, { audio: inputs?.audioData });
+    if (beforeFx) fit.growMm = growth(beforeFx, extentOf(layers));
     if (tiles) layers = layTiles(tiles.mode === 'mirror' ? clipLayers(layers, drawBounds) : layers, tiles);
     else if (globals.enableClipping !== false) layers = clipLayers(layers, drawBounds);
     // Kartmaske: sirkel eller sekskant
@@ -229,6 +238,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     // Håndtegnet uttrykk legges på når alt annet er på plass (av som standard)
     copies.push(applyHandDrawn(layers, globals, runSeed));
   }
+  if (shaped && !tiles) fit.shapeBox = extentOf([{ polylines: shapeWallFor(globals, wholeBounds, seed, true)?.rings || [] }]);
   // Etikettene og den rå tegningen får egne lag, med samme nummer i alle kopiene
   const extraLayer = (lists, props) => {
     const idx = Math.min(MAX_LAYERS - 1, Math.max(-1, ...copies.flatMap((ls) => ls.map((l) => l.layerIndex))) + 1);
@@ -370,6 +380,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     stats,
     notes: pen.notes,
     noShade,
+    fit,
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
   };
 }
@@ -633,7 +644,7 @@ function needsImage(e) {
 }
 
 /** Kjører alle generatorene i stabelen i ett tegneområde og slår sammen lagene. */
-function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false, shadeMore = null }) {
+function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, tile = false, shadeMore = null, extents = null }) {
   const rng = createRng(seed);
   const noise = createNoise(hashSeed(seed, 99));
   const byIndex = new Map();
@@ -670,6 +681,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       // Lag med egen formregel (lagstabelen) får ikke veggen
       shapeWall: exactWalls[k] ? exactWalls[k] : entry.shapeArea && entry.shapeArea !== 'global' ? null : entry.generator.meta.shapeAware ? shapeOutline : shapeWall,
     });
+    extents?.push(placedExtent(entry, raw || [], eb, boundsMm, recompute));
     let maxIdx = -1;
     const turned = recompute
       ? clipDesign(rotateDesign(raw || [], eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
@@ -772,6 +784,23 @@ export function placeDesign(layers, b, p = {}) {
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const move = ([x, y]) => [cx + (x - cx) * k + dx, cy + (y - cy) * k + dy];
   return layers.map((l) => ({ ...l, polylines: isOwn(l) ? l.polylines.map((pl) => pl.map(move)) : l.polylines.flatMap((pl) => clipPolyline(pl.map(move), b)) }));
+}
+
+/**
+ * Hvor langt et lag går med plasseringen sin, før det klippes ved margen. Kart og bilder fyller alltid hele
+ * området sitt og kuttes ved kanten med vilje (meta.bleeds for andre motiver som gjør det samme), så der er det området som teller, ikke linjene.
+ */
+function placedExtent(entry, raw, eb, b, recompute) {
+  const p = entry.params || {};
+  if (needsImage(entry) || entry.generator.meta.usesMap || entry.generator.meta.bleeds) {
+    const w = designBounds(b, p);
+    return { x0: w.x, y0: w.y, x1: w.x + w.w, y1: w.y + w.h };
+  }
+  const e = extentOf(rotateDesign(raw, eb, p.designRotateDeg, p.designRotateFit !== false));
+  if (!e || recompute) return e;
+  const w = designBounds(b, p);
+  const k = w.w / b.w;
+  return { x0: w.x + (e.x0 - b.x) * k, y0: w.y + (e.y0 - b.y) * k, x1: w.x + (e.x1 - b.x) * k, y1: w.y + (e.y1 - b.y) * k };
 }
 
 /** Deler tegneområdet i kolonner × rader med mellomrom. */
