@@ -38,7 +38,7 @@ Oben im Panel wählst du [[🌱 Enkel]] oder [[🛠 Alle innstillinger]]. Die ei
 
 Die Algorithmen in „Natur und Kultur“ haben oben auch [[Kom i gang]]: Drücke auf einen Ausgangspunkt, dann werden alle Felder für dich eingestellt. Ändere danach, was du möchtest. [[🛠 Alle innstillinger]] hat dieselben Felder wie [[🌱 Enkel]] und alle anderen.
 
-Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick darauf, um sie zu zeigen, ohne die Ansicht zu wechseln. Findest du eine Einstellung aus dieser Anleitung nicht, klick dort, such danach oder wechsle zu [[🛠 Alle innstillinger]]. Der Würfel lässt ausgeblendete Einstellungen unverändert, aber ein neuer Stil kann eigene Werte für sie haben.
+Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick darauf, um sie zu zeigen, ohne die Ansicht zu wechseln. Findest du eine Einstellung aus dieser Anleitung nicht, klick dort, such danach oder wechsle zu [[🛠 Alle innstillinger]]. Der Würfel kann auch ausgeblendete Einstellungen ändern, aber nie die, die du gesperrt oder selbst geändert hast.
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
@@ -89,7 +89,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 
 Viele Algorithmen arbeiten mit Zufall, und du kannst ihn auf zwei Arten steuern:
 
-- **Der Würfel** ([[🎲 Tilfeldig design]]) wählt neue Einstellungen. Was du mit 🔒 gesperrt oder selbst geändert hast, bleibt erhalten. [[Glem mine endringer]] gibt es wieder frei, außer dem, was gesperrt ist.
+- **Der Würfel** ([[🎲 Tilfeldig design]]) ergibt ein neues Design. Jedes Werkzeug hat mehrere erprobte Zusammenstellungen; der Würfel wählt eine davon und variiert die Zahlen innerhalb dessen, was zusammenpasst. Wird die Zeichnung fast leer oder ganz schwarz, würfelt das Programm von selbst noch einmal. Was du mit 🔒 gesperrt oder selbst geändert hast, bleibt erhalten. [[Glem mine endringer]] gibt es wieder frei, außer dem, was gesperrt ist.
 - **Der Seed** ist die Zahl, mit der der Zufall beginnt. Eine neue Zahl ergibt eine neue Variante im gleichen Stil. Gleicher Seed und gleiche Einstellungen ergeben immer genau die gleiche Zeichnung.
 
 Manche Algorithmen sind reine Mathematik oder folgen einem Bild. Dort ändert der Seed nichts, und das Programm weist darauf hin.

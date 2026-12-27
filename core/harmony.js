@@ -95,9 +95,10 @@ export function harmonize(meta, params, { keep = new Set(), hidden = new Set(), 
   const defs = meta.params.filter((d) => d.key && d.type !== 'heading' && d.type !== 'text' && !d.hidden);
   const byKey = new Map(defs.map((d) => [d.key, d]));
   const presetDef = defs.find((d) => d.preset && meta.presets);
-  // Det brukeren selv eier (kilde, sted, dato …) er merket noRandom, og bare en oppskrift kan endre det
+  // Det brukeren selv eier (kilde, sted, dato …) er merket noRandom og blir stående, med mindre oppskriftene bruker feltet
+  const used = new Set([recipe.base || {}, ...recipe.sets].flatMap((r) => Object.keys(r)));
   const out = { ...params };
-  for (const d of defs) if (!keep.has(d.key) && !d.noRandom && d.default !== undefined) out[d.key] = d.default;
+  for (const d of defs) if (!keep.has(d.key) && (!d.noRandom || used.has(d.key)) && d.default !== undefined) out[d.key] = d.default;
   const fits = fittingSets(recipe, params, keep);
   const others = fits.filter((s) => recipe.sets.indexOf(s) !== avoid);
   const list = others.length ? others : fits;

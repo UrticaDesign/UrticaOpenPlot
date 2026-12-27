@@ -66,15 +66,16 @@ test('skjulte felt telles, og skilles fra felt som ikke gjelder', () => {
   assert.equal(b.cls.has('level-hidden'), false);
 });
 
-test('terningen endrer ikke skjulte felt, bare det en stil selv bestemmer', () => {
+test('terningen lar det brukeren selv har endret stå, også når feltet er skjult', () => {
   for (const g of GENERATORS) {
     const hidden = advancedKeys(g.meta);
     const before = defaultParams(g);
+    // Halvparten av de skjulte feltene er endret av brukeren
+    const keep = new Set([...hidden].filter((_, i) => i % 2 === 0));
     let n = 0;
     for (let i = 0; i < 12; i++) {
-      const { params, preset, changed } = harmonize(g.meta, before, { hidden });
-      const style = g.meta.presets?.[preset] || {};
-      for (const k of hidden) assert.deepEqual(params[k], k in style ? style[k] : before[k], `${g.meta.id}.${k}`);
+      const { params, changed } = harmonize(g.meta, before, { hidden, keep });
+      for (const k of keep) assert.deepEqual(params[k], before[k], `${g.meta.id}.${k}`);
       n += changed.length;
     }
     assert.ok(n > 0, `${g.meta.id}: terningen endrer ingenting`);

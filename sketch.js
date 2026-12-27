@@ -2144,7 +2144,7 @@ let diceCheck = null;
 function rerollIfUgly(request) {
   const check = diceCheck;
   diceCheck = null;
-  if (!check || request.stack || check.id !== request.generatorId || !rawResult?.paper) return false;
+  if (!check || request.stack || check.params !== state.paramsByGenerator[request.generatorId] || !rawResult?.paper) return false;
   if (check.left < 1 || !designProblem(rawResult.layers, rawResult.paper.boundsMm)) return false;
   rollDice(check.left - 1);
   return true;
@@ -2162,7 +2162,7 @@ function rollDice(retries = 3) {
   if (currentParams().fontStyle === 'uploaded') keep.add('fontStyle');
   const res = harmonize(gen.meta, currentParams(), { keep, hidden, rule, avoid });
   lastRoll = { id, recipe: res.recipe };
-  diceCheck = { id, left: retries };
+  diceCheck = { params: res.params, left: retries };
   state.paramsByGenerator[id] = res.params;
   buildGeneratorPanel();
   const note = document.getElementById('dice-note');
@@ -2259,7 +2259,7 @@ function buildDiceRow() {
   dice.className = 'dice-btn';
   dice.textContent = '🎲 Tilfeldig design';
   dice.title = 'Nye, harmoniske innstillinger. Det du har låst (🔒) eller endret selv, beholdes.';
-  dice.addEventListener('click', rollDice);
+  dice.addEventListener('click', () => rollDice());
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.textContent = '↺ Nullstill';

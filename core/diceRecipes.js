@@ -254,7 +254,6 @@ export const DICE_RECIPES = {
     { rule: 'custom', ratio: [1.1, 1.16], layout: 'nested', motif: of('square', 'triangle', 'hexagon'), count: [22, 30], rotateStepDeg: of(4, 5, 6) },
     { rule: 'custom', ratio: [1.22, 1.35], layout: 'grid', motif: of('circle', 'square', 'diamond'), count: of(5, 6), repeatRows: of(5, 6, 7), echo: of(3, 4) },
     { rule: 'custom', ratio: [1.2, 1.3], layout: 'mirror', motif: of('circle', 'diamond'), count: of(5, 6), repeatRows: of(4, 5), echo: of(4, 5) },
-    { rule: 'custom', ratio: [1.12, 1.18], layout: 'spiral', motif: of('circle', 'hexagon'), count: [22, 28], echo: of(3, 4) },
   ] },
   jigsaw: { sets: [
     { kind: 'classic', cols: [5, 8], jitter: [35, 55], tabSize: [20, 24] },
@@ -278,10 +277,10 @@ export const DICE_RECIPES = {
     { noiseType: 'billow', noiseScale: [0.004, 0.006], octaves: 2, levels: [18, 24], smoothingPasses: 3, domainWarpStrengthMm: [6, 12] },
     { noiseScale: [0.004, 0.006], octaves: 3, levels: [18, 24], layerMode: 'index-separate', indexContourEvery: 5, smoothingPasses: 2 },
   ] },
-  differentialGrowth: { base: { recordHistoryEvery: 0, brownianJitter: 0.05, maxNodes: [1300, 1700] }, sets: [
-    { startShape: 'circle', iterations: [380, 450], repulsionRadiusMm: [3, 3.4], maxEdgeLengthMm: [1.35, 1.5], noiseInfluence: [0.3, 0.5] },
-    { startShape: 'multi-ring', iterations: [230, 290], maxNodes: [1000, 1200], maxEdgeLengthMm: 1.5, repulsionRadiusMm: [3, 3.6], initialRadiusMm: [10, 16] },
-    { startShape: 'polygon', iterations: [380, 450], repulsionRadiusMm: [3, 3.3], maxEdgeLengthMm: [1.35, 1.5], initialRadiusMm: [10, 14], noiseInfluence: [0.3, 0.4] },
+  differentialGrowth: { base: { recordHistoryEvery: 0, brownianJitter: 0.05, maxNodes: [700, 850] }, sets: [
+    { startShape: 'circle', iterations: [290, 340], repulsionRadiusMm: [3, 3.4], maxEdgeLengthMm: [1.35, 1.5], noiseInfluence: [0.3, 0.5] },
+    { startShape: 'multi-ring', iterations: [230, 290], maxNodes: [900, 1100], maxEdgeLengthMm: 1.5, repulsionRadiusMm: [3, 3.6], initialRadiusMm: [10, 16] },
+    { startShape: 'polygon', iterations: [290, 340], repulsionRadiusMm: [3, 3.3], maxEdgeLengthMm: [1.35, 1.5], initialRadiusMm: [10, 14], noiseInfluence: [0.3, 0.4] },
     { startShape: 'circle', iterations: [240, 300], maxNodes: 900, repulsionRadiusMm: [3, 3.6], initialRadiusMm: [18, 24], recordHistoryEvery: [70, 90], noiseInfluence: [0.2, 0.4] },
   ] },
   spaceColonization: { base: { separateLayers: true }, sets: [
@@ -492,9 +491,10 @@ export const DICE_RECIPES = {
     { colorCount: [5, 6], minAreaMm2: [70, 110], presmoothing: 2.5, cleanupRadius: 4, outlineSmooth: 3 },
   ] },
   crossStitch: { sets: [
-    { cellMm: [2.4, 3], levels: '3', threshold: [0.22, 0.28] },
-    { cellMm: [3, 3.6], levels: '4', threshold: [0.2, 0.26] },
-    { cellMm: [2.2, 2.6], levels: '4', threshold: [0.2, 0.26], stitchInset: [0.12, 0.2] },
+    { stitchMm: [2, 2.6] },
+    { stitchMm: [1.6, 2], minPatch: [3, 5] },
+    { stitchMm: [2, 2.5], colorStitch: 'tone', levels: '4' },
+    { stitchMm: [1.6, 2], gapMm: [0.5, 0.9] },
   ] },
 
   // ---------- Kart og landskap (stedet er brukerens eget og endres ikke) ----------
