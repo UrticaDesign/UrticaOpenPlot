@@ -156,7 +156,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
 - **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
 - **[[gen:roseEngine]]:** Choose [[Kamhjul]] first, then drag [[Bølger på kamhjulet]]. [[Rosetten vris]] decides whether the rings form a basket pattern, a swirl or arcs.
-- **[[gen:tideMachine]]:** Choose [[Slags tidevann]] and [[Fra dato (år-måned-dag)]]. The heights are examples and do not belong to a particular harbour. Never use them at sea.
+- **[[gen:tideMachine]]:** Choose [[Slags tidevann]] and [[Fra dato (år-måned-dag)]]. With [[Et ekte sted i Norge]] you choose [[Sted]], from Oslo to Svalbard. The other choices are examples. Never use the drawing at sea.
 - **[[gen:eidophone]]:** Type [[Toner]] such as A4 C5 E5, or choose [[Leses fra lyden]] and upload a sound. High notes give more petals.
 - **[[gen:sandTable]]:** The whole drawing is one line with no pen lifts. Increase [[Avstand mellom sporene (mm)]] if the centre becomes too dark.
 - **[[gen:landscape]] and the other fictional worlds:** Change the seed until you like the place. Then adjust the details.

@@ -156,7 +156,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:harmonograph]]:** Välj [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] för att få öglor som en rosett. Små ändringar i stämningen ger helt nya figurer.
 - **[[gen:hootNanny]]:** Varje maskin har samma delar som den riktiga. Byt [[Tenner på hjul 1]] och [[Tenner på hjul 2]] för att få en ny figur. Vissa kugghjul behöver många varv innan linjen sluts. Öka [[Flest runder]] om linjen slutar för tidigt.
 - **[[gen:roseEngine]]:** Välj [[Kamhjul]] först, och dra sedan i [[Bølger på kamhjulet]]. [[Rosetten vris]] avgör om ringarna bildar rutmönster, virvel eller bågar.
-- **[[gen:tideMachine]]:** Välj [[Slags tidevann]] och [[Fra dato (år-måned-dag)]]. Höjderna är exempel och gäller inte en viss hamn. Använd dem aldrig till sjöss.
+- **[[gen:tideMachine]]:** Välj [[Slags tidevann]] och [[Fra dato (år-måned-dag)]]. Med [[Et ekte sted i Norge]] väljer du [[Sted]], från Oslo till Svalbard. De andra valen är exempel. Använd aldrig teckningen till sjöss.
 - **[[gen:eidophone]]:** Skriv [[Toner]] som A4 C5 E5, eller välj [[Leses fra lyden]] och ladda upp ett ljud. Höga toner ger fler blad.
 - **[[gen:sandTable]]:** Hela teckningen är en enda linje utan pennlyft. Öka [[Avstand mellom sporene (mm)]] om mitten blir för mörk.
 - **[[gen:landscape]] och de andra påhittade världarna:** Byt seed tills du gillar platsen. Justera sedan detaljerna.

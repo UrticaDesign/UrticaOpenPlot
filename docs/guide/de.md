@@ -156,7 +156,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
 - **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
 - **[[gen:roseEngine]]:** Wähle zuerst [[Kamhjul]] und ziehe dann an [[Bølger på kamhjulet]]. [[Rosetten vris]] bestimmt, ob die Ringe ein Korbmuster, einen Wirbel oder Bögen bilden.
-- **[[gen:tideMachine]]:** Wähle [[Slags tidevann]] und [[Fra dato (år-måned-dag)]]. Die Höhen sind Beispiele und gelten nicht für einen bestimmten Hafen. Nutze sie nie auf See.
+- **[[gen:tideMachine]]:** Wähle [[Slags tidevann]] und [[Fra dato (år-måned-dag)]]. Mit [[Et ekte sted i Norge]] wählst du [[Sted]], von Oslo bis Spitzbergen. Die anderen Angaben sind Beispiele. Nutze die Zeichnung nie auf See.
 - **[[gen:eidophone]]:** Gib [[Toner]] wie A4 C5 E5 ein, oder wähle [[Leses fra lyden]] und lade einen Klang hoch. Hohe Töne ergeben mehr Blütenblätter.
 - **[[gen:sandTable]]:** Die ganze Zeichnung ist eine Linie ohne Stifthub. Erhöhe [[Avstand mellom sporene (mm)]], wenn die Mitte zu dunkel wird.
 - **[[gen:landscape]] und die anderen erfundenen Welten:** Wechsle den Seed, bis dir der Ort gefällt. Danach passt du die Details an.
