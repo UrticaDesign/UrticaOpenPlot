@@ -30,7 +30,7 @@ const rime = (p) => shaped(p) && p.kind === 'frost';
 export const meta = {
   id: 'cracks',
   name: 'Sprekker i leire og is',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av sprekkene» bestemmer i stedet
   usesImage: photo,
   wholeSheet: surfaceGrows,

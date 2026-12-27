@@ -3,6 +3,8 @@
 // (0 m-koten; Terrarium har havdybde), så den virker uten OSM. Bølger ut i vannet er
 // avstandskoter fra land; land eller vann kan skraveres.
 
+import { SHEET_PATTERNS, patternParam, patternWhere } from '../core/areaPattern.js';
+import { createRng } from '../core/prng.js';
 import { isolines, polygonArea } from '../core/marchingSquares.js';
 import { hatchRegion } from '../core/hatching.js';
 import { simplify, chaikin } from '../core/polyline.js';
@@ -20,7 +22,9 @@ export const meta = {
     { key: 'rippleSpacingMm', label: 'Avstand mellom bølgene (mm)', type: 'range', min: 0.8, max: 5, step: 0.1, default: 1.4 },
     { key: 'rippleGrowthFactor', label: 'Bølgene sprer seg (vekst)', type: 'range', min: 1, max: 1.5, step: 0.01, default: 1.15 },
     { key: 'hatchLand', label: 'Skraver land', type: 'checkbox', default: false },
+    patternParam('landPattern', { options: SHEET_PATTERNS, label: 'Mønster på land', showIf: { hatchLand: true } }),
     { key: 'hatchWater', label: 'Skraver vann', type: 'checkbox', default: false },
+    patternParam('waterPattern', { options: SHEET_PATTERNS, label: 'Mønster i vannet', showIf: { hatchWater: true } }),
     { key: 'hatchSpacingMm', label: 'Skraveringsavstand (mm)', type: 'range', min: 0.8, max: 4, step: 0.1, default: 1.5, showIf: (p) => p.hatchLand || p.hatchWater },
     { key: 'hatchAngleDeg', label: 'Skraveringsvinkel (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: (p) => p.hatchLand || p.hatchWater },
     { key: 'minIslandAreaMm2', label: 'Fjern øyer mindre enn (mm²)', type: 'range', min: 0, max: 20, step: 0.5, default: 1.5 },
@@ -65,7 +69,7 @@ function distanceToLand(land, W, H) {
   return d;
 }
 
-export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
+export function generate({ boundsMm: b, params: p, mapData: map, noise, progress }) {
   if (!map?.elevation) return [];
   const res = p.gridResolutionMm;
   const grid = elevationGrid(map, b, res, 1);
@@ -86,7 +90,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
     })
     .flatMap(smoothAll);
   const layers = [{ layerIndex: 0, color: '#000000', name: 'Kystlinje', polylines: coast }];
-  const lakes = p.includeLakes ? map.project(['water', 'coastline']) : [];
+  const lakes = p.includeLakes ? map.project(map.knownCoast ? ['water'] : ['water', 'coastline']) : [];
   if (lakes.length) layers[0].polylines.push(...lakes);
 
   // Bølger: koter i avstandsfeltet ut fra land
@@ -112,8 +116,9 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
     return i >= 0 && j >= 0 && i < W && j < H && grid.data[j * W + i] > 0.5;
   };
   const angle = (p.hatchAngleDeg * Math.PI) / 180;
-  if (p.hatchLand) layers.push({ layerIndex: 2, color: '#000000', name: 'Skravur land', polylines: hatchRegion(b, angle, p.hatchSpacingMm, isLand, { sampleMm: res * 0.8 }) });
-  if (p.hatchWater) layers.push({ layerIndex: 3, color: '#1c7ed6', name: 'Skravur vann', polylines: hatchRegion(b, angle + Math.PI / 2, p.hatchSpacingMm, (x, y) => !isLand(x, y), { sampleMm: res * 0.8 }) });
+  const hatch = (pattern, a, test) => (!pattern || pattern === 'parallel' ? hatchRegion(b, a, p.hatchSpacingMm, test, { sampleMm: res * 0.8 }) : patternWhere(b, { pattern, spacingMm: p.hatchSpacingMm, angleDeg: p.hatchAngleDeg }, test, createRng(1), noise));
+  if (p.hatchLand) layers.push({ layerIndex: 2, color: '#000000', name: 'Skravur land', polylines: hatch(p.landPattern, angle, isLand) });
+  if (p.hatchWater) layers.push({ layerIndex: 3, color: '#1c7ed6', name: 'Skravur vann', polylines: hatch(p.waterPattern, angle + Math.PI / 2, (x, y) => !isLand(x, y)) });
   progress?.(1);
   return layers;
 }

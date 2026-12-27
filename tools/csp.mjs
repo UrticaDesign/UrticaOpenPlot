@@ -1,6 +1,6 @@
 // tools/csp.mjs
 // Innholdsregelen (Content Security Policy) for nettsiden og offline-filen: nettleseren kjører bare
-// programmets egne skript, og programmet kan bare hente data fra karttjenestene det bruker.
+// programmets egne skript, og programmet kan bare hente data fra tjenestene det bruker (kart og seismografer).
 // Innebygde skript må stå med sha256-hashen sin. Endres skriptet i index.html, kjør: node tools/csp.mjs
 
 import fs from 'node:fs';
@@ -9,7 +9,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MAPS = ['https://s3.amazonaws.com', 'https://overpass-api.de', 'https://nominatim.openstreetmap.org'];
+/** Seismografmålinger (core/seismicFetch.js). */
+const SEISMIC = ['https://earthscope-geophysical-data.s3.amazonaws.com', 'https://earthquake.usgs.gov'];
+const MAPS = ['https://s3.us-west-2.amazonaws.com', 'https://overturemaps-extras-us-west-2.s3.amazonaws.com', 'https://s3.amazonaws.com', 'https://overpass-api.de', 'https://nominatim.openstreetmap.org'];
 /** Offline-filen henter kartutsnitt og demobilde fra GitHub og ser etter ny utgave på nettadressen. */
 const OFFLINE = ['https://raw.githubusercontent.com', 'https://urticadesign.github.io'];
 
@@ -31,7 +33,7 @@ export function cspFor(html, { offline = false } = {}) {
     "img-src 'self' data: blob:",
     "font-src 'self' data: blob:",
     "media-src 'self' data: blob:",
-    `connect-src 'self' data: blob: ${[...MAPS, ...(offline ? OFFLINE : [])].join(' ')}`,
+    `connect-src 'self' data: blob: ${[...MAPS, ...SEISMIC, ...(offline ? OFFLINE : [])].join(' ')}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

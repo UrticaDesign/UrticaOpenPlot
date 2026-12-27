@@ -79,8 +79,9 @@ export function generate(ctx) {
       if (Number.isFinite(e)) prof.push([dist, e]);
     }
     if (prof.length > 1) {
-      const lo = Math.min(...prof.map((q) => q[1]));
-      const hi = Math.max(...prof.map((q) => q[1]), lo + 1);
+      // reduce, ikke Math.min(...): et langt spor har flere punkter enn et funksjonskall tåler
+      const lo = prof.reduce((m, q) => Math.min(m, q[1]), Infinity);
+      const hi = prof.reduce((m, q) => Math.max(m, q[1]), lo + 1);
       const top = b.y + b.h - profileH;
       const X = (d) => b.x + (d / dist) * b.w;
       const Y = (e) => b.y + b.h - ((e - lo) / (hi - lo)) * (profileH - 2);

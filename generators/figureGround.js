@@ -12,6 +12,7 @@ export const meta = {
   category: 'Kart (Skandinavia)',
   usesMap: true,
   needs: ['osm'],
+  usesBuildings: true,
   params: [
     { key: 'fillBuildingsWithHatch', label: 'Skraver byggene', type: 'checkbox', default: true },
     { key: 'hatchSpacingMm', label: 'Skraveringsavstand (mm)', type: 'range', min: 0.3, max: 2.5, step: 0.05, default: 0.7, showIf: { fillBuildingsWithHatch: true } },
@@ -20,6 +21,8 @@ export const meta = {
     { key: 'hatchAngleDeg', label: 'Fast vinkel (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: { fillBuildingsWithHatch: true, hatchAngleMode: 'fixed' } },
     { key: 'includeStreetCenterlines', label: 'Gatenes midtlinjer (eget lag)', type: 'checkbox', default: false },
     { key: 'minBuildingSizeMm', label: 'Fjern bygg mindre enn (mm)', type: 'range', min: 0, max: 5, step: 0.1, default: 0.8 },
+    { key: 'smallAsMarks', label: 'Små bygg som korte streker', type: 'checkbox', default: true, help: 'Bygg som er for små til å tegnes i målestokken, blir en kort strek på stedet. Slik synes gårder og landsbyer også på kart over store områder.' },
+    { key: 'showCoast', label: 'Strandlinje (eget lag)', type: 'checkbox', default: true },
   ],
 };
 
@@ -61,6 +64,7 @@ export function generate(ctx) {
   if (!map?.ways?.length) return [];
   const outlines = [];
   const hatch = [];
+  const marks = new Map(); // høyst én strek per rute, så tette strøk ikke blir en svart flate
   for (const pl of map.project(['building'])) {
     if (!pl.closed && Math.hypot(pl[0][0] - pl[pl.length - 1][0], pl[0][1] - pl[pl.length - 1][1]) > 0.05) continue;
     let minX = Infinity;
@@ -73,7 +77,13 @@ export function generate(ctx) {
       minY = Math.min(minY, y);
       maxY = Math.max(maxY, y);
     }
-    if (Math.max(maxX - minX, maxY - minY) < p.minBuildingSizeMm) continue;
+    if (Math.max(maxX - minX, maxY - minY) < p.minBuildingSizeMm) {
+      if (p.smallAsMarks) {
+        const key = `${Math.floor(minX / 0.9)},${Math.floor(minY / 0.9)}`;
+        if (!marks.has(key)) marks.set(key, pl);
+      }
+      continue;
+    }
     outlines.push(pl);
     if (!p.fillBuildingsWithHatch || Math.abs(polygonArea(pl)) < p.hatchSpacingMm ** 2) continue;
     let angle = (p.hatchAngleDeg * Math.PI) / 180;
@@ -94,8 +104,21 @@ export function generate(ctx) {
       draw: () => (pattern !== 'parallel' ? patternFill(pl, pattern, p.hatchSpacingMm, angle, rng, null) : hatchPolygon(pl, angle, p.hatchSpacingMm)),
     });
   }
+  for (const pl of marks.values()) {
+    // Streken følger byggets lengste vegg
+    let best = [1, 0, 0], cx = 0, cy = 0;
+    for (let i = 1; i < pl.length; i++) {
+      const dx = pl[i][0] - pl[i - 1][0], dy = pl[i][1] - pl[i - 1][1], L = Math.hypot(dx, dy);
+      if (L > best[2]) best = [dx / L, dy / L, L];
+      cx += pl[i][0] / (pl.length - 1);
+      cy += pl[i][1] / (pl.length - 1);
+    }
+    outlines.push([[cx - best[0] * 0.35, cy - best[1] * 0.35], [cx + best[0] * 0.35, cy + best[1] * 0.35]]);
+  }
   const layers = [{ layerIndex: 0, color: '#000000', name: 'Bygninger', polylines: outlines }];
   if (hatch.length) layers.push({ layerIndex: 1, color: '#000000', name: 'Skravur', polylines: hatch });
-  if (p.includeStreetCenterlines) layers.push({ layerIndex: 2, color: '#868e96', name: 'Gater', polylines: map.project(['motorway', 'primary', 'residential']) });
+  if (p.includeStreetCenterlines) layers.push({ layerIndex: 2, color: '#868e96', name: 'Gater', polylines: map.project(['motorway', 'primary', 'residential', 'track']) });
+  const coast = p.showCoast ? map.project(['coastline']) : [];
+  if (coast.length) layers.push({ layerIndex: 3, color: '#1c7ed6', name: 'Strandlinje', polylines: coast });
   return layers.concat(own.guides);
 }

@@ -36,6 +36,52 @@ export function landClass(t = {}) {
   return null;
 }
 
+/** Naturtype til mønster på kartet: skog, kratt, hei, myr, eng, sand, åker, stein eller park. */
+export function coverClass(t = {}) {
+  const lu = t.landuse, n = t.natural;
+  if (n === 'wetland' || lu === 'wetland') return 'marsh';
+  if (n === 'heath') return 'heath';
+  if (n === 'scrub') return 'scrub';
+  if (n === 'wood' || lu === 'forest') return 'forest';
+  if (n === 'sand' || n === 'beach') return 'sand';
+  if (['bare_rock', 'scree', 'rock'].includes(n)) return 'rock';
+  if (n === 'grassland' || n === 'fell' || lu === 'meadow') return 'meadow';
+  if (lu === 'farmland' || lu === 'orchard') return 'field';
+  if (t.leisure === 'park' || t.leisure === 'golf_course' || lu === 'grass' || lu === 'recreation_ground') return 'park';
+  return null;
+}
+
+/**
+ * Nærmere bestemmelse av veier fra OpenStreetMap: traktorveier, natur, brygger og hekker får egne typer,
+ * så de ikke blir liggende blant stier og «annet». Brukes ikke på opplastet GeoJSON.
+ */
+function refineOsm(w, t) {
+  if (!w) return w;
+  if (t.highway === 'track') w.kind = 'track';
+  else if (t.man_made === 'pier' || t.man_made === 'breakwater' || t.man_made === 'groyne') w.kind = 'pier';
+  else if (t.barrier || t.natural === 'tree_row') w.kind = 'hedge';
+  else if (w.kind === 'other' || w.kind === 'park') {
+    const c = coverClass(t);
+    if (c) {
+      w.cover = c;
+      if (w.kind === 'other') w.kind = 'nature';
+    } else if (t.natural === 'cliff') w.kind = 'nature';
+  }
+  return w;
+}
+
+/** Pakkede koordinater: [lat, lon, dlat, dlon, …] i hundretusendels grader. */
+export function unpackLine(d) {
+  const out = [];
+  let la = 0, lo = 0;
+  for (let i = 0; i + 1 < d.length; i += 2) {
+    la += d[i];
+    lo += d[i + 1];
+    out.push([la / 1e5, lo / 1e5]);
+  }
+  return out;
+}
+
 const attr = (s, name) => {
   const m = new RegExp(`\\b${name}="([^"]*)"`).exec(s);
   return m ? m[1] : null;
@@ -70,7 +116,7 @@ export function parseOsmXml(text) {
       if (c) coords.push(c);
     }
     wayById.set(attr(m[1], 'id'), { tags, coords });
-    const w = makeWay(tags, coords);
+    const w = refineOsm(makeWay(tags, coords), tags);
     if (w) ways.push(w);
   }
   // Multipolygoner (innsjøer, store bygg): ytre veier får relasjonens tagger
@@ -82,7 +128,7 @@ export function parseOsmXml(text) {
       if (attr(mem[1], 'type') !== 'way') continue;
       const w = wayById.get(attr(mem[1], 'ref'));
       if (w && !Object.keys(w.tags).length) {
-        const ww = makeWay(tags, w.coords);
+        const ww = refineOsm(makeWay(tags, w.coords), tags);
         if (ww) ways.push(ww);
       }
     }
@@ -94,7 +140,9 @@ export function parseOsmXml(text) {
 export function parseOverpassJson(obj) {
   const ways = [];
   // geometry: [{lat, lon}] fra Overpass, eller kompakt g: [lat, lon, lat, lon, …] (forhåndshentede områder)
+  // eller d: pakket som forskjeller (de faste områdene, tools/prep_map_data.py)
   const coordsOf = (e) => {
+    if (e.d) return unpackLine(e.d);
     if (e.g) {
       const out = [];
       for (let i = 0; i + 1 < e.g.length; i += 2) out.push([e.g[i], e.g[i + 1]]);
@@ -105,18 +153,23 @@ export function parseOverpassJson(obj) {
   for (const el of obj.elements || []) {
     if (el.type === 'way') {
       const c = coordsOf(el);
-      const w = c && makeWay(el.tags || {}, c);
+      const w = c && refineOsm(makeWay(el.tags || {}, c), el.tags || {});
       if (w) ways.push(w);
     } else if (el.type === 'relation' && el.members) {
       for (const mem of el.members) {
         if (mem.type !== 'way') continue;
         const c = coordsOf(mem);
-        const w = c && makeWay(el.tags || {}, c);
+        const w = c && refineOsm(makeWay(el.tags || {}, c), el.tags || {});
         if (w) ways.push(w);
       }
     }
   }
-  return { ways };
+  return {
+    ways,
+    ...(obj.names ? { names: obj.names } : {}),
+    ...(obj.trees ? { trees: obj.trees } : {}),
+    ...(obj.land?.length && obj.frame ? { land: { frame: obj.frame, rings: obj.land.map(unpackLine) } } : {}),
+  };
 }
 
 /** GeoJSON: LineString, MultiLineString, Polygon, MultiPolygon og punkter (lon, lat). Må være i WGS84. */
