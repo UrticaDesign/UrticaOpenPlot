@@ -152,12 +152,12 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
       const areas = ways.every((w) => w.closed && w.coords.length > 3);
       const features = ways.map((w) => {
         const c = w.coords.map(([lat, lon]) => [num(lon), num(lat)]);
-        return { type: 'Feature', properties: { urtica: 'kartdata', type: w.kind, name: w.name || null, land: w.land || null }, geometry: areas ? { type: 'Polygon', coordinates: [c] } : { type: 'LineString', coordinates: c } };
+        return { type: 'Feature', properties: { urtica: 'kartdata', type: w.kind, name: w.name || null, land: w.land || null, natur: w.cover || null }, geometry: areas ? { type: 'Polygon', coordinates: [c] } : { type: 'LineString', coordinates: c } };
       });
       data.push(addVector({ title: tr(name), color, geometry: areas ? 'Polygon' : 'Line', file: `kartdata_${id}`, widthMm: 0.2 }, features));
     }
     const names = (mapData.names || []).filter((p) => p[2] && inBox([p]));
-    if (names.length) data.push(addVector({ title: tr('Stedsnavn'), color: '#495057', geometry: 'Point', file: 'kartdata_stedsnavn' }, names.map(([lat, lon, name, type]) => ({ type: 'Feature', properties: { urtica: 'kartdata', type: type || null, name }, geometry: { type: 'Point', coordinates: [num(lon), num(lat)] } }))));
+    if (names.length) data.push(addVector({ title: tr('Stedsnavn'), color: '#495057', geometry: 'Point', file: 'kartdata_stedsnavn' }, names.map(([lat, lon, name, type, rank]) => ({ type: 'Feature', properties: { urtica: 'kartdata', type: type || null, name, viktighet: rank || null }, geometry: { type: 'Point', coordinates: [num(lon), num(lat)] } }))));
     if (data.length) sources.push('© OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright');
   }
   if (mapData?.dem && !mapData.demFromFile) {

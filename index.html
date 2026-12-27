@@ -71,8 +71,8 @@
     </header>
 
     <aside id="panel">
-      <!-- Bare på mobil: det som ellers står i toppfeltet (core/mobileLayout.js) -->
-      <div id="phone-more" class="phone-more"></div>
+      <!-- Bare på mobil og nettbrett: det som ellers står i toppfeltet (core/mobileLayout.js) -->
+      <section id="phone-more" class="theme phone-more"><h2 class="theme-head">Språk og tall om plottet</h2></section>
       <section class="group algo-pick" id="algo-pick">
         <h2><span class="step-no">1</span> <span>Start her</span></h2>
         <div class="algo-box">
@@ -116,6 +116,46 @@
 
       </section>
 
+
+      <section class="group image-first" id="map-section" hidden>
+        <h2>Kart</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, så følger veier, vann, natur og stedsnavn med. Under «Andre steder» kan du søke etter et sted, hente kartdata eller laste opp din egen kartfil.</p></details>
+        <div id="map-place"></div>
+        <p id="map-status" class="muted status"></p>
+        <details class="sub" id="map-text-section" open>
+          <summary>Tekst på kartet</summary>
+          <div id="map-text"></div>
+          <div id="map-names" class="map-names" hidden></div>
+        </details>
+        <details class="sub" id="map-more-places">
+          <summary>Andre steder: søk, hent eller last opp</summary>
+        <div class="preset-row">
+          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
+          <button id="btn-map-search" type="button">Søk</button>
+        </div>
+        <div id="map-results" class="map-results"></div>
+        <div class="preset-row">
+          <button id="btn-map-fetch" type="button">Hent kartdata</button>
+          <label class="link">Last opp kartfil (QGIS, GPX, OSM)<input id="map-file" type="file" multiple accept=".gpx,.osm,.xml,.json,.geojson,.gpkg,.shp,.dbf,.prj,.shx,.cpg,.zip,.tif,.tiff,.asc,.qgs,.qgz,application/gpx+xml,application/json,application/geopackage+sqlite3,application/zip,image/tiff" hidden /></label>
+        </div>
+        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button> <button id="btn-map-file-draw" type="button" class="link" hidden>Tegn hvert lag med egen penn</button></p>
+        <p id="map-file-note" class="muted" hidden></p>
+        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
+        </details>
+        <details class="sub">
+          <summary>Målestokk, form og pynt</summary>
+          <div id="map-params"></div>
+        </details>
+        <div class="preset-row">
+          <button id="btn-map-qgis" type="button">Åpne kartet i QGIS (zip)</button>
+        </div>
+        <p id="map-qgis-status" class="muted status warn" hidden></p>
+        <details class="explain"><summary>Slik virker QGIS begge veier</summary>
+          <p class="muted">Fra QGIS: høyreklikk på laget, velg Eksporter og lagre som GeoPackage. Last opp filen her. Flere lag kan ligge i samme fil. En høydemodell lagres som GeoTIFF. Skal flere filer brukes sammen, velges alle samtidig.</p>
+          <p class="muted">Til QGIS: trykk på knappen over, pakk ut zip-filen og åpne filen som slutter på .qgs. Hver penn er et eget lag, på riktig sted i terrenget.</p>
+          <p class="muted">Tilbake igjen: last opp zip-filen, eller lagene du har endret sammen med kartrammen. Flytter du kartrammen i QGIS, flytter kartet seg på arket.</p>
+        </details>
+      </section>
 
       <section class="group image-first" id="image-section" hidden>
         <h2>Bilde</h2>
@@ -259,38 +299,6 @@
         <p id="seismic-status" class="muted status"></p>
         <p class="muted privacy-note">🔒 «Hent målinger» og «Nyeste dag» sender stasjon og dato til EarthScopes åpne lager hos Amazon. «Finn jordskjelv denne dagen» sender datoen til USGS.</p>
         <details class="explain"><summary>Forklaring</summary><p class="muted">Målingene går fra 1988 til noen få dager siden, og nye dager kommer til hele tiden. Klokkeslettet er UTC: norsk vintertid er én time foran, og sommertid to timer. Bølger fra jordskjelv langt borte bruker fra noen minutter til over en halvtime på å nå fram. Velger du seks timer eller mer, vises bare de lange bølgene, ellers fyller bølgene fra havet hele arket. Det kan endres under «Bølger som vises». De siste målingene du har hentet, huskes på denne enheten og kan tegnes uten nett.</p></details>
-      </section>
-
-      <section class="group" id="map-section" hidden>
-        <h2>Kart</h2>
-        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, eller søk etter et sted. Hent så kartdata, og vent til kartet tegnes. Du kan også laste opp din egen kartfil.</p></details>
-        <div id="map-preset-row"></div>
-        <div class="preset-row">
-          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
-          <button id="btn-map-search" type="button">Søk</button>
-        </div>
-        <div id="map-results" class="map-results"></div>
-        <div class="preset-row">
-          <button id="btn-map-fetch" type="button">Hent kartdata</button>
-          <label class="link">Last opp kartfil (QGIS, GPX, OSM)<input id="map-file" type="file" multiple accept=".gpx,.osm,.xml,.json,.geojson,.gpkg,.shp,.dbf,.prj,.shx,.cpg,.zip,.tif,.tiff,.asc,.qgs,.qgz,application/gpx+xml,application/json,application/geopackage+sqlite3,application/zip,image/tiff" hidden /></label>
-        </div>
-        <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button> <button id="btn-map-file-draw" type="button" class="link" hidden>Tegn hvert lag med egen penn</button></p>
-        <p id="map-file-note" class="muted" hidden></p>
-        <div class="preset-row">
-          <button id="btn-map-qgis" type="button">Åpne kartet i QGIS (zip)</button>
-        </div>
-        <p id="map-qgis-status" class="muted status warn" hidden></p>
-        <details class="explain"><summary>Slik virker QGIS begge veier</summary>
-          <p class="muted">Fra QGIS: høyreklikk på laget, velg Eksporter og lagre som GeoPackage. Last opp filen her. Flere lag kan ligge i samme fil. En høydemodell lagres som GeoTIFF. Skal flere filer brukes sammen, velges alle samtidig.</p>
-          <p class="muted">Til QGIS: trykk på knappen over, pakk ut zip-filen og åpne filen som slutter på .qgs. Hver penn er et eget lag, på riktig sted i terrenget.</p>
-          <p class="muted">Tilbake igjen: last opp zip-filen, eller lagene du har endret sammen med kartrammen. Flytter du kartrammen i QGIS, flytter kartet seg på arket.</p>
-        </details>
-        <p id="map-status" class="muted status"></p>
-        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
-        <details class="sub">
-          <summary>Område, målestokk, form og pynt</summary>
-          <div id="map-params"></div>
-        </details>
       </section>
 
       </section>
@@ -504,6 +512,7 @@
           <button id="btn-show-image" type="button" class="view-toggle" aria-pressed="false" title="Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke.">🖼 Vis bildet</button>
           <button type="button" data-tool="view" class="on" title="Dra for å flytte visningen, knip for å zoome">✋ Visning</button>
           <button type="button" data-tool="image" title="Dra for å flytte bildet, knip for å zoome bildet">Flytt bildet</button>
+          <button id="btn-cut-background" type="button" class="view-toggle" aria-pressed="false" title="Finner motivet og visker bort alt rundt det, også ramme og tekst. Passer bilder med rolig, jevn bakgrunn. Trykk igjen for å få bakgrunnen tilbake. Rett på resultatet med «Viskelær» og «Gjenopprett».">✂ Fjern bakgrunn</button>
           <button type="button" data-tool="erase" title="Mal over det som skal bort fra bildet">Viskelær</button>
           <button type="button" data-tool="restore" title="Mal tilbake det som er visket bort">Gjenopprett</button>
           <button type="button" data-tool="tone-up" class="tone-btn" title="Mal over et område som skal komme tydeligere fram: algoritmen tegner flere streker eller prikker der, i samme stil som resten">✚ Forsterk</button>
@@ -573,11 +582,11 @@
         <button id="btn-phone-layers" type="button" aria-expanded="false" title="Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen." hidden>Lag</button>
         <button id="btn-phone-tools" type="button" aria-expanded="false" title="Vis alle verktøyene for tegningen">🛠 Verktøy</button>
       </div>
-      <nav id="panel-tabs" class="panel-tabs" aria-label="Deler av innstillingene">
+      <nav id="panel-tabs" class="panel-tabs" aria-label="Snarveier til innstillingene">
         <button type="button" data-go="pick"><i class="no-i18n" aria-hidden="true">✏️</i><span>Velg</span></button>
         <button type="button" data-go="adjust"><i class="no-i18n" aria-hidden="true">🎚️</i><span>Juster</span></button>
-        <button type="button" data-go="form"><i class="no-i18n" aria-hidden="true">◩</i><span>Form</span></button>
         <button type="button" data-go="paper"><i class="no-i18n" aria-hidden="true">📄</i><span>Papir</span></button>
+        <button type="button" data-go="form"><i class="no-i18n" aria-hidden="true">◩</i><span>Form</span></button>
         <button type="button" data-go="more"><i class="no-i18n" aria-hidden="true">⋯</i><span>Mer</span></button>
       </nav>
     </main>

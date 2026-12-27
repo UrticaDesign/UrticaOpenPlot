@@ -30,7 +30,7 @@ Om du är ny kan du läsa kapitel 1 och göra den första teckningen. Resten av 
 | 5 | Siffror om plotten | Antal linjer och pennlyft, meter streck och beräknad plottid. |
 | 6 | Nedladdning | SVG, PDF och PNG. [[Mer ▾]] visar alla format. |
 
-Nyp med två fingrar eller använd mushjulet för att zooma. Tangenterna + och − zoomar mot platsen där muspekaren är. När utsnittet är som du vill ha det trycker du på [[🔓 Lås zoom]]. Då ändras inte zoomen av misstag, men arket kan fortfarande flyttas. Tryck på knappen igen för att låsa upp. [[Hele arket]] visar hela papperet igen. Dra i skiljelinjen mellan panelen och arket för att ändra panelens bredd, och dubbelklicka på den för att få tillbaka den vanliga bredden. På mobilen står teckningen högst upp, och knappen ⇕ ändrar höjden på den. Under teckningen finns fem flikar: [[Velg]], [[Juster]], [[Form]], [[Papir]] och [[Mer]]. Varje flik visar sin del av inställningarna. Verktygen på arket ligger bakom [[🛠 Verktøy]], och [[Lag]] visar lagren när teckningen har flera. Alla filformat ligger under [[⬇ Last ned]]. Språk, siffror om plotten, sparade uppsättningar och hjälp finns under [[Mer]]. På surfplatta finns samma flikar i panelen bredvid teckningen.
+Nyp med två fingrar eller använd mushjulet för att zooma. Tangenterna + och − zoomar mot platsen där muspekaren är. När utsnittet är som du vill ha det trycker du på [[🔓 Lås zoom]]. Då ändras inte zoomen av misstag, men arket kan fortfarande flyttas. Tryck på knappen igen för att låsa upp. [[Hele arket]] visar hela papperet igen. Dra i skiljelinjen mellan panelen och arket för att ändra panelens bredd, och dubbelklicka på den för att få tillbaka den vanliga bredden. På mobilen står teckningen högst upp, och knappen ⇕ ändrar höjden på den. Alla inställningar ligger under varandra, som på datorn. De fem flikarna under teckningen är genvägar: [[Velg]], [[Juster]], [[Papir]], [[Form]] och [[Mer]] hoppar till var sin del, och den markerade fliken visar var du är. Verktygen på arket ligger bakom [[🛠 Verktøy]], och [[Lag]] visar lagren när teckningen har flera. Alla filformat ligger under [[⬇ Last ned]]. Språk, siffror om plotten, sparade uppsättningar och hjälp finns under [[Mer]]. På surfplatta finns samma flikar i panelen bredvid teckningen.
 
 ### Enkel eller alla inställningar {#niva}
 
@@ -86,6 +86,12 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Fjädrar från fåglar och befjädrade dinosaurier | [[gen:feathers]] |
 | Skelett, skallar och fossil | [[gen:skeletons]] |
 | Sjöborrar, sanddollar och sjöstjärnor | [[gen:seaUrchins]] |
+| Vingar från trollsländor och fjärilar | [[gen:wings]] |
+| Päls från zebra, giraff, tiger och leopard | [[gen:coats]] |
+| Skinn och fjäll från ormar, ödlor och fiskar | [[gen:scales]] |
+| Sköldpaddsskal | [[gen:turtleShell]] |
+| Bikakor, getingbon och humlebon | [[gen:combs]] |
+| Koraller, från hjärnkorall till ögonkorall | [[gen:corals]] |
 | Hällristningar: skepp, djur, hjul och fotsulor | [[gen:rockArt]] |
 | Gamla mynt och guldbrakteater | [[gen:coins]] |
 | Karvsnitt, akantus och djur i slingor | [[gen:woodCarving]] |
@@ -157,6 +163,12 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:feathers]]:** Välj [[Art]], från nötskrika och kattuggla till påfågel och Microraptor. [[Tegnemåte]] väljer mellan en naturtrogen fjäder, med fanet i små tofsar och mjukt dun, och en enkel med hel kontur. [[Plassering]] lägger flera fjädrar på rad, i solfjäder, i krans eller utspridda. [[Slitasje og glipper i fanen (%)]] gör fjädern mer använd. Under [[Slags fantasi]] kan ändarna rulla sig till spiraler, eller fanet få påfågelögon.
 - **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar.
 - **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Från början är skalet utan taggar. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
+- **[[gen:wings]]:** Välj [[Art]], och under [[Vis]] om du vill ha hela djuret eller bara en vinge. De stora ribborna är fasta för arten, medan de små cellerna blir nya för varje [[Variant av vingene]], som de är i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gör nätet finare eller grövre.
+- **[[gen:coats]]:** Välj [[Dyr]]. Mönstret ritas med små hår som följer pälsen, eller som kontur under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] styr fläckarna och ränderna, och [[Avstand mellom hårene (mm)]] hur tätt det blir. Många hår tar lång tid att plotta.
+- **[[gen:scales]]:** Välj [[Art]]. Under [[Vis]] kan ormarna ligga hoprullade eller slingra sig hela, eller visas som skinn över arket. Fiskar och ödlor visas som skinn. Med [[Skyggelegging]] får fjällen djup.
+- **[[gen:turtleShell]]:** Välj [[Art]], eller en samling. Varje platta har ringar efter hur den har vuxit, och [[Avstand mellom vekstringene (mm)]] bestämmer hur tätt de ligger. Höger och vänster sida blir aldrig helt lika.
+- **[[gen:combs]]:** Välj [[Slags bol]]. I bikakan ligger ynglet i mitten, sedan pollen och sedan honung. [[Celler med innhold (%)]] på 0 ger en tom kaka. Under [[🛠 Alle innstillinger]] styr [[Andel store celler (%)]] hur många femkantiga och sjukantiga celler det blir.
+- **[[gen:corals]]:** Välj [[Slags korall]] och [[Størrelse på daler, kopper og greiner (mm)]]. Hjärnkorall, stjärnkorall och svampkorall är runda, medan hjorthornskorall, havssolfjäder och ögonkorall växer uppåt. [[Hvor tett den vokser (%)]] ger fler grenar eller koppar.
 - **[[gen:rockArt]]:** Välj [[Motiv]]: bronsålderns bönder, stenålderns jägare, eller en figur ensam. Under [[Slik er de laget]] väljer du huggen, kontur, en linje per fåra eller målad med rött. [[Slitasje (%)]] låter väder och vind ta delar av figurerna, och [[Slags fantasi]] ger spiraler, upprepade konturer eller skepp med ben. Med ett foto väljer du [[Fotoet viser]]: i sidoljus blir varje fåra en linje, och målade figurer läses som ytor. Hällristningar är skyddade, så gå inte på dem och använd inte krita.
 - **[[gen:coins]]:** Välj [[Type]], och skriv din egen [[Tekst rundt kanten]]. [[Bord rundt motivet]] ger pärlor, tvinnat snöre eller stämplade trianglar. Under [[🛠 Alle innstillinger]] kan du slita mynten, dela dem i två eller fyra och vrida dem. Har du ett foto av ett mynt väljer du under [[Formene tegnes som]] om du vill ha konturer eller en linje längs mitten.
 - **[[gen:woodCarving]]:** Välj [[Slags skjæring]]. Karvsnitt kan ligga på en bräda, ett långt mangelbräde eller ett runt lock, valt under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestämmer hur många rosetter eller spiraler som får plats. [[Slags fantasi]] speglar mönstret som i ett kalejdoskop, virvlar det eller får träet att bölja.
@@ -275,6 +287,8 @@ Under bilderna visas ett utsnitt i full storlek, före och efter. Tryck på foto
 
 Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gjenopprett]] målar tillbaka det. [[⤡ Krymp til det som er igjen]] beskär bilden till motivet. Tryck på [[✓ Ferdig]] när du är klar. Teckningen beräknas på nytt från den suddade bilden.
 
+[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
+
 Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild.
 
 ### Lyft fram eller dämpa ett område {#tone}
@@ -326,23 +340,36 @@ I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det 
 ### Gör en karta {#kartlag}
 
 1. Välj området [[Kart og landskap]] och en kartalgoritm.
-2. Välj en plats under [[Område]] i sektionen [[Kart]]. Till de färdiga områdena följer höjddata med.
-3. Öppna [[Område, målestokk, form og pynt]] och ställ in radie eller skala, form och vad som ska skrivas på kartan.
-4. Vill du ha en annan plats, sök efter den och tryck på [[Hent kartdata]]. Sökningen täcker Norge, Sverige och Danmark.
+2. Välj en plats under [[Område]] i sektionen [[Kart]]. Till de färdiga områdena följer höjddata, vägar, vatten, byggnader, natur och ortnamn med.
+3. Under [[Tekst på kartet]] skriver du din egen rubrik och väljer hur många ortnamn som visas. Öppna [[Målestokk, form og pynt]] för skala, form och skalstock.
+4. Vill du ha en annan plats, öppna [[Andre steder: søk, hent eller last opp]], sök efter den och tryck på [[Hent kartdata]]. Sökningen täcker Norge, Sverige och Danmark.
+
+**Redigera ortnamnen:** Välj [[De viktigste]], [[Flere]] eller [[Alle]] under [[Stedsnavn på kartet]]. Då kan du dra ett namn i teckningen för att flytta det, och skriva om, ta bort eller lägga till namn under [[Rediger stedsnavnene]]. Källan till namnen är OpenStreetMap, och den står på kartan.
 
 | Karta | Data den behöver |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höjddata, följer med de färdiga områdena |
-| [[gen:streetMap]], [[gen:figureGround]] | Gatudata, hämtas på nätet eller från en fil |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Gatudata, följer med de färdiga områdena |
 | [[gen:gpxTrack]] | En GPX-fil från en tur |
 | [[gen:qgisMap]] | Ett eller flera lager från QGIS |
-| [[gen:orienteeringMap]] | Höjddata. Stigar och öppen mark behöver också gatudata |
+| [[gen:orienteeringMap]] | Höjddata och gatudata, följer med de färdiga områdena |
 | [[gen:seaChart]] | Ett kustområde. Inte för navigering |
 | [[gen:worldMap]] | Ingenting, allt följer med |
 
+### Använd kartan som grund för mönster {#kartgrunnlag}
+
+[[gen:mapFill]] fyller varje område på en riktig karta med ett eget mönster: hav, sjöar, skog, åker, äng, myr, sand, byggnader och resten av landet. Kusten, husen och vägarna ligger alltid där kartan säger. Bara mönstren ändras när du trycker på tärningen.
+
+1. Välj platsen under [[Kart]].
+2. Välj [[Mønster]] och [[Mønsterstørrelse (mm; fin ← → grov)|short]] för varje område. Elva av mönstren är sashiko, traditionellt japanskt broderi. De finns också i [[Fyll og skravering]] och i andra algoritmer med fyllning.
+3. [[Sy mønstrene med sting]] delar strecken i korta stygn. Stäng av det för hela streck, som går mycket snabbare att rita.
+4. Slå på [[🔒 Lås kartet som grunnlag]] när kartan ligger som du vill ha den. Då kan platsen och storleken inte ändras av misstag.
+
+Du kan också lägga vilken annan teckning som helst i kartan: tryck [[+ Legg til lag oppå]], välj algoritmen, och välj området under [[I et område på kartet]] vid lagret. Strömlinjer kan till exempel ligga bara i havet. Ställ först mönstret i samma område på [[Ingen (åpent)]].
+
 ### Hämta gatudata själv {#osm}
 
-Fungerar inte [[Hent kartdata]] kan du ladda ner en fil och använda den:
+De färdiga områdena har redan gatudata. För andra platser, när [[Hent kartdata]] inte fungerar, kan du ladda ner en fil och använda den:
 
 1. Gå till [openstreetmap.org](https://www.openstreetmap.org/) och hitta platsen.
 2. Välj export i menyn högst upp, och välj området manuellt om det behövs.
@@ -763,11 +790,11 @@ Teckningarna du gör är dina.
 | Plotten tar för lång tid | Se [Gör plotten kortare](#optimaliser). |
 | Teckningen är för mörk eller för tät | Öka avståndet mellan linjerna, eller använd [[− Demp]] på området. |
 | Ljusa områden blir tomma | Använd [[✚ Forsterk]], eller öka [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
-| Bakgrunden kommer med | Slå på [[Fjern bakgrunn (papirtone, skygger)]], eller använd [[Viskelær]]. |
+| Bakgrunden kommer med | Tryck på [[✂ Fjern bakgrunn]] under teckningen, slå på [[Fjern bakgrunn (papirtone, skygger)]], eller använd [[Viskelær]]. |
 | Strecken delas upp i små bitar | Öka [[Hold svake streker sammen]] och [[Lukk glipper opp til (mm)|short]] i [[gen:centerline]]. |
 | Många små fläckar | Öka [[Fjern flekker mindre enn (mm²)|short]]. |
 | Seed ändrar ingenting | Algoritmen använder inte slump. Ändra inställningarna i stället. |
-| Kartan saknar gator | Hämta gatudata, se [Hämta gatudata själv](#osm). |
+| Kartan saknar gator | Välj ett färdigt område, eller hämta gatudata, se [Hämta gatudata själv](#osm). |
 | Teckningen har fel storlek i Inkscape | Kontrollera pappersformatet i båda programmen, och att filen inte har skalats vid importen. |
 | Färgerna träffar inte varandra | Slå på registreringsmärken, och flytta inte arket mellan lagren. |
 | Kulspetspennan börjar utan bläck | Använd [[Prøvestrek i margen før hvert lag]] eller [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

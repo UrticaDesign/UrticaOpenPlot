@@ -30,7 +30,7 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. Below the drawing there are five tabs: [[Velg]], [[Juster]], [[Form]], [[Papir]] and [[Mer]]. Each tab shows its own part of the settings. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
 
 ### Simple or all settings {#niva}
 
@@ -86,6 +86,12 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
 | Sea urchins, sand dollars and starfish | [[gen:seaUrchins]] |
+| Wings of dragonflies and butterflies | [[gen:wings]] |
+| Fur of zebra, giraffe, tiger and leopard | [[gen:coats]] |
+| Skin and scales of snakes, lizards and fish | [[gen:scales]] |
+| Turtle shells | [[gen:turtleShell]] |
+| Honeycombs, wasp nests and bumblebee nests | [[gen:combs]] |
+| Corals, from brain coral to eye coral | [[gen:corals]] |
 | Rock carvings: ships, animals, wheels and foot soles | [[gen:rockArt]] |
 | Old coins and gold bracteates | [[gen:coins]] |
 | Chip carving, acanthus and interlaced animals | [[gen:woodCarving]] |
@@ -157,6 +163,12 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:wings]]:** Choose [[Art]], and under [[Vis]] whether you want the whole animal or a single wing. The large veins are fixed for the species, while the small cells are new for every [[Variant av vingene]], as they are in nature. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] makes the net finer or coarser.
+- **[[gen:coats]]:** Choose [[Dyr]]. The pattern is drawn with small hairs that follow the fur, or as outlines under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] controls the spots and stripes, and [[Avstand mellom hårene (mm)]] how dense it gets. Many hairs take a long time to plot.
+- **[[gen:scales]]:** Choose [[Art]]. Under [[Vis]], snakes can lie coiled or winding as whole animals, or be shown as skin across the sheet. Fish and lizards are shown as skin. [[Skyggelegging]] gives the scales depth.
+- **[[gen:turtleShell]]:** Choose [[Art]], or a collection. Every plate has rings from its growth, and [[Avstand mellom vekstringene (mm)]] sets how close they are. The right and left sides are never quite alike.
+- **[[gen:combs]]:** Choose [[Slags bol]]. In the honeycomb the brood is in the middle, then pollen and then honey. [[Celler med innhold (%)]] at 0 gives an empty comb. Under [[🛠 Alle innstillinger]], [[Andel store celler (%)]] controls how many cells get five or seven sides.
+- **[[gen:corals]]:** Choose [[Slags korall]] and [[Størrelse på daler, kopper og greiner (mm)]]. Brain, star and mushroom corals are round, while staghorn coral, sea fan and eye coral grow upwards. [[Hvor tett den vokser (%)]] gives more branches or cups.
 - **[[gen:rockArt]]:** Choose a [[Motiv]]: Bronze Age farmers, Stone Age hunters, or one figure alone. Under [[Slik er de laget]] you choose pecked, outline, one line per groove or painted in red. [[Slitasje (%)]] lets wind and weather take parts of the figures, and [[Slags fantasi]] gives spirals, repeated outlines or ships with legs. With a photo you choose [[Fotoet viser]]: in side light every groove becomes one line, and painted figures are read as areas. Rock carvings are protected, so do not walk on them and do not use chalk.
 - **[[gen:coins]]:** Choose a [[Type]], and write your own [[Tekst rundt kanten]]. [[Bord rundt motivet]] gives beads, a twisted cord or stamped triangles. Under [[🛠 Alle innstillinger]] you can wear the coins down, cut them in two or four and turn them. If you have a photo of a coin, choose under [[Formene tegnes som]] whether you want outlines or one line along the middle.
 - **[[gen:woodCarving]]:** Choose the [[Slags skjæring]]. Chip carving can sit on a board, a long mangle board or a round lid, chosen under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] decides how many rosettes or spirals there is room for. [[Slags fantasi]] mirrors the pattern as in a kaleidoscope, swirls it or makes the wood ripple.
@@ -275,6 +287,8 @@ A detail at full size, before and after, is shown below the images. Click the ph
 
 Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenopprett]] paints it back. [[⤡ Krymp til det som er igjen]] crops the image to the subject. Press [[✓ Ferdig]] when you are done. The drawing is calculated again from the erased image.
 
+[[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
+
 To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image.
 
 ### Bring out or soften an area {#tone}
@@ -326,23 +340,36 @@ In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste
 ### Make a map {#kartlag}
 
 1. Choose the area [[Kart og landskap]] and a map algorithm.
-2. Choose a place under [[Område]] in the [[Kart]] section. The ready-made areas come with elevation data.
-3. Open [[Område, målestokk, form og pynt]] and set the radius or scale, the shape and what is written on the map.
-4. If you want another place, search for it and press [[Hent kartdata]]. The search covers Norway, Sweden and Denmark.
+2. Choose a place under [[Område]] in the [[Kart]] section. The ready-made areas come with elevation data, roads, water, buildings, nature and place names.
+3. Under [[Tekst på kartet]] you write your own heading and choose how many place names are shown. Open [[Målestokk, form og pynt]] for the scale, the shape and the scale bar.
+4. If you want another place, open [[Andre steder: søk, hent eller last opp]], search for it and press [[Hent kartdata]]. The search covers Norway, Sweden and Denmark.
+
+**Edit the place names:** Choose [[De viktigste]], [[Flere]] or [[Alle]] under [[Stedsnavn på kartet]]. Then you can drag a name in the drawing to move it, and rewrite, remove or add names under [[Rediger stedsnavnene]]. The names come from OpenStreetMap, and the source is written on the map.
 
 | Map | Data it needs |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Elevation data, included with the ready-made areas |
-| [[gen:streetMap]], [[gen:figureGround]] | Street data, fetched online or from a file |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Street data, included with the ready-made areas |
 | [[gen:gpxTrack]] | A GPX file from a trip |
 | [[gen:qgisMap]] | One or more layers from QGIS |
-| [[gen:orienteeringMap]] | Elevation data. Paths and open land also need street data |
+| [[gen:orienteeringMap]] | Elevation data and street data, included with the ready-made areas |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
 
+### Use the map as a base for patterns {#kartgrunnlag}
+
+[[gen:mapFill]] fills each area of a real map with its own pattern: sea, lakes, forest, fields, meadow, marsh, sand, buildings and the rest of the land. The coast, houses and roads always stay where the map says. Only the patterns change when you press the dice.
+
+1. Choose the place under [[Kart]].
+2. Choose [[Mønster]] and [[Mønsterstørrelse (mm; fin ← → grov)|short]] for each area. Eleven of the patterns are sashiko, traditional Japanese embroidery. They are also in [[Fyll og skravering]] and in other algorithms with fill.
+3. [[Sy mønstrene med sting]] splits the lines into short stitches. Turn it off for unbroken lines, which are much faster to draw.
+4. Turn on [[🔒 Lås kartet som grunnlag]] when the map sits the way you want. Then the place and size cannot be changed by accident.
+
+You can also put any other drawing into the map: press [[+ Legg til lag oppå]], choose the algorithm, and choose the area under [[I et område på kartet]] next to the layer. Flow lines can, for example, lie only in the sea. First set the pattern in the same area to [[Ingen (åpent)]].
+
 ### Get street data yourself {#osm}
 
-If [[Hent kartdata]] does not work, you can download a file and use that:
+The ready-made areas already have street data. For other places, when [[Hent kartdata]] does not work, you can download a file and use that:
 
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
@@ -763,11 +790,11 @@ The drawings you make are yours.
 | The plot takes too long | See [Make the plot shorter](#optimaliser). |
 | The drawing is too dark or too dense | Increase the distance between the lines, or use [[− Demp]] on the area. |
 | Light areas are empty | Use [[✚ Forsterk]], or increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
-| The background is included | Turn on [[Fjern bakgrunn (papirtone, skygger)]], or use [[Viskelær]]. |
+| The background is included | Press [[✂ Fjern bakgrunn]] below the drawing, turn on [[Fjern bakgrunn (papirtone, skygger)]], or use [[Viskelær]]. |
 | The lines are broken into small pieces | Increase [[Hold svake streker sammen]] and [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Many small specks | Increase [[Fjern flekker mindre enn (mm²)|short]]. |
 | The seed changes nothing | The algorithm does not use randomness. Change the settings instead. |
-| The map has no streets | Get street data, see [Get street data yourself](#osm). |
+| The map has no streets | Choose a ready-made area, or get street data, see [Get street data yourself](#osm). |
 | The drawing has the wrong size in Inkscape | Check the paper format in both programs, and that the file was not scaled on import. |
 | The colours do not line up | Turn on registration marks, and do not move the sheet between the layers. |
 | The ballpoint pen starts without ink | Use [[Prøvestrek i margen før hvert lag]] or [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |
