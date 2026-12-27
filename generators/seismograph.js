@@ -35,7 +35,7 @@ export const meta = {
   seedless: true,
   usesSeismic: true,
   fileVariant: 'quake',
-  seriesBy: ['quake', 'style'], // det første som gjelder nå
+  series: (p) => (p.source === 'date' ? ['style', ['drum', 'ridge', 'spiral', 'three', 'motion']] : ['quake', Object.keys(QUAKES)]),
   starts: [
     { name: 'Papirtrommel: Japan 2011', params: {} },
     { name: 'Rygglinjer: Chile 2010', params: { quake: 'chile', style: 'ridge', rows: 40, amplitudeMm: 26 } },

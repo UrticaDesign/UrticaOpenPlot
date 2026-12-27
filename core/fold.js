@@ -53,14 +53,15 @@ export function foldLine(pl, f, step) {
 
 /** Fjerner det som ligger nærmere en tidligere linje enn gap (mm), så pennen ikke tegner oppå seg selv. */
 export function keepApart(groups, gap, shortest = 1) {
+  const least = (i) => (Array.isArray(shortest) ? shortest[i] : shortest);
   if (gap <= 0) return groups;
   const near = new SpatialHash(Math.max(0.3, gap));
   let id = 0;
-  return groups.map((lines) => lines.flatMap((pl) => {
+  return groups.map((lines, g) => lines.flatMap((pl) => {
     const parts = [];
     let run = [];
     const flush = () => {
-      if (run.length > 1 && length(run) >= shortest) parts.push(run);
+      if (run.length > 1 && length(run) >= least(g)) parts.push(run);
       run = [];
     };
     for (const q of resample(pl, Math.max(0.15, gap * 0.6))) {

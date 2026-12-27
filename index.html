@@ -89,7 +89,7 @@
           <button type="button" data-uilevel="expert" title="Viser alle innstillinger">🛠 Alle innstillinger</button>
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
-        <details class="explain"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><p id="generator-credits" class="muted gen-credits"></p></details>
+        <details class="explain"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -116,6 +116,7 @@
 
       <section class="group image-first" id="image-section" hidden>
         <h2>Bilde</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Last opp et foto eller en tegning som skal bli til streker. Tydelige motiver med god forskjell på lyst og mørkt gir best resultat.</p></details>
         <label id="image-drop" class="drop">
           <img id="image-thumb" alt="" />
           <span id="image-name">Ingen bilde</span>
@@ -125,7 +126,8 @@
         <button id="btn-image-remove" type="button" title="Fjerner bildet fra arket og fra lageret på denne enheten. Bildefilen din røres ikke." hidden>✕ Fjern bildet</button>
         <button id="btn-demo-image" type="button" class="link">Bruk demobilde (ammonitt)</button>
         <button id="btn-photofix" type="button" title="For foto tatt på skrå, for eksempel en bokside, et fat eller en vegg">📐 Rett opp bildet …</button>
-        <p id="photofix-status" class="muted" hidden><span>Bildet er rettet opp.</span> <button id="btn-photofix-original" type="button" class="link">Hent originalbildet</button></p>
+        <button id="btn-photoclean" type="button" title="For bilder fra bøker, bak glass eller med svake farger">🧽 Rens bildet …</button>
+        <p id="photofix-status" class="muted" hidden><span>Bildet er endret.</span> <button id="btn-photofix-original" type="button" class="link">Hent originalbildet</button></p>
         <div class="layer-recipe" id="layer-recipe">
           <strong>Farge og strek i flere lag</strong>
           <details class="explain"><summary>Forklaring</summary><p class="muted">Løse fargelag nederst og en presis strektegning øverst. Hvert lag kan endres for seg, både innstillinger og farge.</p></details>
@@ -140,6 +142,21 @@
           <summary>Bildejustering (beskjæring, bakgrunn, tone …)</summary>
           <div id="image-params"></div>
         </details>
+      </section>
+
+      <section class="group image-first" id="design-section" hidden>
+        <h2>Design i kalenderen</h2>
+        <label class="drop" id="design-drop">
+          <span id="design-file-name">Ingen fil: kalenderen vises uten design</span>
+          <span class="muted">Trykk for å velge et lagret oppsett (JSON) eller en SVG-fil, eller dra filen hit</span>
+          <input id="design-input" type="file" accept=".json,.svg,.dxf,.plt,.hpgl,application/json,image/svg+xml" />
+        </label>
+        <label class="field" id="design-saved-row" for="design-saved" hidden><span>Eller velg et lagret oppsett</span>
+          <select id="design-saved" class="no-i18n"></select>
+        </label>
+        <button id="btn-design-remove" type="button" class="link" hidden>Fjern designet</button>
+        <p id="design-file-status" class="muted status"></p>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p></details>
       </section>
 
       <section class="theme" id="theme-algo">
@@ -210,6 +227,7 @@
 
       <section class="group" id="audio-section" hidden>
         <h2>Lyd</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Lyden blir til en tegning. Velg en lydfil eller ta opp selv. Korte og tydelige lyder er enklest å kjenne igjen.</p></details>
         <label class="drop" id="audio-drop">
           <span id="audio-name">Demolyd (en kort melodi)</span>
           <span class="muted">Trykk for å velge en lydfil (MP3, WAV, M4A, OGG), eller dra den hit</span>
@@ -242,6 +260,7 @@
 
       <section class="group" id="map-section" hidden>
         <h2>Kart</h2>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, eller søk etter et sted. Hent så kartdata, og vent til kartet tegnes. Du kan også laste opp din egen kartfil.</p></details>
         <div id="map-preset-row"></div>
         <div class="preset-row">
           <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
@@ -283,7 +302,7 @@
         <details class="sub faq"><summary>Hva er seed og terningen?</summary><p class="muted">Seed er startnummeret for tilfeldighetene: samme seed og samme innstillinger gir alltid samme tegning. 🎲 ved seed gir en ny variant av den samme tegningen. Terningen øverst i algoritmen gir et nytt design der innstillingene passer sammen; innstillinger med 🔒 endres ikke.</p></details>
         <details class="sub faq"><summary>Hva er forskjellen på Enkel og Alle innstillinger?</summary><p class="muted">Enkel viser de viktigste innstillingene for hver algoritme, og hvor på arket designet står. Nederst i hver seksjon står det hvor mange som er skjult, og et trykk der viser dem. Søket finner også skjulte innstillinger. Terningen kan også stille innstillinger som er skjult, men aldri dem du har låst eller endret selv. Alle innstillinger viser alt. Å bytte visning endrer ikke tegningen.</p></details>
         <details class="sub faq"><summary>Hvorfor er arket tomt?</summary><p class="muted">Noen algoritmer trenger et bilde, kartdata, en lydfil eller en vektorfil. Da står det en beskjed på arket om hva som mangler. Sjekk også at ikke alle lag er skjult i oversikten over lagene øverst til høyre.</p></details>
-        <details class="sub faq"><summary>Hvordan får jeg flere farger?</summary><p class="muted">Under «Penn, lag &amp; forhåndsvisning» velges antall lag og en farge for hvert lag. Hvert lag blir et eget lag i Inkscape, så du kan bytte penn mellom lagene.</p></details>
+        <details class="sub faq"><summary>Hvordan får jeg flere farger?</summary><p class="muted">Under «Penner og lag» velges antall lag og en farge for hvert lag. Hvert lag blir et eget lag i Inkscape, så du kan bytte penn mellom lagene.</p></details>
         <details class="sub faq"><summary>Plottingen tar for lang tid. Hva kan jeg gjøre?</summary><p class="muted">Se estimert tid øverst. Færre linjer i algoritmen, «Færre noder» og «Plotter-optimalisering» gjør plottet kortere.</p></details>
         <details class="sub faq"><summary>Hvordan lagrer jeg et oppsett?</summary><p class="muted">Nederst i panelet, under «Lagrede oppsett». Et navn foreslås av seg selv, og du kan skrive ditt eget.</p></details>
         <details class="sub faq"><summary>Hvorfor åpnes PDF-en i en ny fane i Firefox?</summary><p class="muted">Firefox lagrer PDF-en i Nedlastinger og åpner den i tillegg i en ny fane. Det er Firefox sin egen standard for PDF, og en nettside kan ikke slå den av. Filen er lagret uansett. Vil du at PDF-er bare skal lagres: Innstillinger › Generelt › Programmer › PDF › «Lagre fil». SVG, PNG og de andre formatene lastes ned direkte.</p></details>
@@ -381,6 +400,7 @@
       </details>
       <details class="group" id="preset-section">
         <summary>Lagrede oppsett</summary>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Ta vare på alle innstillingene, så du kan lage samme tegning igjen senere. Oppsettet lagres på denne enheten, eller som en fil du kan dele.</p></details>
         <div class="preset-row">
           <select id="preset-select" aria-label="Lagrede oppsett"><option value="">Velg oppsett …</option></select>
           <button id="btn-preset-load" type="button">Bruk</button>
@@ -438,6 +458,7 @@
       <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       <div id="stage-tools" data-tool="view">
         <div class="tool-row">
+          <button id="btn-stage-help" type="button" class="stage-help-btn" aria-haspopup="dialog" title="Hva gjør knappene?" aria-label="Hva gjør knappene?">?</button>
           <button id="btn-zoom-out" type="button" title="Zoom ut (tasten −, mot musepekeren)">−</button>
           <span id="zoom-level" class="zoom-level">100 %</span>
           <button id="btn-zoom-in" type="button" title="Zoom inn (tasten +, mot musepekeren)">+</button>
@@ -446,8 +467,20 @@
           <button id="btn-zoom-page" type="button" title="Vis hele arket">Hele arket</button>
           <button id="btn-fit-margins" type="button" title="Endrer størrelsen og plasseringen, så hele designet er så stort det kan være uten å kuttes ved margen">⤢ Pass inn i margene</button>
           <button id="btn-stage-sim" type="button" class="view-toggle" title="Spill av plottet: se pennen tegne i riktig rekkefølge. Innstillinger under «Simulering av plottet».">▶ Simuler</button>
+          <button id="btn-show-travel" type="button" class="view-toggle" title="Vis eller skjul luftbevegelsene: der pennen flytter seg uten å tegne. Bare på skjermen.">⇢ Luft</button>
           <button id="btn-show-nodes" type="button" class="view-toggle" title="Vis eller skjul nodene (grønn = start, rød = slutt). Bare på skjermen.">• Noder</button>
           <button id="btn-compare" type="button" class="view-toggle" title="Lagre denne varianten som A, endre noe, og trykk igjen for å se A og den nye ved siden av hverandre">⇄ Sammenlign</button>
+        </div>
+        <div class="tool-row coal-tools">
+          <span id="coal-view" class="coal-view" role="group" aria-label="Hva som vises på tegningen">
+            <button type="button" class="view-toggle" data-coal-view="coal" title="Vis bare den ferdige kulltegningen">● Kulltegningen</button>
+            <button type="button" class="view-toggle" data-coal-view="lines" title="Vis bare de tynne strekene plotteren tegner">✎ Strekene under</button>
+            <button type="button" class="view-toggle" data-coal-view="both" title="Vis strekene oppå kulltegningen">◐ Begge</button>
+          </span>
+          <button id="btn-coal-play" type="button" title="Se plotteren og deg tegne annenhver gang, gruppe for gruppe">▶ Tur for tur</button>
+          <button id="btn-coal-prev" type="button" title="Forrige tur" aria-label="Forrige tur">◀</button>
+          <span id="coal-info" class="coal-info no-i18n"></span>
+          <button id="btn-coal-next" type="button" title="Neste tur" aria-label="Neste tur">▶</button>
         </div>
         <div class="tool-row image-tools">
           <button id="btn-show-image" type="button" class="view-toggle" aria-pressed="false" title="Vis eller skjul bildet bak strekene. Bare på skjermen; tegningen og filen endres ikke.">🖼 Vis bildet</button>
@@ -465,6 +498,11 @@
           <button type="button" data-tool="erase-lines" title="Mal over linjer som skal bort (virker i alle algoritmer)">Visk linjer</button>
           <button type="button" data-tool="erase-whole" title="Klikk eller trykk på en linje for å fjerne hele linja">Fjern hele linjer</button>
           <button type="button" class="done line-done" data-tool="view" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
+        </div>
+        <div class="tool-row fill-layer-tools">
+          <span>Valgt lag:</span> <b id="fill-layer-name"></b>
+          <button id="btn-fill-layer" type="button" title="Åpner «Fyll og skravering» for dette laget">▨ Endre fyllet</button>
+          <button id="btn-fill-all" type="button" title="Ikke velg noe lag">✕</button>
         </div>
         <div class="tool-row knot-tools">
           <button type="button" data-tool="knot" title="Trykk på et kryss for å gjøre det til en vending (brudd), eller omvendt. Trykk igjen for å angre.">✂ Endre knuten</button>
@@ -505,8 +543,8 @@
         </div>
         <div class="tool-row brush-tools">
           <label>Pensel <input id="eraser-size" type="range" min="1" max="40" step="0.5" /> <output id="eraser-size-out"></output></label>
-          <button id="btn-erase-undo" type="button">Angre</button>
-          <button id="btn-erase-clear" type="button">Nullstill</button>
+          <button id="btn-erase-undo" type="button" title="Angre siste penselstrøk på bildet">Angre</button>
+          <button id="btn-erase-clear" type="button" title="Ta bort all visking, så hele bildet kommer tilbake">Nullstill</button>
           <button id="btn-erase-shrink" type="button" title="Beskjærer bildet til det som ikke er visket bort, så tegneområdet krymper til motivet">⤡ Krymp til det som er igjen</button>
         </div>
       </div>
@@ -529,6 +567,11 @@
         <ol id="algo-path" class="algo-path" aria-label="Lagene i oversikten"></ol>
         <div id="algo-view"></div>
       </div>
+    </dialog>
+
+    <dialog id="stage-help" class="stage-help" aria-labelledby="stage-help-title">
+      <div class="compare-head"><strong id="stage-help-title">Hva gjør knappene?</strong><button id="btn-stage-help-close" type="button" title="Lukk" aria-label="Lukk">✕</button></div>
+      <dl id="stage-help-list"></dl>
     </dialog>
 
     <div id="hand-modal" class="compare-modal" hidden>
@@ -560,7 +603,7 @@
 
     <div id="photofix-modal" class="compare-modal" hidden>
       <div class="compare-box" role="dialog" aria-modal="true" aria-labelledby="photofix-title">
-        <div class="compare-head"><strong id="photofix-title">Rett opp bildet</strong><button id="btn-photofix-close" type="button" title="Lukk">✕</button></div>
+        <div class="compare-head"><strong id="photofix-title">Rett opp og rens bildet</strong><button id="btn-photofix-close" type="button" title="Lukk">✕</button></div>
         <div id="photofix-mode"></div>
         <p id="photofix-help" class="muted"></p>
         <div class="compare-panes">
@@ -574,7 +617,9 @@
           <button id="btn-photofix-demo" type="button" class="link" title="Bytter til et bilde laget av programmet, så dette kan prøves uten eget foto"></button>
         </div>
         <div id="photofix-fields"></div>
-        <p id="photofix-more" class="muted">Under «Alle innstillinger» finnes også buet flate, vase, dyp skål og kant til frise.</p>
+        <p id="photofix-found" class="muted" role="status" hidden></p>
+        <figure id="photofix-spot" class="photofix-spot" hidden><figcaption>Et utsnitt i full størrelse, før og etter</figcaption><canvas id="photofix-zoom"></canvas></figure>
+        <p id="photofix-more" class="muted">Under «Alle innstillinger» finnes også buet flate, vase, dyp skål, kant til frise og hvert steg i rensingen.</p>
         <p class="muted">Originalbildet beholdes, så dette kan endres senere. Viskelær og maling på bildet begynner på nytt.</p>
         <div class="compare-foot"><button id="btn-photofix-use" type="button" class="primary">Bruk bildet</button><button id="btn-photofix-cancel" type="button">Avbryt</button></div>
       </div>
