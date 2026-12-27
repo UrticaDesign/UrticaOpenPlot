@@ -63,7 +63,7 @@ export const meta = {
     { key: 'readAs', label: 'Tegn det som er lest, som', type: 'select', options: ['flow', 'bands'], labels: { flow: 'Strømlinjer langs mønsteret', bands: 'Grensene mellom lyst og mørkt' }, default: 'flow', showIf: read },
     { key: 'flowMm', label: 'Avstand mellom strømlinjene (mm)', type: 'range', min: 0.8, max: 12, step: 0.1, default: 1.8, showIf: (p) => read(p) && p.readAs === 'flow' },
     { key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: { 1: 'Nivå 1: bare de store formene', 2: 'Nivå 2: også mindre former', 3: 'Nivå 3: også toner mellom lyst og mørkt', 4: 'Nivå 4: alt som kan leses' }, default: '2', noRandom: true, showIf: read },
-    { key: 'sensitivity', label: 'Følsomhet for svake linjer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: read },
+    { key: 'sensitivity', label: 'Svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0, max: 1, step: 0.01, default: 0.5, showIf: read },
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2, showIf: read },
     { key: 'minLengthMm', label: 'Korteste linje (mm)', type: 'range', min: 0.5, max: 20, step: 0.1, default: 4, showIf: read },
     { key: 'partLayers', label: 'Eget lag for hver del', type: 'checkbox', default: true, advanced: true },

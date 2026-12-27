@@ -72,6 +72,19 @@ export const ALGO_CREDITS = {
     ['Gunnar Raade og Haakon Fossen i Store norske leksikon: granitt (kvarts, feltspat og mørk glimmer, grovkornet)', 'https://snl.no/granitt'],
     ['Inge Bryhni og Rune S. Selbekk i Store norske leksikon: gang (en sprekk fylt med yngre stein, som skjærer gjennom den eldre)', 'https://snl.no/gang'],
     ['Hobart M. King (Geology.com): marmor. Fakta: leire, jernoksid og andre blandinger gir farge.', 'https://geology.com/rocks/marble.shtml'],
+    ['Kurt Hollocher (Union College): mineraler i tynnslip. Fakta: hvor sterke farger, hvilke tvillinger og hvilke former hvert mineral har.', 'https://muse.union.edu/hollochk/?p=2415'],
+    ['Julian Mecklenburgh (University of Manchester): tabell over mineraler i mikroskop. Fakta: kløv, relieff, tvillinger og egenfarge.', 'https://personalpages.manchester.ac.uk/staff/Julian.Mecklenburgh/Min_ident_table.html'],
+    ['John Gustav Delly (Hooke College of Applied Sciences): Michel-Lévy-tabellen (2012). Fakta: veiforskjellen er tykkelse ganger dobbeltbrytning, og rekkefølgen på fargene.', 'https://www.mccrone.com/wp-content/uploads/2020/10/Using-the-Michel-Levy-Chart.pdf'],
+    ['The Open University (OpenLearn): mineraler og bergarter i mikroskop. Fakta: tynnslip på 0,03 mm, og korn som slokner for hver 90° bordet dreies.', 'https://www.open.edu/openlearn/science-maths-technology/an-introduction-minerals-and-rocks-under-the-microscope/content-section-2.3.2'],
+    ['Store norske leksikon: utslokning (kvarts under trykk slokner som en skygge over kornet)', 'https://snl.no/utslokning_-_mineralogi'],
+    ['Gunnar Raade i Store norske leksikon: gabbro (kalkrik plagioklas, augitt og olivin)', 'https://snl.no/gabbro'],
+    ['Rune S. Selbekk i Store norske leksikon: basalt (plagioklas og augitt, finkornet, av og til med større krystaller)', 'https://snl.no/basalt'],
+    ['Store norske leksikon: peridotitt (mest olivin, med pyroksen og litt malm)', 'https://snl.no/peridotitt'],
+    ['Rune S. Selbekk i Store norske leksikon: glimmerskifer (glimmer og kvarts, ofte feltspat og av og til granat)', 'https://snl.no/glimmerskifer'],
+    ['Store norske leksikon: amfibolitt (mest plagioklas og hornblende)', 'https://snl.no/amfibolitt'],
+    ['Arne Gunnarsjaa og Christian Haug Eide i Store norske leksikon: sandstein (sandkorn, mest kvarts, limt sammen av bindemiddel)', 'https://snl.no/sandstein'],
+    ['Gunnar Raade i Store norske leksikon: marmor (omdannet kalkstein, mest kalkspat)', 'https://snl.no/marmor'],
+    ['Pedro Felzenszwalb og Daniel Huttenlocher: «Efficient Graph-Based Image Segmentation» (2004). Fakta: måten å dele et bilde i felt på. Koden er skrevet på nytt her.', 'https://cs.brown.edu/people/pfelzens/segment/'],
   ],
   water: [
     ['Wikipedia: kapillarbølger (små krusninger i svak vind, med bølgelengder under noen få centimeter)', 'https://en.wikipedia.org/wiki/Capillary_wave'],
@@ -139,6 +152,23 @@ export const ALGO_CREDITS = {
     ['Fridtjof Mehlum i Store norske leksikon: ederdun', 'https://snl.no/ederdun'],
     ['Wikipedia: Microraptor (CC BY-SA). Fakta: asymmetriske svingfjær og blåsvart glans.', 'https://en.wikipedia.org/wiki/Microraptor'],
     ['Wikipedia: Caudipteryx (CC BY-SA). Fakta: symmetriske fjær og bånd på halefjærene.', 'https://en.wikipedia.org/wiki/Caudipteryx'],
+  ],
+  rockArt: [
+    ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
+    ['Sola historielag: Helleristninger, bronsealderens signatur, av Tor Erik Hansen. Fakta: skipene før og etter omtrent 500 f.Kr., skålgroper, fotsåler, prikkhogging og rester av rød maling.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/'],
+    ['Miljølære: Arkeologiske kulturminner. Fakta: fredning og sikringssonen på fem meter.', 'https://www.miljolare.no/fagstoff/felles/perm/pdf/arkeologiske-kulturminner.pdf'],
+    ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
+  ],
+  coins: [
+    ['Historisk museum, Universitetet i Oslo: Mynten som etablerte Norges pengevesen. Fakta: treenighetsknute på den ene siden, kors på den andre, og omskrift.', 'https://www.historiskmuseum.no/utstillinger/gull-verdt/mynten-som-etablerte-norges-pengevesen.html'],
+    ['Wikipedia: Bracteate (CC BY-SA). Fakta: typene A, B, C og D, perlerand, hempe og de ensidige myntene fra middelalderen.', 'https://en.wikipedia.org/wiki/Bracteate'],
+    ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
+  ],
+  woodCarving: [
+    ['Store norske leksikon: karveskurd, av Lars Mæhlum. Fakta: passer og linjal, rosetter med seks og åtte blader, trekanter og firkanter.', 'https://snl.no/karveskurd'],
+    ['Store norske leksikon: akantus. Fakta: flikete blader, ranker og mangletre.', 'https://snl.no/akantus'],
+    ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
+    ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
   ],
   seaUrchins: [
     ['Wikipedia: Sea urchin (CC BY-SA). Fakta: tjue rader plater, fem dobbeltrader porer, knuter, pigger og toppskive.', 'https://en.wikipedia.org/wiki/Sea_urchin'],
@@ -356,6 +386,9 @@ export const ENGINE_CREDITS = [
   MARCHING,
   ['Paul S. Heckbert: «Fundamentals of Texture Mapping and Image Warping» (UC Berkeley, 1989), om affine, bilineære og projektive avbildninger. Metoden bak «Rett opp bildet», egen kode.', 'https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/5504.html'],
   ['Kenji Hata og Silvio Savarese: «Single View Metrology» (Stanford, CS231A). Fakta: horisonten til en flate viser hvordan flaten heller. Brukes til å finne riktig høyde og bredde i «Rett opp bildet».', 'https://web.stanford.edu/class/cs231a/course_notes/02-single-view-metrology.pdf'],
+  ['Karel Zuiderveld: «Contrast Limited Adaptive Histogram Equalization» (Graphics Gems IV, 1994). Metoden bak «Løft svake detaljer» i «Rens bildet», egen kode.', 'https://en.wikipedia.org/wiki/Adaptive_histogram_equalization'],
+  ['Qi Zhang, Xiaoyong Shen, Li Xu og Jiaya Jia: «Rolling Guidance Filter» (ECCV 2014). Tanken bak «Fjern trykkpunkter» i «Rens bildet», egen kode.', 'https://www.cse.cuhk.edu.hk/~leojia/projects/rollguidance/'],
+  ['Kaiming He, Jian Sun og Xiaoou Tang: «Guided Image Filtering» (ECCV 2010). Filteret som jevner ut og beholder kantene i «Rens bildet», egen kode.', 'https://people.csail.mit.edu/kaiming/eccv10/'],
 ];
 
 /** Designlære: harmoniske proporsjoner og farger. */

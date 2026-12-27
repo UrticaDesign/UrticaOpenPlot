@@ -42,7 +42,7 @@ export const meta = {
   params: [
     { key: 'imageType', label: 'Bildetype', type: 'select', options: Object.keys(PRESETS), labels: PRESET_LABELS, default: 'clean', preset: true },
     { key: 'source', label: 'Kilde', type: 'select', options: ['line-art', 'photo'], labels: { 'line-art': 'Strektegning (bildet er linjer)', photo: 'Foto (trekk ut linjer)' }, default: 'line-art' },
-    { key: 'resolutionMm', label: 'Nøyaktighet (grov ← → fin; mm per rute)', reverse: true, type: 'range', min: 0.08, max: 0.8, step: 0.01, default: 0.15 },
+    { key: 'resolutionMm', label: 'Nøyaktighet (fin ← → grov; mm per rute)', type: 'range', min: 0.08, max: 0.8, step: 0.01, default: 0.15 },
     { key: 'presmoothing', label: 'Forhåndsutjevning (blur)', type: 'range', min: 0, max: 6, step: 0.05, default: 0.5, showIf: { source: 'line-art' } },
 
     { type: 'heading', label: 'Rens bildet' },
@@ -58,7 +58,7 @@ export const meta = {
     { key: 'hysteresis', label: 'Hold svake streker sammen', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0.65 },
     { key: 'invertLines', label: 'Lyse streker på mørk bakgrunn', type: 'checkbox', default: false },
     { key: 'lineDetailMm', label: 'Foto: linjebredde å se etter (mm)', type: 'range', min: 0.2, max: 8, step: 0.05, default: 0.8, showIf: { source: 'photo' } },
-    { key: 'lineSensitivity', label: 'Foto: følsomhet', type: 'range', min: 0.05, max: 1, step: 0.01, default: 0.5, showIf: { source: 'photo' } },
+    { key: 'lineSensitivity', label: 'Foto: svake linjer (alle ← → bare de tydelige)', type: 'range', flip: true, min: 0.05, max: 1, step: 0.01, default: 0.5, showIf: { source: 'photo' } },
 
     { type: 'heading', label: 'Kontaktpunkter og hjørner' },
     { key: 'junctionRefine', label: 'Nøyaktige kryss og T-punkter', type: 'checkbox', default: true },
