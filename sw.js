@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '669ffe79be61';
+const VERSION = '464b2644390b';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-c4c6bc745ac6';
+const GUIDE = 'urtica-openplot-guide-0f4ab6aee636';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -78,6 +78,7 @@ const FILES = ["./",
   "core/gisImport.js",
   "core/globalFill.js",
   "core/glyphText.js",
+  "core/gradualCopies.js",
   "core/graining.js",
   "core/gridSpots.js",
   "core/harmonize.js",
@@ -164,6 +165,7 @@ const FILES = ["./",
   "core/polyline.js",
   "core/preciseLines.js",
   "core/presetManager.js",
+  "core/printColors.js",
   "core/prng.js",
   "core/proportions.js",
   "core/ranges.js",
@@ -343,6 +345,7 @@ const FILES = ["./",
   "generators/mondrian.js",
   "generators/morseCode.js",
   "generators/noiseTopo.js",
+  "generators/noodles.js",
   "generators/opArt.js",
   "generators/orienteeringMap.js",
   "generators/paintByNumber.js",
@@ -351,6 +354,7 @@ const FILES = ["./",
   "generators/pantograph.js",
   "generators/penTest.js",
   "generators/photoSketch.js",
+  "generators/photoTiles.js",
   "generators/phyllotaxis.js",
   "generators/physarum.js",
   "generators/pintograph.js",
@@ -511,6 +515,7 @@ const FILES = ["./",
   "docs/guide/thumbs/mondrian.jpg",
   "docs/guide/thumbs/morseCode.jpg",
   "docs/guide/thumbs/noiseTopo.jpg",
+  "docs/guide/thumbs/noodles.jpg",
   "docs/guide/thumbs/opArt.jpg",
   "docs/guide/thumbs/orienteeringMap.jpg",
   "docs/guide/thumbs/paintByNumber.jpg",
@@ -519,6 +524,7 @@ const FILES = ["./",
   "docs/guide/thumbs/pantograph.jpg",
   "docs/guide/thumbs/penTest.jpg",
   "docs/guide/thumbs/photoSketch.jpg",
+  "docs/guide/thumbs/photoTiles.jpg",
   "docs/guide/thumbs/phyllotaxis.jpg",
   "docs/guide/thumbs/physarum.jpg",
   "docs/guide/thumbs/pintograph.jpg",
@@ -599,7 +605,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=c4c6bc745ac6', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=0f4ab6aee636', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
