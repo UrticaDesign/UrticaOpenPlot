@@ -30,7 +30,7 @@ Er du ny, les kapittel 1 og lag den første tegningen. Resten av kapitlene kan l
 | 5 | Tall om plottet | Antall linjer og penneløft, meter strek og beregnet plottetid. |
 | 6 | Nedlasting | SVG, PDF og PNG. [[Mer ▾]] viser alle formatene. |
 
-Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den.
+Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den. Under tegningen er det fem faner: [[Velg]], [[Juster]], [[Form]], [[Papir]] og [[Mer]]. Hver fane viser sin del av innstillingene. Verktøyene på arket ligger bak [[🛠 Verktøy]], og [[Lag]] viser lagene når tegningen har flere. Alle filformatene ligger under [[⬇ Last ned]]. Språk, tall om plottet, lagrede oppsett og hjelp står under [[Mer]].
 
 ### Enkel eller alle innstillinger {#niva}
 

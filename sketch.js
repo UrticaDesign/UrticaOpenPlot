@@ -71,6 +71,7 @@ import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
+import { setupMobileLayout } from './core/mobileLayout.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
@@ -494,6 +495,7 @@ async function buildImageLayers() {
   renderStack();
   applyAutoOrientation();
   scheduleRecompute();
+  mobile?.reveal(document.getElementById('stack'));
   document.getElementById('stack').scrollIntoView({ block: 'nearest' });
 }
 
@@ -2108,6 +2110,7 @@ function bindSettingsSearch() {
         ms.value = input.value.trim();
         input.value = '';
         run();
+        mobile?.reveal(mapSec);
         mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         searchMap();
       });
@@ -3026,6 +3029,7 @@ const selectedFillItem = () => (fillSub === null ? null : fillItems().find((it) 
 function openFillSection() {
   const det = globalControls.get('fillShow').closest('details');
   det.open = true;
+  mobile?.reveal(det);
   // På mobil står tegningen fast øverst og ville dekket listen over lag
   const stage = document.getElementById('stage');
   det.style.scrollMarginTop = getComputedStyle(stage).position === 'sticky' ? `${stage.offsetHeight + 8}px` : '';
@@ -3449,6 +3453,7 @@ function paintGenFav() {
 }
 
 let algoPicker = null;
+let mobile = null; // mobilvisningen (core/mobileLayout.js)
 /** Første gang programmet åpnes på en enhet, vises velgeren som startside. Ikke når en lenke åpner en ferdig tegning. */
 const START_KEY = 'penplotter-generator:start-shown:v1';
 function showStartPage() {
@@ -3479,6 +3484,7 @@ function buildGeneratorSelect() {
     choose: (id) => {
       sel.value = id;
       switchGenerator(id);
+      mobile?.setTab('adjust'); // neste steg på mobil
     },
   });
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
@@ -4288,6 +4294,7 @@ function openInstallSection() {
   showInstallHere();
   const how = document.getElementById('install-how');
   if (how && !installPrompt) how.open = true;
+  mobile?.reveal(sec);
   sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Brukerveiledningen som PDF (Urtica 25. des.): én fil per språk i assets/guide, lagret i appen for bruk uten nett
@@ -5148,6 +5155,7 @@ function updateLegend() {
   updateZoomBox();
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
+  mobile?.setLayerCount(result?.layers.length ?? 0);
   if (!result || result.layers.length < 2) return;
   for (const idx of [...hiddenLayers]) if (!result.layers.some((l) => l.layerIndex === idx)) hiddenLayers.delete(idx);
   for (const layer of result.layers) {
@@ -7977,12 +7985,12 @@ function requestRedraw() {
   });
 }
 
-/** Skjerm <-> mm. Uten zoom er arket sentrert med 28 px luft rundt. */
+/** Skjerm <-> mm. Uten zoom er arket sentrert med 28 px luft rundt (10 på mobil). */
 function viewTransform() {
   const p = p5inst;
   const paper = result?.paper;
   if (!p || !paper) return { s: 1, ox: 0, oy: 0 };
-  const pad = 28;
+  const pad = document.body.classList.contains('compact') ? 10 : 28;
   const s0 = Math.min((p.width - pad * 2) / paper.widthMm, (p.height - pad * 2) / paper.heightMm);
   const ox0 = (p.width - paper.widthMm * s0) / 2;
   const oy0 = (p.height - paper.heightMm * s0) / 2;
@@ -9520,6 +9528,7 @@ function init() {
   bindFirefoxPdfNote();
   bindDesignName();
   bindPanelResizer();
+  mobile = setupMobileLayout();
   if (typeof window.p5 === 'function') p5inst = createSketch(document.getElementById('canvas-holder'));
   recompute();
 }

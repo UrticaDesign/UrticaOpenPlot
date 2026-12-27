@@ -7761,4 +7761,13 @@ export const KEYS = [
 "Ett steg tilbake",
 "Tilbake til tegningen",
 "Tilbake til gruppen denne tegningen ligger i",
+"Velg",
+"Juster",
+"Mer",
+"⬇ Last ned",
+"🛠 Verktøy",
+"Lag (#)",
+"Deler av innstillingene",
+"Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen.",
+"Vis alle verktøyene for tegningen",
 ];

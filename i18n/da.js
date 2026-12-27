@@ -7760,4 +7760,13 @@ export const DA = [
 "Ét trin tilbage",
 "Tilbage til tegningen",
 "Tilbage til gruppen, som denne tegning ligger i",
+"Vælg",
+"Juster",
+"Mere",
+"⬇ Download",
+"🛠 Værktøjer",
+"Lag (#)",
+"Dele af indstillingerne",
+"Vis lagene. Tryk på et lag for at skjule eller vise det på skærmen.",
+"Vis alle værktøjerne til tegningen",
 ];

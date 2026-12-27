@@ -7760,4 +7760,13 @@ export const EN = [
 "One step back",
 "Back to the drawing",
 "Back to the group this drawing belongs to",
+"Choose",
+"Adjust",
+"More",
+"⬇ Download",
+"🛠 Tools",
+"Layers (#)",
+"Parts of the settings",
+"Show the layers. Tap a layer to hide or show it on the screen.",
+"Show all the tools for the drawing",
 ];

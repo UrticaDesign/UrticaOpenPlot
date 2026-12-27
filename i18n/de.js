@@ -7760,4 +7760,13 @@ export const DE = [
 "Einen Schritt zurück",
 "Zurück zur Zeichnung",
 "Zurück zur Gruppe, zu der diese Zeichnung gehört",
+"Wählen",
+"Anpassen",
+"Mehr",
+"⬇ Laden",
+"🛠 Werkzeuge",
+"Ebenen (#)",
+"Teile der Einstellungen",
+"Ebenen anzeigen. Tippe auf eine Ebene, um sie auf dem Bildschirm aus- oder einzublenden.",
+"Alle Werkzeuge für die Zeichnung anzeigen",
 ];

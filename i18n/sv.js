@@ -7760,4 +7760,13 @@ export const SV = [
 "Ett steg tillbaka",
 "Tillbaka till teckningen",
 "Tillbaka till gruppen som den här teckningen ligger i",
+"Välj",
+"Justera",
+"Mer",
+"⬇ Ladda ned",
+"🛠 Verktyg",
+"Lager (#)",
+"Delar av inställningarna",
+"Visa lagren. Tryck på ett lager för att dölja eller visa det på skärmen.",
+"Visa alla verktyg för teckningen",
 ];
