@@ -646,7 +646,7 @@ Nogle steder må pennen gå tilbage over en streg, den har tegnet. Under [[Plott
 
 {{shot:sim}}
 
-Tryk på [[▶ Simuler]]. Prikken viser pennen: rød, når den tegner, og hvid, når den er løftet. Under [[Simulering av plottet]] vælger du hastighed, lag og visning:
+Tryk på [[▶ Simuler]]. Prikken viser pennen: rød, når den tegner, og hvid, når den er løftet. Det, pennen lige har tegnet, lyser orange. Resten er tonet ned, og knudepunkterne er skjult, indtil du trykker på [[⏹ Ferdig]]. Under [[Simulering av plottet]] vælger du hastighed, lag og visning:
 
 - **Luftbevægelser** viser, hvor pennen flytter sig uden at tegne.
 - **Blæk på papir** viser omtrent, hvordan pennen kommer til at se ud.

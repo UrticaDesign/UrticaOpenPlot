@@ -69,7 +69,7 @@ import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel
 import { applyEraseMarks } from './core/lineEraser.js';
 import { computeStats } from './core/optimizer.js';
 import { mergesColors, oneLineOn } from './core/oneLine.js';
-import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
+import { buildTimeline, eventIndexAt, partialPolyline, recentParts, ghostColor, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
@@ -7965,7 +7965,7 @@ function createSketch(holder) {
         ctx.beginPath();
         ctx.rect(b.x, b.y, b.w, b.h);
         ctx.clip();
-        ctx.globalAlpha = imageToolActive() ? 0.5 : 0.3;
+        ctx.globalAlpha = imageToolActive() ? 0.5 : simActive() ? 0.08 : 0.3;
         if (pl.flip) {
           ctx.translate(pl.x + pl.w, pl.y);
           ctx.scale(-1, 1);
@@ -8021,8 +8021,9 @@ function createSketch(holder) {
         }
       }
 
-      // Luftbevegelser (pen-up): røde stiplede linjer, hvert lag starter i origo
-      if (g.showPenUpTravel) {
+      // Luftbevegelser (pen-up): røde stiplede linjer, hvert lag starter i origo.
+      // Under simuleringen tegner drawSimulation bare dem pennen har gjort.
+      if (g.showPenUpTravel && !simActive()) {
         p.stroke(markColor('markTravelColor', 'red', 0.67));
         p.strokeWeight(Math.max(0.15, 1 / s));
         ctx.setLineDash([2.5 / s, 2.5 / s]);
@@ -8061,9 +8062,10 @@ function createSketch(holder) {
         ctx.restore();
       }
 
-      // Noder: punktene linjene består av (grønn = start, rød = slutt, blå = punkter underveis)
+      // Noder: punktene linjene består av (grønn = start, rød = slutt, blå = punkter underveis).
+      // De skjules under simuleringen, for de dekker forskjellen på tegnet og ikke tegnet.
       syncViewToggles();
-      if (g.showNodes) {
+      if (g.showNodes && !simActive()) {
         const total = result.stats.total.points || 0;
         const all = total <= 80000;
         const r = Math.max(0.12, 1.6 / s);
@@ -8343,11 +8345,12 @@ function drawSimulation(p, ctx, layers, g, s) {
   const t = ((g.playbackProgress ?? 100) / 100) * tl.total;
   const idx = eventIndexAt(tl, t);
   const dark = DARK_PAPERS?.has?.(g.paperBackground) || false;
-  // Resten av tegningen svakt i bakgrunnen
+  // Resten av tegningen tonet ned i bakgrunnen: tynt, og i en dekkende farge nær papiret,
+  // så tette områder ikke blir mørkere der strekene krysser hverandre
   if (g.simGhost || mode === 'density') {
-    p.stroke(dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)');
+    p.stroke(ghostColor(paperHex(), dark));
     for (const layer of layers) {
-      p.strokeWeight(screenWidth(layer, g, s));
+      p.strokeWeight(Math.min(screenWidth(layer, g, s), 1 / s));
       for (const pl of layer.polylines) {
         p.beginShape();
         for (const pt of pl) p.vertex(pt[0], pt[1]);
@@ -8372,14 +8375,14 @@ function drawSimulation(p, ctx, layers, g, s) {
   const look = mode === 'ink' ? inkLook(g.penType) : null;
   ctx.save();
   if (look?.multiply && !dark) ctx.globalCompositeOperation = 'multiply';
-  const widths = new Map(layers.map((l) => [l.layerIndex, screenWidth(l, g, s, look?.widthK ?? 1)]));
+  const widths = new Map(layers.map((l) => [l.layerIndex, look ? screenWidth(l, g, s, look.widthK) : Math.max(screenWidth(l, g, s), 1.2 / s)]));
   const colorFor = (e) => {
     if (mode === 'order') {
       const c = p.color(`hsl(${Math.round(230 - (230 * e.n) / Math.max(1, tl.drawCount - 1))}, 80%, 45%)`);
       return c;
     }
     const c = p.color(layerColor(e.layer));
-    c.setAlpha(look ? Math.round(255 * look.alpha) : 225);
+    if (look) c.setAlpha(Math.round(255 * look.alpha));
     return c;
   };
   const end = Math.min(idx, tl.events.length - 1);
@@ -8407,32 +8410,54 @@ function drawSimulation(p, ctx, layers, g, s) {
   }
   ctx.restore();
   const pen = penAt(tl, t);
+  // Det pennen nettopp har gjort (omtrent det siste halve sekundet på skjermen)
+  const recent = recentParts(tl, t, 0.5 * (Number(g.simSpeed) || 30));
+  if (mode === 'pen' || mode === 'lines') {
+    // Ferske streker lyser oransje, med selve streken oppå
+    const trail = (color, extra) => {
+      for (const e of recent) {
+        if (e.type !== 'draw') continue;
+        p.stroke(color ?? colorFor(e));
+        p.strokeWeight((widths.get(e.layer) ?? screenWidth(null, g, s)) + extra);
+        p.beginShape();
+        for (const pt of e.pl) p.vertex(pt[0], pt[1]);
+        p.endShape();
+      }
+    };
+    trail('rgb(255,170,60)', 7 / s);
+    trail(null, 0);
+  }
   if (mode === 'pen' || mode === 'ink') {
-    // Luftbevegelser som er gjort, og den som pågår
+    // Luftbevegelsene pennen nettopp har gjort, og den som pågår. Med «⇢ Luft» på vises alle som er gjort.
     ctx.save();
     p.stroke(markColor('markTravelColor', 'red', 0.35));
     p.strokeWeight(Math.max(0.12, 0.8 / s));
     ctx.setLineDash([2 / s, 2.5 / s]);
-    if (mode === 'pen') for (let i = 0; i < Math.min(idx, tl.events.length); i++) {
-      const e = tl.events[i];
+    if (mode === 'pen') for (const e of g.showPenUpTravel ? tl.events.slice(0, idx) : recent) {
+      if (e === tl.events[idx]) continue;
       if (e.type === 'travel' && e.mm > 0.01) p.line(e.pl[0][0], e.pl[0][1], e.pl[1][0], e.pl[1][1]);
     }
     const cur = tl.events[idx];
     if (cur?.type === 'travel') {
       p.stroke(markColor('markTravelColor', 'red', 0.9));
+      p.strokeWeight(1.6 / s);
       p.line(cur.pl[0][0], cur.pl[0][1], pen.x, pen.y);
     }
     ctx.setLineDash([]);
     ctx.restore();
   }
   if (simRun.on || (g.playbackProgress ?? 100) < 100) {
-    // Pennen: fylt når den tegner, ring når den er løftet
-    const r = Math.max(0.8, 5 / s);
-    p.strokeWeight(Math.max(0.15, 1.4 / s));
-    p.stroke(30, 30, 30, 230);
-    if (pen.down) p.fill(220, 60, 30, 230);
-    else p.fill(255, 255, 255, 200);
-    p.circle(pen.x, pen.y, r * 2);
+    // Pennen: en ring som er lett å finne, med en prikk ved spissen. Rød når den tegner, hvit når den er løftet.
+    const ring = (d, color, w) => {
+      p.stroke(color);
+      p.strokeWeight(w / s);
+      p.circle(pen.x, pen.y, d / s);
+    };
+    p.noFill();
+    ring(30, 'rgba(255,255,255,0.95)', 6);
+    ring(30, pen.down ? 'rgb(210,40,20)' : 'rgb(70,70,70)', 3);
+    p.fill(pen.down ? 'rgb(210,40,20)' : 'rgb(255,255,255)');
+    ring(8, pen.down ? 'rgb(255,255,255)' : 'rgb(70,70,70)', 1.5);
     p.noFill();
   }
   const layerName = pen.layer != null ? `${tr('Lag')} ${pen.layer + 1}` : '';
@@ -8512,8 +8537,6 @@ function updateSimButtons() {
   if (b) b.textContent = simRun.playing ? tr('⏸ Pause') : tr('▶ Spill av');
   const st = document.getElementById('btn-stage-sim');
   if (st) {
-    st.classList.toggle('on', simRun.on);
-    st.setAttribute('aria-pressed', String(simRun.on));
     st.textContent = simRun.playing ? tr('⏸ Simulering') : tr('▶ Simuler');
   }
 }
@@ -9100,11 +9123,15 @@ function setTool(t) {
 }
 
 /** Keltiske knuter med rutenett: kryssene kan slås av og på ved å trykke på arket. */
-/** Knappene «⇢ Luft», «• Noder», «🖼 Vis bildet», «Én linje» og «Én farge» på tegningen viser om valgene er på. */
+/** Knappene «▶ Simuler», «⇢ Luft», «• Noder», «🖼 Vis bildet», «Én linje» og «Én farge» på tegningen viser om valgene er på. */
 const VIEW_TOGGLES = { 'btn-show-travel': 'showPenUpTravel', 'btn-show-nodes': 'showNodes' };
 function syncViewToggles() {
+  // Nodene vises ikke under simuleringen, og «⏹ Ferdig» trengs bare da
+  const sim = simActive();
+  document.getElementById('btn-show-nodes').disabled = sim;
+  document.getElementById('btn-stage-sim-stop').hidden = !sim;
   const shown = Object.entries(VIEW_TOGGLES).map(([id, key]) => [id, !!state.globals[key]]);
-  for (const [id, on] of [...shown, ['btn-show-image', imageShown()], ['btn-one-line', oneLineOn(state.globals)], ['btn-one-color', !!state.globals.singleColor]]) {
+  for (const [id, on] of [...shown, ['btn-stage-sim', sim], ['btn-show-image', imageShown()], ['btn-one-line', oneLineOn(state.globals)], ['btn-one-color', !!state.globals.singleColor]]) {
     const b = document.getElementById(id);
     if (!b || b.getAttribute('aria-pressed') === String(on)) continue;
     b.classList.toggle('on', on);
@@ -10076,6 +10103,7 @@ function bindStageTools() {
     scheduleRecompute();
   });
   document.getElementById('btn-stage-sim')?.addEventListener('click', () => (simRun.playing ? simPause() : simPlay()));
+  document.getElementById('btn-stage-sim-stop')?.addEventListener('click', simStop);
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');
   const sizeOut = document.getElementById('eraser-size-out');
