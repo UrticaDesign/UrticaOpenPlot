@@ -30,7 +30,7 @@ Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapi
 | 5 | Zahlen zum Plot | Anzahl der Linien und Stifthebungen, Meter Strich und geschätzte Plotzeit. |
 | 6 | Herunterladen | SVG, PDF und PNG. [[Mer ▾]] zeigt alle Formate. |
 
-Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe.
+Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe.
 
 ### Einfach oder alle Einstellungen {#niva}
 
@@ -38,7 +38,7 @@ Oben im Panel wählst du [[🌱 Enkel]] oder [[🛠 Alle innstillinger]]. Die ei
 
 Die Algorithmen in „Natur und Kultur“ haben oben auch [[Kom i gang]]: Drücke auf einen Ausgangspunkt, dann werden alle Felder für dich eingestellt. Ändere danach, was du möchtest. [[🛠 Alle innstillinger]] hat dieselben Felder wie [[🌱 Enkel]] und alle anderen.
 
-Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick darauf, um sie zu zeigen, ohne die Ansicht zu wechseln. Findest du eine Einstellung aus dieser Anleitung nicht, klick dort, such danach oder wechsle zu [[🛠 Alle innstillinger]]. Der Würfel lässt ausgeblendete Einstellungen unverändert, aber ein neuer Stil kann eigene Werte für sie haben.
+Unten in jedem Abschnitt steht, wie viele Einstellungen ausgeblendet sind. Klick darauf, um sie zu zeigen, ohne die Ansicht zu wechseln. Findest du eine Einstellung aus dieser Anleitung nicht, klick dort, such danach oder wechsle zu [[🛠 Alle innstillinger]]. Der Würfel kann auch ausgeblendete Einstellungen ändern, aber nie die, die du gesperrt oder selbst geändert hast.
 
 Die Erklärungen sind zu Beginn geschlossen. Drücke auf „?“ neben dem Namen einer Einstellung, um die Erklärung zu lesen, und noch einmal, um sie zu schließen. Der Knopf ❔ oben öffnet oder schließt alle auf einmal. Suchst du etwas Bestimmtes, schreib es in das Feld [[Søk i innstillingene]]. Die Suche findet auch ausgeblendete Einstellungen.
 
@@ -86,12 +86,13 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
 - [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor, und [[⟲ Nullstill]] setzt alles auf den Anfang zurück. Auch das Zurücksetzen lässt sich rückgängig machen.
+- [[⤢ Pass inn i margene]] unter der Zeichnung macht das ganze Design so groß wie möglich, ohne dass am Rand etwas abgeschnitten wird. Ist das Bild vergrößert oder verschoben, wird das ganze Bild wieder an seinen Platz gesetzt. [[↶ Angre]] holt den alten Stand zurück.
 
 ### Der Würfel und der Seed {#seed}
 
 Viele Algorithmen arbeiten mit Zufall, und du kannst ihn auf zwei Arten steuern:
 
-- **Der Würfel** ([[🎲 Tilfeldig design]]) wählt neue Einstellungen. Was du mit 🔒 gesperrt oder selbst geändert hast, bleibt erhalten. [[Glem mine endringer]] gibt es wieder frei, außer dem, was gesperrt ist.
+- **Der Würfel** ([[🎲 Tilfeldig design]]) ergibt ein neues Design. Jedes Werkzeug hat mehrere erprobte Zusammenstellungen; der Würfel wählt eine davon und variiert die Zahlen innerhalb dessen, was zusammenpasst. Wird die Zeichnung fast leer oder ganz schwarz, würfelt das Programm von selbst noch einmal. Was du mit 🔒 gesperrt oder selbst geändert hast, bleibt erhalten. [[Glem mine endringer]] gibt es wieder frei, außer dem, was gesperrt ist.
 - **Der Seed** ist die Zahl, mit der der Zufall beginnt. Eine neue Zahl ergibt eine neue Variante im gleichen Stil. Gleicher Seed und gleiche Einstellungen ergeben immer genau die gleiche Zeichnung.
 
 Manche Algorithmen sind reine Mathematik oder folgen einem Bild. Dort ändert der Seed nichts, und das Programm weist darauf hin.
@@ -206,6 +207,7 @@ Aus dem Bild werden Kreuze wie in der Stickerei, mit einer Ebene pro Farbe. Jede
 - **Ton:** Dunkle Bereiche bekommen viele Striche. Ist die Zeichnung zu dunkel, erhöhe [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Ist sie zu blass, erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
 - **Kontrolle:** Der Knopf [[🖼 Vis bildet]] bei der Zeichnung blendet das Foto hinter den Strichen ein und aus. Das macht auch [[Vis bildet under (kun skjerm)]] in den Einstellungen. Die Zeichnung ändert sich nicht, und das Foto kommt nicht mit in die SVG-Datei.
 - **Umkehren** ergibt weiße Striche auf schwarzem Papier. Nimm dafür einen weißen Gelstift oder einen anderen deckenden Stift.
+- **Entfernen:** [[✕ Fjern bildet]] nimmt das Bild vom Blatt und aus dem Speicher des Geräts. Deine Bilddatei bleibt unberührt.
 
 ### Ein schräges Foto entzerren {#rettopp}
 
