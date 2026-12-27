@@ -2,7 +2,7 @@
 // Fase 11 «Eksperimentelt»: bruer fra tegningen til andre makerspace-maskiner.
 // Laserkutter (SVG/DXF med kutt- og rillelag), vinylkutter (HPGL/SVG/DXF med lukkede konturer,
 // overkutt og lukeramme), print-and-cut (kontur rundt tegningen + hjørnemerker), CNC-fres
-// (G-code med dybde per lag og flere dybdepass) og broderimaskin (DST, PES, EXP).
+// (G-code med dybde per lag og flere dybdepass) og broderimaskin (DST, PES, EXP, JEF).
 // DOM-fri og ren: alle funksjoner tar ferdig klipte lag i mm (origo oppe til venstre).
 //
 // Formatene for brodering (DST/Tajima, EXP/Melco og PES/PEC fra Brother) følger beskrivelsen i
@@ -489,7 +489,7 @@ export function cncDXF(layers, paper, opts = {}) {
 
 // ---------------------------------------------------------------- broderimaskin
 
-export const HOOPS = { '100x100': [100, 100], '130x180': [130, 180], '160x260': [160, 260], '200x200': [200, 200], '200x300': [200, 300], free: null };
+export const HOOPS = { '100x100': [100, 100], '126x110': [126, 110], '130x180': [130, 180], '140x200': [140, 200], '160x260': [160, 260], '200x200': [200, 200], '200x300': [200, 300], free: null };
 
 // Brothers faste trådfarger (PEC); indeksen skrives i filen. Første plass er ukjent.
 const PEC_THREADS = [
@@ -523,11 +523,104 @@ export function nearestPecThread(hex) {
 }
 
 /**
+ * Festesting i et punkt. `at` er punktet, `toward` er neste punkt langs linjen, så stingene
+ * blir liggende under den. Rekken slutter alltid i `at`. Enheter: 0,1 mm.
+ * back = ett helt sting fram og tilbake, small = små sting, star = liten femtakket stjerne.
+ */
+export function tieStitches(at, toward, { tie = 'back', count = 1, tieMm = 0.6 } = {}) {
+  if (tie === 'none') return [];
+  const L = dist(at, toward);
+  if (L < 1) return [];
+  const out = [];
+  if (tie === 'star') {
+    const a0 = Math.atan2(toward[1] - at[1], toward[0] - at[0]);
+    for (let r = 0; r < count; r++) {
+      for (let k = 0; k <= 5; k++) {
+        const a = a0 + (k * 4 * Math.PI) / 5;
+        out.push([Math.round(at[0] + Math.cos(a) * tieMm * 10), Math.round(at[1] + Math.sin(a) * tieMm * 10)]);
+      }
+      out.push(at);
+    }
+    return out;
+  }
+  const d = tie === 'small' ? Math.min(L, tieMm * 10) : L;
+  const q = [Math.round(at[0] + ((toward[0] - at[0]) * d) / L), Math.round(at[1] + ((toward[1] - at[1]) * d) / L)];
+  for (let r = 0; r < count; r++) out.push(q, at);
+  return out;
+}
+
+/**
+ * Satengsting: tett sikksakk på tvers av linjen. `pts` er linjen i 0,1 mm uten avrunding,
+ * `spacing` er avstanden mellom to sting på samme side. I svinger måles den på yttersiden,
+ * og annethvert sting på innersiden gjøres kortere, så tråden ikke hoper seg opp der.
+ */
+export function satinStitches(pts, width, spacing) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const total = cum[cum.length - 1];
+  if (total < 1) return [];
+  const closed = dist(pts[0], pts[pts.length - 1]) < 1 && total > width * 2;
+  const at = (t) => {
+    let u = closed ? ((t % total) + total) % total : Math.min(total, Math.max(0, t));
+    let lo = 0;
+    let hi = cum.length - 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (cum[m] <= u) lo = m;
+      else hi = m;
+    }
+    u = (u - cum[lo]) / (cum[hi] - cum[lo] || 1);
+    return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * u, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * u];
+  };
+  // Retningen jevnes ut over omtrent en stingbredde, så stingene vifter seg rundt hjørner
+  const reach = Math.max(2, width / 2);
+  let prevN = null;
+  const normal = (t) => {
+    const a = at(t - reach);
+    const b = at(t + reach);
+    const l = dist(a, b);
+    if (l > reach * 0.05) prevN = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+    return prevN || [0, 1];
+  };
+  const half = width / 2;
+  const edge = (t, side, k = 1) => {
+    const c = at(t);
+    const n = normal(t);
+    return [c[0] + n[0] * half * side * k, c[1] + n[1] * half * side * k];
+  };
+  const out = [];
+  const last = { 1: edge(0, 1), [-1]: edge(0, -1) };
+  const short = { 1: false, [-1]: false };
+  let side = 1;
+  out.push(last[1]);
+  let t = 0;
+  while (t < total) {
+    // Kortere steg der yttersiden ellers ville fått for stor avstand
+    let step = spacing / 2;
+    const now = [edge(t, 1), edge(t, -1)];
+    for (let tries = 0; tries < 5; tries++) {
+      const u = Math.min(total, t + step);
+      if (Math.max(dist(now[0], edge(u, 1)), dist(now[1], edge(u, -1))) <= spacing * 0.75) break;
+      step /= 2;
+    }
+    t = Math.min(total, t + step);
+    side = -side;
+    const p = edge(t, side);
+    const tight = dist(p, last[side]) < spacing * 0.5 && t < total;
+    short[side] = tight && !short[side];
+    out.push(short[side] ? edge(t, side, 0.5) : p);
+    last[side] = p;
+  }
+  return out;
+}
+
+/**
  * Lager sting fra tegningen. Enheter: 0,1 mm, origo i midten av designet, y nedover.
  * Hvert lag blir én trådfarge. Lange hopp får trådkutt.
+ * type: 'running' (løpesting), 'triple' (bean stitch med `passes` tråder) eller 'satin'.
  * @returns {{ stitches: Array<{x,y,cmd:'stitch'|'jump'|'trim'|'color'|'end'}>, colors, stats }}
  */
-export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm = 3, hoop = '100x100', fitToHoop = true, minStitchMm = 0.4 } = {}) {
+export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm = 3, hoop = '100x100', fitToHoop = true, minStitchMm = 0.4, passes = 3, satinMm = 2, satinGapMm = 0.4, tie = 'back', tieCount = 1, tieMm = 0.6 } = {}) {
   const list = usable(layers);
   const all = list.flatMap((l) => l.polylines.filter((pl) => pl.length >= 2));
   if (!all.length) return { stitches: [{ x: 0, y: 0, cmd: 'end' }], colors: [], stats: { stitches: 0, colors: 0, widthMm: 0, heightMm: 0, scale: 1, jumps: 0, trims: 0, fits: true } };
@@ -545,7 +638,10 @@ export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm 
     const s2 = Math.min((hh - 10) / w, (hw - 10) / h);
     scale = Math.min(1e6, Math.max(s1, s2));
   }
-  const T = (p) => [Math.round((p[0] - cx) * scale * 10), Math.round((p[1] - cy) * scale * 10)];
+  const exact = (p) => [(p[0] - cx) * scale * 10, (p[1] - cy) * scale * 10];
+  const round = (p) => [Math.round(p[0]), Math.round(p[1])];
+  const T = (p) => round(exact(p));
+  const lock = { tie, count: tieCount, tieMm };
   const step = stitchMm * 10;
   const minStep = minStitchMm * 10;
   const st = [];
@@ -607,36 +703,40 @@ export function makeStitches(layers, { stitchMm = 2.5, type = 'running', trimMm 
       const last = pts[pts.length - 1];
       if (dist(path[path.length - 1], last) >= minStep) path.push(last);
       if (path.length < 2) continue;
-      moveTo(path[0], true);
-      // Låsesting i starten
-      if (path.length > 2) {
-        stitchTo(path[1]);
-        stitchTo(path[0]);
+      let run = path;
+      if (type === 'satin') {
+        // Midtlinjen sys først som underlag, så satengen får noe å ligge på
+        const zig = satinStitches(pl.map(exact), satinMm * 10, satinGapMm * 10).map(round);
+        const closed = dist(path[0], path[path.length - 1]) < 1;
+        run = [...path, ...(closed ? [] : path.slice(0, -1).reverse()), ...zig];
       }
-      for (let i = 1; i < path.length; i++) {
+      moveTo(run[0], true);
+      // Nålen må ned i startpunktet, ellers begynner linjen først ved neste sting
+      stitchTo(run[0]);
+      for (const p of tieStitches(run[0], run[1], lock)) stitchTo(p);
+      for (let i = 1; i < run.length; i++) {
+        stitchTo(run[i]);
         if (type === 'triple') {
-          stitchTo(path[i]);
-          stitchTo(path[i - 1]);
+          for (let k = 1; k < passes; k += 2) {
+            stitchTo(run[i - 1]);
+            stitchTo(run[i]);
+          }
         }
-        stitchTo(path[i]);
       }
-      // Låsesting i slutten
-      if (path.length > 2) {
-        stitchTo(path[path.length - 2]);
-        stitchTo(path[path.length - 1]);
-      }
+      for (const p of tieStitches(run[run.length - 1], run[run.length - 2], lock)) stitchTo(p);
     }
   });
   st.push({ x: cur[0], y: cur[1], cmd: 'trim' });
   st.push({ x: cur[0], y: cur[1], cmd: 'end' });
   const count = st.filter((s) => s.cmd === 'stitch').length;
-  const widthMm = (b.x1 - b.x0) * scale;
-  const heightMm = (b.y1 - b.y0) * scale;
+  const extra = type === 'satin' ? satinMm : 0;
+  const widthMm = (b.x1 - b.x0) * scale + extra;
+  const heightMm = (b.y1 - b.y0) * scale + extra;
   const fits = !hp || (widthMm <= hp[0] && heightMm <= hp[1]) || (widthMm <= hp[1] && heightMm <= hp[0]);
   return { stitches: st, colors, stats: { stitches: count, colors: colors.length, widthMm, heightMm, scale, jumps, trims, fits, minutes: count / 600 } };
 }
 
-/** Deler lange flytt i biter som formatet tåler (DST ±121, EXP ±127, PEC ±2047). */
+/** Deler lange flytt i biter som formatet tåler (DST ±121, EXP og JEF ±127, PEC ±2047). */
 function expand(stitches, maxD) {
   const out = [];
   let cx = 0;
@@ -883,4 +983,101 @@ function pecBlock(pattern, name) {
 export function exportPES(pattern, name = 'Penplotter') {
   const head = [...ascii('#PES0001'), 0x16, 0, 0, 0, ...new Array(10).fill(0)];
   return new Uint8Array([...head, ...pecBlock(pattern, name)]);
+}
+
+/** Janomes faste trådfarger 1–78; nummeret skrives i filen. */
+export const JEF_COLORS = [
+  '000000 ffffff ffff17 ff6600 2f5933 237336 65c2c8 ab5a96 f669a0 ff0000 b1704e 0b2f84 e4c35d',
+  '481a05 ac9cc7 fcf294 f999b7 fab381 c9a480 970533 a0b8cc 7fc21c e5e5e5 889b9b 98d6bd b2e1e3',
+  '368ba0 4f83ab 386a91 071650 f999a2 f9676b e3311f e2a188 b59474 e4cf99 ffcb00 e1add4 c3007e',
+  '80004b 540571 b10525 cae0c0 899856 5c941a 003114 5dae94 4cbf8f 007772 595b61 fffff2 b15818',
+  'cb8a07 986c80 98692d 4d3419 4c330b 33200a 523a97 0d217e 1e77ac b2dd53 f33689 de649e 984161',
+  '4c5612 4c881f e4de79 cb8a1a cba21c ff9805 fcb257 ffe505 f0331f 1a842d 386cae e3c4b4 e3ac81',
+].join(' ').split(' ').map((h) => '#' + h);
+
+/** Rammene JEF har nummer for (mm). Rekkefølgen er den minste som passer først. */
+const JEF_HOOPS = [[1, 50, 50], [3, 126, 110], [2, 140, 200], [4, 200, 200]];
+
+/** Nærmeste Janome-farge (1–78). Den forrige fargen hoppes over, så maskinen stopper ved hvert trådbytte. */
+function nearestJefThread(hex, skip = 0) {
+  const c = hexRgb(hex);
+  let best = 0;
+  let bd = Infinity;
+  JEF_COLORS.forEach((h, i) => {
+    const d = hexRgb(h).reduce((sum, v, k) => sum + (v - c[k]) ** 2, 0);
+    if (d < bd && i + 1 !== skip) {
+      bd = d;
+      best = i + 1;
+    }
+  });
+  return best;
+}
+
+/**
+ * Velger ramme for JEF. Et liggende design dreies 90° når det bare passer i 140 × 200 mm på høykant.
+ * @returns {{ code: number, hoop: number[], turned: boolean, fits: boolean }}
+ */
+export function jefHoop({ widthMm: w, heightMm: h }) {
+  const find = (a, b) => JEF_HOOPS.find(([, hw, hh]) => a <= hw && b <= hh);
+  const upright = find(w, h);
+  const turned = find(h, w);
+  const turn = !!turned && (!upright || (upright[0] === 4 && turned[0] !== 4));
+  const [code, ...hoop] = (turn ? turned : upright) || JEF_HOOPS[3];
+  return { code, hoop, turned: turn, fits: !!(upright || turned) };
+}
+
+/** Janome JEF: hode med ramme og trådfarger, så 2 byte per sting (±127, 0,1 mm, y oppover). */
+export function exportJEF(pattern, date = new Date()) {
+  const { code, turned } = jefHoop(pattern.stats);
+  const st = expand(turned ? pattern.stitches.map((s) => ({ ...s, x: s.y, y: -s.x })) : pattern.stitches, 127);
+  const threads = [];
+  for (const c of pattern.colors.length ? pattern.colors : ['#000000']) threads.push(nearestJefThread(c, threads.at(-1)));
+
+  const body = [];
+  const ext = { x: 0, y: 0 };
+  let cx = 0;
+  let cy = 0;
+  const move = (s) => {
+    body.push((s.x - cx) & 0xff, (cy - s.y) & 0xff);
+    cx = s.x;
+    cy = s.y;
+    ext.x = Math.max(ext.x, Math.abs(cx));
+    ext.y = Math.max(ext.y, Math.abs(cy));
+  };
+  for (const s of st) {
+    if (s.cmd === 'stitch') move(s);
+    else if (s.cmd === 'jump') {
+      body.push(0x80, 0x02);
+      move(s);
+    } else if (s.cmd === 'trim') for (let i = 0; i < 3; i++) body.push(0x80, 0x02, 0, 0);
+    else if (s.cmd === 'color') body.push(0x80, 0x01, 0, 0);
+  }
+  body.push(0x80, 0x10);
+
+  const start = 0x74 + threads.length * 8;
+  const out = new Uint8Array(start + body.length);
+  const view = new DataView(out.buffer);
+  const p2 = (v) => String(v).padStart(2, '0');
+  const stamp = `${date.getFullYear()}${[date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds()].map(p2).join('')}`;
+  let at = 0;
+  const w32 = (...values) => {
+    for (const v of values) {
+      view.setInt32(at, v, true);
+      at += 4;
+    }
+  };
+  w32(start, 0x14);
+  out.set(ascii(stamp), at);
+  at += 16;
+  w32(threads.length, body.length / 2, code);
+  // Avstand fra midten til kanten av designet, så luften som er igjen i hver standardramme (-1: passer ikke)
+  w32(ext.x, ext.y, ext.x, ext.y);
+  for (const [hw, hh] of [[550, 550], [250, 250], [700, 1000], [700, 1000]]) {
+    const dx = hw - ext.x;
+    const dy = hh - ext.y;
+    w32(...(dx >= 0 && dy >= 0 ? [dx, dy, dx, dy] : [-1, -1, -1, -1]));
+  }
+  w32(...threads, ...threads.map(() => 0x0d));
+  out.set(body, start);
+  return out;
 }

@@ -10,12 +10,12 @@ const layers = [
 ];
 const paper = { widthMm: 210, heightMm: 297, format: 'A4' };
 
-test('broderi: DST, EXP og PES kan leses tilbake med samme sting', () => {
+test('broderi: DST, EXP, JEF og PES kan leses tilbake med samme sting', () => {
   const pat = M.makeStitches(layers, { hoop: '100x100' });
   assert.ok(pat.stats.fits);
   assert.equal(pat.stats.colors, 2);
   const orig = pat.stitches.filter((s) => s.cmd === 'stitch');
-  for (const [w, r] of [[M.exportDST, V.readDST], [M.exportEXP, V.readEXP], [M.exportPES, V.readPES]]) {
+  for (const [w, r] of [[M.exportDST, V.readDST], [M.exportEXP, V.readEXP], [(x) => M.exportJEF(x), V.readJEF], [M.exportPES, V.readPES]]) {
     const back = r(w(pat, 'test')).stitches;
     const pts = new Set(orig.map((s) => `${s.x},${s.y}`));
     const got = back.filter((s) => s.cmd === 'stitch');
@@ -23,6 +23,33 @@ test('broderi: DST, EXP og PES kan leses tilbake med samme sting', () => {
     assert.ok(got.every((s) => pts.has(`${s.x},${s.y}`)));
     assert.equal(back.filter((s) => s.cmd === 'color').length, 1);
   }
+});
+
+test('broderi: bean stitch, satengsting og feste av trådender', () => {
+  const line = [{ color: '#000000', polylines: [[[0, 0], [50, 0]]] }];
+  const sew = (o) => M.makeStitches(line, { hoop: 'free', fitToHoop: false, tie: 'none', ...o }).stitches.filter((s) => s.cmd === 'stitch');
+  const run = sew({}).length;
+  assert.equal(run, 21); // startpunktet og 20 sting på 2,5 mm
+  for (const passes of [3, 5, 7]) assert.equal(sew({ type: 'triple', passes }).length, 1 + 20 * passes);
+  assert.equal(sew({ tie: 'back', tieCount: 2 }).length, run + 8);
+  assert.equal(sew({ tie: 'small' }).length, run + 4);
+  assert.equal(sew({ tie: 'star' }).length, run + 14);
+  // Festingen slutter der den begynte, og holder lengden
+  for (const tie of ['back', 'small', 'star']) {
+    const t = M.tieStitches([0, 0], [25, 0], { tie, count: 2, tieMm: 0.6 });
+    assert.deepEqual(t[t.length - 1], [0, 0]);
+    if (tie !== 'back') assert.ok(t.every((p) => Math.hypot(...p) <= 7));
+  }
+  const satin = sew({ type: 'satin', satinMm: 3, satinGapMm: 0.4 });
+  assert.deepEqual([Math.min(...satin.map((s) => s.y)), Math.max(...satin.map((s) => s.y))], [-15, 15]);
+  assert.ok(satin.length > 240 && satin.length < 320);
+  // Korte linjer på bare ett sting blir også sydd
+  const dot = M.makeStitches([{ polylines: [[[0, 0], [1, 0]]] }], { hoop: 'free', fitToHoop: false, tie: 'none' }).stitches.filter((s) => s.cmd === 'stitch');
+  assert.deepEqual(dot.map((s) => s.x), [-5, 5]);
+  // I et rundt hjørne blir avstanden på yttersiden aldri mye større enn valgt
+  const ring = Array.from({ length: 73 }, (_, i) => [Math.cos((i * Math.PI) / 36) * 50, Math.sin((i * Math.PI) / 36) * 50]);
+  const outer = M.satinStitches(ring, 40, 4).filter((p) => Math.hypot(...p) > 60);
+  for (let i = 1; i < outer.length; i++) assert.ok(Math.hypot(outer[i][0] - outer[i - 1][0], outer[i][1] - outer[i - 1][1]) < 7);
 });
 
 test('laser: lukkede former kuttes (hull først), åpne linjer rilles', () => {
@@ -55,4 +82,32 @@ test('SVG-leser: kurver, buer, transform, enheter og hoppede elementer', () => {
   const circle = r.layers[1].polylines[0];
   const xs = circle.map((p) => p[0]);
   assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 10) < 0.05);
+});
+
+test('JEF: hode, ramme, farger og antall stemmer', () => {
+  const pat = M.makeStitches(layers, { hoop: '140x200' });
+  const b = M.exportJEF(pat, new Date(2026, 0, 2, 3, 4, 5));
+  const v = new DataView(b.buffer);
+  const n = v.getInt32(0x18, true);
+  assert.equal(n, 2);
+  assert.equal(v.getInt32(0, true), 0x74 + n * 8);
+  assert.equal(String.fromCharCode(...b.slice(8, 22)), '20260102030405');
+  assert.equal(v.getInt32(0x1c, true) * 2, b.length - v.getInt32(0, true));
+  assert.equal(v.getInt32(0x20, true), 2, '140 × 200');
+  assert.deepEqual(V.readJEF(b).colors, ['#ff0000', '#0b2f84']);
+  assert.deepEqual([...b.slice(-2)], [0x80, 0x10]);
+  assert.throws(() => V.readJEF(new Uint8Array(200)), /Ikke en JEF-fil/);
+});
+
+test('JEF: riktig ramme, dreining, og like farger etter hverandre skilles', () => {
+  const hoop = (widthMm, heightMm) => M.jefHoop({ widthMm, heightMm });
+  assert.deepEqual([hoop(40, 40).code, hoop(120, 100).code, hoop(130, 190).code, hoop(190, 190).code], [1, 3, 2, 4]);
+  assert.deepEqual([hoop(190, 130).turned, hoop(190, 130).code], [true, 2]);
+  assert.deepEqual([hoop(100, 100).turned, hoop(250, 190).fits], [false, false]);
+  const wide = M.makeStitches([{ color: '#000000', polylines: [[[0, 0], [190, 0], [190, 130]]] }, { color: '#000000', polylines: [[[0, 0], [190, 130]]] }], { hoop: 'free', fitToHoop: false });
+  const back = V.readJEF(M.exportJEF(wide));
+  const xs = back.stitches.map((s) => s.x);
+  assert.ok(Math.max(...xs) - Math.min(...xs) <= 1301, 'dreid 90°');
+  assert.equal(back.colors.length, 2);
+  assert.notEqual(back.colors[0], back.colors[1]);
 });

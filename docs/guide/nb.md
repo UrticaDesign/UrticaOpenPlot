@@ -30,7 +30,7 @@ Er du ny, les kapittel 1 og lag den første tegningen. Resten av kapitlene kan l
 | 5 | Tall om plottet | Antall linjer og penneløft, meter strek og beregnet plottetid. |
 | 6 | Nedlasting | SVG, PDF og PNG. [[Mer ▾]] viser alle formatene. |
 
-Knip med to fingre eller bruk musehjulet for å zoome. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den.
+Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den.
 
 ### Enkel eller alle innstillinger {#niva}
 
@@ -38,7 +38,7 @@ Knip med to fingre eller bruk musehjulet for å zoome. [[Hele arket]] viser hele
 
 Algoritmene i «Natur og kultur» har også [[Kom i gang]] øverst: Trykk på et utgangspunkt, og alle feltene settes for deg. Endre så det du vil. [[🛠 Alle innstillinger]] har de samme feltene som [[🌱 Enkel]], og alle de andre.
 
-Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk der for å vise dem, uten å bytte visning. Finner du ikke en innstilling fra veiledningen, trykk der, søk etter den eller bytt til [[🛠 Alle innstillinger]]. Terningen lar skjulte innstillinger stå, men en ny stil kan ha egne verdier for dem.
+Nederst i hver seksjon står det hvor mange innstillinger som er skjult. Trykk der for å vise dem, uten å bytte visning. Finner du ikke en innstilling fra veiledningen, trykk der, søk etter den eller bytt til [[🛠 Alle innstillinger]]. Terningen kan også stille skjulte innstillinger, men aldri dem du har låst eller endret selv.
 
 Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling for å lese forklaringen, og trykk igjen for å lukke den. Knappen ❔ øverst åpner eller lukker alle på en gang. Leter du etter noe bestemt, skriv det i feltet [[Søk i innstillingene]]. Søket finner også innstillinger som er skjult.
 
@@ -46,7 +46,7 @@ Forklaringene er lukket fra start. Trykk på «?» ved navnet på en innstilling
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Da vises algoritmene i området med et bilde av hver. Knappene øverst viser bare én gruppe om gangen. Søket finner algoritmer etter navn eller etter det de gjør. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, og til slutt en tegning. Raden øverst viser de tre lagene [[Område]], [[Gruppe]] og [[Tegning]], og [[Bytt]] tar deg tilbake til et lag. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
@@ -84,12 +84,13 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 - ⚠ under en innstilling betyr at verdien gjør beregningen tung.
 - ☆ ved en innstilling samler den under [[★ Favoritter]].
 - [[↶ Angre]] går ett steg tilbake, ↷ går fram igjen, og [[⟲ Nullstill]] setter alt tilbake til start. Også nullstilling kan angres.
+- [[⤢ Pass inn i margene]] under tegningen gjør hele designet så stort det kan være uten at noe kuttes ved margen. Er bildet forstørret eller flyttet, legges hele bildet på plass igjen. [[↶ Angre]] henter det gamle tilbake.
 
 ### Terningen og seed {#seed}
 
 Mange algoritmer bruker tilfeldighet, og du kan styre den på to måter:
 
-- **Terningen** ([[🎲 Tilfeldig design]]) velger nye innstillinger. Det du har låst med 🔒 eller endret selv, beholdes. [[Glem mine endringer]] slipper dem fri igjen, bortsett fra det som er låst.
+- **Terningen** ([[🎲 Tilfeldig design]]) gir et nytt design. Hvert verktøy har flere ferdig prøvde sammensetninger, og terningen velger en av dem og varierer tallene innenfor det som passer sammen. Blir tegningen nesten tom eller helt svart, kaster programmet på nytt av seg selv. Det du har låst med 🔒 eller endret selv, beholdes. [[Glem mine endringer]] slipper dem fri igjen, bortsett fra det som er låst.
 - **Seed** er tallet som starter tilfeldigheten. Et nytt tall gir en ny variant i samme stil. Samme seed og samme innstillinger gir alltid nøyaktig samme tegning.
 
 Noen algoritmer er ren matematikk eller følger et bilde. Der endrer seed ingenting, og programmet sier fra om det.
@@ -158,7 +159,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 | Myke overganger | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flate, grå bilder |
 | Klare fargeflater eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange nesten like farger |
 | Enkelt motiv med mørke omriss | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
-| Ikon eller lite motiv med få toner | [[gen:crossStitch]] | Detaljrike foto |
+| Ett tydelig motiv med klare farger | [[gen:crossStitch]] | Detaljrike foto |
 
 ### Fargelegg et foto i flere lag {#fargelag}
 
@@ -178,6 +179,23 @@ Et foto kan bli en presis strektegning med løse farger under, ett lag per farge
 
 Best resultat gir et skarpt foto med jevn bakgrunn. Plott lyse farger først og streken til slutt.
 
+### Lag korssting i farger fra bildet {#korssting}
+
+Bildet blir til kryss som i broderi, med ett lag per farge. Hver farge kan ha sin egen penn.
+
+1. Velg [[gen:crossStitch]] og last inn bildet.
+2. Velg [[Antall farger fra bildet (lag)]]. Fargene hentes fra bildet, og hver av dem kan byttes under pennefarger.
+3. Dra i [[Forstør bildet (ganger)]] hvis motivet er lite. [[Flytt bildet]] lar deg dra det på plass på arket, og [[Vis hele bildet]] går tilbake.
+4. Velg [[Størrelse på kryssene (mm)]] og [[Avstand mellom kryssene (mm)]]. Ved 0 møtes kryssene i samme punkt.
+
+| Du vil ha | Endre dette |
+|---|---|
+| Flere detaljer | Mindre [[Størrelse på kryssene (mm)]] eller større [[Forstør bildet (ganger)]] |
+| Mer luft og raskere plotting | [[Avstand mellom kryssene (mm)]] |
+| Færre løse kryss | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Halve og doble kryss etter lyset | [[Kryssene i hver farge]] |
+| Én penn | [[Farger]]: [[Én farge, etter lys og mørke]] |
+
 ### Gjør bildet klart {#bildeklar}
 
 Åpne [[Bildejustering (beskjæring, bakgrunn, tone …)]] under bildet.
@@ -185,8 +203,9 @@ Best resultat gir et skarpt foto med jevn bakgrunn. Plott lyse farger først og 
 - **Beskjær** til motivet, så det fyller arket.
 - **Bakgrunn:** [[Fjern bakgrunn (papirtone, skygger)]] hjelper når bakgrunnen er lys og jevn.
 - **Tone:** Mørke områder får mange streker. Er tegningen for mørk, øk [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for blek, øk [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Kontroll:** [[Vis bildet under (kun skjerm)]] viser fotoet svakt under strekene. Det kommer ikke med i filen.
+- **Kontroll:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bak strekene av og på. Det samme gjør [[Vis bildet under (kun skjerm)]] i innstillingene. Tegningen endres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Inverter** gir hvite streker på svart papir. Bruk da en hvit gelpenn eller en annen dekkende penn.
+- **Fjern:** [[✕ Fjern bildet]] tar bildet bort fra arket og fra lageret på enheten. Bildefilen din røres ikke.
 
 ### Rett opp et skjevt foto {#rettopp}
 
@@ -251,6 +270,7 @@ Kullet vises bare på skjermen. Filen har bare blyantstrekene. [[Pause før hver
 2. Still [[Minste avstand mellom linjene, i mørke områder (mm)|short]] så mørke områder ikke blir for tette, og [[Største avstand mellom linjene, i lyse områder (mm)|short]] så lyse områder også får linjer.
 3. Velg under [[Trådene går]] om trådene mellom fargeklattene skal følge konturene, gå skjult under mørkere farger eller ta korteste vei.
 4. Trykk [[🧵 Tråder]] under tegningen for å se trådene stiplet, med lengde. Trykk på en tråd for å velge den, eller dra den dit den skal gå. Du kan også koble den til en annen klatt eller fjerne den.
+5. Vil du ha med mer av bildet, trykk «Fine detaljer» eller «Svært fine detaljer» øverst i innstillingene. Juster deretter med [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] og [[Detalj (fin ← → grov; mm per rute)|short]]. Fine detaljer gir mye mer strek, så bruk en tynn penn og regn med lengre plottetid.
 
 Panelet viser om hvert lag er én sammenhengende linje. Resultatet lastes ned som SVG. Vil du ha hele bildet som én linje uten kryssinger, bruk [[gen:tspArt]].
 
@@ -587,16 +607,11 @@ Denne delen er eksperimentell. Test alltid i luft eller på en prøvebit først.
 | Klistremerker (print and cut) | Zip med trykk og kuttlinje | Marg nok til hjørnemerkene. |
 | Silhouette Cameo | DXF eller SVG | Gratisutgaven av Silhouette Studio leser DXF. |
 | CNC-fres | G-code eller DXF | Hvert lag kan ha sin egen dybde. |
-| Broderimaskin | PES, DST eller EXP. JEF lages via PES, se under tabellen | Enkle linjetegninger blir best. |
+| Broderimaskin | PES, JEF, DST eller EXP | Enkle linjetegninger blir best. |
 
-**Broderimaskin fra Janome eller Elna:** Disse maskinene bruker JEF (`.jef`). Urtica OpenPlot lager ikke JEF selv, men en PES-fil kan gjøres om gratis:
+**Sting og trådender:** Under [[Sting]] velges enkelt løpesting, bean stitch med 3, 5 eller 7 tråder i hvert sting, eller satengsting med egen bredde og avstand. [[Feste av trådender]] bestemmer hvordan tråden låses i starten og slutten av hver linje: ett helt sting fram og tilbake, små festesting, en liten stjerne eller uten feste. Satengsting passer best til enkle linjer med god plass rundt.
 
-1. Last ned tegningen som PES.
-2. Installer [Ink/Stitch](https://inkstitch.org/), en gratis utvidelse til Inkscape.
-3. Åpne PES-filen i Inkscape, og velg å lagre en kopi.
-4. Velg JEF som filtype. Fremgangsmåten står også [hos Ink/Stitch](https://inkstitch.org/docs/import-export).
-
-Sjekk at tegningen får plass i broderirammen, og sy en prøve først.
+**Broderimaskin fra Janome eller Elna:** Velg JEF som [[Filformat]] og en [[Broderiramme (mm)|short]] som maskinen har, for eksempel 126 × 110 eller 140 × 200 mm. Passer tegningen bare liggende, dreies den 90° i filen. Sy en prøve først. Trenger maskinen et annet format, kan en PES-fil gjøres om med [Ink/Stitch](https://inkstitch.org/docs/import-export), en gratis utvidelse til Inkscape.
 
 Vil du gå motsatt vei, åpner [[gen:vectorImport]] en fil fra en annen maskin eller et tegneprogram og tegner den med penn. Gjør om tekst til kurver først. Styrer du plotteren uten Inkscape, finnes G-code for GRBL, Marlin og Klipper under [[Eksport til andre formater]].
 

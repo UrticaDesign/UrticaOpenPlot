@@ -30,7 +30,7 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height.
 
 ### Simple or all settings {#niva}
 
@@ -38,7 +38,7 @@ At the top of the panel you choose [[🌱 Enkel]] or [[🛠 Alle innstillinger]]
 
 The algorithms in “Nature and culture” also have [[Kom i gang]] at the top: Press a starting point, and all the fields are set for you. Then change what you like. [[🛠 Alle innstillinger]] has the same fields as [[🌱 Enkel]], and all the others.
 
-At the bottom of each section you see how many settings are hidden. Click there to show them without switching view. If you cannot find a setting mentioned in this guide, click there, search for it or switch to [[🛠 Alle innstillinger]]. The dice leaves hidden settings alone, but a new style can have its own values for them.
+At the bottom of each section you see how many settings are hidden. Click there to show them without switching view. If you cannot find a setting mentioned in this guide, click there, search for it or switch to [[🛠 Alle innstillinger]]. The dice can also change hidden settings, but never the ones you have locked or changed yourself.
 
 The explanations are closed from the start. Press the “?” next to the name of a setting to read its explanation, and press again to close it. The ❔ button at the top opens or closes them all at once. If you are looking for something specific, type it in the [[Søk i innstillingene]] field. The search also finds settings that are hidden.
 
@@ -46,7 +46,7 @@ The explanations are closed from the start. Press the “?” next to the name o
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. The algorithms in the area are shown with a picture of each. The buttons at the top show just one group at a time. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur og kultur]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, and finally a drawing. The row at the top shows the three levels [[Område]], [[Gruppe]] and [[Tegning]], and [[Bytt]] takes you back to a level. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -84,12 +84,13 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
 - [[↶ Angre]] goes one step back, ↷ goes forward again, and [[⟲ Nullstill]] sets everything back to the start. A reset can also be undone.
+- [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
 ### The dice and the seed {#seed}
 
 Many algorithms use randomness, and you can control it in two ways:
 
-- **The dice** ([[🎲 Tilfeldig design]]) chooses new settings. Whatever you have locked with 🔒 or changed yourself is kept. [[Glem mine endringer]] releases them again, except for the locked ones.
+- **The dice** ([[🎲 Tilfeldig design]]) gives a new design. Every tool has several tried and tested combinations, and the dice picks one of them and varies the numbers within what goes together. If the drawing comes out almost empty or completely black, the program rolls again by itself. Whatever you have locked with 🔒 or changed yourself is kept. [[Glem mine endringer]] releases them again, except for the locked ones.
 - **The seed** is the number that starts the randomness. A new number gives a new variant in the same style. The same seed and the same settings always give exactly the same drawing.
 
 Some algorithms are pure mathematics or follow an image. There the seed changes nothing, and the program tells you so.
@@ -158,7 +159,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Soft transitions | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flat, grey images |
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
-| Icon or small subject with few tones | [[gen:crossStitch]] | Highly detailed photos |
+| One distinct subject with clear colours | [[gen:crossStitch]] | Highly detailed photos |
 
 ### Colour a photo in several layers {#fargelag}
 
@@ -178,6 +179,23 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
 
+### Make cross-stitch in colours from the image {#korssting}
+
+The image becomes crosses as in embroidery, with one layer per colour. Each colour can have its own pen.
+
+1. Choose [[gen:crossStitch]] and load the image.
+2. Set [[Antall farger fra bildet (lag)]]. The colours come from the image, and each of them can be changed under pen colours.
+3. Drag [[Forstør bildet (ganger)]] if the subject is small. [[Flytt bildet]] lets you drag it into place on the sheet, and [[Vis hele bildet]] goes back.
+4. Set [[Størrelse på kryssene (mm)]] and [[Avstand mellom kryssene (mm)]]. At 0 the crosses meet in the same point.
+
+| You want | Change this |
+|---|---|
+| More detail | Smaller [[Størrelse på kryssene (mm)]] or larger [[Forstør bildet (ganger)]] |
+| More space and faster plotting | [[Avstand mellom kryssene (mm)]] |
+| Fewer stray crosses | [[Fjern enslige sting (minste gruppe, antall sting)]] |
+| Half and double crosses by the light | [[Kryssene i hver farge]] |
+| One pen | [[Farger]]: [[Én farge, etter lys og mørke]] |
+
 ### Prepare the image {#bildeklar}
 
 Open [[Bildejustering (beskjæring, bakgrunn, tone …)]] below the image.
@@ -185,8 +203,9 @@ Open [[Bildejustering (beskjæring, bakgrunn, tone …)]] below the image.
 - **Crop** to the subject, so it fills the sheet.
 - **Background:** [[Fjern bakgrunn (papirtone, skygger)]] helps when the background is light and even.
 - **Tone:** Dark areas get many lines. If the drawing is too dark, increase [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. If it is too pale, increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
-- **Check:** [[Vis bildet under (kun skjerm)]] shows the photo faintly beneath the lines. It is not included in the file.
+- **Check:** The [[🖼 Vis bildet]] button by the drawing turns the photo behind the lines on and off. So does [[Vis bildet under (kun skjerm)]] in the settings. The drawing does not change, and the photo is not included in the SVG file.
 - **Inverting** gives white lines on black paper. Use a white gel pen or another opaque pen.
+- **Remove:** [[✕ Fjern bildet]] takes the image off the sheet and out of the storage on the device. Your image file is not touched.
 
 ### Straighten a slanted photo {#rettopp}
 
@@ -251,6 +270,7 @@ The charcoal is only shown on the screen. The file only has the pencil lines. [[
 2. Set [[Minste avstand mellom linjene, i mørke områder (mm)|short]] so dark areas do not get too dense, and [[Største avstand mellom linjene, i lyse områder (mm)|short]] so light areas also get lines.
 3. Under [[Trådene går]], choose whether the threads between the patches of colour follow the contours, run hidden under darker colours or take the shortest way.
 4. Press [[🧵 Tråder]] below the drawing to see the threads as dashed lines, with their length. Press a thread to select it, or drag it to where it should go. You can also connect it to another patch or remove it.
+5. To bring in more of the image, press “Fine details” or “Very fine details” at the top of the settings. Then adjust with [[Fine streker fra bildet]], [[Linjene følger lys og skygge i klatten]] and [[Detalj (fin ← → grov; mm per rute)|short]]. Fine details mean far more line, so use a thin pen and expect a longer plotting time.
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 
@@ -587,16 +607,11 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | Stickers (print and cut) | Zip with print and cut line | Enough margin for the corner marks. |
 | Silhouette Cameo | DXF or SVG | The free version of Silhouette Studio reads DXF. |
 | CNC router | G-code or DXF | Each layer can have its own depth. |
-| Embroidery machine | PES, DST or EXP. JEF is made from PES, see below the table | Simple line drawings work best. |
+| Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
 
-**Embroidery machine from Janome or Elna:** These machines use JEF (`.jef`). Urtica OpenPlot does not make JEF itself, but a PES file can be converted for free:
+**Stitches and thread ends:** Under [[Sting]] you can choose a running stitch, bean stitch with 3, 5 or 7 threads in each stitch, or satin stitch with its own width and distance. [[Feste av trådender]] decides how the thread is locked at the start and end of every line: one full stitch back and forth, small tie stitches, a small star or not secured. Satin stitch works best for simple lines with plenty of space around them.
 
-1. Download the drawing as PES.
-2. Install [Ink/Stitch](https://inkstitch.org/), a free extension for Inkscape.
-3. Open the PES file in Inkscape and choose to save a copy.
-4. Choose JEF as the file type. The steps are also described [by Ink/Stitch](https://inkstitch.org/docs/import-export).
-
-Check that the drawing fits the embroidery hoop, and sew a sample first.
+**Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
 
 To go the other way, [[gen:vectorImport]] opens a file from another machine or a drawing program and draws it with a pen. Convert text to paths first. If you control the plotter without Inkscape, there is G-code for GRBL, Marlin and Klipper under [[Eksport til andre formater]].
 
