@@ -6,6 +6,7 @@ import { boneSolid, edgeShade, hollowShade } from '../core/boneShade.js';
 import { gridSpots } from '../core/gridSpots.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { isLit, lightFields, lightFrom } from '../core/light.js';
+import { isLoose } from '../core/looseStrokes.js';
 import { createNoise } from '../core/noise.js';
 import { surfaceGrows } from '../core/photoSurface.js';
 import { createRng } from '../core/prng.js';
@@ -177,7 +178,7 @@ function make(p, b, { alone }) {
       put(q.sharp ? 'sharp' : 'main', [q.ring, ...q.holes]);
       if (level > 1) {
         put('fine', q.lines);
-        for (const h of q.holes) put('hollow', hollowShade(h, { light, spacing: p.shadeSpacingMm, rng, noise }));
+        for (const h of q.holes) put('hollow', hollowShade(h, { light, spacing: p.shadeSpacingMm, pattern: isLoose(p.shade) ? p.shade : undefined, rng, noise }));
       }
       if (tone > 0.02) put('shadow', cutAway(edgeShade(q.ring, { light, spacing: p.shadeSpacingMm, tone, flat: q.big, rng }), q.holes.map((ring) => ({ ring }))));
       if (level > 2 && q.big) {
