@@ -125,7 +125,7 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng }) {
 }
 
 /** Linjer der flaten kuttes av skrå plan. bulge: hvor mye linjene buer med formen (0 = rette). */
-function hatch(g, facing, { angle, bulge, sp, low, tone }) {
+export function hatch(g, facing, { angle, bulge, sp, low, tone }) {
   const [c, s] = [-Math.sin(angle), Math.cos(angle)];
   const { cols, rows, cellMm, x0, y0, at } = g;
   // Utenfor legemet brukes høyden i kanten, så linjene ikke knekker der
