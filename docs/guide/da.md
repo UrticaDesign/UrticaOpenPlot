@@ -510,6 +510,8 @@ I [[gen:celticKnot]] kan du vælge [[Inni båndet]], [[Rommene mellom båndene]]
 
 Mønstre med eget fyld virker på samme måde, for eksempel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] og [[gen:lowPoly]]. Slå fyldet til i panelet for mønsteret, og tryk på [[Flere valg for fyllet]] for at give det luft mod kanten, varierende tæthed eller kun fylde nogle af felterne. Så står [[Hva fylles]] på [[Mønsterets egne felt (fliser, ruter, celler …)]].
 
+Er der flere lag, kan hvert lag få sit eget fyld. Tryk på laget i tegningen, eller vælg det under [[Fyllet gjelder]] øverst i [[Fyll og skravering]]. Tryk på [[▨ Endre fyllet]], så gælder valgene kun det lag. Lag med eget fyld er mærket med ✎. [[↺ Bruk samme fyll som alle lag]] henter det fælles fyld tilbage. I [[gen:celticKnot]] kan båndet og rummene mellem båndene have hver sit fyld.
+
 > Afstanden mellem fyldstregerne bør ikke være mindre end pennens bredde. Ellers kan papiret blive vådt og slidt.
 
 ## Ramme, mærker, signatur og kopier {#ramme}
