@@ -389,16 +389,21 @@ Under [[Papir & layout]] you choose the format, portrait or landscape, margins a
 
 ### Choose a pen {#pennvalg}
 
-Under [[Penntype, pensel og maling]] you choose what is in the plotter. The choice sets suitable values and gives advice. You choose [[Pennetykkelse (mm)]] under [[Penn, lag & forhåndsvisning]]. It is a good idea to measure a test line.
+Everything about the pens is gathered under [[Penner og lag]]. First choose what is in the plotter under [[Penntype]]. The choice sets suitable values and gives advice. Then type the width in [[Pennetykkelse (mm)]], from 0.001 to 100 mm with up to three decimals. It is a good idea to measure a test line.
+
+The [[⇢ Luft]] button by the drawing shows where the pen moves without drawing. It is the same switch as [[Vis luftbevegelser (pen-up)]] in [[Penner og lag]], so you only need to turn it on or off in one place.
+
+If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. You then see how much of each pen the drawing uses.
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
 ### Use several colours {#farger}
 
-1. Increase [[Antall lag]] under [[Penn, lag & forhåndsvisning]].
+1. Increase [[Antall lag]] under [[Penner og lag]].
 2. Choose a colour for each layer, or choose a ready-made pen set.
-3. Choose [[Lagfordeling (hvilken penn tegner hva)]] if the colours should be divided in another way, for example every other line or in zones.
-4. Turn on [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] if the pens must line up exactly.
+3. If the pens have different widths, type the width next to the colour. An empty box means the same width as in [[Pennetykkelse (mm)]].
+4. Choose [[Lagfordeling (hvilken penn tegner hva)]] if the colours should be divided in another way, for example every other line or in zones.
+5. Turn on [[Registreringsmerker (på hvert lag)]] under [[Ramme & merker]] if the pens must line up exactly.
 
 Press a layer in the overview on the sheet to hide it on screen. The file always includes all the layers.
 
@@ -474,7 +479,7 @@ Patterns with their own fill work the same way, for example [[gen:truchet]], [[g
 
 ## Brush and paint {#maling}
 
-1. Choose brush, brush pen or dip pen as [[Penntype]] under [[Penntype, pensel og maling]].
+1. Choose brush, brush pen or dip pen as [[Penntype]] under [[Penner og lag]].
 2. Turn on [[Dypp pennen i kar med maling eller blekk]].
 3. Choose how often the plotter should dip. 40 to 80 mm of line suits a dip pen, and 100 to 250 mm a brush with watercolour.
 4. Choose where the wells stand. They must be within reach of the plotter but outside the drawing. [[⇲ Gjør plass til karene i margen]] increases the margin just enough.

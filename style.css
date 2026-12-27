@@ -124,6 +124,27 @@ details.sub { margin-top: 8px; }
 details.sub > summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
 details.sub > summary::before { content: '▸ '; }
 details.sub[open] > summary::before { content: '▾ '; }
+/* Underdeler i en stor seksjon (Penner og lag) */
+/* Stjernen skal stå på samme linje som navnet og verdien, ikke skyve dem ned på neste linje */
+.field:not(.checkbox):has(> .fav-star) { grid-template-columns: 1fr auto auto; }
+.field:has(> .fav-star) > input.value-edit { grid-column: 3; }
+.field.checkbox:has(> .fav-star) { grid-template-columns: auto 1fr auto; }
+.field.checkbox > .fav-star { order: 1; }
+.field.checkbox > .field-help { order: 2; }
+details.panel-part { margin: 0; border-top: 1px solid var(--line); }
+details.panel-part > summary { color: var(--text); font-size: 13px; font-weight: 600; margin: 0; padding: 9px 0; }
+details.panel-part[open] > summary { color: var(--accent); }
+.field > .number-input { width: 7em; box-sizing: border-box; text-align: right; font-variant-numeric: tabular-nums; }
+.number-quick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.number-quick button { padding: 3px 8px; min-width: 34px; }
+.number-quick button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.number-note { grid-column: 1 / -1; color: var(--accent); }
+.number-note[hidden] { display: none; }
+.pen-row .number-input { width: 100%; box-sizing: border-box; padding: 4px; text-align: right; }
+#travel-status { margin: 0 0 10px; }
+.pen-unit { font-size: 12px; color: var(--muted); }
+.pen-usage { list-style: none; margin: 0 0 10px; padding: 0; font-size: 12px; color: var(--text-2); }
+.pen-usage .warn { color: var(--accent); font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
 
 .field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; margin: 0 0 9px; }
@@ -355,7 +376,8 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 
 /* Pennefarger per lag */
 .pen-colors-wrap { margin: 4px 0 12px; }
-.pen-row { display: grid; grid-template-columns: 1fr 110px 40px; gap: 6px; align-items: center; margin-bottom: 6px; }
+.pen-row { display: grid; grid-template-columns: 1fr 40px 64px auto; gap: 4px 6px; align-items: center; margin-bottom: 8px; }
+.pen-row .pen-label { grid-column: 1 / -1; }
 .pen-row .pen-label { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pen-row input[type='color'] { width: 40px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
 .pen-palette { width: 100%; margin-top: 4px; }
@@ -1055,7 +1077,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .color-wheel .cw-paste-sw { width: 14px; height: 14px; border-radius: 3px; }
 .pen-row.pen-one-color { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--track, #ccc); }
 .pen-row.pen-one-color { grid-template-columns: 1fr 40px; }
-.pen-row.pen-one-color .pen-label { font-weight: 600; }
+.pen-row.pen-one-color .pen-label { font-weight: 600; grid-column: auto; }
 
 /* Bilde i flere lag: oppskriften i bildepanelet og fargeruten i lagstabelen */
 .layer-recipe { margin: 10px 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }

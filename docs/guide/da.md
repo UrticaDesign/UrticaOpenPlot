@@ -389,16 +389,21 @@ Under [[Papir & layout]] vælger du format, stående eller liggende, margener og
 
 ### Vælg pen {#pennvalg}
 
-Under [[Penntype, pensel og maling]] vælger du, hvad der sidder i plotteren. Valget sætter passende værdier og giver råd. [[Pennetykkelse (mm)]] vælger du under [[Penn, lag & forhåndsvisning]]. Mål gerne på en teststreg.
+Under [[Penner og lag]] ligger alt om pennene samlet. Vælg først, hvad der sidder i plotteren under [[Penntype]]. Valget sætter passende værdier og giver råd. Skriv så bredden i [[Pennetykkelse (mm)]], fra 0,001 til 100 mm med op til tre decimaler. Mål gerne på en teststreg.
+
+Knappen [[⇢ Luft]] ved tegningen viser, hvor pennen flytter sig uden at tegne. Den er samme kontakt som [[Vis luftbevegelser (pen-up)]] i [[Penner og lag]], så det er nok at slå den til eller fra ét sted.
+
+Ved du, hvor langt pennen rækker, skriver du det i [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. Så ser du, hvor meget af hver pen tegningen bruger.
 
 [[Profil for penn og papir]] husker papir og pen sammen. Vælg en færdig profil, eller gem din egen. Når tjekket er slået til, giver programmet besked, hvis stregerne ligger for tæt til pennen eller papiret.
 
 ### Brug flere farver {#farger}
 
-1. Øg [[Antall lag]] under [[Penn, lag & forhåndsvisning]].
+1. Øg [[Antall lag]] under [[Penner og lag]].
 2. Vælg en farve til hvert lag, eller vælg et færdigt pennesæt.
-3. Vælg [[Lagfordeling (hvilken penn tegner hva)]], hvis farverne skal fordeles på en anden måde, for eksempel hver anden linje eller i zoner.
-4. Slå [[Registreringsmerker (på hvert lag)]] til under [[Ramme & merker]], hvis pennene skal ramme nøjagtigt.
+3. Har pennene forskellig bredde, skriver du bredden ved siden af farven. Et tomt felt betyder samme bredde som i [[Pennetykkelse (mm)]].
+4. Vælg [[Lagfordeling (hvilken penn tegner hva)]], hvis farverne skal fordeles på en anden måde, for eksempel hver anden linje eller i zoner.
+5. Slå [[Registreringsmerker (på hvert lag)]] til under [[Ramme & merker]], hvis pennene skal ramme nøjagtigt.
 
 Tryk på et lag i oversigten på arket for at skjule det på skærmen. Filen får altid alle lagene med.
 
@@ -474,7 +479,7 @@ Mønstre med eget fyld virker på samme måde, for eksempel [[gen:truchet]], [[g
 
 ## Pensel og maling {#maling}
 
-1. Vælg pensel, penselpen eller dyppepen som [[Penntype]] under [[Penntype, pensel og maling]].
+1. Vælg pensel, penselpen eller dyppepen som [[Penntype]] under [[Penner og lag]].
 2. Slå [[Dypp pennen i kar med maling eller blekk]] til.
 3. Vælg, hvor ofte plotteren skal dyppe. 40 til 80 mm streg passer til dyppepen, og 100 til 250 mm til pensel med akvarel.
 4. Vælg, hvor karrene står. De skal stå inden for det, plotteren kan nå, men uden for tegningen. [[⇲ Gjør plass til karene i margen]] øger margenen præcis nok.

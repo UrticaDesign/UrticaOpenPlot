@@ -49,11 +49,11 @@ test('enkel visning: størrelse, rotasjon og flytting vises for alle', () => {
       assert.equal(isAdvanced(g.meta.params.find((d) => d.key === k), g.meta.id), false, `${g.meta.id}.${k}`);
 });
 
-test('enkel visning: de sjeldne feltene i Plotter-optimalisering er skjult', () => {
-  const sec = GLOBAL_SECTIONS.find((s) => s.title === 'Plotter-optimalisering');
-  const by = (k) => isAdvanced(sec.params.find((d) => d.key === k));
+test('enkel visning: de sjeldne feltene i «Plotter-optimalisering» og «Penner og lag» er skjult', () => {
+  const defs = GLOBAL_SECTIONS.flatMap((s) => s.params);
+  const by = (k) => isAdvanced(defs.find((d) => d.key === k));
   for (const k of ['redwork', 'layerSpeeds', 'resumePct', 'svgNodeType', 'enableClipping']) assert.equal(by(k), true, k);
-  for (const k of ['enableLineJoining', 'penLiftMode', 'nodeReduce', 'plotSpeedMmPerSec', 'splitPlotMinutes']) assert.equal(by(k), false, k);
+  for (const k of ['enableLineJoining', 'penLiftMode', 'nodeReduce', 'plotSpeedMmPerSec', 'splitPlotMinutes', 'penWidthMm', 'showPenUpTravel', 'penInkMeters']) assert.equal(by(k), false, k);
 });
 
 test('skjulte felt telles, og skilles fra felt som ikke gjelder', () => {
