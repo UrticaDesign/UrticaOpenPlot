@@ -60,6 +60,7 @@ export function splitName(name) {
 export const ICONS = {
   streetMap: 'M8 30 92 18M4 66 96 52M10 100 90 88M24 6 34 114M58 4 66 116M84 8 88 112M8 30 58 60 90 100',
   figureGround: 'M12 14h28v22H12zM52 12h18v30H52zM78 16h12v20H78zM12 48h18v26H12zM40 52h30v14H40zM78 48h12v34H78zM12 86h34v20H12zM56 78h14v28H56zM78 92h12v14H78z',
+  qgisMap: 'M50 10 92 32 50 54 8 32ZM8 50 50 72 92 50M8 68 50 90 92 68M8 86 50 108 92 86',
   gpxTrack: 'M16 104C34 96 20 74 42 70S74 74 70 52 44 40 58 24 82 22 84 14M11 104a5 5 0 1 0 10 0a5 5 0 1 0-10 0M79 14a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
 };
 /** «Foto: konturer og skisser» → «Konturer og skisser» inne i området, der forstavelsen er overflødig. */

@@ -275,6 +275,7 @@ In [[gen:tspArt]], [[Finhet (grov ← → fin; mm mellom linjene i det mørkeste
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Elevation data, included with the ready-made areas |
 | [[gen:streetMap]], [[gen:figureGround]] | Street data, fetched online or from a file |
 | [[gen:gpxTrack]] | A GPX file from a trip |
+| [[gen:qgisMap]] | One or more layers from QGIS |
 | [[gen:orienteeringMap]] | Elevation data. Paths and open land also need street data |
 | [[gen:seaChart]] | A coastal area. Not for navigation |
 | [[gen:worldMap]] | Nothing, everything is included |
@@ -287,7 +288,7 @@ If [[Hent kartdata]] does not work, you can download a file and use that:
 2. Choose export in the menu at the top, and select the area manually if you need to.
 3. Download the file `map.osm`. If the area is too large, choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. In Urtica OpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
-5. Press [[Last opp kartfil (.gpx, .osm, .geojson)]] and choose the file.
+5. Press [[Last opp kartfil (QGIS, GPX, OSM)]] and choose the file.
 
 In overpass-turbo, paste this query, run it and export the result as GeoJSON or raw OSM data. Remove the line with `building` if the area is larger than a few kilometres.
 
@@ -320,7 +321,27 @@ Choose [[gen:mapFromImage]] and upload the image under [[Bilde]]. Each colour be
 
 ### Your own data and QGIS {#qgis}
 
-You can place protected areas, species records or your own places on the map with a GeoJSON file. In QGIS, right-click the layer, export the features as GeoJSON and choose the coordinate system EPSG:4326 (WGS 84). If you get a message about the coordinates, the file is probably saved in UTM and must be exported again.
+Maps and your own data can go both ways between QGIS and Urtica OpenPlot.
+
+**From QGIS**
+
+1. Right-click the layer in QGIS, choose export and save as GeoPackage. Several layers can be in the same file. Save the style in the file too, and the colours come along.
+2. Choose [[gen:qgisMap]] and press [[Last opp kartfil (QGIS, GPX, OSM)]]. Each layer gets its own pen.
+3. If you are using another map, you can press [[Tegn hvert lag med egen penn]] next to the file name.
+
+GeoJSON, Shapefile and GPX also work. Select .shp, .dbf and .prj at the same time, or put them in a zip file. The coordinates can be in WGS 84, UTM, NTM, SWEREF 99 or DKTM. An elevation model is saved as GeoTIFF and used by the maps with contour lines. Write who made the data in [[Kilde for kartdataene (skrives nederst på kartet)]].
+
+**To QGIS**
+
+1. Make a map and press [[Åpne kartet i QGIS (zip)]]. You also find it under [[Mer ▾]].
+2. Unpack the zip file and open the file ending in .qgs in QGIS 3.
+3. The drawing is in the right place, with one layer per pen. The map data and the elevation model are in a group you can turn on.
+
+**Back again**
+
+Upload the zip file, or the layers you have changed together with the map frame. Everything then ends up in the same place on the sheet. If you move or rotate the map frame in QGIS, the map follows.
+
+> The file for QGIS contains exact coordinates. Think about that before you share a map of where you live.
 
 A finished map from QGIS can also be exported as SVG and opened with [[gen:vectorImport]].
 

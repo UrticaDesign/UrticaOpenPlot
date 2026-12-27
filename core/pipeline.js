@@ -24,7 +24,7 @@ import { proportionBounds, proportionGuides } from './proportions.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
-import { buildMapContext } from './mapContext.js';
+import { buildMapContext, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
@@ -352,6 +352,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     layers,
     stats,
     notes: pen.notes,
+    // Hvor kartet ligger i terrenget, til QGIS-eksporten. exact: tegningen er ikke flyttet eller dreid etterpå
+    mapFrame: mapCtx ? { boundsMm: wholeBounds, exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
     timing: { generateMs: t1 - t0, postMs: t2 - t1 },
   };
 }
@@ -860,8 +862,8 @@ function trackSources(ctx) {
   const used = new Set();
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
-    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]) used.add('dem'); return ctx[k]; } });
-    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length) used.add('osm'); return ctx[k]; } });
+    if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k] && !ctx.ownDem) used.add('dem'); return ctx[k]; } });
+    else if (k === 'ways') Object.defineProperty(out, k, { enumerable: true, get() { if (ctx[k]?.length && !ctx.ownWays) used.add('osm'); return ctx[k]; } });
     else out[k] = ctx[k];
   }
   out.usedSources = used;

@@ -12,6 +12,7 @@ import * as Maker from './core/makerspace.js';
 import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.js';
 import { exportGcode, exportHPGL, exportDXF, exportLayerSVGs } from './core/exporters.js';
 import { buildZip } from './core/zip.js';
+import { exportQgis } from './core/gisExport.js';
 import { runPipeline, DEFAULT_LAYER_COLORS, shapeWallFor } from './core/pipeline.js';
 import { FILENAME_PRESETS, exportSVG, buildFilename, DEFAULT_FILENAME_TEMPLATE } from './core/svgExporter.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
@@ -80,7 +81,7 @@ import { lonLatToPixel, haversineM } from './core/geoProjection.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
-import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFile } from './core/mapFetcher.js';
+import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFiles } from './core/mapFetcher.js';
 
 const STORAGE_KEY = 'penplotter-generator:v1';
 const LAST_IMAGE_KEY = 'penplotter-generator:lastImage';
@@ -850,7 +851,7 @@ function buildImagePanel() {
     e.preventDefault();
     const f = e.dataTransfer.files[0];
     if (stackUsesAudio() && f && /^audio\//.test(f.type)) handleAudioFile(f);
-    else if (stackUsesMap() && f && !/^image\//.test(f.type)) handleMapFile(f);
+    else if (stackUsesMap() && f && (!/^image\//.test(f.type) || /\.tiff?$/i.test(f.name))) handleMapFiles([...e.dataTransfer.files]);
     else if (stackUsesImage()) handleImageFile(f);
   });
 }
@@ -863,7 +864,10 @@ function updateImagePanelVisibility() {
   document.getElementById('font-section').hidden = !stackUsesFont();
   const usesMap = stackUsesMap();
   document.getElementById('map-section').hidden = !usesMap;
-  if (usesMap) updateMapStatus();
+  if (usesMap) {
+    updateMapStatus();
+    updateMapFileButton();
+  }
   else setStageNotice('');
   if (document.getElementById('stage-tools')) updateStageToolsVisibility();
 }
@@ -990,6 +994,7 @@ function buildModelPanel() {
 }
 
 // ---------------------------------------------------------------- kart
+const MAP_NO_LAYERS = 'Last opp et kart fra QGIS under «Kart»: GeoPackage, GeoJSON eller Shapefile. Hvert lag får sin egen penn.';
 const MAP_NO_DEM = 'Mangler høydedata her. Velg et ferdig område, eller trykk «Hent kartdata» (henting fra nettet virker ikke på testsiden).';
 const MAP_OFFLINE = 'Høydedata for området kunne ikke hentes. Kartet trenger nett første gang et område brukes: koble til, og velg algoritmen eller området på nytt.';
 let mapNotice = ''; // siste feilmelding/merknad (vises til neste handling)
@@ -1063,11 +1068,18 @@ async function ensureMapData() {
         name = base.name;
       }
     }
+    const ownWays = !ways.length && !!mapFile && !mapFile.layers.some((l) => l.osm);
     if (mapFile) {
       ways = ways.concat(mapFile.ways);
+      // En høydemodell fra QGIS går foran de innebygde høydedataene når den dekker midten av kartet
+      if (mapFile.dem && demCovers(mapFile.dem, g.mapLat, g.mapLon)) {
+        dem = mapFile.dem;
+        failed = false;
+        if (mapNotice === MAP_OFFLINE) mapNotice = '';
+      }
       if (!preset && mapFile.name) name = mapFile.name;
     }
-    if (mapKey() === key) mapData = { id: key, name, dem, ways, tracks: mapFile?.tracks || [], points: mapFile?.points || [], failed };
+    if (mapKey() === key) mapData = { id: key, name, dem, ways, tracks: mapFile?.tracks || [], points: mapFile?.points || [], layers: mapFile?.layers || [], ownWays, demFromFile: !!dem && dem === mapFile?.dem, failed };
   })();
   mapLoading = { key, promise };
   try {
@@ -1104,6 +1116,10 @@ function updateMapStatus() {
     msgs.push('Last opp en GPX-fil med turen din (fra klokke, Strava, Garmin o.l.).');
     warn = true;
   }
+  if (needs.has('gis') && !d?.layers?.length) {
+    msgs.push(MAP_NO_LAYERS);
+    warn = true;
+  }
   if (!msgs.length && d) {
     const parts = [d.name || 'Eget område'];
     if (d.dem) parts.push('høydedata');
@@ -1116,6 +1132,7 @@ function updateMapStatus() {
   let stageMsg = '';
   if (needs.has('gpx') && !d?.tracks?.length) stageMsg = 'Turkartet trenger en GPX-fil med turen din (fra klokke, Strava, Garmin o.l.). Last den opp under «Kart». Uten spor blir det bare bakgrunnskartet.';
   else if (needs.has('osm') && !d?.ways?.length) stageMsg = 'Gatekartet trenger kartdata fra OpenStreetMap. Testsiden kan ikke hente fra nettet: bruk «Hent kartdata» i nettversjonen eller offline-filen, eller last opp en .osm-fil under «Kart» (på openstreetmap.org: Eksporter).';
+  else if (needs.has('gis') && !d?.layers?.length) stageMsg = MAP_NO_LAYERS;
   else if (d?.failed && needs.has('dem')) stageMsg = MAP_OFFLINE;
   else if (needs.has('dem') && !d?.dem) stageMsg = mapNotice || MAP_NO_DEM;
   setStageNotice(stageMsg);
@@ -1210,33 +1227,95 @@ async function searchMap() {
   updateMapStatus();
 }
 
-async function handleMapFile(file) {
-  if (!file) return;
+async function handleMapFiles(files) {
+  if (!files.length) return;
+  mapStatus('Leser kartfilen …');
   try {
-    const f = await readMapFile(file);
-    mapFile = { id: `${file.name}-${Date.now().toString(36)}`, name: f.name, ways: f.ways || [], tracks: f.tracks || [], points: f.points || [] };
+    const f = await readMapFiles(files);
+    mapFile = { id: `${files[0].name}-${Date.now().toString(36)}`, name: f.frame?.title || f.name, ways: f.ways, tracks: f.tracks, points: f.points, layers: f.layers, dem: f.dem || null };
     mapNotice = '';
     liveMap = null;
     // Ligger filen inne i det valgte faste området (for eksempel verneområder), beholdes området
     // med høydedataene, og filen legges oppå. Ellers flyttes kartet til filen.
+    // Har filen en kartramme fra Urtica OpenPlot, havner kartet på nøyaktig samme sted som før.
     const pre = getMapPreset(state.globals.mapPreset);
-    const inside = pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5;
+    const inside = !f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5;
     if (!inside) {
+      const exact = (v, d) => +v.toFixed(f.frame ? d + 3 : d);
       setGlobal('mapPreset', 'custom');
-      setGlobal('mapLat', +f.lat.toFixed(4));
-      setGlobal('mapLon', +f.lon.toFixed(4));
-      setGlobal('radiusKm', Math.round(f.radiusKm * 10) / 10);
+      setGlobal('mapLat', exact(f.lat, 4));
+      setGlobal('mapLon', exact(f.lon, 4));
+      setGlobal('radiusKm', f.frame ? exact(Math.max(0.5, Math.min(30, f.radiusKm)), 1) : Math.round(f.radiusKm * 10) / 10);
       setGlobal('scaleMode', 'radius');
+      if (f.frame) setGlobal('rotationDeg', +f.frame.rotationDeg.toFixed(2));
     }
-    const what = f.kind === 'gpx' ? `${mapFile.tracks.length} spor` : `${mapFile.ways.length} linjer${mapFile.points.length ? `, ${mapFile.points.length} punkter` : ''}`;
-    document.getElementById('map-file-name').textContent = `Fil: ${file.name} (${what})`;
+    const lines = f.ways.length;
+    const what = [];
+    if (f.layers.length > 1) what.push(`${f.layers.length} lag`);
+    if (lines) what.push(`${lines} linjer`);
+    if (f.points.length) what.push(`${f.points.length} punkter`);
+    if (f.tracks.length) what.push(`${f.tracks.length} spor`);
+    if (f.dem) what.push('høydedata');
+    const label = document.getElementById('map-file-name');
+    label.replaceChildren(...['Fil', ': ', null, ' · ', what.join(' · ')].map((t) => {
+      const el = document.createElement('span');
+      if (t === null) {
+        el.className = 'no-i18n';
+        el.textContent = files.length > 1 ? `${files[0].name} +${files.length - 1}` : files[0].name;
+      } else el.textContent = t;
+      return el;
+    }));
+    const notes = [];
+    if (f.skipped) notes.push(`${f.skipped} lag ble hoppet over fordi koordinatsystemet ikke støttes.`);
+    if (f.open) notes.push('GeoPackage-filen ser ut til å være åpen i QGIS. Mangler noe, lukk prosjektet i QGIS og last opp filen igjen.');
+    if (f.cropped) notes.push('Kartdataene dekker mer enn kartet kan vise. Flytt midtpunktet for å se andre deler.');
+    const note = document.getElementById('map-file-note');
+    sentenceStatus(note, notes);
+    note.hidden = !notes.length;
     document.getElementById('map-file-row').hidden = false;
+    updateMapFileButton();
     mapData = null;
     scheduleRecompute();
   } catch (err) {
+    console.warn('[penplotter] Kartfil:', err);
     mapNotice = `Kunne ikke lese filen: ${err.message}`;
     updateMapStatus();
   }
+}
+
+/** Snarveien fra et annet kart til «Kart fra QGIS», når filen har egne lag. */
+function updateMapFileButton() {
+  const btn = document.getElementById('btn-map-file-draw');
+  if (btn) btn.hidden = !mapFile?.layers.length || mapNeeds().has('gis');
+}
+
+/** Kartet som QGIS-prosjekt (zip). Gir en forklaring i stedet når tegningen ikke har koordinater. */
+function downloadQgis() {
+  const say = (text) => {
+    const el = document.getElementById('map-qgis-status');
+    if (el) {
+      el.textContent = text;
+      el.hidden = !text;
+    }
+    if (text) setStageNotice(text);
+  };
+  if (!result) return;
+  const frame = rawResult?.mapFrame;
+  if (!frame) return say('QGIS-filen lages av kart. Velg en tegning under «Kart og landskap» først.');
+  if (!frame.exact) return say('Kartet er flyttet, dreid eller kopiert på arket og passer ikke lenger med koordinatene. Nullstill plassering, symmetri og harmonisering, og prøv igjen.');
+  const base = filename('x').replace(/\.x$/, '');
+  const files = exportQgis({
+    layers: exportLayers(),
+    mapFrame: frame,
+    mapData,
+    own: new Set(mapFile?.ways || []),
+    penWidthMm: state.globals.penWidthMm,
+    baseName: base,
+    title: mapData?.name || '',
+    tr,
+  });
+  say('');
+  return saveFile(`${base}_qgis.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
 }
 
 function buildMapPanel() {
@@ -1259,15 +1338,23 @@ function buildMapPanel() {
   document.getElementById('btn-map-fetch').addEventListener('click', () => fetchLiveMap());
   const input = document.getElementById('map-file');
   input.addEventListener('change', () => {
-    handleMapFile(input.files[0]);
+    handleMapFiles([...input.files]);
     input.value = '';
   });
   document.getElementById('btn-map-file-clear').addEventListener('click', () => {
+    mapNotice = '';
     mapFile = null;
     mapData = null;
     document.getElementById('map-file-row').hidden = true;
+    document.getElementById('map-file-note').hidden = true;
     scheduleRecompute();
   });
+  document.getElementById('btn-map-file-draw').addEventListener('click', () => {
+    const sel = document.getElementById('generator-select');
+    sel.value = 'qgisMap';
+    sel.dispatchEvent(new Event('change'));
+  });
+  document.getElementById('btn-map-qgis').addEventListener('click', downloadQgis);
 }
 
 // ---------------------------------------------------------------- UI-bygging
@@ -3076,6 +3163,7 @@ function bindExportMenu() {
     else if (k === 'pdfSettings') downloadPDF();
     else if (k === 'png') downloadPNG();
     else if (k === 'bundle') downloadBundle();
+    else if (k === 'qgis') downloadQgis();
     else downloadOther(k);
   });
 }
@@ -3149,7 +3237,7 @@ function exportLayers() {
     }
   }
   // Lagnavnene i filen skrives på valgt språk
-  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], name: tr(layers[i].name) };
+  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], baseName: layers[i].name, name: tr(layers[i].name) };
   if (!isDarkPaper()) return layers;
   return layers.map((l) => ({ ...l, color: l.color === '#111111' || l.color === '#000000' ? '#ffffff' : l.color }));
 }
