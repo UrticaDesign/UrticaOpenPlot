@@ -103,8 +103,9 @@ const pointed = (pts, taper) => {
 };
 
 function engrave({ hatch, dark, sp, main, stroke, penMm }) {
-  const gap = Math.max(sp * 1.3, penMm * 1.6);
-  const most = Math.min(stroke.advWeightMm, gap * 0.85);
+  // Brede streker trenger plass, så avstanden øker med bredden
+  const most = stroke.advWeightMm;
+  const gap = Math.max(sp * 1.3, penMm * 1.6, most / 0.85);
   return hatch(main, gap, above(0.24), 0.4).flatMap((line) => {
     const pts = resample(line, 0.5);
     const end = pointed(pts, stroke.advTaperPct / 100);
@@ -113,8 +114,8 @@ function engrave({ hatch, dark, sp, main, stroke, penMm }) {
 }
 
 function woodcut({ hatch, dark, sp, main, stroke, penMm, rand }) {
-  const gap = Math.max(sp * 1.9, penMm * 2.2);
-  const most = Math.min(stroke.advWeightMm * 1.6, gap * 0.95);
+  const most = stroke.advWeightMm * 1.6;
+  const gap = Math.max(sp * 1.9, penMm * 2.2, most / 0.95);
   const vary = stroke.advVaryPct / 100;
   return hatch(main, gap, above(0.3), 0.35).flatMap((line) => {
     // Hver kile begynner et litt annet sted, som når jernet slipper treet

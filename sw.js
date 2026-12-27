@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'fb74b272f0df';
+const VERSION = 'f1f1394cdd87';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-f7bbaa1aea39';
+const GUIDE = 'urtica-openplot-guide-adcfd74a00d6';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -18,12 +18,14 @@ const FILES = ["./",
   "feedback.config.js",
   "manifest.webmanifest",
   "LICENSE",
+  "core/advShade.js",
   "core/algoPicker.js",
   "core/audioLoader.js",
   "core/audioSampler.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
   "core/boneShade.js",
+  "core/borders.js",
   "core/bulbCut.js",
   "core/centerline.js",
   "core/clipper.js",
@@ -38,7 +40,9 @@ const FILES = ["./",
   "core/cutDemo.js",
   "core/delaunay.js",
   "core/demTools.js",
+  "core/designCheck.js",
   "core/designVersions.js",
+  "core/diceRecipes.js",
   "core/download.js",
   "core/echinoParts.js",
   "core/echoRings.js",
@@ -75,6 +79,7 @@ const FILES = ["./",
   "core/imageShading.js",
   "core/imageStore.js",
   "core/keyProfiles.js",
+  "core/knockout.js",
   "core/knotFill.js",
   "core/layerDistribution.js",
   "core/leafDemo.js",
@@ -119,6 +124,7 @@ const FILES = ["./",
   "core/photoPlace.js",
   "core/photoSurface.js",
   "core/pipeline.js",
+  "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
   "core/plotExtras.js",
@@ -144,6 +150,7 @@ const FILES = ["./",
   "core/series.js",
   "core/settings.js",
   "core/shade.js",
+  "core/shadeStyles.js",
   "core/shapePieces.js",
   "core/shapes.js",
   "core/shareCode.js",
@@ -468,7 +475,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=f7bbaa1aea39', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=adcfd74a00d6', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
