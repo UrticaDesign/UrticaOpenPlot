@@ -122,7 +122,7 @@ export function cutAway(polylines, blocked, mm) {
     for (const q of parts) {
       let len = 0;
       for (let i = 1; i < q.length; i++) len += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
-      if (len >= 0.6) out.push(q); // stumper kortere enn dette ser bare ut som flekker
+      if (len >= Math.max(0.6, mm)) out.push(q); // stumper kortere enn dette ser bare ut som flekker
     }
   }
   return out;

@@ -22,6 +22,7 @@ export const meta = {
   seedless: true, // «Variant av mønsteret» bestemmer i stedet
   usesFont: true,
   shapeAware: true,
+  series: () => ['pattern', ['cloud', 'spiral', 'waves', 'lines', 'rings', 'border']],
   starts: [
     { name: 'Ordsky', params: {} },
     { name: 'Hjerte av ord', params: { shape: 'heart', repeat: 300, maxMm: 22, minMm: 3 } },

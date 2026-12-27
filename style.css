@@ -1096,7 +1096,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .layer-recipe button { width: 100%; }
 #stack-list li, #stack-list li:has(.stack-area) { display: flex; flex-wrap: wrap; }
 #stack-list li .stack-name { flex: 1 1 130px; }
-#stack-list li .stack-halo { font-size: 12px; padding: 2px 4px; max-width: 110px; }
+#stack-list li .stack-halo { font-size: 12px; padding: 2px 4px; max-width: 84px; }
+#stack-list li:has(.stack-halo) .stack-area { max-width: 96px; }
 #stack-list li .stack-color { display: inline-flex; align-items: center; gap: 2px; }
 #stack-list li .stack-color input { width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; cursor: pointer; }
 #stack-list li .stack-color input:disabled { opacity: 0.3; cursor: default; }
