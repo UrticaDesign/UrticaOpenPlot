@@ -22,11 +22,23 @@ import limosa from '../core/plates/limosa.js';
 import lophius from '../core/plates/lophius.js';
 import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
+import rayKitt from '../core/plates/rayKitt.js';
+import rayWhiff from '../core/plates/rayWhiff.js';
+import rayGoldsinny from '../core/plates/rayGoldsinny.js';
+import rayCook from '../core/plates/rayCook.js';
+import rayComber from '../core/plates/rayComber.js';
+import rayPoorCod from '../core/plates/rayPoorCod.js';
+import rayForkbeard from '../core/plates/rayForkbeard.js';
+import rayTadpoleFish from '../core/plates/rayTadpoleFish.js';
+import rayRockling from '../core/plates/rayRockling.js';
+import rayShanny from '../core/plates/rayShanny.js';
+import rayGurnard from '../core/plates/rayGurnard.js';
+import raySandeel from '../core/plates/raySandeel.js';
 import sphyraena from '../core/plates/sphyraena.js';
 import trigla from '../core/plates/trigla.js';
 
-// Nordiske fisker først, så de andre fiskene, så fugleskjelettet. Strekene pakkes ut når motivet brukes (lazyPlate).
-const RAW = { anarhichas, cyclopterus, lophius, gadus, clupea, esox, megalops, caranx, sphyraena, mugil, exocoetus, trigla, bagre, limosa };
+// Nordiske fisker først, så de andre fiskene, så fiskene fra Cornwall hos Ray (tools/build_ray_plates.py), så fugleskjelettet. Strekene pakkes ut når motivet brukes (lazyPlate).
+const RAW = { anarhichas, cyclopterus, lophius, gadus, clupea, esox, megalops, caranx, sphyraena, mugil, exocoetus, trigla, bagre, rayKitt, rayWhiff, rayGoldsinny, rayCook, rayComber, rayPoorCod, rayForkbeard, rayTadpoleFish, rayRockling, rayShanny, rayGurnard, raySandeel, limosa };
 export const DATA = Object.fromEntries(Object.entries(RAW).map(([id, raw]) => [id, lazyPlate(raw)]));
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
@@ -49,6 +61,18 @@ const LABELS = {
   exocoetus: 'Flygefisk (Exocoetus volitans): Bloch, plansje 398',
   trigla: 'Lyreknurr (Trigla lyra): Bloch, plansje 350',
   bagre: 'Bagre bagre: Bloch, plansje 365',
+  rayKitt: 'Lomre (Microstomus kitt): Ray, plansjen fra Cornwall',
+  rayWhiff: 'Glassvar (Lepidorhombus whiffiagonis): Ray, plansjen fra Cornwall',
+  rayGoldsinny: 'Bergnebb (Ctenolabrus rupestris): Ray, plansjen fra Cornwall',
+  rayCook: 'Blåstål (Labrus mixtus): Ray, plansjen fra Cornwall',
+  rayComber: 'Leppefisk (Labrus, arten er usikker): Ray, plansjen fra Cornwall',
+  rayPoorCod: 'Sypike (Trisopterus minutus): Ray, plansjen fra Cornwall',
+  rayForkbeard: 'Skjellbrosme (Phycis blennoides): Ray, plansjen fra Cornwall',
+  rayTadpoleFish: 'Paddetorsk (Raniceps raninus): Ray, plansjen fra Cornwall',
+  rayRockling: 'Tretrådet tangbrosme (Gaidropsarus vulgaris): Ray, plansjen fra Cornwall',
+  rayShanny: 'Tangkvabbe (Lipophrys pholis): Ray, plansjen fra Cornwall',
+  rayGurnard: 'Taggknurr (Chelidonichthys lastoviza): Ray, plansjen fra Cornwall',
+  raySandeel: 'Storsil (Hyperoplus lanceolatus): Ray, plansjen fra Cornwall',
   limosa: 'Lappspove (Limosa lapponica): skjelett, Eyton',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
@@ -69,7 +93,7 @@ export const meta = {
     { name: 'Breiflabb', params: { motif: 'lophius', traceDetail: 40 } },
     { name: 'Torsk', params: { motif: 'gadus', traceDetail: 0 } },
     { name: 'Gjedde', params: { motif: 'esox', traceDetail: 0 } },
-    { name: 'Flygefisk', params: { motif: 'exocoetus', traceDetail: 0 } },
+    { name: 'Lomre', params: { motif: 'rayKitt', traceDetail: 0 } },
     { name: 'Lappspove', params: { motif: 'limosa', traceDetail: 0 } },
   ],
   params: [

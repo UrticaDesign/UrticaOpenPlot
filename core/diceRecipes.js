@@ -1073,6 +1073,7 @@ export const DICE_RECIPES = {
   ] },
   oldPlates: { sets: [
     { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: of('rayGoldsinny', 'rayComber', 'rayPoorCod', 'rayShanny', 'rayTadpoleFish'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
     { motif: 'limosa', traceDetail: of(0, 40) },
     { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
   ] },

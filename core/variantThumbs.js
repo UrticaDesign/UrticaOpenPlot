@@ -63,7 +63,7 @@ export const VARIANT_THUMBS = {
   moire: {"cols":6,"items":["patternType:lines","patternType:circles","patternType:spiral","patternType:log-spiral","patternType:radial","patternType:grid","patternType:wave-lines"]},
   noiseTopo: {"cols":4,"items":["noiseType:simplex","noiseType:perlin","noiseType:ridged","noiseType:billow"]},
   noodles: {"cols":5,"items":["style:noodles","style:snakes","style:pipes","style:ropes","style:tracks"]},
-  oldPlates: {"cols":6,"items":["motif:anarhichas","motif:cyclopterus","motif:lophius","motif:gadus","motif:clupea","motif:esox","motif:megalops","motif:caranx","motif:sphyraena","motif:mugil","motif:exocoetus","motif:trigla","motif:bagre","motif:limosa"]},
+  oldPlates: {"cols":6,"items":["motif:anarhichas","motif:cyclopterus","motif:lophius","motif:gadus","motif:clupea","motif:esox","motif:megalops","motif:caranx","motif:sphyraena","motif:mugil","motif:exocoetus","motif:trigla","motif:bagre","motif:rayKitt","motif:rayWhiff","motif:rayGoldsinny","motif:rayCook","motif:rayComber","motif:rayPoorCod","motif:rayForkbeard","motif:rayTadpoleFish","motif:rayRockling","motif:rayShanny","motif:rayGurnard","motif:raySandeel","motif:limosa"]},
   opArt: {"cols":6,"items":["style:bulge","style:swirl","style:waves","style:directional","style:ripple","style:fisheye","style:tunnel","style:folds","style:noise","style:multi","style:image","style:star-rings","style:none"]},
   paintFromImage: {"cols":3,"items":["strokeStyle:follow","strokeStyle:flow","strokeStyle:hatch"]},
   paintedMarble: {"cols":6,"items":["marble:white","marble:blackGold","marble:florence","marble:seaGreen","marble:sienna","marble:breche","marble:verde","marble:porphyry","marble:feather"]},
