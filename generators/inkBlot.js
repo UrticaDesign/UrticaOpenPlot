@@ -112,7 +112,7 @@ function places(b, count, r, rng) {
 }
 
 /** Linjene langs retningen a, bølget etter hvor mørkt blekket er. */
-function waves(b, a, sp, depth) {
+export function waves(b, a, sp, depth) {
   const ds = 0.25;
   const [c, s] = [Math.cos(a), Math.sin(a)];
   const mid = [b.x + b.w / 2, b.y + b.h / 2];

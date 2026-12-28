@@ -92,7 +92,7 @@ test('kart med mønsterfyll: alle mønstrene holder seg i sitt område, og alle 
 
 test('kartet er uforanderlig: seed, effekter, symmetri og harmonisering endrer bare mønstrene', () => {
   const one = run([entry('mapFill', { seaPattern: 'hitomezashi' })]);
-  for (const [why, g] of Object.entries({ seed: { seed: 777 }, effekt: { fx1Type: 'noise' }, symmetri: { symMode: 'mirror-x' }, harmoni: { harmony: 'strong' }, hånd: { handStyle: 'child' } })) {
+  for (const [why, g] of Object.entries({ seed: { seed: 777 }, effekt: { fx1Type: 'noise' }, symmetri: { symMode: 'mirror-x' }, harmoni: { harmony: 'strong' }, hånd: { handStyle: 'child' }, skygge: { advSource: 'auto', advStyle: 'patches', handStyle: 'child' } })) {
     const r = run([entry('mapFill', { seaPattern: 'hitomezashi' })], g);
     assert.equal(layer(r, 'Omriss'), layer(one, 'Omriss'), why);
   }

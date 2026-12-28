@@ -11,7 +11,8 @@ import { SKELETON_FANTASIES, SKELETON_KINDS, SKELETON_PARTS, skeleton } from '..
 import { defaultParams, getGenerator } from '../generators/index.js';
 
 const G = getGenerator('skeletons');
-const draw = (params = {}, image = null) => runPipeline({ generator: G, params: { ...defaultParams(G), ...params }, globals: defaultGlobals(), inputs: { image } });
+const sheet = (params = {}, image = null) => runPipeline({ generator: G, params: { ...defaultParams(G), ...params }, globals: defaultGlobals(), inputs: { image } });
+const draw = sheet;
 const named = (r, name) => r.layers.filter((l) => l.name === name).flatMap((l) => l.polylines);
 const lines = (r) => r.layers.flatMap((l) => l.polylines);
 const total = (list) => list.reduce((s, pl) => s + pl.reduce((m, q, i) => (i ? m + Math.hypot(q[0] - pl[i - 1][0], q[1] - pl[i - 1][1]) : 0), 0), 0);
@@ -73,6 +74,7 @@ test('flaten på en knokkel heller ut mot kanten, og hullene er tomme', () => {
 });
 
 test('funn: spredte og manglende knokler, og fossil i en steinplate', () => {
+  const draw = (more = {}) => sheet({ species: 'trex', look: 'built', ...more });
   const key = (r) => JSON.stringify(named(r, 'Knokler'));
   assert.notEqual(key(draw()), key(draw({ scatterPct: 60 })));
   assert.ok(total(named(draw({ missingPct: 70 }), 'Knokler')) < total(named(draw(), 'Knokler')) * 0.95);
@@ -82,13 +84,13 @@ test('funn: spredte og manglende knokler, og fossil i en steinplate', () => {
 });
 
 test('variant, naturlig variasjon og fantasi endrer dyret, og samme valg gir samme tegning', () => {
-  const key = (p) => JSON.stringify(lines(draw(p)));
+  const key = (p) => JSON.stringify(lines(draw({ look: 'built', ...p })));
   const base = key({ species: 'cat' });
   assert.equal(base, key({ species: 'cat' }));
   assert.notEqual(base, key({ species: 'cat', skeletonVariation: 2 }));
   assert.notEqual(base, key({ species: 'cat', naturalPct: 200 }));
   for (const fantasyForm of SKELETON_FANTASIES) for (const species of SKELETON_KINDS) {
-    const r = draw({ species, fantasy: 100, fantasyForm });
+    const r = draw({ species, look: 'built', fantasy: 100, fantasyForm });
     onSheet(r, `${species} ${fantasyForm}`);
     assert.notEqual(JSON.stringify(lines(r)), key({ species }), `${species} ${fantasyForm}`);
   }
@@ -121,4 +123,68 @@ test('myk holdning og avrundede knokler: beina står på samme sted, hodet henge
   const thigh = (r) => bones('cat', { round: r }).filter((q) => q.part === 'hind' && q.ring && !q.sharp && !q.big && !q.small);
   const mean = (l) => l.reduce((s, q) => s + sharpest(q.ring), 0) / l.length;
   assert.ok(mean(thigh(1)) < mean(thigh(0)) * 0.6, `${mean(thigh(1))} ${mean(thigh(0))}`);
+});
+
+test('Archaeopteryx med avtrykk av fjær: tolv svingfjær på hver hånd, like mange halefjær på hver side, og av som standard', () => {
+  const plumes = skeleton('archaeopteryx', { plumes: true, rng: createRng(1) }).filter((q) => q.plume);
+  const fore = plumes.filter((q) => q.part === 'fore');
+  assert.equal(fore.length, 2 * (12 + 12));
+  assert.equal(plumes.filter((q) => q.part === 'tail').length % 2, 0);
+  assert.ok(!skeleton('archaeopteryx', { rng: createRng(1) }).some((q) => q.plume));
+  assert.ok(!skeleton('pigeon', { plumes: true, rng: createRng(1) }).some((q) => q.plume), 'bare arter med kjent avtrykk');
+  const draw = (more) => runPipeline({ generator: getGenerator('skeletons'), params: { ...defaultParams(getGenerator('skeletons')), species: 'archaeopteryx', look: 'built', ...more }, globals: { ...defaultGlobals(), seed: 2 }, inputs: {} }).layers;
+  assert.ok(!draw({}).some((l) => l.name === 'Avtrykk av fjær'));
+  const lines = (more) => draw({ plumes: true, stone: true, ...more }).find((l) => l.name === 'Avtrykk av fjær').polylines;
+  assert.ok(lines({ plumeMm: 0.6 }).length > lines({ plumeMm: 1.6 }).length * 1.5, 'tettere stråler');
+  assert.ok(lines({ detail: '1' }).length < 700, 'nivå 1 er bare omriss og skaft');
+  for (const pl of lines({})) for (const [x, y] of pl) assert.ok(x > 19 && x < 191 && y > 19 && y < 278);
+});
+
+test('dyrene med plansje er sporet, delene er utsnitt, lyset kan flyttes, og gamle oppsett tegnes som før', async () => {
+  const gen = getGenerator('skeletons');
+  const { PLATE_KINDS, cellsWithHoles, platesWithHoles, skeletonPlate } = await import('../core/skeletonPlates.js');
+  assert.ok(PLATE_KINDS.includes('archaeopteryx'));
+  for (const kind of PLATE_KINDS) {
+    const all = skeletonPlate(kind);
+    for (const ring of all.bones) assert.deepEqual(ring[0], ring.at(-1), 'omrissene er lukket');
+    assert.ok(platesWithHoles(all.bones).reduce((n, q) => n + 1 + q.holes.length, 0) + cellsWithHoles(all.cells).length > 5, kind);
+    for (const part of ['skull', 'fore', 'hind', 'tail']) {
+      const some = skeletonPlate(kind, part);
+      // Storfuglen har bare hodeskallen som egen del, og viser hele skjelettet for de andre
+      if (kind !== 'capercaillie' || part === 'skull') assert.ok(some.bones.length + some.main.length < all.bones.length + all.main.length, `${kind} ${part}`);
+    }
+    for (const plateTone of ['plate', 'light']) for (const detail of ['1', '3']) onSheet(draw({ species: kind, look: 'plate', plateTone, detail, shade: 'form' }), `${kind} ${plateTone} ${detail}`);
+    assert.notDeepEqual(lines(draw({ species: kind, plateTone: 'light', shade: 'form', lightDeg: 0 })), lines(draw({ species: kind, plateTone: 'light', shade: 'form', lightDeg: 180 })), 'lyset kan flyttes');
+  }
+  assert.equal(gen.upgradeParams({ species: 'archaeopteryx' }).look, 'built');
+  assert.equal(gen.upgradeParams({ species: 'archaeopteryx', look: 'plate' }).look, 'plate');
+});
+
+test('gaupe og storfugl er litografier uten streker i skyggen, så skyggen tegnes bare når lyset flyttes', () => {
+  const shaded = (params) => draw({ look: 'plate', ...params }).layers.some((l) => l.name === 'Lys og skygge' && l.polylines.length);
+  for (const species of ['lynx', 'capercaillie']) {
+    assert.equal(shaded({ species, plateTone: 'plate' }), false, species);
+    assert.equal(shaded({ species, plateTone: 'light' }), true, species);
+  }
+  assert.equal(shaded({ species: 'triceratops', plateTone: 'plate' }), true);
+});
+
+test('strekene i kobberstikkene møtes, ende mot ende eller ende mot strek', async () => {
+  const { skeletonPlate } = await import('../core/skeletonPlates.js');
+  for (const kind of ['triceratops', 'stegosaurus']) {
+    const plate = skeletonPlate(kind);
+    const all = [...plate.main, ...plate.inner, ...plate.shade, ...plate.twigs];
+    const near = ([x, y], line) => line.some((b, i) => {
+      if (!i) return false;
+      const a = line[i - 1];
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y) < 4;
+    });
+    const boxes = all.map((l) => [Math.min(...l.map((q) => q[0])) - 4, Math.min(...l.map((q) => q[1])) - 4, Math.max(...l.map((q) => q[0])) + 4, Math.max(...l.map((q) => q[1])) + 4]);
+    const meets = (e, own) => all.some((l, i) => l !== own && e[0] > boxes[i][0] && e[1] > boxes[i][1] && e[0] < boxes[i][2] && e[1] < boxes[i][3] && near(e, l));
+    const ends = plate.main.flatMap((l) => [[l[0], l], [l.at(-1), l]]);
+    const met = ends.filter(([e, l]) => meets(e, l)).length / ends.length;
+    assert.ok(met > 0.93, `${kind}: ${met.toFixed(3)}`);
+  }
 });

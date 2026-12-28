@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Seismografmålinger (core/seismicFetch.js). */
 const SEISMIC = ['https://earthscope-geophysical-data.s3.amazonaws.com', 'https://earthquake.usgs.gov'];
-const MAPS = ['https://s3.amazonaws.com', 'https://overpass-api.de', 'https://nominatim.openstreetmap.org'];
+const MAPS = ['https://s3.us-west-2.amazonaws.com', 'https://overturemaps-extras-us-west-2.s3.amazonaws.com', 'https://s3.amazonaws.com', 'https://overpass-api.de', 'https://nominatim.openstreetmap.org'];
 /** Offline-filen henter kartutsnitt og demobilde fra GitHub og ser etter ny utgave på nettadressen. */
 const OFFLINE = ['https://raw.githubusercontent.com', 'https://urticadesign.github.io'];
 

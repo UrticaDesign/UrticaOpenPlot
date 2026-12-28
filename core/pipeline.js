@@ -13,9 +13,12 @@ export { buildRegistrationMarks };
 import { buildSignature } from './signature.js';
 import { distributeLayers } from './layerDistribution.js';
 import { shapeRings, shapeOutline, clipToShape, shapeTester, wallJoin } from './shapes.js';
+import { applyHalo, haloOf } from './halo.js';
 import { applyStrokeEffects, hasStrokeEffects } from './strokeEffects.js';
 import { applyGlobalFill, applyOwnFill, fillActive } from './globalFill.js';
 import { ownFillExtended } from './ownFill.js';
+import { addLayers, advOn, advUsesImage, applyAdvShade, hasOwnShade, shadeMoreOf } from './advShade.js';
+import { isLit } from './light.js';
 import { layerFillPlan } from './layerFill.js';
 import { isKnotSource } from './knotFill.js';
 import { applySymmetry } from './symmetry.js';
@@ -28,14 +31,14 @@ import { optimizeLayers, computeStats } from './optimizer.js';
 import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
-import { buildMapContext, mapViewOptions, georeferenced } from './mapContext.js';
+import { buildMapContext, mapName, mapSources, demSources, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, progressOf, spiralCopies } from './gradualCopies.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
 import { applyEraseMarks } from './lineEraser.js';
-import { fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
-import { maskPolygon, clipToConvex, mapDecorations } from './mapGeometry.js';
+import { allDesigns, fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
+import { maskPolygon, clipToConvex, mapArea, mapDecorations } from './mapGeometry.js';
 import { placeLabels, labelPolylines, clearBoxes } from './mapLabels.js';
 import { insideRings } from './fillEngine.js';
 import { mapAreasOf, mapPlaceOf, PLACE_AREAS } from './mapAreas.js';
@@ -121,10 +124,14 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const usesMap = entries.some((e) => e.generator.meta.usesMap || mapPlaceOf(e.shapeArea));
   // Fliser: tegningen lages i én flis (eller en firedel av den), og legges utover hele feltet etterpå
   const tiles = usesMap ? null : tilePlan(drawBounds, globals, entries.every((e) => e.generator.meta.tiles?.(e.params || {}) && (e.params.designScalePct ?? 100) === 100 && !e.params.designRotateDeg));
+  // Kart: teksten (overskrift, koordinater, målestokk og kilder) står innenfor margene, og kartet får resten
+  const usesDepths = entries.some((e) => e.generator.meta.usesDepths);
+  const textBounds = drawBounds;
+  if (usesMap && inputs.mapData) drawBounds = mapArea(drawBounds, { ...globals, title: mapName(inputs.mapData, globals), sources: mapSources(inputs.mapData, usesDepths) });
   const wholeBounds = drawBounds;
   if (grid.cells.length === 1) {
-    paper.boundsMm = drawBounds;
-    paper.margins = { top: drawBounds.y, left: drawBounds.x, right: paper.widthMm - drawBounds.x - drawBounds.w, bottom: paper.heightMm - drawBounds.y - drawBounds.h };
+    paper.boundsMm = textBounds;
+    paper.margins = { top: textBounds.y, left: textBounds.x, right: paper.widthMm - textBounds.x - textBounds.w, bottom: paper.heightMm - textBounds.y - textBounds.h };
   }
 
   if (tiles) drawBounds = tiles.base;
@@ -134,7 +141,8 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const colors = globals.layerColors || DEFAULT_LAYER_COLORS;
 
   const fillImage = (!!globals.fillShow && globals.fillShow !== 'design' && globals.fillDensityVariation === 'image') || !!layerFillPlan(entries, globals)?.usesImage;
-  const imageSampler = usesImage || (fillImage && inputs.image) ? getSampler(inputs.image, drawBounds, globals) : null;
+  const shadeImage = advUsesImage(globals);
+  const imageSampler = usesImage || ((fillImage || shadeImage) && inputs.image) ? getSampler(inputs.image, drawBounds, globals) : null;
   if (usesImage && !imageSampler) {
     return { paper, layers: [], stats: computeStats([]), timing: { generateMs: 0, postMs: 0 }, missingImage: true };
   }
@@ -167,9 +175,13 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const shaped = !!globals.shapeType && globals.shapeType !== 'none';
   // Fliser og former kutter mønsteret med vilje, så der måles ikke lagene
   const measure = !tiles && !shaped;
+  // Til «Snu papiret etter tegningen»: designets egne mål, også når en form kutter det etterpå
+  fit.keepsSheet = entries.some((e) => e.generator.meta.keepsSheet);
+  fit.designExtents = measure ? fit.extents : [];
   const charcoal = []; // kullstrekene i hver kopi (Støttet kulltegning)
   const labels = [];
   const raws = [];
+  let noShade = false; // skyggen er på, men fant ingenting å legge seg på
   let fillLayers = [];
   for (let c = 0; c < runs; c++) {
     const step = series && runs > 1 ? seriesStep(upGlobals, entries, c, runs, progress[c]) : null;
@@ -188,6 +200,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       mapLocked: !!globals.mapLocked,
       boundsMm: drawBounds,
       tile: tiles?.mode === 'wrap',
+      shadeMore: shadeMoreOf(globals, drawBounds),
       seed: runSeed,
       layerCount,
       colors,
@@ -195,10 +208,10 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       inputs,
       renderSetup: setupRenderer(inputs, getGenerator, globals.uiLang || 'nb'),
       mapCtx,
-      extents: c === 0 && measure ? fit.extents : null,
+      extents: c === 0 && !tiles ? fit.designExtents : null,
       progress: (f) => report((c + f) / runs),
       collectOwnFill: plan ? plan.collects : ownFill,
-      fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || !!plan?.knots,
+      fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || !!plan?.knots || globals.advSource === 'auto',
       shapeWall: tiles ? null : shapeWallFor(globals, drawBounds, runSeed),
       shapeOutline: !tiles && entries.some((e) => e.generator.meta.shapeAware) ? shapeWallFor(globals, drawBounds, runSeed, true) : null,
     });
@@ -215,8 +228,16 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     layers = aroundMap(layers, (ls) => applySymmetry(ls, drawBounds, globals));
     // Lag som er lagt i et kartområde («bare i havet»)
     layers = clipToPlaces(layers, mapCtx, drawBounds);
+    const drawn = layers;
     // Fyll: lukkede former, formen eller hele området (design, fyll eller begge)
     layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null, plan);
+    // Avansert skyggelegging: på flatene i tegningen, der mønsteret ikke har tegnet skyggen selv
+    if (advOn(globals)) {
+      const now = step ? step.entries : entries;
+      const ownShade = (k) => !!now[k] && isLit(now[k].params ?? {}) && hasOwnShade(now[k].generator.meta, now[k].params);
+      layers = applyAdvShade(layers, globals, drawBounds, runSeed, { drawn, ownShade, sampler: shadeImage ? imageSampler : null });
+      noShade = layers.length > 0 && globals.advLayer !== 'same' && !layers.some((l) => l.shade);
+    }
     // Streffekter (forstyrrelser, avrunding, noder, doble streker) for alle algoritmer
     const beforeFx = c === 0 && measure && !usesImage && !usesMap && hasStrokeEffects(globals) ? extentOf(layers) : null;
     // Strekene som er selve kartet (mapFixed) går utenom alt som flytter på streker, og klippes bare
@@ -238,8 +259,13 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     if (mask) [layers, still] = [layers.map(inMask), still.map(inMask)];
     // Form som avgrenser mønsteret (sirkel, hjerte, stjerne ...)
     // Knuter som er bygget etter formen, klippes ikke (små løkker ved innhakk skal ikke kuttes)
+    const halos = entries.map((e) => haloOf(e.haloMm));
+    // Fyll i formen eller hele området ligger under lagene; fyll i lukkede former kan høre til teksten selv
+    const fillsBelow = new Set(['area', 'shape'].includes(globals.fillSource) ? layers.filter((l) => l.stackIndex === undefined).map((l) => l.layerIndex) : []);
     const builtForShape = entries.length === 1 && entries[0].generator.meta.shapeAware && (!entries[0].shapeArea || entries[0].shapeArea === 'global') && entries[0].generator.meta.fitsShape?.(entries[0].params);
     layers = applyShape(layers, globals, wholeBounds, runSeed, colors, { noClip: !!builtForShape, exact: exactWalls, ownEdge: entries.some((e, k) => exactWalls[k]?.replacesOutline && e.generator.meta.drawsShapeEdge?.(e.params || {})) });
+    // Luft rundt lag i lagstabelen: linjene under klippes bort (av som standard)
+    layers = applyHalo(layers, halos, (l) => fillsBelow.has(l.layerIndex));
     if (still.length) still = applyShape(still, { ...globals, shapeOutline: 'none' }, wholeBounds, runSeed, colors);
     // Paneler (diptyk, triptyk, rutenett): ett motiv delt opp med luft imellom
     layers = applyPanels(layers, exhibitPanels(wholeBounds, globals), !!globals.exhibitPanelOutline);
@@ -275,9 +301,10 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
           layers.push({ layerIndex: idx, name: 'Stedsnavn', color: '#000000', polylines: labelPolylines(mapLabels) });
         }
       }
+      if (usesDepths && [...mapCtx.usedSources].some((s) => s.startsWith('dem:'))) mapCtx.usedSources.add('dem:etopo');
       const extra = [];
       if (globals.maskOutline) extra.push(mask ? [...mask, mask[0]] : [[wholeBounds.x, wholeBounds.y], [wholeBounds.x + wholeBounds.w, wholeBounds.y], [wholeBounds.x + wholeBounds.w, wholeBounds.y + wholeBounds.h], [wholeBounds.x, wholeBounds.y + wholeBounds.h], [wholeBounds.x, wholeBounds.y]]);
-      append(extra, mapDecorations(mapCtx.view, paper, wholeBounds, { ...globals, title: mapCtx.name, sources: mapCtx.usedSources }));
+      append(extra, mapDecorations(mapCtx.view, textBounds, wholeBounds, { ...globals, title: mapCtx.name, sources: mapCtx.usedSources }));
       if (extra.length) {
         const idx = Math.min(MAX_LAYERS - 1, layers.reduce((m, l) => Math.max(m, l.layerIndex), -1) + 1);
         layers.push({ layerIndex: idx, name: 'Kartinfo', color: colors[idx % colors.length], polylines: extra });
@@ -453,6 +480,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     stats,
     fillLayers,
     notes: pen.notes,
+    noShade,
     // Hvor kartet ligger i terrenget, til QGIS-eksporten. exact: tegningen er ikke flyttet eller dreid etterpå
     mapFrame: mapCtx ? { boundsMm: wholeBounds, sources: [...mapCtx.usedSources], exact: georeferenced(entries, globals, grid.cells.length), view: mapViewOptions(globals) } : null,
     fit,
@@ -730,23 +758,25 @@ function needsImage(e) {
   return typeof u === 'function' ? !!u(e.params || {}) : !!u;
 }
 
-// Siste utregnede oppsett: kalenderen tegnes på nytt ved hver endring, men designet i den er ofte det samme
-let setupCache = { key: null, layers: null };
+// Siste utregnede oppsett: kalenderen og plakaten tegnes på nytt ved hver endring, men designene i dem er ofte de samme
+const setupCache = new Map();
+const SETUPS_KEPT = 8;
 
 /**
  * Et oppsett (JSON) som skal inn i et felt i en annen tegning: gir en funksjon (w, h) => lag i mm fra (0, 0).
- * Uten mål regnes det ut på sitt eget ark, slik det er lagret.
+ * Uten mål regnes det ut på sitt eget ark, slik det er lagret. Er det lastet inn flere design, sier index hvilket.
  */
 function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLang) {
-  if (data?.kind !== 'setup' || !getGenerator) return null;
-  return (w = 0, h = 0) => {
-    const key = [data.id, w.toFixed(3), h.toFixed(3), uiLang, fontData?.id].join('|');
-    if (setupCache.key === key) return setupCache.layers;
-    const { preset } = data;
+  const all = allDesigns(data);
+  if (!getGenerator || !all.some((d) => d.kind === 'setup')) return null;
+  return (w = 0, h = 0, index = 0) => {
+    const { id, preset } = all[index];
+    const key = [id, w.toFixed(3), h.toFixed(3), uiLang, fontData?.id].join('|');
+    if (setupCache.has(key)) return setupCache.get(key);
     // Et ark er minst 30 mm: et mindre felt regnes ut større og krympes
     const up = w && h ? Math.max(1, 30 / Math.min(w, h)) : 1;
     const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
-    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, color: e.color }));
+    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, haloMm: e.haloMm, color: e.color, hand: e.hand }));
     let { layers } = runPipeline({ generator: getGenerator(preset.generatorId), params: preset.params, stack, globals, inputs: { fontData } });
     if (!w && preset.globals.eraseMarks?.length) layers = applyEraseMarks(layers, preset.globals.eraseMarks);
     layers = layers.filter((l) => !l.screenOnly).map((l) => ({
@@ -755,18 +785,20 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
       color: preset.globals.penColors?.[l.layerIndex] || l.color,
       polylines: up === 1 ? l.polylines : l.polylines.map((pl) => pl.map(([x, y]) => [x / up, y / up])),
     }));
-    setupCache = { key, layers };
+    if (setupCache.size >= SETUPS_KEPT) setupCache.delete(setupCache.keys().next().value);
+    setupCache.set(key, layers);
     return layers;
   };
 }
 
 /** Kjører alle generatorene i stabelen i ett tegneområde og slår sammen lagene. */
-function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, ownFillLayers = null, mapLocked = false, tile = false, extents = null, renderSetup = null }) {
+function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, ownFillLayers = null, mapLocked = false, tile = false, shadeMore = null, extents = null, renderSetup = null }) {
   const rng = createRng(seed);
   const noise = createNoise(hashSeed(seed, 99));
   const byIndex = new Map();
   let base = 0;
   const guides = [];
+  const tones = new Map(); // mellomtonen og den mørke tonen i skyggen får lag etter alle de andre
   const multi = entries.length > 1;
   entries.forEach((given, k) => {
     // Et låst kart flyttes, dreies og skaleres ikke
@@ -784,7 +816,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       heightMm: paper.heightMm,
       margins: paper.margins,
       boundsMm: eb,
-      params: { ...entry.params, layerCount },
+      params: { ...entry.params, layerCount, ...(shadeMore && { shadeMore }) },
       rng: k === 0 ? rng : createRng(hashSeed(seed, 1000 + k)),
       noise,
       imageSampler: needsImage(entry) ? imageSampler : null,
@@ -833,6 +865,11 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
         guides.push({ ...layer, group: k, target: target0, turnDeg: ep.designRotateDeg || 0 });
         continue;
       }
+      if (layer.tone > 0) {
+        if (!tones.has(layer.tone)) tones.set(layer.tone, { ...layer, stackIndex: k, shapeArea: entry.shapeArea, polylines: [] });
+        append(tones.get(layer.tone).polylines, layer.polylines);
+        continue;
+      }
       // Hjelpelinjer til fyllet i knuter: følger med gjennom plassering og symmetri, men er ikke et lag i tegningen
       if (layer.guide === 'charcoal') {
         guides.push({ ...layer, shapeArea: entry.shapeArea, charcoal: { ...layer.charcoal, widthMm: layer.charcoal.widthMm * (recompute ? 1 : Math.max(1, scaleK)) } });
@@ -845,6 +882,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       maxIdx = Math.max(maxIdx, local);
       if (!byIndex.has(idx)) byIndex.set(idx, { ...target0, polylines: [] });
       const target = byIndex.get(idx);
+      if (layer.shade) target.shade = true;
       if (layer.fillGapMm) target.fillGapMm = Math.max(target.fillGapMm || 0, layer.fillGapMm);
       if (layer.shapeFree) target.shapeFree = true; // klippes ikke mot formen (tall til baksiden)
       if (layer.paintKey) target.paintKey = layer.paintKey;
@@ -869,7 +907,8 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
     }
     base += Math.max(1, maxIdx + 1);
   });
-  return [...byIndex.values()].sort((a, b) => a.layerIndex - b.layerIndex).concat(guides);
+  const main = [...byIndex.values()].sort((a, b) => a.layerIndex - b.layerIndex);
+  return addLayers(main, [...tones.values()].sort((a, b) => a.tone - b.tone)).concat(guides);
 }
 
 /** Lagene som kan få sitt eget fyll. own: mønsteret har eget fyll der, i så mange lag som ownCount sier. fillOnly: laget har ikke annet enn fyllet. */
@@ -877,7 +916,7 @@ function listFillLayers(layers, owned) {
   const seen = new Map();
   for (const l of layers) {
     const t = l.guide === 'own' ? l.target : l.guide ? null : l;
-    if (!t || seen.has(t.fillKey) || !(l.guide || l.polylines.length)) continue;
+    if (!t?.fillKey || seen.has(t.fillKey) || !(l.guide || l.polylines.length)) continue;
     const [k, sub] = t.fillKey.split(':');
     seen.set(t.fillKey, { key: t.fillKey, stackIndex: Number(k), sub, layerIndex: t.layerIndex, name: t.name, color: t.color, own: owned[k].has(Number(sub)), ownCount: owned[k].size, fillOnly: (owned[k].get(Number(sub)) ?? -1) >= 0 });
   }
@@ -1107,7 +1146,7 @@ function trackSources(ctx) {
   const out = Object.create(null);
   for (const k of Object.keys(ctx)) {
     if (k === 'elevation' || k === 'dem') Object.defineProperty(out, k, { enumerable: true, get() {
-      if (ctx[k] && !ctx.ownDem) used.add('dem');
+      if (ctx[k] && !ctx.ownDem) demSources(ctx.dem).forEach((s) => used.add(s));
       if (ctx[k] && ctx.knownCoast) used.add('osm'); // høydene er rettet etter kysten i kartdataene
       return ctx[k];
     } });
