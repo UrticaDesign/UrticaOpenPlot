@@ -9002,7 +9002,7 @@ export const EN = [
 "Stenopterygius quadriscissus (ichthyosaur)",
 "Cat (Felis catus)",
 "Adder (Vipera berus)",
-"Frog (Rana temporaria)",
+"Common frog (Rana temporaria)",
 "Tylocidaris clavigera, with club-shaped spines (fossil)",
 "Micraster coranguinum, a heart urchin (fossil)",
 "Echinocorys scutata, tall like a helmet (fossil)",
@@ -9851,5 +9851,8 @@ export const EN = [
 "L. Jammes: «Zoologie pratique» (#), figures # («Squelette du Barbeau», barbel) and # («Pigeon», pigeon), drawn by the author, public domain. Scanned by MBLWHOI Library, at the Internet Archive. Traced line by line.",
 "J. Reighard, H. S. Jennings: «Anatomy of the Cat» (#), figure #, drawn by Louise Burridge Jennings, public domain. From the Internet Archive. Traced line by line.",
 "W. Buckland: «Geology and Mineralogy» (#), plate # (Ichthyosaurus communis), public domain. From the Internet Archive. Traced line by line.",
-"Reptiles",
+"Fish skeleton",
+"Haddock (Melanogrammus aeglefinus)",
+"P. M. Roget: “Animal and Vegetable Physiology”, volume # (#), figures # (“The skeleton of the adult frog”, after W. Cheselden, common frog) and # (“a viper”, adder), free for all use. From the Internet Archive. Traced line by line.",
+"T. R. Jones: “The Animal Creation” (#), figure # (“Skeleton of haddock”), free for all use. From the Internet Archive. Traced line by line.",
 ];

@@ -9002,7 +9002,7 @@ export const DE = [
 "Stenopterygius quadriscissus (Fischsaurier)",
 "Katze (Felis catus)",
 "Kreuzotter (Vipera berus)",
-"Frosch (Rana temporaria)",
+"Grasfrosch (Rana temporaria)",
 "Tylocidaris clavigera, mit Keulenstacheln (Fossil)",
 "Micraster coranguinum, ein Herzigel (Fossil)",
 "Echinocorys scutata, hoch wie ein Helm (Fossil)",
@@ -9851,5 +9851,8 @@ export const DE = [
 "L. Jammes: «Zoologie pratique» (#), Abbildung # («Squelette du Barbeau», Barbe) und # («Pigeon», Taube), vom Verfasser gezeichnet, gemeinfrei. Gescannt von MBLWHOI Library, im Internet Archive. Strich für Strich nachgezeichnet.",
 "J. Reighard, H. S. Jennings: «Anatomy of the Cat» (#), Abbildung #, gezeichnet von Louise Burridge Jennings, gemeinfrei. Aus dem Internet Archive. Strich für Strich nachgezeichnet.",
 "W. Buckland: «Geology and Mineralogy» (#), Tafel # (Ichthyosaurus communis), gemeinfrei. Aus dem Internet Archive. Strich für Strich nachgezeichnet.",
-"Reptilien",
+"Fischskelett",
+"Schellfisch (Melanogrammus aeglefinus)",
+"P. M. Roget: „Animal and Vegetable Physiology“, Band # (#), Abbildung # („The skeleton of the adult frog“, nach W. Cheselden, Grasfrosch) und # („a viper“, Kreuzotter), frei für jede Nutzung. Aus dem Internet Archive. Strich für Strich nachgezeichnet.",
+"T. R. Jones: „The Animal Creation“ (#), Abbildung # („Skeleton of haddock“, Schellfisch), frei für jede Nutzung. Aus dem Internet Archive. Strich für Strich nachgezeichnet.",
 ];

@@ -1,6 +1,7 @@
 // core/skeletonPlates.js
 // Skjeletter sporet strek for strek fra gamle plansjer som er fri for opphavsrett. DOM-fri.
 
+import adder from './skeletonPlates/adder.js';
 import archaeopteryx from './skeletonPlates/archaeopteryx.js';
 import barbel from './skeletonPlates/barbel.js';
 import brontosaurus from './skeletonPlates/brontosaurus.js';
@@ -9,6 +10,8 @@ import cat from './skeletonPlates/cat.js';
 import cobra from './skeletonPlates/cobra.js';
 import compsognathus from './skeletonPlates/compsognathus.js';
 import draco from './skeletonPlates/draco.js';
+import frog from './skeletonPlates/frog.js';
+import haddock from './skeletonPlates/haddock.js';
 import hypsilophodon from './skeletonPlates/hypsilophodon.js';
 import ichthyosaur from './skeletonPlates/ichthyosaur.js';
 import iguanodon from './skeletonPlates/iguanodon.js';
@@ -23,7 +26,7 @@ import trex from './skeletonPlates/trex.js';
 /* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene og pennetegningene har streker (main), streker langs ytterkanten (edge),
    ytterkanten som hele ringer (whole), korte kvister med en løs ende (twigs) og flatene mellom dem (cells).
    Litografiene har ett omriss rundt alt som henger sammen, og egne omriss for hver del (cut). */
-const PLATES = { archaeopteryx, triceratops, stegosaurus, trex, brontosaurus, iguanodon, compsognathus, scelidosaurus, hypsilophodon, ichthyosaur, capercaillie, pigeon, cat, lynx, cobra, draco, moonfish, barbel };
+const PLATES = { archaeopteryx, triceratops, stegosaurus, trex, brontosaurus, iguanodon, compsognathus, scelidosaurus, hypsilophodon, ichthyosaur, capercaillie, pigeon, cat, lynx, cobra, adder, draco, frog, moonfish, barbel, haddock };
 /** Litografier med toner har ingen streker å spore. De finnes bare for oppsett fra før, og kan ikke velges lenger. */
 export const TONE_KINDS = ['lynx', 'capercaillie'];
 export const PLATE_KINDS = Object.keys(PLATES).filter((k) => !TONE_KINDS.includes(k));

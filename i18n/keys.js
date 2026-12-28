@@ -9003,7 +9003,7 @@ export const KEYS = [
 "Stenopterygius quadriscissus (fiskeøgle)",
 "Katt (Felis catus)",
 "Hoggorm (Vipera berus)",
-"Frosk (Rana temporaria)",
+"Buttsnutefrosk (Rana temporaria)",
 "Tylocidaris clavigera, med klubbepigger (fossil)",
 "Micraster coranguinum, en sjømus (fossil)",
 "Echinocorys scutata, høy som en hjelm (fossil)",
@@ -9852,5 +9852,8 @@ export const KEYS = [
 "L. Jammes: «Zoologie pratique» (#), figur # («Squelette du Barbeau», flodbarbe) og # («Pigeon», due), tegnet av forfatteren, fri til all bruk. Skannet av MBLWHOI Library, hos Internet Archive. Sporet strek for strek.",
 "J. Reighard, H. S. Jennings: «Anatomy of the Cat» (#), figur #, tegnet av Louise Burridge Jennings, fri til all bruk. Fra Internet Archive. Sporet strek for strek.",
 "W. Buckland: «Geology and Mineralogy» (#), plansje # (Ichthyosaurus communis), fri til all bruk. Fra Internet Archive. Sporet strek for strek.",
-"Krypdyr",
+"Fiskeskjelett",
+"Hyse (Melanogrammus aeglefinus)",
+"P. M. Roget: «Animal and Vegetable Physiology», bind # (#), figur # («The skeleton of the adult frog», etter W. Cheselden, buttsnutefrosk) og # («a viper», hoggorm), fri til all bruk. Fra Internet Archive. Sporet strek for strek.",
+"T. R. Jones: «The Animal Creation» (#), figur # («Skeleton of haddock», hyse), fri til all bruk. Fra Internet Archive. Sporet strek for strek.",
 ];
