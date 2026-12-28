@@ -9329,7 +9329,7 @@ export const DA = [
 "Skyggen på knoglerne",
 "Som i planchen",
 "Fra lyset du flytter",
-"Som i planchen: korte streger, hvor originalen er mørk. Med eget lys beregnes skyggen ud fra omridset.",
+"Som i planchen: korte streger, hvor originalen er mørk. Los og tjur har ingen sådanne streger. Med eget lys beregnes skyggen ud fra omridset.",
 "Urfuglen ligger som i fossilet fra Berlin, med vingerne spredt og nakken bøjet bagover. I den opbyggede tegning er fjerene et skøn. Kun antallet af svingfjer på hånden følger en kilde.",
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), tavle #, fri til al brug. Skannet af Smithsonian Libraries, hos Internet Archive. Sporet streg for streg.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), planche # (Triceratops prorsus) og planche # (Stegosaurus ungulatus), fri til al brug. Skannet af Harold B. Lee Library, hos Internet Archive. Sporet streg for streg.",

@@ -9329,7 +9329,7 @@ export const DE = [
 "Schatten auf den Knochen",
 "Wie auf der Tafel",
 "Vom Licht, das du bewegst",
-"Wie auf der Tafel: kurze Striche, wo das Original dunkel ist. Mit eigenem Licht wird der Schatten aus dem Umriss berechnet.",
+"Wie auf der Tafel: kurze Striche, wo das Original dunkel ist. Luchs und Auerhuhn haben keine solchen Striche. Mit eigenem Licht wird der Schatten aus dem Umriss berechnet.",
 "Der Urvogel liegt wie im Berliner Fossil, mit ausgebreiteten Flügeln und zurückgebogenem Hals. In der aufgebauten Zeichnung sind die Federn geschätzt. Nur die Zahl der Schwungfedern an der Hand folgt einer Quelle.",
 "Wilhelm Dames: «Ueber Archaeopteryx» (#), Tafel #, gemeinfrei. Gescannt von Smithsonian Libraries, im Internet Archive. Strich für Strich nachgezeichnet.",
 "O. C. Marsh: «The Dinosaurs of North America» (#), Tafel # (Triceratops prorsus) und Tafel # (Stegosaurus ungulatus), gemeinfrei. Gescannt von Harold B. Lee Library, im Internet Archive. Strich für Strich nachgezeichnet.",
