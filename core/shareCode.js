@@ -14,10 +14,10 @@ const MAX_CODE_LAYERS = 60;
 
 /**
  * En kode har bare det som er endret fra standard. Skjelettene fikk ny standard (plansjer) 27. desember 2026:
- * nye koder sier alltid tegnemåten, og koder uten den er eldre og får den gamle standarden.
+ * nye koder sier alltid tegnemåten og detaljnivået, og koder uten dem er eldre og får den gamle standarden.
  */
-const oldDefaults = (id, p) => (id === 'skeletons' && !p?.look ? { species: 'trex', look: 'built' } : {});
-const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look } : {});
+const oldDefaults = (id, p) => (id === 'skeletons' ? { ...(!p?.look && { species: 'trex', look: 'built' }), ...(!p?.detail && { detail: '2' }) } : {});
+const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look, detail: p.detail ?? '2' } : {});
 
 /** left får nøklene til det som er for stort for koden. */
 function diff(values, defaults, left = []) {

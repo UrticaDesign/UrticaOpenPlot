@@ -68,7 +68,7 @@ export function numberLimits(def) {
 export function cleanValue(def, v) {
   if (def.type === 'range' || def.type === 'number') return number(v, ...numberLimits(def));
   if (def.type === 'checkbox') return typeof v === 'boolean' ? v : v === 1 || v === 0 ? !!v : undefined;
-  if (def.type === 'select') return typeof v === 'string' || typeof v === 'number' ? def.options.find((o) => String(o) === String(v)) : undefined;
+  if (def.type === 'select') return typeof v === 'string' || typeof v === 'number' ? [...def.options, ...(def.legacy ?? [])].find((o) => String(o) === String(v)) : undefined;
   if (def.type === 'text') return text(v, MAX_TEXT);
   return undefined;
 }
