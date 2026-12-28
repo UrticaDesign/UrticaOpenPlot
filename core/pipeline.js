@@ -30,13 +30,14 @@ import { proportionBounds, proportionGuides } from './proportions.js';
 import { applyHandDrawn, handOn } from './handDrawn.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
 import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
-import { applyPenBefore, applyPenAfter, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
+import { applyPenBefore, applyPenAfter, penPassesOf, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
 import { buildMapContext, mapName, mapSources, demSources, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
 import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, progressOf, spiralCopies } from './gradualCopies.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
+import { applyFixClip, applyPlotFixes } from './plotFix.js';
 import { applyEraseMarks } from './lineEraser.js';
 import { allDesigns, fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
 import { maskPolygon, clipToConvex, mapArea, mapDecorations } from './mapGeometry.js';
@@ -463,6 +464,9 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   layers = applyPenBefore(layers, globals);
   const nodesBefore = countPoints(layers);
   layers = optimizeLayers(layers, { ...globals, allowReverse: penAllowsReverse(globals), strokeDir: strokeDirectionOf(globals) });
+  // Rettelsene brukeren har valgt i «Kontroll før nedlasting»
+  const fixed = {};
+  layers = applyPlotFixes(layers, globals, paper, fixed, penPassesOf(globals));
   const nodesAfter = countPoints(layers);
   const lineCount = layers.reduce((n, l) => n + (l.screenOnly ? 0 : l.polylines.length), 0);
   // Prøvestrek før hvert lag, akvarell-rekkefølge og gjenoppta fra en prosent (før dypping, så første dypp kommer med)
@@ -473,10 +477,12 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   layers = pen.layers;
   if (globals.dipEnabled && globals.paintDryMinutes > 0) layers = addDryTime(layers, globals.paintDryMinutes);
   layers = applyLayerSpeeds(layers, globals);
+  layers = applyFixClip(layers, globals, paper);
   const stats = computeStats(layers.filter((l) => !l.screenOnly), globals.plotSpeedMmPerSec ?? 50);
   stats.total.nodesBefore = nodesBefore;
   stats.total.nodesAfter = nodesAfter;
   stats.total.dips = pen.dips;
+  stats.total.fixed = fixed;
   if (oneLineOn(globals)) {
     const done = layers.filter((l) => l.oneLine);
     stats.oneLine = { blocked: !penAllowsReverse(globals), before: 0, after: lineCount, retraceMm: 0 };
