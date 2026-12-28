@@ -64,6 +64,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Et træ efter art, eller et træ fotograferet mod himlen | [[gen:treeCrown]] |
 | Et edderkoppespind, med eller uden dug | [[gen:spiderWeb]] |
 | Et blad med alle nerverne | [[gen:leafVeins]] |
+| En brændenælde fra et gammelt træsnit | [[gen:nettles]] |
 | Et bregneblad | [[gen:ferns]] |
 | Bark fra et træ | [[gen:bark]] |
 | En sukkulent eller kaktus | [[gen:succulents]] |
@@ -112,7 +113,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 - Tryk på tallet for at skrive en værdi. Den må gerne ligge uden for skyderens område.
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].
-- [[↶ Angre]] går ét trin tilbage, ↷ går frem igen.
+- [[↶ Angre]] går ét trin tilbage, ↷ går frem igen. Fortryd gælder alt, du gør med tegningen, også billedet, rensning, viskelæder, pensel, uploadede filer og skrift.
 - [[⟲ Nullstill]] øverst sætter alt tilbage til start med ét tryk: form, ramme, symmetri, effekter, lag og indstillingerne for tegningen. Tegningen, du har valgt, billedet, papiret, stedet på kortet og pennen beholdes. [[↶ Angre]] henter alt tilbage.
 - [[⤢ Pass inn i margene]] under tegningen gør hele designet så stort, det kan være, uden at noget skæres af ved margenen. Er billedet forstørret eller flyttet, lægges hele billedet på plads igen. [[↶ Angre]] henter det gamle tilbage.
 
@@ -151,6 +152,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:treeCrown]]:** Vælg [[Art]], så vokser der et træ frem med artens kroneform og grene. [[Variant av trærne]] giver et nyt træ af samme art, og [[Fra virkelighet til fantasi (%)]] giver krøller, kanter eller en stamme, der snor sig. Med [[Legg til]] får træet blade, rødder eller ringe i eget lag. Vælg [[Leses fra et foto]] under [[Treet kommer fra]] for at bruge dit eget billede af et træ mod lys himmel. [[Tegn treet som]] grenværk giver én streg per gren og kontur på stammen og passer til træer uden blade. Silhuet giver et lukket omrids med lysåbninger og passer til træer med blade og til skæremaskine. Fyld silhuetten med [[Fyll i treet]]. [[Detaljnivå]] går fra kun hovedformen til alle kviste. Under [[Tegningen viser]] kan kvistene vokse videre, eller træet kan få blade, rødder eller ringe i egne lag.
 - **[[gen:spiderWeb]]:** Vælg [[Art]], så tegnes spindet, som den edderkop bygger det. [[Duggdråper]] lægger dug på trådene i et eget lag, og [[Vind og slitasje]] laver huller. [[Fra virkelighet til fantasi (%)]] gør spindet til buer, blomst, stjerne eller hvirvel. Med [[Nettet kommer fra]] et foto læses eger, fangtråd og dråber fra dit eget billede. Tag det lige forfra mod mørk baggrund.
 - **[[gen:leafVeins]]:** [[Detaljnivå]] bestemmer, om kun hovednerven tegnes, eller også sidenerverne, tværnerverne og det fine net. Flere blade kan ligge i rækker, spredt, i en krans eller på en kvist. Med [[Bladet kommer fra]] et foto læses nerverne i dit eget blad. Hold bladet mod lyset, når du tager billedet. [[Ulikhet mellom de to halvdelene (% av det vanlige for arten)]] styrer, hvor symmetrisk bladet er: 0 giver to ens halvdele. [[Lokale skjevheter (% av det vanlige for arten)]] giver små fejl her og der, og [[Bølger i bladet (%)]] løfter kanten. [[Naturlige ulikheter (%)]] gør hvert blad til sit eget individ, og [[Gnag og hull (%)]] giver slidte blade. Med [[Fra virkelighet til fantasi (%)]] vælger du også [[Fantasien går mot]]: ruller, pigge, krusninger eller dybe flige. Ginkgo, hestekastanje, monstera og hvid åkande er også med: nerverne i ginkgo deler sig i to, og monstera får spalter og huller.
+- **[[gen:nettles]]:** Hver tegning er sporet streg for streg fra et gammelt træsnit eller træstik, og intet er regnet ud. Vælg [[Brennesle]]: stor nælde eller liden nælde som hel plante med rod (Leonhart Fuchs, 1542), skud med blomster, hanblomst, hunblomst, blomsterklase, frugt eller brændhår set i mikroskop. [[Detaljnivå]] fjerner små, løse grupper af streger, og niveau 3 kræver en tynd pen. Med [[Størrelse (% av arket)]] og [[Drei tegningen (°)]] placerer du tegningen. Under [[Hull mellom streker]] vælger du om små brud fra trykket skal stå som de er, lukkes hvor skanningen viser blæk, eller om linjerne skal gøres sammenhængende. Forbindelserne ligger i et eget lag. Link til hver original står under «Om algoritmen».
 - **[[gen:ferns]]:** Bregner delt i finner og småfinner, i ni arter. [[Hvor utrullet bregna er (%)]] ruller spidsen sammen som hos en ung bregne, og [[Vis undersiden med sporehoper]] tegner sporerne i eget lag.
 - **[[gen:bark]]:** Vælg træ under [[Slags tre]]. Eg og ask får ribber på langs, fyr og gran får plader og skæl, platan får flager, og birk, kirsebær og bøg får mærker på tværs. [[Hvor mye barken har sprukket eller skallet av (%)]] gør træet ældre.
 - **[[gen:succulents]]:** Rosetter og kugleformede kaktusser ses lige ovenfra. [[Se planten på skrå (0° = rett ovenfra)]] lægger dem på skrå. [[Tett i et bed, i ulike størrelser]] fylder hele arket. [[Blomster (%)]] lægger blomster i eget lag.
@@ -225,6 +227,8 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Klare farveflader eller logo | [[gen:vectorize]], [[gen:connectedSketch]] | Mange næsten ens farver |
 | Enkelt motiv med mørke omrids | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
 | Ét tydeligt motiv med klare farver | [[gen:crossStitch]] | Detaljerige fotos |
+
+Du kan også lade programmet vælge for dig: tryk på «📷 Upload et billede» øverst i oversigten «Hvad vil du tegne?». Så vises de værktøjer, der passer bedst til billedet, med en kort begrundelse under hvert. Vælg ét og se billedet tegnet. Billedet følger med, når du går tilbage til oversigten og prøver et andet.
 
 ### Farvelæg et foto i flere lag {#fargelag}
 
@@ -320,7 +324,7 @@ Tryk på [[Viskelær]] under tegningen, og mal over det, der skal væk. [[Gjenop
 
 [[✂ Fjern bakgrunn]] finder selv motivet og visker alt omkring det væk, også ramme og tekst. Det virker bedst, når baggrunden er rolig og jævn, som papir, en væg eller en dug. Tryk en gang til for at få baggrunden tilbage, eller ret resultatet med [[Viskelær]] og [[Gjenopprett]]. Billedet bliver på enheden.
 
-Vil du fjerne streger i selve tegningen, så brug [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uden billede.
+Vil du fjerne streger i selve tegningen, så brug [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uden billede. Det, du har visket væk, følger motivet, når du skifter papirformat, vender arket eller flytter, skalerer og drejer designet.
 
 ### Fremhæv eller dæmp et område {#tone}
 
@@ -366,7 +370,7 @@ Kullet vises kun på skærmen. Filen har kun blyantstregerne. [[Pause før hver 
 
 Panelet viser, om hvert lag er én sammenhængende linje. Resultatet downloades som SVG. Vil du have hele billedet som én linje uden krydsninger, så brug [[gen:tspArt]].
 
-I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], hvor tæt linjen ligger. Omkring 1,5 gange pennens bredde passer ofte. [[Kanter og detaljer (tydelige ← → som ellers)|short]] får øjne og konturer frem. Med [[✚ Forsterk]] og [[− Demp]] øverst i indstillingerne maler du dele af tegningen stærkere eller svagere. Resten beholder sin tæthed.
+I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], hvor tæt linjen ligger. Omkring 1,5 gange pennens bredde passer ofte. [[Kanter og detaljer (tydelige ← → som ellers)|short]] får øjne og konturer frem. Med [[✚ Forsterk]] og [[− Demp]] øverst i indstillingerne maler du dele af tegningen stærkere eller svagere. Resten beholder sin tæthed. Billedet bliver én hel linje, der går uden om de hvide partier. Helt løse dele bindes sammen, hvor det hvide er smallest. [[Utjevning (kantete ← → myk)|short]] gør linjen kantet eller blød. Vil du hellere have flere linjer eller løfte pennen over det hvide, vælger du det i [[Antall linjer]].
 
 ## Kort og ture {#kart}
 
@@ -534,7 +538,7 @@ Lyd kan også lave bølger i stregerne i andre algoritmer. Vælg typen lyd under
 
 ### Skriv med morse {#morse}
 
-Vælg [[gen:morseCode]], og skriv teksten. Den kan stå i rækker, ringe eller en spiral. Med [[🎤 Snakk inn]] kan du sige teksten i stedet, i browsere der understøtter det. Så sendes lyden til browserens leverandør for at blive tolket.
+Vælg [[gen:morseCode]], og skriv teksten. Den kan stå i rækker, ringe eller en spiral. Med [[🎤 Snakk inn]] kan du sige teksten i stedet, i browsere der understøtter det. Så sendes lyden til browserens leverandør for at blive tolket. På iPad og iPhone åbner knappen tastaturet: tryk på mikrofonen dér, og tal.
 
 ## Tekst, håndskrift og breve {#tekst}
 
@@ -602,7 +606,14 @@ Ved du, hvor langt pennen rækker, skriver du det i [[Så langt rekker en ny pen
 
 [[Profil for penn og papir]] husker papir og pen sammen. Vælg en færdig profil, eller gem din egen. Når tjekket er slået til, giver programmet besked, hvis stregerne ligger for tæt til pennen eller papiret.
 
-Knappen [[Kontroll]] over tegningen samler det, der bør ses på, før du plotter: linjer uden for arket, steder hvor pennen hakker eller slider på papiret, mange penneløft og lang tid. Røde ringe viser hvor. Under [[Kontroll før nedlasting]] indstiller du grænserne og kan lade programmet spørge, før en fil downloades. Kontrollen ændrer aldrig tegningen.
+Knappen [[Kontroll]] over tegningen siger, om noget bør rettes, før du plotter. Et rødt tegn betyder, at noget kan skade papiret eller plotteren. Alt andet er bare godt at vide, og tegningen kan plottes, som den er. Hvert punkt siger, hvad der sker på papiret, hvis du ikke gør noget, og har en knap, der retter det. [[Vis på tegningen]] viser hvor med røde ringe, og de samme knapper ligger under tegningen:
+
+- **Korte streger:** [[Fjern de korte strekene]] fjerner det, der kun ville blive til prikker.
+- **For tætte streger:** [[Fjern strekene som ligger for tett]] tynder ud i skyggerne. Du kan også vælge en tyndere pen eller et større ark.
+- **For meget blæk:** [[Fjern strekene som blir for mye]] skåner papiret, hvor mange streger krydser hinanden.
+- **Pennen går frem og tilbage på stedet:** [[Rett ut stedene]].
+
+Efter hver rettelse ser du billeder af før og efter og vælger [[Behold]] eller [[Angre]]. Rettelsen kan også tages tilbage senere i samme boks. Ingen streger fjernes, før du trykker, og et nyt motiv starter uden rettelser. Under [[Kontroll før nedlasting]] indstiller du grænserne for tid og penneløft og kan lade programmet spørge, før en fil downloades.
 
 ### Brug flere farver {#farger}
 
@@ -722,6 +733,8 @@ Vil du slippe for selv at vælge, trykker du på [[✨ Foreslå skygge til desig
 
 Naturmønstre som brosten, skaller og skeletter har deres egen skygge. Så er det den samme skygge begge steder: Ændrer du den ene, følger den anden med.
 
+I [[gen:meshModel]] er skyggen tegnet med ægte pennestrøg, sporet fra to tegnebøger fra 1900 og 1903. Under [[Strøkene]] vælger du mellem tretten måder at tegne på, blandt andet [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] og [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går hurtigst på plotteren, og prikker tager længst tid. Med [[Variant av strøkene]] får du samme skygge med andre strøg. Under [[Kombiner med et slag til]] kan to slags strøg tegnes sammen: en i det lyse og en i det mørke, oven på hinanden, eller på hver anden flade. Længde, ujævnhed, tryk, tæthed og vinkel indstilles for hver slags. Vil du have, at kanterne også skal se håndtegnede ud, vælger du en hånd i [[Håndtegnet uttrykk]].
+
 Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen under [[Skyggelegging]]. Felterne under [[Strøkene]] skifter efter, hvad du vælger:
 
 | Du vil have | Vælg | Juster |
@@ -760,6 +773,8 @@ Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen
 Lyse farver males først. Du kan bede om en pause før hvert lag, så malingen kan tørre. Pausen og hastigheden skrives som koder i lagnavnet, se [Koder i lagnavnene](#koder).
 
 **[[gen:paintFromImage]]** deler et billede i nogle få malingsfarver, én pr. lag, med strøg, der følger formen. **[[gen:paintByNumber]]** tegner omrids og tal, som du selv maler, eller lader plotteren male fladerne. Begge giver en farvenøgle med blandingsråd.
+
+Du kan vælge farvenøgle i [[gen:paintByNumber]] ud fra små billeder af tegningen: harmoniske farver som [[Nabofarger]] og [[Motfarger]], [[Jordfarger]] eller [[Mine farger]], hvor du selv vælger. Tryk på en farve i listen for kun at skifte det tal. Under [[Malingene mine]] sætter du kryds ved de malinger, du har, så bruger blandingsrådene kun dem. [[Hvorfor passer fargene sammen?]] viser nøglen i farvecirklen.
 
 ## Gør plottet klar, og simulér det {#klargjor}
 
@@ -995,7 +1010,7 @@ Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og 
 | Egne navne på kortet | 200 navne på højst 80 tegn | Brug korte navne, så de får plads. |
 | JEF-fil til broderi | 200 × 200 mm | Vælg PES eller DST til større rammer. |
 | [[QR-kode (PNG)]] | Omkring 2300 tegn i linket | Brug [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. |
+| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. Store billeder kan give færre trin. |
 | [[Versjoner]] | 60 for hvert design. Derefter slettes den ældste. | Eksportér vigtige versioner som fil. |
 | Lagerplads | Omkring 5 MB i alt til opsætninger, versioner, skrifter og håndskrift. Safari kan slette alt efter syv dage uden brug. | Bliver det fyldt, så slet gamle opsætninger og versioner, eller brug [[Eksporter som fil]]. |
 

@@ -86,6 +86,7 @@ export const BASIC_FIELDS = {
   skeletons: F('source species look plumes part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation skewPct localPct fiction photoPct sensitivity leafFill'),
   bark: F('source species detail sizeMm deepPct barkVariation fantasy fiction photoPct sensitivity barkFill'),
+  nettles: F('species detail nettleSizePct nettleTurnDeg nettleJoin nettleJoinMm'),
   succulents: F('source species detail arrange count bedMm tiltDeg flowerPct fiction photoPct sensitivity succulentFill'),
   gills: F('source species detail densePct arrange count capMm tiltDeg fiction photoPct sensitivity gillFill'),
   ferns: F('source species detail count layout leafVariation unfold sori fiction photoPct sensitivity leafFill'),
@@ -115,7 +116,7 @@ export const BASIC_FIELDS = {
 
   // Tredimensjonalt
   wireframe3d: F('shape uLines vLines lineMode hiddenLines yawDeg elevationDeg twist'),
-  meshModel: F('source model detail yawDeg elevationDeg sizePct edges hatchOn hatchSpacingMm'),
+  meshModel: F('source model detail yawDeg elevationDeg edges hatchOn hatchStyle hatchSpacingMm'),
   isometric: F('mode cols rows maxHeight emptyChance rounding shadeRightMm shadeLeftMm'),
 
   // Bilde

@@ -180,7 +180,7 @@ export const DICE_RECIPES = {
     { shape: 'vase', uLines: [36, 48], vLines: [32, 44], yawDeg: 0, elevationDeg: [15, 25], twist: [0, 0.6] },
     { shape: 'klein', uLines: [44, 60], vLines: [18, 26], yawDeg: [10, 40], elevationDeg: [10, 30] },
   ] },
-  meshModel: { base: { sizePct: [88, 96], hatchSpacingMm: [1.3, 1.8], layerMode: 'single' }, sets: [
+  meshModel: { base: { hatchStyle: of('hand', 'calm', 'tremble', 'rough', 'short', 'cross', 'patches', 'zigzag'), hatchVariant: [1, 40], hatchMix: of('none', 'none', 'dark'), hatch2Style: of('cross', 'rough', 'press', 'patches'), sizePct: [88, 96], hatchSpacingMm: [1.3, 1.8], layerMode: 'single' }, sets: [
     { model: of('truncatedIcosahedron', 'icosidodecahedron', 'rhombicuboctahedron', 'dodecahedron'), yawDeg: [15, 40], elevationDeg: [15, 35], hatchLevels: 3 },
     { model: of('stellaOctangula', 'icosahedron', 'octahedron', 'cuboctahedron'), yawDeg: [15, 35], elevationDeg: [15, 30], hatchLevels: 3 },
     { model: 'geodesic', detail: 2, yawDeg: [0, 40], elevationDeg: [10, 30], hatchLevels: of(2, 3) },
@@ -516,9 +516,9 @@ export const DICE_RECIPES = {
   ] },
   tspArt: { sets: [
     { lineSpacingMm: [0.6, 0.75] },
-    { lineSpacingMm: [0.8, 1], smoothing: 2 },
+    { lineSpacingMm: [0.8, 1], smoothing: [3, 4.5] },
     { lineSpacingMm: [0.7, 0.9], toneCurve: [1.9, 2.2], edgeDetail: [0.4, 0.6] },
-    { lineSpacingMm: [1, 1.25], smoothing: 2, toneCurve: [1.6, 1.9] },
+    { lineSpacingMm: [1, 1.25], smoothing: [2, 3], toneCurve: [1.6, 1.9] },
   ] },
   imageFlow: { sets: [
     { direction: 'contour', minSpacingMm: [0.7, 0.9], maxSpacingMm: [4, 5], fieldBlurMm: [2.5, 4], noiseMix: [0.05, 0.12] },
@@ -847,6 +847,12 @@ export const DICE_RECIPES = {
     { species: 'mixed', count: 3, surround: 'corner', meshPct: [130, 170] },
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
+  ] },
+  nettles: { sets: [
+    { species: 'dioicaFuchs', detail: '3' },
+    { species: of('urensFuchs', 'urensFitch', 'urensLemaout'), detail: '3' },
+    { species: of('flowerMale', 'flowerFemale', 'raceme', 'fruit'), detail: '3' },
+    { species: of('hairs', 'hairTip'), detail: '3' },
   ] },
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },

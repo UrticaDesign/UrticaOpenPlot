@@ -47,6 +47,7 @@ export function deletePreset(name) {
 /** Lager et oppsett fra gjeldende tilstand. */
 export function makePreset({ generatorId, params, globals, stack = null }) {
   const out = { app: 'penplotter-generator', version: PRESET_VERSION, generatorId, params: { ...params }, globals: { ...globals } };
+  delete out.globals.handFrames; // hvor motivet lå da noe ble visket: gjelder bare så lenge man arbeider (core/followDesign.js)
   // Lagstabel (flere generatorer oppå hverandre) tas med når den har mer enn ett lag
   if (stack && stack.length > 1) out.stack = stack.map((e) => ({ generatorId: e.generatorId, params: { ...e.params }, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand, haloMm: e.haloMm || undefined }));
   return out;

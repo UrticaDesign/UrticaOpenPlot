@@ -156,7 +156,8 @@ test('alt sketch.js legger i de felles innstillingene, er kjent for kontrollen',
   // En ny nøkkel uten felt i panelet må inn i EXTRA_GLOBALS i core/safePreset.js, ellers forsvinner den ved deling
   const sketch = readFileSync(new URL('../sketch.js', import.meta.url), 'utf8');
   const keys = new Set([...sketch.matchAll(/\bstate\.globals\.([A-Za-z]\w*)/g)].map((m) => m[1]));
-  const known = new Set([...Object.keys(defaultGlobals()), ...EXTRA_GLOBAL_KEYS]);
+  // handFrames deles ikke med vilje: den sier bare hvor motivet ligger akkurat nå (core/followDesign.js)
+  const known = new Set([...Object.keys(defaultGlobals()), ...EXTRA_GLOBAL_KEYS, 'handFrames']);
   assert.deepEqual([...keys].filter((k) => !known.has(k)), []);
 });
 
