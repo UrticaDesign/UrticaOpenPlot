@@ -15,6 +15,7 @@ import { createRng } from '../core/prng.js';
 const tone = (p) => p.source === 'motif';
 const read = (p) => p.source === 'photo';
 const drawn = (p) => !read(p);
+const hatip = (p) => drawn(p) && p.pattern === 'hatip';
 const filled = (p) => !tone(p) && p.marbleFill !== 'none';
 const INKS = [['Farge 1', '#1f3d5c'], ['Farge 2', '#a8433a'], ['Farge 3', '#c08a2e'], ['Farge 4', '#3f7a5b'], ['Farge 5', '#6a4a78']];
 
@@ -22,6 +23,7 @@ export const meta = {
   id: 'marbling',
   name: 'Marmorering med kam',
   category: 'Kultur og håndverk',
+  sharedHand: true,
   seedless: true, // «Variant av mønsteret» bestemmer i stedet
   usesImage: (p) => p.source !== 'drawn',
   readsRawImage: true,
@@ -46,18 +48,30 @@ export const meta = {
       },
       default: 'nonpareil', showIf: drawn, help: 'Alle begynner med dråper som strøs på badet. Så trekkes kammer og pinner gjennom fargen, i samme rekkefølge som når det gjøres for hånd.',
     },
+    { key: 'strokes', label: 'Antall linjer i hver dråpe', type: 'range', min: 1, max: 20, step: 1, default: 1, showIf: drawn, help: 'Flere linjer gir mørkere farge. Linjene følger formen på dråpen.' },
     { key: 'dropMm', label: 'Størrelse på dråpene (mm)', type: 'range', min: 6, max: 60, step: 1, default: 15, showIf: drawn },
     { key: 'combMm', label: 'Avstand mellom tennene i kammen (mm)', type: 'range', min: 3, max: 30, step: 0.5, default: 9, showIf: (p) => drawn(p) && !['stone', 'hatip'].includes(p.pattern) },
     { key: 'deepPct', label: 'Hvor langt kammen drar fargen (%)', type: 'range', min: 10, max: 150, step: 1, default: 70, showIf: (p) => drawn(p) && p.pattern !== 'stone' },
     { key: 'colors', label: 'Antall farger', type: 'range', min: 1, max: 5, step: 1, default: 3, showIf: (p) => p.source === 'drawn', help: 'Hver farge får sitt eget lag. De første fargene klemmes sammen til tynne årer av de siste.' },
     { key: 'marbleVariation', label: 'Variant av mønsteret', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: drawn },
-    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: drawn, help: 'Store virvler drar hele mønsteret rundt, og dråpene får bølgete kanter.' },
+    { type: 'heading', fold: true, label: 'Linjene i dråpene' },
+    { key: 'edgeGapPct', label: 'Luft mellom kanten og linjene inni (%)', type: 'range', min: 0, max: 80, step: 1, default: 0, showIf: (p) => drawn(p) && p.strokes > 1 },
+    { key: 'strokesVaryPct', label: 'Ulikt antall linjer fra dråpe til dråpe (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: (p) => p.source === 'drawn' && p.strokes > 1 },
+    { key: 'strokesNoisePct', label: 'Støy i linjene (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: (p) => drawn(p) && p.strokes > 1 },
+    { key: 'palePct', label: 'Linjer i lyse deler av fotoet (%)', type: 'range', min: 0, max: 100, step: 1, default: 25, showIf: tone },
+    { key: 'minGapMm', label: 'Minste avstand mellom strekene (mm)', type: 'range', min: 0, max: 3, step: 0.05, default: 0.45, showIf: drawn, help: 'Der mønsteret blir trangere enn dette, tegnes ikke alle strekene, så papiret ikke slites.' },
 
-    { type: 'heading', label: 'Badet og kammen' },
+    { type: 'heading', fold: true, label: 'Dråpene og kammen' },
+    { key: 'amountPct', label: 'Antall dråper (%)', type: 'range', min: 20, max: 200, step: 5, default: 100, showIf: drawn },
+    { key: 'sizeVaryPct', label: 'Ulik størrelse på dråpene (%)', type: 'range', min: 0, max: 100, step: 1, default: 55, showIf: drawn },
+    { key: 'figures', label: 'Figurer', type: 'select', options: ['both', 'flowers', 'hearts'], labels: { both: 'Blomster og hjerter', flowers: 'Bare blomster', hearts: 'Bare hjerter' }, default: 'both', showIf: hatip },
+    { key: 'petals', label: 'Antall blader i blomstene (0 = blandet)', type: 'range', min: 0, max: 12, step: 1, default: 0, showIf: (p) => hatip(p) && p.figures !== 'hearts' },
     { key: 'turnDeg', label: 'Drei mønsteret (°)', type: 'range', min: -90, max: 90, step: 1, default: 0, showIf: (p) => drawn(p) && !['stone', 'hatip'].includes(p.pattern) },
+
+    { type: 'heading', fold: true, label: 'Tilfeldighet og fantasi' },
     { key: 'handPct', label: 'Ujevn hånd (%)', type: 'range', min: 0, max: 100, step: 1, default: 35, showIf: drawn },
     { key: 'unrestPct', label: 'Uro i badet (%)', type: 'range', min: 0, max: 100, step: 1, default: 8, showIf: drawn },
-    { key: 'sizeVaryPct', label: 'Ulik størrelse på dråpene (%)', type: 'range', min: 0, max: 100, step: 1, default: 55, showIf: drawn },
+    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: drawn, help: 'Store virvler drar hele mønsteret rundt, og dråpene får bølgete kanter.' },
 
     { type: 'heading', label: 'Lese papiret i fotoet' },
     { key: 'readAs', label: 'Tegn det som er lest, som', type: 'select', options: ['bands', 'flow'], labels: { bands: 'Grensene mellom lyst og mørkt', flow: 'Strømlinjer langs mønsteret' }, default: 'bands', showIf: read },
@@ -67,12 +81,7 @@ export const meta = {
     { key: 'finePx', label: 'Tykkelse på de fineste linjene (piksler)', type: 'range', min: 1, max: 6, step: 0.1, default: 2, showIf: read },
     { key: 'minLengthMm', label: 'Korteste linje (mm)', type: 'range', min: 0.5, max: 20, step: 0.1, default: 3, showIf: read },
 
-    { type: 'heading', label: 'Strekene' },
-    { key: 'strokes', label: 'Streker i hver dråpe', type: 'range', min: 1, max: 8, step: 1, default: 1, showIf: drawn, help: 'Flere streker gir mørkere farge. Strekene følger formen på dråpen.' },
-    { key: 'palePct', label: 'Linjer i lyse deler av fotoet (%)', type: 'range', min: 0, max: 100, step: 1, default: 25, showIf: tone },
-    { key: 'minGapMm', label: 'Minste avstand mellom strekene (mm)', type: 'range', min: 0, max: 3, step: 0.05, default: 0.45, showIf: drawn, help: 'Der mønsteret blir trangere enn dette, tegnes ikke alle strekene, så papiret ikke slites.' },
-
-    { type: 'heading', label: 'Fyll' },
+    { type: 'heading', fold: true, label: 'Fyll' },
     { key: 'marbleFill', label: 'Fyll', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'none', showIf: (p) => !tone(p) },
     { key: 'marbleFillSpacingMm', label: 'Avstand i fyllet (mm)', type: 'range', min: 0.2, max: 10, step: 0.05, default: 0.9, showIf: filled },
     { key: 'marbleFillAngleDeg', label: 'Vinkel på fyllet (°)', type: 'range', min: -90, max: 90, step: 1, default: 45, showIf: filled },
@@ -82,7 +91,7 @@ export const meta = {
 
 /** Hjerter og blomster: ringer av dråper der en pinne trekkes inn og ut av hver. */
 function hatips(p, b, colors, rng) {
-  const n = Math.max(1, Math.round((b.w * b.h) / (p.dropMm * 3.1) ** 2));
+  const n = Math.max(1, Math.round(((b.w * b.h) / (p.dropMm * 3.1) ** 2) * (p.amountPct / 100)));
   const places = n < 3 ? dropPlaces(b, n, rng) : spread(b, n, rng, p.handPct / 100);
   const drops = [];
   const strokes = [];
@@ -92,11 +101,11 @@ function hatips(p, b, colors, rng) {
     for (let k = 0; k < rings; k++) drops.push({ x: c.x, y: c.y, r: r / Math.sqrt(rings), petals: 0, ink: true, color: (k + i) % colors });
     const s = 0.6 + 0.6 * (p.deepPct / 100);
     const wide = r * 0.17;
-    if (i % 3 === 2) {
+    if (p.figures === 'hearts' || (p.figures === 'both' && i % 3 === 2)) {
       // Hjerte: pinnen trekkes rett gjennom dråpen
       strokes.push({ a: [c.x, c.y - r * 1.25], b: [c.x, c.y + r * 0.35 * s], wide: r * 0.26 });
     } else {
-      const petals = i % 3 ? 4 : 6;
+      const petals = p.petals >= 3 ? Math.round(p.petals) : i % 3 ? 4 : 6;
       const turn = rng.range(0, Math.PI);
       for (let k = 0; k < petals; k++) {
         const a = turn + (k / petals) * Math.PI * 2;
@@ -117,6 +126,9 @@ function spread(b, n, rng, loose) {
     return { x: b.x + (c + 0.5 + (cols > 1 ? (r % 2 ? 0.2 : -0.2) : 0) + rng.range(-0.12, 0.12) * loose) * w, y: b.y + (r + 0.5 + rng.range(-0.12, 0.12) * loose) * h };
   });
 }
+
+/** Støy rundt en ring: hvor mye linjen flyttes utover ved vinkelen a, som andel av dråpen. Slutter der den begynte. */
+const ringWave = (noise, i, m, amount) => (a) => amount * noise.simplex2(i * 9.7 + 1.6 * Math.cos(a) + m * 3.1, 1.6 * Math.sin(a) + m * 5.3);
 
 export function generate(ctx) {
   const p = ctx.params;
@@ -154,7 +166,7 @@ export function generate(ctx) {
   const flat = ([x, y]) => [mid[0] + (x - mid[0]) * c - (y - mid[1]) * s, mid[1] + (x - mid[0]) * s + (y - mid[1]) * c];
 
   const special = p.pattern === 'hatip' ? hatips(p, b, colors, rng) : null;
-  const ground = sprinkle(bath, { size: special ? p.dropMm * 0.62 : p.dropMm, colors, cover: special ? 1 : 1.5, vary: p.sizeVaryPct / 100, rng, most: special ? 170 : 240 });
+  const ground = sprinkle(bath, { size: special ? p.dropMm * 0.62 : p.dropMm, colors, cover: (special ? 1 : 1.5) * (p.amountPct / 100), vary: p.sizeVaryPct / 100, rng, most: Math.round((special ? 170 : 240) * Math.max(1, p.amountPct / 100)) });
   const drops = [...ground, ...(special?.drops ?? [])];
   if (dream > 0) for (const d of drops) Object.assign(d, { petals: 5 + (seed % 4), depth: 0.6 * dream, turn: rng.range(0, 6.3) });
   const moves = [
@@ -168,6 +180,10 @@ export function generate(ctx) {
 
   // Kanten av hver dråpe først, så strekene inne i den. Alle følger badet, så ingen krysser hverandre.
   const n = Math.round(p.strokes);
+  // Med ulikt antall linjer har hver dråpe sitt eget antall, fast for hver dråpe
+  const vary = motif ? 0 : p.strokesVaryPct / 100;
+  const count = drops.map((_, i) => Math.max(1, Math.round(n * (1 - vary * ((i * 0.618034) % 1)))));
+  const inner = 1 - p.edgeGapPct / 100;
   const groups = [];
   const outer = new Map();
   for (let m = 0; m < n; m++) {
@@ -175,7 +191,11 @@ export function generate(ctx) {
     // De siste dråpene ligger øverst og er størst. De tegnes først, så de blir hele når det er trangt.
     for (let i = drops.length - 1; i >= 0; i--) {
       if (i % 16 === 0) ctx.progress?.((m + 1 - i / drops.length) / n);
-      const line = dropRing(drops, i, { share: (1 - m / n) ** 2, flow, fine: 0.08 + 0.1 * dream });
+      const all = count[i];
+      if (m >= all) continue;
+      const share = m ? ((1 - m / all) * inner) ** 2 : 1;
+      const wave = m && p.strokesNoisePct > 0 ? ringWave(noise, i, m, (0.42 * inner * p.strokesNoisePct * Math.min(1, (all - m) / 3)) / 100 / all) : null;
+      const line = dropRing(drops, i, { share, flow, wave, fine: 0.08 + 0.1 * dream });
       if (m === 0) outer.set(i, line);
       lists[drops[i].color].push(...clipPolyline(line, b));
     }

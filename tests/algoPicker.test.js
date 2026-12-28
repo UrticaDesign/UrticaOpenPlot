@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { GENERATORS } from '../generators/index.js';
 import { THEMES, THEME_INFO } from '../generators/catalog.js';
 import { t } from '../core/i18n.js';
-import { buildAreas, searchAlgos, splitName, groupLabel, placeOf, ICONS } from '../core/algoPicker.js';
+import { buildAreas, searchAlgos, splitName, variantName, groupLabel, placeOf, ICONS, buildTree, allNodes, nodeOf, nodePath } from '../core/algoPicker.js';
 
 const metas = GENERATORS.map((g) => g.meta);
 const nb = (s) => s;
@@ -52,17 +52,37 @@ test('navn med parentes deles i navn og tillegg', () => {
   assert.deepEqual(splitName('Labyrint'), ['Labyrint', '']);
 });
 
+test('en art deles i navn, latinsk navn og beskrivelse', () => {
+  assert.deepEqual(variantName('Eik (Quercus): bred krone'), ['Eik', 'Quercus', 'bred krone']);
+  assert.deepEqual(variantName('Torsk (Gadus morhua)'), ['Torsk', 'Gadus morhua', '']);
+  assert.deepEqual(variantName('Hjernekorall: buktende daler'), ['Hjernekorall', '', 'buktende daler']);
+  assert.deepEqual(variantName('Rødkål (Brassica oleracea), delt på langs'), ['Rødkål', 'Brassica oleracea', 'delt på langs']);
+});
+
 test('gruppenavn mister forstavelsen inne i området', () => {
   assert.equal(groupLabel('Foto: konturer og skisser', nb), 'Konturer og skisser');
   assert.equal(groupLabel('Foto: konturer og skisser', (s) => t(s, 'en')), 'Contours and sketches');
   assert.equal(groupLabel('Kyst, hav og elver', nb), 'Kyst, hav og elver');
 });
 
-test('tre lag: hvert område har minst to grupper, og ingen gruppe har mange tegninger', () => {
-  for (const a of buildAreas(metas)) {
-    assert.ok(a.groups.length >= 2 && a.groups.length <= 6, `${a.name}: ${a.groups.length} grupper`);
-    for (const g of a.groups) assert.ok(g.items.length <= 9, `${g.name}: ${g.items.length} tegninger, del gruppen i catalog.js`);
+test('ingen steder i velgeren har mange valg på en gang', () => {
+  for (const area of buildTree(metas)) {
+    assert.ok(area.kids.length >= 2 && area.kids.length <= 6, `${area.name}: ${area.kids.length} grupper`);
+    for (const n of allNodes(area.kids)) assert.ok(n.kids.length <= 9, `${n.name}: ${n.kids.length} valg, del gruppen i catalog.js`);
   }
+});
+
+test('hver tegning finnes nøyaktig ett sted i treet, og ingen gruppe har bare én tegning', () => {
+  const nodes = allNodes(buildTree(metas));
+  assert.deepEqual(nodes.filter((n) => n.kind === 'drawing').map((n) => n.meta.id).sort(), metas.map((m) => m.id).sort());
+  assert.deepEqual(nodes.filter((n) => n.kind === 'group' && n.kids.length < 2).map((n) => n.name), []);
+});
+
+test('velgeren går fra område helt ned til art', () => {
+  const at = (id, v) => nodePath(nodeOf(buildTree(metas), id, v)).map((n) => n.name);
+  assert.deepEqual(at('treeCrown', 'species:oak'), ['Natur', 'Planter', 'Trær', metas.find((m) => m.id === 'treeCrown').name, 'Løvtrær']);
+  assert.deepEqual(at('celticKnot'), ['Geometriske mønstre', 'Knuter og labyrinter', metas.find((m) => m.id === 'celticKnot').name]);
+  assert.equal(nodeOf(buildTree(metas), 'finnes-ikke'), null);
 });
 
 test('placeOf finner området og gruppen til en algoritme', () => {

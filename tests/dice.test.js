@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { needsAudio } from '../core/audioSampler.js';
 import { GENERATORS, getGenerator, defaultParams } from '../generators/index.js';
 import { DICE_RECIPES } from '../core/diceRecipes.js';
 import { harmonize } from '../core/harmony.js';
 import { designProblem } from '../core/designCheck.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 function seeded(a) {
   return () => {
@@ -77,7 +81,7 @@ test('hver oppskrift for de raske algoritmene gir en tegning som verken er tom, 
   const bad = [];
   for (const g of GENERATORS) {
     const m = g.meta;
-    if (m.usesImage === true || m.usesMap || m.usesAudio || skip.has(m.id)) continue;
+    if (m.usesImage === true || m.usesMap || needsAudio(m, defaultParams(g)) || skip.has(m.id)) continue;
     const sets = DICE_RECIPES[m.id].sets.filter((s) => !s.when || Object.entries(s.when).every(([k, v]) => defaultParams(g)[k] === v));
     sets.forEach((_, i) => {
       let first = true;
