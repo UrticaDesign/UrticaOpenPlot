@@ -530,7 +530,7 @@ Lyd kan også lage bølger i strekene til andre algoritmer. Velg typen lyd under
 
 ### Skriv med morse {#morse}
 
-Velg [[gen:morseCode]] og skriv teksten. Den kan stå i rader, ringer eller en spiral. Med [[🎤 Snakk inn]] kan du si teksten i stedet, i nettlesere som støtter det. Da sendes lyden til leverandøren av nettleseren for å tolkes.
+Velg [[gen:morseCode]] og skriv teksten. Den kan stå i rader, ringer eller en spiral. Med [[🎤 Snakk inn]] kan du si teksten i stedet, i nettlesere som støtter det. Da sendes lyden til leverandøren av nettleseren for å tolkes. På iPad og iPhone åpner knappen tastaturet: trykk på mikrofonen der og snakk.
 
 ## Tekst, håndskrift og brev {#tekst}
 
@@ -598,7 +598,14 @@ Vet du hvor langt pennen rekker, skriver du det i [[Så langt rekker en ny penn 
 
 [[Profil for penn og papir]] husker papir og penn sammen. Velg en ferdig profil, eller lagre din egen. Når sjekken er slått på, sier programmet fra hvis strekene ligger for tett for pennen eller papiret.
 
-Knappen [[Kontroll]] over tegningen samler det som bør ses på før du plotter: linjer utenfor arket, steder der pennen hakker eller sliter på papiret, mange penneløft og lang tid. Røde ringer viser hvor. Under [[Kontroll før nedlasting]] stiller du grensene, og kan la programmet spørre før en fil lastes ned. Kontrollen endrer aldri tegningen.
+Knappen [[Kontroll]] over tegningen sier om noe bør rettes før du plotter. Et rødt tegn betyr at noe kan skade papiret eller plotteren. Alt annet er bare greit å vite, og tegningen kan plottes som den er. Hvert punkt sier hva som skjer på papiret hvis du ikke gjør noe, og har en knapp som retter det. [[Vis på tegningen]] viser hvor med røde ringer, og de samme knappene ligger under tegningen:
+
+- **Korte streker:** [[Fjern de korte strekene]] tar bort det som bare ville blitt prikker.
+- **For tette streker:** [[Fjern strekene som ligger for tett]] tynner ut skyggene. Du kan også velge en tynnere penn eller et større ark.
+- **For mye blekk:** [[Fjern strekene som blir for mye]] sparer papiret der mange streker krysser hverandre.
+- **Pennen går fram og tilbake på stedet:** [[Rett ut stedene]].
+
+Etter hver rettelse ser du bilder av før og etter, og velger [[Behold]] eller [[Angre]]. Rettelsen kan også tas tilbake senere i samme boks. Ingen streker fjernes før du trykker, og et nytt motiv starter uten rettelser. Under [[Kontroll før nedlasting]] stiller du grensene for tid og penneløft, og kan la programmet spørre før en fil lastes ned.
 
 ### Bruk flere farger {#farger}
 

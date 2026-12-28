@@ -417,7 +417,18 @@ function keepPaleParts(outside, planes, bg, d, low, dark, keep, w, h) {
     const c = label[i];
     if (c && sizes[c] >= n * 0.001 && toned[c] >= sizes[c] * 0.3 && held[c] >= share * (held[c] + free[c])) open[i] = 0;
   }
-  return flood(w, h, borderIndexes(w, h, 1), open);
+  // Papirranden utenfor omrisset skrelles av, men bare til første spor av strek eller skjær
+  let result = flood(w, h, borderIndexes(w, h, 1), open);
+  for (let round = 0; round < gap + 4; round++) {
+    const next = result.slice();
+    for (let i = 0; i < n; i++) {
+      if (result[i] || !outside[i] || d[i] >= low || (marks[i] && lines[i]) || (m[i] && tint[i] >= tintT)) continue;
+      const x = i % w;
+      if ((x > 0 && result[i - 1]) || (x < w - 1 && result[i + 1]) || (i >= w && result[i - w]) || (i < n - w && result[i + w])) next[i] = 1;
+    }
+    result = next;
+  }
+  return result;
 }
 
 /**
@@ -500,6 +511,22 @@ export function findBackground(image, keep = 0.5) {
   if (removed < n * 0.02) return { ok: false, reason: 'nothing' };
   if (removed > n * 0.995) return { ok: false, reason: 'empty' };
 
+  // Kanten på de bleke delene følger ingen tydelig strek i bildet, så den glattes. Ellers tegnes hakkene som omriss
+  const round = gaussianBlur(Float32Array.from(outside, (v) => 1 - v), w, h, 2);
+  const firmly = new Uint8Array(n);
+  for (let i = 0; i < n; i++) firmly[i] = !outside[i] && !faint[i] ? 1 : 0;
+  const firmZone = morph(firmly, w, h, 1, true);
+  const paleZone = morph(faint, w, h, 3, true);
+  for (let i = 0; i < n; i++) if (firmZone[i]) paleZone[i] = 0;
+  const roundAt = (fx, fy) => {
+    const x0 = Math.max(0, Math.min(w - 2, Math.floor(fx)));
+    const y0 = Math.max(0, Math.min(h - 2, Math.floor(fy)));
+    const tx = Math.max(0, Math.min(1, fx - x0));
+    const ty = Math.max(0, Math.min(1, fy - y0));
+    const i = y0 * w + x0;
+    return (round[i] * (1 - tx) + round[i + 1] * tx) * (1 - ty) + (round[i + w] * (1 - tx) + round[i + w + 1] * tx) * ty;
+  };
+
   // 5. Tilbake til bildets egne piksler. Langs kanten av motivet avgjør hver piksel selv, så kanten blir skarp.
   const sureOut = morph(outside, w, h, 1, false, 1);
   const sureIn = morph(outside, w, h, 1, true); // 0 = sikkert motiv
@@ -512,7 +539,8 @@ export function findBackground(image, keep = 0.5) {
     for (let x = 0; x < W; x++) {
       const wi = wy * w + Math.min(w - 1, Math.floor((x * w) / W));
       let v = 0;
-      if (sureOut[wi]) v = 1;
+      if (paleZone[wi]) v = roundAt(((x + 0.5) * w) / W - 0.5, ((y + 0.5) * h) / H - 0.5) < 0.5 ? 1 : 0;
+      else if (sureOut[wi]) v = 1;
       else if (sureIn[wi] && !faint[wi]) {
         const p = (y * W + x) * 4;
         labOf(lin[data[p]], lin[data[p + 1]], lin[data[p + 2]], tmp, 0);
