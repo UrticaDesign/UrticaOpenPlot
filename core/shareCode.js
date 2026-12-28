@@ -60,7 +60,7 @@ export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
 /** Tilbake til et vanlig oppsett (samme form som presetManager.makePreset). */
 export function expandPreset(c, getDefaults, globalDefaults) {
   const preset = {
-    app: 'penplotter-generator',
+    app: 'UrticaOpenPlot',
     generatorId: c.g,
     params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...(c.p || {}) },
     globals: { ...globalDefaults, ...(c.G || {}) },

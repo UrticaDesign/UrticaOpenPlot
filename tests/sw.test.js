@@ -17,7 +17,7 @@ test('sw.js er laget fra dagens filer', () => {
 
 test('manifestet har navn, start og ikoner i 192 og 512 px', () => {
   const m = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
-  assert.equal(m.name, 'Urtica OpenPlot');
+  assert.equal(m.name, 'UrticaOpenPlot');
   assert.equal(m.display, 'standalone');
   for (const size of ['192x192', '512x512']) {
     const icon = m.icons.find((i) => i.sizes === size);
@@ -91,7 +91,7 @@ test('en oppdatering sletter gamle kartfiler og beholder de som er uendret', asy
   await d.put('assets/maps/livo.dem.png', new Response('gammelt bilde'));
   await d.put('assets/maps/lysefjorden.dem.png', new Response(same));
   await d.put('assets/maps/fjernet.dem.png', new Response('område som er tatt ut'));
-  await d.put('offline/urtica-openplot-offline.zip', new Response('gammel zip'));
+  await d.put('offline/UrticaOpenPlot-offline.zip', new Response('gammel zip'));
   await sw.activate();
   assert.deepEqual((await d.keys()).map((k) => k.url), [`https://eksempel.test/app/${v('lysefjorden.dem.png')}`]);
   // Området som er lagret fra før, virker fortsatt uten nett
@@ -112,6 +112,6 @@ test('en kartfil lagres bare når innholdet er riktig, og andre filer hentes fri
   body = 'andre';
   assert.equal(await (await sw.get('docs/annet.txt')).text(), 'andre');
   body = 'zip';
-  await sw.get('offline/urtica-openplot-offline.zip');
+  await sw.get('offline/UrticaOpenPlot-offline.zip');
   assert.ok(!(await d.keys()).some((k) => k.url.includes('/offline/')));
 });

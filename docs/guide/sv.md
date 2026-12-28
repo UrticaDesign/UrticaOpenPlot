@@ -1,6 +1,6 @@
 # Bruksanvisning
 
-Urtica OpenPlot gör teckningar som en pennplotter kan rita. Du väljer en algoritm, justerar den tills du gillar resultatet och laddar ner en fil i rätt storlek. Allt sker i din webbläsare.
+UrticaOpenPlot gör teckningar som en pennplotter kan rita. Du väljer en algoritm, justerar den tills du gillar resultatet och laddar ner en fil i rätt storlek. Allt sker i din webbläsare.
 
 Om du är ny kan du läsa kapitel 1 och göra den första teckningen. Resten av kapitlen kan du läsa när du behöver dem. Namn på knappar och inställningar står med **fet stil** och är desamma som i programmet.
 
@@ -211,7 +211,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 
 1. Välj området [[Foto til tegning]] och en algoritm.
 2. Tryck på fältet under [[Bilde]] och välj en bild, eller dra dit bilden. Den senaste bilden sparas på din enhet.
-3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Inställningar som du har låst ändras inte.
+3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Är motivet nästan lika ljust som papperet tas ribbor, veck och konturer fram med [[Lokal kontrast]]. Inställningar som du har låst ändras inte.
 4. Finjustera med reglagen.
 5. Zooma in och titta på strecken, och kontrollera plottiden högst upp.
 6. Ladda ner SVG.
@@ -287,6 +287,7 @@ Bilden blir till kors som i broderi, med ett lager per färg. Varje färg kan ha
 - **Beskär** till motivet så att det fyller arket.
 - **Bakgrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjälper när bakgrunden är ljus och jämn.
 - **Ton:** Mörka områden får många streck. Är teckningen för mörk, öka [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Är den för blek, öka [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Detaljer:** [[Lokal kontrast]] tar fram veck, ribbor och konturer i ljusa och mörka delar. Använd den när ljusa delar av motivet försvinner eller när mörka delar blir en jämn yta.
 - **Kontroll:** Knappen [[🖼 Vis bildet]] vid teckningen slår på och av fotot bakom strecken. Det gör även [[Vis bildet under (kun skjerm)]] i inställningarna. Teckningen ändras inte, och fotot kommer inte med i SVG-filen.
 - **Invertering** ger vita streck på svart papper. Använd då en vit gelpenna eller någon annan täckande penna.
 - **Ta bort:** [[✕ Fjern bildet]] tar bort bilden från arket och från lagringen på enheten. Din bildfil rörs inte.
@@ -324,7 +325,7 @@ Under bilderna visas ett utsnitt i full storlek, före och efter. Tryck på foto
 
 Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gjenopprett]] målar tillbaka det. [[⤡ Krymp til det som er igjen]] beskär bilden till motivet. Tryck på [[✓ Ferdig]] när du är klar. Teckningen beräknas på nytt från den suddade bilden.
 
-[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
+[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Har något ljust i motivet försvunnit drar du [[Behold lyse partier]] åt höger. Är för mycket av bakgrunden kvar drar du åt vänster. Bilden stannar på enheten.
 
 Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
@@ -454,7 +455,7 @@ De färdiga områdena har redan gatudata. För andra platser, när [[Hent kartda
 1. Gå till [openstreetmap.org](https://www.openstreetmap.org/) och hitta platsen.
 2. Välj export i menyn högst upp, och välj området manuellt om det behövs.
 3. Ladda ner filen `map.osm`. Är området för stort (över 50 000 punkter), välj ett mindre eller använd [overpass-turbo.eu](https://overpass-turbo.eu/).
-4. Välj det färdiga område som täcker platsen i Urtica OpenPlot, så får du höjddata också.
+4. Välj det färdiga område som täcker platsen i UrticaOpenPlot, så får du höjddata också.
 5. Tryck på [[Last opp kartfil (QGIS, GPX, OSM)]] och välj filen.
 
 I overpass-turbo klistrar du in den här frågan, kör den och exporterar resultatet som GeoJSON eller rå OSM-data. Ta bort raden med `building` om området är större än några kilometer.
@@ -488,7 +489,7 @@ Välj [[gen:mapFromImage]] och ladda upp bilden under [[Bilde]]. Varje färg bli
 
 ### Egna data och QGIS {#qgis}
 
-Kartor och egna data kan gå åt båda hållen mellan QGIS och Urtica OpenPlot.
+Kartor och egna data kan gå åt båda hållen mellan QGIS och UrticaOpenPlot.
 
 **Från QGIS**
 
@@ -737,6 +738,8 @@ Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är d
 
 I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från två teckningsböcker från 1900 och 1903. Under [[Strøkene]] väljer du mellan tretton sätt att teckna, bland annat [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] och [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går snabbast på plottern, och prickar tar längst tid. Med [[Variant av strøkene]] får du samma skugga med andra streck. Under [[Kombiner med et slag til]] kan två slags streck ritas tillsammans: ett i det ljusa och ett i det mörka, ovanpå varandra, eller på varannan yta. Längd, ojämnhet, tryck, täthet och vinkel ställs in för varje slag. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
 
+Du kan också rita din egen 3D-modell. Välj [[Opplastet STL eller OBJ]] under [[Modell]] och tryck på [[⬆ Last opp din egen 3D-fil]] direkt under.
+
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 
 | Du vill ha | Välj | Justera |
@@ -817,7 +820,7 @@ Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit nä
 | Tangent | Knapp | Använd den till |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plottning från Inkscape. Rätt mått i millimeter och ett lager per penna. |
-| 2 | [[PDF med innstillinger]] | Arkiv. Framsidan har namnet Urtica OpenPlot, logotypen och ”PDF” på ett orange fält, så filen är lätt att hitta bland de små bilderna i mappen. Teckningen finns på sidan 2, och sedan kommer alla inställningar och en inställningskod. |
+| 2 | [[PDF med innstillinger]] | Arkiv. Framsidan har namnet UrticaOpenPlot, logotypen och ”PDF” på ett orange fält, så filen är lätt att hitta bland de små bilderna i mappen. Teckningen finns på sidan 2, och sedan kommer alla inställningar och en inställningskod. |
 | 3 | [[PNG]] | Att visa upp eller dela. |
 
 [[Mer ▾]] har fler format: PDF med bara teckningen, en SVG per lager, G-code, HPGL, DXF och flera filer samlade i en zip. Inställningarna för dem finns under [[Eksport til andre formater]].
@@ -843,7 +846,7 @@ Stegen passar också för AxiDraw, NextDraw och andra plottrar som styrs från I
 
 ### Plotta en teckning {#plottsteg}
 
-1. Välj samma pappersformat i Urtica OpenPlot som arket du lägger i plottern.
+1. Välj samma pappersformat i UrticaOpenPlot som arket du lägger i plottern.
 2. Ladda ner SVG och öppna filen i Inkscape. Kontrollera att dokumentet har rätt storlek.
 3. Tejpa fast arket i alla hörn. På A3 bör du också tejpa längs kanterna.
 4. Sätt pennan i hemläget, vanligen högst upp till vänster.
@@ -880,7 +883,8 @@ Lagren heter till exempel `1 Lag 1`. Använder du paus eller fart per lager får
 ## Spara och dela {#lagre}
 
 - **Spara på enheten:** Skriv ett namn under [[Lagrede oppsett]] och tryck på [[Lagre]]. Välj inställningen och tryck på [[Bruk]] för att hämta den.
-- **Flytta till en annan dator:** Tryck på [[Eksporter som fil]], och importera filen på den andra datorn. En SVG från Urtica OpenPlot kan också importeras.
+- **Flytta till en annan dator:** Tryck på [[Eksporter som fil]], och importera filen på den andra datorn. En SVG från UrticaOpenPlot kan också importeras.
+- **Flytta alla uppsättningar:** Tryck på [[Eksporter alle]], och importera filen på den andra enheten eller i en ny installation. Uppsättningar med samma namn som en du redan har får en siffra efter namnet.
 - **Dela med andra:** Tryck på [[🔗 Del]] högst upp. [[Kopier lenken]] ger en länk som öppnar programmet med samma inställningar. På mobil och surfplatta öppnar [[Del lenken …]] enhetens egen delningsmeny. [[Last ned QR-kode]] ger samma sak som bild.
 - **Se vad som följer med:** Fönstret visar platser, datum och text som den som får länken kan se. Avmarkera det som inte ska följa med. Det säger också till när en bild eller något annat du har laddat upp inte följer med.
 - **Använd en kod:** Klistra in inställningskoden från en PDF och tryck på [[Bruk koden]].
@@ -1057,7 +1061,7 @@ Programmet har {{count}} algoritmer i {{groups}} grupper. Bilderna visar standar
 
 ## Källor och licens {#kilder}
 
-Algoritmerna är skrivna från grunden, men bygger på idéer, forskning och konst från många. Tack till alla nedan. Själva programmet har licensen GPL-3.0 (© 2026 Urtica design). Logotypen för Urtica design och ikonen för Urtica OpenPlot ingår inte i licensen.
+Algoritmerna är skrivna från grunden, men bygger på idéer, forskning och konst från många. Tack till alla nedan. Själva programmet har licensen GPL-3.0 (© 2026 Urtica design). Logotypen för Urtica design och ikonen för UrticaOpenPlot ingår inte i licensen.
 
 ### Data och kod från andra {#datakilder}
 

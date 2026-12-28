@@ -50,7 +50,7 @@ export const meta = {
   params: [
     { key: 'source', label: 'Myntene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Ta bildet rett ovenfra uten blits, med mykt lys fra siden. Bilder fra museer har egne vilkår, og noen krever at fotografen nevnes.' },
     { key: 'coin', label: 'Type', type: 'select', options: [...COIN_KINDS, ...Object.keys(MIXES)], labels: LABELS, default: 'triquetra', onPick: { silver: { count: { min: 5 } }, gold: { count: { min: 4 } }, all: { count: { min: 9 } } }, showIf: isShaped, help: 'Typene følger kildene, men motivene er tegnet for programmet. Penger som er i bruk i dag, er ikke med, fordi motivene kan være vernet.' },
-    { key: 'legend', label: 'Tekst rundt kanten', type: 'text', default: 'URTICA OPENPLOT', maxLength: 60, showIf: isShaped, noRandom: true },
+    { key: 'legend', label: 'Tekst rundt kanten', type: 'text', default: 'URTICAOPENPLOT', maxLength: 60, showIf: isShaped, noRandom: true },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: kant og motiv', 2: 'Nivå 2: også perler og tekst', 3: 'Nivå 3: også fine linjer', 4: 'Nivå 4: også riper' }, default: '3', noRandom: true,

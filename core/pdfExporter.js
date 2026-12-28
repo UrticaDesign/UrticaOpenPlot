@@ -1,6 +1,6 @@
 // core/pdfExporter.js
 // Lager en PDF uten eksterne biblioteker:
-//   Side 1: forside med Urtica OpenPlot, logoen, «PDF» og tegningen i liten utgave, så filen er lett å skille fra
+//   Side 1: forside med UrticaOpenPlot, logoen, «PDF» og tegningen i liten utgave, så filen er lett å skille fra
 //           SVG og PNG på miniatyren i filbehandleren.
 //   Side 2: vektortegningen (ekte linjer, ikke raster). A5/A4 i full størrelse, større formater
 //           skaleres ned til A4.
@@ -110,7 +110,7 @@ function coverPage(drawing, title, label, logo) {
     `${rgb(COVER_PAGE)} rg 0 0 ${fmt(W)} ${fmt(H)} re f`,
     `${rgb(COVER_BAND)} rg 0 ${fmt(H - bandH)} ${fmt(W)} ${bandH} re f`,
     '1 g',
-    centered(58, H - 72, 'Urtica OpenPlot', 58 * 7.557), // breddene i Helvetica-Bold, i ganger skriftstørrelsen
+    centered(58, H - 72, 'UrticaOpenPlot', 58 * 7.279), // breddene i Helvetica-Bold, i ganger skriftstørrelsen
   ];
   // Logoen til venstre og «PDF» til høyre, midtstilt sammen
   const pdfSize = 138;
@@ -282,7 +282,7 @@ function latin1(str) {
  * @param o.image  { jpeg: Uint8Array, width, height } | null
  * @returns Uint8Array (application/pdf)
  */
-export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter', subtitle = '', sections = [], image = null, drawingOnly = false, background = null, coverLabel = '', logo = null, tr = (s) => s }) {
+export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'UrticaOpenPlot', subtitle = '', sections = [], image = null, drawingOnly = false, background = null, coverLabel = '', logo = null, tr = (s) => s }) {
   const drawing = drawingPage(layers, paper, penWidthMm, drawingOnly);
   if (background) {
     const [r, g, b] = hexToRgb(background);
@@ -315,7 +315,7 @@ export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'Penplotter
   w.object(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   // Info-ordboken bruker PDFDocEncoding: unngå tegn som tolkes annerledes der
   const safeTitle = title.replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
-  w.object(5, `<< /Title ${pdfString(safeTitle)} /Producer (Urtica OpenPlot) /Creator (Urtica OpenPlot) >>`);
+  w.object(5, `<< /Title ${pdfString(safeTitle)} /Producer (UrticaOpenPlot) /Creator (UrticaOpenPlot) >>`);
   if (image) {
     w.stream(imgId, `/Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, image.jpeg);
   }

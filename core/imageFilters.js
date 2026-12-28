@@ -95,6 +95,34 @@ export function adjustTone(src, { brightness = 0, contrast = 1, gamma = 1, inver
   return out;
 }
 
+/**
+ * Lokal kontrast: hvert punkt sammenlignes med tonen i et stort område rundt (3 % av bildets lengste side).
+ * Det som er lysere enn omgivelsene, blir lysere, og det som er mørkere, blir mørkere, så detaljer vises både i
+ * lyse og mørke deler. Papiret forblir hvitt. src: lysstyrke, 1 = hvitt. amount 0–1.
+ */
+export function localContrast(src, width, height, amount) {
+  const around = gaussianBlur(src, width, height, Math.max(2, Math.max(width, height) * 0.03));
+  const out = new Float32Array(src.length);
+  const mix = Math.min(1, amount * 4);
+  for (let i = 0; i < src.length; i++) {
+    const d = 1 - src[i];
+    const b = 1 - around[i];
+    // Nesten hvite punkter (korn i papiret) forsterkes ikke, og heller ikke små tegn alene på arket (bildetekst)
+    const ink = ramp(d, 0.02, 0.07);
+    const near = ramp(b, 0.025, 0.07);
+    // Store lyse flater (buken på en fisk) beholder det meste av tonen, også ved siden av noe mørkt
+    const v = Math.max(0.6 * d * (1 - ramp(d, 0.2, 0.4)), clamp01((1 - 0.25 * amount) * Math.pow(b, 0.85) + (1 + 1.2 * amount) * (d - b)) * ink);
+    out[i] = 1 - (d + (v - d) * mix * near);
+  }
+  return out;
+}
+
+/** Jevn overgang fra 0 ved a til 1 ved b. */
+function ramp(v, a, b) {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+}
+
 /** Sobel-gradient. Returnerer { gx, gy, mag } (mag normalisert til [0, 1]). */
 export function sobel(src, width, height) {
   const gx = new Float32Array(width * height);
