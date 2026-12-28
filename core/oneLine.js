@@ -9,6 +9,7 @@
 // Tegningen ser lik ut; bare rekkefølgen, retningen og de dobbelte strekene er nye.
 
 import { hierholzer, closestOnSegment, intersect } from './penRoute.js';
+import { SpatialHash } from './spatialHash.js';
 
 const EPS = 0.01; // punkter nærmere enn dette (mm) er samme knutepunkt
 const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -59,9 +60,9 @@ export function mergeLayersByColor(layers, g) {
  * Tegner alt som berører hverandre i ett strøk. Gir én linje for hver sammenhengende del.
  * @returns {{ polylines: Array, retraceMm: number }} retraceMm: hvor mye som tegnes to ganger
  */
-export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300000 } = {}) {
+export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300000, even = false, passes = 1 } = {}) {
   const lines = polylines.filter((pl) => pl && pl.length >= 2);
-  if (lines.length < 2) return { polylines: lines, retraceMm: 0 };
+  if (!lines.length || (lines.length < 2 && !even)) return { polylines: lines, retraceMm: 0 };
   const tol = Math.max(EPS, toleranceMm);
 
   // 1. Hvor linjene berører hverandre. union: hvilke linjer som henger sammen så langt
@@ -197,6 +198,7 @@ export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300
   }
 
   // 3. Linjene som må tegnes to ganger, og så én rute for hver sammenhengende del
+  if (even) return { polylines: evenRoutes(nodes, edges, Math.max(1, Math.round(passes))), retraceMm: 0 };
   const adj = nodes.map(() => []);
   const attach = (i) => { adj[edges[i].a].push(i); adj[edges[i].b].push(i); };
   edges.forEach((_, i) => attach(i));
@@ -207,28 +209,134 @@ export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300
     attach(edges.length - 1);
   }
   const used = new Uint8Array(edges.length);
-  const seen = new Uint8Array(nodes.length);
   const out = [];
-  for (let s = 0; s < nodes.length; s++) {
+  for (const members of components(edges, adj)) {
+    const start = members.find((v) => adj[v].length % 2 === 1) ?? members[0];
+    const [line] = strokes(hierholzer(start, edges, adj, used, nodes, true), edges);
+    if (line) out.push(line);
+  }
+  return { polylines: out, retraceMm };
+}
+
+/** Knutepunktene i hver sammenhengende del av nettet. */
+function components(edges, adj) {
+  const seen = new Uint8Array(adj.length);
+  const out = [];
+  for (let s = 0; s < adj.length; s++) {
     if (seen[s] || !adj[s].length) continue;
     seen[s] = 1;
     const members = [s];
     for (let i = 0; i < members.length; i++)
       for (const e of adj[members[i]])
         for (const w of [edges[e].a, edges[e].b]) if (!seen[w]) { seen[w] = 1; members.push(w); }
-    const start = members.find((v) => adj[v].length % 2 === 1) ?? s;
-    const line = [];
-    for (const step of hierholzer(start, edges, adj, used, nodes, true)) {
-      const pts = edges[step.e].pts, n = pts.length;
-      for (let i = 0; i < n; i++) {
-        const p = pts[step.forward ? i : n - 1 - i];
-        if (i === 0 && line.length && D(line[line.length - 1], p) <= EPS) continue;
-        line.push(p);
+    out.push(members);
+  }
+  return out;
+}
+
+/** Stegene i en rute som linjer. En usynlig kant er et penneløft. */
+function strokes(route, edges) {
+  const out = [];
+  let line = [];
+  const lift = () => {
+    if (line.length >= 2) out.push(line);
+    line = [];
+  };
+  for (const step of route) {
+    const { pts, virtual } = edges[step.e];
+    if (virtual) { lift(); continue; }
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p = pts[step.forward ? i : n - 1 - i];
+      if (i === 0 && line.length && D(line[line.length - 1], p) <= EPS) continue;
+      line.push(p);
+    }
+  }
+  lift();
+  return out;
+}
+
+/**
+ * Hver kant tegnes nøyaktig så mange ganger som passes sier, med færrest mulig løft.
+ * Går alt to ganger, har alle knutepunkter et partall linjer, og hver del av nettet er én lukket rute uten løft
+ * (Euler). Ved et oddetall må den siste runden løftes der linjer ender: et knutepunkt med et oddetall linjer er
+ * alltid enden på et strøk, så to og to av dem bindes sammen med et løft, de nærmeste først.
+ */
+function evenRoutes(nodes, edges, passes) {
+  const twice = Math.floor(passes / 2);
+  const odd = passes % 2 === 1;
+  const adj = nodes.map(() => []);
+  edges.forEach((e, i) => { adj[e.a].push(i); adj[e.b].push(i); });
+  const parts = components(edges, adj);
+
+  let once = null;
+  if (odd) {
+    once = { edges: edges.slice(), adj: adj.map((l) => l.slice()) };
+    for (const members of parts) {
+      const ends = members.filter((v) => adj[v].length % 2 === 1);
+      for (const [v, w] of nearestPairs(ends, nodes)) {
+        const i = once.edges.push({ pts: null, len: 0, a: v, b: w, virtual: true }) - 1;
+        once.adj[v].push(i);
+        once.adj[w].push(i);
       }
     }
-    if (line.length >= 2) out.push(line);
+    once.used = new Uint8Array(once.edges.length);
   }
-  return { polylines: out, retraceMm };
+  let both = null;
+  if (twice) {
+    const m = edges.length;
+    both = { edges: edges.concat(edges), adj: adj.map((l) => l.concat(l.map((i) => i + m))), used: new Uint8Array(m * 2) };
+  }
+
+  const out = [];
+  for (const members of parts) {
+    let start = members[0];
+    let lines = [];
+    if (odd) {
+      // Ruten er lukket. Den begynner like etter et løft når det finnes
+      let route = hierholzer(start, once.edges, once.adj, once.used, nodes, true);
+      const cut = route.findIndex((s) => once.edges[s.e].virtual);
+      if (cut >= 0) route = route.slice(cut + 1).concat(route.slice(0, cut + 1));
+      const first = once.edges[route[0].e];
+      start = route[0].forward ? first.a : first.b;
+      lines = strokes(route, once.edges);
+    }
+    if (twice) {
+      const [ring] = strokes(hierholzer(start, both.edges, both.adj, both.used, nodes, true), both.edges);
+      if (ring) {
+        // Hele delen tegnes ferdig før neste runde, så blekket får litt tid på seg
+        const line = ring.slice();
+        for (let k = 1; k < twice; k++) for (let i = 1; i < ring.length; i++) line.push(ring[i]);
+        if (lines.length) {
+          for (let i = 1; i < lines[0].length; i++) line.push(lines[0][i]);
+          lines[0] = line;
+        } else lines = [line];
+      }
+    }
+    for (const l of lines) out.push(l);
+  }
+  return out;
+}
+
+/** Deler punktene i par, der hvert punkt får det nærmeste som er ledig. */
+function nearestPairs(ids, nodes) {
+  if (ids.length <= 2) return ids.length === 2 ? [ids] : [];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const v of ids) { const [x, y] = nodes[v]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const hash = new SpatialHash(Math.max(0.5, Math.max(x1 - x0, y1 - y0) / Math.sqrt(ids.length)));
+  const entry = new Map(ids.map((v) => [v, hash.insert(nodes[v][0], nodes[v][1], v)]));
+  const pairs = [];
+  for (const v of ids) {
+    if (!entry.has(v)) continue;
+    hash.remove(entry.get(v));
+    entry.delete(v);
+    const hit = hash.nearest(nodes[v][0], nodes[v][1], Infinity);
+    if (!hit) break;
+    hash.remove(entry.get(hit.item));
+    entry.delete(hit.item);
+    pairs.push([v, hit.item]);
+  }
+  return pairs;
 }
 
 /**
