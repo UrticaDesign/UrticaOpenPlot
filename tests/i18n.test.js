@@ -98,7 +98,7 @@ test('tekstene i index.html, sketch.js og core/ er oversatt', () => {
   const core = readdirSync(new URL('../core/', import.meta.url)).filter((f) => f.endsWith('.js'));
   const js = ['sketch.js', ...core.map((f) => 'core/' + f)].map(read).join('\n');
   for (const m of js.matchAll(/(?:\btr\(|\.(?:textContent|title|placeholder) = )'((?:[^'\\\n]|\\.)+)'/g)) see(m[1].replace(/\\'/g, "'"));
-  const own = new Set(['Urtica', 'OpenPlot', 'Urtica design', 'urticadesign.github.io/Urtica_OpenPlot']);
+  const own = new Set(['Urtica', 'OpenPlot', 'Urtica design', 'urticadesign.github.io/UrticaOpenPlot']);
   assert.deepEqual([...missing].filter((s) => !own.has(s)), [], 'legg tekstene sist i alle fem filene i i18n/');
 });
 
