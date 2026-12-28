@@ -85,7 +85,7 @@ function engraved() {
       // Øverst: linjer i 30 graders vinkel, 5 piksler mellom dem
       if (y < 280) v = (((x * 0.5 + y * 0.866) % 5) + 5) % 5 < 2 ? 90 : 225;
       else if ([110, 170, 230, 290].some((c) => Math.hypot(x - c, y - 340) < 9)) v = 40;
-      else if (y > 400 && (x - 70) % 28 < 3 && (y - 410) % 28 < 3) v = 40;
+      else if (y >= 410 && x >= 70 && (x - 70) % 28 < 3 && (y - 410) % 28 < 3) v = 40;
       set(x, y, v);
     }
   return { id: 'engraved', data, width: W, height: H };
@@ -98,7 +98,7 @@ test('Formfølgende skravering: mørke felt, prikker og graveringslinjer i et st
   const dark = (x, y) => 1 - img.data[(Math.min(H - 1, Math.floor(y / k)) * W + Math.min(W - 1, Math.floor(x / k))) * 4] / 255;
   const d = formDetails({ x: 0, y: 0, w: W * k, h: H * k }, dark);
   assert.equal(d.spots.length, 4);
-  assert.ok(d.dots.length > 60, `${d.dots.length} prikker`);
+  assert.ok(d.dots.length >= 50, `${d.dots.length} prikker`);
   // Feltene er borte i mørkheten som gir retning til linjene rundt
   assert.ok(d.dark(110 * k, 340 * k) < 0.2);
   // Linjene går langs x * 0,5 + y * 0,866 = konstant, altså -30 grader

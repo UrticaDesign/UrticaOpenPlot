@@ -60,6 +60,10 @@ export function formDetails(boundsMm, dark, { spots: wantSpots = true, dots: wan
         const i = cellAt(b.x, b.y);
         if (tone[i] < 0.42 || rel.data[i] < 0.2) continue;
         if (spots.some((s) => Math.hypot(s.x - b.x, s.y - b.y) < s.r + b.r * 0.5)) continue;
+        // Feltet skal være mørkt over det hele, ikke bare en liten prikk i midten
+        let sum = data[i];
+        for (let k = 0; k < 16; k++) sum += data[cellAt(b.x + Math.cos(k * 2.4) * b.r * 0.75, b.y + Math.sin(k * 2.4) * b.r * 0.75)];
+        if (sum / 17 < 0.42) continue;
         spots.push({ ...b, line: chaikin(simplify(b.line, 0.06), 2), tone: tone[i] });
       }
   }
