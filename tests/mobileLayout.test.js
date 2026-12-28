@@ -24,8 +24,16 @@ test('mobil: hver fane har en knapp', () => {
   assert.deepEqual([...html.matchAll(/data-go="(\w+)"/g)].map((m) => m[1]), Object.keys(PANEL_TABS));
 });
 
-test('mobil: knappene som er skjult i topplinjen, finnes i menyen «Last ned»', () => {
-  for (const k of ['svg', 'pdfSettings', 'png']) assert.match(html, new RegExp(`data-export="${k}"`));
+test('nedlasting: menyen begynner med SVG, PNG og «PDF med innstillinger»', () => {
+  const kinds = [...html.matchAll(/data-export="([\w-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(kinds.slice(0, 3), ['svg', 'png', 'pdfSettings']);
+});
+
+test('nedlasting: knappene står i topplinjen, og ingenting flytter dem derfra', () => {
+  const top = html.slice(html.indexOf('<header id="topbar">'), html.indexOf('</header>'));
+  for (const id of ['btn-svg', 'btn-png', 'btn-pdf', 'btn-export-more', 'export-menu', 'btn-share', 'btn-undo']) assert.ok(top.includes(`id="${id}"`), id);
+  const moves = read('core/mobileLayout.js').match(/const MOVES = \[[\s\S]*?\n\];/)[0];
+  assert.doesNotMatch(moves, /btn-(svg|png|pdf|export|share|undo|redo)|\.actions|history-actions|topbar/);
 });
 
 test('mobil og nettbrett: ingen del av panelet skjules av fanene, som er snarveier i panelets rekkefølge', () => {
