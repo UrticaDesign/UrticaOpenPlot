@@ -112,7 +112,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
-- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen.
+- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen. Ångra gäller allt du gör med teckningen, även bilden, rengöring, suddgummi, pensel, uppladdade filer och typsnitt.
 - [[⟲ Nullstill]] högst upp ställer tillbaka allt till början med ett tryck: form, ram, symmetri, effekter, lager och inställningarna för teckningen. Teckningen du har valt, bilden, papperet, platsen på kartan och pennan behålls. [[↶ Angre]] hämtar tillbaka allt.
 - [[⤢ Pass inn i margene]] under teckningen gör hela designen så stor den kan vara utan att något kapas vid marginalen. Är bilden förstorad eller flyttad läggs hela bilden på plats igen. [[↶ Angre]] hämtar tillbaka den gamla.
 
@@ -991,7 +991,7 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | Egna namn på kartan | 200 namn på högst 80 tecken | Använd korta namn så att de får plats. |
 | JEF-fil för broderi | 200 × 200 mm | Välj PES eller DST för större ramar. |
 | [[QR-kode (PNG)]] | Omkring 2300 tecken i länken | Använd [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. |
+| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. Stora bilder kan ge färre steg. |
 | [[Versjoner]] | 60 för varje design. Därefter tas den äldsta bort. | Exportera viktiga versioner som fil. |
 | Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil. Safari kan ta bort allt efter sju dagar utan användning. | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
 

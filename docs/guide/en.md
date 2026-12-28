@@ -112,7 +112,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
-- [[↶ Angre]] goes one step back, ↷ goes forward again.
+- [[↶ Angre]] goes one step back, ↷ goes forward again. Undo covers everything you do to the drawing, including the image, cleaning, the eraser, the brush, uploaded files and fonts.
 - [[⟲ Nullstill]] at the top sets everything back to the start with one press: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper, the place on the map and the pen are kept. [[↶ Angre]] brings everything back.
 - [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
@@ -991,7 +991,7 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
 | JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
 | [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. Large images may give fewer steps. |
 | [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
 | Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
 

@@ -112,7 +112,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
-- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor.
+- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor. Rückgängig gilt für alles, was du mit der Zeichnung machst, auch für Bild, Reinigung, Radierer, Pinsel, hochgeladene Dateien und Schriften.
 - [[⟲ Nullstill]] ganz oben setzt alles mit einem Druck auf den Anfang zurück: Form, Rahmen, Symmetrie, Effekte, Ebenen und die Einstellungen der Zeichnung. Die gewählte Zeichnung, das Bild, das Papier, der Ort auf der Karte und der Stift bleiben erhalten. [[↶ Angre]] holt alles zurück.
 - [[⤢ Pass inn i margene]] unter der Zeichnung macht das ganze Design so groß wie möglich, ohne dass am Rand etwas abgeschnitten wird. Ist das Bild vergrößert oder verschoben, wird das ganze Bild wieder an seinen Platz gesetzt. [[↶ Angre]] holt den alten Stand zurück.
 
@@ -991,7 +991,7 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | Eigene Namen auf der Karte | 200 Namen mit höchstens 80 Zeichen | Nimm kurze Namen, damit sie Platz haben. |
 | JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
 | [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. Große Bilder können weniger Schritte ergeben. |
 | [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
 | Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
 

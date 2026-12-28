@@ -112,7 +112,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 - Tryk på tallet for at skrive en værdi. Den må gerne ligge uden for skyderens område.
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].
-- [[↶ Angre]] går ét trin tilbage, ↷ går frem igen.
+- [[↶ Angre]] går ét trin tilbage, ↷ går frem igen. Fortryd gælder alt, du gør med tegningen, også billedet, rensning, viskelæder, pensel, uploadede filer og skrift.
 - [[⟲ Nullstill]] øverst sætter alt tilbage til start med ét tryk: form, ramme, symmetri, effekter, lag og indstillingerne for tegningen. Tegningen, du har valgt, billedet, papiret, stedet på kortet og pennen beholdes. [[↶ Angre]] henter alt tilbage.
 - [[⤢ Pass inn i margene]] under tegningen gør hele designet så stort, det kan være, uden at noget skæres af ved margenen. Er billedet forstørret eller flyttet, lægges hele billedet på plads igen. [[↶ Angre]] henter det gamle tilbage.
 
@@ -991,7 +991,7 @@ Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og 
 | Egne navne på kortet | 200 navne på højst 80 tegn | Brug korte navne, så de får plads. |
 | JEF-fil til broderi | 200 × 200 mm | Vælg PES eller DST til større rammer. |
 | [[QR-kode (PNG)]] | Omkring 2300 tegn i linket | Brug [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. |
+| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. Store billeder kan give færre trin. |
 | [[Versjoner]] | 60 for hvert design. Derefter slettes den ældste. | Eksportér vigtige versioner som fil. |
 | Lagerplads | Omkring 5 MB i alt til opsætninger, versioner, skrifter og håndskrift. Safari kan slette alt efter syv dage uden brug. | Bliver det fyldt, så slet gamle opsætninger og versioner, eller brug [[Eksporter som fil]]. |
 
