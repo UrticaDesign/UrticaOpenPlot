@@ -9416,4 +9416,5 @@ export const DA = [
 "Kuppelspind, sporet",
 "Henry C. McCook: «American Spiders and their Spinningwork», bind # (#), fig. #, kuppelspindet hos Mecynogea lemniscata. Fri til al brug. Skannet hos Internet Archive. Sporet streg for streg.",
 "GBIF: Mecynogea lemniscata, nutidens navn på den art, McCook kaldte Epeira basilica.",
+"Én figur fylder arket. Flere figurer lægges ud over klippen, sådan som de ligger på et ægte felt.",
 ];

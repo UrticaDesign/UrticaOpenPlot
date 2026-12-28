@@ -9416,4 +9416,5 @@ export const EN = [
 "Dome web, traced",
 "Henry C. McCook: «American Spiders and their Spinningwork», volume # (#), fig. #, the dome web of the basilica orbweaver. Public domain. Scanned at the Internet Archive. Traced stroke for stroke.",
 "GBIF: Mecynogea lemniscata, today's name for the species McCook called Epeira basilica.",
+"One figure fills the sheet. Several figures are spread over the rock, the way they lie on a real panel.",
 ];

@@ -44,23 +44,23 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Tegneby i Tanum, sporet', params: { figure: 'tegneby', detail: '2' } },
-    { name: 'Skip, hjul og føtter', params: { figure: 'farmers' } },
+    { name: 'Skip, hjul og føtter', params: { figure: 'farmers', count: 19 } },
     { name: 'Elg, rein og bjørn', params: { figure: 'hunters', count: 14 } },
     { name: 'Ett stort skip', params: { figure: 'ship', count: 1 } },
-    { name: 'Én strek per fure', params: { figure: 'farmers', look: 'line', detail: '2' } },
+    { name: 'Én strek per fure', params: { figure: 'farmers', count: 19, look: 'line', detail: '2' } },
     { name: 'Fantasi med spiraler', params: { figure: 'farmers', fantasy: 80, count: 12 } },
     { name: 'Eget foto av en helleristning', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Figurene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Helleristninger er fredet, med fem meter rundt. Ikke gå på dem, og ikke bruk kritt, maling eller papir på dem. Ta bildet fra siden av feltet i lavt lys, morgen eller kveld.' },
-    { key: 'figure', label: 'Motiv', type: 'select', options: [...Object.keys(ROCK_PLATES), 'farmers', 'hunters', 'all', ...FARMERS, ...HUNTERS], labels: LABELS, default: 'tegneby', showIf: isShaped, help: 'Feltet på Tegneby er sporet kant for kant etter en gammel avtegning av det ekte berget. De andre figurene er tegnet for programmet ut fra beskrivelser, og ikke etter bestemte felt. Hjul med eiker er vanlige i bronsealderen, men lignende tegn har vært misbrukt i nyere tid. Ringer eller spiral er et trygt bytte.' },
+    { key: 'figure', label: 'Motiv', type: 'select', options: [...Object.keys(ROCK_PLATES), 'farmers', 'hunters', 'all', ...FARMERS, ...HUNTERS], labels: LABELS, default: 'tegneby', onPick: { farmers: { count: { min: 12 } }, hunters: { count: { min: 12 } }, all: { count: { min: 16 } } }, showIf: isShaped, help: 'Feltet på Tegneby er sporet kant for kant etter en gammel avtegning av det ekte berget. De andre figurene er tegnet for programmet ut fra beskrivelser, og ikke etter bestemte felt. Hjul med eiker er vanlige i bronsealderen, men lignende tegn har vært misbrukt i nyere tid. Ringer eller spiral er et trygt bytte.' },
     { key: 'look', label: 'Slik er de laget', type: 'select', options: Object.keys(LOOKS), labels: LOOKS, default: 'peck', showIf: isShaped, noRandom: true },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare figurene', 2: 'Nivå 2: også hakk', 3: 'Nivå 3: også sprekker i berget', 4: 'Nivå 4: også striper etter isen' }, default: '3', noRandom: true,
       help: 'Nivå 1 passer til tykk tusj. Nivå 4 passer til en tynn penn og et stort ark. Det sporede feltet på Tegneby får sprekker i berget først på nivå 4, fordi avtegningen ikke viser dem.',
     },
-    { key: 'count', label: 'Antall figurer', type: 'range', min: 1, max: 60, step: 1, default: 19, showIf: built },
+    { key: 'count', label: 'Antall figurer', type: 'range', min: 1, max: 60, step: 1, default: 1, showIf: built, help: 'Én figur fyller arket. Flere figurer legges utover berget, slik de ligger på et ekte felt.' },
     { key: 'rockVariation', label: 'Variant av berget', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: isShaped },
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: built },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: ROCK_FANTASIES, labels: FORMS, default: 'curls', showIf: (p) => built(p) && p.fantasy > 0 },

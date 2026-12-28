@@ -9416,4 +9416,5 @@ export const SV = [
 "Kupolnät, kalkerat",
 "Henry C. McCook: ”American Spiders and their Spinningwork”, band # (#), fig. #, kupolnätet hos Mecynogea lemniscata. Fri att använda. Skannad hos Internet Archive. Kalkerad streck för streck.",
 "GBIF: Mecynogea lemniscata, dagens namn på arten som McCook kallade Epeira basilica.",
+"En figur fyller arket. Flera figurer läggs ut över hällen, så som de ligger på en riktig häll.",
 ];

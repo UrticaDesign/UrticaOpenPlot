@@ -9417,4 +9417,5 @@ export const KEYS = [
 "Kuppelnett, sporet",
 "Henry C. McCook: «American Spiders and their Spinningwork», bind # (#), fig. #, kuppelnettet til Mecynogea lemniscata. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.",
 "GBIF: Mecynogea lemniscata, dagens navn på arten McCook kalte Epeira basilica.",
+"Én figur fyller arket. Flere figurer legges utover berget, slik de ligger på et ekte felt.",
 ];

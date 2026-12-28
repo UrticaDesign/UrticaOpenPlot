@@ -9416,4 +9416,5 @@ export const DE = [
 "Kuppelnetz, nachgezeichnet",
 "Henry C. McCook: „American Spiders and their Spinningwork“, Band # (#), Abb. #, das Kuppelnetz von Mecynogea lemniscata. Gemeinfrei. Gescannt beim Internet Archive. Strich für Strich nachgezeichnet.",
 "GBIF: Mecynogea lemniscata, heutiger Name der Art, die McCook Epeira basilica nannte.",
+"Eine Figur füllt das Blatt. Mehrere Figuren werden über den Fels verteilt, so wie sie auf einem echten Feld liegen.",
 ];
