@@ -820,6 +820,8 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
     const scaleK = (ep.designScalePct ?? 100) / 100;
     const recompute = scaleK < 0.999 && ep.designRecompute !== false;
     const eb = recompute ? designBounds(boundsMm, ep) : boundsMm;
+    // Bildet krympes med designet. Ellers ville bare midten av det blitt med (Urtica 28. des.)
+    const photo = needsImage(entry) ? (recompute ? imageSampler?.within(eb) ?? null : imageSampler) : null;
     const raw = entry.generator.generate({
       widthMm: paper.widthMm,
       heightMm: paper.heightMm,
@@ -828,8 +830,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       params: { ...entry.params, layerCount, ...(shadeMore && { shadeMore }) },
       rng: k === 0 ? rng : createRng(hashSeed(seed, 1000 + k)),
       noise,
-      // Bildet krympes med designet. Ellers ville bare midten av det blitt med (Urtica 28. des.)
-      imageSampler: needsImage(entry) ? (recompute ? imageSampler?.within(eb) ?? null : imageSampler) : null,
+      imageSampler: photo,
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
       audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
