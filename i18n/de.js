@@ -9719,4 +9719,12 @@ export const DE = [
 "Store norske leksikon: stornesle und smånesle. Fakten: Die Große Brennnessel ist mehrjährig mit männlichen und weiblichen Blüten auf getrennten Pflanzen, die Kleine Brennnessel ist einjährig mit beiden auf derselben Pflanze.",
 "GBIF: Urtica dioica und Urtica urens sind heute gültige Namen. Für die dänischen, schwedischen, deutschen und englischen Namen verwendet (dänische Artenliste, Dyntaxa, Rote Liste # und UK Species Inventory).",
 "Walter Hood Fitch (#–#) und Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), Figur #: Spross der Kleinen Brennnessel (Urtica urens) mit vergrößerten Blüten. Beide Zeichner starben vor über # Jahren, die Zeichnungen sind also gemeinfrei. Der Scan stammt vom New York Botanical Garden.",
+"Wähle ein fertiges Gebiet, dann kommen Straßen, Wasser, Natur und Ortsnamen mit. Einen anderen Ort findest du mit dem Suchfeld unter „Gebiet“. Unter „Andere Orte“ kannst du deine eigene Kartendatei hochladen.",
+"Andere Orte: abrufen oder hochladen",
+"#. Gib den Namen des Ortes in das Suchfeld unter „Gebiet“ ein, drücke auf Suchen und wähle einen Treffer. #. Warte einige Sekunden, während Höhendaten, Straßen, Gewässer, Natur und Namen von selbst geholt werden. #. Passe den Radius an. Du brauchst kein Konto, aber das Gerät muss online sein.",
+"Nach einem anderen Ort suchen",
+"Stadt, Insel, Berg oder Adresse",
+"🔒 Die Suche umfasst Norwegen, Schweden und Dänemark. Das Suchwort wird an OpenStreetMap gesendet.",
+"Ort auswählen:",
+"Der Text unter der Karte ist aus, weil das Werkzeug ihn selbst schreibt",
 ];

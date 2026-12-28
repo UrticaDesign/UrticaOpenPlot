@@ -9719,4 +9719,12 @@ export const DA = [
 "Store norske leksikon: stornesle og smånesle. Fakta: stor nælde er flerårig med han- og hunblomster på hver sin plante, liden nælde er etårig med begge på samme plante.",
 "GBIF: Urtica dioica og Urtica urens er gyldige navne i dag. Brugt til de danske, svenske, tyske og engelske navne (Danmarks artsliste, Dyntaxa, Rote Liste # og UK Species Inventory).",
 "Walter Hood Fitch (#–#) og Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), figur #: skud af liden nælde (Urtica urens) med blomster forstørret. Begge tegnere døde for over # år siden, så tegningerne er fri for ophavsret. Skanningen er fra New York Botanical Garden.",
+"Vælg et færdigt område, så følger veje, vand, natur og stednavne med. Et andet sted finder du med søgefeltet under «Område». Under «Andre steder» kan du uploade din egen kortfil.",
+"Andre steder: hent eller upload",
+"#. Skriv navnet på stedet i søgefeltet under «Område», tryk på Søg, og vælg et resultat. #. Vent nogle sekunder, mens højdedata, veje, vand, natur og navne hentes af sig selv. #. Juster radius. Du behøver ingen konto, men maskinen skal være på nettet.",
+"Søg efter et andet sted",
+"By, ø, bakke eller adresse",
+"🔒 Søgningen dækker Norge, Sverige og Danmark. Søgeordet sendes til OpenStreetMap.",
+"Vælg stedet:",
+"Teksten under kortet er slået fra, fordi værktøjet selv skriver den",
 ];

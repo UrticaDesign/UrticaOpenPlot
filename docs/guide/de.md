@@ -404,7 +404,7 @@ Der Wald wird mit kleinen Bäumen gezeigt. Soll er weiß sein, wie auf üblichen
 Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. Du brauchst kein Konto, aber das Gerät muss online sein. So geht es mit Råbjerg Mile, der großen Wanderdüne in Nordjütland:
 
 1. Wähle den Bereich [[Kart og landskap]] und die Zeichnung [[gen:topoContours]].
-2. Öffne [[Andre steder: søk, hent eller last opp]] im Abschnitt [[Kart]].
+2. Suche das Suchfeld [[Søk etter et annet sted]] im Abschnitt [[Kart]], direkt unter [[Område]].
 3. Gib `Råbjerg Mile` in das Suchfeld ein, drücke auf [[Søk]] und wähle den Treffer in der Liste.
 4. Warte einige Sekunden. Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen werden von selbst geholt.
 5. Passe [[Radius (km)]] an, bis der Ort das Blatt füllt. Gehst du weit über das Geholte hinaus, werden neue Daten von selbst geholt.

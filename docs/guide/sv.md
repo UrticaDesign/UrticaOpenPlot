@@ -404,7 +404,7 @@ Skogen visas med små träd. Vill du ha den vit, som på vanliga orienteringskar
 Du kan göra en karta över vilken plats som helst i Norge, Sverige och Danmark. Du behöver inget konto, men datorn måste vara på nätet. Så gör du med Råbjerg Mile, den stora vandrande dynen på norra Jylland:
 
 1. Välj området [[Kart og landskap]] och teckningen [[gen:topoContours]].
-2. Öppna [[Andre steder: søk, hent eller last opp]] i sektionen [[Kart]].
+2. Hitta sökfältet [[Søk etter et annet sted]] i sektionen [[Kart]], direkt under [[Område]].
 3. Skriv `Råbjerg Mile` i sökfältet, tryck på [[Søk]] och välj träffen i listan.
 4. Vänta några sekunder. Höjddata, vägar, vatten, byggnader, natur och ortnamn hämtas av sig själva.
 5. Justera [[Radius (km)]] tills platsen fyller arket. Går du långt utanför det som är hämtat hämtas nya data av sig själva.

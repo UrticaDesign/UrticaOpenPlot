@@ -404,7 +404,7 @@ The forest is shown with small trees. If you want it white, as on ordinary orien
 You can make a map of any place in Norway, Sweden and Denmark. You need no account, but the computer must be online. This is how to do it with Råbjerg Mile, the large moving dune in northern Jutland:
 
 1. Choose the area [[Kart og landskap]] and the drawing [[gen:topoContours]].
-2. Open [[Andre steder: søk, hent eller last opp]] in the [[Kart]] section.
+2. Find the search box [[Søk etter et annet sted]] in the [[Kart]] section, right below [[Område]].
 3. Type `Råbjerg Mile` in the search box, press [[Søk]] and choose the result in the list.
 4. Wait a few seconds. Elevation data, roads, water, buildings, nature and place names are fetched automatically.
 5. Adjust [[Radius (km)]] until the place fills the sheet. If you go far outside what has been fetched, new data is fetched automatically.

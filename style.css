@@ -379,7 +379,12 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 #map-section .preset-row input[type='search'] { width: 100%; min-width: 0; }
 #map-section .preset-row .link { align-self: center; }
 .map-results { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
-.map-results button { text-align: left; }
+.map-results button { text-align: left; width: 100%; }
+.map-results p { margin: 0; }
+.map-search-box { margin-bottom: 10px; }
+.map-search-box > label { display: block; margin-bottom: 4px; }
+.map-search-box .preset-row { margin-bottom: 4px; }
+.map-search-box .privacy-note { margin: 0; }
 #map-status.warn { color: var(--accent); }
 #map-text .field:has(input[type="text"]) { display: block; }
 #map-text .field input[type="text"] { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }

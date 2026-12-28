@@ -404,7 +404,7 @@ Skogen vises med små trær. Vil du ha den hvit, slik den er på vanlige oriente
 Du kan lage kart over hvilket som helst sted i Norge, Sverige og Danmark. Du trenger ingen konto, men maskinen må være på nett. Slik gjør du det med Råbjerg Mile, den store vandreklitten i Nordjylland:
 
 1. Velg området [[Kart og landskap]] og tegningen [[gen:topoContours]].
-2. Åpne [[Andre steder: søk, hent eller last opp]] i seksjonen [[Kart]].
+2. Finn søkefeltet [[Søk etter et annet sted]] i seksjonen [[Kart]], rett under [[Område]].
 3. Skriv `Råbjerg Mile` i søkefeltet, trykk [[Søk]] og velg treffet i listen.
 4. Vent noen sekunder. Høydedata, veier, vann, bygninger, natur og stedsnavn hentes av seg selv.
 5. Juster [[Radius (km)]] til stedet fyller arket. Går du mye utenfor det som er hentet, hentes nye data av seg selv.

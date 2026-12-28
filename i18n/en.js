@@ -9719,4 +9719,12 @@ export const EN = [
 "Store norske leksikon: stornesle and smånesle. Fact: common nettle is perennial with male and female flowers on separate plants, small nettle is annual with both on the same plant.",
 "GBIF: Urtica dioica and Urtica urens are accepted names today. Used for the Danish, Swedish, German and English names (the Danish checklist, Dyntaxa, Rote Liste # and UK Species Inventory).",
 "Walter Hood Fitch (#–#) and Worthington George Smith (#–#): “Illustrations of the British Flora” (London: L. Reeve, #), figure #: shoot of small nettle (Urtica urens) with flowers enlarged. Both artists died more than # years ago, so the drawings are out of copyright. The scan is from the New York Botanical Garden.",
+"Choose a ready-made area, and roads, water, nature and place names come with it. Find another place with the search box below “Area”. Under “Other places” you can upload your own map file.",
+"Other places: fetch or upload",
+"#. Type the name of the place in the search box below “Area”, press Search and choose a result. #. Wait a few seconds while elevation data, roads, water, nature and names are fetched automatically. #. Adjust the radius. No account is needed, but the computer must be online.",
+"Search for another place",
+"Town, island, mountain or address",
+"🔒 The search covers Norway, Sweden and Denmark. The search word is sent to OpenStreetMap.",
+"Choose the place:",
+"The text below the map is off because the tool writes it itself",
 ];

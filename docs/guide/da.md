@@ -404,7 +404,7 @@ Skoven vises med små træer. Vil du have den hvid, som på almindelige orienter
 Du kan lave kort over et hvilket som helst sted i Norge, Sverige og Danmark. Du behøver ingen konto, men maskinen skal være på nettet. Sådan gør du med Råbjerg Mile, den store vandreklit i Nordjylland:
 
 1. Vælg området [[Kart og landskap]] og tegningen [[gen:topoContours]].
-2. Åbn [[Andre steder: søk, hent eller last opp]] i sektionen [[Kart]].
+2. Find søgefeltet [[Søk etter et annet sted]] i sektionen [[Kart]], lige under [[Område]].
 3. Skriv `Råbjerg Mile` i søgefeltet, tryk på [[Søk]], og vælg resultatet på listen.
 4. Vent nogle sekunder. Højdedata, veje, vand, bygninger, natur og stednavne hentes af sig selv.
 5. Juster [[Radius (km)]], til stedet fylder arket. Går du langt uden for det, der er hentet, hentes nye data af sig selv.
