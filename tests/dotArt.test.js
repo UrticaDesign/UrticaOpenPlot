@@ -49,7 +49,7 @@ test('korte overlappende streker: tettest der bildet er mørkt, alle retninger',
 });
 
 test('temaer dekker alle grupper nøyaktig én gang', () => {
-  const inThemes = THEMES.flatMap(([, gs]) => gs);
+  const inThemes = THEMES.flatMap(([, gs]) => gs.flatMap((e) => (Array.isArray(e) ? e[1] : [e])));
   assert.deepEqual([...inThemes].sort(), GROUPS.map(([n]) => n).sort());
   assert.equal(new Set(inThemes).size, inThemes.length);
   const ids = GROUPS.flatMap(([, ids]) => ids);
