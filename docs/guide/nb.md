@@ -50,7 +50,7 @@ Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstil
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. Under [[Sist brukt]] tar ✕ bort én tegning og [[Fjern alle]] tømmer listen. [[Angre]] henter den tilbake. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
@@ -148,7 +148,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 ### Tips til noen algoritmer {#tips}
 
 - **[[gen:celticKnot]]:** Velg en [[Stil]] først. Trykk [[✂ Endre knuten]] under tegningen, og trykk på et kryss for å gjøre det til en vending. Trykk en gang til for å angre.
-- **[[gen:noodles]]:** Velg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer hvor store båndene blir, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Velg en form under [[Form]], så holder båndene seg inne i den.
+- **[[gen:noodles]]:** Velg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer hvor store båndene blir, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Velg en form under [[Form]], så holder båndene seg inne i den. [[Antall linjer inni båndene]] fyller dem med linjer langs båndet, og [[Avstand fra kanten til det som er inni (mm)]] holder linjer, mønster og fyll unna kanten. [[Støy i kantene (%)]] gjør båndene ujevne. Resten av valgene ligger i grupper som åpnes med et trykk.
 - **[[gen:maze]]:** Velg [[Sekskantede ruter]] eller [[Trekantede ruter]] under [[Form]] i panelet for labyrinten. Er en form som hjerte eller sirkel valgt for hele tegningen, bygges labyrinten inne i den. [[Tegn løsningen på eget lag]] viser veien i en egen farge.
 - **[[gen:spaceFilling]]:** Start med få nivåer. Hvert nivå gjør linjen mye lengre.
 - **[[gen:wood]]:** Velg [[Treslag]] og [[Detaljgrad]] først. Med [[Kreativt: fyll valgte deler med mønster]] kan du fylle for eksempel bare kjerneveden. Øk [[Minste avstand mellom linjene (mm)]] hvis blekket flyter sammen. Med [[Snitt]] velger du endeved eller planke. I en planke styrer [[Lengde på buene]] og [[Avstand fra margen]] katedralmønsteret, og årringene bøyer seg rundt kvistene. [[Stående årringer (skåret gjennom margen)]] gir rette linjer, og i eik og bøk vises speil. Under [[Tørkesprekker]] kan du la årringene brytes, og [[Etikett med latinsk navn og antall årringer]] skriver navnet nederst på arket.
@@ -173,7 +173,7 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 - **[[gen:lichen]]:** Under [[Slags lav]] velger du kartlav, ringlav eller bladlav. [[Hvor mye av steinen som er dekket (%)]] bestemmer om flekkene vokser sammen til et kart. [[Bredde på den svarte kanten (mm)]] gjør grensene tykkere. Lukkede flekker kan fylles med [[Fyll]].
 - **[[gen:shells]]:** Velg [[Slags skjell]], eller ulike skjell på samme ark. [[Tegnemåte]] velger mellom naturtro skjell, med korte streker etter lys og farge, og enkle, rene linjer. [[Alder (%)]], [[Bredde (%)]] og [[Slitt av havet (%)]] gir naturlige forskjeller, og [[Slags fantasi]] gir pigger, løse spiraler og krusete kanter. Med [[Skyggelegging]] kan du dra lyskilden dit du vil: trykk «☀ Lys» på tegningen. [[Plassering]] legger dem på rekke eller strødd utover som på en strand. [[Antall vekstlinjer]] gir lys eller mørk tone. Egne foto virker best med ett skjell mot rolig bakgrunn.
 - **[[gen:suminagashi]]:** Velg hvor mange [[Steder det dryppes blekk]] og [[Blekkringer på hvert sted]]. [[Pust over vannet (%)]] bøyer ringene, og [[Drag gjennom ringene]] trekker dem ut som med et hårstrå eller en vifte. Ringene krysser aldri hverandre. Velg foto under [[Ringene viser]], så blir det flere streker der bildet er mørkt.
-- **[[gen:marbling]]:** Velg et navngitt mønster under [[Mønster]], for eksempel nonpareil, påfugl eller snirkler. [[Størrelse på dråpene (mm)]] og [[Avstand mellom tennene i kammen (mm)]] gir grove eller fine mønstre, og [[Hvor langt kammen drar fargen (%)]] gjør buene dypere. Hver farge får sitt eget lag. Under [[Mønsteret kommer fra]] kan mønsteret leses fra et foto av marmorert papir, eller et eget foto tegnes med linjene.
+- **[[gen:marbling]]:** Velg et navngitt mønster under [[Mønster]], for eksempel nonpareil, påfugl eller snirkler. [[Størrelse på dråpene (mm)]] og [[Avstand mellom tennene i kammen (mm)]] gir grove eller fine mønstre, og [[Hvor langt kammen drar fargen (%)]] gjør buene dypere. Hver farge får sitt eget lag. Under [[Mønsteret kommer fra]] kan mønsteret leses fra et foto av marmorert papir, eller et eget foto tegnes med linjene. [[Antall linjer i hver dråpe]] gir flere linjer og mørkere farge. Under [[Linjene i dråpene]] kan linjene få luft mot kanten, ulikt antall og støy.
 - **[[gen:graining]]:** Velg [[Treslag eller pynt]] og hva [[Ådringen ligger på]], for eksempel en dør, en kommode eller speilstilt finér. [[Avstand mellom årene (mm)]] gir grov eller fin ådring, og [[Slitt kam (%)]] gir små opphold i strekene. Under [[Ådringen kommer fra]] kan årene leses fra et foto av en ådret flate, eller et eget foto tegnes med årene.
 - **[[gen:paintedMarble]]:** Velg [[Slags marmor]] og hva [[Marmoren er malt på]], for eksempel søyler, et rutete gulv eller en bordplate. [[Den andre marmoren]] brukes i sokler, rammer og annenhver flis. [[Slør i bunnen (%)]] gjør bunnen lysere eller mørkere. Under [[Marmoren kommer fra]] kan årene leses fra et foto av marmor, eller et eget foto tegnes i marmoren.
 - **[[gen:crazing]]:** Under [[Slags]] velger du glasur med store og små sprekker, raku, snøflak eller batikk. Glasuren legges på et fat, en skål, en krukke, en vase eller hele arket med [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] og [[Fine sprekker mellom de store (%)]] bestemmer hvor tett det blir. I batikk velger du [[Figurer på stoffet]], og [[Krøllet i én retning (%)]] legger sprekkene på langs av krøllene. Under [[Sprekkene kommer fra]] kan sprekkene leses fra et foto.
@@ -413,7 +413,7 @@ Skogen vises med små trær. Vil du ha den hvit, slik den er på vanlige oriente
 Du kan lage kart over hvilket som helst sted i Norge, Sverige og Danmark. Du trenger ingen konto, men maskinen må være på nett. Slik gjør du det med Råbjerg Mile, den store vandreklitten i Nordjylland:
 
 1. Velg området [[Kart og landskap]] og tegningen [[gen:topoContours]].
-2. Åpne [[Andre steder: søk, hent eller last opp]] i seksjonen [[Kart]].
+2. Finn søkefeltet [[Søk etter et annet sted]] i seksjonen [[Kart]], rett under [[Område]].
 3. Skriv `Råbjerg Mile` i søkefeltet, trykk [[Søk]] og velg treffet i listen.
 4. Vent noen sekunder. Høydedata, veier, vann, bygninger, natur og stedsnavn hentes av seg selv.
 5. Juster [[Radius (km)]] til stedet fyller arket. Går du mye utenfor det som er hentet, hentes nye data av seg selv.
@@ -546,6 +546,10 @@ Lyd kan også lage bølger i strekene til andre algoritmer. Velg typen lyd under
 ### Skriv med morse {#morse}
 
 Velg [[gen:morseCode]] og skriv teksten. Den kan stå i rader, ringer eller en spiral. Med [[🎤 Snakk inn]] kan du si teksten i stedet, i nettlesere som støtter det. Da sendes lyden til leverandøren av nettleseren for å tolkes. På iPad og iPhone åpner knappen tastaturet: trykk på mikrofonen der og snakk.
+
+[[Avstand mellom prikker og streker (× prikk)]] gir koden mer eller mindre luft. Avstanden mellom bokstaver og ord følger med, så den fortsatt kan leses.
+
+Med [[🎵 Last inn lydfil]] tegnes en lyd i stedet for en tekst, høyst de første 2 minuttene. Morsepip leses som bokstaver, og det som ble lest, står under [[Lyd]]. Tale og musikk kan ikke leses som ord. De blir en rytme der korte lyder er prikker og lange lyder er streker. Lyden blir i nettleseren.
 
 ## Tekst, håndskrift og brev {#tekst}
 
@@ -713,6 +717,8 @@ Opptil tre forstyrrelser kan legges oppå hverandre. De kan begrenses til en del
 
 Fyllet får sitt eget lag. Går det tregt, øk [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] er standardfyllet. Strøkene er sporet fra gamle tegnebøker, og rett under fyllet velger du mellom tolv slag [[Strøkene]]. Under [[Endre strøkene]] bestemmer du lengde, trykk og hvor ujevn hånden er, og [[Variant av strøkene]] tegner det samme fyllet med andre strøk. Vil du ha rette linjer, velg [[Parallelle linjer]]. Oppsett og lenker du har fra før, beholder fyllet sitt.
+
 I [[gen:celticKnot]] kan du velge [[Inni båndet]], [[Rommene mellom båndene]] eller begge. De viktigste valgene står også i panelet for knuten. Det er samme fyll begge steder, så en endring det ene stedet vises det andre.
 
 Mønstre med eget fyll virker på samme måte, for eksempel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] og [[gen:lowPoly]]. Slå på fyllet i panelet for mønsteret, og trykk [[Flere valg for fyllet]] for å gi det luft mot kanten, varierende tetthet eller fylle bare noen av feltene. Da står [[Hva fylles]] på [[Mønsterets egne felt (fliser, ruter, celler …)]].
@@ -792,11 +798,28 @@ Du kan velge fargenøkkel i [[gen:paintByNumber]] ut fra små bilder av tegninge
 Under [[Plotter-optimalisering]] er det viktigste slått på fra start: doble linjer fjernes, linjer som møtes slås sammen, og rekkefølgen blir kortest mulig. La det stå på. Tar plottet fortsatt lang tid, prøv dette:
 
 - Velg færre linjer eller større avstand i algoritmen.
-- Sett [[Linjer som henger sammen]] til ett strøk, så pennen løftes sjeldnere.
+- La [[Linjer som henger sammen]] stå på [[Lange linjer med færrest løft]], så pennen løftes sjeldnere. Se [Lange linjer og flere ganger](#langelinjer).
 - Velg den grundige utgaven av [[Sortering]].
 - Del et langt plott i flere filer med [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] påvirker bare den beregnede tiden, ikke farten på plotteren. Sett den likt det du bruker, så stemmer tiden bedre.
+
+### Lange linjer og flere ganger {#langelinjer}
+
+Strekene i designet beholdes slik de er, men de som berører hverandre, tegnes som lange linjer. For å slippe løft kan pennen gå over strekene flere ganger. Da tegnes alle strekene i designet like mange ganger, så ingen blir mørkere enn de andre.
+
+Velg antallet i [[Hvor mange ganger hver strek tegnes]] under [[Penner og lag]]:
+
+| Valg | Slik blir det |
+|---|---|
+| [[Automatisk]] | To ganger når det ikke tar lengre tid, ellers én gang |
+| [[Én gang]] | Lysest strek og minst blekk |
+| [[To ganger]] | Ingen løft inne i det som henger sammen, og mørkere strek |
+| [[Fire ganger]] | Som to ganger, og enda mørkere. Et sted å begynne med [[Evighetsblyant (metallspiss)]] |
+
+Med tre eller fem ganger må pennen løftes der strekene ender, like ofte som med én gang. Under [[Plotter-optimalisering]] står det hvor mange ganger strekene tegnes nå, og hvor mange løft det blir.
+
+> Flere ganger gir mer blekk. Velg [[Én gang]] når papiret er tynt eller tegningen er svært tett.
 
 ### Tegn alt som én lang linje {#enlinje}
 

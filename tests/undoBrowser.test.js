@@ -35,11 +35,15 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
       }, id);
       await settled();
     };
-    // Ferdig regnet ut, og endringen er tatt vare på
+    // Ferdig regnet ut, og endringen er tatt vare på. På en travel maskin kan utregningen starte sent, så det må være rolig hele ventetiden.
     const settled = async () => {
       await page.waitForTimeout(250);
-      await page.waitForFunction(() => document.getElementById('busy').hidden && window.penplotter.result, null, { timeout: 60000 });
-      await page.waitForTimeout(700);
+      await page.evaluate(() => { window.quietSince = 0; });
+      await page.waitForFunction(() => {
+        const quiet = document.getElementById('busy').hidden && window.penplotter.result;
+        window.quietSince = quiet ? window.quietSince || performance.now() : 0;
+        return quiet && performance.now() - window.quietSince > 900;
+      }, null, { timeout: 60000 });
     };
     const press = (id) => page.evaluate((b) => document.getElementById(b).click(), id);
     const lines = () => page.evaluate(() => {
@@ -180,6 +184,31 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
     await roundTrip('Nytt bilde', () => page.setInputFiles('#image-input', png), async () => `${await text('image-name')} ${await lines()}`);
     await roundTrip('Fjern bildet', () => press('btn-image-remove'), () => text('image-name'));
     await roundTrip('Lås på en innstilling', () => page.evaluate(() => document.querySelector('#gen-params .lock-btn').click()), () => page.$eval('#gen-params .lock-btn', (b) => b.textContent));
+
+    const recent = () => page.evaluate(() => localStorage.getItem('penplotter-generator:recent-generators:v1'));
+    await open('truchet');
+    await open('halftone');
+    await roundTrip('Fjern én fra «Sist brukt»', async () => {
+      await page.click('#btn-home');
+      await page.click('[data-drop="truchet"]');
+      await page.click('#btn-algo-close');
+    }, recent);
+    await roundTrip('Fjern alle i «Sist brukt»', async () => {
+      await page.click('#btn-home');
+      await page.click('.recent-clear');
+      await page.click('#btn-algo-close');
+    }, recent);
+    await t.test('Angre rett ved listen', async () => {
+      const before = await recent();
+      await page.click('#btn-home');
+      await page.click('.recent-clear');
+      assert.equal(await recent(), '[]');
+      await page.click('.recent-undo');
+      assert.equal(await recent(), before);
+      assert.ok(await page.$('[data-drop="truchet"]'), 'listen er tegnet på nytt');
+      await page.click('#btn-algo-close');
+      await settled();
+    });
 
     await open('vectorImport');
     const svg = { name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100mm" height="100mm"><path d="M10 10L90 20L50 90Z" fill="none" stroke="#000"/></svg>') };

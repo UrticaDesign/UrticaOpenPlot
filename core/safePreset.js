@@ -9,7 +9,9 @@ import { MAP_SECTION, splitScaleMode } from './mapContext.js';
 import { LAYER_FILL_DEFS } from './layerFill.js';
 import { SHAPES } from './shapes.js';
 import { cleanWidth } from './penInfo.js';
+import { oldStrokes } from './penTypes.js';
 import { HAND_STYLES } from './handDrawn.js';
+import { withOldFill } from './oldFill.js';
 import { haloOf } from './halo.js';
 import { mapPlaceOf } from './mapAreas.js';
 
@@ -132,7 +134,7 @@ const OLD_KNOT_DEFS = [
 
 function cleanParams(gen, params) {
   const { meta } = gen;
-  const own = isObject(params) ? params : {};
+  const own = withOldFill(meta.id, isObject(params) ? params : {});
   const values = knownPlaces({ ...(gen.upgradeParams ? gen.upgradeParams(own) : own) }, meta.params);
   const out = cleanValues(meta.id === 'celticKnot' ? [...meta.params, ...OLD_KNOT_DEFS] : meta.params, values);
   if (isObject(values.layerFills)) {
@@ -167,7 +169,7 @@ export function cleanSetup(preset, getGenerator) {
   const known = (id) => typeof id === 'string' && getGenerator(id).meta.id === id;
   const at = movedDesign(preset);
   if (!known(at?.generatorId)) throw new Error(`Ukjent algoritme: ${String(at?.generatorId).slice(0, 60)}`);
-  const g = isObject(preset.globals) ? knownPlaces(splitScaleMode({ ...preset.globals }), MAP_SECTION.params) : {};
+  const g = isObject(preset.globals) ? knownPlaces(splitScaleMode(oldStrokes({ ...preset.globals })), MAP_SECTION.params) : {};
   const globals = cleanValues(GLOBAL_DEFS, g);
   for (const [key, clean] of Object.entries(EXTRA_GLOBALS)) {
     const v = Object.hasOwn(g, key) ? clean(g[key]) : undefined;
