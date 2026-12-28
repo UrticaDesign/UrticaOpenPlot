@@ -6,7 +6,7 @@ Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapi
 
 ## Mach deine erste Zeichnung {#start}
 
-1. Öffne [urticadesign.github.io/UrticaOpenPlot](https://urticadesign.github.io/UrticaOpenPlot/).
+1. Öffne [urticadesign.github.io/Urtica_OpenPlot](https://urticadesign.github.io/Urtica_OpenPlot/).
 2. Wähle oben im Menü 🌐 die Sprache.
 3. Beim ersten Mal fragt das Programm, was du zeichnen willst. Tippe auf einen Bereich, zum Beispiel [[Geometriske mønstre]], und dann auf ein Bild. Später kommst du mit dem grünen Knopf [[Velg hva du vil tegne]] dorthin. [[gen:mathCurves]] ist ein guter Anfang.
 4. Drücke einige Male auf [[🎲 Tilfeldig design]], bis dir etwas gefällt.

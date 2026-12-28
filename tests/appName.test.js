@@ -24,7 +24,9 @@ test('de gamle navnene står ikke igjen noe sted', () => {
     assert.doesNotMatch(f, /urtica[ _-]openplot/i);
     // Offline-filen er stor og bygges av de andre filene
     if (f.startsWith('offline/')) continue;
-    assert.doesNotMatch(read(f), /urtica[ _]openplot|urtica\\nopenplot|\bapp: ?['"]penplotter|svg-generator['"]/i, f);
+    // Repoet og nettadressen får nytt navn til slutt, i et eget trinn
+    const text = read(f).replace(/(UrticaDesign\/|github\.io\/|cd |klone av |\(\?:)Urtica_OpenPlot/g, '');
+    assert.doesNotMatch(text, /urtica[ _]openplot|urtica\\nopenplot|\bapp: ?['"]penplotter|svg-generator['"]/i, f);
   }
 });
 

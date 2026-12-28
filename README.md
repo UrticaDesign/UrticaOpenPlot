@@ -59,7 +59,7 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 ## Bruk på nett
 
 Programmet er en vanlig nettside og ligger på
-<https://urticadesign.github.io/UrticaOpenPlot/>.
+<https://urticadesign.github.io/Urtica_OpenPlot/>.
 
 ### Installer som app
 
@@ -111,8 +111,8 @@ Koden har ingen byggesteg: bare HTML, CSS og ES-moduler. Den må serveres over H
 ES-moduler ikke lastes fra `file://` (offline-filen over er unntaket).
 
 ```bash
-git clone https://github.com/UrticaDesign/UrticaOpenPlot.git
-cd UrticaOpenPlot
+git clone https://github.com/UrticaDesign/Urtica_OpenPlot.git
+cd Urtica_OpenPlot
 python3 -m http.server 8000
 # åpne http://localhost:8000 i nettleseren
 ```
@@ -233,7 +233,7 @@ knots, op art, flow fields, growth, 3D, image to line art (including a connected
 paint, text and sound) and shared tools for shapes, fills, stroke effects, frames, proportions and colour.
 The interface is in Norwegian, Danish and English (🌐 menu at the top).
 
-- **Online:** <https://urticadesign.github.io/UrticaOpenPlot/>.
+- **Online:** <https://urticadesign.github.io/Urtica_OpenPlot/>.
 - **Offline:** download [`offline/UrticaOpenPlot.html`](offline/UrticaOpenPlot.html) and open it
   in a browser on Windows, macOS or Linux (on Linux: `xdg-open UrticaOpenPlot.html`; Snap/Flatpak
   browsers can only open files in your home folder). For a desktop icon, download

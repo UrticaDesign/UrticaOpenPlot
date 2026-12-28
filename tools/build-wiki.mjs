@@ -1,6 +1,6 @@
 // tools/build-wiki.mjs
 // Lager sidene til wikien på GitHub fra brukerveiledningen, så teksten bare vedlikeholdes ett sted.
-//   node tools/build-wiki.mjs DIR     skriver sidene i DIR (en klone av UrticaOpenPlot.wiki.git)
+//   node tools/build-wiki.mjs DIR     skriver sidene i DIR (en klone av Urtica_OpenPlot.wiki.git)
 //
 // Hvert kapittel i docs/guide/<språk>.md blir en side. Startsidene ligger i docs/wiki/<språk>.md og bruker
 // de samme [[navnene]] og {{…}} som veiledningen, {{pages}} for listen over sidene,
@@ -14,9 +14,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GUIDES, resolveGuide } from './build-guide.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = 'https://github.com/UrticaDesign/UrticaOpenPlot';
-const RAW = 'https://raw.githubusercontent.com/UrticaDesign/UrticaOpenPlot/main';
-const APP = 'https://urticadesign.github.io/UrticaOpenPlot/';
+const REPO = 'https://github.com/UrticaDesign/Urtica_OpenPlot';
+const RAW = 'https://raw.githubusercontent.com/UrticaDesign/Urtica_OpenPlot/main';
+const APP = 'https://urticadesign.github.io/Urtica_OpenPlot/';
 const ZIP = `${REPO}/raw/main/offline/UrticaOpenPlot-offline.zip`;
 
 /** Språkets navn og startside. Home er siden GitHub åpner først. Språkene vises i denne rekkefølgen. */
