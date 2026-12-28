@@ -6,7 +6,7 @@ import { buildWiki, WIKI } from '../tools/build-wiki.mjs';
 import { outline, readGuide } from '../tools/build-guide.mjs';
 
 const files = buildWiki();
-const BASE = 'https://github.com/UrticaDesign/Urtica_OpenPlot/wiki/';
+const BASE = 'https://github.com/UrticaDesign/UrticaOpenPlot/wiki/';
 
 test('startsidene har samme oppbygning på alle språk', () => {
   const read = (l) => outline(fs.readFileSync(`docs/wiki/${l}.md`, 'utf8').replace(/blob\/main\/assets\/guide\/[\w-]+\.pdf/g, 'pdf'));
@@ -28,6 +28,6 @@ test('lenker og bilder i wikien finnes, og ingen koder står igjen', () => {
       assert.ok(files[`${page}.md`], `${name}: ${page}`);
       if (hash) assert.ok([...files[`${page}.md`].matchAll(/^#+ (.*)$/gm)].some((m) => slug(m[1]) === hash), `${name}: ${page}#${hash}`);
     }
-    for (const [, file] of text.matchAll(/(?:Urtica_OpenPlot\/main|(?:blob|raw)\/main)\/([\w./-]+)/g)) assert.ok(fs.existsSync(file), `${name}: ${file}`);
+    for (const [, file] of text.matchAll(/(?:UrticaOpenPlot\/main|(?:blob|raw)\/main)\/([\w./-]+)/g)) assert.ok(fs.existsSync(file), `${name}: ${file}`);
   }
 });

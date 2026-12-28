@@ -244,7 +244,7 @@ async function buildPdfs(langs) {
     const opts = {
       path: out, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, outline: true, tagged: true,
       headerTemplate: `<div style="${bar}"><span>UrticaOpenPlot · ${title}</span><img src="${logo}" style="height:13mm"></div>`,
-      footerTemplate: `<div style="${bar}"><span>urticadesign.github.io/Urtica_OpenPlot</span><span>${g.page} <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      footerTemplate: `<div style="${bar}"><span>urticadesign.github.io/UrticaOpenPlot</span><span>${g.page} <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     };
     // To runder: først finnes sidetallene, så skrives de inn i innholdsfortegnelsen
     let pages = null;
