@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'a5dc6f23e6b7';
+const VERSION = '7df77207c727';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -165,10 +165,16 @@ const FILES = ["./",
   "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
+  "core/plates/anarhichas.js",
   "core/plates/bagre.js",
   "core/plates/caranx.js",
+  "core/plates/clupea.js",
+  "core/plates/cyclopterus.js",
+  "core/plates/esox.js",
   "core/plates/exocoetus.js",
+  "core/plates/gadus.js",
   "core/plates/limosa.js",
+  "core/plates/lophius.js",
   "core/plates/megalops.js",
   "core/plates/mugil.js",
   "core/plates/sphyraena.js",

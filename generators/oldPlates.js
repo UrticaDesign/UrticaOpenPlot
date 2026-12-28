@@ -5,35 +5,51 @@
 // core/plates/. Et lite bilde av originalen (assets/plates/) kan vises bak tegningen med «🖼 Vis bildet».
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
-import { groupLengths, pickJoins, shadeLines } from '../core/tracedPlate.js';
+import { groupLengths, lazyPlate, pickJoins, shadeLines } from '../core/tracedPlate.js';
 
 // Urtica 27. des. 21:55 UTC om skyggene: «Nei, de er ikke håndtegnet, de er fortsatt stiliserte». Skyggelaget tilbys
 // ikke før en skygge er god nok ved siden av originalen. Koden og tonen i plansjedataene står, så et nytt forsøk kan prøves.
 export const SHADOWS_OFFERED = false;
-import caranx from '../core/plates/caranx.js';
-import limosa from '../core/plates/limosa.js';
-import exocoetus from '../core/plates/exocoetus.js';
-import trigla from '../core/plates/trigla.js';
+import anarhichas from '../core/plates/anarhichas.js';
 import bagre from '../core/plates/bagre.js';
+import caranx from '../core/plates/caranx.js';
+import clupea from '../core/plates/clupea.js';
+import cyclopterus from '../core/plates/cyclopterus.js';
+import esox from '../core/plates/esox.js';
+import exocoetus from '../core/plates/exocoetus.js';
+import gadus from '../core/plates/gadus.js';
+import limosa from '../core/plates/limosa.js';
+import lophius from '../core/plates/lophius.js';
 import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
 import sphyraena from '../core/plates/sphyraena.js';
+import trigla from '../core/plates/trigla.js';
 
-export const DATA = { megalops, caranx, sphyraena, mugil, exocoetus, trigla, bagre, limosa };
+// Nordiske fisker først, så de andre fiskene, så fugleskjelettet. Strekene pakkes ut når motivet brukes (lazyPlate).
+const RAW = { anarhichas, cyclopterus, lophius, gadus, clupea, esox, megalops, caranx, sphyraena, mugil, exocoetus, trigla, bagre, limosa };
+export const DATA = Object.fromEntries(Object.entries(RAW).map(([id, raw]) => [id, lazyPlate(raw)]));
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
 
-// Navnet som er gyldig i dag står først (WoRMS og GBIF, slått opp 27. des. 2026), og navnet på plansjen etter (Urtica 27. des.)
+// Dagens navn på språket og dagens latinske navn (Urtica 28. des.: «Navn på alle språkene og det må være det mest moderne»).
+// Navnene er slått opp i GBIF 28. des. 2026; der GBIF ikke har navn på et språk, står bare det latinske. Navnet på selve
+// plansjen står bare i kildelisten. Formen «Navn (latinsk navn): kort beskrivelse» er den velgeren leser.
 const LABELS = {
-  megalops: 'Megalops cyprinoides, på plansjen «Clupea cyprinoides» (Bloch, plansje 403)',
-  caranx: 'Caranx hippos, på plansjen «Scomber carangus» (Bloch, plansje 340)',
-  sphyraena: 'Sphyraena sphyraena, på plansjen «Esox sphyraena» (Bloch, plansje 389)',
-  mugil: 'Mugil cephalus, på plansjen «Mugil plumieri» (Bloch, plansje 396)',
-  exocoetus: 'Exocoetus volitans, på plansjen «Exocoetus evolans» (Bloch, plansje 398)',
-  trigla: 'Trigla lyra (Bloch, plansje 350)',
-  bagre: 'Bagre bagre, på plansjen «Silurus bagre» (Bloch, plansje 365)',
-  limosa: 'Limosa lapponica, skjelett, på plansjen «Limosa rufa» (Eyton, bind 2)',
+  anarhichas: 'Gråsteinbit (Anarhichas lupus): Bloch, plansje 74',
+  cyclopterus: 'Rognkjeks (Cyclopterus lumpus): Bloch, plansje 90',
+  lophius: 'Breiflabb (Lophius piscatorius): Bloch, plansje 87',
+  gadus: 'Torsk (Gadus morhua): Bloch, plansje 64',
+  clupea: 'Sild (Clupea harengus): Bloch, plansje 29',
+  esox: 'Gjedde (Esox lucius): Bloch, plansje 32',
+  megalops: 'Megalops cyprinoides: Bloch, plansje 403',
+  caranx: 'Caranx hippos: Bloch, plansje 340',
+  sphyraena: 'Europeisk barrakuda (Sphyraena sphyraena): Bloch, plansje 389',
+  mugil: 'Stripet multe (Mugil cephalus): Bloch, plansje 396',
+  exocoetus: 'Flygefisk (Exocoetus volitans): Bloch, plansje 398',
+  trigla: 'Lyreknurr (Trigla lyra): Bloch, plansje 350',
+  bagre: 'Bagre bagre: Bloch, plansje 365',
+  limosa: 'Lappspove (Limosa lapponica): skjelett, Eyton',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
 const OLD_NAMES = { fish: 'megalops' };
@@ -51,16 +67,16 @@ export const meta = {
   maxLayers: 4,
   plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)
   starts: [
-    { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
-    { name: 'Blochs barrakuda', params: { motif: 'sphyraena', detail: '3' } },
-    { name: 'Blochs hestemakrell', params: { motif: 'caranx', detail: '2' } },
-    { name: 'Blochs flygefisk', params: { motif: 'exocoetus', detail: '3' } },
-    { name: 'Blochs knurr', params: { motif: 'trigla', detail: '3' } },
-    { name: 'Blochs havmalle', params: { motif: 'bagre', detail: '2' } },
-    { name: 'Eytons spoveskjelett', params: { motif: 'limosa', detail: '3' } },
+    { name: 'Gråsteinbit', params: { motif: 'anarhichas', detail: '3' } },
+    { name: 'Rognkjeks', params: { motif: 'cyclopterus', detail: '3' } },
+    { name: 'Breiflabb', params: { motif: 'lophius', detail: '2' } },
+    { name: 'Torsk', params: { motif: 'gadus', detail: '3' } },
+    { name: 'Gjedde', params: { motif: 'esox', detail: '3' } },
+    { name: 'Flygefisk', params: { motif: 'exocoetus', detail: '3' } },
+    { name: 'Lappspove', params: { motif: 'limosa', detail: '3' } },
   ],
   params: [
-    { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'megalops', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen». Et håndtegnet preg velges under «Håndtegnet uttrykk» lenger ned i panelet. Det er av fra start, så tegningen følger originalen.' },
+    { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'anarhichas', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen». Et håndtegnet preg velges under «Håndtegnet uttrykk» lenger ned i panelet. Det er av fra start, så tegningen følger originalen.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
       labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra plansjen' }, default: '2', noRandom: true,

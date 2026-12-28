@@ -5,8 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
-import megalops from '../core/plates/megalops.js';
 import { DATA, generate, meta, PLATE_MOTIFS, plateImage, SHADOWS_OFFERED, upgradeParams } from '../generators/oldPlates.js';
+const megalops = DATA.megalops;
 
 const b = { x: 10, y: 10, w: 277, h: 190 };
 const defaults = Object.fromEntries(meta.params.filter((p) => p.key).map((p) => [p.key, p.default]));
@@ -53,7 +53,7 @@ test('omrisset kan slås av, og bildets hjørner ligger rundt strekene', () => {
   assert.ok(!off.some((l) => l.name === 'Omriss'));
   const [[ax, ay], [bx], [, cy]] = on[0].plate.corners;
   for (const l of on.filter((q) => q.layerIndex < 2)) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= ax - 1e-6 && x <= bx + 1e-6 && y >= ay - 1e-6 && y <= cy + 1e-6);
-  assert.ok(Math.abs((bx - ax) / (cy - ay) - megalops.w / megalops.h) < 1e-6);
+  assert.ok(Math.abs((bx - ax) / (cy - ay) - DATA.anarhichas.w / DATA.anarhichas.h) < 1e-6);
 });
 
 test('oppsett fra den første prøven åpnes med motivet som svarer til det gamle navnet', () => {

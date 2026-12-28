@@ -39,6 +39,12 @@ PLATES = {
     'exocoetus': dict(source='bloch-398', scan=('DMarcusElieserBplatBlocB', 154), kind='engraving', crop=(300, 800, 4010, 2250), low=22, high=36, size=13, mask='ink', skip=[(700, 1900, 1340, 2500), (3380, 600, 4100, 900)], fine=True),
     'trigla': dict(source='bloch-350', scan=('DMarcusElieserBplatBlocB', 58), kind='engraving', crop=(270, 770, 4000, 2450), low=22, high=36, size=13, skip=[(680, 2000, 1460, 2480), (3500, 600, 4000, 950)], fine=True),
     'bagre': dict(source='bloch-365', scan=('DMarcusElieserBplatBlocB', 88), kind='engraving', crop=(150, 590, 4140, 2350), low=22, high=36, size=13, skip=[(530, 1810, 1270, 2520), (3480, 590, 4180, 860), (1530, 710, 1940, 1090)], fine=True),
+    'anarhichas': dict(source='bloch-74', scan=('DMarcusElieserBplatBloc', 154), kind='engraving', crop=(130, 820, 4380, 2000), low=22, high=36, size=13, fine=True, skip=[(380, 1870, 1480, 2460)]),
+    'cyclopterus': dict(source='bloch-90', scan=('DMarcusElieserBplatBloc', 186), kind='engraving', crop=(860, 670, 4290, 2310), low=22, high=36, size=13, fine=True, skip=[(3640, 560, 4400, 880)]),
+    'lophius': dict(source='bloch-87', scan=('DMarcusElieserBplatBloc', 180), kind='engraving', crop=(320, 390, 4105, 2585), low=22, high=36, size=13, fine=True, skip=[(530, 440, 1800, 1200), (3525, 415, 4310, 760), (1220, 1845, 1752, 2420), (2090, 420, 2430, 500)]),
+    'gadus': dict(source='bloch-64', scan=('DMarcusElieserBplatBloc', 134), kind='engraving', crop=(190, 690, 4480, 2445), low=22, high=36, size=13, fine=True, skip=[(485, 645, 1430, 1085), (2260, 600, 2680, 700), (3735, 645, 4430, 1065)]),
+    'clupea': dict(source='bloch-29', scan=('DMarcusElieserBplatBloc', 64), kind='engraving', crop=(505, 935, 3715, 2115), low=22, high=36, size=13, fine=True, skip=[(2625, 1010, 2815, 1090), (3130, 520, 3875, 1030), (3140, 1990, 3380, 2120), (735, 1980, 1080, 2130)]),
+    'esox': dict(source='bloch-32', scan=('DMarcusElieserBplatBloc', 70), kind='engraving', crop=(190, 865, 4180, 2115), low=22, high=36, size=13, fine=True, skip=[(3440, 1900, 3850, 2130), (3690, 560, 4160, 960)]),
     # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
     'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True, fine=True),
 }
@@ -330,16 +336,39 @@ def tone_grid(rgb, region, size, across=240):
     return {'w': small.shape[1], 'h': small.shape[0], 'levels': ''.join(str(int(v)) for v in np.minimum(9, small.astype(int) * 10 // 256).flatten())}
 
 
+SIGNS = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '\'"\\`$<')[:88]
+
+
+def pack(lines):
+    """Strekene som én kort tekst, omtrent en femdel så stor som tallene (formatet er fra skjelett-tråden, pack.py).
+    Hver strek starter der den forrige sluttet. Tallene er forskjellen fra punktet før, i siffer med grunntall 44:
+    de første 44 tegnene avslutter et tall, de neste 44 betyr at det kommer flere siffer. Et mellomrom skiller strekene.
+    unpackLines() i core/tracedPlate.js pakker dem ut igjen."""
+    out, x, y = [], 0, 0
+    for line in lines:
+        word = ''
+        for px, py in np.asarray(line).reshape(-1, 2).tolist():
+            for v in (px - x, py - y):
+                v = 2 * v if v >= 0 else -2 * v - 1
+                while v >= 44:
+                    word += SIGNS[44 + v % 44]
+                    v //= 44
+                word += SIGNS[v]
+            x, y = px, py
+        out.append(word)
+    return ' '.join(out)
+
+
 def write(pid, cfg, root, rgb, picture, edge, lines, rays, groups, joins, loose, tone, more=None):
     flat = lambda group: [s.flatten().tolist() for s in group]
     ids = {}
-    data = {'w': rgb.width, 'h': rgb.height, 'outline': flat(edge), 'lines': flat(lines), 'rays': flat(rays), 'groups': [ids.setdefault(g, len(ids)) for g in groups],
+    data = {'w': rgb.width, 'h': rgb.height, 'outline': flat(edge), 'lines': pack(lines), 'rays': flat(rays), 'groups': [ids.setdefault(g, len(ids)) for g in groups],
             'joins': joins, 'near': loose, 'tone': tone, **(more or {})}
     os.makedirs(os.path.join(root, 'core/plates'), exist_ok=True)
     os.makedirs(os.path.join(root, 'assets/plates'), exist_ok=True)
     with open(os.path.join(root, f'core/plates/{pid}.js'), 'w') as f:
         f.write(f'// core/plates/{pid}.js\n// Laget av tools/build_plates.py fra skannet {IIIF.format(*cfg["scan"])}\n'
-                f'// (utsnitt {cfg["crop"]}). Hver linje er [x, y, x, y, …] i bildepunkter, i et rutenett på w × h. Lengste først.\n'
+                f'// (utsnitt {cfg["crop"]}). lines er pakket som tekst (se pack() i tools/build_plates.py); de andre er [x, y, x, y, …] i bildepunkter, i et rutenett på w × h.\n'
                 f'// groups: hvilken sammenhengende gruppe hver strek i lines hører til (streker som møtes).\n'
                 f'// joins: forbindelser der skannet viser blekk [x, y, x, y, strek, strek] · near: løse ender som peker mot en strek [.., avstand]\n'
                 f'// contour: hele det ytre omrisset som én lukket strek · edge: strekene det erstatter · rings: nesten lukkede ringer (bare noen motiver)\n'
@@ -380,7 +409,7 @@ def build(pid, cfg, scans, root):
     inside = ndi.binary_erosion(mask, iterations=4)
     grown = ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside
     if cfg.get('fine'):  # alle strekene skal med: se trace_fine()
-        lines, groups, joins, loose = trace_fine(rgb, grown, size=cfg.get('size', 13), gap=cfg.get('gap', 10))
+        lines, groups, joins, loose = trace_fine(rgb, grown, wide=cfg.get('wide', 0.8), gap=cfg.get('gap', 10))
     else:
         lines, groups, joins, loose = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside, gap=cfg.get('gap', 10), groups=True)
     rays = trace(rgb, True, 18, 34, 11, ~ndi.binary_dilation(mask, iterations=3), shortest=40) if cfg.get('rays') else []

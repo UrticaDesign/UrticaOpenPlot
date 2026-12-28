@@ -207,17 +207,21 @@ def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0):
             d = d / (np.hypot(*d) or 1)
             here = 0.0 if end == 0 else total[k]
             best = wide = None
-            for i in tree.query_ball_point(e, max(gap, far)):
-                o = owner[i]
-                if o == k and abs(along[i] - here) < 3 * max(gap, far):
-                    continue
-                v = pts[i] - e
-                dist = float(np.hypot(*v))
-                ahead = (v @ d) / dist if dist else 1.0
-                if dist <= gap and (dist <= snap or ahead >= cone) and (best is None or dist < best[0]):
-                    best = (dist, i)
-                if ahead >= 0.7 and (wide is None or dist < wide[0]):
-                    wide = (dist, i)
+            idx = np.asarray(tree.query_ball_point(e, max(gap, far)), int)
+            if len(idx):  # regnet for alle nabopunktene på én gang: ellers tar tette tegninger mange minutter
+                idx = idx[~((owner[idx] == k) & (np.abs(along[idx] - here) < 3 * max(gap, far)))]
+            if len(idx):
+                v = pts[idx] - e
+                dist = np.hypot(v[:, 0], v[:, 1])
+                ahead = np.where(dist > 0, (v @ d) / np.where(dist > 0, dist, 1), 1.0)
+                ok = (dist <= gap) & ((dist <= snap) | (ahead >= cone))
+                if ok.any():
+                    j = int(np.argmin(np.where(ok, dist, np.inf)))
+                    best = (float(dist[j]), int(idx[j]))
+                ok = ahead >= 0.7
+                if ok.any():
+                    j = int(np.argmin(np.where(ok, dist, np.inf)))
+                    wide = (float(dist[j]), int(idx[j]))
             if best is not None and (best[0] <= snap or inked(e, pts[best[1]])):
                 dist, i = best
                 if dist <= snap:
@@ -237,7 +241,7 @@ def meet(strokes, hat, low, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0):
     return strokes, [find(k) for k in range(n)], joins, near
 
 
-def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None, hat=None, lonely=None):
+def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol=0.9, speck=40, blur=0.8, thick=11, snap=2.0, gap=10.0, cone=0.8, proof=0.85, far=40.0, groups=False, extra=(), drop=None, hat=None, lonely=None, lines=None):
     """Tynne streker (2–3 bildepunkter) blir hele først når bildet er forstørret til det dobbelte før sporingen:
     forstørr `rgb` og `keep` selv, og gi `blur` 1.6, `speck` rundt 120, `thick` rundt 25 og dobbel `snap` og `gap`.
     Tette skraveringer (kobberstikk) trenger streng `cone` og `proof`, ellers hektes nabostreker sammen i endene.
@@ -246,7 +250,8 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
     og `drop(strek)` sier hvilke sporede streker de erstatter. `hat` er et eget mål for blekk (samme størrelse som bildet),
     brukt i stedet for ink_hat() der bunnen er grå og kornete: se ink_flat() i build_plates.py. `lonely` = (lengde, avstand)
     tar bort korte streker som ligger for seg selv, lenger enn avstanden fra alle andre streker (flekker i papiret)."""
-    ink, blob = ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick, hat=hat)
+    # `lines` er en ferdig maske med én bildepunkt brede midtlinjer (trace_ink.centre_lines): da trengs ingen blekkmaske
+    ink, blob = (lines, np.zeros_like(lines)) if lines is not None else ink_mask(rgb, light, low, high, size, keep, speck=speck, blur=blur, thick=thick, hat=hat)
     paths = join_straight(skeleton_paths(ink))
     rings = [[(int(round(y)), int(round(x))) for y, x in c] for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
     paths += rings
@@ -292,19 +297,25 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
     return (strokes, group, whole(joins), whole(near)) if groups else strokes
 
 
-def trace_fine(rgb, keep=None, up=3, low=14, high=28, size=13, ridge=0.55, blur=1.3, shortest=6, tol=0.5, gap=10.0, light=False):
+def trace_fine(rgb, keep=None, up=3, wide=0.8, long=2.2, low=0.025, high=0.06, shortest=6, tol=0.5, gap=10.0, size=13):
     """Sporing der alle strekene skal med (Urtica 28. des.: «Det er fortsatt streker som ikke blir med, men som burde
-    bli med»). Skannet forstørres `up` ganger før sporingen, så tynne streker blir hele. Tette, parallelle streker
-    smelter ellers sammen til et nett: derfor regnes et punkt bare som blekk når det er minst `ridge` ganger så mørkt
-    som det mørkeste like ved, altså på selve streken og ikke i dalen mellom to streker. Tersklene er lavere enn i
-    trace(), så bleke streker kommer med. Gir det samme som trace(groups=True), i skannets egne bildepunkter."""
-    big = rgb.resize((rgb.width * up, rgb.height * up), Image.BICUBIC)
-    hat = ink_hat(big, light, size * up, blur)
-    hat = np.where(hat > ridge * ndi.maximum_filter(hat, size=int(4 * up) | 1), hat, 0).astype(np.float32)
+    bli med»). Midtlinjene finnes av trace_ink.centre_lines() (laget i skjelett-tråden): skannet forstørres `up` ganger,
+    og seksten avlange filtre finner streken der papiret er lysere på begge sider, så tynne, bleke og tette streker
+    blir egne linjer og ikke et nett. `wide` er omtrent en tredel av strekbredden i skannets bildepunkter (2 for tykke
+    streker). Gir det samme som trace(groups=True), i skannets egne bildepunkter."""
+    from trace_ink import centre_lines
     if keep is not None:
-        keep = np.asarray(Image.fromarray(keep).resize(big.size, Image.NEAREST))
-    strokes, group, joins, near = trace(big, light, low, high, size * up, keep, shortest=shortest * up, tol=tol * up, speck=14 * up * up, blur=blur,
-                                        thick=8 * up + 3, snap=2.0 * up, gap=gap * up, far=40.0 * up, groups=True, hat=hat)
+        keep = np.asarray(Image.fromarray(keep).resize((rgb.width * up, rgb.height * up), Image.NEAREST))
+    # Blekket måles mot bunnen like ved (ink_hat), så streker oppå mørk fargelegging også kommer med
+    line, strength = centre_lines(rgb, zoom=up, wide=wide, long=long, low=low, high=high, keep=keep, d=np.clip(ink_hat(rgb, False, size, 0.5) / 160, 0, 1))
+    # Helt svarte felt og svært tykke streker har ingen midtlinje å finne: de får et omriss, som i trace()
+    blob = ink_mask(rgb, False, 22, 36, 13)[1]
+    rings = [measure.approximate_polygon(np.array([(x * up, y * up) for y, x in c]), tol * up) for c in measure.find_contours(ndi.gaussian_filter(blob.astype(float), 1.2), 0.5) if len(c) > 30]
+    if keep is not None:
+        rings = [r for r in rings if keep[int(r[0][1]), int(r[0][0])]]
+    big = rgb.resize((rgb.width * up, rgb.height * up), Image.BICUBIC)
+    strokes, group, joins, near = trace(big, False, low, high, 0, None, shortest=shortest * up, tol=tol * up, snap=2.0 * up, gap=gap * up,
+                                        far=40.0 * up, groups=True, hat=strength, lines=line, extra=rings)
     down = lambda v: int(round(v / up))
     out, kept = [], []
     for i, st in enumerate(strokes):  # nabopunkter som faller på samme bildepunkt etter forminskingen, slås sammen

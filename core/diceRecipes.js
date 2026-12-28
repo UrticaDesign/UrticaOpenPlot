@@ -1045,9 +1045,9 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
   oldPlates: { sets: [
-    { motif: of('megalops', 'caranx', 'sphyraena', 'mugil', 'exocoetus', 'trigla', 'bagre'), detail: of('2', '3') },
-    { motif: 'megalops', detail: '1', plateOutline: true },
-    { motif: 'limosa', detail: of('2', '3') },
+    { motif: 'limosa', detail: '2' },
+    { motif: 'limosa', detail: '3' },
+    { motif: 'limosa', detail: of('2', '3'), plateJoin: 'scan' },
   ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },

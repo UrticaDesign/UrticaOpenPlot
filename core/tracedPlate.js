@@ -94,3 +94,38 @@ export function pickJoins(d, mode, kept, maxPx) {
   if (mode === 'near') out.push(...d.near.filter((j) => both(j) && j[6] <= maxPx));
   return out;
 }
+
+// Strekene i plansjedataene er pakket som tekst, omtrent en femdel så stor som tallene: se pack() i tools/build_plates.py.
+const SIGNS = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).filter((c) => !'\'"\\`$<'.includes(c)).slice(0, 88);
+const SIGN_AT = new Map(SIGNS.map((c, i) => [c, i]));
+
+/** Pakker ut strekene: gir [[x, y, x, y, …], …] slik resten av koden leser dem. */
+export function unpackLines(text) {
+  const out = [];
+  let x = 0, y = 0;
+  for (const word of text.split(' ')) {
+    const flat = [];
+    let v = 0, unit = 1, isX = true;
+    for (const c of word) {
+      const n = SIGN_AT.get(c);
+      v += (n % 44) * unit;
+      unit *= 44;
+      if (n >= 44) continue;
+      const step = v % 2 ? -(v + 1) / 2 : v / 2;
+      if (isX) x += step;
+      else { y += step; flat.push(x, y); }
+      isX = !isX;
+      v = 0;
+      unit = 1;
+    }
+    if (flat.length) out.push(flat);
+  }
+  return out;
+}
+
+/** Plansjedata der strekene pakkes ut første gang de trengs, så et motiv som ikke brukes, koster lite. */
+export function lazyPlate(raw) {
+  if (typeof raw.lines !== 'string') return raw;
+  let lines = null;
+  return Object.defineProperty({ ...raw }, 'lines', { enumerable: true, get: () => (lines ??= unpackLines(raw.lines)) });
+}
