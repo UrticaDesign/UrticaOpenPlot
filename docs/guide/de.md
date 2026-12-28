@@ -530,7 +530,7 @@ Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den 
 
 ### Mit Morse schreiben {#morse}
 
-Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt.
+Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt. Auf iPad und iPhone öffnet die Taste die Tastatur: Tippe dort auf das Mikrofon und sprich.
 
 ## Text, Handschrift und Briefe {#tekst}
 

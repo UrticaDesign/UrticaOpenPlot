@@ -9419,4 +9419,6 @@ export const EN = [
   "Everything is back to the start. Undo brings it back.",
   "The shape has been removed. Undo brings it back.",
   "Shape:",
+"Tap the microphone on the keyboard and speak. The text appears in the field. If there is no microphone, turn on dictation in Settings on the device, under General and Keyboard.",
+"No speech was picked up. Try again, or type the text.",
 ];

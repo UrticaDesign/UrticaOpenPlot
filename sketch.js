@@ -109,6 +109,7 @@ import { fitObject, mainObject, objectAt } from './core/mapZoom.js';
 import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
+import { createSpeech } from './core/speech.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
 import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
 import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
@@ -11026,11 +11027,7 @@ function applyLanguage(lang) {
 
 init();
 
-/**
- * «🎤 Snakk inn»: tale til tekst med nettleserens talegjenkjenning (Chrome, Edge, Safari på Mac).
- * Lyden sendes til nettleserens leverandør (Google, Microsoft eller Apple) for å tolkes. På iPad
- * brukes mikrofonknappen på tastaturet (diktering) i tekstfeltet i stedet.
- */
+/** «🎤 Snakk inn» under et tekstfelt. Selve inntalingen, og hva som skjer på iPad, står i core/speech.js. */
 function speechButton(input, onText) {
   const box = document.createElement('div');
   box.className = 'speech-row';
@@ -11040,47 +11037,21 @@ function speechButton(input, onText) {
   btn.textContent = '🎤 Snakk inn';
   const note = document.createElement('div');
   note.className = 'speech-note';
-  note.textContent = 'Personvern: talegjenkjenningen sender lyden til nettleserens leverandør (Google, Microsoft eller Apple). Ingen lyd lagres i appen.';
-  const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
-  let rec = null;
-  btn.addEventListener('click', () => {
-    if (!SR) {
-      note.textContent = 'Denne nettleseren har ikke talegjenkjenning. På iPad: trykk i tekstfeltet og bruk mikrofonknappen på tastaturet (diktering). På PC: bruk Chrome eller Edge.';
-      input.focus();
-      return;
-    }
-    if (rec) {
-      rec.stop();
-      return;
-    }
-    rec = new SR();
-    const lang = document.documentElement.lang || 'nb';
-    rec.lang = LANG_LOCALES[lang] || 'nb-NO';
-    rec.interimResults = true;
-    rec.continuous = false;
-    const before = input.value.trim();
-    btn.textContent = '⏹ Stopp';
-    btn.classList.add('active');
-    rec.onresult = (e) => {
-      const said = Array.from(e.results, (r) => r[0].transcript).join(' ').trim();
-      input.value = before ? `${before} ${said}` : said;
-      if (e.results[e.results.length - 1].isFinal) onText(input.value);
-    };
-    rec.onerror = (e) => {
-      note.textContent = e.error === 'not-allowed' ? 'Mikrofonen er ikke tillatt her. Gi nettleseren lov til å bruke mikrofonen, eller skriv teksten. På iPad: trykk i tekstfeltet og bruk mikrofonknappen på tastaturet (diktering).' : `Talegjenkjenningen stoppet (${e.error}).`;
-    };
-    rec.onend = () => {
-      btn.textContent = '🎤 Snakk inn';
-      btn.classList.remove('active');
-      rec = null;
-      onText(input.value);
-    };
-    try {
-      rec.start();
-    } catch {
-      rec = null;
-    }
+  note.setAttribute('role', 'status');
+  const speech = createSpeech({
+    input,
+    lang: () => LANG_LOCALES[getLang()] || 'nb-NO',
+    onText,
+    onNote: (text) => (note.textContent = text),
+    onActive: (on) => {
+      btn.textContent = on ? '⏹ Stopp' : '🎤 Snakk inn';
+      btn.classList.toggle('active', on);
+    },
   });
-  box.append(btn, note);
+  btn.addEventListener('click', () => speech.toggle());
+  const privacy = document.createElement('div');
+  privacy.className = 'speech-note';
+  privacy.textContent = 'Personvern: talegjenkjenningen sender lyden til nettleserens leverandør (Google, Microsoft eller Apple). Ingen lyd lagres i appen.';
+  box.append(btn, note, privacy);
   return box;
 }

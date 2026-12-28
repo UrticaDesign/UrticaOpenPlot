@@ -9419,4 +9419,6 @@ export const DE = [
   "Alles steht wieder auf Anfang. Rückgängig holt es zurück.",
   "Die Form ist entfernt. Rückgängig holt sie zurück.",
   "Form:",
+"Tippe auf das Mikrofon auf der Tastatur und sprich. Der Text erscheint im Feld. Fehlt das Mikrofon, schaltest du die Diktierfunktion in den Einstellungen des Geräts ein, unter Allgemein und Tastatur.",
+"Es wurde keine Sprache erkannt. Versuche es noch einmal oder schreibe den Text.",
 ];
