@@ -14,6 +14,18 @@ const extra = ['assets/urtica-design-logo.png', 'assets/demo-ammonite.jpg'];
 const guides = Object.values(GUIDES).map((g) => `assets/guide/${g.file}`).filter((f) => fs.existsSync(path.join(root, f)));
 const guideHash = crypto.createHash('sha256');
 for (const f of guides) guideHash.update(f).update(fs.readFileSync(path.join(root, f)));
+// Kartfilene hentes først når et område velges. Hver fil får en kode av innholdet i adressen, så en ny fil aldri
+// forveksles med en gammel som nettleseren har lagret
+const maps = Object.fromEntries(
+  fs.readdirSync(path.join(root, 'assets/maps')).sort().map((f) => [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'assets/maps', f))).digest('hex').slice(0, 12)])
+);
+const MAP_FILES_JS = 'core/mapFiles.js';
+const mapFilesJs = `// Laget av tools/build-sw.mjs. Ikke rediger for hånd.
+// Kode av innholdet i hver fil i assets/maps/. Den står i adressen når filen hentes (core/mapFetcher.js).
+export const MAP_FILES = ${JSON.stringify(maps, null, 2).replace(/"/g, "'")};
+`;
+const checking = process.argv.includes('--check');
+if (!checking) fs.writeFileSync(path.join(root, MAP_FILES_JS), mapFilesJs);
 const files = [...include];
 const walk = (d) => {
   for (const name of fs.readdirSync(path.join(root, d)).sort()) {
@@ -58,6 +70,30 @@ const RUNTIME = 'urtica-openplot-data';
 const GUIDE = 'urtica-openplot-guide-${guideVersion}';
 const GUIDES = ${JSON.stringify(guides, null, 0).replace(/","/g, '",\n  "')};
 const FILES = ${JSON.stringify(['./', ...files], null, 0).replace(/","/g, '",\n  "')};
+// Kartfilene med kode av innholdet: de lagres når et område brukes, og bare så lenge innholdet er det samme
+const MAPS = ${JSON.stringify(maps, null, 0).replace(/","/g, '",\n  "')};
+const mapName = (url) => /\\/assets\\/maps\\/([^/]+)$/.exec(new URL(url).pathname)?.[1];
+async function codeOf(res) {
+  const sum = await crypto.subtle.digest('SHA-256', await res.arrayBuffer());
+  return [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+}
+
+// Rydder i lagrede data etter en oppdatering: kartfiler som er endret siden sist, slettes, og de andre beholdes
+async function tidyData() {
+  const c = await caches.open(RUNTIME);
+  for (const req of await c.keys()) {
+    const name = mapName(req.url);
+    if (!name) {
+      if (new URL(req.url).pathname.includes('/offline/')) await c.delete(req);
+      continue;
+    }
+    const url = new URL('assets/maps/' + name + '?v=' + MAPS[name], self.registration.scope).href;
+    if (req.url === url) continue;
+    const res = await c.match(req);
+    if (MAPS[name] && res && !(await c.match(url)) && (await codeOf(res.clone())) === MAPS[name]) await c.put(url, res);
+    await c.delete(req);
+  }
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -94,6 +130,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
       for (const k of await caches.keys()) if (k.startsWith('urtica-openplot-') && k !== CACHE && k !== RUNTIME && k !== GUIDE) await caches.delete(k);
+      await tidyData().catch(() => {});
       await self.clients.claim();
     })()
   );
@@ -115,14 +152,25 @@ self.addEventListener('fetch', (e) => {
     (async () => {
       // Programfilene fra denne utgavens lager først, så eventuelle data hentet underveis
       const opts = { ignoreSearch: same && (req.mode === 'navigate' || url.searchParams.has('v')) };
-      const hit = (await (await caches.open(CACHE)).match(req, opts)) || (await (await caches.open(GUIDE)).match(req)) || (await (await caches.open(RUNTIME)).match(req));
+      const data = await caches.open(RUNTIME);
+      const map = mapName(req.url);
+      const hit = (await (await caches.open(CACHE)).match(req, opts)) || (await (await caches.open(GUIDE)).match(req)) || (map && (await data.match(req)));
       if (hit) return hit;
       try {
         const res = await fetch(req);
-        // Kartdata og andre filer som hentes ved bruk, lagres også, så de virker uten nett neste gang
-        if (res.ok && same) (await caches.open(url.pathname.includes('/assets/guide/') ? GUIDE : RUNTIME)).put(req, res.clone());
+        // Kartdata og andre filer som hentes ved bruk, lagres også, så de virker uten nett neste gang.
+        // En kartfil lagres bare når innholdet er det adressen sier. Offline-filene er store og lagres ikke
+        if (!res.ok || res.status !== 200) return res;
+        if (map) {
+          const v = url.searchParams.get('v');
+          if (v && v === MAPS[map] && (await codeOf(res.clone())) === v) await data.put(req, res.clone());
+        } else if (url.pathname.includes('/assets/guide/')) (await caches.open(GUIDE)).put(req, res.clone());
+        else if (!url.pathname.includes('/offline/')) data.put(req, res.clone());
         return res;
       } catch (err) {
+        // Uten nett: det som ble lagret sist
+        const old = await data.match(req);
+        if (old) return old;
         if (req.mode === 'navigate') return (await caches.match('./')) || Response.error();
         throw err;
       }
@@ -130,11 +178,12 @@ self.addEventListener('fetch', (e) => {
   );
 });
 `;
-if (process.argv.includes('--check')) {
+if (checking) {
   // Brukes av testene: feiler hvis sw.js ikke er laget på nytt etter en endring i koden
   const cur = fs.existsSync(path.join(root, 'sw.js')) ? fs.readFileSync(path.join(root, 'sw.js'), 'utf8') : '';
   const curV = fs.existsSync(path.join(root, VERSION_JS)) ? fs.readFileSync(path.join(root, VERSION_JS), 'utf8') : '';
-  if (cur !== sw || !curV.includes(`APP_VERSION = '${version}'`)) {
+  const curM = fs.existsSync(path.join(root, MAP_FILES_JS)) ? fs.readFileSync(path.join(root, MAP_FILES_JS), 'utf8') : '';
+  if (cur !== sw || curM !== mapFilesJs || !curV.includes(`APP_VERSION = '${version}'`)) {
     console.error('sw.js er utdatert. Kjør: node tools/build-sw.mjs');
     process.exit(1);
   }
