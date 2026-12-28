@@ -3,13 +3,13 @@
 // Masken har samme form som viskelærets (core/imageEraser.js), så «Viskelær» og «Gjenopprett» kan rette på den.
 // Metoden er vanlig bildebehandling skrevet her, uten modell og uten nett: bakgrunnsfargen leses langs kanten av
 // bildet, fargeavstanden måles i CIELAB, terskelen settes med Otsus metode, og tynne streker (ramme, tekst) faller
-// bort ved at motivet må ha en kjerne som tåler å krympes. Ren JS, ingen DOM.
-
-import { gaussianBlur } from './imageFilters.js';
+// bort ved at motivet må ha en kjerne som tåler å krympes. Lyse deler av motivet som ligner papiret, tas med til slutt
+// (sealShadedRooms og keepPaleParts). Ren JS, ingen DOM.
 
 const WORK_SIDE = 480; // arbeidsstørrelse: lengste side i piksler
 const T_MIN = 6; // laveste og høyeste terskel for fargeavstand (CIELAB)
 const T_MAX = 30;
+const HELD = 0.4; // så stor del av kanten til en blek flate må ligge mot motivet
 
 const lin = new Float32Array(256);
 for (let i = 0; i < 256; i++) {
@@ -181,6 +181,134 @@ function borderIndexes(w, h, ring) {
 }
 
 /**
+ * Papirets farge som en jevn flate over arket (andregrads i x og y), så gulnede kanter og skjevt lys følger med, men
+ * ikke motivet. Tilpasses med minste kvadrater til pikslene i use. Gir null når pikslene er for få.
+ */
+function paperSurface(planes, use, w, h) {
+  const N = 6;
+  const basis = (x, y) => [1, x, y, x * x, x * y, y * y];
+  const M = Array.from({ length: N }, () => new Float64Array(N + planes.length));
+  let count = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (!use[i]) continue;
+      count++;
+      const b = basis((2 * x) / w - 1, (2 * y) / h - 1);
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) M[r][c] += b[r] * b[c];
+        for (let c = 0; c < planes.length; c++) M[r][N + c] += b[r] * planes[c][i];
+      }
+    }
+  }
+  if (count < 200) return null;
+  for (let c = 0; c < N; c++) M[c][c] += count * 1e-4; // holder løsningen rolig
+  for (let c = 0; c < N; c++) {
+    let top = c;
+    for (let r = c + 1; r < N; r++) if (Math.abs(M[r][c]) > Math.abs(M[top][c])) top = r;
+    [M[c], M[top]] = [M[top], M[c]];
+    for (let r = 0; r < N; r++) {
+      if (r === c) continue;
+      const q = M[r][c] / M[c][c];
+      for (let k = c; k < N + planes.length; k++) M[r][k] -= q * M[c][k];
+    }
+  }
+  return planes.map((_, p) => {
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const b = basis((2 * x) / w - 1, (2 * y) / h - 1);
+        let v = 0;
+        for (let r = 0; r < N; r++) v += b[r] * (M[r][N + p] / M[r][r]);
+        out[y * w + x] = v;
+      }
+    }
+    return out;
+  });
+}
+
+/**
+ * Lyse flater i motivet kan ha samme tone som papiret. Er omrisset svakt ett sted, renner bakgrunnen inn gjennom
+ * åpningen og tar med seg flaten (Urtica 28. des.: ribbene i en ammonitt). Her finnes slike rom: de nås bare gjennom en
+ * smal åpning, og de har skygge i seg. Et rom som er like jevnt som papiret (mellom to armer), er fortsatt bakgrunn, og
+ * smale kiler (mellom pigger eller finnestråler) er ikke rom. Rommene tas ut av outside.
+ */
+function sealShadedRooms(outside, d, low, w, h, edge) {
+  const n = w * h;
+  const paper = edge.filter((i) => outside[i]).map((i) => d[i]);
+  if (!paper.length) return;
+  const shade = Math.max(Math.min(4, low * 0.6), 2 * median(paper)); // mer enn papirets eget korn
+  const side = Math.max(w, h);
+  let last = 0;
+  for (const part of [0.004, 0.008]) {
+    const r = Math.max(1, Math.round(side * part)); // åpninger smalere enn 2r + 1 regnes som tette
+    if (r === last) continue;
+    last = r;
+    const roomy = morph(outside, w, h, r, false, 1);
+    const reached = morph(flood(w, h, borderIndexes(w, h, 1), roomy), w, h, r, true);
+    const rest = new Uint8Array(n);
+    for (let i = 0; i < n; i++) rest[i] = outside[i] && !reached[i] ? 1 : 0;
+    const { label, sizes } = components(rest, w, h);
+    const shaded = new Uint32Array(sizes.length);
+    const inner = new Uint32Array(sizes.length);
+    for (let i = 0; i < n; i++) {
+      if (!label[i]) continue;
+      if (d[i] > shade) shaded[label[i]]++;
+      if (roomy[i]) inner[label[i]]++;
+    }
+    for (let i = 0; i < n; i++) {
+      const c = label[i];
+      if (c && inner[c] && shaded[c] > sizes[c] * 0.18) outside[i] = 0;
+    }
+  }
+}
+
+/** Bakgrunn er det som nås fra kanten uten å krysse motivet. Hull på én piksel i omrisset tettes først. */
+function outsideOf(subject, w, h) {
+  const closed = morph(morph(subject, w, h, 1, true), w, h, 1, false);
+  const open = new Uint8Array(w * h);
+  for (let i = 0; i < open.length; i++) open[i] = closed[i] || subject[i] ? 0 : 1;
+  return flood(w, h, borderIndexes(w, h, 1), open);
+}
+
+/**
+ * Bleke deler av motivet (en lys fiskebuk, en murvegg) skiller seg litt fra papiret, men mindre enn terskelen for
+ * motivet. wide er bakgrunnen slik den blir med en terskel rett over papirets eget korn. Det som skiller den fra
+ * outside, tas med i motivet når det er en flate, ikke bare en tynn rand, og en god del av kanten ligger mot motivet.
+ * Flekker i papiret har mest fri kant, og rent papir mellom to armer har ingen tone. Begge er fortsatt bakgrunn.
+ * Gir ny outside.
+ */
+function keepPaleParts(outside, wide, d, pale, w, h) {
+  const n = w * h;
+  const extra = new Uint8Array(n);
+  for (let i = 0; i < n; i++) extra[i] = outside[i] && !wide[i] ? 1 : 0;
+  const r = Math.max(1, Math.round(Math.max(w, h) * 0.004));
+  const area = morph(morph(extra, w, h, r, false), w, h, r + 1, true);
+  for (let i = 0; i < n; i++) area[i] &= extra[i];
+  const { label, sizes } = components(area, w, h);
+  const held = new Uint32Array(sizes.length);
+  const free = new Uint32Array(sizes.length);
+  const toned = new Uint32Array(sizes.length);
+  for (let i = 0; i < n; i++) {
+    const c = label[i];
+    if (!c) continue;
+    if (d[i] >= pale) toned[c]++;
+    const x = i % w;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+      if (j < 0 || j >= n) free[c]++;
+      else if (!outside[j]) held[c]++;
+      else if (!label[j]) free[c]++;
+    }
+  }
+  const open = outside.slice();
+  for (let i = 0; i < n; i++) {
+    const c = label[i];
+    if (c && toned[c] >= sizes[c] * 0.1 && held[c] >= HELD * (held[c] + free[c])) open[i] = 0;
+  }
+  return flood(w, h, borderIndexes(w, h, 1), open);
+}
+
+/**
  * Finner bakgrunnen i et bilde med rolig, jevn bakgrunn.
  * @param {{data:Uint8ClampedArray,width:number,height:number}} image  RGBA
  * @returns {{ ok:boolean, reason?:'busy'|'empty'|'nothing', data?:Uint8Array, removedShare?:number }}
@@ -212,34 +340,18 @@ export function findBackground(image) {
   if (calm / edge.length < 0.55) return { ok: false, reason: 'busy' };
   let T = otsu(d);
 
-  // 2. Ujevnt lys: bakgrunnsfargen følger det som alt er funnet som bakgrunn, glattet over store avstander
-  const sigma = Math.max(w, h) * 0.08;
-  for (let round = 0; round < 2; round++) {
-    const m = new Float32Array(n);
-    const mL = new Float32Array(n);
-    const mA = new Float32Array(n);
-    const mB = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      if (d[i] < T * 0.8) {
-        m[i] = 1;
-        mL[i] = L[i];
-        mA[i] = A[i];
-        mB[i] = B[i];
-      }
-    }
-    const bm = gaussianBlur(m, w, h, sigma);
-    const bL = gaussianBlur(mL, w, h, sigma);
-    const bA = gaussianBlur(mA, w, h, sigma);
-    const bB = gaussianBlur(mB, w, h, sigma);
-    for (let i = 0; i < n; i++) {
-      if (bm[i] > 0.02) {
-        bgL[i] = bL[i] / bm[i];
-        bgA[i] = bA[i] / bm[i];
-        bgB[i] = bB[i] / bm[i];
-      }
-    }
+  // 2. Ujevnt lys: papirets farge er en jevn flate, tilpasset det som ligner papir, først langs kanten og så overalt
+  const planes = [L, A, B];
+  const use = new Uint8Array(n);
+  for (const i of edge) if (d[i] < 14) use[i] = 1;
+  for (let round = 0; round < 4; round++) {
+    const flat = paperSurface(planes, use, w, h);
+    if (!flat) break;
+    [bgL, bgA, bgB] = flat;
     measure();
     T = otsu(d);
+    const limit = Math.max(3, 3 * median(edge.map((i) => d[i])));
+    for (let i = 0; i < n; i++) use[i] = d[i] < limit ? 1 : 0;
   }
 
   // 3. Motivet: det som skiller seg fra bakgrunnen og har en kjerne som tåler å krympes.
@@ -252,26 +364,22 @@ export function findBackground(image) {
   const core = morph(fg, w, h, r, false);
   const { label, sizes } = components(core, w, h);
   const biggest = Math.max(...sizes);
-  let subject;
+  let outside;
   if (biggest < n * 0.002) {
     // Bare tynne streker (en strektegning): alt som ikke er bakgrunn, beholdes
-    subject = fg;
+    outside = outsideOf(fg, w, h);
   } else {
     const seeds = [];
-    for (let i = 0; i < n; i++) if (label[i] && sizes[label[i]] >= biggest * 0.1) seeds.push(i);
+    for (let i = 0; i < n; i++) if (label[i] && sizes[label[i]] >= biggest * 0.04) seeds.push(i);
+    const grown = (t) => outsideOf(flood(w, h, seeds, d.map((v) => (v >= t ? 1 : 0))), w, h);
     // Bleke, tynne deler (finnestråler, værhår) henger på motivet med en lavere terskel
     const low = Math.max(T_MIN * 0.5, T * 0.4);
-    const faint = new Uint8Array(n);
-    for (let i = 0; i < n; i++) faint[i] = d[i] >= low ? 1 : 0;
-    subject = flood(w, h, seeds, faint);
+    outside = grown(low);
+    sealShadedRooms(outside, d, low, w, h, edge);
+    // Papirets eget korn. Det som er mer enn dette fra papiret, kan være en blek del av motivet
+    const pale = Math.max(T_MIN * 0.5, 2.8 * median(d.filter((_, i) => outside[i])));
+    if (pale < low) outside = keepPaleParts(outside, grown(pale), d, pale, w, h);
   }
-
-  // 4. Bakgrunn er det som nås fra kanten uten å krysse motivet. Lyse flater inne i motivet beholdes.
-  const closed = morph(morph(subject, w, h, 1, true), w, h, 1, false);
-  for (let i = 0; i < n; i++) closed[i] |= subject[i];
-  const open = new Uint8Array(n);
-  for (let i = 0; i < n; i++) open[i] = closed[i] ? 0 : 1;
-  const outside = flood(w, h, borderIndexes(w, h, 1), open);
 
   let removed = 0;
   for (let i = 0; i < n; i++) removed += outside[i];

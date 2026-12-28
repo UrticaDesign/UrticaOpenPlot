@@ -65,3 +65,37 @@ test('urolig bakgrunn og tomt ark gir beskjed i stedet for en maske', () => {
   const blank = findBackground(picture(200, 200, [240, 240, 240], () => null));
   assert.equal(blank.ok, false);
 });
+
+test('lyse ribber blir med når omrisset har en svak åpning (ammonitten 28. des.)', () => {
+  const [W, H] = [400, 400];
+  const paper = [248, 247, 243];
+  const img = picture(W, H, paper, (x, y) => {
+    if (!inDisc(x, y, 200, 200, 130)) return null;
+    if (inDisc(x, y, 200, 200, 45)) return [90, 90, 88];
+    if (!inDisc(x, y, 200, 200, 118)) return y < 200 && Math.abs(x - 200) < 3 ? paper : [120, 120, 118]; // omriss med åpning
+    const v = 246 - 22 * (0.5 + 0.5 * Math.sin(Math.atan2(y - 200, x - 200) * 12)); // ribber: papirtone og svak skygge
+    return [v, v, v - 3];
+  });
+  const r = findBackground(img);
+  assert.equal(r.ok, true);
+  let lost = 0;
+  let inside = 0;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) if (inDisc(x, y, 200, 200, 114)) inside++, (lost += at(r.data, W, x, y));
+  assert.ok(lost / inside < 0.01, `${lost} av ${inside} piksler i skallet ble borte`);
+  assert.equal(at(r.data, W, 20, 200), 1);
+});
+
+test('en blek buk under en mørk rygg blir med, men papiret mellom to armer gjør ikke', () => {
+  const [W, H] = [400, 300];
+  const fish = (x, y) => ((x - 200) / 150) ** 2 + ((y - 110) / 60) ** 2 <= 1;
+  const belly = findBackground(picture(W, H, [240, 228, 205], (x, y) => (!fish(x, y) ? null : y < 115 ? [70, 100, 130] : [226, 220, 204])));
+  assert.equal(belly.ok, true);
+  assert.equal(at(belly.data, W, 200, 150), 0, 'buken er motiv');
+  assert.equal(at(belly.data, W, 200, 200), 1);
+  const arms = findBackground(
+    picture(W, H, [240, 228, 205], (x, y) => (inDisc(x, y, 200, 150, 100) && !inDisc(x, y, 200, 150, 75) && !(y < 150 && Math.abs(x - 200) < 5) ? [70, 80, 90] : null)),
+  );
+  assert.equal(arms.ok, true);
+  assert.equal(at(arms.data, W, 200, 150), 1, 'papiret innenfor armene er bakgrunn');
+});
