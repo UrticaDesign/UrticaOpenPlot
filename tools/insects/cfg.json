@@ -1,0 +1,30 @@
+{
+ "sylvarum": {
+  "src": "britishbeesintro00shucrich_455",
+  "box": [
+   1065,
+   2420,
+   1690,
+   2975
+  ],
+  "red": 1
+ },
+ "geotrupes": {
+  "src": "britishcoleopte00shuc_181",
+  "box": [
+   295,
+   640,
+   880,
+   1260
+  ]
+ },
+ "rufipes": {
+  "src": "britishhemiptera00dougrich_661",
+  "box": [
+   880,
+   1215,
+   1345,
+   1985
+  ]
+ }
+}
