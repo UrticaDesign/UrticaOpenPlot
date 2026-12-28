@@ -1,6 +1,7 @@
 // Mønstre med eget fyll og «Fyll og skravering» er samme fyll (core/ownFill.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals as newGlobals } from '../core/settings.js';
