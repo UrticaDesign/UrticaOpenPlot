@@ -865,9 +865,9 @@ export const DICE_RECIPES = {
     { species: of('hairs', 'hairTip'), detail: '3' },
   ] },
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
-    { species: of('tracedBirch', 'tracedDownyBirch', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm'), detail: of('2', '3'), tracedTurnDeg: [-15, 15] },
-    { species: of('tracedOak', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut'), detail: of('2', '3'), tracedTurnDeg: [-12, 12] },
-    { species: of('tracedBirch', 'tracedOak', 'tracedMaple', 'tracedAspen'), detail: '4' },
+    { species: of('tracedBirch', 'tracedDownyBirch', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm'), tracedCoarsePct: [15, 60], tracedTurnDeg: [-15, 15] },
+    { species: of('tracedOak', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut'), tracedCoarsePct: [15, 60], tracedTurnDeg: [-12, 12] },
+    { species: of('tracedBirch', 'tracedOak', 'tracedMaple', 'tracedAspen'), tracedCoarsePct: 0 },
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },
     { species: of('maple', 'oak', 'aspen'), count: 1, turnDeg: [-12, 12] },
     { species: of('oak', 'lime', 'elm'), count: 1, skewPct: [130, 180], localPct: [120, 170], turnDeg: [-12, 12] },

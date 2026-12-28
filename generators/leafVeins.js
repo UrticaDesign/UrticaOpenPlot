@@ -48,7 +48,7 @@ export const meta = leafMeta({
   name: 'Blader',
   starts: [
     { name: 'Ekte bjørkeblad', params: {} },
-    { name: 'Ekte eikeblad med hele nervenettet', params: { species: 'tracedOak', detail: '4' } },
+    { name: 'Ekte eikeblad med hele nervenettet', params: { species: 'tracedOak', tracedCoarsePct: 0 } },
     { name: 'Eikeblad med skjeve fliker', params: { species: 'oak', skewPct: 150, localPct: 150 } },
     { name: 'Lønneblad med fint nett', params: { species: 'maple', detail: '4' } },
     { name: 'Kvist med bøkeblader', params: { species: 'beech', count: 9, layout: 'twig' } },

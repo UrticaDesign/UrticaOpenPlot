@@ -10173,4 +10173,6 @@ export const KEYS = [
 "Alm: ekte blad, sporet fra et avtrykk",
 "Samme bok, tavle #: alm (fig. #). Pokorny regner alle almene under «Ulmus campestris»; figuren viser den ruhårete formen, som her regnes som alm (Ulmus glabra). Det er en egen tolkning.",
 "Samme bok, tavle #: lind (fig. #, «Tilia parvifolia», i dag Tilia cordata).",
+"Nerver (alle ← → bare de bredeste)",
+"Nervene kommer gradvis til, fra de bredeste til det fineste nettet. Helt til venstre er hele nervenettet med: det passer til en tynn penn og et stort blad.",
 ];

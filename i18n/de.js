@@ -10172,4 +10172,6 @@ export const DE = [
 "Ulme: echtes Blatt, von einem Abdruck nachgezogen",
 "Dasselbe Buch, Tafel #: Ulme (Fig. #). Pokorny fasst alle Ulmen unter «Ulmus campestris» zusammen; die Figur zeigt die raublättrige Form, die hier als Bergulme (Ulmus glabra) angesehen wird. Das ist eine eigene Deutung.",
 "Dasselbe Buch, Tafel #: Linde (Fig. #, «Tilia parvifolia», heute Tilia cordata).",
+"Adern (alle ← → nur die breitesten)",
+"Die Adern kommen nach und nach hinzu, von den breitesten bis zum feinsten Netz. Ganz links ist das ganze Adernetz dabei: Das passt zu einem dünnen Stift und einem großen Blatt.",
 ];

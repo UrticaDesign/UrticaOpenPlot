@@ -132,25 +132,26 @@ def trace_leaf(page, at, up=2):
             length.append(float(np.hypot(*np.diff(q, axis=0).T).sum()))
         if sum(l for l, wd in zip(length, width) if wd > 0) > 4 * max(g.shape):
             break
-    # De brede bitene settes sammen til hele nerver (rettest videre i hvert kryss) før de får rang, så en nerve
-    # ikke skifter rang underveis. En kort bit teller mindre enn en lang nerve med samme bredde.
-    chains = join_straight([p for p, wd in zip(paths, width) if wd > 0])
+    # Bitene settes sammen til hele nerver (rettest videre i hvert kryss), og hver nerve får én plass i rekkefølgen
+    # fra bredest til finest. Bredden leses som hvor mørk nerven er når bildet er gjort uskarpt: en bred nerve er
+    # fortsatt mørk, det fine nettet forsvinner i bladets egen tone. En kort bit teller mindre enn en lang nerve.
+    heavy = np.maximum(0, tone - ndi.gaussian_filter(g, 1.5 * up)) + 4.0 * wide
+    chains = join_straight(paths)
     side = max(g.shape)
-    score, clen = [], []
+    score = []
     for c in chains:
         q = np.asarray(c)
         ln = float(np.hypot(*np.diff(q, axis=0).T).sum())
-        clen.append(ln)
-        score.append(float(np.median(wide[q[:, 0], q[:, 1]])) * min(1.0, ln / (0.12 * side)))
+        score.append(float(np.median(heavy[q[:, 0], q[:, 1]])) * min(1.0, ln / (0.10 * side)) + 1e-6 * ln)
     order = np.argsort(score)[::-1]
-    share = np.cumsum([clen[i] for i in order]) / max(1.0, sum(clen))
-    lines, rank = [], []
-    for i, f in zip(order, share):
-        lines.append(measure.approximate_polygon(np.asarray(chains[i], float)[:, ::-1], 0.5))
-        rank.append(0 if f <= 0.3 else 1 if f <= 0.6 else 2)
-    for p in join_straight([p for p, wd in zip(paths, width) if wd <= 0]):
-        lines.append(measure.approximate_polygon(np.asarray(p, float)[:, ::-1], 0.5))
-        rank.append(3)
+    total = sum(float(np.hypot(*np.diff(np.asarray(c), axis=0).T).sum()) for c in chains)
+    lines, rank, seen = [], [], 0.0
+    for i in order:
+        q = np.asarray(chains[i], float)
+        seen += float(np.hypot(*np.diff(q, axis=0).T).sum())
+        lines.append(measure.approximate_polygon(q[:, ::-1], 0.5))
+        f = seen / max(1.0, total)
+        rank.append(0 if f <= 0.04 else 1 if f <= 0.10 else 2 if f <= 0.22 else 3)
     # Hvor mye av nervene i avtrykket som har fått en strek
     canvas = Image.new('L', im.size, 0)
     draw = ImageDraw.Draw(canvas)
@@ -162,7 +163,7 @@ def trace_leaf(page, at, up=2):
 
 def write(pid, cfg, t, root):
     flat = lambda pl: [int(round(v)) for xy in pl for v in xy]
-    order = sorted(range(len(t['lines'])), key=lambda i: (t['rank'][i], -len(t['lines'][i])))
+    order = range(len(t['lines']))  # allerede fra bredest til finest
     data = dict(w=t['w'], h=t['h'], rim=[flat(pl) for pl in t['rim']], lines=[flat(t['lines'][i]) for i in order], rank=[t['rank'][i] for i in order])
     out = root / 'core' / 'leafPlates' / f'{pid}.js'
     out.parent.mkdir(exist_ok=True)
@@ -170,7 +171,7 @@ def write(pid, cfg, t, root):
         f'// core/leafPlates/{pid}.js\n'
         f'// Laget av tools/trace_leaves.py fra skannet {scan_url(cfg["leaf"])}\n'
         f'// (fig. {cfg["fig"]}, utsnitt {t["box"]}, sporet i {t["up"]} ganger størrelse). rim: omrisset · lines: nervene, hver [x, y, x, y, …] i et\n'
-        f'// rutenett på w × h · rank: 0 = midtnerve og sidenerver, 1 og 2 = nervene mellom dem, 3 = det fine nettet.\n'
+        f'// rutenett på w × h · Nervene står fra bredest til finest. rank: 0 = de bredeste 4 % av lengden, 1 = til 10 %, 2 = til 22 %, 3 = resten.\n'
         f'export default {json.dumps(data, separators=(",", ":"))};\n', encoding='utf-8')
     return out
 

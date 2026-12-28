@@ -10172,4 +10172,6 @@ export const SV = [
 "Alm: äkta blad, spårat från ett avtryck",
 "Samma bok, tavla #: alm (fig. #). Pokorny räknar alla almarna under «Ulmus campestris»; figuren visar den sträva formen, som här räknas som skogsalm (Ulmus glabra). Det är en egen tolkning.",
 "Samma bok, tavla #: lind (fig. #, «Tilia parvifolia», i dag Tilia cordata).",
+"Nerver (alla ← → bara de bredaste)",
+"Nerverna kommer till gradvis, från de bredaste till det finaste nätet. Längst till vänster är hela nervnätet med: det passar en tunn penna och ett stort blad.",
 ];

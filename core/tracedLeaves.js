@@ -36,11 +36,28 @@ const pairs = (s) => {
  * Et sporet blad lagt på arket.
  * @param {string} species  valg fra TRACED_LEAVES (ukjent gir bjørkebladet)
  * @param {{x:number,y:number,w:number,h:number}} b  feltet bladet skal ligge i (mm)
- * @param {{detail?:number, sizePct?:number, turnDeg?:number, mirror?:boolean}} o
- *   detail 1: omriss og de bredeste nervene · 2 og 3: også de smalere nervene · 4: også det fine nettet
+ * @param {{coarsePct?:number, sizePct?:number, turnDeg?:number, mirror?:boolean}} o
+ *   coarsePct 0–100: 0 gir alle nervene, 100 bare de aller bredeste. Nervene kommer til én og én, fra bredest til
+ *   finest, og alltid som hele nerver (se shareShown).
  * @returns {{rims:number[][][], main:number[][][], side:number[][][], fine:number[][][]}} linjer i mm
  */
-export function tracedLeaf(species, b, { detail = 3, sizePct = 96, turnDeg = 0, mirror = false } = {}) {
+/** Hvor stor del av nervenes samlede lengde som vises: 100 % helt til venstre, 2 % helt til høyre, jevnt i øyet. */
+export const shareShown = (coarsePct) => 0.02 ** (Math.max(0, Math.min(100, coarsePct)) / 100);
+
+const lengths = new WeakMap();
+/** Lengden av nervene lagt sammen, fra den bredeste og utover. Regnet én gang per blad. */
+function running(d) {
+  if (!lengths.has(d)) {
+    let sum = 0;
+    lengths.set(d, d.lines.map((s) => {
+      for (let i = 2; i < s.length; i += 2) sum += Math.hypot(s[i] - s[i - 2], s[i + 1] - s[i - 1]);
+      return sum;
+    }));
+  }
+  return lengths.get(d);
+}
+
+export function tracedLeaf(species, b, { coarsePct = 30, sizePct = 96, turnDeg = 0, mirror = false } = {}) {
   const d = TRACED_LEAVES[species] ?? TRACED_LEAVES.tracedBirch;
   const turn = (turnDeg * Math.PI) / 180, cos = Math.cos(turn), sin = Math.sin(turn);
   const wide = Math.abs(d.w * cos) + Math.abs(d.h * sin), high = Math.abs(d.w * sin) + Math.abs(d.h * cos);
@@ -50,10 +67,9 @@ export function tracedLeaf(species, b, { detail = 3, sizePct = 96, turnDeg = 0, 
     const u = (x - d.w / 2) * k * flip, v = (y - d.h / 2) * k;
     return [cx + u * cos - v * sin, cy + u * sin + v * cos];
   });
-  const most = Math.max(1, Math.min(4, Math.round(detail))) - 1;
+  const sums = running(d), most = shareShown(coarsePct) * sums[sums.length - 1];
   const byRank = [[], [], [], []];
-  d.lines.forEach((s, i) => {
-    if (d.rank[i] <= most) byRank[d.rank[i]].push(place(s));
-  });
+  // Nervene står fra bredest til finest i dataene. Den bredeste er alltid med.
+  for (let i = 0; i < d.lines.length && (i === 0 || sums[i] <= most + 1e-9); i++) byRank[d.rank[i]].push(place(d.lines[i]));
   return { rims: d.rim.map(place), main: byRank[0], side: [...byRank[1], ...byRank[2]], fine: byRank[3] };
 }

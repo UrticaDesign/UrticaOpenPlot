@@ -86,7 +86,7 @@ export const BASIC_FIELDS = {
   combs: F('kind form detail cellMm filledPct combVariation fantasy shade'),
   corals: F('kind form detail sizeMm densePct coralVariation fantasy shade'),
   skeletons: F('source species look plumes part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
-  leafVeins: F('source species detail tracedSizePct tracedTurnDeg count layout leafVariation skewPct localPct fiction photoPct sensitivity leafFill'),
+  leafVeins: F('source species detail tracedCoarsePct tracedSizePct tracedTurnDeg count layout leafVariation skewPct localPct fiction photoPct sensitivity leafFill'),
   bark: F('source species detail sizeMm deepPct barkVariation fantasy fiction photoPct sensitivity barkFill'),
   nettles: F('species detail nettleSizePct nettleTurnDeg nettleJoin nettleJoinMm'),
   wildPlants: F('species detail wildSizePct wildTurnDeg wildJoin wildJoinMm'),

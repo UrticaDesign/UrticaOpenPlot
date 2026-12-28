@@ -6,7 +6,7 @@ import { LATIN_NAMES } from '../core/latinNames.js';
 import { length } from '../core/polyline.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
-import { TRACED_LEAVES, TRACED_LEAF_KINDS, isTracedLeaf, tracedLeaf } from '../core/tracedLeaves.js';
+import { TRACED_LEAVES, TRACED_LEAF_KINDS, isTracedLeaf, shareShown, tracedLeaf } from '../core/tracedLeaves.js';
 import { ALGO_CREDITS } from '../generators/credits.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 
@@ -29,7 +29,7 @@ test('sporede blader: hvert blad har omriss, nerver i fire ranger og et latinsk 
 
 test('sporede blader: nervene ligger inne i omrisset og bladet inne i feltet', () => {
   for (const id of TRACED_LEAF_KINDS) {
-    const leaf = tracedLeaf(id, box, { detail: 4 });
+    const leaf = tracedLeaf(id, box, { coarsePct: 0 });
     let [out, all] = [0, 0];
     for (const pl of [...leaf.main, ...leaf.side, ...leaf.fine]) for (const q of pl) {
       all++;
@@ -40,26 +40,46 @@ test('sporede blader: nervene ligger inne i omrisset og bladet inne i feltet', (
   }
 });
 
-test('sporede blader: hvert detaljnivå legger til nerver, og ingenting tas bort', () => {
+test('sporede blader: glidebryteren legger til hele nerver gradvis, fra de bredeste til det fine nettet', () => {
+  assert.equal(shareShown(0), 1);
+  assert.ok(Math.abs(shareShown(100) - 0.02) < 1e-9 && shareShown(50) < shareShown(49));
   for (const id of TRACED_LEAF_KINDS) {
-    const at = [1, 2, 3, 4].map((detail) => {
-      const l = tracedLeaf(id, box, { detail });
-      return total([...l.main, ...l.side, ...l.fine]);
-    });
-    assert.ok(at[0] > 0 && at[1] > at[0] && at[2] > at[1] && at[3] > at[2] * 2, `${id}: ${at.map(Math.round)}`);
-    assert.equal(total(tracedLeaf(id, box, { detail: 1 }).rims), total(tracedLeaf(id, box, { detail: 4 }).rims));
+    const d = TRACED_LEAVES[id];
+    const veins = (coarsePct) => {
+      const l = tracedLeaf(id, box, { coarsePct });
+      return [...l.main, ...l.side, ...l.fine];
+    };
+    const all = total(veins(0));
+    let before = Infinity;
+    let count = Infinity;
+    for (let s = 0; s <= 100; s += 5) {
+      const now = veins(s);
+      // Aldri mer enn andelen sier, aldri flere enn på trinnet før, og alltid minst den bredeste nerven
+      assert.ok(total(now) <= all * shareShown(s) + 1e-6 || now.length === 1, `${id} ved ${s}`);
+      assert.ok(total(now) <= before && now.length <= count && now.length >= 1, `${id} ved ${s}`);
+      [before, count] = [total(now), now.length];
+    }
+    assert.equal(veins(0).length, d.lines.length, `${id}: alle nervene helt til venstre`);
+    // Hver strek er en hel nerve fra dataene: ingen strek blir kortet inn eller delt
+    const whole = new Set(tracedLeaf(id, box, { coarsePct: 0 }).main.concat(tracedLeaf(id, box, { coarsePct: 0 }).side, tracedLeaf(id, box, { coarsePct: 0 }).fine).map((pl) => pl.length));
+    for (const pl of veins(60)) assert.ok(whole.has(pl.length), id);
+    // De bredeste nervene først: de første strekene er i snitt mye lengre enn de siste
+    const len = (s) => (s.length / 2);
+    const head = d.lines.slice(0, 20).reduce((n, s) => n + len(s), 0), tail = d.lines.slice(-20).reduce((n, s) => n + len(s), 0);
+    assert.ok(head > tail * 3, `${id}: ${head} mot ${tail}`);
+    assert.equal(total(tracedLeaf(id, box, { coarsePct: 100 }).rims), total(tracedLeaf(id, box, { coarsePct: 0 }).rims));
   }
 });
 
 test('sporede blader: størrelse, dreiing og speilvending flytter bladet uten å endre det', () => {
-  const full = tracedLeaf('tracedOak', box, { detail: 2 });
-  const half = tracedLeaf('tracedOak', box, { detail: 2, sizePct: 48 });
+  const full = tracedLeaf('tracedOak', box, { coarsePct: 50 });
+  const half = tracedLeaf('tracedOak', box, { coarsePct: 50, sizePct: 48 });
   assert.ok(Math.abs(total(half.main) / total(full.main) - 0.5) < 0.01);
-  const turned = tracedLeaf('tracedOak', { x: 0, y: 0, w: 200, h: 200 }, { detail: 2, turnDeg: 90 });
-  const straight = tracedLeaf('tracedOak', { x: 0, y: 0, w: 200, h: 200 }, { detail: 2 });
+  const turned = tracedLeaf('tracedOak', { x: 0, y: 0, w: 200, h: 200 }, { coarsePct: 50, turnDeg: 90 });
+  const straight = tracedLeaf('tracedOak', { x: 0, y: 0, w: 200, h: 200 }, { coarsePct: 50 });
   const span = (l, k) => Math.max(...l.rims[0].map((q) => q[k])) - Math.min(...l.rims[0].map((q) => q[k]));
   assert.ok(Math.abs(span(turned, 0) - span(straight, 1)) < 0.01 && Math.abs(span(turned, 1) - span(straight, 0)) < 0.01);
-  const mirrored = tracedLeaf('tracedOak', box, { detail: 2, mirror: true });
+  const mirrored = tracedLeaf('tracedOak', box, { coarsePct: 50, mirror: true });
   assert.ok(Math.abs(total(mirrored.main) - total(full.main)) < 0.01);
   assert.ok(Math.abs(mirrored.rims[0][0][0] + full.rims[0][0][0] - (2 * box.x + box.w)) < 0.01);
 });
@@ -69,7 +89,7 @@ test('sporede blader: «Blader» tegner et sporet blad fra start, i lag for omri
   const species = meta.params.find((d) => d.key === 'species');
   assert.equal(species.default, 'tracedBirch');
   assert.deepEqual(species.options.slice(0, TRACED_LEAF_KINDS.length), TRACED_LEAF_KINDS, 'de sporede bladene står først');
-  const res = draw({ detail: '4' });
+  const res = draw({ tracedCoarsePct: 0 });
   const names = res.layers.map((l) => l.name);
   for (const n of ['Omriss og hovednerver', 'Sidenerver', 'Fint nett']) assert.ok(names.includes(n), n);
   const b = res.paper.boundsMm;
@@ -84,6 +104,7 @@ test('sporede blader: «Blader» tegner et sporet blad fra start, i lag for omri
     return typeof d.showIf === 'function' ? d.showIf(p) : true;
   };
   const p = defaultParams(getGenerator('leafVeins'));
+  assert.ok(shown('tracedCoarsePct', p) && !shown('detail', p) && shown('detail', { ...p, species: 'birch' }));
   assert.ok(shown('tracedSizePct', p) && !shown('count', p) && !shown('skewPct', p) && !shown('natural', p));
   assert.ok(!shown('tracedSizePct', { ...p, species: 'birch' }) && shown('count', { ...p, species: 'birch' }));
   assert.ok(shown('species', p) && !shown('species', { ...p, source: 'photo' }));

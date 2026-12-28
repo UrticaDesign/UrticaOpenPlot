@@ -10172,4 +10172,6 @@ export const DA = [
 "Elm: ægte blad, sporet fra et aftryk",
 "Samme bog, tavle #: elm (fig. #). Pokorny regner alle elmene under «Ulmus campestris»; figuren viser den ru form, som her regnes for skovelm (Ulmus glabra). Det er en egen tolkning.",
 "Samme bog, tavle #: lind (fig. #, «Tilia parvifolia», i dag Tilia cordata).",
+"Nerver (alle ← → kun de bredeste)",
+"Nerverne kommer gradvist til, fra de bredeste til det fineste net. Helt til venstre er hele nervenettet med: det passer til en tynd pen og et stort blad.",
 ];

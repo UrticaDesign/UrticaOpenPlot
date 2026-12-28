@@ -52,9 +52,10 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
     { key: 'source', label: 'Bladet kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Velges etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
     species,
     {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: detail, default: '3', noRandom: true,
+      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: detail, default: '3', noRandom: true, showIf: (p) => !isTraced(p),
       help: 'Nivå 1 passer til tykk tusj og kutting. Nivå 4 passer til en tynn penn og store blader.',
     },
+    { key: 'tracedCoarsePct', label: 'Nerver (alle ← → bare de bredeste)', type: 'range', min: 0, max: 100, step: 1, default: 30, showIf: isTraced, help: 'Nervene kommer gradvis til, fra de bredeste til det fineste nettet. Helt til venstre er hele nervenettet med: det passer til en tynn penn og et stort blad.' },
     { key: 'tracedSizePct', label: 'Størrelse på bladet (% av arket)', type: 'range', min: 10, max: 100, step: 1, default: 96, showIf: isTraced },
     { key: 'tracedTurnDeg', label: 'Drei bladet (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, showIf: isTraced },
     { key: 'tracedMirror', label: 'Speilvend bladet', type: 'checkbox', default: false, showIf: isTraced },
@@ -288,7 +289,7 @@ export const leafSheet = (all) => function generate(ctx) {
   let part;
   let info;
   let fiction = [];
-  if (isTraced(p)) part = { ...tracedLeaf(p.species, b, { detail: Number(p.detail), sizePct: p.tracedSizePct, turnDeg: p.tracedTurnDeg, mirror: p.tracedMirror }), fields: [], spores: [] };
+  if (isTraced(p)) part = { ...tracedLeaf(p.species, b, { coarsePct: p.tracedCoarsePct, sizePct: p.tracedSizePct, turnDeg: p.tracedTurnDeg, mirror: p.tracedMirror }), fields: [], spores: [] };
   else if (isDrawn(p)) part = drawLeaves(p, b, all);
   else {
     part = readLines(p, b, ctx.imageSampler, { share: grows(p) ? p.photoPct / 100 : null, kind: 'leaf', progress: ctx.progress });

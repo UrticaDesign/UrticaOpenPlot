@@ -10172,4 +10172,6 @@ export const EN = [
 "Elm: real leaf, traced from a print",
 "Same book, plate #: elm (fig. #). Pokorny places all the elms under “Ulmus campestris”; the figure shows the rough-leaved form, here regarded as wych elm (Ulmus glabra). This is our own reading.",
 "Same book, plate #: lime (fig. #, “Tilia parvifolia”, today Tilia cordata).",
+"Veins (all ← → only the widest)",
+"The veins come in gradually, from the widest to the finest net. At the far left the whole vein network is there: that suits a thin pen and a large leaf.",
 ];
