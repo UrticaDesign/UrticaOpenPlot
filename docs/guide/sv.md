@@ -737,6 +737,8 @@ Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är d
 
 I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från två teckningsböcker från 1900 och 1903. Under [[Strøkene]] väljer du mellan tretton sätt att teckna, bland annat [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] och [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går snabbast på plottern, och prickar tar längst tid. Med [[Variant av strøkene]] får du samma skugga med andra streck. Under [[Kombiner med et slag til]] kan två slags streck ritas tillsammans: ett i det ljusa och ett i det mörka, ovanpå varandra, eller på varannan yta. Längd, ojämnhet, tryck, täthet och vinkel ställs in för varje slag. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
 
+Du kan också rita din egen 3D-modell. Välj [[Opplastet STL eller OBJ]] under [[Modell]] och tryck på [[⬆ Last opp din egen 3D-fil]] direkt under.
+
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 
 | Du vill ha | Välj | Justera |

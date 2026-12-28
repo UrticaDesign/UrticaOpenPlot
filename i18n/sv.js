@@ -9798,4 +9798,10 @@ export const SV = [
   "Mina pennor",
   "Min profil",
   "Höjddata för # är från en annan utgåva",
+  "⬆ Ladda upp din egen #D-fil",
+  "⬆ Ladda upp din egen #D-fil (STL eller OBJ)",
+  "Ingen fil har laddats upp",
+  "Ingen #D-fil har laddats upp, så en inbyggd kropp visas. Tryck på ”Ladda upp din egen #D-fil” under ”Modell” i panelen.",
+  "Ladda upp en STL från #D-utskrift (Tinkercad, Printables) i fältet direkt under.",
+  "Ladda upp filen i fältet ”Fil från en annan maskin” överst i verktyget. Verklig storlek behåller millimetrarna från filen; det som hamnar utanför marginalen klipps bort.",
 ];

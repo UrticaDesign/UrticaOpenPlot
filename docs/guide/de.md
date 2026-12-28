@@ -737,6 +737,8 @@ Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schat
 
 In [[gen:meshModel]] ist der Schatten mit echten Federstrichen gezeichnet, nachgezeichnet aus zwei Zeichenbüchern von 1900 und 1903. Unter [[Strøkene]] wählst du zwischen dreizehn Arten zu zeichnen, darunter [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] und [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] geht auf dem Plotter am schnellsten, und Punkte dauern am längsten. Mit [[Variant av strøkene]] bekommst du denselben Schatten mit anderen Strichen. Unter [[Kombiner med et slag til]] lassen sich zwei Arten von Strichen zusammen zeichnen: eine im Hellen und eine im Dunklen, übereinander oder auf jeder zweiten Fläche. Länge, Ungleichmäßigkeit, Druck, Dichte und Winkel werden für jede Art eingestellt. Sollen auch die Kanten handgezeichnet aussehen, wählst du eine Hand in [[Håndtegnet uttrykk]].
 
+Du kannst auch dein eigenes 3D-Modell zeichnen. Wähle unter [[Modell]] die Option [[Opplastet STL eller OBJ]] und tippe direkt darunter auf [[⬆ Last opp din egen 3D-fil]].
+
 Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
 
 | Du möchtest | Wähle | Passe an |

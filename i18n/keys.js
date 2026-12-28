@@ -9799,4 +9799,10 @@ export const KEYS = [
   "Mine penner",
   "Min profil",
   "Høydedata for # er fra en annen utgave",
+  "⬆ Last opp din egen #D-fil",
+  "⬆ Last opp din egen #D-fil (STL eller OBJ)",
+  "Ingen fil er lastet opp",
+  "Ingen #D-fil er lastet opp, så et innebygd legeme vises. Trykk «Last opp din egen #D-fil» under «Modell» i panelet.",
+  "Last opp en STL fra #D-printing (Tinkercad, Printables) i feltet rett under.",
+  "Last opp filen i feltet «Fil fra en annen maskin» øverst i verktøyet. Ekte størrelse beholder millimeterne fra filen; det som havner utenfor margen, klippes bort.",
 ];

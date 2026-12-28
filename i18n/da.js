@@ -9798,4 +9798,10 @@ export const DA = [
   "Mine penne",
   "Min profil",
   "Højdedata for # er fra en anden udgave",
+  "⬆ Upload din egen #D-fil",
+  "⬆ Upload din egen #D-fil (STL eller OBJ)",
+  "Ingen fil er uploadet",
+  "Ingen #D-fil er uploadet, så et indbygget legeme vises. Tryk på «Upload din egen #D-fil» under «Model» i panelet.",
+  "Upload en STL fra #D-print (Tinkercad, Printables) i feltet lige nedenunder.",
+  "Upload filen i feltet «Fil fra en anden maskine» øverst i værktøjet. Ægte størrelse beholder millimetrene fra filen; det, der havner uden for margenen, klippes væk.",
 ];

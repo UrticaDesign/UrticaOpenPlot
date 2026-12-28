@@ -9798,4 +9798,10 @@ export const DE = [
   "Meine Stifte",
   "Mein Profil",
   "Die Höhendaten für # stammen aus einer anderen Ausgabe",
+  "⬆ Eigene #D-Datei hochladen",
+  "⬆ Eigene #D-Datei hochladen (STL oder OBJ)",
+  "Es wurde keine Datei hochgeladen",
+  "Es wurde keine #D-Datei hochgeladen, daher wird ein eingebauter Körper gezeigt. Tippe im Bedienfeld unter „Modell“ auf „Eigene #D-Datei hochladen“.",
+  "Lade eine STL aus dem #D-Druck (Tinkercad, Printables) im Feld direkt darunter hoch.",
+  "Lade die Datei im Feld „Datei von einer anderen Maschine“ oben im Werkzeug hoch. Die tatsächliche Größe behält die Millimeter aus der Datei; was außerhalb des Rands liegt, wird abgeschnitten.",
 ];

@@ -9798,4 +9798,10 @@ export const EN = [
   "My pens",
   "My profile",
   "Elevation data for # is from another version",
+  "⬆ Upload your own #D file",
+  "⬆ Upload your own #D file (STL or OBJ)",
+  "No file has been uploaded",
+  "No #D file has been uploaded, so a built-in solid is shown. Tap \"Upload your own #D file\" under \"Model\" in the panel.",
+  "Upload an STL from #D printing (Tinkercad, Printables) in the field right below.",
+  "Upload the file in the \"File from another machine\" field at the top of the tool. Actual size keeps the millimetres from the file; anything outside the margin is clipped.",
 ];
