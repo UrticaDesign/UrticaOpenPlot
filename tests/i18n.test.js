@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { t, setLang, formatDate, LANGS } from '../core/i18n.js';
+import { t, tr, originOf, setLang, formatDate, LANGS } from '../core/i18n.js';
+import { LANG_GENERATORS, drawingUsesLang } from '../core/langUse.js';
 import { KEYS } from '../i18n/keys.js';
 import { DA } from '../i18n/da.js';
 import { EN } from '../i18n/en.js';
@@ -144,4 +145,48 @@ test('dato i signaturen følger språket', () => {
   assert.equal(formatDate(d, 'long', 'sv'), '17 december 2026');
   assert.equal(formatDate(d, 'long', 'de'), '17. Dezember 2026');
   assert.equal(formatDate(d, 'iso', 'nb'), '2026-12-17');
+});
+
+test('meldinger med tall og navn, og feilmeldinger, er oversatt', () => {
+  const core = readdirSync(new URL('../core/', import.meta.url)).filter((f) => f.endsWith('.js'));
+  const missing = [];
+  for (const [f, src] of [['sketch.js', read('sketch.js')], ...core.map((f) => [f, read('core/' + f)])]) {
+    const texts = [
+      ...[...src.matchAll(/(?:\w*[sS]tatus|flashStage|new Error)\((['`])((?:(?!\1)[^\\\n])+)\1/g)].map((m) => m[2]),
+      ...[...src.matchAll(/\.wood-found'\)\.textContent = ([^\n]+)/g)].flatMap((m) => [...m[1].matchAll(/`([^`]+)`/g)].map((x) => x[1])),
+    ];
+    for (const s of texts) {
+      const text = s.replace(/\$\{[^}]*\}/g, '7').trim();
+      if (/\p{L}{3}/u.test(text) && / /.test(text) && !/SQLite|^Lagret «7» med 7 7/.test(text) && !translated(text)) missing.push(`${f}: ${s}`);
+    }
+  }
+  assert.deepEqual(missing, [], 'legg tekstene sist i alle fem filene i i18n/');
+});
+
+test('navn brukeren har skrevet, oversettes ikke i meldinger, og lagnavn settes sammen av kjente ord', () => {
+  assert.equal(t('Bruker «Sirkel».', 'en'), 'Using "Sirkel".');
+  assert.equal(t('Lagret «Vann».', 'de'), '„Vann“ gespeichert.');
+  assert.equal(t('Gater og stier', 'sv'), `${t('Gater', 'sv')} och ${t('Stier', 'sv')}`);
+});
+
+test('tekst som koden setter inn ferdig oversatt, kan føres tilbake når språket byttes', () => {
+  setLang('de');
+  assert.equal(originOf(tr('Antall lag')), 'Antall lag');
+  setLang('nb');
+  assert.equal(originOf('Noe brukeren skrev'), 'Noe brukeren skrev');
+});
+
+test('tegninger som skriver på valgt språk, regnes ut på nytt når språket byttes', () => {
+  const gens = readdirSync(new URL('../generators/', import.meta.url)).filter((f) => f.endsWith('.js') && /\buiLang\b/.test(read('generators/' + f)));
+  for (const f of gens) assert.ok(LANG_GENERATORS.has(GENERATORS.find((g) => read('generators/' + f).includes(`id: '${g.meta.id}'`))?.meta.id), `${f} mangler i core/langUse.js`);
+  for (const id of LANG_GENERATORS) assert.ok(GENERATORS.some((g) => g.meta.id === id), id);
+  assert.ok(drawingUsesLang({ showSignature: true }, []));
+  assert.ok(!drawingUsesLang({ series: 'none' }, [{ id: 'schotter' }]));
+});
+
+test('språket kan byttes i hvert vindu', () => {
+  const html = read('index.html');
+  const windows = [...html.matchAll(/<dialog id="([\w-]+)"|<div id="([\w-]+-modal)"/g)];
+  assert.ok(windows.length >= 7);
+  for (const m of windows) assert.match(html.slice(m.index, m.index + 900), /class="(?:compare-head|algo-dialog-head|check-head)"/, m[1] || m[2]);
 });

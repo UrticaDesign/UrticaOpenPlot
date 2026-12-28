@@ -176,6 +176,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   const path = document.getElementById('algo-path');
   let drawing = null; // valgt tegning når den har varianter, ellers null
   let cameFrom = ''; // søket tegningen ble funnet med, så «Tilbake» går dit
+  let shown = false; // er innholdet laget?
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
   function card(meta, showGroup) {
@@ -359,6 +360,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   }
 
   function render() {
+    shown = true;
     const q = search.value.trim();
     view.innerHTML = '';
     search.classList.remove('no-match');
@@ -402,6 +404,13 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   return {
+    /** Etter bytte av språk: samme sted i menyen, med ny tekst. */
+    relabel() {
+      if (!shown) return;
+      const tops = [view.scrollTop, view.parentElement.scrollTop];
+      render();
+      [view.scrollTop, view.parentElement.scrollTop] = tops;
+    },
     /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til variantene av den valgte tegningen, eller gruppen den ligger i. */
     open({ withSearch = false, start = false, atCurrent = false } = {}) {
       starting = start;
