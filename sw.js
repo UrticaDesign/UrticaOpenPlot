@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'cee611a45de7';
+const VERSION = '9907451c1f22';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -725,6 +725,7 @@ const FILES = ["./",
   "assets/variants/moire.webp",
   "assets/variants/noiseTopo.webp",
   "assets/variants/noodles.webp",
+  "assets/variants/oldPlates.webp",
   "assets/variants/opArt.webp",
   "assets/variants/paintFromImage.webp",
   "assets/variants/paintedMarble.webp",
