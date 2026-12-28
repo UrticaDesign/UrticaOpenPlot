@@ -44,7 +44,7 @@
       <div class="history-actions">
         <button id="btn-undo" type="button" title="Angre siste endring (Ctrl/Cmd+Z)" aria-label="Angre">↶ Angre</button>
         <button id="btn-redo" type="button" title="Gjør om (Ctrl/Cmd+Shift+Z)" aria-label="Gjør om">↷</button>
-        <button id="btn-reset-all" type="button" title="Sett alle innstillinger tilbake til start (kan angres)">⟲ Nullstill</button>
+        <button id="btn-reset-all" type="button" title="Setter alt tilbake til start: form, ramme, symmetri, effekter, lag og innstillingene for tegningen. Tegningen du har valgt, bildet, papiret og pennen beholdes. Kan angres."><i>⟲</i> <span>Nullstill</span></button>
       </div>
       <button id="btn-install-top" type="button" class="install-top" title="Installer Urtica OpenPlot som app, eller last ned offline-versjonen">📲 Installer</button>
       <div class="actions">
@@ -55,8 +55,8 @@
           <button id="btn-export-more" type="button" aria-haspopup="true" aria-expanded="false" title="Alle formater for nedlasting">Mer ▾</button>
           <div id="export-menu" class="export-menu" role="menu" hidden>
             <button type="button" role="menuitem" data-export="svg">SVG, plotteklar <kbd>1</kbd></button>
-            <button type="button" role="menuitem" data-export="pdfSettings">PDF med innstillinger <kbd>2</kbd></button>
             <button type="button" role="menuitem" data-export="png">PNG-bilde <kbd>3</kbd></button>
+            <button type="button" role="menuitem" data-export="pdfSettings">PDF med innstillinger <kbd>2</kbd></button>
             <button type="button" role="menuitem" data-export="pdf">PDF, bare tegningen</button>
             <button type="button" role="menuitem" data-export="svg-layers">Én SVG per lag (zip)</button>
             <button type="button" role="menuitem" data-export="gcode">G-code</button>
@@ -67,6 +67,7 @@
             <p class="muted export-menu-note">Innstillinger for G-code og den samlede nedlastingen står under «Eksport til andre formater».</p>
           </div>
         </div>
+        <button id="btn-share" type="button" aria-haspopup="dialog" title="Del tegningen med en lenke eller en QR-kode">🔗 Del</button>
       </div>
     </header>
 
@@ -93,6 +94,7 @@
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
         <details class="explain" id="about-algo"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
+        <button id="btn-make-poster" type="button" title="Setter tegningen du har på arket inn i en plakat med overskrift og tekst. Angre henter tegningen tilbake.">🖼 Lag plakat av tegningen</button>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -198,7 +200,8 @@
       </section>
 
       <section class="group image-first" id="design-section" hidden>
-        <h2>Design i kalenderen</h2>
+        <h2 data-design-for="calendar">Design i kalenderen</h2>
+        <h2 data-design-for="poster" hidden>Design i plakaten</h2>
         <label class="drop" id="design-drop">
           <span id="design-file-name">Ingen fil: kalenderen vises uten design</span>
           <span class="muted">Trykk for å velge et lagret oppsett (JSON) eller en SVG-fil, eller dra filen hit</span>
@@ -207,9 +210,11 @@
         <label class="field" id="design-saved-row" for="design-saved" hidden><span>Eller velg et lagret oppsett</span>
           <select id="design-saved" class="no-i18n"></select>
         </label>
+        <ul id="design-list" class="design-list" hidden></ul>
         <button id="btn-design-remove" type="button" class="link" hidden>Fjern designet</button>
+        <button id="btn-poster-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
         <p id="design-file-status" class="muted status"></p>
-        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p></details>
+        <details class="explain"><summary>Forklaring</summary><p class="muted" data-design-for="calendar">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p><p class="muted" data-design-for="poster" hidden>Last inn opptil seks design: SVG-filer fra andre prosjekter, eller oppsett du har lagret. De står ved siden av hverandre på plakaten. Et oppsett (JSON) tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, åpner du det og trykker «Lag plakat av tegningen» øverst i panelet. Designene blir i nettleseren og sendes ikke noe sted. De følger ikke med når plakaten lagres som oppsett eller deles.</p></details>
       </section>
 
       <section class="theme" id="theme-algo">
@@ -458,7 +463,6 @@
             <button id="btn-share-link" type="button">Del lenke</button>
             <button id="btn-share-qr" type="button">QR-kode (PNG)</button>
           </div>
-          <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
         </div>
         <p id="preset-status" class="muted status"></p>
         <button id="btn-preset-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
@@ -478,9 +482,15 @@
         <button id="btn-stage-back" type="button" class="back-btn" aria-haspopup="dialog" title="Tilbake til gruppen denne tegningen ligger i">‹ Tilbake</button>
         <button id="btn-home" type="button" class="home-btn" aria-haspopup="dialog" title="Til hovedsiden, der du velger hva du vil tegne">🏠 Hovedside</button>
         <div id="stage-title" class="stage-title" aria-live="polite"></div>
+        <button id="btn-shape-off" type="button" class="shape-chip" title="Tar bort formen, så hele tegningen vises. Angre henter den tilbake." hidden><span></span> <b class="no-i18n" aria-hidden="true">✕</b></button>
+        <button id="btn-plot-check" type="button" class="check-btn" aria-haspopup="dialog" title="Kontroll før nedlasting: sier om noe bør rettes, og kan rette det" hidden><span class="mark no-i18n" aria-hidden="true">✓</span> <span class="word">Kontroll</span> <span class="n no-i18n"></span></button>
         <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       </div>
       <div id="stage-notice" class="stage-notice" role="status" hidden><span></span></div>
+        <div id="check-bar" class="check-bar" role="region" aria-label="Kontroll før nedlasting" hidden>
+          <p></p>
+          <div class="row"></div>
+        </div>
       <div id="busy" class="busy" hidden>
         <span>Beregner <b id="busy-pct"></b></span>
         <div class="bar"><div id="busy-bar"></div></div>
@@ -601,6 +611,31 @@
       </nav>
     </main>
 
+    <dialog id="check-dialog" class="check-dialog" aria-labelledby="check-dialog-title">
+      <h2 id="check-dialog-title">Kontroll før nedlasting</h2>
+      <p id="check-verdict" class="check-verdict"></p>
+      <ul id="check-list" class="check-list"></ul>
+      <details class="explain"><summary>Hva kontrollen ser etter</summary><p class="muted">Linjer utenfor arket og i margen, steder der pennen hakker eller går mange ganger over samme flekk, svært korte streker, og om tiden og antall penneløft går over grensene dine. Grensene stilles i panelet, under «Plotting og eksport». Rødt er bare for det som kan skade papiret eller plotteren. Tegningen endres først når du trykker på en av knappene, og alt kan angres. Kontrollen er et anslag: et prøveplott sier alltid mest.</p></details>
+      <div class="check-actions">
+        <button id="btn-check-close" type="button">Lukk</button>
+        <button id="btn-check-go" type="button" class="primary" hidden>Last ned likevel</button>
+      </div>
+    </dialog>
+
+    <dialog id="fix-dialog" class="check-dialog" aria-labelledby="fix-title">
+      <h2 id="fix-title"></h2>
+      <p id="fix-result" class="check-verdict" role="status"></p>
+      <div class="fix-views">
+        <figure><canvas id="fix-before"></canvas><figcaption>Før</figcaption></figure>
+        <figure><canvas id="fix-after"></canvas><figcaption>Etter</figcaption></figure>
+      </div>
+      <p id="fix-zoom" class="muted" hidden>Bildene er forstørret og viser stedet der det var mest å rette.</p>
+      <div class="check-actions">
+        <button id="btn-fix-undo" type="button">Angre</button>
+        <button id="btn-fix-keep" type="button" class="primary">Behold</button>
+      </div>
+    </dialog>
+
     <dialog id="algo-dialog" class="algo-dialog" aria-labelledby="algo-dialog-title">
       <div class="algo-dialog-box">
         <div class="algo-dialog-head">
@@ -640,6 +675,31 @@
           <button id="btn-hand-next" type="button">Neste →</button>
         </div>
         <p class="muted">Alt lagres med en gang i denne nettleseren. Last ned håndskriften som fil for å ta vare på den eller bruke den på en annen maskin.</p>
+      </div>
+    </div>
+
+    <div id="share-modal" class="compare-modal" hidden>
+      <div class="compare-box share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div class="compare-head"><strong id="share-title">Del tegningen</strong><button id="btn-share-close" type="button" title="Lukk">✕</button></div>
+        <p>Lenken åpner tegningen i programmet, klar til å endres. Den som får den, trenger ingen konto.</p>
+        <div id="share-missing" class="share-note" hidden>
+          <strong>Dette blir ikke med i lenken</strong>
+          <ul id="share-missing-list"></ul>
+          <button id="btn-share-file" type="button">Eksporter som fil</button>
+        </div>
+        <div id="share-private" class="share-note" hidden>
+          <strong>Dette kan den som får lenken, se</strong>
+          <div id="share-private-list"></div>
+          <p class="muted">Fjern krysset ved det som ikke skal være med. Tegningen i lenken bruker da programmets egne verdier i stedet.</p>
+        </div>
+        <div class="share-actions">
+          <button id="btn-share-send" type="button" class="primary" hidden>Del lenken …</button>
+          <button id="btn-share-copy" type="button">Kopier lenken</button>
+          <button id="btn-share-qr-save" type="button">Last ned QR-kode</button>
+        </div>
+        <p id="share-status" class="muted" role="status"></p>
+        <input id="share-link" class="no-i18n" type="text" readonly aria-label="Delelenken" hidden />
+        <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
       </div>
     </div>
 

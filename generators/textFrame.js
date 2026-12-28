@@ -12,8 +12,8 @@ import { fillRings, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
 import { ownFiller } from '../core/ownFill.js';
 import { formatDate } from '../core/i18n.js';
 
-const STYLES = [...FONT_STYLES, 'uploaded', 'hand'];
-const STYLE_LABELS = { ...FONT_STYLE_LABELS, uploaded: 'Skrift fra fil (TTF, OTF, WOFF)', hand: 'Egen håndskrift' };
+export const STYLES = [...FONT_STYLES, 'uploaded', 'hand'];
+export const STYLE_LABELS = { ...FONT_STYLE_LABELS, uploaded: 'Skrift fra fil (TTF, OTF, WOFF)', hand: 'Egen håndskrift' };
 const LETTER_FILLS = ['none', ...FILL_PATTERNS];
 const TEMPLATES = ['free', 'letter', 'card', 'envelope'];
 const TEMPLATE_LABELS = { free: 'Fri tekst', letter: 'Brev', card: 'Kort (brettes på midten)', envelope: 'Konvolutt' };
@@ -73,7 +73,7 @@ export function fillVariables(str, p, lang = 'nb', date = new Date()) {
 }
 
 /** Skriftmotoren for valgt skrift: mål og polylinjer, med omriss (ringer) for skrift fra fil. */
-function fontEngine(p, fontData) {
+export function fontEngine(p, fontData) {
   const style = p.fontStyle || 'simplex';
   const fd = style === 'uploaded' ? fontData?.uploaded : style === 'hand' ? fontData?.hand : null;
   if (fd && fd.glyphs) {

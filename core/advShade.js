@@ -85,6 +85,8 @@ export function linkShade(g, entries, from = 'params') {
   if (from === 'params' && active && isLit(active.params)) for (const [a, b] of pairs) if (g[a] !== active.params[b]) globals[a] = active.params[b];
   for (const e of lit) {
     if (auto && !isLit(e.params)) put(e, { shadeByAdv: true });
+    // Skjelettene fra plansjer har originalens skygge til noe endres her. Da følger skyggen lyset
+    if (auto && from === 'globals' && e.params.plateTone === 'plate') put(e, { plateTone: 'light' });
     if (auto || isLit(e.params)) put(e, Object.fromEntries(pairs.map(([a, b]) => [b, now(a)])));
   }
   return { globals, params, own: auto && !!active };

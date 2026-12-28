@@ -13,7 +13,7 @@ export const BUILTIN_BRUSHES = [
 ];
 
 /** Egne papirformater: format, retning, marger og papirtype. */
-export const PAPER_KEYS = ['paperFormat', 'paperCustomWidthMm', 'paperCustomHeightMm', 'orientation', 'linkMargins', 'marginTopMm', 'marginRightMm', 'marginBottomMm', 'marginLeftMm', 'paperType', 'paperBackground'];
+export const PAPER_KEYS = ['paperFormat', 'paperCustomWidthMm', 'paperCustomHeightMm', 'orientation', 'autoPaper', 'linkMargins', 'marginTopMm', 'marginRightMm', 'marginBottomMm', 'marginLeftMm', 'paperType', 'paperBackground'];
 
 export const BUILTIN_PAPERS = [
   { name: 'A4 stående, 15 mm marg', builtin: true, values: { paperFormat: 'A4', orientation: 'portrait', linkMargins: true, marginTopMm: 15, marginRightMm: 15, marginBottomMm: 15, marginLeftMm: 15 } },

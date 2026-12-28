@@ -48,7 +48,7 @@ The [[Om algoritmen]] box also tells you how to use the algorithm and which sett
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, and finally a drawing. The row at the top shows the three levels [[Område]], [[Gruppe]] and [[Tegning]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. The row at the top shows the four levels [[Område]], [[Gruppe]], [[Tegning]] and [[Variant]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, and variants by name. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -83,6 +83,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Marbled paper with combed waves, fans and curls | [[gen:marbling]] |
 | Painted wood grain on doors, chests and veneer | [[gen:graining]] |
 | Marble painted on columns, floors, walls and table tops | [[gen:paintedMarble]] |
+| Cracks in the glaze on vases and plates, and in the wax on batik | [[gen:crazing]] |
+| Paste paper with comb, fingers and stamps | [[gen:pastePaper]] |
+| Shibori: cloth that is folded, bound and dyed | [[gen:shibori]] |
 | Ink blots, splashes, drips and folded blots | [[gen:inkBlot]] |
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
@@ -100,6 +103,8 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, a letter or a card | [[gen:textFrame]] |
+| A poster with a heading and your own designs | [[gen:poster]] |
+| A word cloud or a pattern of words | [[gen:wordPattern]] |
 | Something to paint with a brush | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Adjust with the sliders {#glidebrytere}
@@ -108,7 +113,8 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
-- [[↶ Angre]] goes one step back, ↷ goes forward again, and [[⟲ Nullstill]] sets everything back to the start. A reset can also be undone.
+- [[↶ Angre]] goes one step back, ↷ goes forward again. Undo covers everything you do to the drawing, including the image, cleaning, the eraser, the brush, uploaded files and fonts.
+- [[⟲ Nullstill]] at the top sets everything back to the start with one press: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper, the place on the map and the pen are kept. [[↶ Angre]] brings everything back.
 - [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
 ### The dice and the seed {#seed}
@@ -130,6 +136,8 @@ Press [[⇄ Sammenlign]] to keep the drawing as variant A. Change something and 
 2. Press [[+ Legg til lag oppå]] and choose a new algorithm.
 3. Press a layer in the list to edit it. The tick box turns the layer on and off.
 4. Under [[Plassering på arket]] each layer can be moved, rotated and made smaller, so several designs can stand side by side.
+
+When a text or another drawing lies on top of a pattern, the layer can be given space around it. Choose for example [[Luft 1.5 mm]] at the layer in the list. The lines in the layers beneath are then cut away close to the strokes, so the text stands out clearly.
 
 Each layer gets its own layer number in the file and can be plotted with its own pen. When **[[Behold forrige algoritme som lag når du bytter]]** is ticked, a new algorithm is placed on top instead of replacing the old one.
 
@@ -163,9 +171,12 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:marbling]]:** Choose a named pattern under [[Mønster]], such as nonpareil, peacock or French curl. [[Størrelse på dråpene (mm)]] and [[Avstand mellom tennene i kammen (mm)]] give coarse or fine patterns, and [[Hvor langt kammen drar fargen (%)]] makes the arches deeper. Each colour gets its own layer. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of marbled paper, or your own photo can be drawn with the lines.
 - **[[gen:graining]]:** Choose [[Treslag eller pynt]] and what [[Ådringen ligger på]], such as a door, a chest of drawers or mirrored veneer. [[Avstand mellom årene (mm)]] gives coarse or fine graining, and [[Slitt kam (%)]] leaves small gaps in the lines. Under [[Ådringen kommer fra]] the grain can be read from a photo of a grained surface, or your own photo can be drawn with the grain.
 - **[[gen:paintedMarble]]:** Choose [[Slags marmor]] and what [[Marmoren er malt på]], such as columns, a chequered floor or a table top. [[Den andre marmoren]] is used in plinths, frames and every other tile. [[Slør i bunnen (%)]] makes the ground lighter or darker. Under [[Marmoren kommer fra]] the veins can be read from a photo of marble, or your own photo can be drawn in the marble.
+- **[[gen:crazing]]:** Under [[Slags]] you choose glaze with large and small cracks, raku, snowflakes or batik. The glaze is placed on a plate, a bowl, a jar, a vase or the whole sheet with [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] and [[Fine sprekker mellom de store (%)]] decide how dense it gets. For batik you choose [[Figurer på stoffet]], and [[Krøllet i én retning (%)]] lays the cracks along the creases. Under [[Sprekkene kommer fra]] the cracks can be read from a photo.
+- **[[gen:pastePaper]]:** Choose [[Mønster]], such as waves, basket weave, fans or pulled paper. [[Tenner på kammen]] and [[Avstand mellom tennene (mm)]] decide how wide the comb is, and a few wide teeth look like fingers. [[Stempel]] places figures on top, and they wipe out what was underneath. [[Penselstrøk i bunnen]] shows the paste where the comb has not been. Under [[Mønsteret kommer fra]] the tracks can be read from a photo, or your own photo can be drawn in the pattern.
+- **[[gen:shibori]]:** Choose [[Måte]]: folded, wrapped around a pole, bound or stitched. [[Størrelse på mønsteret (mm)]] is the width of the folds or the distance between the circles, and [[Hvor langt fargen trekker inn (%)]] decides how much stays white. When folding, the cloth can be clamped with a block under [[Klemt med]], and [[Tegn brettene]] shows where to fold. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of dyed cloth, or your own photo can control where the dye gets in.
 - **[[gen:inkBlot]]:** Choose [[Slags klatt]], such as a drop, running ink or folded paper. [[Fyll i klatten]] can follow the depth of the ink, with most lines where it is dark. [[Ringer rundt klatten]] and [[Mønster i bakgrunnen]] make the rest of the picture, also around a completely white blot. Under [[Klatten kommer fra]] your own shape is read from Krita, Procreate, paper or a photo, and [[Grense mellom blekk og papir]] decides how much is included. [[Bruk klatten som form for et annet mønster]] turns the blot into a frame for anything else.
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
-- **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes.
+- **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. Triceratops, Stegosaurus, Archaeopteryx, lynx and capercaillie are traced line by line from old plates. Under [[Tegnemåte for skjelettet]] the first three can also be built up, and then the choices for posture, scattering and fantasy work. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
 - **[[gen:oldPlates]]:** Drawings from old natural history plates that are out of copyright: fish from Bloch and a bird skeleton from Eyton. The lines are traced from the scan of the original, stroke by stroke, and nothing is redrawn. Choose [[Motiv fra plansjen]]. Today's Latin name comes first, with the name on the plate beside it. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. [[Detaljnivå]] removes the shortest loose strokes. [[Hull mellom streker]] decides whether small gaps are closed: never, only where the scan shows ink in the gap, or also where an end points at a stroke close by. The connections are in a layer of their own, so they can be drawn with their own pen or removed. For a freer look, choose a hand under [[Håndtegnet uttrykk]]. The source and a link to the whole plate are under [[Om algoritmen]].
 - **[[gen:wings]]:** Choose [[Art]], and under [[Vis]] whether you want the whole animal or a single wing. The large veins are fixed for the species, while the small cells are new for every [[Variant av vingene]], as they are in nature. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] makes the net finer or coarser.
@@ -177,6 +188,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:rockArt]]:** Choose a [[Motiv]]: Bronze Age farmers, Stone Age hunters, or one figure alone. Under [[Slik er de laget]] you choose pecked, outline, one line per groove or painted in red. [[Slitasje (%)]] lets wind and weather take parts of the figures, and [[Slags fantasi]] gives spirals, repeated outlines or ships with legs. With a photo you choose [[Fotoet viser]]: in side light every groove becomes one line, and painted figures are read as areas. Rock carvings are protected, so do not walk on them and do not use chalk.
 - **[[gen:coins]]:** Choose a [[Type]], and write your own [[Tekst rundt kanten]]. [[Bord rundt motivet]] gives beads, a twisted cord or stamped triangles. Under [[🛠 Alle innstillinger]] you can wear the coins down, cut them in two or four and turn them. If you have a photo of a coin, choose under [[Formene tegnes som]] whether you want outlines or one line along the middle.
 - **[[gen:woodCarving]]:** Choose the [[Slags skjæring]]. Chip carving can sit on a board, a long mangle board or a round lid, chosen under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] decides how many rosettes or spirals there is room for. [[Slags fantasi]] mirrors the pattern as in a kaleidoscope, swirls it or makes the wood ripple.
+- **Latin names:** In the nature tools, the Latin name is in brackets after the name of the species, for example “Betula pendula” after the birch. If the choice is a whole genus or a group, the name of that is shown. Some choices are too broad to have one name, such as thistle and brain coral.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
 - **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
 - **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
@@ -189,6 +201,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:jigsaw]] and [[gen:calendar]]:** Can be placed as a layer on top of another design.
 - **[[gen:jigsaw]]:** Choose a shape under [[Form]] and the pieces follow it: the edge of the shape becomes the edge of the puzzle, and several shapes give several puzzles. If you rotate, move or scale the design itself, the rectangular puzzle is cut off by the shape instead. So use the settings for the shape to rotate and move it.
 - **[[gen:calendar]]:** Choose a [[Oppsett]], for example [[Rund årskalender]] or [[Ukeplan]], and a [[Kant rundt kalenderen]]. Add a design of your own in [[Design i kalenderen]] as an SVG file or a saved setup (JSON). Under [[Plass til et design]] you choose where it goes. Without a file the area stays empty, so you can draw in it by hand. A design based on a photo or a map has to be loaded as SVG.
+- **[[gen:poster]]:** Choose a [[Oppsett]], and write [[Overskrift (flere linjer går fint)]] and the text below. Press [[🖼 Lag plakat av tegningen]] to put the drawing on your sheet into the poster; this also works when it is based on a photo or a map. In [[Design i plakaten]] you add more, as SVG files from other projects or saved setups (JSON), up to six in total. Without a design the poster gets a ready-made motif. Choose large sheets under [[Format]].
 
 ## From image to drawing {#bilde}
 
@@ -196,7 +209,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 
 1. Choose the area [[Foto til tegning]] and an algorithm.
 2. Press the field under [[Bilde]] and choose an image, or drag the image there. The latest image is remembered on your device.
-3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit.
+3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit. If the image is a line drawing, only the lines are drawn, with no hatching over them. If the image is an old, grainy print, the grain is smoothed into tones first. Settings you have locked are not changed.
 4. Fine-tune with the sliders.
 5. Zoom in and look at the lines, and check the plot time at the top.
 6. Download the SVG.
@@ -206,6 +219,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Your image | Algorithms that fit | Avoid |
 |---|---|---|
 | Line drawing, engraving or handwriting | [[gen:centerline]] | Blurred photos and noise |
+| Text: book page, blackletter, screenshot | [[gen:textImage]] | Images where the subject is more than text |
 | Portrait or subject in the middle | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Small details far from the centre |
 | Clear light and shadow | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grey background with a lot of texture |
 | A large, clear subject for a pattern | [[gen:photoTiles]] | Busy pictures |
@@ -231,6 +245,8 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+If the picture is a drawing with strokes on paper, it is read as a drawing: [[gen:preciseLines]] follows the middle of each stroke, so there is one line per stroke, and [[gen:colorLayer]] fills only the strokes and the black parts. The paper inside the figure is left open. Under [[Hva linjene følger]] you choose between the middle of the strokes, the outline of the strokes and the edges in a photo.
 
 ### Draw a photo with four printing colours {#trykkfarger}
 
@@ -306,7 +322,7 @@ Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenoppre
 
 [[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
 
-To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image.
+To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
 ### Bring out or soften an area {#tone}
 
@@ -325,6 +341,8 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 - Choose hatching or cross-hatching under [[Skravering]].
 - [[Mengde skravering]] and [[Tonekontrast]] decide how dark it gets.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] and [[Bue i strøkene]] make the hatching look more hand-drawn. With the value 0 it is even and mechanical.
+
+Short strokes that belong to a pattern are kept even when they are shorter than [[Min. linjelengde (mm)|short]]. Dots and dust lying alone are removed. Untick [[Behold korte streker nær andre (fjern bare de løse)]] to remove everything shorter than the limit.
 
 ### Charcoal drawing in turns with the plotter {#kulltegning}
 
@@ -350,7 +368,7 @@ The charcoal is only shown on the screen. The file only has the pencil lines. [[
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 
-In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
+In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density. The image becomes one unbroken line that goes around the white areas. Parts that stand entirely on their own are joined where the white is narrowest. [[Utjevning (kantete ← → myk)|short]] makes the line angular or soft. If you prefer several lines, or want to lift the pen over the white, choose that in [[Antall linjer]].
 
 ## Maps and trips {#kart}
 
@@ -518,7 +536,7 @@ Sound can also make waves in the lines of other algorithms. Choose the sound typ
 
 ### Write in Morse code {#morse}
 
-Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted.
+Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted. On iPad and iPhone the button opens the keyboard: tap the microphone there and speak.
 
 ## Text, handwriting and letters {#tekst}
 
@@ -549,11 +567,32 @@ Download the handwriting as a file, so you keep it safe and can use it on anothe
 
 Choose a [[Mal]]. Fill in the sender, recipient and greeting, and they are placed correctly. The fields `{dato}`, `{år}`, `{mottaker}` and `{avsender}` are replaced with the content. Envelopes are paper formats (C4, C5, C6 and DL) under [[Papir & layout]].
 
+### Make a word cloud or a pattern of words {#ordsky}
+
+1. Choose [[gen:wordPattern]], and write the words in [[Ordene dine]] with commas between them. A number after a word makes it larger, for example “sea 10”.
+2. Choose [[Mønster]]: word cloud, lines, waves, spiral, rings or along the edge of a shape.
+3. Choose which shape the words should fill under [[Ordene fyller]]. To use your own shape, upload it under [[Form]].
+4. Try [[Variant av mønsteret]] until the words are placed the way you like.
+
+You can also paste in a whole poem. In the word cloud, words that are repeated become the largest. In the other patterns the words stand in the same order as in the poem, over and over until the area is full. Large, medium and small words are in separate layers, so each can have its own pen. If someone else wrote the text, you need permission to use it.
+
+### Turn an image of text into lines {#tekstfrabilde}
+
+1. Choose [[gen:textImage]], and upload a photo of a book page, old lettering, a screenshot or handwriting. You can also press one of the test images.
+2. If the page was photographed at an angle, press [[📐 Rett opp bildet …]] under the image first. Small tilts are corrected automatically.
+3. If the page has several columns, choose the one you want with [[Spalte (0 = hele siden)]].
+4. Choose [[Bokstavene tegnes som]]: outlines, fill, several strokes, one line, waves or white lettering in a pattern.
+5. Choose [[Teksten står]]. The page can stay as it is or bend into an arch, and the words can be laid out in new lines, rings or a spiral.
+
+If the ink is faint or worn, [[Hjelp til svake streker (%)]] and [[Lapp slitte bokstaver (%)]] help. If the loops in e and a fill in, move [[Grense mellom blekk og papir]] to the right.
+
+The letters are shapes. The program does not read what the text says, and the image is not sent anywhere. A text or a typeface made by others may be protected even when it is drawn again. Signatures and handwriting can show who someone is, so think about that before you share the drawing.
+
 ## Paper, pen and colours {#papir}
 
 ### Choose paper {#papirvalg}
 
-Under [[Papir & layout]] you choose the format, portrait or landscape, margins and paper type. You can also type your own format in millimetres. The paper colour is shown on screen, so you can see how the pen colours work. The program always starts with a white sheet.
+Under [[Papir & layout]] you choose the format, portrait or landscape, margins and paper type. You can also type your own format in millimetres. When [[Snu papiret etter tegningen]] is on, wide drawings get a landscape sheet and tall drawings a portrait sheet. If you choose the orientation yourself, the paper stays that way. The paper colour is shown on screen, so you can see how the pen colours work. The program always starts with a white sheet.
 
 ### Choose a pen {#pennvalg}
 
@@ -564,6 +603,15 @@ The [[⇢ Luft]] button by the drawing shows where the pen moves without drawing
 If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]]. You then see how much of each pen the drawing uses.
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
+
+The [[Kontroll]] button above the drawing tells you if something should be fixed before plotting. A red sign means that something can damage the paper or the plotter. Everything else is just good to know, and the drawing can be plotted as it is. Each point tells you what happens on paper if you do nothing, and has a button that fixes it. [[Vis på tegningen]] shows where with red rings, and the same buttons are below the drawing:
+
+- **Short strokes:** [[Fjern de korte strekene]] removes what would only become dots.
+- **Strokes too close together:** [[Fjern strekene som ligger for tett]] thins out the shading. You can also choose a thinner pen or a larger sheet.
+- **Too much ink:** [[Fjern strekene som blir for mye]] spares the paper where many strokes cross.
+- **The pen goes back and forth on the spot:** [[Rett ut stedene]].
+
+After each fix you see pictures of before and after, and choose [[Behold]] or [[Angre]]. You can also take the fix back later in the same box. No strokes are removed until you press, and a new design starts without fixes. Under [[Kontroll før nedlasting]] you set the limits for time and pen lifts, and can have the program ask before a file is downloaded.
 
 ### Use several colours {#farger}
 
@@ -602,6 +650,8 @@ Under [[Harmoniske proporsjoner]] you can place and shape the drawing by the gol
 4. Adjust the size, rotation and position.
 
 You can use your own shape from an SVG file or an image. A black shape on a white background works best. [[Mange former på arket]] gives a grid or a scatter of shapes.
+
+The shape stays on when you choose another drawing. That is why it is shown at the top by the drawing, for example as “Shape: Circle ✕”. Press it to remove the shape.
 
 ### Make it look hand-drawn {#handtegnet}
 
@@ -681,6 +731,8 @@ If you would rather not choose everything yourself, press [[✨ Foreslå skygge 
 
 Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
 
+In [[gen:meshModel]], the shading is drawn with real pen strokes, traced from two drawing books from 1900 and 1903. Under [[Strøkene]], choose between thirteen ways of drawing, including [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] and [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] is the fastest on the plotter, and dots take the longest. [[Variant av strøkene]] gives you the same shading with other strokes. Under [[Kombiner med et slag til]], two kinds of strokes can be drawn together: one in the light areas and one in the dark, on top of each other, or on every other face. Length, unevenness, pressure, density and angle are set for each kind. If you want the edges to look hand-drawn too, choose a hand in [[Håndtegnet uttrykk]].
+
 To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
 
 | You want | Choose | Adjust |
@@ -719,6 +771,8 @@ To make the shading look engraved or hand-drawn, choose the kind of line under [
 Light colours are painted first. You can ask for a pause before each layer, so the paint can dry. The pause and the speed are written as codes in the layer name, see [Codes in the layer names](#koder).
 
 **[[gen:paintFromImage]]** divides an image into a few paint colours, one per layer, with strokes that follow the shape. **[[gen:paintByNumber]]** draws outlines and numbers for you to paint, or lets the plotter paint the areas. Both give a colour key with mixing advice.
+
+In [[gen:paintByNumber]] you can choose a colour key from small pictures of the drawing: harmonious colours such as [[Nabofarger]] and [[Motfarger]], [[Jordfarger]], or [[Mine farger]], where you choose for yourself. Tap a colour in the list to change only that number. Under [[Malingene mine]], tick the paints you have, and the mixing advice uses only those. [[Hvorfor passer fargene sammen?]] shows the key on the colour wheel.
 
 ## Prepare and simulate the plot {#klargjor}
 
@@ -809,6 +863,8 @@ On A3, long movements can cause wobble. Lower the acceleration if the lines shak
 
 The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, the name also gets codes: `!` means a pause before the layer, and `+S` followed by a number means the speed in per cent. The codes are made for the AxiDraw software. It is not confirmed that all versions of the iDraw extension understand them, so try a small sheet with two layers first.
 
+**Choose your plotter:** Under [[Plotter]] you can choose iDraw, AxiDraw or your own size. [[Kontroll]] then tells you when the drawing is larger than the pen can reach. Sizes vary a little between models, so check them against your own machine.
+
 ### Read the test sheet {#testark}
 
 - **The hatching** shows how close the lines can be before the paper is saturated. Use that distance in your designs.
@@ -821,7 +877,8 @@ The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, 
 
 - **Save on the device:** Type a name under [[Lagrede oppsett]] and press [[Lagre]]. Choose the setup and press [[Bruk]] to load it.
 - **Move to another computer:** Press [[Eksporter som fil]], and import the file on the other computer. An SVG from Urtica OpenPlot can also be imported.
-- **Share with others:** [[Del lenke]] copies a link that opens the program with the same settings. [[QR-kode (PNG)]] gives the same as an image.
+- **Share with others:** Press [[🔗 Del]] at the top. [[Kopier lenken]] gives a link that opens the program with the same settings. On phones and tablets, [[Del lenken …]] opens the device's own share menu. [[Last ned QR-kode]] gives the same as an image.
+- **See what is included:** The window shows places, dates and text that whoever gets the link can see. Untick anything you want to leave out. It also tells you when an image or something else you have uploaded is not included.
 - **Use a code:** Paste the settings code from a PDF and press [[Bruk koden]].
 
 The setups are only saved in the browser you use. Keep important setups as a file. Images are not included in links and codes.
@@ -838,10 +895,13 @@ This part is experimental. Always test in the air or on a scrap piece first. Cho
 | Silhouette Cameo | DXF or SVG | The free version of Silhouette Studio reads DXF. |
 | CNC router | G-code or DXF | Each layer can have its own depth. |
 | Embroidery machine | PES, JEF, DST or EXP | Simple line drawings work best. |
+| Embroidery software (Ink/Stitch) | SVG with single lines or filled areas | The software makes the stitches. |
 
 **Stitches and thread ends:** Under [[Sting]] you can choose a running stitch, bean stitch with 3, 5 or 7 threads in each stitch, or satin stitch with its own width and distance. [[Feste av trådender]] decides how the thread is locked at the start and end of every line: one full stitch back and forth, small tie stitches, a small star or not secured. Satin stitch works best for simple lines with plenty of space around them.
 
 **Embroidery machine from Janome or Elna:** Choose JEF as [[Filformat]] and an [[Broderiramme (mm)|short]] that your machine has, for example 126 × 110 or 140 × 200 mm. If the drawing only fits sideways, it is turned 90° in the file. Sew a sample first. If your machine needs another format, a PES file can be converted with [Ink/Stitch](https://inkstitch.org/docs/import-export), a free extension for Inkscape.
+
+**SVG for embroidery software:** If you want to make the stitches yourself, for example in [Ink/Stitch](https://inkstitch.org/docs/workflow/), choose one of the SVG versions as [[Filformat]]. Single lines suit running stitch and redwork, and filled areas suit fill stitch. Lines that run close together, short scraps and small holes are cleaned away, and areas are not placed on top of each other. The drawing on screen does not change. Below the button you can see what was removed, and whether the thread still passes the same spot many times.
 
 To go the other way, [[gen:vectorImport]] opens a file from another machine or a drawing program and draws it with a pen. Convert text to paths first. If you control the plotter without Inkscape, there is G-code for GRBL, Marlin and Klipper under [[Eksport til andre formater]].
 
@@ -948,7 +1008,7 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
 | JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
 | [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. Large images may give fewer steps. |
 | [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
 | Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
 

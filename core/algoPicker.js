@@ -1,8 +1,10 @@
 // core/algoPicker.js
-// Velgeren for algoritmer i tre lag: område → gruppe → tegning. Hvert lag viser bare noen få valg.
+// Velgeren for algoritmer i fire lag: område → gruppe → tegning → variant (core/variants.js). Hvert lag viser bare noen få valg.
 // Selve valget går fortsatt gjennom #generator-select (skjult), så resten av programmet er uendret.
 // Områder og grupper står i generators/catalog.js. Nye algoritmer dukker opp av seg selv.
 
+import { variantLists, variantCount } from './variants.js';
+import { VARIANT_THUMBS } from './variantThumbs.js';
 import { THEMES, THEME_INFO, GROUPS, DESCRIPTIONS, groupOf } from '../generators/catalog.js';
 
 /** Små bokstaver uten aksenter, så «Moire» finner «Moiré» og «a» finner «å». */
@@ -48,6 +50,25 @@ export function searchAlgos(metas, query, tr, named = new Set()) {
   const hits = metas.filter((m) => !named.has(m.id) && has(searchText(m, tr)));
   const inName = (m) => has(fold(`${m.name} ${tr(m.name)}`));
   return [...metas.filter((m) => named.has(m.id)), ...hits.filter(inName), ...hits.filter((m) => !inName(m))];
+}
+
+/**
+ * Variantene (nivå fire) som passer til søket: [{ meta, v }]. Minst ett av ordene må stå i navnet på varianten,
+ * de andre kan stå i navnet på tegningen («skjelett due»).
+ */
+export function searchVariants(metas, query, tr) {
+  const words = fold(query).split(/\s+/).filter((w) => w.length > 1);
+  if (!words.length) return [];
+  const hits = [];
+  for (const meta of metas) {
+    const own = fold(`${meta.name} ${tr(meta.name)}`);
+    for (const { items } of variantLists(meta))
+      for (const v of items) {
+        const name = fold(`${v.name} ${tr(v.name)}`);
+        if (words.some((w) => name.includes(w)) && words.every((w) => name.includes(w) || own.includes(w))) hits.push({ meta, v });
+      }
+  }
+  return hits;
 }
 
 /** «Harmonograf (pendeltegning)» → ['Harmonograf', 'pendeltegning'], så kortene får korte navn. */
@@ -109,12 +130,38 @@ const ns = 'http://www.w3.org/2000/svg';
 
 const ALL = '*'; // alle gruppene i et område under hverandre
 
+// Bildene av variantene ligger samlet i ett bilde per tegning (assets/variants), laget av tools/build-guide-images.mjs
+const sheets = new Map();
+function sheetUrl(id) {
+  if (!globalThis.__PP_VARIANTS__) return `assets/variants/${id}.webp`;
+  if (!sheets.has(id)) {
+    const bytes = Uint8Array.from(atob(globalThis.__PP_VARIANTS__[id]), (c) => c.charCodeAt(0));
+    sheets.set(id, URL.createObjectURL(new Blob([bytes], { type: 'image/webp' })));
+  }
+  return sheets.get(id);
+}
+
+/** Bildet av en variant, eller bildet av tegningen når varianten ikke har fått sitt eget ennå. */
+export function variantThumb(id, variantId) {
+  const sheet = VARIANT_THUMBS[id];
+  const i = sheet ? sheet.items.indexOf(variantId) : -1;
+  if (i < 0) return algoThumb(id);
+  const box = el('span', 'algo-thumb variant-thumb');
+  const rows = Math.ceil(sheet.items.length / sheet.cols);
+  const at = (n, of) => (of > 1 ? (n / (of - 1)) * 100 : 0);
+  box.style.backgroundImage = `url("${sheetUrl(id)}")`;
+  box.style.backgroundSize = `${sheet.cols * 100}% ${rows * 100}%`;
+  box.style.backgroundPosition = `${at(i % sheet.cols, sheet.cols)}% ${at(Math.floor(i / sheet.cols), rows)}%`;
+  return box;
+}
+
 /**
  * Kobler velgeren til <dialog id="algo-dialog">.
  * findNamed(tekst) kan gi id-er som søket peker direkte på, se searchAlgos.
- * current(), favorites() og recent() gir id-er, toggleFavorite(id) endrer en favoritt, choose(id) bytter algoritme.
+ * current(), favorites() og recent() gir id-er, toggleFavorite(id) endrer en favoritt.
+ * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, findNamed = () => new Set() }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, chosen = () => '', findNamed = () => new Set() }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -127,6 +174,8 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   let group = ''; // valgt gruppe i området, ALL for alle, eller '' når gruppen ikke er valgt ennå
   const steps = document.getElementById('algo-steps');
   const path = document.getElementById('algo-path');
+  let drawing = null; // valgt tegning når den har varianter, ellers null
+  let cameFrom = ''; // søket tegningen ble funnet med, så «Tilbake» går dit
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
   function card(meta, showGroup) {
@@ -140,9 +189,13 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     const sub = showGroup ? tr(groupOf(meta)) : more;
     pick.append(algoThumb(meta.id), el('strong', '', name));
     if (sub) pick.append(el('small', '', sub));
+    const n = variantCount(meta);
+    if (n) pick.append(el('span', 'algo-more', tr(`${n} valg`)));
     pick.addEventListener('click', () => {
-      dialog.close();
-      choose(meta.id);
+      if (!n) return done(meta);
+      const q = search.value.trim();
+      go(...placeOf(areas, meta.id), meta);
+      cameFrom = q;
     });
     const star = el('button', 'algo-star');
     star.type = 'button';
@@ -160,6 +213,33 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     });
     box.append(pick, star);
     return box;
+  }
+
+  function done(meta, v) {
+    dialog.close();
+    choose(meta.id, v);
+  }
+
+  function variantCard(meta, v, showDrawing = false) {
+    const b = el('button', 'algo-pick-btn no-i18n');
+    b.type = 'button';
+    b.dataset.variant = v.id;
+    b.dataset.of = meta.id;
+    if (meta.id === current() && v.id === chosen()) b.setAttribute('aria-current', 'true');
+    const [name, more] = splitName(tr(v.name));
+    b.append(variantThumb(meta.id, v.id), el('strong', '', name));
+    if (more) b.append(el('small', '', more));
+    if (showDrawing) b.append(el('small', '', splitName(tr(meta.name))[0]));
+    b.addEventListener('click', () => done(meta, v));
+    return b;
+  }
+
+  function variantSection(name, cards) {
+    const s = el('section', 'algo-section');
+    const grid = el('div', 'algo-grid');
+    grid.append(...cards);
+    s.append(el('h3', '', name), grid);
+    return s;
   }
 
   function section(name, list, showGroup = false, noI18n = '') {
@@ -198,22 +278,24 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     return b;
   }
 
-  /** Bytter lag: ingen argumenter er områdene, ett er gruppene i et område, to er tegningene i en gruppe. */
-  function go(a = null, g = '') {
+  /** Bytter lag: ingen argumenter er områdene, ett er gruppene, to er tegningene i en gruppe, tre er variantene av en tegning. */
+  function go(a = null, g = '', d = null) {
     area = a;
     group = g;
+    drawing = d;
+    cameFrom = '';
     search.value = '';
     render();
     title.focus({ preventScroll: true });
   }
 
-  /** Raden som viser de tre lagene: det som er valgt (kan byttes), der du er nå, og det som gjenstår. */
+  /** Raden som viser de fire lagene: det som er valgt (kan byttes), der du er nå, og det som gjenstår. */
   function showPath() {
-    const level = !area ? 0 : !group ? 1 : 2;
-    const chosen = [area && tr(area.name), group === ALL ? tr('Alle') : group && groupLabel(group, tr)];
-    const back = [() => go(), () => go(area)];
+    const level = !area ? 0 : !group ? 1 : !drawing ? 2 : 3;
+    const chosen = [area && tr(area.name), group === ALL ? tr('Alle') : group && groupLabel(group, tr), drawing && splitName(tr(drawing.name))[0]];
+    const back = [() => go(), () => go(area), () => go(area, group)];
     path.replaceChildren(
-      ...['Område', 'Gruppe', 'Tegning'].map((name, i) => {
+      ...['Område', 'Gruppe', 'Tegning', 'Variant'].map((name, i) => {
         const li = el('li');
         const step = el(i < level ? 'button' : 'span', 'algo-step');
         step.append(el('small', '', name));
@@ -259,11 +341,21 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     for (const g of area.groups) if (group === ALL || g.name === group) view.append(section(groupLabel(g.name, tr), g.items, false, 'no-i18n'));
   }
 
+  function showVariants() {
+    const as = el('button', 'algo-all', 'Åpne uten å velge');
+    as.type = 'button';
+    as.title = tr('Åpner tegningen med innstillingene den hadde sist');
+    as.addEventListener('click', () => done(drawing));
+    view.append(...variantLists(drawing).map((l) => variantSection(l.label, l.items.map((v) => variantCard(drawing, v)))), as);
+  }
+
   function showSearch(q) {
     const hits = searchAlgos(metas, q, tr, findNamed(q));
-    search.classList.toggle('no-match', !hits.length);
+    const variants = searchVariants(metas, q, tr);
+    search.classList.toggle('no-match', !hits.length && !variants.length);
     if (hits.length) view.append(section('Treff', hits, true));
-    else view.append(el('p', 'muted', 'Ingen treff. Prøv et kortere ord, eller velg et område.'));
+    if (variants.length) view.append(variantSection('Varianter', variants.map(({ meta, v }) => variantCard(meta, v, true))));
+    if (!hits.length && !variants.length) view.append(el('p', 'muted', 'Ingen treff. Prøv et kortere ord, eller velg et område.'));
   }
 
   function render() {
@@ -274,10 +366,11 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     up.hidden = starting && !area && !q; // aller første gang er det ingen tegning å gå tilbake til
     up.title = tr(area || q ? 'Ett steg tilbake' : 'Tilbake til tegningen');
     steps.hidden = !starting || !!area || !!q;
-    title.textContent = q || !area ? 'Hva vil du tegne?' : group ? 'Velg en tegning' : 'Velg en gruppe';
+    title.textContent = q || !area ? 'Hva vil du tegne?' : drawing ? 'Velg en variant' : group ? 'Velg en tegning' : 'Velg en gruppe';
     path.hidden = !!q || !steps.hidden;
     showPath();
     if (q) showSearch(q);
+    else if (drawing) showVariants();
     else if (area && group) showDrawings();
     else if (area) showGroups();
     else showHome();
@@ -288,8 +381,15 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   back.addEventListener('click', () => go());
   // Ett steg tilbake: fra et søk dit søket startet, ellers ett lag opp, og fra områdene til tegningen
   up.addEventListener('click', () => {
-    if (search.value.trim()) go(area, group);
-    else if (group) go(area);
+    const q = cameFrom;
+    if (search.value.trim()) go(area, group, drawing);
+    else if (drawing) {
+      go(area, group);
+      if (q) {
+        search.value = q;
+        render();
+      }
+    } else if (group) go(area);
     else if (area) go();
     else dialog.close();
   });
@@ -302,14 +402,18 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   return {
-    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til gruppen med den valgte tegningen. */
+    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til variantene av den valgte tegningen, eller gruppen den ligger i. */
     open({ withSearch = false, start = false, atCurrent = false } = {}) {
       starting = start;
       [area, group] = (atCurrent && placeOf(areas, current())) || [null, ''];
+      const now = byId.get(current());
+      drawing = atCurrent && now && variantCount(now) ? now : null;
+      cameFrom = '';
       search.value = '';
       render();
       dialog.showModal();
       view.scrollTop = 0;
+      if (drawing) view.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
       // På berøringsskjerm dekker tastaturet bildene, så feltet får fokus bare når søk er valgt
       if (withSearch || (!start && !atCurrent && matchMedia('(pointer: fine)').matches)) search.focus();
       else title.focus({ preventScroll: true });

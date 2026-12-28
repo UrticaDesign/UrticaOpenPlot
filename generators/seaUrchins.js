@@ -23,9 +23,9 @@ const MIXES = { urchins: Object.keys(URCHINS), stars: Object.keys(STARS), fossil
 const MENU = [...SEA_KINDS.filter((k) => !FOSSILS.includes(k)), 'urchins', 'stars', 'mixed', ...FOSSILS, 'fossils'];
 const LABELS = {
   green: 'Grønn kråkebolle (Strongylocentrotus droebachiensis)', edible: 'Rød kråkebolle (Echinus esculentus)', diadema: 'Diademkråkebolle med lange pigger (Diadema setosum)', pencil: 'Piggkråkebolle med få, lange pigger (Cidaris cidaris)', slate: 'Griffelkråkebolle med tykke pigger (Heterocentrotus mamillatus)',
-  tylocidaris: 'Tylocidaris, med klubbepigger (fossil)', heart: 'Sjømus (Echinocardium cordatum)', micraster: 'Micraster, en sjømus (fossil)', echinocorys: 'Echinocorys, høy som en hjelm (fossil)', dollar: 'Sanddollar med hull (Mellita quinquiesperforata)',
+  tylocidaris: 'Tylocidaris clavigera, med klubbepigger (fossil)', heart: 'Sjømus (Echinocardium cordatum)', micraster: 'Micraster coranguinum, en sjømus (fossil)', echinocorys: 'Echinocorys scutata, høy som en hjelm (fossil)', dollar: 'Sanddollar med hull (Mellita quinquiesperforata)',
   asterias: 'Vanlig korstroll (Asterias rubens)', crossaster: 'Piggsolstjerne (Crossaster papposus)', ophiothrix: 'Slangestjerne (Ophiothrix fragilis)', medusa: 'Medusahode (Gorgonocephalus caputmedusae)', antedon: 'Fjærstjerne (Antedon bifida)',
-  encrinus: 'Encrinus, en sjølilje (fossil)', pentacrinites: 'Pentacrinites, en sjølilje (fossil)',
+  encrinus: 'Encrinus liliiformis, en sjølilje (fossil)', pentacrinites: 'Pentacrinites fossilis, en sjølilje (fossil)',
   urchins: 'Ulike kråkeboller på samme ark', stars: 'Ulike stjerner og sjøliljer på samme ark', fossils: 'Ulike fossiler på samme ark', mixed: 'Alle artene på samme ark',
 };
 const FORMS = { rays: 'Et annet antall stråler enn fem', twist: 'Vridd som en spiral', twigs: 'Piggene og armene får kvister', curls: 'Piggene og armene ender i spiraler' };

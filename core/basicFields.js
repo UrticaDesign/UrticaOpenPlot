@@ -67,6 +67,9 @@ export const BASIC_FIELDS = {
   cones: F('source species detail count openPct tiltDeg naturalPct fantasy fiction photoPct sensitivity'),
   suminagashi: F('source places rings ringMm unrestPct drag sumiVariation fantasy'),
   marbling: F('source pattern dropMm combMm deepPct colors marbleVariation fantasy readAs detail sensitivity'),
+  crazing: F('source kind object motif sizeMm smallPct crazeVariation fantasy shade fiction photoPct sensitivity dyeFill'),
+  pastePaper: F('source pattern teeth toothMm waveMm veinMm stamp pasteVariation fantasy readAs flowMm detail sensitivity pasteFill'),
+  shibori: F('source kind fold block seam sizeMm gapMm dyeVariation fantasy readAs flowMm detail sensitivity indigoFill'),
   graining: F('source wood layout count frameWood lineMm grainVariation fantasy readAs flowMm detail sensitivity'),
   paintedMarble: F('source marble layout count secondMarble marbleVariation fantasy veinMm veilPct detail sensitivity tone'),
   feathers: F('source species detail count arrange featherVariation fantasy fantasyForm shade fiction photoPct sensitivity featherFill'),
@@ -81,7 +84,7 @@ export const BASIC_FIELDS = {
   turtleShell: F('species detail count marks ringMm shellVariation fantasy shade'),
   combs: F('kind form detail cellMm filledPct combVariation fantasy shade'),
   corals: F('kind form detail sizeMm densePct coralVariation fantasy shade'),
-  skeletons: F('source species part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
+  skeletons: F('source species look plumes part supplePct roundPct count shade fantasy fantasyForm fiction photoPct sensitivity'),
   leafVeins: F('source species detail count layout leafVariation skewPct localPct fiction photoPct sensitivity leafFill'),
   bark: F('source species detail sizeMm deepPct barkVariation fantasy fiction photoPct sensitivity barkFill'),
   succulents: F('source species detail arrange count bedMm tiltDeg flowerPct fiction photoPct sensitivity succulentFill'),
@@ -92,6 +95,7 @@ export const BASIC_FIELDS = {
   treeCrown: F('source species style detail count treeVariation fantasy fantasyForm addOn threshold fiction leafMm'),
   rhythm: F('rule ratio count motif layout gapRatio repeatRows alternate echo rotateStepDeg'),
   jigsaw: F('kind cols rows tabStyle tabSize jitter drawFrame numbers'),
+  poster: F('layout title subtitle details align fontStyle motif artSharePct'),
   calendar: F('layout year month week lang weekNumbers grid fontStyle border artPlace artSharePct artRecompute'),
 
   // Støy, vekst og natur
@@ -112,7 +116,7 @@ export const BASIC_FIELDS = {
 
   // Tredimensjonalt
   wireframe3d: F('shape uLines vLines lineMode hiddenLines yawDeg elevationDeg twist'),
-  meshModel: F('source model detail yawDeg elevationDeg sizePct edges hatchOn hatchSpacingMm'),
+  meshModel: F('source model detail yawDeg elevationDeg edges hatchOn hatchStyle hatchSpacingMm'),
   isometric: F('mode cols rows maxHeight emptyChance rounding shadeRightMm shadeLeftMm'),
 
   // Bilde
@@ -120,6 +124,7 @@ export const BASIC_FIELDS = {
   photoSketch: F('sketchPreset enableOutlinePass enableShadingPass edgeSensitivity shadingStyle toneLevels hatchSpacingMinMm handJitterMm'),
   vectorize: F('mode thresholdLevel levels colorCount ignoreLightest edgeSensitivity drawOutlines fillMode fillPattern hatchSpacingMm hatchAngleDeg minAreaMm2'),
   centerline: F('imageType autoThreshold threshold lineSensitivity spurLengthMm minSpeckMm2 smoothCurves thickLines shadingMode shadeAmount shadeContrast hatchSpacingMinMm angleJitterDeg handJitterMm curvatureAmount'),
+  textImage: F('look layout heightMm archPct threshold mendPct letterFill letterFillSpacingMm penMm shadowMm groundFill groundMm'),
   squiggleCam: F('lineCount lineAngleDeg modulation maxFreq lineFill toneCurve waveShape colorMode spotChannel'),
   spiralPortrait: F('spiralType centerXRatio centerYRatio spiralSpacingMm modulationMode lineFill toneCurve colorMode spotChannel'),
   concentricRings: F('centerXRatio centerYRatio ringSpacingMm mode lineFill waveFreq toneCurve penLiftOnWhite'),
@@ -137,7 +142,7 @@ export const BASIC_FIELDS = {
   imageTopography: F('levels gamma smoothingCells curveSmoothing indexEvery skipLightest'),
   shortStrokes: F('strokeCount strokeLenMinMm strokeLenMaxMm direction angleDeg angleJitterDeg curve toneCurve whiteThreshold'),
   connectedSketch: F('colorCount skipPaper detailMm fineLines toneFollow minSpacingMm maxSpacingMm threadMode'),
-  preciseLines: F('sensitivity detailMm shadowLift colorEdges evenOut minLengthMm smooth'),
+  preciseLines: F('lineSource maxStrokeMm sensitivity detailMm shadowLift colorEdges minLengthMm smooth'),
   colorLayer: F('colorCount colorIndex skipBackground strokeStyle spacingMm looseness shiftXMm shiftYMm'),
   crossStitch: F('colorMode colorCount skipBackground stitchMm gapMm colorStitch levels threshold backstitch backstitchLevel'),
   mapFromImage: F('imageType colorCount ignorePaper flattenPaper drawOutlines fillDefault fillSpacingMm minAreaMm2'),
@@ -175,6 +180,7 @@ export const BASIC_FIELDS = {
 
   // Tekst, lyd og verktøy
   textFrame: F('template text sender recipient signOff cardFold cardBackText fontStyle fontFill fontFillSpacingMm fontFillAngleDeg sizeMm align position border titleBlockText'),
+  wordPattern: F('words pattern shape fontStyle maxMm angles repeat sizeMm lineSpacing wordVariation'),
   morseCode: F('text layout markStyle autoSize unitMm markHeight repeat showLetters'),
   audioWave: F('audioMode bandCount startTimeSec durationSec amplitudeMm waveformStyle rows barCount circularStyle turns radialCount ringCount densityRows scopeCopies pitchStyle rhythmLayout dotMaxMm lineCount'),
   penTest: F('testType swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),

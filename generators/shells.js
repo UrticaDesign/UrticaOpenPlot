@@ -10,8 +10,8 @@ import { createRng } from '../core/prng.js';
 import { SHELL_FANTASIES, SHELL_KINDS, SHELL_MARKS, SHELL_VIEWS, placeShell, shell } from '../core/shells.js';
 
 const LABELS = {
-  scallop: 'Kamskjell: vifte med ører', cockle: 'Hjerteskjell: hvelvet, med mange ribber', mussel: 'Blåskjell: lang og glatt', oyster: 'Østers: ujevn, i mange lag', cyprine: 'Kuskjell: rund, med tette årslinjer', razor: 'Knivskjell: lang og smal', limpet: 'Albueskjell: en flat kjegle',
-  whelk: 'Kongsnegl: høyt hus med folder', periwinkle: 'Strandsnegl: lite, spisst hus', dogwhelk: 'Purpursnegl: tykt skall med lister', tower: 'Tårnsnegl: høyt og smalt, mange omganger', wentletrap: 'Trappesnegl: høye ribber på tvers', pelican: 'Pelikanfot: leppe med fingre', topshell: 'Toppsnegl: som en kjegle', snail: 'Vinbergsnegl, sett ovenfra', nautilus: 'Nautil delt i to, med kamre',
+  scallop: 'Kamskjell (Pecten maximus): vifte med ører', cockle: 'Hjerteskjell (Cerastoderma edule): hvelvet, med mange ribber', mussel: 'Blåskjell (Mytilus edulis): lang og glatt', oyster: 'Østers (Ostrea edulis): ujevn, i mange lag', cyprine: 'Kuskjell (Arctica islandica): rund, med tette årslinjer', razor: 'Knivskjell (Ensis siliqua): lang og smal', limpet: 'Albueskjell (Patella vulgata): en flat kjegle',
+  whelk: 'Kongsnegl (Buccinum undatum): høyt hus med folder', periwinkle: 'Strandsnegl (Littorina littorea): lite, spisst hus', dogwhelk: 'Purpursnegl (Nucella lapillus): tykt skall med lister', tower: 'Tårnsnegl (Turritellinella tricarinata): høyt og smalt, mange omganger', wentletrap: 'Trappesnegl (Epitonium clathrus): høye ribber på tvers', pelican: 'Pelikanfot (Aporrhais pespelecani): leppe med fingre', topshell: 'Toppsnegl (Calliostoma zizyphinum): som en kjegle', snail: 'Vinbergsnegl, sett ovenfra (Helix pomatia)', nautilus: 'Nautil delt i to, med kamre (Nautilus pompilius)',
   mixed: 'Ulike skjell på samme ark',
 };
 const solid = (p) => isShaped(p) && p.species !== 'nautilus';

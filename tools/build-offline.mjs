@@ -33,6 +33,8 @@ const plateDir = path.join(root, 'assets/plates');
 const plates = Object.fromEntries(fs.readdirSync(plateDir).sort().map((f) => ['assets/plates/' + f, 'data:image/jpeg;base64,' + fs.readFileSync(path.join(plateDir, f)).toString('base64')]));
 const thumbDir = path.join(root, 'docs/guide/thumbs');
 const thumbs = Object.fromEntries(fs.readdirSync(thumbDir).sort().map((f) => [f.replace(/\.jpg$/, ''), 'data:image/jpeg;base64,' + fs.readFileSync(path.join(thumbDir, f)).toString('base64')]));
+const sheetDir = path.join(root, 'assets/variants');
+const sheets = Object.fromEntries(fs.readdirSync(sheetDir).sort().map((f) => [f.replace(/\.webp$/, ''), fs.readFileSync(path.join(sheetDir, f)).toString('base64')]));
 const version = new Date().toISOString().slice(0, 10);
 
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -45,7 +47,7 @@ swap('<script src="vendor/p5.min.js"></script>', `<script>\n/* p5.js 1.11.13, LG
 swap('src="assets/urtica-design-logo.png"', `src="${logo}"`);
 swap(
   '<script type="module" src="sketch.js"></script>',
-  `<script>\n// Web Workeren lagt inn som tekst, så den virker fra file://\nglobalThis.__PP_OFFLINE__ = ${JSON.stringify(version)};\nglobalThis.__PP_THUMBS__ = ${JSON.stringify(thumbs)};\nglobalThis.__PP_PLATES__ = ${JSON.stringify(plates)};\nglobalThis.__PP_WORKER_URL__ = URL.createObjectURL(new Blob([${safe(JSON.stringify(worker))}], { type: 'text/javascript' }));\n</script>\n<script>\n${safe(app)}\n</script>`
+  `<script>\n// Web Workeren lagt inn som tekst, så den virker fra file://\nglobalThis.__PP_OFFLINE__ = ${JSON.stringify(version)};\nglobalThis.__PP_THUMBS__ = ${JSON.stringify(thumbs)};\nglobalThis.__PP_PLATES__ = ${JSON.stringify(plates)};\nglobalThis.__PP_VARIANTS__ = ${JSON.stringify(sheets)};\nglobalThis.__PP_WORKER_URL__ = URL.createObjectURL(new Blob([${safe(JSON.stringify(worker))}], { type: 'text/javascript' }));\n</script>\n<script>\n${safe(app)}\n</script>`
 );
 // Manifestet hører til nett-appen; offline-filen installeres med zip-filen i stedet
 swap('    <link rel="manifest" href="manifest.webmanifest" />\n', '');
