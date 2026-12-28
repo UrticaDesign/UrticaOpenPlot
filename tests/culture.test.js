@@ -94,9 +94,11 @@ test('alle slags skjæring kan tegnes på hvert nivå, og nivåene gir flere str
 
 test('fantasien endrer tegningen, og holder den på arket', () => {
   for (const [id, forms] of [['rockArt', ROCK_FANTASIES], ['coins', COIN_FANTASIES], ['woodCarving', CARVING_FANTASIES]]) {
-    const plain = JSON.stringify(lines(draw(id)));
+    // Det sporede feltet på Tegneby har ingen fantasi, så helleristningene prøves med de bygde figurene.
+    const built = id === 'rockArt' ? { figure: 'farmers' } : {};
+    const plain = JSON.stringify(lines(draw(id, built)));
     const seen = forms.map((fantasyForm) => {
-      const r = draw(id, { fantasy: 100, fantasyForm });
+      const r = draw(id, { ...built, fantasy: 100, fantasyForm });
       onSheet(r, `${id} ${fantasyForm}`);
       return JSON.stringify(lines(r));
     });

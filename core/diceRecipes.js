@@ -324,7 +324,7 @@ export const DICE_RECIPES = {
     { style: 'spirals', count: [1000, 1200], spiralFamily: of('34', '55'), holeFrac: [0.08, 0.15] },
     { style: 'sunflower', count: [450, 600], element: of('polygon', 'drop'), elementSize: [0.75, 0.9], rings: 2 },
   ] },
-  rhythm: { sets: [
+  rhythm: { base: { repeatRows: 1, echo: 1 }, sets: [
     { rule: of('golden', 'root2'), layout: 'nested', motif: of('square', 'hexagon', 'triangle'), count: [12, 16], ratio: 1.25, rotateStepDeg: of(8, 10, 12, 15) },
     { rule: 'custom', ratio: [1.1, 1.16], layout: 'nested', motif: of('square', 'triangle', 'hexagon'), count: [22, 30], rotateStepDeg: of(4, 5, 6) },
     { rule: 'custom', ratio: [1.22, 1.35], layout: 'grid', motif: of('circle', 'square', 'diamond'), count: of(5, 6), repeatRows: of(5, 6, 7), echo: of(3, 4) },
@@ -454,9 +454,9 @@ export const DICE_RECIPES = {
     { style: 'zen', stoneCount: of(3, 5), lineSpacingMm: [2.4, 3], ringCount: [6, 9], stoneSizeMm: [14, 20], lineAngleDeg: 0 },
     { style: 'zenWaves', stoneCount: of(3, 4), lineSpacingMm: [2.6, 3.2], waveAmpMm: [2.5, 4.5], waveLengthMm: [35, 60], lineAngleDeg: of(0, 90) },
     { style: 'zenOne', lineSpacingMm: [2.4, 2.8], ringCount: [12, 18], stoneSizeMm: [18, 28], lineAngleDeg: of(0, 90) },
-    { style: 'silk', passes: [50, 70], drift: [2.4, 3.2] },
-    { style: 'bands', bands: of(4, 5, 6), passes: [24, 32], drift: [1.4, 1.9] },
-    { style: 'ring', passes: [45, 60], drift: [2, 2.6] },
+    { style: 'silk', passes: [20, 28], drift: [6, 8] },
+    { style: 'bands', bands: of(4, 5, 6), passes: [9, 13], drift: [5, 7] },
+    { style: 'ring', passes: [14, 20], drift: [6, 8] },
   ] },
 
   // ---------- Foto til tegning ----------
@@ -848,6 +848,8 @@ export const DICE_RECIPES = {
     { species: of('cross', 'wasp', 'sector'), count: 1, dew: 'spiral', meshPct: [180, 240], dewSpacingMm: [3.5, 5], dewSizeMm: [1, 1.4] },
     { species: 'cross', count: 1, fantasy: [80, 100], fantasyForm: of('scallop', 'flower', 'star'), meshPct: [150, 200] },
     { species: 'mixed', count: 3, surround: 'corner', meshPct: [130, 170] },
+    { species: 'dome', count: 1 },
+    { species: 'dome', count: 1, dew: 'all', dewSpacingMm: [4, 6], dewSizeMm: [0.8, 1.1] },
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
   ] },
@@ -912,6 +914,8 @@ export const DICE_RECIPES = {
   seedHeads: { base: { seedVariation: [1, 99], fantasy: 0 }, sets: [
     { species: of('umbel', 'tansy'), count: 3, wind: [-0.2, 0.2] },
     { species: 'dandelion', count: of(1, 3), wind: [-0.2, 0.2] },
+    { species: 'sheaf', heightPct: [88, 100] },
+    { species: 'sheaf', detail: of('2', '3') },
     { species: of('oat', 'wheat'), count: [5, 9], wind: [0.1, 0.35] },
     { species: 'poppy', count: of(3, 5), shade: 'form', ...LIGHT },
     { species: of('honesty', 'thistle'), count: 3, wind: [-0.15, 0.15] },
@@ -1065,6 +1069,8 @@ export const DICE_RECIPES = {
     { kind: 'lophelia', form: 'whole', sizeMm: [15, 21], strokeMm: [0.9, 1.1] },
   ] },
   rockArt: { base: { rockVariation: [1, 99] }, sets: [
+    { figure: 'tegneby', look: of('peck', 'outline', 'paint'), detail: of('1', '2') },
+    { figure: 'tegneby', look: 'peck', detail: '2' },
     { figure: of('farmers', 'hunters'), count: [12, 18], look: of('peck', 'outline') },
     { figure: of('ship', 'lateShip'), count: 1, look: 'peck' },
     { figure: of('elk', 'reindeer', 'deer', 'whale'), count: 1, look: of('peck', 'outline') },
@@ -1084,10 +1090,10 @@ export const DICE_RECIPES = {
   woodCarving: { base: { carvingVariation: [1, 99] }, sets: [
     { carving: 'chip', shape: 'panel', sizeMm: [44, 58], detail: '2' },
     { carving: 'chip', shape: 'round', detail: '2' },
-    { carving: of('acanthus', 'vine'), shape: 'panel' },
+    { carving: of('meyer26a', 'meyer26b'), mirrored: of(false, true) },
     { carving: 'beast', shape: 'panel' },
     { carving: 'plait', shape: of('panel', 'long'), strands: of(3, 4, 5) },
-    { carving: 'vine', shape: 'panel', shade: 'form', ...LIGHT },
+    { carving: of('meyer26a', 'meyer26b'), frame: false },
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },

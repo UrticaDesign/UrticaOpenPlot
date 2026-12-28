@@ -19,8 +19,23 @@ const MAX_CODE_LAYERS = 60;
  * En kode har bare det som er endret fra standard. Skjelettene fikk ny standard (plansjer) 27. desember 2026:
  * nye koder sier alltid tegnemåten og detaljnivået, og koder uten dem er eldre og får den gamle standarden.
  */
-const oldDefaults = (id, p) => (id === 'skeletons' ? { ...(!p?.look && { species: 'trex', look: 'built' }), ...(!p?.detail && { detail: '2' }) } : {});
-const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look, detail: p.detail ?? '2' } : {});
+// Standardverdier som er endret etter at lenker ble delt. En lenke lagrer bare det som avviker fra standard,
+// så en lenke fra før nevner ikke disse feltene og skal få den gamle verdien. Nye lenker nevner dem alltid.
+// Endres en standard senere, føres den gamle verdien opp her.
+export const OLD_DEFAULTS = {
+  rockArt: { figure: 'farmers', count: 19 },
+  boids: { count: 140, trailSteps: 260 },
+  guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
+  rhythm: { repeatRows: 1, echo: 1 },
+};
+const oldDefaults = (id, p) => ({
+  ...(id === 'skeletons' ? { ...(!p?.look && { species: 'trex', look: 'built' }), ...(!p?.detail && { detail: '2' }) } : {}),
+  ...Object.fromEntries(Object.entries(OLD_DEFAULTS[id] ?? {}).filter(([k]) => p?.[k] === undefined)),
+});
+const always = (id, p) => ({
+  ...(id === 'skeletons' && p?.look ? { look: p.look, detail: p.detail ?? '2' } : {}),
+  ...Object.fromEntries(Object.keys(OLD_DEFAULTS[id] ?? {}).filter((k) => p?.[k] !== undefined).map((k) => [k, p[k]])),
+});
 
 // Lange linjer ble standard 28. desember 2026: nye koder sier alltid hvor mange ganger strekene tegnes (se oldStrokes)
 const alwaysGlobals = (g) => (g?.drawTimes ? { drawTimes: g.drawTimes } : {});
