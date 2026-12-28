@@ -224,6 +224,7 @@ export const ALGO_CREDITS = {
     ['Naturalis: Marine Species Identification Portal, øyekorall (Desmophyllum pertusum, i kilden Lophelia pertusa). Fakta: greiner som gror sammen, og kopper på opptil 12 mm.', 'https://ns-anthozoa.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=117409'],
   ],
   rockArt: [
+    ['Oscar Montelius: «Kulturgeschichte Schwedens» (1906), fig. 220, helleristningene på Tegneby i Tanum, Bohuslän. Fri til all bruk. Skannet hos Internet Archive. Sporet kant for kant.', 'https://archive.org/details/kulturgeschichte00mont/page/n136/mode/1up'],
     ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
     ['Sola historielag: Helleristninger, bronsealderens signatur, av Tor Erik Hansen. Fakta: skipene før og etter omtrent 500 f.Kr., skålgroper, fotsåler, prikkhogging og rester av rød maling.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/'],
     ['Miljølære: Arkeologiske kulturminner. Fakta: fredning og sikringssonen på fem meter.', 'https://www.miljolare.no/fagstoff/felles/perm/pdf/arkeologiske-kulturminner.pdf'],
@@ -235,6 +236,7 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
   ],
   woodCarving: [
+    ['Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave 1900, først utgitt 1888), plansje 26, fig. 4 og 5, akantusranker. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/handbookoforname1900meye/page/n57/mode/1up'],
     ['Store norske leksikon: karveskurd, av Lars Mæhlum. Fakta: passer og linjal, rosetter med seks og åtte blader, trekanter og firkanter.', 'https://snl.no/karveskurd'],
     ['Store norske leksikon: akantus. Fakta: flikete blader, ranker og mangletre.', 'https://snl.no/akantus'],
     ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
@@ -457,6 +459,7 @@ export const ALGO_CREDITS = {
     ['Plantlife: «Discover Forest Ferns» (2019). Fakta: runde småblader hos svartburkne og form på småfinnene.', 'https://www.plantlife.org.uk/wp-content/uploads/2023/03/Discover-Forest-Ferns.pdf'],
   ],
   seedHeads: [
+    ['Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave 1900, først utgitt 1888), plansje 33, kornaks og åkervindel. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/handbookoforname1900meye/page/n68/mode/1up'],
     ['Beatrice Helgheim og Per Sunding i Store norske leksikon: blomsterstand (aks, klase, kurv og kvast)', 'https://snl.no/blomsterstand'],
     ['Beatrice Helgheim i Store norske leksikon: skjerm (stråler og småskjermer)', 'https://snl.no/skjerm_-_botanikk'],
   ],
@@ -471,6 +474,8 @@ export const ALGO_CREDITS = {
     ['Formatet miniSEED: International Federation of Digital Seismograph Networks (FDSN). Leseren er skrevet på nytt her.', 'https://docs.fdsn.org/projects/miniseed3/'],
   ],
   spiderWeb: [
+    ['Henry C. McCook: «American Spiders and their Spinningwork», bind 1 (1889), fig. 154, kuppelnettet til Mecynogea lemniscata. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/americanspiderst188901mcco/page/n169/mode/1up'],
+    ['GBIF: Mecynogea lemniscata, dagens navn på arten McCook kalte Epeira basilica.', 'https://www.gbif.org/species/2158784'],
     ['Alun ap Rhisiart og Fritz Vollrath: «Design features of the orb web of the spider, Araneus diadematus» (Behavioral Ecology, 1994). Fakta: antall eiker og fangtråder i hver retning.', 'https://scispace.com/pdf/design-features-of-the-orb-web-of-the-spider-araneus-3417kx4v4v.pdf'],
     ['Samuel Zschokke: «Form and function of the orb-web» (2002). Fakta: nettet er størst under navet.', 'https://conservation.unibas.ch/team/zschokke/pdf/zschokke2002ea.pdf'],
     ['Natural History Museum: sektoredderkopp (åpen sektor og signaltråd)', 'https://www.nhm.ac.uk/take-part/identify-nature/spiders-in-your-home/missing-sector-orb-web-spider.html'],

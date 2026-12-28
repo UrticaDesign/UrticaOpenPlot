@@ -9,10 +9,10 @@ import { chaikin, simplify, length } from '../core/polyline.js';
 
 const PRESETS = {
   network: { sensorAngleDeg: 30, turnAngleDeg: 45, sensorDistMm: 3, decay: 0.1, startMode: 'random', foodCount: 0, drawMode: 'contours' },
-  veins: { sensorAngleDeg: 22, turnAngleDeg: 45, sensorDistMm: 4, decay: 0.1, startMode: 'disc', foodCount: 0, drawMode: 'trails' },
+  veins: { sensorAngleDeg: 22, turnAngleDeg: 45, sensorDistMm: 4, decay: 0.1, startMode: 'disc', foodCount: 0, drawMode: 'contours' },
   food: { sensorAngleDeg: 35, turnAngleDeg: 30, sensorDistMm: 5, decay: 0.08, startMode: 'random', foodCount: 9, drawMode: 'contours' },
   cells: { sensorAngleDeg: 60, turnAngleDeg: 30, sensorDistMm: 2.5, decay: 0.15, startMode: 'random', foodCount: 0, drawMode: 'contours' },
-  ring: { sensorAngleDeg: 28, turnAngleDeg: 45, sensorDistMm: 4, decay: 0.1, startMode: 'ring', foodCount: 0, drawMode: 'trails' },
+  ring: { sensorAngleDeg: 28, turnAngleDeg: 45, sensorDistMm: 4, decay: 0.1, startMode: 'ring', foodCount: 0, drawMode: 'contours' },
 };
 const PRESET_LABELS = {
   network: 'Nettverk',
