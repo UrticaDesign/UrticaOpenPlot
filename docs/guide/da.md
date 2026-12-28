@@ -764,6 +764,8 @@ Lyse farver males først. Du kan bede om en pause før hvert lag, så malingen k
 
 **[[gen:paintFromImage]]** deler et billede i nogle få malingsfarver, én pr. lag, med strøg, der følger formen. **[[gen:paintByNumber]]** tegner omrids og tal, som du selv maler, eller lader plotteren male fladerne. Begge giver en farvenøgle med blandingsråd.
 
+Du kan vælge farvenøgle i [[gen:paintByNumber]] ud fra små billeder af tegningen: harmoniske farver som [[Nabofarger]] og [[Motfarger]], [[Jordfarger]] eller [[Mine farger]], hvor du selv vælger. Tryk på en farve i listen for kun at skifte det tal. Under [[Malingene mine]] sætter du kryds ved de malinger, du har, så bruger blandingsrådene kun dem. [[Hvorfor passer fargene sammen?]] viser nøglen i farvecirklen.
+
 ## Gør plottet klar, og simulér det {#klargjor}
 
 ### Gør plottet kortere {#optimaliser}

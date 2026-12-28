@@ -764,6 +764,8 @@ Ljusa färger målas först. Du kan be om paus före varje lager så att färgen
 
 **[[gen:paintFromImage]]** delar in en bild i några få målarfärger, en per lager, med drag som följer formen. **[[gen:paintByNumber]]** ritar konturer och siffror som du målar själv, eller låter plottern måla ytorna. Båda ger en färgnyckel med blandningsråd.
 
+I [[gen:paintByNumber]] kan du välja färgnyckel utifrån små bilder av teckningen: harmoniska färger som [[Nabofarger]] och [[Motfarger]], [[Jordfarger]] eller [[Mine farger]], där du väljer själv. Tryck på en färg i listan för att byta bara den siffran. Under [[Malingene mine]] kryssar du för målarfärgerna du har, så använder blandningsråden bara dem. [[Hvorfor passer fargene sammen?]] visar nyckeln på färgcirkeln.
+
 ## Förbered och simulera plotten {#klargjor}
 
 ### Gör plotten kortare {#optimaliser}

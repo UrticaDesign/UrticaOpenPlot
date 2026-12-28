@@ -764,6 +764,8 @@ Light colours are painted first. You can ask for a pause before each layer, so t
 
 **[[gen:paintFromImage]]** divides an image into a few paint colours, one per layer, with strokes that follow the shape. **[[gen:paintByNumber]]** draws outlines and numbers for you to paint, or lets the plotter paint the areas. Both give a colour key with mixing advice.
 
+In [[gen:paintByNumber]] you can choose a colour key from small pictures of the drawing: harmonious colours such as [[Nabofarger]] and [[Motfarger]], [[Jordfarger]], or [[Mine farger]], where you choose for yourself. Tap a colour in the list to change only that number. Under [[Malingene mine]], tick the paints you have, and the mixing advice uses only those. [[Hvorfor passer fargene sammen?]] shows the key on the colour wheel.
+
 ## Prepare and simulate the plot {#klargjor}
 
 ### Make the plot shorter {#optimaliser}

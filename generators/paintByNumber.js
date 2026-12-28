@@ -2,7 +2,8 @@
 // Maling etter tall: bildet deles i fargeflater med nummer. Plotteren tegner omriss og tall
 // til håndmaling, eller maler flatene selv med pensel og dyppekar. Fargenøkkel med blandingsråd.
 
-import { segmentImage, components, distanceToBoundary, boundaryPolylines, brushFill, mixHint } from '../core/paintSegment.js';
+import { segmentImage, components, distanceToBoundary, boundaryPolylines, brushFill } from '../core/paintSegment.js';
+import { KEY_PALETTES, KEY_IDS, buildKey } from '../core/paintKeys.js';
 import { textPolylines, textWidth } from '../core/strokeFont.js';
 
 export const meta = {
@@ -36,6 +37,13 @@ export const meta = {
     { key: 'brushWidthMm', label: 'Penselbredde (mm)', type: 'range', min: 0.5, max: 12, step: 0.5, default: 3, showIf: (p) => p.mode !== 'manual' },
     { key: 'overlapPct', label: 'Overlapp mellom strøkene (%)', type: 'range', min: 0, max: 70, step: 1, default: 25, showIf: (p) => p.mode !== 'manual' },
     { key: 'strokeLenMm', label: 'Lengste strøk (mm)', type: 'range', min: 10, max: 200, step: 1, default: 40, showIf: (p) => p.mode !== 'manual' },
+
+    // Fargenøkkelen velges i boksen med nøkkelen (updatePaintKey i sketch.js), der fargene vises
+    { key: 'keyPalette', label: 'Fargenøkkel', type: 'select', options: KEY_IDS, labels: Object.fromEntries(KEY_IDS.map((k) => [k, KEY_PALETTES[k].label])), default: 'photo', hidden: true, noRandom: true },
+    { key: 'keyTurnDeg', label: 'Drei fargene rundt sirkelen (°)', type: 'range', min: -180, max: 180, step: 5, default: 0, hidden: true, noRandom: true },
+    { key: 'keyColors', label: 'Mine farger', type: 'text', default: '', hidden: true, noRandom: true, noPrint: true },
+    { key: 'keyNumbers', label: 'Egen farge for enkelte tall', type: 'text', default: '', hidden: true, noRandom: true, noPrint: true },
+    { key: 'keyPaints', label: 'Malingene mine', type: 'text', default: '', hidden: true, noRandom: true, noPrint: true },
   ],
 };
 
@@ -51,10 +59,8 @@ export function generate({ boundsMm, params: p, imageSampler: img, rng, progress
   progress?.(0.4);
   const { W, H, res, labels, centers } = seg;
   const layers = [];
-  const keyFor = (k) => {
-    const m = mixHint(centers[k].rgb);
-    return { n: k + 1, hex: centers[k].hex, mix: m.text, mixHex: m.hex };
-  };
+  const base = centers.map((c) => ({ hex: c.hex, count: c.count }));
+  const keys = buildKey(base, p);
 
   if (!manual) {
     const first = p.skipPaper ? 1 : 0;
@@ -64,7 +70,7 @@ export function generate({ boundsMm, params: p, imageSampler: img, rng, progress
       for (let i = 0; i < W * H; i++) if (labels[i] === k) { mask[i] = 1; cnt++; }
       if (!cnt) continue;
       const pl = brushFill(seg, mask, { spacingMm: p.brushWidthMm * (1 - p.overlapPct / 100), style: p.strokeStyle, angleDeg: p.hatchAngleDeg, strokeLenMm: p.strokeLenMm, rng });
-      layers.push({ layerIndex: layers.length, name: `Farge ${k + 1}`, color: centers[k].hex, polylines: pl, paintKey: keyFor(k) });
+      layers.push({ layerIndex: layers.length, name: `Farge ${k + 1}`, color: keys[k].hex, polylines: pl, paintKey: keys[k] });
       progress?.(0.4 + (0.45 * (k + 1)) / centers.length);
     }
   }
@@ -122,10 +128,21 @@ export function generate({ boundsMm, params: p, imageSampler: img, rng, progress
       if (numLayer) layers.push(numLayer);
       else layers[outIdx].polylines.push(...nums);
       // Fargenøkkelen følger med på omriss-laget
-      layers[outIdx].paintKeys = centers.map((_, k) => keyFor(k));
+      layers[outIdx].paintKeys = keys;
       if (tiny) layers[outIdx].note = tiny;
     }
   }
+  // Til boksen med fargenøkkelen: flatene i lav oppløsning og fargene fra bildet, så hver nøkkel kan vises
+  if (layers.length) layers[0].paintPreview = { ...previewGrid(labels, W, H), base, paper: !manual && p.skipPaper };
   progress?.(1);
   return layers;
+}
+
+/** Flatene i et lite rutenett (høyst 240 ruter på den lengste siden). */
+function previewGrid(labels, W, H) {
+  const step = Math.max(1, Math.max(W, H) / 240);
+  const w = Math.max(1, Math.floor(W / step)), h = Math.max(1, Math.floor(H / step));
+  const cells = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells[y * w + x] = labels[Math.floor((y + 0.5) * step) * W + Math.floor((x + 0.5) * step)];
+  return { w, h, cells };
 }
