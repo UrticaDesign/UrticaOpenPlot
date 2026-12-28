@@ -362,7 +362,7 @@ The charcoal is only shown on the screen. The file only has the pencil lines. [[
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 
-In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
+In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density. The image becomes one unbroken line that goes around the white areas. Parts that stand entirely on their own are joined where the white is narrowest. [[Utjevning (kantete ← → myk)|short]] makes the line angular or soft. If you prefer several lines, or want to lift the pen over the white, choose that in [[Antall linjer]].
 
 ## Maps and trips {#kart}
 

@@ -362,7 +362,7 @@ Die Kohle erscheint nur auf dem Bildschirm. Die Datei enthält nur die Bleistift
 
 Das Panel zeigt, ob jede Ebene eine zusammenhängende Linie ist. Das Ergebnis wird als SVG heruntergeladen. Möchtest du das ganze Bild als eine Linie ohne Kreuzungen, nimm [[gen:tspArt]].
 
-In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
+In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte. Das Bild wird zu einer durchgehenden Linie, die um die weißen Bereiche herumläuft. Ganz lose Teile werden dort verbunden, wo das Weiß am schmalsten ist. [[Utjevning (kantete ← → myk)|short]] macht die Linie kantig oder weich. Möchtest du lieber mehrere Linien oder den Stift über dem Weiß anheben, wählst du das unter [[Antall linjer]].
 
 ## Karten und Touren {#kart}
 

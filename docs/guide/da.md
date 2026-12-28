@@ -362,7 +362,7 @@ Kullet vises kun på skærmen. Filen har kun blyantstregerne. [[Pause før hver 
 
 Panelet viser, om hvert lag er én sammenhængende linje. Resultatet downloades som SVG. Vil du have hele billedet som én linje uden krydsninger, så brug [[gen:tspArt]].
 
-I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], hvor tæt linjen ligger. Omkring 1,5 gange pennens bredde passer ofte. [[Kanter og detaljer (tydelige ← → som ellers)|short]] får øjne og konturer frem. Med [[✚ Forsterk]] og [[− Demp]] øverst i indstillingerne maler du dele af tegningen stærkere eller svagere. Resten beholder sin tæthed.
+I [[gen:tspArt]] bestemmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], hvor tæt linjen ligger. Omkring 1,5 gange pennens bredde passer ofte. [[Kanter og detaljer (tydelige ← → som ellers)|short]] får øjne og konturer frem. Med [[✚ Forsterk]] og [[− Demp]] øverst i indstillingerne maler du dele af tegningen stærkere eller svagere. Resten beholder sin tæthed. Billedet bliver én hel linje, der går uden om de hvide partier. Helt løse dele bindes sammen, hvor det hvide er smallest. [[Utjevning (kantete ← → myk)|short]] gør linjen kantet eller blød. Vil du hellere have flere linjer eller løfte pennen over det hvide, vælger du det i [[Antall linjer]].
 
 ## Kort og ture {#kart}
 

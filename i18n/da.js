@@ -9419,4 +9419,9 @@ export const DA = [
   "Alt er sat tilbage til start. Fortryd henter det tilbage.",
   "Formen er fjernet. Fortryd henter den tilbage.",
   "Form:",
+  "Én linje går uden om de hvide partier. Dele af billedet, der ligger helt for sig selv, bindes sammen, hvor det hvide er smallest.",
+  "Udjævning (kantet ← → blød)",
+  "Helt til venstre går linjen lige fra punkt til punkt. Mod højre bliver krøllerne roligere og bølgerne længere, og de mindste detaljer forsvinder.",
+  "Mod højre jævnes tonerne ud, så små pletter og korn i billedet ikke ses. Omridset er lige skarpt.",
+  "Punkterne (tilfældige ← → jævnt fordelt)",
 ];

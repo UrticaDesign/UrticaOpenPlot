@@ -9419,4 +9419,9 @@ export const EN = [
   "Everything is back to the start. Undo brings it back.",
   "The shape has been removed. Undo brings it back.",
   "Shape:",
+  "One line goes around the white areas. Parts of the image that stand entirely on their own are joined where the white is narrowest.",
+  "Smoothing (angular ← → soft)",
+  "All the way to the left, the line runs straight from point to point. Towards the right, the curls get calmer and the waves longer, and the smallest details disappear.",
+  "Towards the right, the tones are evened out, so small spots and grain in the image do not show. The outline stays just as sharp.",
+  "The points (random ← → evenly spread)",
 ];

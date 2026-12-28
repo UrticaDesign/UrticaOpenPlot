@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'fc9d4051e7f9';
+const VERSION = 'ccce3b5c3cad';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -118,6 +118,7 @@ const FILES = ["./",
   "core/light.js",
   "core/lineEraser.js",
   "core/lineInk.js",
+  "core/lineRoute.js",
   "core/localData.js",
   "core/longGrain.js",
   "core/looseStrokes.js",

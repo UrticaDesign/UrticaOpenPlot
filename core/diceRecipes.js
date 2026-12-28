@@ -516,9 +516,9 @@ export const DICE_RECIPES = {
   ] },
   tspArt: { sets: [
     { lineSpacingMm: [0.6, 0.75] },
-    { lineSpacingMm: [0.8, 1], smoothing: 2 },
+    { lineSpacingMm: [0.8, 1], smoothing: [3, 4.5] },
     { lineSpacingMm: [0.7, 0.9], toneCurve: [1.9, 2.2], edgeDetail: [0.4, 0.6] },
-    { lineSpacingMm: [1, 1.25], smoothing: 2, toneCurve: [1.6, 1.9] },
+    { lineSpacingMm: [1, 1.25], smoothing: [2, 3], toneCurve: [1.6, 1.9] },
   ] },
   imageFlow: { sets: [
     { direction: 'contour', minSpacingMm: [0.7, 0.9], maxSpacingMm: [4, 5], fieldBlurMm: [2.5, 4], noiseMix: [0.05, 0.12] },
