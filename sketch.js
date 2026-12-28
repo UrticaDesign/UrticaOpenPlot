@@ -94,6 +94,7 @@ import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadC
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
+import { addStroke, createKeeper, keptOf, packMask, settingsOf, unpackMask, withKept } from './core/undoKeeper.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
 import { activeShape, resetGlobals } from './core/resetAll.js';
 import { cleanSetup, isHexColor, layerLook, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
@@ -689,7 +690,10 @@ async function recompute() {
   const needsMap = stackUsesMap();
   if (needsMap) await ensureMapData();
   const needsAudio = stackUsesAudio();
-  if (needsAudio && !currentAudio) setAudio(createDemoAudio());
+  if (needsAudio && !currentAudio) {
+    setAudio(createDemoAudio());
+    settleHistory('audio');
+  }
   const multi = state.stack.length > 1;
   const request = lastRequest = {
     generatorId: state.generatorId,
@@ -792,14 +796,19 @@ function setImage(img, orient = true) {
   currentImage = img;
   imageRemoved = false;
   suggestion = null;
+  showImage(img);
+  if (state.autoCrop) cropToMotif(); // beskjæringen fra forrige bilde gjelder ikke det nye
+  if (orient) applyAutoOrientation();
+}
+
+/** Legger bildet på arket og i panelet, med viskelær og pensel blanke. Innstillingene røres ikke. */
+function showImage(img) {
   imageCanvas = document.createElement('canvas');
   imageCanvas.width = img.width;
   imageCanvas.height = img.height;
   imageCanvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
   resetEraser();
   resetTone();
-  if (state.autoCrop) cropToMotif(); // beskjæringen fra forrige bilde gjelder ikke det nye
-  if (orient) applyAutoOrientation();
   const thumb = document.getElementById('image-thumb');
   thumb.src = img.thumbnail;
   document.getElementById('image-name').textContent =
@@ -818,32 +827,35 @@ function updateImageButtons() {
 function removeImage() {
   currentImage = null;
   imageRemoved = true;
-  imageCanvas = null;
   photoFix = null;
   suggestion = null;
   woodDemoAuto = false;
   clearWoodPoints();
   // Beskjæring, viskelær og maling gjaldt bildet som er borte
   for (const k of CROP_KEYS) if (state.globals[k]) setGlobal(k, 0);
+  showNoImage();
+  forgetLastImage();
+  buildGeneratorPanel();
+  clearStageFlash();
+  updateHistoryButtons();
+  scheduleRecompute();
+}
+
+function showNoImage() {
+  imageCanvas = null;
   cut.added = null;
-  eraser.mask = eraser.canvas = eraser.cache = eraser.paperCache = null;
-  eraser.history.length = 0;
+  eraser.mask = eraser.canvas = eraser.cache = eraser.paperCache = eraser.last = null;
   eraser.version++;
-  tone.mask = tone.cache = null;
-  tone.history.length = 0;
+  tone.mask = tone.cache = tone.last = null;
   tone.version++;
   updateEraserButtons();
   updateToneButtons();
   setTool('view');
-  forgetLastImage();
   document.getElementById('image-input').value = ''; // så det samme bildet kan velges igjen
   document.getElementById('image-thumb').removeAttribute('src');
   document.getElementById('image-name').textContent = 'Ingen bilde';
   updatePhotoFix();
   updateImageButtons();
-  buildGeneratorPanel();
-  clearStageFlash();
-  scheduleRecompute();
 }
 
 // --- «Rett opp bildet»: det rettede bildet erstatter bildet i programmet, og originalen beholdes ved siden av
@@ -867,6 +879,7 @@ function usePhoto(img, fix, original) {
   setImage(img);
   if (img.name === 'demo' && !fix) forgetLastImage();
   else rememberImage(img);
+  updateHistoryButtons();
   scheduleRecompute();
 }
 function setupPhotoDialog() {
@@ -913,6 +926,7 @@ function ensureImage() {
       }
       if (img && saved?.original && saved.fix) photoFix = { id: img.id, original: null, png: saved.original, fix: saved.fix };
       if (!currentImage) setImage(img || (await loadDemoImage()), orientOnEnsure);
+      settleHistory('image', 'eraser', 'tone');
       orientOnEnsure = false;
       ensuringImage = null;
     })();
@@ -1047,10 +1061,12 @@ async function matchDemoImage() {
     if (!auto) rememberImage(img);
     setImage(img, !!rawResult);
     woodDemoAuto = auto;
+    settleHistory('image', 'eraser', 'tone');
   } else if (woodDemoAuto) {
     woodDemoAuto = false;
     if (stackUsesImage()) setImage(await loadDemoImage(), !!rawResult);
     else currentImage = null;
+    settleHistory('image', 'eraser', 'tone');
   }
 }
 
@@ -1062,6 +1078,7 @@ async function handleImageFile(file) {
     clearWoodPoints();
     setImage(img);
     rememberImage(img);
+    updateHistoryButtons();
     if (!autoSuggestForImage()) scheduleRecompute();
   } catch (err) {
     document.getElementById('image-name').textContent = err.message;
@@ -1085,6 +1102,7 @@ function buildImagePanel() {
       clearWoodPoints();
       setImage(img);
       forgetLastImage();
+      updateHistoryButtons();
       scheduleRecompute();
     });
   });
@@ -1380,7 +1398,7 @@ async function handleModelFile(file) {
     const n = triangles.length / 9;
     if (n < 1) throw new Error('Fant ingen trekanter i filen.');
     currentModel = { id: `${file.name}:${file.size}:${Date.now()}`, name: file.name, triangles };
-    document.getElementById('model-name').textContent = `${file.name} · ${n.toLocaleString(LANG_LOCALES[getLang()])} trekanter`;
+    showModelName();
     status.textContent = n > 200000 ? 'Stor modell: beregningen kan ta litt tid. Forenkle modellen (f.eks. i Blender eller en slicer) for raskere svar.' : '';
     const params = currentParams();
     if (currentGenerator().meta.id === 'meshModel' && params.source !== 'upload') {
@@ -1391,6 +1409,11 @@ async function handleModelFile(file) {
   } catch (err) {
     status.textContent = `Kunne ikke lese filen: ${err.message}`;
   }
+}
+
+function showModelName() {
+  const n = currentModel && currentModel.triangles.length / 9;
+  document.getElementById('model-name').textContent = currentModel ? `${currentModel.name} · ${n.toLocaleString(LANG_LOCALES[getLang()])} trekanter` : 'Ingen fil: innebygde legemer brukes';
 }
 
 function buildModelPanel() {
@@ -1645,6 +1668,7 @@ async function fetchLiveMap(name = '') {
     else if (osmRes.status !== 'fulfilled' && mapNeeds().has('osm')) mapNotice = `Gatedata kunne ikke hentes (${osmRes.reason?.message || 'feil'}).`;
     liveMap = { key: `${lat.toFixed(4)},${lon.toFixed(4)},${r.toFixed(2)}`, radiusKm: r, dem, ways, extra, name: name || g.mapPlaceName || '' };
   }
+  settleHistory('map'); // dataene hører til steget der stedet ble valgt
   setGlobal('mapPreset', 'custom');
   mapData = null;
   scheduleRecompute();
@@ -1751,24 +1775,13 @@ async function handleMapFiles(files) {
     if (f.points.length) what.push(`${f.points.length} punkter`);
     if (f.tracks.length) what.push(`${f.tracks.length} spor`);
     if (f.dem) what.push('høydedata');
-    const label = document.getElementById('map-file-name');
-    label.replaceChildren(...['Fil', ': ', null, ' · ', what.join(' · ')].map((t) => {
-      const el = document.createElement('span');
-      if (t === null) {
-        el.className = 'no-i18n';
-        el.textContent = files.length > 1 ? `${files[0].name} +${files.length - 1}` : files[0].name;
-      } else el.textContent = t;
-      return el;
-    }));
+    mapFile.shown = { name: files.length > 1 ? `${files[0].name} +${files.length - 1}` : files[0].name, what: what.join(' · ') };
     const notes = [];
     if (f.skipped) notes.push(`${f.skipped} lag ble hoppet over fordi koordinatsystemet ikke støttes.`);
     if (f.open) notes.push('GeoPackage-filen ser ut til å være åpen i QGIS. Mangler noe, lukk prosjektet i QGIS og last opp filen igjen.');
     if (f.cropped) notes.push('Kartdataene dekker mer enn kartet kan vise. Flytt midtpunktet for å se andre deler.');
-    const note = document.getElementById('map-file-note');
-    sentenceStatus(note, notes);
-    note.hidden = !notes.length;
-    document.getElementById('map-file-row').hidden = false;
-    updateMapFileButton();
+    mapFile.shown.notes = notes;
+    showMapFile();
     mapData = null;
     scheduleRecompute();
   } catch (err) {
@@ -1776,6 +1789,24 @@ async function handleMapFiles(files) {
     mapNotice = `Kunne ikke lese filen: ${err.message}`;
     updateMapStatus();
   }
+}
+
+/** Navnet på kartfilen og merknadene til den, eller ingenting når det ikke er noen fil. */
+function showMapFile() {
+  const { name, what, notes = [] } = mapFile?.shown || {};
+  document.getElementById('map-file-row').hidden = !mapFile;
+  document.getElementById('map-file-name').replaceChildren(...['Fil', ': ', null, ' · ', what || ''].map((t) => {
+    const el = document.createElement('span');
+    if (t === null) {
+      el.className = 'no-i18n';
+      el.textContent = name || '';
+    } else el.textContent = t;
+    return el;
+  }));
+  const note = document.getElementById('map-file-note');
+  sentenceStatus(note, notes);
+  note.hidden = !notes.length;
+  updateMapFileButton();
 }
 
 // --- Stedsnavn: egne tekster, skjulte navn, egne navn, og flytting ved å dra i tegningen
@@ -2046,8 +2077,7 @@ function buildMapPanel() {
     mapNotice = '';
     mapFile = null;
     mapData = null;
-    document.getElementById('map-file-row').hidden = true;
-    document.getElementById('map-file-note').hidden = true;
+    showMapFile();
     scheduleRecompute();
   });
   document.getElementById('btn-map-file-draw').addEventListener('click', () => {
@@ -3285,10 +3315,9 @@ function leaveTemplate() {
   if (!from) return;
   templateBack = null;
   clearTimeout(history.timer);
-  history.past.push(snapState());
-  history.future.length = 0;
+  pushPast(snapState());
   state.userSet = JSON.parse(from.userSet);
-  restoreSnapshot(from.snap);
+  restoreSnapshot(from.snap, { withKept: false }); // designene i plakaten blir liggende til den neste
   if (from.kind === 'preset') {
     document.getElementById('preset-select').value = '';
     presetStatus('');
@@ -4380,6 +4409,7 @@ function showStartPage() {
   algoPicker.open({ start: true });
 }
 
+const showKeepOnSwitch = () => (document.getElementById('keep-on-switch').checked = !!state.keepOnSwitch);
 function buildGeneratorSelect() {
   const sel = document.getElementById('generator-select');
   fillGeneratorOptions();
@@ -4408,7 +4438,7 @@ function buildGeneratorSelect() {
   document.getElementById('btn-stage-back').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
   const keep = document.getElementById('keep-on-switch');
-  keep.checked = !!state.keepOnSwitch;
+  showKeepOnSwitch();
   keep.addEventListener('change', () => {
     state.keepOnSwitch = keep.checked;
     saveState();
@@ -6150,10 +6180,15 @@ function updateLegend() {
   const el = document.getElementById('layer-legend');
   el.innerHTML = '';
   // Med bare ett lag er det ingen knapp å vise det igjen med
-  if (result && result.layers.length < 2) hiddenLayers.clear();
+  if (result && result.layers.length < 2 && hiddenLayers.size) {
+    hiddenLayers.clear();
+    settleHistory('hidden');
+  }
   mobile?.setLayerCount(result?.layers.length ?? 0);
   if (!result || result.layers.length < 2) return;
-  for (const idx of [...hiddenLayers]) if (!result.layers.some((l) => l.layerIndex === idx)) hiddenLayers.delete(idx);
+  const gone = [...hiddenLayers].filter((idx) => !result.layers.some((l) => l.layerIndex === idx));
+  for (const idx of gone) hiddenLayers.delete(idx);
+  if (gone.length) settleHistory('hidden');
   for (const layer of result.layers) {
     const s = document.createElement('button');
     s.type = 'button';
@@ -6177,6 +6212,7 @@ function updateLegend() {
       if (hiddenLayers.has(layer.layerIndex)) hiddenLayers.delete(layer.layerIndex);
       else hiddenLayers.add(layer.layerIndex);
       updateLegend();
+      saveState();
       requestRedraw();
     });
     el.append(s);
@@ -6798,10 +6834,8 @@ async function handleVectorFile(file) {
     const kind = detectKind(file.name, head);
     if (!kind) throw new Error('Ukjent filtype. Bruk SVG, DXF, G-code, HPGL, DST, EXP, JEF eller PES.');
     const parsed = BINARY_KINDS.has(kind) ? parseVectorFile(file.name, { bytes: new Uint8Array(await file.arrayBuffer()) }) : parseVectorFile(file.name, { text: await file.text() });
-    const n = parsed.layers.reduce((s2, l) => s2 + (l.travel ? 0 : l.polylines.length), 0);
-    currentVector = { id: `${file.name}:${file.size}:${Date.now()}`, ...parsed };
-    const kindName = { svg: 'SVG', dxf: 'DXF', gcode: 'G-code', hpgl: 'HPGL', dst: 'DST', exp: 'EXP', jef: 'JEF', pes: 'PES' }[kind];
-    document.getElementById('vector-name').textContent = `${file.name} · ${kindName} · ${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`;
+    currentVector = { id: `${file.name}:${file.size}:${Date.now()}`, ...parsed, fileName: file.name, fileKind: kind };
+    showVectorName();
     const z = parsed.gcode?.zLevels?.length > 1 ? `${parsed.gcode.zLevels.length} Z-høyder.` : '';
     sentenceStatus(status, [...(parsed.notes || []), z.trim()]);
     scheduleRecompute();
@@ -6809,6 +6843,13 @@ async function handleVectorFile(file) {
     status.textContent = `Kunne ikke lese filen: ${err.message}`;
     status.classList.add('warn');
   }
+}
+
+function showVectorName() {
+  const v = currentVector;
+  const n = v && v.layers.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
+  const kindName = { svg: 'SVG', dxf: 'DXF', gcode: 'G-code', hpgl: 'HPGL', dst: 'DST', exp: 'EXP', jef: 'JEF', pes: 'PES' }[v?.fileKind];
+  document.getElementById('vector-name').textContent = v ? `${v.fileName} · ${kindName} · ${n.toLocaleString(LANG_LOCALES[getLang()])} linjer` : 'Ingen fil: viser et eksempel (tannhjul og blad)';
 }
 
 function buildVectorPanel() {
@@ -7040,6 +7081,7 @@ function buildDesignPanel() {
   loadCalendarDesign().then((d) => {
     if (!d || calendarDesign) return;
     calendarDesign = d;
+    settleHistory('design');
     showDesignFile();
     if (stackUsesDesign()) scheduleRecompute();
   });
@@ -7076,13 +7118,20 @@ function saveFontStore() {
   return false;
 }
 function saveHandFont() {
-  handFont.rev = (handFont.rev || 0) + 1;
-  try {
-    localStorage.setItem(HAND_KEY, JSON.stringify(handFont));
-  } catch {}
+  handFont.rev = handRev = Math.max(handRev, handFont.rev || 0) + 1; // aldri det samme tallet for to utgaver, heller ikke etter «Angre»
+  handKept = null;
+  storeHandFont();
   updateHandStatus();
   scheduleRecompute();
 }
+function storeHandFont() {
+  try {
+    localStorage.setItem(HAND_KEY, JSON.stringify(handFont));
+  } catch {}
+}
+let handRev = 0;
+let handKept = null; // håndskriften som tekst, for historikken
+const handText = () => (handKept ??= JSON.stringify(handFont));
 const activeFont = () => fontStore.list.find((f) => f.id === fontStore.active) || null;
 
 /** Bruker noe i stabelen skrift fra fil eller egen håndskrift? */
@@ -7214,6 +7263,7 @@ function buildFontPanel() {
 // Tegneflaten: grunnlinjen ved 70 % av høyden, versalhøyden er 1 enhet = 40 % av høyden
 let handChar = 'A';
 let handStroke = null;
+let handSteps = []; // [tegn, slik det var] siden vinduet ble åpnet, for «Angre strek»
 function handGeom(cv) {
   const u = cv.height * 0.4;
   return { u, ox: cv.width * 0.12, oy: cv.height * 0.7 };
@@ -7321,6 +7371,7 @@ function buildHandPad() {
   const end = () => {
     if (!handStroke) return;
     if (handStroke.length === 1) handStroke.push([handStroke[0][0] + 0.01, handStroke[0][1]]);
+    handSteps.push([handChar, structuredClone(handFont.glyphs[handChar])]);
     const g = handFont.glyphs[handChar] || (handFont.glyphs[handChar] = { adv: 0.6, contours: [] });
     g.contours.push(simplifyStroke(handStroke, 0.006));
     handStroke = null;
@@ -7338,14 +7389,22 @@ function buildHandPad() {
   document.getElementById('btn-hand-prev').addEventListener('click', () => step(-1));
   document.getElementById('btn-hand-next').addEventListener('click', () => step(1));
   document.getElementById('btn-hand-undo').addEventListener('click', () => {
+    const step = handSteps.pop();
     const g = handFont.glyphs[handChar];
-    if (!g) return;
-    g.contours.pop();
-    finishGlyph(handChar);
+    if (step) {
+      handChar = step[0]; // også når et annet tegn er valgt siden, så man ser hva som ble angret
+      if (step[1]) handFont.glyphs[handChar] = step[1];
+      else delete handFont.glyphs[handChar];
+    } else if (g) {
+      g.contours.pop();
+      finishGlyph(handChar);
+    } else return;
     saveHandFont();
     drawHandPad();
   });
   document.getElementById('btn-hand-clear').addEventListener('click', () => {
+    if (!handFont.glyphs[handChar]) return;
+    handSteps.push([handChar, handFont.glyphs[handChar]]);
     delete handFont.glyphs[handChar];
     saveHandFont();
     drawHandPad();
@@ -7353,6 +7412,7 @@ function buildHandPad() {
 }
 function openHandPad() {
   document.getElementById('hand-modal').hidden = false;
+  handSteps = [];
   drawHandPad();
   // Velg håndskriften i algoritmen
   const params = currentGenerator().meta.usesFont ? currentParams() : null;
@@ -7943,8 +8003,100 @@ function currentPreset() {
 // Hver endring tas vare på (samlet når man drar i en glidebryter), så man kan gå tilbake når man
 // har forvillet seg ut i en retning man ikke ville. «Nullstill» kan også angres.
 const history = { past: [], future: [], last: null, timer: null, restoring: false };
+// Det som ikke er innstillinger, men som også skal kunne angres. Nytt innhold brukeren kan bytte ut, legges til her.
+const imageBytes = (img) => (img?.data?.byteLength || 0) + (img?.png?.byteLength || 0);
+const keeper = createKeeper({
+  image: {
+    get: () => [currentImage, imageRemoved, photoFix, woodDemoAuto],
+    put([img, removed, fix, auto]) {
+      currentImage = img;
+      imageRemoved = removed;
+      photoFix = fix;
+      woodDemoAuto = auto;
+      suggestion = null;
+      if (img) showImage(img);
+      else showNoImage();
+      if (img && (img.name !== 'demo' || fix)) {
+        if (!auto) rememberImage(img);
+      } else forgetLastImage();
+    },
+    size: ([img, , fix]) => imageBytes(img) + imageBytes(fix?.original) + imageBytes(fix),
+  },
+  eraser: { get: () => [eraser.last], put: ([stroke]) => eraser.mask && showEraserStroke(stroke), size: ([stroke]) => strokeBytes(stroke) },
+  tone: { get: () => [tone.last], put: ([stroke]) => tone.mask && showToneStroke(stroke), size: ([stroke]) => strokeBytes(stroke) },
+  audio: { get: () => [currentAudio], put: ([a]) => (a ? setAudio(a) : (currentAudio = null)), size: ([a]) => a?.samples?.byteLength || 0 },
+  model: { get: () => [currentModel], put: ([m]) => { currentModel = m; showModelName(); }, size: ([m]) => m?.triangles?.byteLength || 0 },
+  vector: { get: () => [currentVector], put: ([v]) => { currentVector = v; showVectorName(); } },
+  design: { get: () => [calendarDesign], put: ([d]) => { calendarDesign = d; saveCalendarDesign(d); showDesignFile(); } },
+  map: {
+    get: () => [mapFile, liveMap],
+    put([file, live]) {
+      mapFile = file;
+      liveMap = live;
+      mapData = null;
+      mapNotice = '';
+      showMapFile();
+    },
+  },
+  fonts: {
+    get: () => [fontStore.active, ...fontStore.list],
+    put([active, ...list]) {
+      fontStore = { active, list };
+      saveFontStore();
+      fillFontSelect();
+    },
+  },
+  hand: {
+    get: () => [handText()],
+    put([text]) {
+      handFont = JSON.parse(text);
+      handKept = text;
+      storeHandFont();
+      updateHandStatus();
+    },
+  },
+  hidden: {
+    get: () => [[...hiddenLayers].sort((a, b) => a - b).join()],
+    put([list]) {
+      hiddenLayers.clear();
+      for (const i of list.split(',').filter(Boolean)) hiddenLayers.add(Number(i));
+      updateLegend();
+    },
+  },
+});
+const strokeBytes = (stroke) => (stroke?.mask?.part.byteLength || 0) + (stroke?.cut?.byteLength || 0);
+const HISTORY_BYTES = 160e6; // bilder og masker i historikken: eldste steg ryker først, så en iPad ikke går tom for minne
+
 const snapState = () =>
-  JSON.stringify({ generatorId: state.generatorId, paramsByGenerator: state.paramsByGenerator, globals: state.globals, stack: state.stack, activeLayer: state.activeLayer });
+  JSON.stringify({ kept: keeper.tokens(), locks: state.locks, autoCrop: state.autoCrop || '', keepOnSwitch: !!state.keepOnSwitch, generatorId: state.generatorId, paramsByGenerator: state.paramsByGenerator, globals: state.globals, stack: state.stack, activeLayer: state.activeLayer });
+
+function pushPast(snap) {
+  history.past.push(snap);
+  history.future.length = 0;
+  if (history.past.length > 80) history.past.shift();
+  trimKept();
+}
+function trimKept() {
+  const prune = () => keeper.prune([...history.past, ...history.future, history.last, compareState.a?.snap, compareState.b?.snap]);
+  prune();
+  while (history.past.length > 1 && keeper.held() > HISTORY_BYTES) {
+    history.past.shift();
+    prune();
+  }
+}
+
+/**
+ * Noe programmet hentet av seg selv (bildet fra sist, demolyden, kartdata til stedet som er valgt) er ikke et eget steg:
+ * det legges inn i det siste steget. Er innstillingene også endret, blir alt sammen ett nytt steg.
+ */
+function settleHistory(...kinds) {
+  if (!history.last) return;
+  const now = snapState();
+  if (settingsOf(now) !== settingsOf(history.last)) return;
+  const [kept, cur] = [keptOf(history.last), keptOf(now)];
+  for (const k of kinds) kept[k] = cur[k];
+  history.last = withKept(history.last, kept);
+}
 
 function recordHistory() {
   if (history.restoring || fittingMargins) return; // «Pass inn i margene» regner flere runder, men er ett steg å angre
@@ -7952,19 +8104,23 @@ function recordHistory() {
   history.timer = setTimeout(() => {
     const snap = snapState();
     if (snap === history.last) return;
-    if (history.last) {
-      history.past.push(history.last);
-      if (history.past.length > 80) history.past.shift();
-      history.future.length = 0;
-    }
+    if (history.last) pushPast(history.last);
     history.last = snap;
     updateHistoryButtons();
   }, 450);
 }
 
-function restoreSnapshot(snap) {
+function restoreSnapshot(snap, { withKept: all = true } = {}) {
   const s = JSON.parse(snap);
   history.restoring = true;
+  // Et kartoppslag som er på vei, hører til stedet som forlates
+  liveMapTurn++;
+  clearTimeout(autoMapTimer);
+  autoMapSpot = '';
+  state.locks = s.locks;
+  state.autoCrop = s.autoCrop || undefined;
+  state.keepOnSwitch = s.keepOnSwitch;
+  showKeepOnSwitch();
   state.generatorId = s.generatorId;
   state.paramsByGenerator = s.paramsByGenerator;
   state.globals = s.globals;
@@ -7975,7 +8131,14 @@ function restoreSnapshot(snap) {
     state.locks = history.beforeReset.locks;
     state.userSet = history.beforeReset.userSet;
   }
-  history.last = snap;
+  if (all) {
+    const kept = { ...s.kept };
+    const [img, removed] = keeper.value(kept.image) || [];
+    // Fra før noe bilde var hentet: bildet som er der nå, kan bli
+    if (!img && !removed) for (const k of ['image', 'eraser', 'tone']) delete kept[k];
+    keeper.put(kept);
+  }
+  history.last = snapState();
   refreshAllFromState();
   history.restoring = false;
   updateHistoryButtons();
@@ -7986,7 +8149,7 @@ function undoHistory() {
   const now = snapState();
   if (history.last !== now) {
     // En endring som ikke er tatt vare på ennå: ta den med, så «gjør om» kan hente den tilbake
-    if (history.last) history.past.push(history.last);
+    if (history.last) pushPast(history.last);
     history.last = now;
   }
   const prev = history.past.pop();
@@ -8058,8 +8221,7 @@ function setupCompare() {
     closeCompare();
     // Kan angres: varianten som var (B) legges i angre-historikken
     clearTimeout(history.timer);
-    history.past.push(snapState());
-    history.future.length = 0;
+    pushPast(snapState());
     restoreSnapshot(a.snap);
   });
   document.getElementById('btn-compare-new-a').addEventListener('click', () => {
@@ -8156,7 +8318,7 @@ function removeActiveShape() {
 function recordNow() {
   clearTimeout(history.timer);
   const snap = snapState();
-  if (history.last && history.last !== snap) history.past.push(history.last);
+  if (history.last && history.last !== snap) pushPast(history.last);
   history.last = snap;
   history.future.length = 0;
 }
@@ -9667,7 +9829,7 @@ function toggleImageShown() {
 const eraser = {
   mask: null,
   canvas: null, // rød markering av visket område (bildets piksler)
-  history: [],
+  last: null, // siste strøk: { mask, cut, prev }
   version: 0,
   cache: null,
   paperCache: null,
@@ -9695,7 +9857,7 @@ function resetEraser() {
   eraser.canvas = document.createElement('canvas');
   eraser.canvas.width = currentImage.width;
   eraser.canvas.height = currentImage.height;
-  eraser.history = [];
+  eraser.last = { mask: packMask(eraser.mask.data), cut: null, prev: null };
   eraser.version++;
   eraser.cache = null;
   updateEraserButtons();
@@ -9729,7 +9891,7 @@ function erasedImage(img) {
 }
 
 // --- pensel som forsterker eller demper (Urtica 25. des.). Masken følger bildet, også når algoritmen byttes.
-const tone = { mask: null, cov: null, canvas: null, history: [], version: 0, cache: null, overlayVersion: -1 };
+const tone = { mask: null, cov: null, canvas: null, last: null, version: 0, cache: null, overlayVersion: -1 };
 const toneSizeMm = () => state.globals.toneSizeMm ?? 10;
 const toneStrength = () => state.globals.toneStrength ?? 0.5;
 const toneSoftness = () => state.globals.toneSoftness ?? 0.6;
@@ -9741,7 +9903,7 @@ function resetTone() {
   tone.canvas = document.createElement('canvas');
   tone.canvas.width = tone.mask.w;
   tone.canvas.height = tone.mask.h;
-  tone.history = [];
+  tone.last = { mask: packMask(tone.mask.data), prev: null };
   tone.version++;
   tone.cache = null;
   updateToneButtons();
@@ -9766,24 +9928,34 @@ function paintToneAt(aMm, bMm, snap, pressure = 1) {
   tone.version++;
 }
 
-function toneUndo() {
-  const prev = tone.history.pop();
-  if (!prev) return;
-  tone.mask.data.set(prev);
+/** Malingen er endret: tas vare på, så den kan angres både her og øverst. */
+function keepToneStroke() {
+  tone.last = addStroke(tone.last, { mask: packMask(tone.mask.data) });
+  updateToneButtons();
+  updateHistoryButtons();
+}
+function showToneStroke(stroke) {
+  tone.last = stroke;
+  unpackMask(stroke.mask, tone.mask.data);
   countTone(tone.mask);
   tone.version++;
   updateToneButtons();
+}
+
+function toneUndo() {
+  if (!tone.last?.prev) return;
+  showToneStroke(tone.last.prev);
+  updateHistoryButtons();
   requestRedraw();
   scheduleRecompute();
 }
 
 function toneClear() {
   if (!tone.mask || tone.mask.count === 0) return;
-  tone.history.push(tone.mask.data.slice());
   tone.mask.data.fill(0);
   tone.mask.count = 0;
   tone.version++;
-  updateToneButtons();
+  keepToneStroke();
   requestRedraw();
   scheduleRecompute();
 }
@@ -9791,7 +9963,7 @@ function toneClear() {
 function updateToneButtons() {
   const u = document.getElementById('btn-tone-undo');
   const c = document.getElementById('btn-tone-clear');
-  if (u) u.disabled = !tone.history.length;
+  if (u) u.disabled = !tone.last?.prev;
   if (c) c.disabled = !tone.mask || tone.mask.count === 0;
 }
 
@@ -9942,8 +10114,6 @@ function toggleCutBackground() {
     added = found.data;
     for (let i = 0; i < m.length; i++) if (m[i]) added[i] = 0;
   }
-  eraser.history.push(m.slice());
-  if (eraser.history.length > 20) eraser.history.shift();
   if (wasOn) {
     for (let i = 0; i < m.length; i++) if (cut.added[i]) m[i] = 0;
     cut.added = null;
@@ -9954,22 +10124,34 @@ function toggleCutBackground() {
   recount(eraser.mask);
   rebuildEraserCanvas();
   eraser.version++;
-  updateEraserButtons();
+  keepEraserStroke();
   flashStage(wasOn ? 'Bakgrunnen er tilbake.' : 'Bakgrunnen er fjernet. Trykk igjen for å få den tilbake.');
   requestRedraw();
   scheduleRecompute();
   saveState();
 }
 
-function eraserUndo() {
-  if (lineTool()) return lineEraseUndo();
-  const prev = eraser.history.pop();
-  if (!prev) return;
-  eraser.mask.data.set(prev);
+/** Masken er endret: tas vare på, så den kan angres både her og øverst. */
+function keepEraserStroke() {
+  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added });
+  updateEraserButtons();
+  updateHistoryButtons();
+}
+function showEraserStroke(stroke) {
+  eraser.last = stroke;
+  cut.added = stroke.cut;
+  unpackMask(stroke.mask, eraser.mask.data);
   recount(eraser.mask);
   rebuildEraserCanvas();
   eraser.version++;
   updateEraserButtons();
+}
+
+function eraserUndo() {
+  if (lineTool()) return lineEraseUndo();
+  if (!eraser.last?.prev) return;
+  showEraserStroke(eraser.last.prev);
+  updateHistoryButtons();
   requestRedraw();
   scheduleRecompute();
 }
@@ -10005,12 +10187,11 @@ function eraserShrink() {
 function eraserClear() {
   if (lineTool()) return lineEraseClear();
   if (!eraser.mask || eraser.mask.count === 0) return;
-  eraser.history.push(eraser.mask.data.slice());
   eraser.mask.data.fill(0);
   eraser.mask.count = 0;
   rebuildEraserCanvas();
   eraser.version++;
-  updateEraserButtons();
+  keepEraserStroke();
   requestRedraw();
   scheduleRecompute();
 }
@@ -10031,7 +10212,7 @@ function updateEraserButtons() {
     if (c) c.disabled = !state.globals.eraseMarks?.length;
     return;
   }
-  if (u) u.disabled = !eraser.history.length;
+  if (u) u.disabled = !eraser.last?.prev;
   if (c) c.disabled = !eraser.mask || eraser.mask.count === 0;
   const k = document.getElementById('btn-erase-shrink');
   if (k) {
@@ -11009,15 +11190,11 @@ function bindStageTools() {
     }
     if (gesture?.type === 'tone') {
       countTone(tone.mask);
-      tone.history.push(gesture.snapshot);
-      if (tone.history.length > 20) tone.history.shift();
-      updateToneButtons();
+      keepToneStroke();
       scheduleRecompute();
     }
     if (gesture?.type === 'paint') {
-      eraser.history.push(gesture.snapshot);
-      if (eraser.history.length > 20) eraser.history.shift();
-      updateEraserButtons();
+      keepEraserStroke();
       scheduleRecompute();
     }
     if ((gesture?.type === 'move-image' || gesture?.type === 'pinch-image' || gesture?.type === 'idle-image') && gesture.changed) {
