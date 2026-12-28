@@ -11,6 +11,11 @@ export const LATIN_NAMES = {
     maple: 'Acer platanoides', willow: 'Salix', aspen: 'Populus tremula', elm: 'Ulmus glabra', rowan: 'Sorbus aucuparia', ash: 'Fraxinus excelsior',
     chestnut: 'Aesculus hippocastanum', ginkgo: 'Ginkgo biloba', monstera: 'Monstera deliciosa', waterlily: 'Nymphaea alba', lily: 'Convallaria majalis',
   },
+  // Blomster, frukt og tuppen av brennhåret er tegnet av «nesle» uten art: slekten
+  nettles: {
+    dioicaFuchs: 'Urtica dioica', urensFuchs: 'Urtica urens', urensFitch: 'Urtica urens', urensLemaout: 'Urtica urens',
+    flowerMale: 'Urtica', flowerFemale: 'Urtica', raceme: 'Urtica', fruit: 'Urtica', hairs: 'Urtica dioica', hairTip: 'Urtica',
+  },
   ferns: {
     bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',
     polypody: 'Polypodium vulgare', hardFern: 'Struthiopteris spicant', spleenwort: 'Asplenium trichomanes', hartsTongue: 'Asplenium scolopendrium',

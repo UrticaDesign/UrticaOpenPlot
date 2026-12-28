@@ -921,6 +921,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (layer.fillGapMm) target.fillGapMm = Math.max(target.fillGapMm || 0, layer.fillGapMm);
       if (layer.shapeFree) target.shapeFree = true; // klippes ikke mot formen (tall til baksiden)
       if (layer.paintKey) target.paintKey = layer.paintKey;
+      if (layer.paintPreview) target.paintPreview = layer.paintPreview;
       if (layer.paintKeys) target.paintKeys = layer.paintKeys;
       // Sammenhengende skisse: trådene mellom fargeklattene, til verktøyet «🧵 Tråder» på arket
       if (layer.keepRetrace) target.keepRetrace = true;

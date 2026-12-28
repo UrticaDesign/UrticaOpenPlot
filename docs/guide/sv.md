@@ -64,6 +64,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Ett träd efter art, eller ett träd fotograferat mot himlen | [[gen:treeCrown]] |
 | Ett spindelnät, med eller utan dagg | [[gen:spiderWeb]] |
 | Ett blad med alla nerver | [[gen:leafVeins]] |
+| En brännässla från ett gammalt träsnitt | [[gen:nettles]] |
 | Ett ormbunksblad | [[gen:ferns]] |
 | Bark från ett träd | [[gen:bark]] |
 | En suckulent eller kaktus | [[gen:succulents]] |
@@ -151,6 +152,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:treeCrown]]:** Välj [[Art]], så växer det fram ett träd med artens kronform och grenar. [[Variant av trærne]] ger ett nytt träd av samma art, och [[Fra virkelighet til fantasi (%)]] ger krullar, kanter eller en stam som skruvar sig. Med [[Legg til]] får trädet blad, rötter eller ringar i ett eget lager. Välj [[Leses fra et foto]] under [[Treet kommer fra]] för att använda din egen bild av ett träd mot ljus himmel. [[Tegn treet som]] grenverk ger ett streck per gren och kontur på stammen och passar träd utan blad. Siluett ger en sluten kontur med ljusöppningar och passar träd med blad och skärmaskin. Fyll siluetten med [[Fyll i treet]]. [[Detaljnivå]] går från bara huvudformen till alla kvistar. Under [[Tegningen viser]] kan kvistarna växa vidare, eller så kan trädet få blad, rötter eller ringar i egna lager.
 - **[[gen:spiderWeb]]:** Välj [[Art]], så ritas nätet som den spindeln bygger det. [[Duggdråper]] lägger dagg på trådarna i ett eget lager, och [[Vind og slitasje]] gör hål. [[Fra virkelighet til fantasi (%)]] gör om nätet till bågar, blomma, stjärna eller virvel. Med [[Nettet kommer fra]] ett foto läses ekrar, fångsttråd och droppar från din egen bild. Ta den rakt framifrån mot mörk bakgrund.
 - **[[gen:leafVeins]]:** [[Detaljnivå]] bestämmer om bara huvudnerven ritas, eller även sidonerverna, tvärnerverna och det fina nätet. Flera blad kan ligga i rader, utspridda, i en krans eller på en kvist. Med [[Bladet kommer fra]] ett foto läses nerverna i ditt eget blad. Håll bladet mot ljuset när du tar bilden. [[Ulikhet mellom de to halvdelene (% av det vanlige for arten)]] styr hur symmetriskt bladet är: 0 ger två lika halvor. [[Lokale skjevheter (% av det vanlige for arten)]] ger små fel här och där, och [[Bølger i bladet (%)]] lyfter kanten. [[Naturlige ulikheter (%)]] gör varje blad till en egen individ, och [[Gnag og hull (%)]] ger slitna blad. Med [[Fra virkelighet til fantasi (%)]] väljer du också [[Fantasien går mot]]: rullar, taggar, krusningar eller djupa flikar. Ginkgo, hästkastanj, monstera och vit näckros är också med: nerverna i ginkgo delar sig i två, och monstera får flikar och hål.
+- **[[gen:nettles]]:** Varje teckning är spårad streck för streck från ett gammalt träsnitt eller trästick, och ingenting är uträknat. Välj [[Brennesle]]: brännässla eller etternässla som hel växt med rot (Leonhart Fuchs, 1542), skott med blommor, hanblomma, honblomma, blomklase, frukt eller brännhår sedda i mikroskop. [[Detaljnivå]] tar bort små, lösa grupper av streck, och nivå 3 kräver en tunn penna. Med [[Størrelse (% av arket)]] och [[Drei tegningen (°)]] placerar du teckningen. Under [[Hull mellom streker]] väljer du om små brott från trycket ska stå som de är, slutas där skanningen visar bläck, eller om linjerna ska göras sammanhängande. Förbindelserna ligger i ett eget lager. Länk till varje original står under «Om algoritmen».
 - **[[gen:ferns]]:** Ormbunkar delade i småblad och småflikar, i nio arter. [[Hvor utrullet bregna er (%)]] rullar ihop spetsen som hos en ung ormbunke, och [[Vis undersiden med sporehoper]] ritar sporerna i ett eget lager.
 - **[[gen:bark]]:** Välj träd under [[Slags tre]]. Ek och ask får åsar på längden, tall och gran får plattor och fjäll, platan får flagor, och björk, körsbär och bok får märken på tvären. [[Hvor mye barken har sprukket eller skallet av (%)]] gör trädet äldre.
 - **[[gen:succulents]]:** Rosetter och klotformade kaktusar ses rakt uppifrån. [[Se planten på skrå (0° = rett ovenfra)]] lutar dem. [[Tett i et bed, i ulike størrelser]] fyller hela arket. [[Blomster (%)]] lägger blommor i ett eget lager.
@@ -225,6 +227,8 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Tydliga färgytor eller logotyp | [[gen:vectorize]], [[gen:connectedSketch]] | Många nästan lika färger |
 | Enkelt motiv med mörka konturer | [[gen:stringArt]], [[gen:greedyLines]] | Många små detaljer |
 | Ett tydligt motiv med klara färger | [[gen:crossStitch]] | Detaljrika foton |
+
+Du kan också låta programmet välja åt dig: tryck på ”📷 Ladda upp en bild” överst i översikten ”Vad vill du rita?”. Då visas de verktyg som passar bilden bäst, med ett kort skäl under varje. Välj ett och se bilden ritad. Bilden följer med när du går tillbaka till översikten och provar ett annat.
 
 ### Färglägg ett foto i flera lager {#fargelag}
 
@@ -769,6 +773,8 @@ Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp unde
 Ljusa färger målas först. Du kan be om paus före varje lager så att färgen hinner torka. Pausen och farten skrivs som koder i lagernamnet, se [Koder i lagernamnen](#koder).
 
 **[[gen:paintFromImage]]** delar in en bild i några få målarfärger, en per lager, med drag som följer formen. **[[gen:paintByNumber]]** ritar konturer och siffror som du målar själv, eller låter plottern måla ytorna. Båda ger en färgnyckel med blandningsråd.
+
+I [[gen:paintByNumber]] kan du välja färgnyckel utifrån små bilder av teckningen: harmoniska färger som [[Nabofarger]] och [[Motfarger]], [[Jordfarger]] eller [[Mine farger]], där du väljer själv. Tryck på en färg i listan för att byta bara den siffran. Under [[Malingene mine]] kryssar du för målarfärgerna du har, så använder blandningsråden bara dem. [[Hvorfor passer fargene sammen?]] visar nyckeln på färgcirkeln.
 
 ## Förbered och simulera plotten {#klargjor}
 

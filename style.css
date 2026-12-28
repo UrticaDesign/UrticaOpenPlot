@@ -667,6 +667,24 @@ body.searching .level-more { display: none; }
 .paint-key ul { list-style: none; margin: 6px 0; padding: 0; font-size: 12.5px; }
 .paint-key li { display: flex; align-items: center; gap: 4px; margin: 3px 0; }
 .paint-key .swatch { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.25); flex: none; }
+.paint-key .key-preview { display: block; width: 100%; max-height: 320px; object-fit: contain; margin: 6px 0 8px; }
+.key-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(76px, 28%), 1fr)); gap: 6px; margin: 6px 0; }
+.key-card { display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 4px; font-size: 11.5px; line-height: 1.2; text-align: center; min-width: 0; }
+.key-card canvas { width: 100%; height: 56px; object-fit: contain; }
+.key-card span { overflow-wrap: anywhere; hyphens: auto; }
+.key-card[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: -1px; font-weight: 700; }
+.key-turn { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 8px 0; }
+.key-turn input { grid-column: 1 / -1; width: 100%; }
+.key-turn output { color: var(--accent); }
+.key-own { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.key-own-cell { display: inline-flex; align-items: center; gap: 4px; }
+.paint-key button.link { text-decoration: none; padding: 4px 6px; }
+.paint-key .swatch-input { width: 32px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; flex: none; cursor: pointer; }
+.paint-key li button.link { margin-left: auto; }
+.key-note { color: var(--accent-2); }
+.key-wheel svg { display: block; width: 100%; max-width: 300px; margin: 6px auto; }
+.key-paints { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 8px; margin: 6px 0; }
+.key-paints label { display: flex; align-items: center; gap: 6px; }
 
 /* Logo «Urtica design»: diskret i toppen og nederst i panelet */
 .brand { display: flex; align-items: center; }
@@ -838,6 +856,14 @@ button.algo-step { border-style: solid; }
 .area-tile.current { border-color: #2e9d58; box-shadow: 0 0 0 1px #2e9d58; }
 .area-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .area-pics .algo-thumb { aspect-ratio: 4 / 5; }
+.algo-image { margin-bottom: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, #2e9d58 6%, var(--panel)); }
+.algo-image > p { margin: 0 0 8px; }
+.algo-image-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.algo-image-head > div { flex: 1 1 180px; min-width: 0; }
+.algo-image-head h3 { margin: 0 0 2px; font-size: 13.5px; }
+.algo-image-head p { margin: 0; font-size: 12px; color: var(--text-2); }
+.algo-image-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+.algo-image-btn { min-height: 36px; }
 .algo-section { margin-top: 18px; }
 .algo-section:first-child { margin-top: 0; }
 .algo-section h3 { margin: 0 0 8px; font-size: 13.5px; }
