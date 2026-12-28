@@ -9470,4 +9470,6 @@ export const DE = [
 "gibt eine Linie pro Strich.",
 "Dieses Werkzeug zeichnet eine Farbe nach der anderen.",
 "macht alle Farben.",
+"Runde, schwarze Punkte bekommen einen Umriss",
+"Die Mittellinie eines Punktes ist nur ein Stummel. Mit Umriss bleibt eine Pupille oder ein Punkt als kleiner Ring stehen.",
 ];

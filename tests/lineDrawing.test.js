@@ -90,3 +90,20 @@ test('forslagene for en tegning: brede streker faller ikke bort, og svarte parti
   assert.equal(k.colorCount, 1);
   assert.equal(k.colorIndex, 1);
 });
+
+test('midtlinje: en rund, svart prikk blir en liten ring og ikke en stump (pupillene i ornamentet)', () => {
+  for (const extra of [{}, { dotOutlines: false }]) {
+    const r = run('centerline', extra);
+    const dot = r.layers[0].polylines.filter((pl) => pl.every((q) => radius(r, q) < DOT + 6));
+    if (extra.dotOutlines === false) {
+      assert.ok(!dot.some((pl) => pl.every((q) => radius(r, q) > DOT - 4) && pl.length > 8), 'uten valget: ingen ring');
+      continue;
+    }
+    assert.equal(dot.length, 1, 'én linje rundt prikken');
+    assert.ok(dot[0].length > 8 && dot[0].every((q) => radius(r, q) > DOT - 4), 'linjen følger kanten');
+    // Ringen og den tynne streken er fortsatt midtlinjer
+    const ring = r.layers[0].polylines.flat().map((q) => radius(r, q)).filter((d) => d > R - 12 && d < R + 12);
+    const off = ring.map((d) => Math.abs(d - R)).sort((a, b) => a - b);
+    assert.ok(ring.length > 50 && off[Math.floor(off.length * 0.9)] < HALF, 'ringen har én linje midt i streken');
+  }
+});

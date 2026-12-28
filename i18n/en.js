@@ -9470,4 +9470,6 @@ export const EN = [
 "gives one line per stroke.",
 "This tool draws one colour at a time.",
 "makes all the colours.",
+"Round black dots get an outline",
+"The centre line of a dot is only a stub. With an outline, a pupil or a full stop stays as a small ring.",
 ];

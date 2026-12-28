@@ -9471,4 +9471,6 @@ export const KEYS = [
 "gir én linje per strek.",
 "Dette verktøyet tegner én farge om gangen.",
 "lager alle fargene.",
+"Runde, svarte prikker får omriss",
+"Midtlinjen av en prikk er bare en stump. Med omriss blir en pupill eller et punktum stående som en liten ring.",
 ];

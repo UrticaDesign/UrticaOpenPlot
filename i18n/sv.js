@@ -9470,4 +9470,6 @@ export const SV = [
 "ger en linje per streck.",
 "Det här verktyget ritar en färg i taget.",
 "gör alla färgerna.",
+"Runda, svarta prickar får kontur",
+"Mittlinjen av en prick är bara en stump. Med kontur blir en pupill eller en punkt kvar som en liten ring.",
 ];

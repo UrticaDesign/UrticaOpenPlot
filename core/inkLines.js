@@ -172,6 +172,85 @@ export function splitByWidth(bin, W, H, r) {
 }
 
 /**
+ * Runde, svarte prikker som står for seg selv (en pupill, et punktum): midtlinjen av en prikk er bare
+ * en stump, så de tegnes med omriss i stedet (Urtica 28. des.: øynene forsvant i midtlinjen).
+ * @param ink   blekk 0..1 i et rutenett (sampleGrid-format)
+ * @param thr   terskelen for blekk
+ * @param minMm minste radius på en prikk
+ * @returns { mask: Uint8Array (1 = prikk), rings: omriss i mm }
+ */
+export function roundDots(grid, thr, minMm = 0.5) {
+  const { cols: W, rows: H, cellMm, data: ink } = grid;
+  const n = W * H, r = Math.max(1.5, minMm / cellMm);
+  const bin = new Uint8Array(n);
+  for (let i = 0; i < n; i++) bin[i] = ink[i] > thr ? 1 : 0;
+  const dIn = distanceInside(bin, W, H);
+  const core = new Uint8Array(n), notCore = new Uint8Array(n).fill(1);
+  let any = false;
+  for (let i = 0; i < n; i++)
+    if (dIn[i] > r) {
+      core[i] = 1;
+      notCore[i] = 0;
+      any = true;
+    }
+  const mask = new Uint8Array(n);
+  if (!any) return { mask, rings: [] };
+  const toCore = distanceInside(notCore, W, H);
+  const seenCell = new Uint8Array(n);
+  for (let s = 0; s < n; s++) {
+    if (!core[s] || seenCell[s]) continue;
+    // Prikken: kjernen med kanten rundt. Den må være omtrent like lang som bred, og ikke henge sammen med streker
+    const cells = [s];
+    let max = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
+    seenCell[s] = 1;
+    for (let k = 0; k < cells.length; k++) {
+      const i = cells[k], x = i % W, y = (i / W) | 0;
+      if (dIn[i] > max) max = dIn[i];
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
+        if (j >= 0 && j < n && core[j] && !seenCell[j]) {
+          seenCell[j] = 1;
+          cells.push(j);
+        }
+    }
+    const reach = Math.ceil(max + 4);
+    const bx0 = Math.max(0, x0 - reach), bx1 = Math.min(W - 1, x1 + reach), by0 = Math.max(0, y0 - reach), by1 = Math.min(H - 1, y1 + reach);
+    const own = new Set(cells);
+    // Hele blekkflekken prikken ligger i, innenfor rammen
+    const blob = [...cells];
+    for (let k = 0; k < blob.length; k++) {
+      const i = blob[k], x = i % W, y = (i / W) | 0;
+      for (const [xx, yy] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+        const j = yy * W + xx;
+        if (xx < bx0 || xx > bx1 || yy < by0 || yy > by1 || !bin[j] || own.has(j)) continue;
+        own.add(j);
+        blob.push(j);
+      }
+    }
+    const round = blob.length < Math.PI * max * max * 1.6 && blob.every((i) => {
+      const x = i % W, y = (i / W) | 0;
+      return x > bx0 && x < bx1 && y > by0 && y < by1;
+    });
+    if (round) for (const i of blob) mask[i] = 1;
+  }
+  const inv = new Uint8Array(n);
+  let found = false;
+  for (let i = 0; i < n; i++) {
+    inv[i] = mask[i] ? 0 : 1;
+    found = found || !!mask[i];
+  }
+  if (!found) return { mask, rings: [] };
+  const near = distanceInside(inv, W, H);
+  const field = new Float32Array(n);
+  for (let i = 0; i < n; i++) field[i] = near[i] < 1.5 ? ink[i] - thr : -thr;
+  const rings = isolines({ ...grid, data: field }, 0, { padValue: -thr }).map((p) => simplify(smoothRing(p, 2), 0.04)).filter((p) => p.length > 3);
+  return { mask, rings };
+}
+
+/**
  * Beholder bare de sammenhengende feltene som et sted er dypere enn need.
  * blob: felt som er dypere enn dette og omtrent like lange som brede (en pupill, en prikk), beholdes også.
  */

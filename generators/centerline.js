@@ -4,7 +4,8 @@
 
 import { sampleGrid } from '../core/edgeTrace.js';
 import { gaussianBlur } from '../core/imageFilters.js';
-import { traceCenterlines } from '../core/centerline.js';
+import { otsu, traceCenterlines } from '../core/centerline.js';
+import { roundDots } from '../core/inkLines.js';
 import { buildLineInk, saturationOf } from '../core/lineInk.js';
 import { isolines } from '../core/marchingSquares.js';
 import { simplify } from '../core/polyline.js';
@@ -51,6 +52,7 @@ export const meta = {
     { key: 'colorSuppression', label: 'Demp fargede flater', type: 'range', min: 0, max: 1, step: 0.01, default: 0, showIf: { source: 'line-art' } },
     { key: 'fillHandling', label: 'Mørke flater', type: 'select', options: ['keep', 'ignore', 'outline'], labels: { keep: 'Behandle som strek', ignore: 'Ignorer (bare tynne streker)', outline: 'Tegn omrisset' }, default: 'keep', showIf: { source: 'line-art' } },
     { key: 'maxLineWidthMm', label: 'Bredeste strek (mm), bredere = flate', type: 'range', min: 0.2, max: 6, step: 0.05, default: 1.5, showIf: { source: 'line-art', fillHandling: '!keep' } },
+    { key: 'dotOutlines', label: 'Runde, svarte prikker får omriss', type: 'checkbox', default: true, showIf: { source: 'line-art', fillHandling: 'keep' }, help: 'Midtlinjen av en prikk er bare en stump. Med omriss blir en pupill eller et punktum stående som en liten ring.' },
 
     { type: 'heading', label: 'Strekene' },
     { key: 'autoThreshold', label: 'Automatisk terskel (Otsu)', type: 'checkbox', default: true, showIf: { source: 'line-art' } },
@@ -160,6 +162,19 @@ export function generate({ boundsMm, params: p, imageSampler: img, progress, rng
     densitySrc = ink;
     opts.invertLines = false;
     if (fillMask) fillOutlines = outlinesOf(fillMask, grid, p);
+    // Runde prikker tas ut av strekene og tegnes med omriss
+    if (p.dotOutlines !== false && p.fillHandling === 'keep') {
+      const thr = p.autoThreshold ? otsu(ink) : p.threshold;
+      const dots = roundDots(grid, thr, 0.5);
+      if (dots.rings.length) {
+        for (let i = 0; i < ink.length; i++) if (dots.mask[i]) ink[i] = 0;
+        fillOutlines = fillOutlines.concat(dots.rings);
+        if (p.autoThreshold) {
+          opts.autoThreshold = false;
+          opts.threshold = thr;
+        }
+      }
+    }
   }
   progress?.(0.3);
 
