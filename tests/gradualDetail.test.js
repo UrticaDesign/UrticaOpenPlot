@@ -11,9 +11,10 @@ import { isRelevant } from '../core/relevance.js';
 import { cleanValue } from '../core/safePreset.js';
 import { changeField, changeable } from '../core/series.js';
 
+// Hver strek tegnes én gang: valget «auto» kan tegne dem to ganger på ett trinn og én gang på et annet (færrest løft)
 const draw = (id, params) => {
   const g = getGenerator(id);
-  return runPipeline({ generator: g, params: { ...defaultParams(g), ...params }, globals: { ...defaultGlobals(), seed: 5 } }).layers;
+  return runPipeline({ generator: g, params: { ...defaultParams(g), ...params }, globals: { ...defaultGlobals(), seed: 5, drawTimes: '1' } }).layers;
 };
 const ink = (layers) => layers.reduce((s, l) => s + l.polylines.reduce((m, pl) => m + pl.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pl[i][0], p[1] - pl[i][1]), 0), 0), 0);
 const levelDef = (id) => getGenerator(id).meta.params.find(hasLevels);
