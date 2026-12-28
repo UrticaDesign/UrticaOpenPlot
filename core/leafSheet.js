@@ -94,7 +94,7 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
     { key: 'echoMm', label: 'Avstand mellom ringene (mm)', type: 'range', min: 0.8, max: 20, step: 0.1, default: 3, showIf: (p) => isPhoto(p) && p.fiction === 'echo' },
     { key: 'echoCount', label: 'Antall ringer', type: 'range', min: 1, max: 80, step: 1, default: 14, showIf: (p) => isPhoto(p) && p.fiction === 'echo' },
 
-    ...lightFields(),
+    ...lightFields((p) => !String(p.species ?? '').startsWith('traced') || p.source === 'photo'), // en sporet bregne har originalens egne streker og ingen utregnet skygge
 
     { type: 'heading', label: 'Fyll' },
     { key: 'leafFill', label: 'Fyll i bladet', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'none' },

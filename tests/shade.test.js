@@ -55,7 +55,7 @@ test('mer styrke gir mer skygge, og kastet skygge faller på arket bak legemet',
 test('alle naturmønstre med lys: av som standard, og skyggen følger lyset, holder seg på arket og får eget lag', () => {
   const on = GENERATORS.filter((g) => g.meta.params.some((d) => d.key === 'lightHeightDeg'));
   assert.ok(on.length >= 12, on.map((g) => g.meta.id).join());
-  const extra = { stone: { kind: 'pebbles' }, skeletons: { plateTone: 'light' } };
+  const extra = { ferns: { species: 'ostrichFern' }, stone: { kind: 'pebbles' }, skeletons: { plateTone: 'light' } };
   for (const g of on) {
     // Skjelettene er nye og tegnes med skygge fra start. De andre må ligne på tegninger som er laget før.
     assert.equal(defaultParams(g).shade, g.meta.id === 'skeletons' ? 'form' : 'none');

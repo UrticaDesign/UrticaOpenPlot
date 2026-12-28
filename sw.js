@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'ce90194e51c5';
+const VERSION = 'c26a947f52ff';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -58,10 +58,19 @@ const FILES = ["./",
   "core/borders.js",
   "core/bulbCut.js",
   "core/carving.js",
+  "core/carvingPlates/holland87.js",
   "core/carvingPlates/mccook154.js",
   "core/carvingPlates/meyer26a.js",
   "core/carvingPlates/meyer26b.js",
   "core/carvingPlates/meyer33.js",
+  "core/carvingPlates/newman17.js",
+  "core/carvingPlates/newman193.js",
+  "core/carvingPlates/newman207.js",
+  "core/carvingPlates/newman23.js",
+  "core/carvingPlates/newman249.js",
+  "core/carvingPlates/newman41.js",
+  "core/carvingPlates/salin567.js",
+  "core/carvingPlates/salin607.js",
   "core/carvingPlates.js",
   "core/centerline.js",
   "core/charcoal.js",
