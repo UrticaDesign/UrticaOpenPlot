@@ -718,7 +718,7 @@ Vil du slippe for selv at vælge, trykker du på [[✨ Foreslå skygge til desig
 
 Naturmønstre som brosten, skaller og skeletter har deres egen skygge. Så er det den samme skygge begge steder: Ændrer du den ene, følger den anden med.
 
-I [[gen:meshModel]] er skyggen tegnet med ægte pennestrøg, sporet fra to tegnebøger fra 1900 og 1903. Under [[Strøkene]] vælger du mellem ti måder at tegne på, blandt andet [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] og [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går hurtigst på plotteren, og prikker tager længst tid. Med [[Variant av strøkene]] får du samme skygge med andre strøg. Vil du have, at kanterne også skal se håndtegnede ud, vælger du en hånd i [[Håndtegnet uttrykk]].
+I [[gen:meshModel]] er skyggen tegnet med ægte pennestrøg, sporet fra to tegnebøger fra 1900 og 1903. Under [[Strøkene]] vælger du mellem tretten måder at tegne på, blandt andet [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] og [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går hurtigst på plotteren, og prikker tager længst tid. Med [[Variant av strøkene]] får du samme skygge med andre strøg. Under [[Kombiner med et slag til]] kan to slags strøg tegnes sammen: en i det lyse og en i det mørke, oven på hinanden, eller på hver anden flade. Længde, ujævnhed, tryk, tæthed og vinkel indstilles for hver slags. Vil du have, at kanterne også skal se håndtegnede ud, vælger du en hånd i [[Håndtegnet uttrykk]].
 
 Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen under [[Skyggelegging]]. Felterne under [[Strøkene]] skifter efter, hvad du vælger:
 

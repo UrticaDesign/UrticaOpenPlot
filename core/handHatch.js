@@ -25,7 +25,7 @@ const SETS = Object.fromEntries(Object.entries(HAND_ROWS).map(([key, rows]) => {
 /**
  * Strøkene å velge mellom. sets: prøvene de hentes fra (hver bokstav er en tegning i core/handStrokes.js), len: vanlig
  * lengde i linjeavstander, wider: grovere strøk står lenger fra hverandre, cross: to retninger fra første tone,
- * patches: små flekker med hver sin retning.
+ * patches: små flekker med hver sin retning. lengthPct, uneven og twicePct (strøk med to drag) virker som i handShade.js.
  */
 export const HAND_STYLES = {
   hand: { sets: [['A'], ['B'], ['H'], ['E']] },
@@ -35,6 +35,9 @@ export const HAND_STYLES = {
   short: { sets: [['G', 'E']], len: 3.6 },
   cross: { sets: [['A', 'B'], ['K', 'B']], len: 11, wider: 1.3, cross: true },
   patches: { sets: [['E', 'G'], ['E', 'H'], ['E', 'B']], len: 7, patches: true },
+  press: { sets: [['R', 'F']], len: 6, wider: 1.6, twicePct: 60 },
+  ragged: { sets: [['R', 'F']], len: 6, wider: 1.6, lengthPct: 55, uneven: 1.8 },
+  open: { sets: [['V', 'C', 'D']], len: 24, wider: 1.8 },
   zigzag: { sets: [['H']], joined: true },
 };
 
@@ -55,9 +58,10 @@ function* handOrder({ rows }, rng) {
  * o: { box: { x, y, w, h }, spacingMm, angle (strøkenes retning i radianer), set: 'A' | 'B' | 'E' | 'H' | 'G',
  *      eller flere prøver i en liste, joined: strøkene bindes sammen i sikksakk, rng, len: lengden i linjeavstander,
  *      lengthPct: kortere eller lengre strøk, uneven: 0 (jevnt) til 2 (ujevnt), 1 er som på originalen, mirror: 1 eller -1,
+ *      ragged: hvor ujevnt strøkene slutter mot den lyse delen,
  *      face(x, y): hele flaten, når inside bare er den mørke delen av den. Mot den lyse delen slutter strøkene ujevnt }
  */
-export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined = false, rng, face = inside, len, lengthPct = 100, uneven: rough = 1, mirror = 1 }) {
+export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined = false, rng, face = inside, len, lengthPct = 100, uneven: rough = 1, mirror = 1, ragged = 1 }) {
   const sets = [set].flat().map((k) => SETS[k]);
   const hand = { rows: sets.flatMap((s) => s.rows), len: ((len ?? median(sets.map((s) => s.len))) * lengthPct) / 100 };
   const V = [Math.cos(angle), Math.sin(angle)];
@@ -109,7 +113,7 @@ export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined
         if (k >= n || v1 - v0 < sp * 0.8) continue;
         const pitch = (v1 - v0) / n;
         // Slutter strøket i en kant, stopper det like innenfor. Mot lyset slutter strøkene ujevnt
-        const loose = (v) => (face(...at(u, v)) ? 0.7 * Math.min(L, 14 * sp) * (rng.random() ** 1.5 - 0.35) * Math.min(1, 0.4 + 0.6 * rough) : rng.random() * 0.3);
+        const loose = (v) => (face(...at(u, v)) ? 0.7 * Math.min(L, 14 * sp) * (rng.random() ** 1.5 - 0.35) * Math.min(1, 0.4 + 0.6 * rough) * ragged : rng.random() * 0.3);
         // To bånd møtes langs en skjøt som vandrer litt, og endene er ujevne slik de er på originalen
         const seam = (j) => v0 + (j + 0.2 * Math.sin(u / (L * (0.9 + 0.23 * (j % 3))) + turns[j % 7]) * (n > 2 ? 1 : 0.6)) * pitch;
         const top = k ? seam(k) + uneven(s.from - s.of.from, s) : v0 + loose(v0 - step * 2);

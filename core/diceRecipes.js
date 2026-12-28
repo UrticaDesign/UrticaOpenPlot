@@ -180,7 +180,7 @@ export const DICE_RECIPES = {
     { shape: 'vase', uLines: [36, 48], vLines: [32, 44], yawDeg: 0, elevationDeg: [15, 25], twist: [0, 0.6] },
     { shape: 'klein', uLines: [44, 60], vLines: [18, 26], yawDeg: [10, 40], elevationDeg: [10, 30] },
   ] },
-  meshModel: { base: { hatchStyle: of('hand', 'calm', 'tremble', 'rough', 'short', 'cross', 'patches', 'zigzag'), hatchVariant: [1, 40], sizePct: [88, 96], hatchSpacingMm: [1.3, 1.8], layerMode: 'single' }, sets: [
+  meshModel: { base: { hatchStyle: of('hand', 'calm', 'tremble', 'rough', 'short', 'cross', 'patches', 'zigzag'), hatchVariant: [1, 40], hatchMix: of('none', 'none', 'dark'), hatch2Style: of('cross', 'rough', 'press', 'patches'), sizePct: [88, 96], hatchSpacingMm: [1.3, 1.8], layerMode: 'single' }, sets: [
     { model: of('truncatedIcosahedron', 'icosidodecahedron', 'rhombicuboctahedron', 'dodecahedron'), yawDeg: [15, 40], elevationDeg: [15, 35], hatchLevels: 3 },
     { model: of('stellaOctangula', 'icosahedron', 'octahedron', 'cuboctahedron'), yawDeg: [15, 35], elevationDeg: [15, 30], hatchLevels: 3 },
     { model: 'geodesic', detail: 2, yawDeg: [0, 40], elevationDeg: [10, 30], hatchLevels: of(2, 3) },

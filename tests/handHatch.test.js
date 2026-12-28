@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { insideRings } from '../core/fillEngine.js';
 import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
 import { HAND_STYLES, handHatch } from '../core/handHatch.js';
+import { hatchPicture } from '../core/hatchPicture.js';
 import { makeMapView } from '../core/geoProjection.js';
 import { MODEL_IDS } from '../core/mesh3d.js';
 import { length } from '../core/polyline.js';
@@ -73,6 +74,34 @@ test('lengde og trykk virker: korte strøk er flere, og strøk kan tegnes to gan
   const count = (params) => layer(model({ model: 'cube', hatchStyle: 'rough', ...params }), 'Skygge').polylines.length;
   assert.ok(count({ hatchLengthPct: 50 }) > 1.4 * count({ hatchLengthPct: 150 }));
   assert.equal(count({ hatchTwicePct: 100 }), 2 * count({}));
+});
+
+test('to slag strøk sammen: hvert slag i sin del av skyggen, og de endres hver for seg', () => {
+  const go = (params) => model({ model: 'dodecahedron', hatchStyle: 'calm', hatch2Style: 'cross', ambient: 0.16, ...params });
+  const [one, two] = ['Skygge', 'Skygge 2'];
+  assert.equal(layer(go({}), two), undefined);
+  const alone = layer(go({}), one).polylines;
+  for (const hatchMix of ['dark', 'over', 'faces']) {
+    const list = go({ hatchMix });
+    assert.ok(layer(list, one).polylines.length && layer(list, two).polylines.length > 20, hatchMix);
+    assert.equal(layer(list, two).handMade, true);
+    const thin = go({ hatchMix, hatch2SpacingMm: 3, hatch2AngleDeg: 20, hatch2TwicePct: 50, hatch2Uneven: 0 });
+    assert.deepEqual(layer(thin, one), layer(list, one), 'det første slaget står stille når det andre endres');
+    assert.notDeepEqual(layer(thin, two), layer(list, two));
+  }
+  assert.deepEqual(layer(go({ hatchMix: 'over' }), one).polylines, alone);
+  // I det mørke: flatene deles mellom slagene, og ingen flate får begge
+  const dark = go({ hatchMix: 'dark' });
+  const cells = (l) => new Set(l.polylines.map((pl) => pl[pl.length >> 1].map((v) => Math.round(v / 12)).join()));
+  const [a, c] = [cells(layer(dark, one)), cells(layer(dark, two))];
+  assert.ok([...a].filter((k) => c.has(k)).length < 0.25 * Math.min(a.size, c.size));
+});
+
+test('hvert slag strøk har sitt eget lille bilde', () => {
+  const styles = [...Object.keys(HAND_STYLES), 'dots', 'ruled'];
+  assert.deepEqual(styles.sort(), [...getGenerator('meshModel').meta.params.find((d) => d.key === 'hatchStyle').options].sort());
+  assert.equal(new Set(styles.map((k) => hatchPicture(k))).size, styles.length);
+  for (const k of styles) assert.ok(hatchPicture(k).length < 20000 && !/NaN/.test(hatchPicture(k)), k);
 });
 
 test('alle legemene får skygge for hånd', () => {
