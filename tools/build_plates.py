@@ -14,7 +14,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 from skimage import measure, morphology
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from trace_plate import ink_mask, outline, trace
+from trace_plate import trace_fine, ink_mask, outline, trace
 
 IIIF = 'https://iiif.archive.org/iiif/3/{}%24{}/full/max/0/default.jpg'  # (Internet Archive-id, bladnummer - 1)
 
@@ -32,15 +32,15 @@ IIIF = 'https://iiif.archive.org/iiif/3/{}%24{}/full/max/0/default.jpg'  # (Inte
 #   de rette nålene som skannet viser, se needles().
 # crop: utsnitt i skannet · rays: også lyse, tynne streker utenfor motivet (kalknåler)
 PLATES = {
-    'megalops': dict(source='bloch-403', scan=('DMarcusElieserBplatBlocB', 164), kind='engraving', crop=(180, 738, 4003, 2278), low=22, high=36, size=13),
-    'caranx': dict(source='bloch-340', scan=('DMarcusElieserBplatBlocB', 38), kind='engraving', crop=(165, 526, 4100, 2230), low=22, high=36, size=13, mask='ink', skip=[(130, 1897, 1440, 2240)]),
-    'sphyraena': dict(source='bloch-389', scan=('DMarcusElieserBplatBlocB', 136), kind='engraving', crop=(162, 960, 4135, 1790), low=22, high=36, size=13, mask='ink'),
-    'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink'),
-    'exocoetus': dict(source='bloch-398', scan=('DMarcusElieserBplatBlocB', 154), kind='engraving', crop=(300, 800, 4010, 2250), low=22, high=36, size=13, mask='ink', skip=[(700, 1900, 1340, 2500), (3380, 600, 4100, 900)]),
-    'trigla': dict(source='bloch-350', scan=('DMarcusElieserBplatBlocB', 58), kind='engraving', crop=(270, 770, 4000, 2450), low=22, high=36, size=13, skip=[(680, 2000, 1460, 2480), (3500, 600, 4000, 950)]),
-    'bagre': dict(source='bloch-365', scan=('DMarcusElieserBplatBlocB', 88), kind='engraving', crop=(150, 590, 4140, 2350), low=22, high=36, size=13, skip=[(530, 1810, 1270, 2520), (3480, 590, 4180, 860), (1530, 710, 1940, 1090)]),
+    'megalops': dict(source='bloch-403', scan=('DMarcusElieserBplatBlocB', 164), kind='engraving', crop=(180, 738, 4003, 2278), low=22, high=36, size=13, fine=True),
+    'caranx': dict(source='bloch-340', scan=('DMarcusElieserBplatBlocB', 38), kind='engraving', crop=(165, 526, 4100, 2230), low=22, high=36, size=13, mask='ink', skip=[(130, 1897, 1440, 2240)], fine=True),
+    'sphyraena': dict(source='bloch-389', scan=('DMarcusElieserBplatBlocB', 136), kind='engraving', crop=(162, 960, 4135, 1790), low=22, high=36, size=13, mask='ink', fine=True),
+    'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink', fine=True),
+    'exocoetus': dict(source='bloch-398', scan=('DMarcusElieserBplatBlocB', 154), kind='engraving', crop=(300, 800, 4010, 2250), low=22, high=36, size=13, mask='ink', skip=[(700, 1900, 1340, 2500), (3380, 600, 4100, 900)], fine=True),
+    'trigla': dict(source='bloch-350', scan=('DMarcusElieserBplatBlocB', 58), kind='engraving', crop=(270, 770, 4000, 2450), low=22, high=36, size=13, skip=[(680, 2000, 1460, 2480), (3500, 600, 4000, 950)], fine=True),
+    'bagre': dict(source='bloch-365', scan=('DMarcusElieserBplatBlocB', 88), kind='engraving', crop=(150, 590, 4140, 2350), low=22, high=36, size=13, skip=[(530, 1810, 1270, 2520), (3480, 590, 4180, 860), (1530, 710, 1940, 1090)], fine=True),
     # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
-    'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True),
+    'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True, fine=True),
 }
 
 
@@ -378,7 +378,11 @@ def build(pid, cfg, scans, root):
     mask = ink_region(rgb, cfg) if cfg.get('mask') == 'ink' else motif_mask(rgb, cfg['kind'])
     edge = outline(mask) if cfg.get('outline', True) else []
     inside = ndi.binary_erosion(mask, iterations=4)
-    lines, groups, joins, loose = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside, gap=cfg.get('gap', 10), groups=True)
+    grown = ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside
+    if cfg.get('fine'):  # alle strekene skal med: se trace_fine()
+        lines, groups, joins, loose = trace_fine(rgb, grown, size=cfg.get('size', 13), gap=cfg.get('gap', 10))
+    else:
+        lines, groups, joins, loose = trace(rgb, False, cfg.get('low', 16), cfg.get('high', 30), cfg.get('size', 13), ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside, gap=cfg.get('gap', 10), groups=True)
     rays = trace(rgb, True, 18, 34, 11, ~ndi.binary_dilation(mask, iterations=3), shortest=40) if cfg.get('rays') else []
     write(pid, cfg, root, rgb, rgb, edge, lines, rays, groups, joins, loose, tone_grid(rgb, mask, 15) if cfg.get('shade') else None)
 

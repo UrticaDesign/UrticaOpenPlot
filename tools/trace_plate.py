@@ -292,6 +292,33 @@ def trace(rgb, light=False, low=20, high=34, size=15, keep=None, shortest=9, tol
     return (strokes, group, whole(joins), whole(near)) if groups else strokes
 
 
+def trace_fine(rgb, keep=None, up=3, low=14, high=28, size=13, ridge=0.55, blur=1.3, shortest=6, tol=0.5, gap=10.0, light=False):
+    """Sporing der alle strekene skal med (Urtica 28. des.: «Det er fortsatt streker som ikke blir med, men som burde
+    bli med»). Skannet forstørres `up` ganger før sporingen, så tynne streker blir hele. Tette, parallelle streker
+    smelter ellers sammen til et nett: derfor regnes et punkt bare som blekk når det er minst `ridge` ganger så mørkt
+    som det mørkeste like ved, altså på selve streken og ikke i dalen mellom to streker. Tersklene er lavere enn i
+    trace(), så bleke streker kommer med. Gir det samme som trace(groups=True), i skannets egne bildepunkter."""
+    big = rgb.resize((rgb.width * up, rgb.height * up), Image.BICUBIC)
+    hat = ink_hat(big, light, size * up, blur)
+    hat = np.where(hat > ridge * ndi.maximum_filter(hat, size=int(4 * up) | 1), hat, 0).astype(np.float32)
+    if keep is not None:
+        keep = np.asarray(Image.fromarray(keep).resize(big.size, Image.NEAREST))
+    strokes, group, joins, near = trace(big, light, low, high, size * up, keep, shortest=shortest * up, tol=tol * up, speck=14 * up * up, blur=blur,
+                                        thick=8 * up + 3, snap=2.0 * up, gap=gap * up, far=40.0 * up, groups=True, hat=hat)
+    down = lambda v: int(round(v / up))
+    out, kept = [], []
+    for i, st in enumerate(strokes):  # nabopunkter som faller på samme bildepunkt etter forminskingen, slås sammen
+        pts = [(down(x), down(y)) for x, y in st]
+        pts = [q for j, q in enumerate(pts) if j == 0 or q != pts[j - 1]]
+        if len(pts) > 1:
+            kept.append(i)
+            out.append(np.array(pts))
+    new = {k: j for j, k in enumerate(kept)}
+    rows = lambda rs, extra: [[down(r[0]), down(r[1]), down(r[2]), down(r[3]), new[r[4]], new[r[5]]] + [down(v) for v in r[6:6 + extra]] for r in rs if r[4] in new and r[5] in new]
+    root = {}
+    return out, [root.setdefault(group[k], len(root)) for k in kept], rows(joins, 0), rows(near, 1)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('scan')
