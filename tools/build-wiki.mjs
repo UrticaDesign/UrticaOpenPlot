@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'https://github.com/UrticaDesign/Urtica_OpenPlot';
 const RAW = 'https://raw.githubusercontent.com/UrticaDesign/Urtica_OpenPlot/main';
 const APP = 'https://urticadesign.github.io/Urtica_OpenPlot/';
-const ZIP = `${REPO}/raw/main/offline/urtica-openplot-offline.zip`;
+const ZIP = `${REPO}/raw/main/offline/UrticaOpenPlot-offline.zip`;
 
 /** Språkets navn og startside. Home er siden GitHub åpner først. Språkene vises i denne rekkefølgen. */
 export const WIKI = {
@@ -72,7 +72,7 @@ export function buildWiki() {
     return md
       .replace(/\{\{thumb\}\} /g, '')
       .replace(/\{\{thumb:(\w+)\}\} /g, (m, id) => `${thumb(id)}<br>`)
-      .replace(/\{\{shot:(\w+)\}\}/g, (m, name) => `<img src="${RAW}/docs/guide/shots/${name}-${lang}.jpg" width="760" alt="Urtica OpenPlot">`)
+      .replace(/\{\{shot:(\w+)\}\}/g, (m, name) => `<img src="${RAW}/docs/guide/shots/${name}-${lang}.jpg" width="760" alt="UrticaOpenPlot">`)
       .replace(/\{\{(open|download)\}\}/g, (m, k) => `<a href="${k === 'open' ? APP : ZIP}"><img src="${RAW}/docs/wiki/${k}-${lang}.png" width="320" alt="${WIKI[lang][k]}"></a>`)
       .replace(/\{\{pages\}\}/g, () => book[lang].map((c) => `- [${c.title}](${url(c.file)})`).join('\n'))
       .replace(/\]\(#([\w-]+)\)/g, (m, id) => {
@@ -96,8 +96,8 @@ export function buildWiki() {
       files[c.file] = `${languages(lang, (l) => book[l][i].file)}\n\n${open(lang)}\n\n${toc}${convert(c.body.join('\n').trim(), lang)}\n\n---\n\n${prev}${next}\n`;
     });
   }
-  files._Sidebar = `[**Urtica OpenPlot**](${APP})\n\n` + langs.map((lang) => `<details${lang === 'nb' ? ' open' : ''}><summary><b>${WIKI[lang].name}</b></summary>\n\n- ${open(lang)}\n- [${WIKI[lang].first}](${url(WIKI[lang].start)})\n${book[lang].map((c) => `- [${c.title}](${url(c.file)})`).join('\n')}\n\n</details>`).join('\n\n') + '\n';
-  files._Footer = `<img src="${RAW}/assets/urtica-design-logo.png" width="90" alt="Urtica design">\n\n© 2026 Urtica design · [GPL-3.0](${REPO}/blob/main/LICENSE) · [Urtica OpenPlot](${APP}) · [GitHub](${REPO}) · [urticaopenplot@gmail.com](mailto:urticaopenplot@gmail.com)\n`;
+  files._Sidebar = `[**UrticaOpenPlot**](${APP})\n\n` + langs.map((lang) => `<details${lang === 'nb' ? ' open' : ''}><summary><b>${WIKI[lang].name}</b></summary>\n\n- ${open(lang)}\n- [${WIKI[lang].first}](${url(WIKI[lang].start)})\n${book[lang].map((c) => `- [${c.title}](${url(c.file)})`).join('\n')}\n\n</details>`).join('\n\n') + '\n';
+  files._Footer = `<img src="${RAW}/assets/urtica-design-logo.png" width="90" alt="Urtica design">\n\n© 2026 Urtica design · [GPL-3.0](${REPO}/blob/main/LICENSE) · [UrticaOpenPlot](${APP}) · [GitHub](${REPO}) · [urticaopenplot@gmail.com](mailto:urticaopenplot@gmail.com)\n`;
   return Object.fromEntries(Object.entries(files).map(([k, v]) => [`${k}.md`, v]));
 }
 

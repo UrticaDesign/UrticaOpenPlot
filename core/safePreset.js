@@ -173,7 +173,7 @@ export function cleanSetup(preset, getGenerator) {
     const v = Object.hasOwn(g, key) ? clean(g[key]) : undefined;
     if (v !== undefined) globals[key] = v;
   }
-  const out = { app: 'penplotter-generator', generatorId: at.generatorId, params: cleanParams(getGenerator(at.generatorId), at.params), globals };
+  const out = { app: 'UrticaOpenPlot', generatorId: at.generatorId, params: cleanParams(getGenerator(at.generatorId), at.params), globals };
   if (Array.isArray(preset.stack)) {
     const stack = preset.stack.slice(0, MAX_LAYERS).map(movedDesign).filter((e) => known(e?.generatorId));
     if (stack.length > 1) {

@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
-// Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
+// Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '188f07892686';
+const VERSION = 'add1f7afbdc9';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-a1c92bda2e7f';
+const GUIDE = 'urtica-openplot-guide-98c371f583ac';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -497,12 +497,12 @@ const FILES = ["./",
   "vendor/opentype.mjs",
   "vendor/p5.min.js",
   "vendor/qrcode.mjs",
-  "assets/icon/urtica-openplot-180.png",
-  "assets/icon/urtica-openplot-192.png",
-  "assets/icon/urtica-openplot-256.png",
-  "assets/icon/urtica-openplot-32.png",
-  "assets/icon/urtica-openplot-512.png",
-  "assets/icon/urtica-openplot.ico",
+  "assets/icon/UrticaOpenPlot-180.png",
+  "assets/icon/UrticaOpenPlot-192.png",
+  "assets/icon/UrticaOpenPlot-256.png",
+  "assets/icon/UrticaOpenPlot-32.png",
+  "assets/icon/UrticaOpenPlot-512.png",
+  "assets/icon/UrticaOpenPlot.ico",
   "docs/guide/thumbs/attractors.jpg",
   "docs/guide/thumbs/audioWave.jpg",
   "docs/guide/thumbs/bark.jpg",
@@ -858,7 +858,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=a1c92bda2e7f', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=98c371f583ac', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

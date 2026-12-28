@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/UrticaDesign/Urtica_OpenPlot/main/assets/icon/urtica-openplot-256.png" width="110" alt="Urtica OpenPlot">
+<img src="https://raw.githubusercontent.com/UrticaDesign/Urtica_OpenPlot/main/assets/icon/UrticaOpenPlot-256.png" width="110" alt="UrticaOpenPlot">
 
 {{open}}
 
@@ -6,7 +6,7 @@
 
 **In neuem Tab öffnen:** Halte Strg gedrückt (⌘ auf dem Mac) und klicke auf den orangen Knopf. Auf iPad und Handy: Halte den Finger auf dem Knopf und wähle, ihn in einem neuen Tab zu öffnen.
 
-Urtica OpenPlot ist ein kostenloses Programm im Browser, das Zeichnungen für Stiftplotter erstellt. Du wählst ein Muster, ein Bild oder eine Karte, passt es an, bis dir das Ergebnis gefällt, und lädst eine SVG-Datei in der richtigen Größe herunter. Das Programm hat {{count}} Algorithmen.
+UrticaOpenPlot ist ein kostenloses Programm im Browser, das Zeichnungen für Stiftplotter erstellt. Du wählst ein Muster, ein Bild oder eine Karte, passt es an, bis dir das Ergebnis gefällt, und lädst eine SVG-Datei in der richtigen Größe herunter. Das Programm hat {{count}} Algorithmen.
 
 [Die Anleitung als PDF](https://github.com/UrticaDesign/Urtica_OpenPlot/blob/main/assets/guide/anleitung-de.pdf) · [So installierst du es](#installer)
 

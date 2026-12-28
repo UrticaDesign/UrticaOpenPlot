@@ -1,6 +1,6 @@
 # Brugervejledning
 
-Urtica OpenPlot laver tegninger, som en penplotter kan tegne. Du vælger en algoritme, justerer den, til du kan lide resultatet, og downloader en fil i den rigtige størrelse. Alt sker i din browser.
+UrticaOpenPlot laver tegninger, som en penplotter kan tegne. Du vælger en algoritme, justerer den, til du kan lide resultatet, og downloader en fil i den rigtige størrelse. Alt sker i din browser.
 
 Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne kan læses, når du har brug for dem. Navne på knapper og indstillinger står med **fed skrift** og er de samme som i programmet.
 
@@ -455,7 +455,7 @@ De færdige områder har gadedata i forvejen. For andre steder, når [[Hent kart
 1. Gå til [openstreetmap.org](https://www.openstreetmap.org/), og find stedet.
 2. Vælg eksport i menuen øverst, og vælg området manuelt, hvis det er nødvendigt.
 3. Download filen `map.osm`. Er området for stort (over 50.000 punkter), så vælg et mindre, eller brug [overpass-turbo.eu](https://overpass-turbo.eu/).
-4. Vælg det færdige område, der dækker stedet, i Urtica OpenPlot, så får du også højdedata.
+4. Vælg det færdige område, der dækker stedet, i UrticaOpenPlot, så får du også højdedata.
 5. Tryk på [[Last opp kartfil (QGIS, GPX, OSM)]], og vælg filen.
 
 I overpass-turbo indsætter du denne forespørgsel, kører den og eksporterer resultatet som GeoJSON eller rå OSM-data. Fjern linjen med `building`, hvis området er større end nogle få kilometer.
@@ -489,7 +489,7 @@ Vælg [[gen:mapFromImage]], og upload billedet under [[Bilde]]. Hver farve blive
 
 ### Egne data og QGIS {#qgis}
 
-Kort og egne data kan gå begge veje mellem QGIS og Urtica OpenPlot.
+Kort og egne data kan gå begge veje mellem QGIS og UrticaOpenPlot.
 
 **Fra QGIS**
 
@@ -820,7 +820,7 @@ Tryk på [[▶ Simuler]]. Prikken viser pennen: rød, når den tegner, og hvid, 
 | Tast | Knap | Brug den til |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotning fra Inkscape. Rigtige mål i millimeter og ét lag pr. pen. |
-| 2 | [[PDF med innstillinger]] | Arkiv. Forsiden har navnet Urtica OpenPlot, logoet og «PDF» på et orange felt, så filen er let at finde blandt de små billeder i mappen. Tegningen er på side 2, og derefter kommer alle indstillingerne og en indstillingskode. |
+| 2 | [[PDF med innstillinger]] | Arkiv. Forsiden har navnet UrticaOpenPlot, logoet og «PDF» på et orange felt, så filen er let at finde blandt de små billeder i mappen. Tegningen er på side 2, og derefter kommer alle indstillingerne og en indstillingskode. |
 | 3 | [[PNG]] | At vise frem eller dele. |
 
 [[Mer ▾]] har flere formater: PDF med kun tegningen, én SVG pr. lag, G-code, HPGL, DXF og flere filer samlet i en zip. Indstillingerne til dem ligger under [[Eksport til andre formater]].
@@ -846,7 +846,7 @@ Fremgangsmåden passer også til AxiDraw, NextDraw og andre plottere, der styres
 
 ### Plot en tegning {#plottsteg}
 
-1. Vælg samme papirformat i Urtica OpenPlot som arket, du lægger i plotteren.
+1. Vælg samme papirformat i UrticaOpenPlot som arket, du lægger i plotteren.
 2. Download SVG, og åbn filen i Inkscape. Tjek, at dokumentet har den rigtige størrelse.
 3. Tape arket fast i alle hjørner. På A3 bør du også tape langs kanterne.
 4. Sæt pennen i hjemmepositionen, normalt øverst til venstre.
@@ -883,7 +883,8 @@ Lagene hedder for eksempel `1 Lag 1`. Bruger du pause eller hastighed pr. lag, f
 ## Gem og del {#lagre}
 
 - **Gem på enheden:** Skriv et navn under [[Lagrede oppsett]], og tryk på [[Lagre]]. Vælg opsætningen, og tryk på [[Bruk]] for at hente den.
-- **Flyt til en anden maskine:** Tryk på [[Eksporter som fil]], og importér filen på den anden maskine. En SVG fra Urtica OpenPlot kan også importeres.
+- **Flyt til en anden maskine:** Tryk på [[Eksporter som fil]], og importér filen på den anden maskine. En SVG fra UrticaOpenPlot kan også importeres.
+- **Flyt alle opsætningerne:** Tryk på [[Eksporter alle]], og importér filen på den anden enhed eller i en ny installation. Opsætninger med samme navn som en, du har i forvejen, får et tal efter navnet.
 - **Del med andre:** Tryk på [[🔗 Del]] øverst. [[Kopier lenken]] giver et link, der åbner programmet med de samme indstillinger. På mobil og tablet åbner [[Del lenken …]] enhedens egen delingsmenu. [[Last ned QR-kode]] giver det samme som billede.
 - **Se, hvad der følger med:** Vinduet viser steder, datoer og tekst, som den, der får linket, kan se. Fjern krydset ved det, der ikke skal med. Det siger også til, når et billede eller noget andet, du har uploadet, ikke kommer med.
 - **Brug en kode:** Indsæt indstillingskoden fra en PDF, og tryk på [[Bruk koden]].
@@ -1060,7 +1061,7 @@ Programmet har {{count}} algoritmer i {{groups}} grupper. Billederne viser stand
 
 ## Kilder og licens {#kilder}
 
-Algoritmerne er skrevet fra bunden, men bygger på idéer, forskning og kunst fra mange. Tak til alle herunder. Selve programmet har licensen GPL-3.0 (© 2026 Urtica design). Logoet for Urtica design og ikonet for Urtica OpenPlot er ikke en del af licensen.
+Algoritmerne er skrevet fra bunden, men bygger på idéer, forskning og kunst fra mange. Tak til alle herunder. Selve programmet har licensen GPL-3.0 (© 2026 Urtica design). Logoet for Urtica design og ikonet for UrticaOpenPlot er ikke en del af licensen.
 
 ### Data og kode fra andre {#datakilder}
 

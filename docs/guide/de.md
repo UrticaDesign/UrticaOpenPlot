@@ -1,6 +1,6 @@
 # Benutzeranleitung
 
-Urtica OpenPlot erstellt Zeichnungen, die ein Stiftplotter zeichnen kann. Du wählst einen Algorithmus, passt ihn an, bis dir das Ergebnis gefällt, und lädst eine Datei in der richtigen Größe herunter. Alles geschieht in deinem Browser.
+UrticaOpenPlot erstellt Zeichnungen, die ein Stiftplotter zeichnen kann. Du wählst einen Algorithmus, passt ihn an, bis dir das Ergebnis gefällt, und lädst eine Datei in der richtigen Größe herunter. Alles geschieht in deinem Browser.
 
 Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapitel kannst du lesen, wenn du sie brauchst. Namen von Knöpfen und Einstellungen sind **fett** gedruckt und lauten genauso wie im Programm.
 
@@ -455,7 +455,7 @@ Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
 3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß (über 50.000 Punkte), wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
-4. Wähle in Urtica OpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
+4. Wähle in UrticaOpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
 5. Drücke auf [[Last opp kartfil (QGIS, GPX, OSM)]] und wähle die Datei.
 
 In overpass-turbo fügst du diese Abfrage ein, führst sie aus und exportierst das Ergebnis als GeoJSON oder als rohe OSM-Daten. Entferne die Zeile mit `building`, wenn das Gebiet größer als einige Kilometer ist.
@@ -489,7 +489,7 @@ Wähle [[gen:mapFromImage]] und lade das Bild unter [[Bilde]] hoch. Jede Farbe w
 
 ### Eigene Daten und QGIS {#qgis}
 
-Karten und eigene Daten können in beide Richtungen zwischen QGIS und Urtica OpenPlot wechseln.
+Karten und eigene Daten können in beide Richtungen zwischen QGIS und UrticaOpenPlot wechseln.
 
 **Aus QGIS**
 
@@ -820,7 +820,7 @@ Drücke auf [[▶ Simuler]]. Der Punkt zeigt den Stift: rot, wenn er zeichnet, u
 | Taste | Knopf | Wofür |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotten aus Inkscape. Richtige Maße in Millimetern und eine Ebene pro Stift. |
-| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt stehen der Name Urtica OpenPlot, das Logo und „PDF“ auf einem orangen Feld, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
+| 2 | [[PDF med innstillinger]] | Archiv. Auf dem Deckblatt stehen der Name UrticaOpenPlot, das Logo und „PDF“ auf einem orangen Feld, damit du die Datei unter den kleinen Bildern im Ordner leicht findest. Die Zeichnung ist auf Seite 2, danach kommen alle Einstellungen und ein Einstellungscode. |
 | 3 | [[PNG]] | Zeigen oder teilen. |
 
 [[Mer ▾]] bietet weitere Formate: PDF nur mit der Zeichnung, eine SVG pro Ebene, G-code, HPGL, DXF und mehrere Dateien zusammen in einer Zip-Datei. Die Einstellungen dafür stehen unter [[Eksport til andre formater]].
@@ -846,7 +846,7 @@ Die Schritte gelten auch für AxiDraw, NextDraw und andere Plotter, die aus Inks
 
 ### Eine Zeichnung plotten {#plottsteg}
 
-1. Wähle in Urtica OpenPlot dasselbe Papierformat wie das Blatt, das du in den Plotter legst.
+1. Wähle in UrticaOpenPlot dasselbe Papierformat wie das Blatt, das du in den Plotter legst.
 2. Lade die SVG herunter und öffne die Datei in Inkscape. Prüfe, ob das Dokument die richtige Größe hat.
 3. Klebe das Blatt an allen Ecken fest. Bei A3 solltest du auch die Kanten festkleben.
 4. Bringe den Stift in die Ausgangsposition, normalerweise oben links.
@@ -883,7 +883,8 @@ Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigk
 ## Speichern und teilen {#lagre}
 
 - **Auf dem Gerät speichern:** Schreibe einen Namen unter [[Lagrede oppsett]] und drücke auf [[Lagre]]. Wähle den Eintrag und drücke auf [[Bruk]], um ihn zu laden.
-- **Auf einen anderen Rechner übertragen:** Drücke auf [[Eksporter som fil]], und importiere die Datei auf dem anderen Rechner. Eine SVG aus Urtica OpenPlot kann auch importiert werden.
+- **Auf einen anderen Rechner übertragen:** Drücke auf [[Eksporter som fil]], und importiere die Datei auf dem anderen Rechner. Eine SVG aus UrticaOpenPlot kann auch importiert werden.
+- **Alle Setups übertragen:** Drücke auf [[Eksporter alle]], und importiere die Datei auf dem anderen Gerät oder in einer neuen Installation. Setups mit demselben Namen wie ein vorhandenes bekommen eine Zahl hinter den Namen.
 - **Mit anderen teilen:** Tippe oben auf [[🔗 Del]]. [[Kopier lenken]] liefert einen Link, der das Programm mit denselben Einstellungen öffnet. Auf Handy und Tablet öffnet [[Del lenken …]] das Teilen-Menü des Geräts. [[Last ned QR-kode]] liefert dasselbe als Bild.
 - **Sehen, was dabei ist:** Das Fenster zeigt Orte, Daten und Texte, die sehen kann, wer den Link bekommt. Entferne das Häkchen bei allem, was nicht dabei sein soll. Es sagt auch Bescheid, wenn ein Bild oder etwas anderes, das du hochgeladen hast, nicht enthalten ist.
 - **Einen Code verwenden:** Füge den Einstellungscode aus einer PDF ein und drücke auf [[Bruk koden]].
@@ -1060,7 +1061,7 @@ Das Programm hat {{count}} Algorithmen in {{groups}} Gruppen. Die Bilder zeigen 
 
 ## Quellen und Lizenz {#kilder}
 
-Die Algorithmen sind von Grund auf neu geschrieben, bauen aber auf Ideen, Forschung und Kunst von vielen auf. Danke an alle unten Genannten. Das Programm selbst steht unter der Lizenz GPL-3.0 (© 2026 Urtica design). Das Logo von Urtica design und das Symbol von Urtica OpenPlot gehören nicht zur Lizenz.
+Die Algorithmen sind von Grund auf neu geschrieben, bauen aber auf Ideen, Forschung und Kunst von vielen auf. Danke an alle unten Genannten. Das Programm selbst steht unter der Lizenz GPL-3.0 (© 2026 Urtica design). Das Logo von Urtica design und das Symbol von UrticaOpenPlot gehören nicht zur Lizenz.
 
 ### Daten und Code von anderen {#datakilder}
 
