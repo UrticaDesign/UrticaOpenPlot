@@ -9498,6 +9498,8 @@ export const SV = [
   "Ringarna visar ställena.",
   "Dölj ringarna",
   "Alla val",
+"Tryck på mikrofonen på tangentbordet och tala. Texten hamnar i fältet. Saknas mikrofonen slår du på diktering i Inställningar på enheten, under Allmänt och Tangentbord.",
+"Inget tal uppfattades. Försök en gång till, eller skriv texten.",
   "Grannfärger",
   "Motfärger",
   "Tre i balans",

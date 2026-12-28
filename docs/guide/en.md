@@ -530,7 +530,7 @@ Sound can also make waves in the lines of other algorithms. Choose the sound typ
 
 ### Write in Morse code {#morse}
 
-Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted.
+Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted. On iPad and iPhone the button opens the keyboard: tap the microphone there and speak.
 
 ## Text, handwriting and letters {#tekst}
 

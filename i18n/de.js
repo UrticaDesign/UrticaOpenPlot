@@ -9498,6 +9498,8 @@ export const DE = [
   "Die Ringe zeigen die Stellen.",
   "Ringe ausblenden",
   "Alle Möglichkeiten",
+"Tippe auf das Mikrofon auf der Tastatur und sprich. Der Text erscheint im Feld. Fehlt das Mikrofon, schaltest du die Diktierfunktion in den Einstellungen des Geräts ein, unter Allgemein und Tastatur.",
+"Es wurde keine Sprache erkannt. Versuche es noch einmal oder schreibe den Text.",
   "Nachbarfarben",
   "Gegenfarben",
   "Drei im Gleichgewicht",
