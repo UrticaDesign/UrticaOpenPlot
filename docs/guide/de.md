@@ -770,6 +770,8 @@ Helle Farben werden zuerst gemalt. Du kannst vor jeder Ebene eine Pause verlange
 
 **[[gen:paintFromImage]]** teilt ein Bild in wenige Malfarben auf, eine pro Ebene, mit Strichen, die der Form folgen. **[[gen:paintByNumber]]** zeichnet Umrisse und Zahlen, die du selbst ausmalst, oder lässt den Plotter die Flächen malen. Beide liefern einen Farbschlüssel mit Mischhinweisen.
 
+In [[gen:paintByNumber]] kannst du den Farbschlüssel anhand kleiner Bilder der Zeichnung wählen: harmonische Farben wie [[Nabofarger]] und [[Motfarger]], [[Jordfarger]] oder [[Mine farger]], bei denen du selbst wählst. Tippe auf eine Farbe in der Liste, um nur diese Zahl zu ändern. Unter [[Malingene mine]] kreuzt du die Malfarben an, die du hast, dann verwenden die Mischhinweise nur diese. [[Hvorfor passer fargene sammen?]] zeigt den Schlüssel im Farbkreis.
+
 ## Den Plot vorbereiten und simulieren {#klargjor}
 
 ### Den Plot verkürzen {#optimaliser}

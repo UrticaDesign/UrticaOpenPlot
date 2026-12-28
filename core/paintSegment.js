@@ -442,7 +442,8 @@ function hexRgb(h) {
   const n = parseInt(h.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
 }
-const PIG = PIGMENTS.map(([name, hex]) => ({ name, refl: hexRgb(hex).map((c) => Math.max(0.004, linC(c))) }));
+const pigment = ([name, hex]) => ({ name, refl: hexRgb(hex).map((c) => Math.max(0.004, linC(c))) });
+const PIG = PIGMENTS.map(pigment);
 
 /** Subtraktiv blanding (vektet geometrisk snitt av refleksjonen): en enkel modell, ikke eksakt. */
 function mixRefl(parts) {
@@ -460,9 +461,11 @@ function dE(a, b) {
 
 /**
  * Forslag til blanding av vanlige kunstnerfarger for en farge.
+ * @param {[string, string][]} [paints]  malingene det kan blandes av, som [navn, farge]. Uten: alle de vanlige.
  * @returns {{ text: string, parts: [string, number][], hex: string, dE: number }}
  */
-export function mixHint(rgb) {
+export function mixHint(rgb, paints) {
+  const pal = paints?.length ? paints.map(pigment) : PIG;
   const target = labOf(rgb);
   let best = null;
   const consider = (parts) => {
@@ -470,19 +473,24 @@ export function mixHint(rgb) {
     const d = dE(labOf(m), target) + parts.length * 1.5; // færre farger er enklere
     if (!best || d < best.score) best = { score: d, parts, rgb: m };
   };
-  const white = PIG[0], black = PIG[1];
-  for (const p of PIG) consider([[p, 1]]);
-  for (let i = 2; i < PIG.length; i++) {
-    for (const [o, ws] of [[white, [1, 2, 3, 4, 6, 10, 16, 25]], [black, [1]]]) for (const w of ws) for (const v of [1, 2, 3]) consider([[PIG[i], v], [o, w]]);
-    for (let j = i + 1; j < PIG.length; j++)
-      for (const a of [1, 2, 3])
-        for (const b of [1, 2, 3]) {
-          if (a > 1 && b > 1) continue;
-          consider([[PIG[i], a], [PIG[j], b]]);
-          for (const w of [1, 2, 4, 8, 16]) consider([[PIG[i], a], [PIG[j], b], [white, w]]);
-          consider([[PIG[i], a], [PIG[j], b], [black, 1]]);
+  const white = pal.find((p) => p.name === 'Titanhvit'), black = pal.find((p) => p.name === 'Elfenbenssort');
+  const hued = pal.filter((p) => p !== white && p !== black);
+  for (const p of pal) consider([[p, 1]]);
+  // Gråtoner: mye hvitt og litt sort
+  if (white && black) for (const w of [1, 2, 4, 8, 16, 30]) consider([[white, w], [black, 1]]);
+  hued.forEach((a, i) => {
+    if (white) for (const w of [1, 2, 3, 4, 6, 10, 16, 25]) for (const v of [1, 2, 3]) consider([[a, v], [white, w]]);
+    if (black) for (const v of [1, 2, 3]) consider([[a, v], [black, 1]]);
+    if (white && black) for (const v of [1, 2, 4]) for (const w of [2, 4, 8, 16]) consider([[a, v], [black, 1], [white, w]]);
+    for (const b of hued.slice(i + 1))
+      for (const m of [1, 2, 3])
+        for (const n of [1, 2, 3]) {
+          if (m > 1 && n > 1) continue;
+          consider([[a, m], [b, n]]);
+          if (white) for (const w of [1, 2, 4, 8, 16]) consider([[a, m], [b, n], [white, w]]);
+          if (black) consider([[a, m], [b, n], [black, 1]]);
         }
-  }
+  });
   const parts = best.parts.map(([p, w]) => [p.name, w]);
   const text = parts.map(([n, w]) => `${w} ${w === 1 ? 'del' : 'deler'} ${n}`).join(' + ');
   return { text, parts, hex: rgbHex(best.rgb), dE: Math.round(dE(labOf(best.rgb), target)) };
