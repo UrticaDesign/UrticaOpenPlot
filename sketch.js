@@ -23,6 +23,7 @@ import { changeable } from './core/series.js';
 import { FILENAME_PRESETS, exportSVG, buildFilename, DEFAULT_FILENAME_TEMPLATE } from './core/svgExporter.js';
 import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
+import { renderPaintKey, paintKeySheet, translateMix } from './core/paintKeyBox.js';
 import { HARMONY_IDS, HARMONY_LABELS, COLOR_PALETTES, harmonyColors, analyzeColors, rgbToHsl, hexToRgb } from './core/colorHelp.js';
 import { penAllowsReverse, PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
 import { normalizeSignature } from './core/signature.js';
@@ -3714,11 +3715,16 @@ function buildSuggestGlobalsRow(gen) {
   return wrap;
 }
 
-/** Fargenøkkel for maling: nummer, farge og blandingsråd, med nedlasting som SVG til utskrift. */
-function updatePaintKey() {
+/** Fargene i tegningen, med blandingsråd (maleverktøyene). Tom når tegningen ikke har noen fargenøkkel. */
+function paintKeyItems() {
   const seen = new Map();
   for (const l of result?.layers || []) for (const it of l.paintKeys || (l.paintKey ? [l.paintKey] : [])) if (!seen.has(it.n)) seen.set(it.n, it);
-  const items = [...seen.values()].sort((a, b) => a.n - b.n);
+  return [...seen.values()].sort((a, b) => a.n - b.n);
+}
+
+/** Fargenøkkel for maling: nummer, farge og blandingsråd. I «Maling etter tall» kan nøkkelen velges (core/paintKeyBox.js). */
+function updatePaintKey() {
+  const items = paintKeyItems();
   let box = document.getElementById('paint-key');
   if (!items.length) {
     if (box) box.remove();
@@ -3730,60 +3736,24 @@ function updatePaintKey() {
     box.className = 'paint-key';
     document.getElementById('gen-params')?.after(box);
   }
-  box.innerHTML = '';
-  const h = document.createElement('div');
-  h.className = 'param-heading';
-  h.textContent = 'Fargenøkkel og blandingsråd';
-  box.append(h);
-  const ul = document.createElement('ul');
-  for (const it of items) {
-    const li = document.createElement('li');
-    const sw = document.createElement('i');
-    sw.className = 'swatch';
-    sw.style.background = it.hex;
-    const num = document.createElement('b');
-    num.className = 'no-i18n';
-    num.textContent = ` ${it.n} `;
-    const mix = document.createElement('span');
-    mix.className = 'no-i18n';
-    mix.textContent = translateMix(it.mix);
-    li.append(sw, num, mix);
-    ul.append(li);
-  }
-  const note = document.createElement('p');
-  note.className = 'hint';
-  note.textContent = 'Blandingsrådene bygger på en enkel modell og vanlige kunstnerfarger. Bland litt, prøv på et restpapir og juster.';
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.textContent = 'Last ned fargenøkkel (SVG til utskrift)';
-  btn.addEventListener('click', () => downloadPaintKey(items));
-  box.append(ul, explainBox(note), btn);
-}
-
-/** Blandingsrådet på valgt språk: «2 deler Ultramarin + 1 del Titanhvit». */
-function translateMix(text) {
-  return String(text)
-    .split(' + ')
-    .map((part) => {
-      const m = part.match(/^(\d+) (del|deler) (.+)$/);
-      if (!m) return tr(part);
-      return `${m[1]} ${tr(m[2])} ${tr(m[3])}`;
-    })
-    .join(' + ');
-}
-
-function downloadPaintKey(items) {
-  const rowH = 16, w = 190, top = 20;
-  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const rows = items
-    .map((it, i) => {
-      const y = top + 14 + i * rowH;
-      return `<circle cx="18" cy="${y}" r="6" fill="${it.hex}" stroke="#333" stroke-width="0.3"/><text x="18" y="${y + 1.6}" font-size="5" text-anchor="middle" font-family="sans-serif" fill="#000" stroke="#fff" stroke-width="0.6" paint-order="stroke">${it.n}</text><text x="30" y="${y + 1.8}" font-size="4.2" font-family="sans-serif">${esc(translateMix(it.mix))}</text>`;
-    })
-    .join('');
-  const h = top + 20 + items.length * rowH;
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#fff"/><text x="12" y="${top}" font-size="7" font-family="sans-serif" font-weight="bold">${esc(tr('Fargenøkkel'))}</text>${rows}</svg>`;
-  saveFile(`fargenokkel-${state.generatorId}.svg`, new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
+  // Med flere tegninger oppå hverandre gjelder valgene laget som redigeres nå
+  const at = state.stack.length > 1 ? enabledStack().indexOf(state.stack[state.activeLayer]) : null;
+  const preview = state.generatorId === 'paintByNumber' ? (result.layers.find((l) => l.paintPreview && (at === null || l.stackIndex === at))?.paintPreview ?? null) : null;
+  const params = currentParams();
+  renderPaintKey(box, {
+    preview,
+    items,
+    params: preview ? params : {},
+    onChange: (change) => {
+      for (const [k, v] of Object.entries(change)) {
+        params[k] = v;
+        setKey(state.userSet, state.generatorId, k, true);
+      }
+      updatePaintKey();
+      scheduleRecompute();
+    },
+    onDownload: (list, info) => saveFile(`fargenokkel-${state.generatorId}.svg`, new Blob([paintKeySheet(list, info)], { type: 'image/svg+xml' }), 'image/svg+xml'),
+  });
 }
 
 /** Skjuler innstillinger som ikke gjelder for det som er valgt. Antall lag (globalt) tas med. */
@@ -7566,7 +7536,7 @@ function formatParam(def, value) {
 
 function paramRows(defs, values) {
   const ctx = { layerCount: state.globals.layerCount, ...values };
-  return defs.filter((d) => d.key && !d.previewOnly && isRelevant(d, ctx)).map((d) => [tr(d.label), formatParam(d, values[d.key])]);
+  return defs.filter((d) => d.key && !d.previewOnly && !d.noPrint && isRelevant(d, ctx)).map((d) => [tr(d.label), formatParam(d, values[d.key])]);
 }
 
 /** Dekningen i logoen fra toppen av siden, til forsiden på PDF-en. Uten logo lages PDF-en likevel. */
@@ -7649,6 +7619,8 @@ async function downloadPDF() {
     sections.push({ title: `Parametere: ${gen.meta.name}`, rows: paramRows(gen.meta.params, currentParams()) });
     sections.push(...layerFillSections(0));
   }
+  const paintKey = paintKeyItems();
+  if (paintKey.length) sections.push({ title: 'Fargenøkkel og blandingsråd', rows: paintKey.map((it) => [`${it.n}   ${it.hex}`, translateMix(it.mix)]) });
   for (const sec of GLOBAL_SECTIONS) sections.push({ title: sec.title, rows: paramRows(sec.params, g) });
 
   // Hele PDF-en skrives på språket som er valgt i generatoren
@@ -11482,7 +11454,10 @@ function applyLanguage(lang) {
   // Tallene skrives med komma eller punktum etter språket
   for (const [key, ctrl] of globalControls) if (ctrl._def?.type === 'number') ctrl._set(state.globals[key]);
   buildPenColorRows();
-  if (result) updateStats();
+  if (result) {
+    updateStats();
+    updatePaintKey();
+  }
 }
 
 init();
