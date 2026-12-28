@@ -7,7 +7,7 @@
 import { textPolylines, textWidth, textOnArc, FONT_STYLES, FONT_STYLE_LABELS } from '../core/strokeFont.js';
 import { borderAround, BORDER_STYLES, BORDER_LABELS } from '../core/borders.js';
 import { knockout } from '../core/knockout.js';
-import { fitInto } from '../core/placedDesign.js';
+import { designIn } from '../core/placedDesign.js';
 import { cornerRect } from '../core/frame.js';
 import { clipToShape } from '../core/shapes.js';
 
@@ -389,20 +389,6 @@ function split(b, p) {
     case 'right': return { cal: { ...b, w: b.w - w - g }, art: { x: b.x + b.w - w, y: b.y, w, h: b.h } };
     default: return { cal: { x: b.x, y: b.y + h + g, w: b.w, h: b.h - h - g }, art: { ...b, h } };
   }
-}
-
-/** Strekene i designet, lagt i feltet. */
-function designIn(r, p, designData, renderSetup) {
-  if (!designData || r.w < 2 || r.h < 2) return [];
-  const opt = { cover: p.artFit === 'cover', rotateDeg: Number(p.artRotateDeg) || 0 };
-  if (designData.kind !== 'setup') return fitInto(designData.layers.filter((l) => !l.travel), r, opt);
-  if (!renderSetup) return [];
-  if (p.artRecompute === 'saved') return fitInto(renderSetup(), r, opt);
-  const q = opt.rotateDeg % 180 !== 0;
-  const w = q ? r.h : r.w, h = q ? r.w : r.h;
-  // Feltet er allerede arket til designet: flytt det på plass uten å skalere
-  const turned = (pt) => { const [x, y] = [pt[0] - w / 2, pt[1] - h / 2]; return { 0: [x, y], 90: [-y, x], 180: [-x, -y], 270: [y, -x] }[opt.rotateDeg]; };
-  return renderSetup(w, h).map((l) => ({ ...l, polylines: l.polylines.map((pl) => pl.map((pt) => { const [x, y] = turned(pt); return [r.x + r.w / 2 + x, r.y + r.h / 2 + y]; })) }));
 }
 
 const DESIGN_LAYER = 4, MAX_DESIGN_LAYERS = 6;
