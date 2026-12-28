@@ -157,8 +157,8 @@ export function guideHtml(lang, pages = null) {
   }
   const firstH2 = out.findIndex((x) => x.startsWith('<h2'));
   const row = (e) => `<li class="${e.top ? 'top' : ''}"><a href="#${e.id}"><span class="no">${e.no}</span><span class="tx">${inline(e.text, lang)}</span><span class="dots"></span><span class="pg">${pages?.[e.id] ?? '00'}</span></a></li>`;
-  return `<!doctype html><html lang="${g.html}"><head><meta charset="utf-8"><title>Urtica OpenPlot: ${title}</title><style>${CSS}</style></head><body>
-<section class="cover"><img class="icon" src="${dataUri(path.join(root, 'assets/icon/urtica-openplot-256.png'), 'png')}" alt=""><h1>Urtica OpenPlot<small>${title}</small></h1><div class="intro">${out.slice(0, firstH2).join('\n')}</div></section>
+  return `<!doctype html><html lang="${g.html}"><head><meta charset="utf-8"><title>UrticaOpenPlot: ${title}</title><style>${CSS}</style></head><body>
+<section class="cover"><img class="icon" src="${dataUri(path.join(root, 'assets/icon/UrticaOpenPlot-256.png'), 'png')}" alt=""><h1>UrticaOpenPlot<small>${title}</small></h1><div class="intro">${out.slice(0, firstH2).join('\n')}</div></section>
 <nav class="toc"><p class="toc-h">${g.toc}</p><ol>${toc.map(row).join('')}</ol></nav>
 <main>${out.slice(firstH2).join('\n')}</main></body></html>`;
 }
@@ -243,8 +243,8 @@ async function buildPdfs(langs) {
     const bar = 'width:100%;margin:0 18mm;font:8pt Inter,sans-serif;color:#555;display:flex;justify-content:space-between;align-items:center';
     const opts = {
       path: out, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, outline: true, tagged: true,
-      headerTemplate: `<div style="${bar}"><span>Urtica OpenPlot · ${title}</span><img src="${logo}" style="height:13mm"></div>`,
-      footerTemplate: `<div style="${bar}"><span>urticadesign.github.io/Urtica_OpenPlot</span><span>${g.page} <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      headerTemplate: `<div style="${bar}"><span>UrticaOpenPlot · ${title}</span><img src="${logo}" style="height:13mm"></div>`,
+      footerTemplate: `<div style="${bar}"><span>urticadesign.github.io/UrticaOpenPlot</span><span>${g.page} <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     };
     // To runder: først finnes sidetallene, så skrives de inn i innholdsfortegnelsen
     let pages = null;

@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
-// Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
+// Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '6aba13d10acb';
+const VERSION = '39ba565cadd9';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-bdb97220020c';
+const GUIDE = 'urtica-openplot-guide-583cd2ae03e1';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -78,6 +78,7 @@ const FILES = ["./",
   "core/fold.js",
   "core/followDesign.js",
   "core/fontOutline.js",
+  "core/formDetails.js",
   "core/formField.js",
   "core/formHatching.js",
   "core/frame.js",
@@ -117,6 +118,8 @@ const FILES = ["./",
   "core/knockout.js",
   "core/knotFill.js",
   "core/landPattern.js",
+  "core/langPick.js",
+  "core/langUse.js",
   "core/latinNames.js",
   "core/layerDistribution.js",
   "core/layerFill.js",
@@ -246,9 +249,22 @@ const FILES = ["./",
   "core/signature.js",
   "core/skeletonBones.js",
   "core/skeletonPlates/archaeopteryx.js",
+  "core/skeletonPlates/barbel.js",
+  "core/skeletonPlates/brontosaurus.js",
   "core/skeletonPlates/capercaillie.js",
+  "core/skeletonPlates/cat.js",
+  "core/skeletonPlates/cobra.js",
+  "core/skeletonPlates/compsognathus.js",
+  "core/skeletonPlates/draco.js",
+  "core/skeletonPlates/hypsilophodon.js",
+  "core/skeletonPlates/ichthyosaur.js",
+  "core/skeletonPlates/iguanodon.js",
   "core/skeletonPlates/lynx.js",
+  "core/skeletonPlates/moonfish.js",
+  "core/skeletonPlates/pigeon.js",
+  "core/skeletonPlates/scelidosaurus.js",
   "core/skeletonPlates/stegosaurus.js",
+  "core/skeletonPlates/trex.js",
   "core/skeletonPlates/triceratops.js",
   "core/skeletonPlates.js",
   "core/skeletons.js",
@@ -495,12 +511,12 @@ const FILES = ["./",
   "vendor/opentype.mjs",
   "vendor/p5.min.js",
   "vendor/qrcode.mjs",
-  "assets/icon/urtica-openplot-180.png",
-  "assets/icon/urtica-openplot-192.png",
-  "assets/icon/urtica-openplot-256.png",
-  "assets/icon/urtica-openplot-32.png",
-  "assets/icon/urtica-openplot-512.png",
-  "assets/icon/urtica-openplot.ico",
+  "assets/icon/UrticaOpenPlot-180.png",
+  "assets/icon/UrticaOpenPlot-192.png",
+  "assets/icon/UrticaOpenPlot-256.png",
+  "assets/icon/UrticaOpenPlot-32.png",
+  "assets/icon/UrticaOpenPlot-512.png",
+  "assets/icon/UrticaOpenPlot.ico",
   "docs/guide/thumbs/attractors.jpg",
   "docs/guide/thumbs/audioWave.jpg",
   "docs/guide/thumbs/bark.jpg",
@@ -856,7 +872,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=bdb97220020c', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=583cd2ae03e1', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

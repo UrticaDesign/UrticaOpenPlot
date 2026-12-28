@@ -62,8 +62,8 @@ test('andre innstillinger blir stående når en variant velges', () => {
 test('søket finner varianter på norsk og på valgt språk', () => {
   const ids = (q, tr = nb) => searchVariants(metas, q, tr).map(({ meta, v }) => `${meta.id} ${v.id}`);
   assert.deepEqual(ids('archaeopteryx').slice(0, 1).map((x) => x.split(' ')[1]), ['species:archaeopteryx']);
-  assert.ok(ids('skjelett due').includes('skeletons species:pigeon'));
-  assert.ok(ids('pigeon', (s) => t(s, 'en')).includes('skeletons species:pigeon'));
+  assert.ok(ids('skjelett klippedue').includes('skeletons species:pigeon'));
+  assert.ok(ids('rock dove', (s) => t(s, 'en')).includes('skeletons species:pigeon'));
   assert.deepEqual(ids('finnesikke'), []);
   assert.deepEqual(ids(' '), []);
 });
