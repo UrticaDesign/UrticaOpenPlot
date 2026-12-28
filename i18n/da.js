@@ -5810,7 +5810,7 @@ export const DA = [
 "Chalcograf: gange som en stjerne",
 "Stor marvborer: én gang med krog, som en spadserestok",
 "Lille marvborer: på tværs, som en måge i flugt",
-"Birkebarkbille (splintbille): én gang med lufthuller",
+"Birkebarkbille: én gang med lufthuller",
 "Elmebarkbille: korte gange med larver i vifte",
 "Forskellige barkbiller på samme ark",
 "Niveau #: modergangen og hver anden larvegang",
