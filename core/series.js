@@ -91,7 +91,7 @@ function changeStep(g, entries, k, n, progress) {
 export const seriesOn = (g) => !!g.series && g.series !== 'none';
 
 // «Ulike arter på samme ark» er ikke en egen art
-const choices = (def) => def.options.filter((o) => o !== 'mixed');
+const choices = (def) => def.options.filter((o) => o !== 'mixed' && !def.retired?.includes(o));
 
 /** Hvor mange kopier serien trenger, og rutenettet når brukeren ikke har valgt kolonner og rader selv. */
 export function seriesGrid(g, entries, b) {

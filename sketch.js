@@ -2219,6 +2219,8 @@ function buildControl(def, getValue, onChange) {
   } else if (def.type === 'select') {
     input = document.createElement('select');
     for (const opt of def.options) {
+      // Valg som er tatt ut (def.retired), vises bare når et gammelt oppsett eller en lenke bruker dem
+      if (def.retired?.includes(opt) && String(opt) !== String(value)) continue;
       const o = document.createElement('option');
       o.value = String(opt);
       o.textContent = def.labels?.[opt] ?? String(opt);

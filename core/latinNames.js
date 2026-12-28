@@ -26,6 +26,13 @@ export const LATIN_NAMES = {
     pine: 'Pinus sylvestris', corsican: 'Pinus nigra subsp. laricio', lodgepole: 'Pinus contorta', spruce: 'Picea abies', sitka: 'Picea sitchensis', larch: 'Larix decidua', japlarch: 'Larix kaempferi',
     douglas: 'Pseudotsuga menziesii', noblefir: 'Abies procera', hemlock: 'Tsuga', cedar: 'Cedrus',
   },
+  // Dagens navn (GBIF og WoRMS, 28. des. 2026). Navnene i de gamle bøkene står bare i kildelista.
+  seaLife: {
+    asterias: 'Asterias rubens', crossaster: 'Crossaster papposus', astropecten: 'Astropecten irregularis', luidia: 'Luidia ciliaris', ophiothrix: 'Ophiothrix fragilis',
+    gorgonocephalus: 'Gorgonocephalus caputmedusae', antedonYoung: 'Antedon bifida', echinus: 'Echinus esculentus', thyone: 'Thyone fusus', virgularia: 'Virgularia mirabilis',
+    serpula: 'Serpula vermicularis', bryopsis: 'Bryopsis plumosa', cladophora: 'Cladophora hutchinsiae', corallina: 'Corallina officinalis', griffithsia: 'Griffithsia corallinoides',
+    deltalsia: 'Deltalsia parasitica', laminaria: 'Laminaria digitata',
+  },
   // «Tistel» er flere slekter
   seedHeads: { umbel: 'Anthriscus sylvestris', dandelion: 'Taraxacum', poppy: 'Papaver', oat: 'Avena sativa', wheat: 'Triticum aestivum', tansy: 'Tanacetum vulgare', honesty: 'Lunaria annua' },
   bulbCut: { cabbage: 'Brassica oleracea', cabbageCross: 'Brassica oleracea', onion: 'Allium cepa', onionLong: 'Allium cepa', leek: 'Allium ampeloprasum' },

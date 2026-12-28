@@ -1071,13 +1071,18 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
+  seaLife: { sets: [
+    { species: of('asterias', 'crossaster', 'astropecten', 'luidia'), detail: '3' },
+    { species: of('ophiothrix', 'gorgonocephalus', 'antedonYoung'), detail: '3' },
+    { species: of('echinus', 'thyone', 'virgularia', 'serpula'), detail: '3' },
+    { species: of('bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria'), detail: '3' },
+    { species: of('asterias', 'astropecten', 'corallina'), detail: '2' },
+  ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
     { species: 'edible', spines: 'bare', count: 1, shade: 'form', ...LIGHT },
     { species: of('dollar', 'heart', 'micraster'), count: 1 },
-    { species: of('asterias', 'crossaster', 'ophiothrix', 'medusa'), count: 1 },
-    { species: of('stars', 'urchins'), count: of(6, 9), detail: '2' },
-    { species: 'asterias', count: [7, 9], naturalPct: [90, 120], detail: '2' },
+    { species: 'urchins', count: of(6, 9), detail: '2' },
     ...PHOTO,
   ] },  // Med egen dato er dagen, stasjonen og utsnittet brukerens valg, så da byttes bare måten den tegnes på
   seismograph: { sets: [

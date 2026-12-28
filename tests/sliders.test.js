@@ -50,6 +50,7 @@ for (const [id, key, kinds] of [
   ['gills', 'species', ['field', 'bolete', 'hedgehog', 'chanterelle']],
   ['ferns', 'species', ['bracken', 'maleFern', 'ostrichFern', 'hartsTongue']],
   ['shells', 'species', ['wentletrap', 'pelican', 'snail', 'nautilus']],
+  ['seaLife', 'species', ['asterias', 'gorgonocephalus', 'virgularia', 'corallina']],
   ['seaUrchins', 'species', ['echinocorys', 'asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'encrinus', 'pentacrinites']],
   ['skeletons', 'part', ['whole', 'chest', 'fore', 'tail']],
   ['bulbCut', 'kind', ['cabbage', 'onion', 'leek']],
