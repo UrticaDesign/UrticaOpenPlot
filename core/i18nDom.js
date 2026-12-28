@@ -3,9 +3,9 @@
 // En MutationObserver tar også med alt som bygges senere (paneler, meldinger, lister).
 // Originalteksten huskes, så det går an å bytte språk fram og tilbake.
 
-import { t, getLang } from './i18n.js';
+import { t, getLang, originOf } from './i18n.js';
 
-const ATTRS = ['title', 'placeholder', 'aria-label', 'label'];
+const ATTRS = ['title', 'placeholder', 'aria-label', 'label', 'data-tip'];
 const textOrig = new WeakMap(); // node -> { orig, shown }
 const attrOrig = new WeakMap(); // element -> { attr: { orig, shown } }
 let observer = null;
@@ -18,7 +18,7 @@ const skipAttr = (el) => !el || !!el.closest('script, style, svg, canvas, .no-i1
 function doText(node) {
   if (skip(node.parentElement)) return;
   const rec = textOrig.get(node);
-  const orig = rec && node.data === rec.shown ? rec.orig : node.data;
+  const orig = rec && node.data === rec.shown ? rec.orig : originOf(node.data);
   const shown = t(orig, getLang());
   textOrig.set(node, { orig, shown });
   if (node.data !== shown) node.data = shown;
@@ -32,7 +32,10 @@ function doAttrs(el) {
     if (v == null) continue;
     if (!recs) attrOrig.set(el, (recs = {}));
     const r = recs[a];
-    const orig = r && v === r.shown ? r.orig : v;
+    // «title» flyttes til «data-tip» og tilbake når forklaringene ved pekeren slås av og på
+    const twin = recs[a === 'title' ? 'data-tip' : a === 'data-tip' ? 'title' : a];
+    const known = [r, twin].find((x) => x && v === x.shown);
+    const orig = known ? known.orig : originOf(v);
     const shown = t(orig, getLang());
     recs[a] = { orig, shown };
     if (v !== shown) el.setAttribute(a, shown);
