@@ -66,3 +66,14 @@ test('de sporede akantusrankene tegnes strek for strek, også speilet og som kal
   assert.equal(defaultParams(carving).carving, 'chip');
   for (const old of ['acanthus', 'vine']) assert.ok(carving.meta.params.find((d) => d.key === 'carving').options.includes(old));
 });
+
+test('kornbunten er sporet, holder seg på arket, og standardarten er den samme som før', () => {
+  const seeds = GENERATORS.find((g) => g.meta.id === 'seedHeads');
+  assert.equal(defaultParams(seeds).species, 'umbel');
+  for (const over of [{}, { detail: '1' }, { heightPct: 50 }, { dew: 'tips' }]) {
+    const r = runPipeline({ generator: seeds, params: { ...defaultParams(seeds), species: 'sheaf', ...over }, globals: defaultGlobals() });
+    assert.ok(r.stats.total.polylines > 150, JSON.stringify(over));
+    const box = r.paper.boundsMm;
+    for (const l of r.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);
+  }
+});

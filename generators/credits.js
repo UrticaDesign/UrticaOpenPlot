@@ -351,6 +351,7 @@ export const ALGO_CREDITS = {
     ['Plantlife: «Discover Forest Ferns» (2019). Fakta: runde småblader hos svartburkne og form på småfinnene.', 'https://www.plantlife.org.uk/wp-content/uploads/2023/03/Discover-Forest-Ferns.pdf'],
   ],
   seedHeads: [
+    ['Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave 1900, først utgitt 1888), plansje 33, kornaks og åkervindel. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/handbookoforname1900meye/page/n68/mode/1up'],
     ['Beatrice Helgheim og Per Sunding i Store norske leksikon: blomsterstand (aks, klase, kurv og kvast)', 'https://snl.no/blomsterstand'],
     ['Beatrice Helgheim i Store norske leksikon: skjerm (stråler og småskjermer)', 'https://snl.no/skjerm_-_botanikk'],
   ],

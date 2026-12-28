@@ -892,6 +892,8 @@ export const DICE_RECIPES = {
   seedHeads: { base: { seedVariation: [1, 99], fantasy: 0 }, sets: [
     { species: of('umbel', 'tansy'), count: 3, wind: [-0.2, 0.2] },
     { species: 'dandelion', count: of(1, 3), wind: [-0.2, 0.2] },
+    { species: 'sheaf', heightPct: [88, 100] },
+    { species: 'sheaf', detail: of('2', '3') },
     { species: of('oat', 'wheat'), count: [5, 9], wind: [0.1, 0.35] },
     { species: 'poppy', count: of(3, 5), shade: 'form', ...LIGHT },
     { species: of('honesty', 'thistle'), count: 3, wind: [-0.15, 0.15] },

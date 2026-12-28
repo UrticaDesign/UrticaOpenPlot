@@ -9407,4 +9407,8 @@ export const SV = [
 "De två kalkerade akantusrankorna följer en gammal ornamentteckning streck för streck. De andra mönstren är ritade för programmet i varje stil och är inte avritade efter ett bestämt föremål.",
 "Akantusranka, kalkerad",
 "Franz Sales Meyer: ”Handbook of Ornament” (engelsk utgåva #, först utgiven #), plansch #, fig. # och #, akantusrankor. Fri att använda. Skannad hos Internet Archive. Kalkerad streck för streck.",
+"Sädeskärve med havre, råg, vete och korn, kalkerad efter Meyers ornamentbok (#)",
+"Sädeskärven följer en gammal teckning streck för streck. I de andra följer uppbyggnaden beskrivningar av blomställningarna, och antalet strålar och frön är uppskattningar.",
+"Sädeskärve, kalkerad",
+"Franz Sales Meyer: ”Handbook of Ornament” (engelsk utgåva #, först utgiven #), plansch #, sädesax och åkervinda. Fri att använda. Skannad hos Internet Archive. Kalkerad streck för streck.",
 ];

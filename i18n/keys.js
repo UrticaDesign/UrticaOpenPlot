@@ -9408,4 +9408,8 @@ export const KEYS = [
 "De to sporede akantusrankene følger en gammel ornamenttegning strek for strek. De andre mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.",
 "Akantusranke, sporet",
 "Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave #, først utgitt #), plansje #, fig. # og #, akantusranker. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.",
+"Kornbunt med havre, rug, hvete og bygg, sporet etter Meyers ornamentbok (#)",
+"Kornbunten følger en gammel tegning strek for strek. I de andre følger oppbygningen beskrivelser av blomsterstandene, og antall stråler og frø er anslag.",
+"Kornbunt, sporet",
+"Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave #, først utgitt #), plansje #, kornaks og åkervindel. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.",
 ];

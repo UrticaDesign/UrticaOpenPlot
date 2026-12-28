@@ -9407,4 +9407,8 @@ export const EN = [
 "The two traced acanthus scrolls follow an old ornament drawing stroke for stroke. The other patterns are drawn for the program in each style, and are not copied from a particular object.",
 "Acanthus scroll, traced",
 "Franz Sales Meyer: «Handbook of Ornament» (English edition #, first published #), plate #, figs. # and #, acanthus scrolls. Public domain. Scanned at the Internet Archive. Traced stroke for stroke.",
+"Sheaf of oats, rye, wheat and barley, traced from Meyer's handbook of ornament (#)",
+"The sheaf follows an old drawing stroke for stroke. In the others the structure follows descriptions of the flower heads, and the numbers of rays and seeds are estimates.",
+"Sheaf of corn, traced",
+"Franz Sales Meyer: «Handbook of Ornament» (English edition #, first published #), plate #, ears of corn and field bindweed. Public domain. Scanned at the Internet Archive. Traced stroke for stroke.",
 ];

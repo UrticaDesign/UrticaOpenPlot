@@ -9407,4 +9407,8 @@ export const DE = [
 "Die beiden nachgezeichneten Akanthusranken folgen einer alten Ornamentzeichnung Strich für Strich. Die anderen Muster sind für das Programm im jeweiligen Stil gezeichnet und nicht nach einem bestimmten Gegenstand kopiert.",
 "Akanthusranke, nachgezeichnet",
 "Franz Sales Meyer: „Handbook of Ornament“ (englische Ausgabe #, zuerst erschienen #), Tafel #, Abb. # und #, Akanthusranken. Gemeinfrei. Gescannt beim Internet Archive. Strich für Strich nachgezeichnet.",
+"Garbe mit Hafer, Roggen, Weizen und Gerste, nachgezeichnet nach Meyers Handbuch der Ornamentik (#)",
+"Die Garbe folgt einer alten Zeichnung Strich für Strich. Bei den anderen folgt der Aufbau Beschreibungen der Blütenstände, und die Zahl der Strahlen und Samen ist geschätzt.",
+"Garbe, nachgezeichnet",
+"Franz Sales Meyer: „Handbook of Ornament“ (englische Ausgabe #, zuerst erschienen #), Tafel #, Getreideähren und Ackerwinde. Gemeinfrei. Gescannt beim Internet Archive. Strich für Strich nachgezeichnet.",
 ];

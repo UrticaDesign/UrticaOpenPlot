@@ -12,6 +12,8 @@ import { HEADS, seedHead } from '../core/seedHeads.js';
 import { cutDiscs, dewDrops } from '../core/spiderWeb.js';
 import { divide } from '../core/woodFiction.js';
 import { cutAway } from '../core/woodDetails.js';
+import { plateLines } from '../core/carvingPlates.js';
+import meyer33 from '../core/carvingPlates/meyer33.js';
 import * as treeCrown from './treeCrown.js';
 import { lightFields } from '../core/light.js';
 import { relief } from '../core/relief.js';
@@ -20,6 +22,9 @@ import { shadeLayer } from '../core/shade.js';
 const TAU = Math.PI * 2;
 const photo = (p) => p.source === 'photo';
 const drawn = (p) => p.source !== 'photo';
+// Kornbunten er sporet strek for strek etter en gammel tegning, og bygges ikke opp av programmet
+const traced = (p) => drawn(p) && p.species === 'sheaf';
+const built = (p) => drawn(p) && p.species !== 'sheaf';
 const grows = (p) => photo(p) && (p.fiction ?? 'none') !== 'none';
 
 export const meta = {
@@ -34,7 +39,7 @@ export const meta = {
   starts: [
     { name: 'Hundekjeks om vinteren', params: {} },
     { name: 'Én løvetann', params: { species: 'dandelion', count: 1 } },
-    { name: 'Vintereng', params: { species: 'mixed', count: 13 } },
+    { name: 'Kornbunt, sporet', params: { species: 'sheaf' } },
     { name: 'Valmuekapsler med fyll', params: { species: 'poppy', count: 5, seedFill: 'parallel' } },
     { name: 'Valmuekapsler i skrått lys', params: { species: 'poppy', count: 3, headPct: 170, shade: 'form' } },
     { name: 'Rim på havren', params: { species: 'oat', count: 5, dew: 'tips' } },
@@ -43,25 +48,25 @@ export const meta = {
   params: [
     { key: 'source', label: 'Plantene kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Regnes ut etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
     {
-      key: 'species', label: 'Art', type: 'select', options: [...HEADS, 'mixed'],
-      labels: { umbel: 'Hundekjeks: skjermer med småskjermer', dandelion: 'Løvetann: kule med fnokk', poppy: 'Valmue: kapsel med lokk', oat: 'Havre: hengende småaks', wheat: 'Hvete: aks med snerp', tansy: 'Reinfann: flat klynge med knapper', honesty: 'Judaspenger: flate, runde skulper', thistle: 'Tistel: taggete kurver', mixed: 'En eng med alle slagene' },
-      default: 'umbel', onPick: { mixed: { count: { min: 8 } } }, showIf: drawn, help: 'Oppbygningen følger beskrivelser av blomsterstandene. Antall stråler og frø er anslag.',
+      key: 'species', label: 'Art', type: 'select', options: ['sheaf', ...HEADS, 'mixed'],
+      labels: { sheaf: 'Kornbunt med havre, rug, hvete og bygg, sporet etter Meyers ornamentbok (1888)', umbel: 'Hundekjeks: skjermer med småskjermer', dandelion: 'Løvetann: kule med fnokk', poppy: 'Valmue: kapsel med lokk', oat: 'Havre: hengende småaks', wheat: 'Hvete: aks med snerp', tansy: 'Reinfann: flat klynge med knapper', honesty: 'Judaspenger: flate, runde skulper', thistle: 'Tistel: taggete kurver', mixed: 'En eng med alle slagene' },
+      default: 'umbel', onPick: { mixed: { count: { min: 8 } } }, showIf: drawn, help: 'Kornbunten følger en gammel tegning strek for strek. I de andre følger oppbygningen beskrivelser av blomsterstandene, og antall stråler og frø er anslag.',
     },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare hovedformen', 2: 'Nivå 2: stengler og frø, få detaljer', 3: 'Nivå 3: hele planten', 4: 'Nivå 4: også de fineste hårene og frøene' }, default: '3', noRandom: true,
     },
-    { key: 'count', label: 'Antall planter', type: 'range', min: 1, max: 40, step: 1, default: 3, showIf: drawn },
-    { key: 'seedVariation', label: 'Variant av plantene', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: drawn },
-    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: (p) => drawn(p) || p.fiction === 'grow', help: 'Stilkene ruller seg, og frøstandene blir større.' },
+    { key: 'count', label: 'Antall planter', type: 'range', min: 1, max: 40, step: 1, default: 3, showIf: built },
+    { key: 'seedVariation', label: 'Variant av plantene', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: built },
+    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: (p) => built(p) || p.fiction === 'grow', help: 'Stilkene ruller seg, og frøstandene blir større.' },
 
     { type: 'heading', label: 'Plantene' },
     { key: 'heightPct', label: 'Høyde (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92, showIf: drawn },
-    { key: 'unevenPct', label: 'Ulik høyde (%)', type: 'range', min: 0, max: 80, step: 1, default: 35, showIf: (p) => drawn(p) && p.count > 1 },
-    { key: 'headPct', label: 'Størrelse på frøstanden (%)', type: 'range', min: 40, max: 220, step: 5, default: 100, showIf: drawn },
-    { key: 'wind', label: 'Vind', type: 'range', min: -1, max: 1, step: 0.01, default: 0.15, showIf: drawn, help: 'Bøyer alle plantene til samme side.' },
-    { key: 'spreadPct', label: 'Bredde på gruppen (% av arket)', type: 'range', min: 10, max: 100, step: 1, default: 72, showIf: (p) => drawn(p) && p.count > 1 },
-    { key: 'ground', label: 'Snøkant nederst', type: 'checkbox', default: false, showIf: drawn },
+    { key: 'unevenPct', label: 'Ulik høyde (%)', type: 'range', min: 0, max: 80, step: 1, default: 35, showIf: (p) => built(p) && p.count > 1 },
+    { key: 'headPct', label: 'Størrelse på frøstanden (%)', type: 'range', min: 40, max: 220, step: 5, default: 100, showIf: built },
+    { key: 'wind', label: 'Vind', type: 'range', min: -1, max: 1, step: 0.01, default: 0.15, showIf: built, help: 'Bøyer alle plantene til samme side.' },
+    { key: 'spreadPct', label: 'Bredde på gruppen (% av arket)', type: 'range', min: 10, max: 100, step: 1, default: 72, showIf: (p) => built(p) && p.count > 1 },
+    { key: 'ground', label: 'Snøkant nederst', type: 'checkbox', default: false, showIf: built },
 
     { type: 'heading', label: 'Lese plantene i fotoet' },
     { key: 'threshold', label: 'Hvor mye som regnes som plante', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, showIf: photo },
@@ -186,7 +191,11 @@ export function generate(ctx) {
   const clip = (list) => (list.every((pl) => pl.every((q) => sheet(...q))) ? list : divide(list, sheet, 0.6).yes);
   const own = ownFiller(ctx);
   let [lines, shapes, tips, fiction, info] = [[], [], [], [], null];
-  if (drawn(p)) {
+  if (traced(p)) {
+    // Nivå 1 og 2 tar bare med de lengste strekene. Høyden følger «Høyde (% av arket)».
+    const h = (b.h * p.heightPct) / 100;
+    lines = plateLines(meyer33, { x: b.x, y: b.y + b.h - h, w: b.w, h }, { fill: 1, shortest: [0.02, 0.008, 0, 0][Number(p.detail) - 1] });
+  } else if (drawn(p)) {
     ({ lines, shapes, tips } = drawPlants(p, b));
     if (p.ground) {
       const noise = createNoise(seed);
