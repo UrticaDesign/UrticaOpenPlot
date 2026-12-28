@@ -87,7 +87,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf, splitName } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, variantName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
@@ -1145,6 +1145,7 @@ function buildImagePanel() {
     if (stackUsesAudio() && f && /^audio\//.test(f.type)) handleAudioFile(f);
     else if (stackUsesMap() && f && (!/^image\//.test(f.type) || /\.tiff?$/i.test(f.name))) handleMapFiles([...e.dataTransfer.files]);
     else if (stackUsesDesign() && f && /\.(json|svg)$/i.test(f.name)) handleDesignFile(f);
+    else if (stackUsesModel() && f && /\.(stl|obj)$/i.test(f.name)) handleModelFile(f);
     else if (stackUsesImage()) handleImageFile(f);
   });
 }
@@ -1432,10 +1433,22 @@ async function handleModelFile(file) {
 
 function showModelName() {
   const n = currentModel && currentModel.triangles.length / 9;
-  document.getElementById('model-name').textContent = currentModel ? `${currentModel.name} · ${n.toLocaleString(LANG_LOCALES[getLang()])} trekanter` : 'Ingen fil: innebygde legemer brukes';
+  document.getElementById('model-name').textContent = currentModel ? `${currentModel.name} · ${n.toLocaleString(LANG_LOCALES[getLang()])} trekanter` : 'Ingen fil er lastet opp';
+  renderStageNotice();
+}
+
+const MODEL_MISSING = 'Ingen 3D-fil er lastet opp, så et innebygd legeme vises. Trykk «Last opp din egen 3D-fil» under «Modell» i panelet.';
+/** Et synlig lag skal tegne en opplastet 3D-fil, men det finnes ingen. */
+const modelMissing = () => !currentModel && [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].some((e) => getGenerator(e.generatorId).meta.usesModel && e.params?.source === 'upload');
+
+/** iPad og iPhone kan gjøre filer grå når typen er ukjent for systemet. Der vises alle filer, og innholdet kontrolleres når filen leses. */
+function openFilePickers() {
+  if (installPlatform() !== 'ios') return;
+  for (const id of ['model-input', 'vector-input', 'font-input', 'map-file', 'design-input']) document.getElementById(id).removeAttribute('accept');
 }
 
 function buildModelPanel() {
+  openFilePickers();
   const input = document.getElementById('model-input');
   input.addEventListener('change', () => {
     handleModelFile(input.files[0]);
@@ -1656,7 +1669,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -2922,7 +2935,7 @@ function bindSettingsSearch() {
       for (const f of g.querySelectorAll('[data-key].field')) {
         if (f.closest('#fav-section') && g.id !== 'fav-section') continue;
         // Navn, forklaring og valgene i nedtrekkslister, så «G-code» finner formatvalget
-        const text = [...f.querySelectorAll('span, .field-help, option')].map((el) => el.textContent).join(' ');
+        const text = [...f.querySelectorAll('span, .field-help, option, .picture-grid small')].map((el) => el.textContent).join(' ');
         const ok = text.toLowerCase().includes(q) && !f.hidden;
         f.classList.toggle('search-miss', !ok);
         if (ok) {
@@ -3610,6 +3623,7 @@ function buildGeneratorPanel() {
     }
   }
   const root = document.getElementById('gen-params');
+  parkUploads();
   root.innerHTML = '';
   sharedFillControls.clear();
   genControls.clear();
@@ -3650,6 +3664,14 @@ function buildGeneratorPanel() {
         ownShadeChanged(def.key, v);
         refreshGenRelevance();
         if (def.type === 'select') paintAlgoPlace();
+        if (gen.meta.usesFont && def.key === 'fontStyle') {
+          parkUploads();
+          placeUploads();
+        }
+        if (gen.meta.usesModel && def.key === 'source') {
+          renderStageNotice();
+          if (v === 'upload' && !currentModel) openUpload('model-section');
+        }
       }
       scheduleRecompute();
     });
@@ -3682,7 +3704,36 @@ function buildGeneratorPanel() {
   }
   if (id === 'inkBlot') root.append(buildBlotShapeRow());
   refreshGenRelevance();
+  placeUploads();
 }
+
+// Opplastingene som hører til verktøyet, står der filen velges, ikke nederst under alle innstillingene
+const UPLOAD_SECTIONS = ['model-section', 'vector-section', 'font-section', 'audio-section'];
+/** Setter opplastingene tilbake under verktøyet. Må gjøres før panelet tømmes. */
+function parkUploads() {
+  document.getElementById('gen-section').after(...UPLOAD_SECTIONS.map((s) => document.getElementById(s)));
+}
+/** Flytter opplastingene til det aktive verktøyet opp til valget de hører til, eller øverst når verktøyet bare tegner filen. */
+function placeUploads() {
+  const { meta } = currentGenerator();
+  const top = document.getElementById('gen-params').querySelector(':scope > .field, :scope > .param-heading');
+  const put = (section, before) => before?.parentElement.insertBefore(document.getElementById(section), before);
+  if (meta.usesModel) put('model-section', genControls.get('source').nextElementSibling);
+  if (meta.usesVector) put('vector-section', top);
+  if (meta.usesAudio) put('audio-section', top);
+  if (meta.usesFont && ['uploaded', 'hand'].includes(currentParams().fontStyle)) put('font-section', genControls.get('fontStyle').nextElementSibling);
+}
+/** Viser opplastingen, og åpner filvelgeren når nettleseren tillater det. */
+function openUpload(section) {
+  const box = document.getElementById(section);
+  const drop = box.querySelector('.drop');
+  box.scrollIntoView({ block: 'center' });
+  drop.classList.remove('point-out');
+  void drop.offsetWidth; // så animasjonen starter på nytt
+  drop.classList.add('point-out');
+  drop.querySelector('input[type="file"]').click();
+}
+
 
 /** «Blekk-klatt»: klatten på arket blir formen som andre mønstre tegnes inni («Form»). */
 function buildBlotShapeRow() {
@@ -4381,12 +4432,15 @@ function paintAlgoCard() {
   document.getElementById('algo-current-name').textContent = meta.name;
   paintAlgoPlace();
 }
+const algoTree = buildTree(GENERATORS.map((g) => g.meta));
 /** «Område › Gruppe › Variant» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
 function paintAlgoPlace() {
   const { meta } = currentGenerator();
-  const place = placeOf(buildAreas([meta]), meta.id);
   const variant = currentVariant(meta, currentParams());
-  document.getElementById('algo-current-place').textContent = place ? [tr(place[0].name), groupLabel(place[1], tr), variant && splitName(tr(variant.name))[0]].filter(Boolean).join(' › ') : '';
+  document.getElementById('algo-current-place').textContent = nodePath(nodeOf(algoTree, meta.id)?.up)
+    .map((n) => groupLabel(n.name, tr))
+    .concat(variant ? variantName(tr(variant.name))[0] : [])
+    .join(' › ');
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -4436,6 +4490,12 @@ function buildGeneratorSelect() {
       switchGenerator(id);
       if (variant) pickVariant(variant);
       mobile?.nextStep(); // neste steg på mobil
+    },
+    upload: (id) => {
+      sel.value = id;
+      switchGenerator(id);
+      mobile?.nextStep();
+      openUpload('model-section');
     },
   });
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
