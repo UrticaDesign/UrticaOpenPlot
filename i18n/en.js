@@ -8993,7 +8993,7 @@ export const EN = [
 "Caudipteryx zoui: dinosaur with banded tail feathers",
 "Atlantic cod (Gadus morhua)",
 "Atlantic herring (Clupea harengus)",
-"Rock dove (Columba livia)",
+"Rock pigeon (Columba livia)",
 "Tyrannosaurus rex (dinosaur)",
 "Triceratops horridus (dinosaur)",
 "Stegosaurus stenops (dinosaur)",

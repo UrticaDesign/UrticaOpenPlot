@@ -6577,7 +6577,7 @@ export const KEYS = [
 "Testbilde av froskeskjelett",
 "Beste bilde: lyse knokler mot en mørk og rolig bakgrunn, skarpt og i jevnt lys.",
 "Sjøpiggsvin og sjøstjerner",
-"Sjøpiggsvin (også kalt kråkeboller), sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.",
+"Sjøpiggsvin (kråkeboller), sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.",
 "Sjøpiggsvin med pigger",
 "Skall uten pigger",
 "Sanddollar",

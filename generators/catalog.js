@@ -314,7 +314,7 @@ export const DESCRIPTIONS = {
   turtleShell: 'Skallet på sju skilpadder, sett ovenfra. Hver plate vokser i ringer, slik årringer gjør i et tre.',
   combs: 'Bikaker med honning og yngel, vepsebol av stripet papir og krukkene i et humlebol.',
   corals: 'Seks slags koraller, fra hjernekorallens buktende daler til øyekorallen i norske fjorder.',
-  seaUrchins: 'Sjøpiggsvin (også kalt kråkeboller), sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.',
+  seaUrchins: 'Sjøpiggsvin (kråkeboller), sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.',
   rockArt: 'Skip, dyr, hjul og mennesker hugget eller malt på berg. Regnes ut, eller leses fra et foto.',
   coins: 'Gamle mynter og gullsmykker med motiv, perler og din egen tekst. Regnes ut, eller leses fra et foto.',
   woodCarving: 'Karveskurd, bladranker, dyr i slyng og flettede bånd. Regnes ut, eller leses fra et foto.',
