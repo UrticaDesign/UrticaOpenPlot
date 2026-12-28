@@ -2,6 +2,7 @@
 // Koraller: hjernekorall, stjernekorall, soppkorall, hjortehornkorall, sjøvifte og øyekorall.
 
 import { CORAL_KINDS, coral } from '../core/corals.js';
+import { withLatin } from '../core/latinNames.js';
 import { isLit, lightFields } from '../core/light.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
@@ -31,7 +32,7 @@ export const meta = {
     { name: 'Fantasikorall', params: { form: 'sheet', sizeMm: 9, fantasy: 90 } },
   ],
   params: [
-    { key: 'kind', label: 'Slags korall', type: 'select', options: CORAL_KINDS, labels: LABELS, default: 'brain', help: 'Øyekorallen bygger store rev i kaldt og mørkt vann langs norskekysten. De andre lever i varmt vann.' },
+    { key: 'kind', label: 'Slags korall', type: 'select', options: CORAL_KINDS, labels: withLatin('corals', LABELS), default: 'brain', help: 'Øyekorallen bygger store rev i kaldt og mørkt vann langs norskekysten. De andre lever i varmt vann.' },
     { key: 'form', label: 'Vis', type: 'select', options: ['whole', 'sheet'], labels: { whole: 'Hele korallen', sheet: 'Et utsnitt over hele arket' }, default: 'whole', showIf: (p) => p.kind !== 'mushroom' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

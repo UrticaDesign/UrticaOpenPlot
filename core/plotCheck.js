@@ -111,6 +111,15 @@ function thinnerPen(layers, paper, g) {
   return steps.length && fits(steps.at(-1)) ? steps.find(fits) : null;
 }
 
+/** Forslag om neste A-format, når det finnes og plotteren når så langt. */
+function largerSheet(g) {
+  const id = LARGER[g.paperFormat];
+  if (!id) return [];
+  const f = PAPER_FORMATS[id];
+  const corner = [f.widthMm - f.defaultMarginMm, f.heightMm - f.defaultMarginMm];
+  return beyondReach([{ polylines: [[corner]] }], g) ? [] : [{ label: `Prøv et større ark: ${id}`, set: { paperFormat: id }, whole: true }];
+}
+
 /** Et ark der tegningen havner innenfor det plotteren når: største A-format som passer, ellers plotterens eget mål. */
 function sheetFor(reach, paper) {
   const [long, short] = [Math.max(paper.widthMm, paper.heightMm), Math.min(paper.widthMm, paper.heightMm)];
@@ -172,11 +181,7 @@ export function checkPlot({ layers, paper, globals: g, stats, profile = null, pe
     }
     const pen = pens ? thinnerPen(drawn, paper, g) : null;
     if (pen) fixes.push({ label: `Bruk en tynnere penn: ${text(pen)} mm`, set: { penWidthMm: pen } });
-    const larger = LARGER[g.paperFormat];
-    if (larger) {
-      const f = PAPER_FORMATS[larger];
-      if (!beyondReach([{ polylines: [[[f.widthMm - f.defaultMarginMm, f.heightMm - f.defaultMarginMm]]] }], g)) fixes.push({ label: `Prøv et større ark: ${larger}`, set: { paperFormat: larger }, whole: true });
-    }
+    fixes.push(...largerSheet(g));
     const it = found.dense || found.crowded;
     add(it.id, it.level, it.text, it.effect, { spots, fixes });
   }
@@ -184,7 +189,7 @@ export function checkPlot({ layers, paper, globals: g, stats, profile = null, pe
   if (found.paperWet?.level === 'warn') add('paperWet', 'warn', 'Papiret som er valgt, tåler lite vann.', 'Med pensel bølger det seg.', { fixes: [{ label: 'Bytt til akvarellpapir', set: { paperType: 'watercolorCold' }, whole: true }] });
   // Er de fleste strekene prikker, er det tegningens uttrykk og ikke rusk
   if (m.specks > 20 && m.specks < m.strokes / 2)
-    add('specks', 'ok', `Streker som er kortere enn en tredels millimeter: ${m.specks}.`, 'De blir små prikker, og plottingen tar litt lengre tid.', { spots: m.spots.specks, fixes: [{ label: 'Fjern de korte strekene', set: { fixSpecks: true } }] });
+    add('specks', 'ok', `Streker som er kortere enn en tredels millimeter: ${m.specks}.`, 'De blir små prikker, og plottingen tar litt lengre tid.', { spots: m.spots.specks, fixes: [{ label: 'Fjern de korte strekene', set: { fixSpecks: true } }, ...largerSheet(g)] });
   if (m.margin && !usesMargin(g)) add('margin', 'ok', `Linjer i margen: ${m.margin}.`, 'Det gjør ingenting når teip eller klemmer ikke ligger i veien.', { spots: m.spots.margin, fixes: [{ label: 'Klipp strekene ved margen', set: { fixClip: 'margin' }, whole: true }] });
   if (!codesOn(g) && layers.some((l) => !l.screenOnly && (l.pauseBefore || l.speedPct))) add('codes', 'ok', 'Pause og fart per lag blir ikke skrevet i filen.', 'Plotteren stopper ikke av seg selv mellom lagene, så pausen må du ta selv.', { fixes: [{ label: 'Skriv kodene i filen', set: { layerCodes: 'always' } }] });
   const lifts = stats?.penLifts ?? 0;

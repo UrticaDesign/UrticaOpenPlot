@@ -61,6 +61,7 @@ import { loadImageFile, loadImageUrl, loadImageBlob, imageToPngBlob, loadDemoIma
 import { endgrainDemo } from './core/endgrainDemo.js';
 import { plankDemo } from './core/plankDemo.js';
 import { applyStart } from './core/starts.js';
+import { currentVariant, variantLists, variantParams } from './core/variants.js';
 import { treeDemo } from './core/treeDemo.js';
 import { webDemo } from './core/webDemo.js';
 import { leafDemo } from './core/leafDemo.js';
@@ -84,7 +85,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf, splitName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
@@ -93,6 +94,7 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
+import { activeShape, resetGlobals } from './core/resetAll.js';
 import { cleanSetup, isHexColor, layerLook, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
@@ -236,6 +238,7 @@ function knownPlacesInState(s) {
 let skipSave = false; // settes når brukeren har bedt om å glemme lagrede data
 function saveState() {
   recordHistory();
+  updateShapeChip();
   if (skipSave) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3233,6 +3236,53 @@ function showTemplateBack() {
 }
 
 /** «Kom i gang»: ferdige utgangspunkt med ett trykk (bare algoritmer som har meta.starts). */
+function pickStart(gen, start) {
+  const id = gen.meta.id;
+  useTemplate(`start:${id}`, () => {
+    Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
+    state.userSet[id] = [];
+    syncActiveLayer();
+    restPaper();
+    buildGeneratorPanel();
+    scheduleRecompute();
+  });
+}
+
+/** Et valg kan gi et eget utgangspunkt (f.eks. superellipse = ett avrundet kvadrat); låste verdier står. */
+function applyOnPick(gen, params, def, v) {
+  const locked = keySet(state.locks, gen.meta.id);
+  for (const [k, val] of Object.entries(def.onPick[v])) {
+    if (locked.has(k)) continue;
+    // Tekst som brukeren har skrevet selv, byttes aldri ut av en mal
+    const pd = gen.meta.params.find((d) => d.key === k);
+    if (pd?.type === 'text') {
+      const known = [pd.default, ...Object.values(def.onPick).map((o) => o[k])].filter((x) => x != null);
+      if (!known.includes(params[k]) && !known.map((x) => tr(x)).includes(params[k])) continue;
+      params[k] = tr(val);
+      continue;
+    }
+    // { min: 6 } hever tallet, men lar et høyere tall stå
+    params[k] = val?.min != null ? Math.max(params[k], val.min) : val;
+  }
+}
+
+/** Nivå fire i velgeren: samme virkning som å velge varianten i feltet i panelet. */
+function pickVariant(v) {
+  const gen = currentGenerator();
+  if (v.start) return pickStart(gen, v.start);
+  const params = currentParams();
+  const def = gen.meta.params.find((d) => d.key === v.key);
+  Object.assign(params, variantParams(gen.meta, params, v));
+  setKey(state.userSet, gen.meta.id, v.key, true);
+  if (def.preset && gen.meta.presets?.[v.value]) Object.assign(params, gen.meta.presets[v.value]);
+  else if (def.onPick?.[v.value]) applyOnPick(gen, params, def, v.value);
+  syncActiveLayer();
+  restPaper();
+  buildGeneratorPanel();
+  updateImagePanelVisibility();
+  scheduleRecompute();
+}
+
 function buildStartRow(gen) {
   const id = gen.meta.id;
   const box = document.createElement('div');
@@ -3246,16 +3296,7 @@ function buildStartRow(gen) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = start.name;
-    b.addEventListener('click', () => {
-      useTemplate(`start:${id}`, () => {
-        Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
-        state.userSet[id] = [];
-        syncActiveLayer();
-        restPaper();
-        buildGeneratorPanel();
-        scheduleRecompute();
-      });
-    });
+    b.addEventListener('click', () => pickStart(gen, start));
     row.append(b);
   }
   const back = document.createElement('button');
@@ -3465,21 +3506,7 @@ function buildGeneratorPanel() {
         Object.assign(params, gen.meta.presets[v]);
         buildGeneratorPanel();
       } else if (def.onPick?.[v]) {
-        // Et valg kan gi et eget utgangspunkt (f.eks. superellipse = ett avrundet kvadrat); låste verdier står
-        const locked = keySet(state.locks, id);
-        for (const [k, val] of Object.entries(def.onPick[v])) {
-          if (locked.has(k)) continue;
-          // Tekst som brukeren har skrevet selv, byttes aldri ut av en mal
-          const pd = gen.meta.params.find((d) => d.key === k);
-          if (pd?.type === 'text') {
-            const known = [pd.default, ...Object.values(def.onPick).map((o) => o[k])].filter((x) => x != null);
-            if (!known.includes(params[k]) && !known.map((x) => tr(x)).includes(params[k])) continue;
-            params[k] = tr(val);
-            continue;
-          }
-          // { min: 6 } hever tallet, men lar et høyere tall stå
-          params[k] = val?.min != null ? Math.max(params[k], val.min) : val;
-        }
+        applyOnPick(gen, params, def, v);
         buildGeneratorPanel();
       } else {
         // Fyllet i mønsteret vises også i «Fyll og skravering»
@@ -3490,6 +3517,7 @@ function buildGeneratorPanel() {
         }
         ownShadeChanged(def.key, v);
         refreshGenRelevance();
+        if (def.type === 'select') paintAlgoPlace();
       }
       scheduleRecompute();
     });
@@ -4252,11 +4280,12 @@ function paintAlgoCard() {
   document.getElementById('algo-current-name').textContent = meta.name;
   paintAlgoPlace();
 }
-/** «Område › Gruppe» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
+/** «Område › Gruppe › Variant» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
 function paintAlgoPlace() {
   const { meta } = currentGenerator();
   const place = placeOf(buildAreas([meta]), meta.id);
-  document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
+  const variant = currentVariant(meta, currentParams());
+  document.getElementById('algo-current-place').textContent = place ? [tr(place[0].name), groupLabel(place[1], tr), variant && splitName(tr(variant.name))[0]].filter(Boolean).join(' › ') : '';
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -4297,9 +4326,11 @@ function buildGeneratorSelect() {
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
-    choose: (id) => {
+    chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
+    choose: (id, variant) => {
       sel.value = id;
       switchGenerator(id);
+      if (variant) pickVariant(variant);
       mobile?.nextStep(); // neste steg på mobil
     },
   });
@@ -7842,7 +7873,7 @@ function currentPreset() {
 
 // ---------------------------------------------------------------- angre / gjør om / nullstill alt
 // Hver endring tas vare på (samlet når man drar i en glidebryter), så man kan gå tilbake når man
-// har forvillet seg ut i en retning man ikke ville. «Nullstill alt» kan også angres.
+// har forvillet seg ut i en retning man ikke ville. «Nullstill» kan også angres.
 const history = { past: [], future: [], last: null, timer: null, restoring: false };
 const snapState = () =>
   JSON.stringify({ generatorId: state.generatorId, paramsByGenerator: state.paramsByGenerator, globals: state.globals, stack: state.stack, activeLayer: state.activeLayer });
@@ -7871,6 +7902,11 @@ function restoreSnapshot(snap) {
   state.globals = s.globals;
   state.stack = s.stack;
   state.activeLayer = s.activeLayer;
+  if (history.beforeReset?.snap === snap) {
+    // Låser og egne endringer ligger utenfor historikken, men «Nullstill» tok dem også
+    state.locks = history.beforeReset.locks;
+    state.userSet = history.beforeReset.userSet;
+  }
   history.last = snap;
   refreshAllFromState();
   history.restoring = false;
@@ -8004,32 +8040,49 @@ function refreshAllFromState() {
   saveState();
 }
 
-let resetArmed = null;
-function resetAll(btn) {
-  if (!resetArmed) {
-    btn.textContent = 'Trykk igjen';
-    btn.classList.add('armed');
-    resetArmed = setTimeout(() => {
-      resetArmed = null;
-      btn.textContent = '⟲ Nullstill';
-      btn.classList.remove('armed');
-    }, 3500);
-    return;
-  }
-  clearTimeout(resetArmed);
-  resetArmed = null;
-  btn.textContent = '⟲ Nullstill';
-  btn.classList.remove('armed');
+/** «Nullstill» øverst: ett trykk, og «Angre» henter alt tilbake. Valgt tegning, bilde, papir og utstyr beholdes. */
+function resetAll() {
+  syncActiveLayer();
   if (history.last !== snapState()) recordNow();
-  const keepGen = state.generatorId;
-  for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = defaultParams(g);
-  state.globals = { ...freshGlobals(), seed: state.globals.seed };
-  state.generatorId = keepGen;
-  state.stack = [{ generatorId: keepGen, params: { ...state.paramsByGenerator[keepGen] }, enabled: true }];
+  history.beforeReset = { snap: history.last, locks: state.locks, userSet: state.userSet };
+  const id = state.generatorId;
+  for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = startParams(g);
+  state.globals = resetGlobals(state.globals, freshGlobals());
+  state.stack = [{ generatorId: id, params: { ...state.paramsByGenerator[id] }, enabled: true }];
   state.activeLayer = 0;
   state.locks = {};
   state.userSet = {};
+  fillSub = null;
   refreshAllFromState();
+  recordNow();
+  updateHistoryButtons();
+  flashStage('Alt er satt tilbake til start. Angre henter det tilbake.');
+}
+
+/** Merket over tegningen når en form klipper den, så den kan tas bort uten å lete i panelet. */
+function updateShapeChip() {
+  const btn = document.getElementById('btn-shape-off');
+  const shape = activeShape(state.globals, state.stack, stackUsesMap());
+  btn.hidden = !shape;
+  if (shape) btn.querySelector('span').textContent = `Form: ${shape.label}`;
+}
+
+function removeActiveShape() {
+  const shape = activeShape(state.globals, state.stack, stackUsesMap());
+  if (!shape) return;
+  if (shape.from === 'layer') {
+    for (const e of state.stack) if (/^shape(out)?:/.test(e.shapeArea || '')) delete e.shapeArea;
+    renderStack();
+    updateImagePanelVisibility();
+    scheduleRecompute();
+  } else {
+    const key = shape.from === 'map' ? 'maskShape' : 'shapeType';
+    const value = shape.from === 'map' ? 'rectangle' : 'none';
+    setGlobal(key, value);
+    onGlobalChange(key, value);
+  }
+  saveState();
+  flashStage('Formen er tatt bort. Angre henter den tilbake.');
 }
 
 function recordNow() {
@@ -8043,8 +8096,8 @@ function recordNow() {
 function bindHistoryControls() {
   document.getElementById('btn-undo').addEventListener('click', undoHistory);
   document.getElementById('btn-redo').addEventListener('click', redoHistory);
-  const reset = document.getElementById('btn-reset-all');
-  reset.addEventListener('click', () => resetAll(reset));
+  document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+  document.getElementById('btn-shape-off').addEventListener('click', removeActiveShape);
   history.last = snapState();
   updateHistoryButtons();
   window.addEventListener('keydown', (e) => {
@@ -8483,6 +8536,9 @@ window.penplotter = {
   buildSVG: () =>
     result && exportSVG({ layers: exportLayers(), paper: result.paper, penWidthMm: state.globals.penWidthMm, meta: exportMeta(), background: exportBackground(), nodeType: state.globals.svgNodeType }),
   setSeed,
+  /** Variantene i nivå fire av velgeren (for tools/build-guide-images.mjs og tester) */
+  variants: () => variantLists(currentGenerator().meta).flatMap((l) => l.items),
+  pickVariant,
   client,
   cancel: cancelCompute,
   /** mm på arket → punkt i tegneflaten (for tester og hjelpeverktøy) */
@@ -8794,15 +8850,31 @@ function updateCheckButton() {
   if (btn.hidden) return;
   btn.classList.remove('good', 'ok', 'warn');
   btn.classList.add(report.level);
-  btn.querySelector('.mark').textContent = plotCheck.spots ? '✕' : { good: '✓', ok: '✓', warn: '⚠' }[report.level];
-  btn.querySelector('.word').textContent = tr(plotCheck.spots ? 'Skjul merkene' : 'Kontroll');
-  btn.querySelector('.n').textContent = report.warnings && !plotCheck.spots ? String(report.warnings) : '';
+  btn.querySelector('.mark').textContent = { good: '✓', ok: '✓', warn: '⚠' }[report.level];
+  btn.querySelector('.n').textContent = report.warnings ? String(report.warnings) : '';
 }
 
-/** Røde ringer i tegningen der kontrollen fant noe. Bare på skjermen, aldri i filen. */
-function showCheckSpots(spots) {
-  plotCheck.spots = spots;
-  updateCheckButton();
+/** Røde ringer i tegningen der kontrollen fant noe, med valgene ved siden av. Bare på skjermen, aldri i filen. */
+function showCheckSpots(it) {
+  plotCheck.spots = it?.spots ?? null;
+  const bar = document.getElementById('check-bar');
+  bar.hidden = !it;
+  if (it) {
+    bar.querySelector('p').textContent = tr('Ringene viser stedene.');
+    const button = (label, cls, run) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = tr(label);
+      b.addEventListener('click', run);
+      return b;
+    };
+    bar.querySelector('.row').replaceChildren(
+      ...it.fixes.slice(0, 1).map((fix) => button(fix.label, 'fix', () => useCheckFix(it, fix))),
+      button('Alle valg', '', () => openPlotCheck(plotCheck.go)),
+      button('Skjul ringene', '', () => showCheckSpots(null)),
+    );
+  }
   requestRedraw();
 }
 
@@ -8848,7 +8920,7 @@ function openPlotCheck(go = null) {
       if (!k && it.level !== 'done' && !fix.quiet) b.className = 'fix';
       row.append(b);
     });
-    if (it.spots?.length) row.append(button('Vis på tegningen', () => showCheckSpots(it.spots)));
+    if (it.spots?.length) row.append(button('Vis på tegningen', () => showCheckSpots(it)));
     if (row.childElementCount) body.append(row);
     li.append(mark, body);
     return li;
@@ -8951,7 +9023,7 @@ function checkFirst(download) {
 
 function bindPlotCheck() {
   const dialog = document.getElementById('check-dialog');
-  document.getElementById('btn-plot-check').addEventListener('click', () => (plotCheck.spots ? showCheckSpots(null) : openPlotCheck()));
+  document.getElementById('btn-plot-check').addEventListener('click', () => openPlotCheck());
   document.getElementById('btn-check-close').addEventListener('click', () => dialog.close());
   document.getElementById('btn-check-go').addEventListener('click', () => {
     dialog.close();
@@ -8973,9 +9045,11 @@ function bindPlotCheck() {
 function drawCheckSpots(p, s) {
   if (!plotCheck.spots) return;
   p.noFill();
-  p.stroke(216, 30, 30, 220);
-  p.strokeWeight(2 / s);
-  for (const [x, y] of plotCheck.spots) p.circle(x, y, Math.max(5, 14 / s));
+  // Mange ringer tegnes tynnere, så tegningen synes gjennom
+  const many = plotCheck.spots.length > 40;
+  p.stroke(216, 30, 30, many ? 130 : 220);
+  p.strokeWeight((many ? 1 : 2) / s);
+  for (const [x, y] of plotCheck.spots) p.circle(x, y, many ? Math.max(4, 8 / s) : Math.max(5, 14 / s));
 }
 
 // ---------------------------------------------------------------- kull på skjermen (Støttet kulltegning)

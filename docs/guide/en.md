@@ -48,7 +48,7 @@ The [[Om algoritmen]] box also tells you how to use the algorithm and which sett
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, and finally a drawing. The row at the top shows the three levels [[Område]], [[Gruppe]] and [[Tegning]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. The row at the top shows the four levels [[Område]], [[Gruppe]], [[Tegning]] and [[Variant]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, and variants by name. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -112,7 +112,8 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
-- [[↶ Angre]] goes one step back, ↷ goes forward again, and [[⟲ Nullstill]] sets everything back to the start. A reset can also be undone.
+- [[↶ Angre]] goes one step back, ↷ goes forward again.
+- [[⟲ Nullstill]] at the top sets everything back to the start with one press: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper, the place on the map and the pen are kept. [[↶ Angre]] brings everything back.
 - [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
 ### The dice and the seed {#seed}
@@ -185,6 +186,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:rockArt]]:** Choose a [[Motiv]]: Bronze Age farmers, Stone Age hunters, or one figure alone. Under [[Slik er de laget]] you choose pecked, outline, one line per groove or painted in red. [[Slitasje (%)]] lets wind and weather take parts of the figures, and [[Slags fantasi]] gives spirals, repeated outlines or ships with legs. With a photo you choose [[Fotoet viser]]: in side light every groove becomes one line, and painted figures are read as areas. Rock carvings are protected, so do not walk on them and do not use chalk.
 - **[[gen:coins]]:** Choose a [[Type]], and write your own [[Tekst rundt kanten]]. [[Bord rundt motivet]] gives beads, a twisted cord or stamped triangles. Under [[🛠 Alle innstillinger]] you can wear the coins down, cut them in two or four and turn them. If you have a photo of a coin, choose under [[Formene tegnes som]] whether you want outlines or one line along the middle.
 - **[[gen:woodCarving]]:** Choose the [[Slags skjæring]]. Chip carving can sit on a board, a long mangle board or a round lid, chosen under [[Form på treet]]. [[Størrelse på mønsteret (mm)]] decides how many rosettes or spirals there is room for. [[Slags fantasi]] mirrors the pattern as in a kaleidoscope, swirls it or makes the wood ripple.
+- **Latin names:** In the nature tools, the Latin name is in brackets after the name of the species, for example “Betula pendula” after the birch. If the choice is a whole genus or a group, the name of that is shown. Some choices are too broad to have one name, such as thistle and brain coral.
 - **Light and shadow in the nature patterns:** Press “☀ Light” on the drawing, and drag the sun to where the light should come from. Near the middle the light is high, and along the circle it is low. The shading gets its own layer. It works for shells, feathers, skeletons, sea urchins and starfish, cones, winter seed heads, onion and cabbage, cobbles, pebbles, dry clay, bark beetle tracks, lichen, leaves, trees, rings and ripples in water, and for your own photos of most of them.
 - **[[gen:harmonograph]]:** Choose [[Twin-elliptisk (en pendel under en pendel)]] under [[Pendler]] to get loops like a rosette. Small changes in the tuning give completely new figures.
 - **[[gen:hootNanny]]:** Each machine has the same parts as the real one. Change [[Tenner på hjul 1]] and [[Tenner på hjul 2]] to get a new figure. Some gears need many turns before the line closes. Increase [[Flest runder]] if the line stops too early.
@@ -596,7 +598,7 @@ If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (met
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
-The [[Kontroll]] button above the drawing tells you if something should be fixed before plotting. A red sign means that something can damage the paper or the plotter. Everything else is just good to know, and the drawing can be plotted as it is. Each point tells you what happens on paper if you do nothing, and has a button that fixes it:
+The [[Kontroll]] button above the drawing tells you if something should be fixed before plotting. A red sign means that something can damage the paper or the plotter. Everything else is just good to know, and the drawing can be plotted as it is. Each point tells you what happens on paper if you do nothing, and has a button that fixes it. [[Vis på tegningen]] shows where with red rings, and the same buttons are below the drawing:
 
 - **Short strokes:** [[Fjern de korte strekene]] removes what would only become dots.
 - **Strokes too close together:** [[Fjern strekene som ligger for tett]] thins out the shading. You can also choose a thinner pen or a larger sheet.
@@ -642,6 +644,8 @@ Under [[Harmoniske proporsjoner]] you can place and shape the drawing by the gol
 4. Adjust the size, rotation and position.
 
 You can use your own shape from an SVG file or an image. A black shape on a white background works best. [[Mange former på arket]] gives a grid or a scatter of shapes.
+
+The shape stays on when you choose another drawing. That is why it is shown at the top by the drawing, for example as “Shape: Circle ✕”. Press it to remove the shape.
 
 ### Make it look hand-drawn {#handtegnet}
 

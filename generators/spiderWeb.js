@@ -2,6 +2,7 @@
 // Edderkoppnett: regnet ut etter hvordan nettene er bygd, eller lest fra et foto. Duggdråper, vindskader og
 // flere nett på samme ark. Eiker, fangtråd og dugg ligger i egne lag.
 
+import { withLatin } from '../core/latinNames.js';
 import { WEBS, cutDiscs, dewDrops, funnelWeb, orbWeb, sheetWeb, tear, thinOut } from '../core/spiderWeb.js';
 import { readWeb } from '../core/webPhoto.js';
 import { divide } from '../core/woodFiction.js';
@@ -39,7 +40,7 @@ export const meta = {
       label: 'Art',
       type: 'select',
       options: ['cross', 'square', 'sector', 'autumn', 'wasp', 'sheet', 'funnel', 'mixed'],
-      labels: {
+      labels: withLatin('spiderWeb', {
         cross: 'Korsedderkopp: tett hjulnett',
         square: 'Kvadratedderkopp: stort hjulnett',
         sector: 'Sektoredderkopp: hjulnett med åpen sektor og signaltråd',
@@ -48,11 +49,11 @@ export const meta = {
         sheet: 'Mattevever: kuppel med sperretråder',
         funnel: 'Traktedderkopp: matte med trakt',
         mixed: 'Ulike hjulnett på samme ark',
-      },
+      }),
       default: 'cross',
       onPick: { mixed: { count: { min: 5 } } },
       showIf: drawn,
-      help: 'Antall eiker og hvor de sitter, er målt for korsedderkoppen. For de andre artene er tallene anslag ut fra beskrivelser av nettet. Latinske navn i samme rekkefølge: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.',
+      help: 'Antall eiker og hvor de sitter, er målt for korsedderkoppen. For de andre artene er tallene anslag ut fra beskrivelser av nettet.',
     },
     {
       key: 'detail',

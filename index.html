@@ -44,7 +44,7 @@
       <div class="history-actions">
         <button id="btn-undo" type="button" title="Angre siste endring (Ctrl/Cmd+Z)" aria-label="Angre">↶ Angre</button>
         <button id="btn-redo" type="button" title="Gjør om (Ctrl/Cmd+Shift+Z)" aria-label="Gjør om">↷</button>
-        <button id="btn-reset-all" type="button" title="Sett alle innstillinger tilbake til start (kan angres)">⟲ Nullstill</button>
+        <button id="btn-reset-all" type="button" title="Setter alt tilbake til start: form, ramme, symmetri, effekter, lag og innstillingene for tegningen. Tegningen du har valgt, bildet, papiret og pennen beholdes. Kan angres."><i>⟲</i> <span>Nullstill</span></button>
       </div>
       <button id="btn-install-top" type="button" class="install-top" title="Installer Urtica OpenPlot som app, eller last ned offline-versjonen">📲 Installer</button>
       <div class="actions">
@@ -482,10 +482,15 @@
         <button id="btn-stage-back" type="button" class="back-btn" aria-haspopup="dialog" title="Tilbake til gruppen denne tegningen ligger i">‹ Tilbake</button>
         <button id="btn-home" type="button" class="home-btn" aria-haspopup="dialog" title="Til hovedsiden, der du velger hva du vil tegne">🏠 Hovedside</button>
         <div id="stage-title" class="stage-title" aria-live="polite"></div>
+        <button id="btn-shape-off" type="button" class="shape-chip" title="Tar bort formen, så hele tegningen vises. Angre henter den tilbake." hidden><span></span> <b class="no-i18n" aria-hidden="true">✕</b></button>
         <button id="btn-plot-check" type="button" class="check-btn" aria-haspopup="dialog" title="Kontroll før nedlasting: sier om noe bør rettes, og kan rette det" hidden><span class="mark no-i18n" aria-hidden="true">✓</span> <span class="word">Kontroll</span> <span class="n no-i18n"></span></button>
         <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       </div>
       <div id="stage-notice" class="stage-notice" role="status" hidden><span></span></div>
+        <div id="check-bar" class="check-bar" role="region" aria-label="Kontroll før nedlasting" hidden>
+          <p></p>
+          <div class="row"></div>
+        </div>
       <div id="busy" class="busy" hidden>
         <span>Beregner <b id="busy-pct"></b></span>
         <div class="bar"><div id="busy-bar"></div></div>
