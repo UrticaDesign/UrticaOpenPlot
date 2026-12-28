@@ -238,8 +238,9 @@ function suggestGlobals(st, id) {
     else if (mid > 0.72) g.gamma = round(clamp(Math.log(mid) / Math.log(0.68), 0.6, 1), 0.05);
   }
   if (d.inverted) g.invert = true;
-  const crisp = st.drawing.type !== null;
-  if (d.grain) {
+  const crisp = st.drawing.type !== null || d.dense === true;
+  // «Formfølgende skravering» følger selv prikker og streker i en tett gravering, så den skal ikke gjøres uskarp
+  if (d.grain && !(d.dense && id === 'flowHatching')) {
     // Kornet i trykket jevnes ut til toner
     g.blurRadiusPx = round(clamp(Math.max(st.width, st.height) / 500, 1, 6), 0.1);
     g.sharpenAmount = 0;
