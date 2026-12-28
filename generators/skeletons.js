@@ -12,13 +12,13 @@ import { length, resample } from '../core/polyline.js';
 import { surfaceGrows } from '../core/photoSurface.js';
 import { createRng } from '../core/prng.js';
 import { PLUMED, SKELETONS, SKELETON_FANTASIES, SKELETON_KINDS, SKELETON_PARTS, skeleton } from '../core/skeletons.js';
-import { PLATE_KINDS, cellsWithHoles, platesWithHoles, skeletonPlate } from '../core/skeletonPlates.js';
+import { PLATE_KINDS, cellsWithHoles, hasWhole, platesWithHoles, skeletonPlate } from '../core/skeletonPlates.js';
 import { stoneAround } from '../core/stoneSlab.js';
 import { cutAway } from '../core/woodDetails.js';
 
 const LABELS = {
   cod: 'Torsk (Gadus morhua)', herring: 'Sild (Clupea harengus)', pigeon: 'Due (Columba livia)', trex: 'Tyrannosaurus rex (dinosaur)', triceratops: 'Triceratops horridus (dinosaur)', stegosaurus: 'Stegosaurus stenops (dinosaur)', diplodocus: 'Diplodocus carnegii (dinosaur)',
-  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Stenopterygius quadriscissus (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Frosk (Rana temporaria)', lynx: 'Gaupe (Lynx lynx)', capercaillie: 'Storfugl (Tetrao urogallus)', mixed: 'Ulike arter på samme ark',
+  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Stenopterygius quadriscissus (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Frosk (Rana temporaria)', lynx: 'Gaupe (Lynx lynx)', capercaillie: 'Storfugl (Tetrao urogallus)', iguanodon: 'Iguanodon bernissartensis (dinosaur)', compsognathus: 'Compsognathus longipes (dinosaur)', scelidosaurus: 'Scelidosaurus harrisonii (dinosaur)', cobra: 'Brilleslange (Naja naja)', draco: 'Flygedrake, en øgle (Draco volans)', moonfish: 'Taggmakrellfisk (Selene setapinnis)', hypsilophodon: 'Hypsilophodon foxii (dinosaur)', mixed: 'Ulike arter på samme ark',
 };
 const PART_LABELS = { whole: 'Hele skjelettet', skull: 'Hodeskallen', chest: 'Ryggvirvler og ribbein', fore: 'Arm, vinge eller brystfinne', hind: 'Bekken og bein eller bukfinne', tail: 'Halen' };
 const FORMS = { wings: 'Vinger som en drage', heads: 'Flere hoder', swap: 'Hode fra en annen art', spikes: 'Pigger langs ryggen' };
@@ -42,17 +42,18 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Triceratops', params: {} },
-    { name: 'Fiskebein', params: { species: 'cod' } },
+    { name: 'Fiskebein', params: { species: 'moonfish' } },
     { name: 'Hodeskaller på rekke', params: { species: 'mixed', part: 'skull', count: 12 } },
-    { name: 'Slangeskjelett', params: { species: 'adder' } },
+    { name: 'Slangeskjelett', params: { species: 'cobra' } },
     { name: 'Fossil i stein', params: { species: 'archaeopteryx', plumes: true, stone: true } },
-    { name: 'Drage', params: { species: 'trex', fantasy: 50, fantasyForm: 'wings' } },
+    { name: 'Drage', params: { species: 'trex', look: 'built', fantasy: 50, fantasyForm: 'wings' } },
     { name: 'Eget foto av et skjelett', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Skjelettene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Art', type: 'select', options: [...SKELETON_KINDS, ...PLATE_ONLY, 'mixed'], labels: LABELS, default: 'triceratops', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'Antall virvler, fingre og tenner følger kildene der de er oppgitt. Formene er tegnet for programmet, og er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: [...SKELETON_KINDS, ...PLATE_ONLY, 'mixed'], labels: LABELS, default: 'triceratops', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'Fjorten av artene er sporet strek for strek fra gamle plansjer. De andre er tegnet for programmet: antall virvler, fingre og tenner følger kildene der de er oppgitt, men formene er anslag.' },
     { key: 'look', label: 'Tegnemåte for skjelettet', type: 'select', options: ['plate', 'built'], labels: { plate: 'Etter en gammel plansje', built: 'Bygget opp knokkel for knokkel' }, default: 'plate', showIf: (p) => hasPlate(p) && !PLATE_ONLY.includes(p.species), noRandom: true, help: 'Plansjen er sporet strek for strek, så hver knokkel har formen fra originalen. Den oppbygde tegningen kan bøyes, spres og gjøres om til fantasi. Dinosaurplansjene viser Triceratops prorsus og Stegosaurus ungulatus.' },
+    { key: 'plateEdge', label: 'Ytterkanten av skjelettet', type: 'select', options: ['strokes', 'whole'], labels: { strokes: 'Som i originalen, med små brudd', whole: 'Sammenhengende linje rundt alt' }, default: 'strokes', showIf: (p) => traced(p) && hasWhole(p.species, p.part), noRandom: true, help: 'Den sammenhengende linjen følger den samme kanten, men lukker bruddene, så pennen kan gå rundt uten å løftes.' },
     { key: 'part', label: 'Vis', type: 'select', options: ['whole', ...SKELETON_PARTS], labels: PART_LABELS, default: 'whole', showIf: isShaped, help: 'Mangler arten den delen, vises en annen. Slangen har for eksempel ingen bein.' },
     { key: 'plumes', label: 'Avtrykk av fjærene', type: 'checkbox', default: false, showIf: canPlume, help: 'Urfuglen ligger som i fossilet fra Berlin, med vingene spredt og nakken bøyd bakover. I den oppbygde tegningen er fjærene anslag. Bare antall svingfjær på hånden følger en kilde.' },
     { key: 'plumeMm', label: 'Avstand mellom strålene i fjærene (mm)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.8, showIf: (p) => plumed(p) && !traced(p) },
@@ -68,7 +69,7 @@ export const meta = {
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: built },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: SKELETON_FANTASIES, labels: FORMS, default: 'wings', showIf: (p) => built(p) && p.fantasy > 0 },
 
-    { key: 'plateTone', label: 'Skyggen på knoklene', type: 'select', options: ['plate', 'light'], labels: { plate: 'Som i plansjen', light: 'Fra lyset du flytter' }, default: 'plate', showIf: traced, noRandom: true, help: 'Som i plansjen: korte streker der originalen er mørk. Gaupe og storfugl har ingen slike streker. Med eget lys regnes skyggen ut fra omrisset.' },
+    { key: 'plateTone', label: 'Skyggen på knoklene', type: 'select', options: ['plate', 'light'], labels: { plate: 'Som i plansjen', light: 'Fra lyset du flytter' }, default: 'plate', showIf: traced, noRandom: true, help: 'Som i plansjen: korte streker der originalen er mørk. Mange av plansjene har ingen egne skyggestreker. Med eget lys regnes skyggen ut fra omrisset.' },
     // Skyggen fra plansjen er fast. Lysfeltene vises når lyset kan flyttes
     ...lightFields(undefined, { shade: 'form' }).map((f) => (['lightDeg', 'lightHeightDeg', 'shadeAngleDeg', 'castShadow'].includes(f.key) ? { ...f, showIf: (p) => f.showIf(p) && !(traced(p) && p.plateTone === 'plate') } : f)),
 
@@ -152,6 +153,9 @@ const BOLD = 0.016; // På nivå 1 er grensen minst denne andelen av tegningen, 
 function plateMake(p, b, { alone }) {
   const level = Number(p.detail);
   const plate = skeletonPlate(p.species, p.part);
+  if (p.plateEdge === 'whole' && plate.whole.length) plate.main.push(...plate.whole);
+  else plate.main.push(...plate.edge);
+  plate.whole = plate.edge = [];
   if (!p.plumes) plate.plume = [];
   if (!p.stone) plate.stone = [];
   const turn = (p.turnDeg * Math.PI) / 180;
@@ -196,7 +200,7 @@ function plateMake(p, b, { alone }) {
   return out;
 }
 const JOINT = 0.08; // mm. Den korteste biten som holder to streker sammen
-const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12 }; // Avstanden mellom skyggestrekene i plansjens egne mål
+const PLATE_HATCH = { archaeopteryx: 3.5, triceratops: 12, stegosaurus: 12 }; // Bare plansjer med skyggestreker. Avstanden mellom skyggestrekene i plansjens egne mål
 
 /** Eldre oppsett ble tegnet før plansjene kom, og skal se ut som før. */
 export const upgradeParams = (params) => (params.look === undefined ? { species: 'trex', ...params, look: 'built' } : params);

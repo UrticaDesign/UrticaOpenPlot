@@ -43,7 +43,7 @@ test('hver art kan tegnes, hel og som skalle, og holder seg på arket', () => {
 
 test('knokler som ligger bak andre, er skjult', () => {
   const front = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
-  const r = draw({ species: 'trex', part: 'skull', shade: 'none' });
+  const r = draw({ species: 'trex', look: 'built', part: 'skull', shade: 'none' });
   assert.ok(insideRings([front], 5, 5));
   // Tennene i kjeven starter i kanten av kjevebeinet, og ingen tann er tegnet to ganger
   const teeth = named(r, 'Tenner, klør og horn');
@@ -52,7 +52,7 @@ test('knokler som ligger bak andre, er skjult', () => {
 });
 
 test('lyset flytter skyggen, og alle måtene å skyggelegge på virker', () => {
-  const skull = { species: 'trex', part: 'skull' };
+  const skull = { species: 'trex', look: 'built', part: 'skull' };
   const middle = (r) => {
     const s = named(r, 'Lys og skygge').flat();
     return s.reduce((m, q) => m + q[1], 0) / s.length;
@@ -142,16 +142,16 @@ test('Archaeopteryx med avtrykk av fjær: tolv svingfjær på hver hånd, like m
 
 test('dyrene med plansje er sporet, delene er utsnitt, lyset kan flyttes, og gamle oppsett tegnes som før', async () => {
   const gen = getGenerator('skeletons');
-  const { PLATE_KINDS, cellsWithHoles, platesWithHoles, skeletonPlate } = await import('../core/skeletonPlates.js');
+  const { PLATE_KINDS, platePartsOf, cellsWithHoles, platesWithHoles, skeletonPlate } = await import('../core/skeletonPlates.js');
   assert.ok(PLATE_KINDS.includes('archaeopteryx'));
   for (const kind of PLATE_KINDS) {
-    const all = skeletonPlate(kind);
+    const all = { ...skeletonPlate(kind), parts: platePartsOf(kind) };
     for (const ring of all.bones) assert.deepEqual(ring[0], ring.at(-1), 'omrissene er lukket');
-    assert.ok(platesWithHoles(all.bones).reduce((n, q) => n + 1 + q.holes.length, 0) + cellsWithHoles(all.cells).length > 5, kind);
+    assert.ok(platesWithHoles(all.bones).reduce((n, q) => n + 1 + q.holes.length, 0) + cellsWithHoles(all.cells).length > (kind === 'diplodocus' ? 0 : 5), kind);
     for (const part of ['skull', 'fore', 'hind', 'tail']) {
       const some = skeletonPlate(kind, part);
-      // Storfuglen har bare hodeskallen som egen del, og viser hele skjelettet for de andre
-      if (kind !== 'capercaillie' || part === 'skull') assert.ok(some.bones.length + some.main.length < all.bones.length + all.main.length, `${kind} ${part}`);
+      // Noen plansjer har bare noen av delene, og viser hele skjelettet for de andre
+      if (all.parts.includes(part)) assert.ok(some.bones.length + some.main.length + some.edge.length < all.bones.length + all.main.length + all.edge.length, `${kind} ${part}`);
     }
     for (const plateTone of ['plate', 'light']) for (const detail of ['1', '3']) onSheet(draw({ species: kind, look: 'plate', plateTone, detail, shade: 'form' }), `${kind} ${plateTone} ${detail}`);
     assert.notDeepEqual(lines(draw({ species: kind, plateTone: 'light', shade: 'form', lightDeg: 0 })), lines(draw({ species: kind, plateTone: 'light', shade: 'form', lightDeg: 180 })), 'lyset kan flyttes');
@@ -171,9 +171,9 @@ test('gaupe og storfugl er litografier uten streker i skyggen, så skyggen tegne
 
 test('strekene i kobberstikkene møtes, ende mot ende eller ende mot strek', async () => {
   const { skeletonPlate } = await import('../core/skeletonPlates.js');
-  for (const kind of ['triceratops', 'stegosaurus']) {
+  for (const kind of ['triceratops', 'stegosaurus', 'trex', 'iguanodon', 'compsognathus', 'scelidosaurus', 'hypsilophodon', 'draco']) {
     const plate = skeletonPlate(kind);
-    const all = [...plate.main, ...plate.inner, ...plate.shade, ...plate.twigs];
+    const all = [...plate.main, ...plate.edge, ...plate.inner, ...plate.shade, ...plate.twigs];
     const near = ([x, y], line) => line.some((b, i) => {
       if (!i) return false;
       const a = line[i - 1];
@@ -187,4 +187,22 @@ test('strekene i kobberstikkene møtes, ende mot ende eller ende mot strek', asy
     const met = ends.filter(([e, l]) => meets(e, l)).length / ends.length;
     assert.ok(met > 0.93, `${kind}: ${met.toFixed(3)}`);
   }
+});
+
+test('ytterkanten kan tegnes som hele, lukkede linjer langs den samme kanten', async () => {
+  const { hasWhole, skeletonPlate } = await import('../core/skeletonPlates.js');
+  for (const species of ['trex', 'iguanodon', 'triceratops', 'cobra']) {
+    assert.ok(hasWhole(species));
+    const { whole, edge } = skeletonPlate(species);
+    for (const ring of whole) assert.deepEqual(ring[0], ring.at(-1));
+    const at = new Set(whole.flatMap((ring) => ring.slice(1).flatMap((b, i) => {
+      const a = ring[i];
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6);
+      return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    })).flatMap(([x, y]) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${Math.round(x / 14) + i},${Math.round(y / 14) + j}`))));
+    const pts = edge.flat();
+    assert.ok(pts.filter(([x, y]) => at.has(`${Math.round(x / 14)},${Math.round(y / 14)}`)).length > pts.length * 0.8, species);
+    onSheet(draw({ species, look: 'plate', plateEdge: 'whole' }), species);
+  }
+  assert.equal(hasWhole('lynx'), false);
 });

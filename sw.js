@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '2e7b12b979d2';
+const VERSION = '9518b9bfa292';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-e28569fe93f1';
+const GUIDE = 'urtica-openplot-guide-2eb2cbdb7ff2';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -217,8 +217,17 @@ const FILES = ["./",
   "core/skeletonBones.js",
   "core/skeletonPlates/archaeopteryx.js",
   "core/skeletonPlates/capercaillie.js",
+  "core/skeletonPlates/cobra.js",
+  "core/skeletonPlates/compsognathus.js",
+  "core/skeletonPlates/diplodocus.js",
+  "core/skeletonPlates/draco.js",
+  "core/skeletonPlates/hypsilophodon.js",
+  "core/skeletonPlates/iguanodon.js",
   "core/skeletonPlates/lynx.js",
+  "core/skeletonPlates/moonfish.js",
+  "core/skeletonPlates/scelidosaurus.js",
   "core/skeletonPlates/stegosaurus.js",
+  "core/skeletonPlates/trex.js",
   "core/skeletonPlates/triceratops.js",
   "core/skeletonPlates.js",
   "core/skeletons.js",
@@ -646,7 +655,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=e28569fe93f1', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=2eb2cbdb7ff2', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
