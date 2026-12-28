@@ -713,6 +713,8 @@ Up to three disturbances can be combined. They can be limited to part of the she
 
 The fill gets its own layer. If it is slow, increase [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] is the standard fill. The strokes are traced from old drawing books, and right below the fill you choose between twelve kinds of [[Strøkene]]. Under [[Endre strøkene]] you set the length, the pressure and how uneven the hand is, and [[Variant av strøkene]] draws the same fill with other strokes. For straight lines, choose [[Parallelle linjer]]. Setups and links you already have keep their fill.
+
 In [[gen:celticKnot]] you can choose [[Inni båndet]], [[Rommene mellom båndene]] or both. The most important options are also in the panel for the knot. It is the same fill in both places, so a change in one shows in the other.
 
 Patterns with their own fill work the same way, for example [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] and [[gen:lowPoly]]. Turn on the fill in the panel for the pattern, and press [[Flere valg for fyllet]] to leave a gap towards the edge, vary the density or fill only some of the areas. [[Hva fylles]] is then set to [[Mønsterets egne felt (fliser, ruter, celler …)]].

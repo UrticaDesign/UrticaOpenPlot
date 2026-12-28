@@ -9927,4 +9927,5 @@ export const KEYS = [
 "🔒 Søket dekker Norge, Sverige og Danmark. Søkeordet sendes til OpenStreetMap.",
 "Velg stedet:",
 "Teksten under kartet er slått av fordi verktøyet skriver den selv",
+"Håndtegnet (ekte pennestrøk)",
 ];

@@ -713,6 +713,8 @@ Op til tre forstyrrelser kan lægges oven på hinanden. De kan begrænses til en
 
 Fyldet får sit eget lag. Går det langsomt, så øg [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] er standardfyldet. Strøgene er tegnet af efter gamle tegnebøger, og lige under fyldet vælger du mellem tolv slags [[Strøkene]]. Under [[Endre strøkene]] bestemmer du længde, tryk og hvor ujævn hånden er, og [[Variant av strøkene]] tegner det samme fyld med andre strøg. Vil du have lige linjer, så vælg [[Parallelle linjer]]. Opsætninger og links, du har i forvejen, beholder deres fyld.
+
 I [[gen:celticKnot]] kan du vælge [[Inni båndet]], [[Rommene mellom båndene]] eller begge. De vigtigste valg står også i panelet for knuden. Det er det samme fyld begge steder, så en ændring det ene sted vises det andet.
 
 Mønstre med eget fyld virker på samme måde, for eksempel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] og [[gen:lowPoly]]. Slå fyldet til i panelet for mønsteret, og tryk på [[Flere valg for fyllet]] for at give det luft mod kanten, varierende tæthed eller kun fylde nogle af felterne. Så står [[Hva fylles]] på [[Mønsterets egne felt (fliser, ruter, celler …)]].

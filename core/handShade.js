@@ -13,9 +13,9 @@ const CROSS = [[0, 1], [74, 1.05], [36, 1.25], [-38, 1.25], [18, 1.3]];
 /**
  * Ett slag strøk på én flate. dark(x, y): hvor mørkt det er (0 til 1), eller -1 utenfor.
  * o: { box, face(x, y), spacingMm, style: en av HAND_STYLES eller 'dots', angle (radianer), levels, seed, variant (andre
- *      strøk på samme flate), lengthPct, uneven, twicePct (hvor mange strøk som får to drag), tone (hvor mørk hele flaten er) }
+ *      strøk på samme flate), lengthPct, uneven, twicePct (hvor mange strøk som får to drag), tone (hvor mørk hele flaten er), whole: se handHatch }
  */
-export function shadeFace(dark, { box, face, spacingMm: spacing, style: key, angle, levels = 3, seed = 1, variant = 1, lengthPct = 100, uneven = 1, twicePct = 0, tone = 0.5, ragged = 1 }) {
+export function shadeFace(dark, { box, face, spacingMm: spacing, style: key, angle, levels = 3, seed = 1, variant = 1, lengthPct = 100, uneven = 1, twicePct = 0, tone = 0.5, ragged = 1, whole = false }) {
   const rng = createRng(seed + (variant - 1) * 104729);
   const mirror = variant > 1 && rng.random() < 0.5 ? -1 : 1;
   if (key === 'dots') return handDots((x, y) => Math.max(0, (dark(x, y) - 0.12) / 0.88) ** 1.3, { box, spacingMm: spacing * 0.82, rng, uneven });
@@ -43,7 +43,7 @@ export function shadeFace(dark, { box, face, spacingMm: spacing, style: key, ang
     const from = (style.cross ? Math.max(1, L) : L + 1) / (levels + 1);
     const inside = (x, y) => dark(x, y) >= from;
     const set = style.sets[Math.floor(style.sets.length === 4 ? rng.random() * 3 + (L ? 1 : 0) : rng.random() * style.sets.length)];
-    const o = { spacingMm: sp * wider * (style.wider ?? 1), angle: angle + turn * DEG, set, joined: style.joined, rng, face, len: style.len, lengthPct: length, uneven: rough, mirror, ragged };
+    const o = { spacingMm: sp * wider * (style.wider ?? 1), angle: angle + turn * DEG, set, joined: style.joined, rng, face, len: style.len, lengthPct: length, uneven: rough, mirror, ragged, whole };
     if (!cells) {
       for (const pl of handHatch(inside, { ...o, box })) add(pl);
       continue;

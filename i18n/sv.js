@@ -9926,4 +9926,5 @@ export const SV = [
 "🔒 Sökningen täcker Norge, Sverige och Danmark. Sökordet skickas till OpenStreetMap.",
 "Välj platsen:",
 "Texten under kartan är av eftersom verktyget skriver den själv",
+"Handritat (äkta penndrag)",
 ];

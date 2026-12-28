@@ -9926,4 +9926,5 @@ export const EN = [
 "🔒 The search covers Norway, Sweden and Denmark. The search word is sent to OpenStreetMap.",
 "Choose the place:",
 "The text below the map is off because the tool writes it itself",
+"Hand-drawn (real pen strokes)",
 ];
