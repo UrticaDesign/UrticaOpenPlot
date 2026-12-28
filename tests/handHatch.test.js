@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { insideRings } from '../core/fillEngine.js';
 import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
-import { handHatch } from '../core/handHatch.js';
+import { HAND_STYLES, handHatch } from '../core/handHatch.js';
 import { makeMapView } from '../core/geoProjection.js';
 import { MODEL_IDS } from '../core/mesh3d.js';
 import { length } from '../core/polyline.js';
@@ -33,7 +33,7 @@ const distance = ([x, y], edges) => {
 test('pennestrøkene dekker flaten jevnt, holder seg i den og er like hver gang', () => {
   const ring = [[10, 10], [90, 25], [70, 95], [15, 70], [10, 10]];
   const inside = (x, y) => insideRings([ring], x, y);
-  for (const set of ['A', 'B', 'E', 'H', 'G']) for (const joined of [false, true]) for (const angle of [0.3, 1.6, 2.8]) {
+  for (const set of [...'ABCDEFGHKRV']) for (const joined of [false, true]) for (const angle of [0.3, 1.6, 2.8]) {
     const draw = () => handHatch(inside, { box: { x: 10, y: 10, w: 80, h: 85 }, spacingMm: 1.2, angle, set, joined, rng: createRng(4) });
     const out = draw();
     assert.deepEqual(out, draw());
@@ -50,11 +50,29 @@ test('zigzag løfter pennen langt sjeldnere enn løse strøk', () => {
 });
 
 test('skyggen på et legeme går ikke utenfor omrisset, uansett strøk', () => {
-  for (const hatchStyle of ['hand', 'zigzag', 'ruled']) {
+  for (const hatchStyle of [...Object.keys(HAND_STYLES), 'dots', 'ruled']) {
     const list = model({ model: 'dodecahedron', edges: 'silhouette', hatchStyle });
     const [edge] = layer(list, 'Kanter').polylines;
     for (const q of layer(list, 'Skygge').polylines.flat()) assert.ok(insideRings([edge], ...q) || distance(q, [edge]) < 0.6, `${hatchStyle} ${q}`);
   }
+});
+
+test('hver måte å tegne på gir sin egen skygge, og mørke flater blir mørkere enn lyse', () => {
+  const seen = new Set();
+  const shade = (params) => layer(model({ model: 'dodecahedron', ...params }), 'Skygge').polylines;
+  for (const hatchStyle of [...Object.keys(HAND_STYLES), 'dots']) {
+    seen.add(JSON.stringify(shade({ hatchStyle }).slice(0, 40)));
+    assert.notDeepEqual(shade({ hatchStyle }), shade({ hatchStyle, hatchVariant: 2 }), hatchStyle);
+    assert.deepEqual(shade({ hatchStyle, hatchVariant: 2 }), shade({ hatchStyle, hatchVariant: 2 }));
+    assert.ok(shade({ hatchStyle, hatchLevels: 3, ambient: 0 }).length > shade({ hatchStyle, hatchLevels: 3, ambient: 0.6 }).length, hatchStyle);
+  }
+  assert.equal(seen.size, Object.keys(HAND_STYLES).length + 1);
+});
+
+test('lengde og trykk virker: korte strøk er flere, og strøk kan tegnes to ganger', () => {
+  const count = (params) => layer(model({ model: 'cube', hatchStyle: 'rough', ...params }), 'Skygge').polylines.length;
+  assert.ok(count({ hatchLengthPct: 50 }) > 1.4 * count({ hatchLengthPct: 150 }));
+  assert.equal(count({ hatchTwicePct: 100 }), 2 * count({}));
 });
 
 test('alle legemene får skygge for hånd', () => {

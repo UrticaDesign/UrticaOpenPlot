@@ -4,7 +4,7 @@
 // kanter (knekk, silhuett, alle), skyggeskravering som følger flaten (lys og vinkel), og snitt
 // (parallelle plan, som lagene i en 3D-printer). DOM-fri; brukes i workeren.
 
-import { handHatch } from './handHatch.js';
+import { HAND_STYLES, handDots, handHatch } from './handHatch.js';
 import { createRng } from './prng.js';
 import { createDepthBuffer, fillTriangle, visibleRuns } from './raster.js';
 
@@ -665,7 +665,12 @@ function faceAngle({ members }, id, { W, T, N, front, toMm }, angle) {
 // Mørkere flater får et lag til på skrå over det første, slik fig. 10 i samme bok viser det
 const PASSES = [[0, 1], [30, 1.1], [-34, 1.2], [62, 1.3], [14, 1.3]];
 
-/** Skygge med ekte pennestrøk, flate for flate. h.style: 'hand' (løse strøk) eller 'zigzag' (pennen løftes sjelden). */
+const CROSS = [[0, 1], [74, 1.05], [36, 1.25], [-38, 1.25], [18, 1.3]];
+
+/**
+ * Skygge med ekte pennestrøk, flate for flate. h.style: en av HAND_STYLES, eller 'dots'. h.lengthPct, h.uneven og
+ * h.twicePct (hvor mange strøk som får to drag) endrer hånden, og h.variant gir andre strøk på de samme flatene.
+ */
 function handShade(buf, h, angleOf) {
   const { W, H, cell, x0, y0, id, shade } = buf;
   const boxes = new Map();
@@ -689,29 +694,88 @@ function handShade(buf, h, angleOf) {
   };
   const levels = Math.max(1, Math.round(h.levels ?? 3));
   const spacing = Math.max(0.2, h.spacingMm ?? 1);
+  const style = HAND_STYLES[h.style] ?? HAND_STYLES.hand;
+  const variant = h.variant ?? 1;
+  const passes = style.cross ? CROSS : PASSES;
   const out = [];
+  const again = createRng(4027 + variant); // egen rekke, så trykket ikke endrer hvor strøkene står
+  const add = (pl) => {
+    out.push(pl);
+    // Et drag til over det samme strøket, litt ved siden av, gir mørkere strek slik mer trykk gjør
+    if (h.twicePct > 0 && again.random() * 100 < h.twicePct) {
+      const [dx, dy, ex, ey] = Array.from({ length: 4 }, () => (again.random() - 0.5) * 0.36);
+      const n = pl.length - 1;
+      out.push(pl.map(([x, y], i) => [x + dx + ((ex - dx) * i) / n, y + dy + ((ey - dy) * i) / n]).reverse());
+    }
+  };
   for (const [g, q] of boxes) {
     if (q.n * cell * cell < spacing * spacing * 2) continue;
     const box = { x: x0 + q.i0 * cell, y: y0 + q.j0 * cell, w: (q.i1 - q.i0 + 1) * cell, h: (q.j1 - q.j0 + 1) * cell };
-    const rng = createRng(1009 + q.i0 * 31 + q.j0 * 7919 + Math.round(spacing * 100));
+    const rng = createRng(1009 + q.i0 * 31 + q.j0 * 7919 + Math.round(spacing * 100) + (variant - 1) * 104729);
+    const mirror = variant > 1 && rng.random() < 0.5 ? -1 : 1;
     const angle = angleOf(g);
     const sp = spacing * (1.2 - 0.35 * (q.dark / q.n));
     const face = (x, y) => {
       const k = at(x, y);
       return k >= 0 && id[k] === g;
     };
+    if (h.style === 'dots') {
+      const tone = (x, y) => {
+        const k = at(x, y);
+        return k >= 0 && id[k] === g ? Math.max(0, (1 - shade[k] - 0.12) / 0.88) ** 1.3 : 0;
+      };
+      out.push(...handDots(tone, { box, spacingMm: spacing * 0.82, rng, uneven: h.uneven }));
+      continue;
+    }
+    const cells = style.patches && patchwork(box, spacing * (style.len ?? 7) * ((h.lengthPct ?? 100) / 100), rng);
     for (let L = 0; L < levels; L++) {
-      const [turn, wider] = PASSES[L % PASSES.length];
-      const from = (L + 1) / (levels + 1);
+      const [turn, wider] = passes[L % passes.length];
+      // Kryssede strøk går begge veier alt i den lyseste skyggen
+      const from = (style.cross ? Math.max(1, L) : L + 1) / (levels + 1);
       const inside = (x, y) => {
         const k = at(x, y);
         return k >= 0 && id[k] === g && 1 - shade[k] >= from;
       };
-      const set = h.style === 'zigzag' ? 'H' : ['A', 'B', 'H', 'E'][Math.floor(rng.random() * 3 + (L ? 1 : 0))];
-      for (const pl of handHatch(inside, { box, spacingMm: sp * wider, angle: angle + turn * DEG, set, joined: h.style === 'zigzag', rng, face })) out.push(pl);
+      const set = style.sets[Math.floor(style.sets.length === 4 ? rng.random() * 3 + (L ? 1 : 0) : rng.random() * style.sets.length)];
+      const o = { spacingMm: sp * wider * (style.wider ?? 1), angle: angle + turn * DEG, set, joined: style.joined, rng, face, len: style.len, lengthPct: h.lengthPct, uneven: h.uneven, mirror };
+      if (!cells) {
+        for (const pl of handHatch(inside, { ...o, box })) add(pl);
+        continue;
+      }
+      const lit = new Set(); // bare flekkene som har skygge
+      for (let y = box.y + cell / 2; y < box.y + box.h; y += cell) for (let x = box.x + cell / 2; x < box.x + box.w; x += cell) if (inside(x, y)) lit.add(cells.at(x, y));
+      for (const c of lit) for (const pl of handHatch((x, y) => inside(x, y) && cells.at(x, y) === c, { ...o, box: c.box, angle: angle + (turn + c.turn) * DEG, face: (x, y) => face(x, y) && cells.near(x, y, c) })) add(pl);
     }
   }
   return out;
+}
+
+/** Flekker på rundt size mm. Hver har sin egen retning, og strøkene kan gå litt inn i nabo-flekken. */
+function patchwork(box, size, rng) {
+  const [nx, ny] = [Math.ceil(box.w / size) + 2, Math.ceil(box.h / size) + 2];
+  const list = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const [x, y] = [box.x + (i - 0.5 + (rng.random() - 0.5) * 0.7) * size, box.y + (j - 0.5 + (rng.random() - 0.5) * 0.7) * size];
+    list.push({ x, y, turn: ((i * 67 + j * 41) % 150) - 75 + rng.random() * 20, box: { x: x - size * 1.2, y: y - size * 1.2, w: size * 2.4, h: size * 2.4 } });
+  }
+  const memo = new Map();
+  const best = (x, y) => {
+    const key = Math.floor((x - box.x + size) * 4) * 65536 + Math.floor((y - box.y + size) * 4);
+    if (!memo.has(key)) memo.set(key, find(x, y));
+    return memo.get(key);
+  };
+  const find = (x, y) => {
+    const [i0, j0] = [Math.floor((x - box.x) / size + 0.5), Math.floor((y - box.y) / size + 0.5)];
+    let c = null;
+    let d = Infinity;
+    for (let j = Math.max(0, j0 - 1); j <= Math.min(ny - 1, j0 + 2); j++) for (let i = Math.max(0, i0 - 1); i <= Math.min(nx - 1, i0 + 2); i++) {
+      const p = list[j * nx + i];
+      const e = Math.hypot(p.x - x, p.y - y);
+      if (e < d) [c, d] = [p, e];
+    }
+    return [c, d];
+  };
+  return { at: (x, y) => best(x, y)[0], near: (x, y, c) => Math.hypot(c.x - x, c.y - y) < best(x, y)[1] + size * 0.12 };
 }
 
 /** Kjeder kanter (par av noder) til lengst mulige polylinjer av noder. */

@@ -4,7 +4,11 @@
 // kombineres: kanter (knekk og silhuett), skyggeskravering som følger flatene, og snitt som lagene i en
 // 3D-printer. Bro mellom 3D-printing og penplotter.
 
+import { HAND_STYLES } from '../core/handHatch.js';
 import { builtinModel, meshFromTriangles, renderMesh, MODEL_IDS, MODEL_LABELS } from '../core/mesh3d.js';
+
+/** Strøkene som tegnes med streker for hånd. */
+const DRAWN = Object.keys(HAND_STYLES);
 
 export const meta = {
   id: 'meshModel',
@@ -26,12 +30,16 @@ export const meta = {
     { key: 'featureDeg', label: 'Knekk fra vinkel (°)', type: 'range', min: 1, max: 90, step: 1, default: 25, showIf: { edges: 'feature' }, help: 'Lav verdi viser flere kanter. Høy verdi viser bare skarpe knekk.' },
     { type: 'heading', label: 'Skygge' },
     { key: 'hatchOn', label: 'Skyggeskravering', type: 'checkbox', default: true },
-    { key: 'hatchStyle', label: 'Strøkene', type: 'select', options: ['hand', 'zigzag', 'ruled'], labels: { hand: 'Tegnet for hånd (ekte pennestrøk)', zigzag: 'For hånd, uten å løfte pennen så ofte', ruled: 'Med linjal (rette linjer)' }, default: 'hand', showIf: { hatchOn: true }, help: 'Strøkene er sporet fra skraveringsprøvene i en tegnebok fra 1903. Hver flate får sin egen retning, og ingen strøk går utenfor flaten.' },
+    { key: 'hatchStyle', label: 'Strøkene', type: 'select', options: ['hand', 'calm', 'tremble', 'rough', 'short', 'cross', 'patches', 'zigzag', 'dots', 'ruled'], labels: { hand: 'Tegnet for hånd (ekte pennestrøk)', calm: 'Lange, rolige strøk', tremble: 'Skjelvende linjer', rough: 'Grove, løse strøk', short: 'Korte strøk', cross: 'Kryssede strøk', patches: 'Flekker i flere retninger', zigzag: 'For hånd, uten å løfte pennen så ofte', dots: 'Prikker', ruled: 'Med linjal (rette linjer)' }, default: 'hand', showIf: { hatchOn: true }, help: 'Strøkene er sporet fra skraveringen i to tegnebøker fra 1900 og 1903. Hver flate får sin egen retning, og ingen strøk går utenfor flaten.' },
+    { key: 'hatchVariant', label: 'Variant av strøkene', type: 'range', min: 1, max: 40, step: 1, default: 1, showIf: { hatchOn: true, hatchStyle: '!ruled' }, help: 'Samme skygge med andre strøk, som om hånden tegnet den en gang til.' },
     { key: 'hatchLevels', label: 'Antall tonetrinn (kryss)', type: 'range', min: 1, max: 5, step: 1, default: 3, showIf: { hatchOn: true } },
     { key: 'hatchSpacingMm', label: 'Linjeavstand (tett ← → åpen; mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 1.2, showIf: { hatchOn: true } },
     { key: 'hatchAngleDeg', label: 'Vinkel på skraveringen (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: { hatchOn: true } },
     { key: 'lightYawDeg', label: 'Lyset fra siden (°)', type: 'range', min: -180, max: 180, step: 1, default: -45, showIf: { hatchOn: true } },
     { key: 'lightElevDeg', label: 'Lyset ovenfra (°)', type: 'range', min: -80, max: 80, step: 1, default: 35, showIf: { hatchOn: true } },
+    { key: 'hatchLengthPct', advanced: true, label: 'Lengde på strøkene (korte ← → lange; %)', type: 'range', min: 40, max: 250, step: 5, default: 100, showIf: { hatchOn: true, hatchStyle: DRAWN } },
+    { key: 'hatchUneven', advanced: true, label: 'Ujevn hånd (0 = jevn, 1 = som på originalen)', type: 'range', min: 0, max: 2, step: 0.1, default: 1, showIf: { hatchOn: true, hatchStyle: '!ruled' } },
+    { key: 'hatchTwicePct', advanced: true, label: 'Trykk: strøk som tegnes to ganger (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: { hatchOn: true, hatchStyle: DRAWN } },
     { key: 'smoothShade', label: 'Myk skygge på runde flater', type: 'checkbox', default: true, showIf: { hatchOn: true }, help: 'Skyggen glir jevnt over runde flater, men skarpe knekk beholdes.' },
     { key: 'ambient', label: 'Grunnlys', type: 'range', min: 0, max: 0.8, step: 0.01, default: 0.15, showIf: { hatchOn: true } },
     { type: 'heading', label: 'Snitt (som lag i 3D-printer)' },
@@ -63,7 +71,7 @@ export function generate({ boundsMm: b, params: p, modelData, progress }) {
     fill: p.sizePct / 100,
     edges: p.edges,
     featureDeg: p.featureDeg,
-    hatch: p.hatchOn ? { style: p.hatchStyle ?? 'hand', levels: p.hatchLevels, spacingMm: p.hatchSpacingMm, angleDeg: p.hatchAngleDeg, lightYawDeg: p.lightYawDeg, lightElevDeg: p.lightElevDeg, ambient: p.ambient, smooth: p.smoothShade } : null,
+    hatch: p.hatchOn ? { style: p.hatchStyle ?? 'hand', variant: p.hatchVariant, lengthPct: p.hatchLengthPct, uneven: p.hatchUneven, twicePct: p.hatchTwicePct, levels: p.hatchLevels, spacingMm: p.hatchSpacingMm, angleDeg: p.hatchAngleDeg, lightYawDeg: p.lightYawDeg, lightElevDeg: p.lightElevDeg, ambient: p.ambient, smooth: p.smoothShade } : null,
     slices: p.slices > 0 ? { count: p.slices, axis: p.sliceAxis } : null,
     depthTol: p.depthToleranceMm,
   });

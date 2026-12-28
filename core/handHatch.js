@@ -3,7 +3,7 @@
 // begynner i kanten av flaten, står i samme rekkefølge og med samme ujevne avstand som på originalen, og slutter i
 // kanten på den andre siden. Ingen strøk går utenfor flaten. DOM-fri, og lik hver gang med samme rng.
 
-import { HAND_ROWS } from './handStrokes.js';
+import { HAND_DOTS, HAND_ROWS } from './handStrokes.js';
 import { pointed } from './looseStrokes.js';
 import { length } from './polyline.js';
 
@@ -17,8 +17,26 @@ const SETS = Object.fromEntries(Object.entries(HAND_ROWS).map(([key, rows]) => {
     return { gap: Math.max(0.55, Math.min(1.6, gap)), pts, from: pts[0][1], to: pts.at(-1)[1] };
   }));
   const all = read.flat();
-  return [key, { rows: read, len: median(all.map((s) => s.to - s.from)), from: median(all.map((s) => s.from)), to: median(all.map((s) => s.to)) }];
+  const usual = { len: median(all.map((s) => s.to - s.from)), from: median(all.map((s) => s.from)), to: median(all.map((s) => s.to)) };
+  for (const s of all) s.of = usual;
+  return [key, { rows: read, len: usual.len }];
 }));
+
+/**
+ * Strøkene å velge mellom. sets: prøvene de hentes fra (hver bokstav er en tegning i core/handStrokes.js), len: vanlig
+ * lengde i linjeavstander, wider: grovere strøk står lenger fra hverandre, cross: to retninger fra første tone,
+ * patches: små flekker med hver sin retning.
+ */
+export const HAND_STYLES = {
+  hand: { sets: [['A'], ['B'], ['H'], ['E']] },
+  calm: { sets: [['K', 'A']], len: 19 },
+  tremble: { sets: [['V', 'C', 'D']], len: 15 },
+  rough: { sets: [['R', 'F']], len: 6, wider: 1.6 },
+  short: { sets: [['G', 'E']], len: 3.6 },
+  cross: { sets: [['A', 'B'], ['K', 'B']], len: 11, wider: 1.3, cross: true },
+  patches: { sets: [['E', 'G'], ['E', 'H'], ['E', 'B']], len: 7, patches: true },
+  zigzag: { sets: [['H']], joined: true },
+};
 
 /** Strøkene etter hverandre: en rekke fra originalen av gangen, så en ny fra et tilfeldig sted. */
 function* handOrder({ rows }, rng) {
@@ -35,11 +53,13 @@ function* handOrder({ rows }, rng) {
 /**
  * Skraverer der inside(x, y) er sann.
  * o: { box: { x, y, w, h }, spacingMm, angle (strøkenes retning i radianer), set: 'A' | 'B' | 'E' | 'H' | 'G',
- *      joined: strøkene bindes sammen i sikksakk, rng,
+ *      eller flere prøver i en liste, joined: strøkene bindes sammen i sikksakk, rng, len: lengden i linjeavstander,
+ *      lengthPct: kortere eller lengre strøk, uneven: 0 (jevnt) til 2 (ujevnt), 1 er som på originalen, mirror: 1 eller -1,
  *      face(x, y): hele flaten, når inside bare er den mørke delen av den. Mot den lyse delen slutter strøkene ujevnt }
  */
-export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined = false, rng, face = inside }) {
-  const hand = SETS[set];
+export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined = false, rng, face = inside, len, lengthPct = 100, uneven: rough = 1, mirror = 1 }) {
+  const sets = [set].flat().map((k) => SETS[k]);
+  const hand = { rows: sets.flatMap((s) => s.rows), len: ((len ?? median(sets.map((s) => s.len))) * lengthPct) / 100 };
   const V = [Math.cos(angle), Math.sin(angle)];
   const U = [V[1], -V[0]];
   const [cx, cy] = [box.x + box.w / 2, box.y + box.h / 2];
@@ -68,7 +88,7 @@ export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined
   };
   const L = hand.len * sp;
   const bands = Math.max(1, Math.round((2 * R[1]) / L) + 1);
-  const uneven = (d) => Math.max(-0.09, Math.min(0.09, (0.5 * d) / hand.len)) * L;
+  const uneven = (d, s) => Math.max(-0.09, Math.min(0.09, (0.5 * d) / s.of.len)) * Math.min(L, 9 * sp) * rough;
   const turns = Array.from({ length: 7 }, () => rng.random() * 6.28);
   const out = [];
   for (let k = 0; k < bands; k++) {
@@ -83,21 +103,21 @@ export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined
     };
     for (let u = -R[0] + rng.random() * sp; u < R[0];) {
       const s = order.next().value;
-      u += s.gap * sp;
+      u += (1 + (s.gap - 1) * rough) * sp;
       for (const [v0, v1] of spansAt(u)) {
         const n = Math.max(1, Math.round((v1 - v0) / L));
         if (k >= n || v1 - v0 < sp * 0.8) continue;
         const pitch = (v1 - v0) / n;
         // Slutter strøket i en kant, stopper det like innenfor. Mot lyset slutter strøkene ujevnt
-        const loose = (v) => (face(...at(u, v)) ? 0.7 * L * (rng.random() ** 1.5 - 0.35) : rng.random() * 0.3);
+        const loose = (v) => (face(...at(u, v)) ? 0.7 * Math.min(L, 14 * sp) * (rng.random() ** 1.5 - 0.35) * Math.min(1, 0.4 + 0.6 * rough) : rng.random() * 0.3);
         // To bånd møtes langs en skjøt som vandrer litt, og endene er ujevne slik de er på originalen
         const seam = (j) => v0 + (j + 0.2 * Math.sin(u / (L * (0.9 + 0.23 * (j % 3))) + turns[j % 7]) * (n > 2 ? 1 : 0.6)) * pitch;
-        const top = k ? seam(k) + uneven(s.from - hand.from) : v0 + loose(v0 - step * 2);
-        const end = k < n - 1 ? seam(k + 1) + uneven(s.to - hand.to) + 0.02 * L : v1 - loose(v1 + step * 2);
+        const top = k ? seam(k) + uneven(s.from - s.of.from, s) : v0 + loose(v0 - step * 2);
+        const end = k < n - 1 ? seam(k + 1) + uneven(s.to - s.of.to, s) + 0.02 * L : v1 - loose(v1 + step * 2);
         if (end - top < sp * 0.8) continue;
         // Korte strøk får mindre bue enn lange
         const wide = Math.min(1, (end - top) / ((s.to - s.from) * sp)) * sp;
-        const pts = s.pts.map(([x, y]) => at(u + x * wide, top + ((y - s.from) / (s.to - s.from)) * (end - top)));
+        const pts = s.pts.map(([x, y]) => at(u + x * wide * mirror, top + ((y - s.from) / (s.to - s.from)) * (end - top)));
         for (const bit of clip(pts, face, step)) {
           if (length(bit) < sp * 0.8) continue;
           if (!joined) out.push(bit);
@@ -118,6 +138,42 @@ export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined
     }
     flush();
   }
+  return out;
+}
+
+/**
+ * Prikker der tone(x, y) er over null (0 til 1, hele tettheten ved 1). Prikkene står der de står på originalen, og
+ * bladet dreies, speiles og legges ved siden av seg selv, så ingen del av det kjennes igjen fra flate til flate.
+ */
+export function handDots(tone, { box, spacingMm: sp, rng, uneven = 1 }) {
+  const { w, h, at } = HAND_DOTS;
+  const turn = rng.random() * 6.28;
+  const [c, s, mx, my] = [Math.cos(turn), Math.sin(turn), rng.random() < 0.5 ? -1 : 1, rng.random() * h];
+  const [cx, cy] = [box.x + box.w / 2, box.y + box.h / 2];
+  const reach = Math.hypot(box.w, box.h) / 2 / sp;
+  const near = new Map();
+  const min = Math.max(0.3, sp * 0.42 * (1.6 - 0.6 * uneven));
+  const out = [];
+  for (let j = Math.floor((-reach - my) / h); j * h + my < reach; j++)
+    for (let i = Math.floor(-reach / w); i * w < reach; i++)
+      for (const [px, py, d] of at) {
+        const keep = rng.random();
+        const u = ((i & 1 ? w - px : px) + i * w) * mx;
+        const v = (j & 1 ? h - py : py) + j * h + my;
+        const [x, y] = [cx + (u * c - v * s) * sp, cy + (u * s + v * c) * sp];
+        if (keep >= tone(x, y)) continue;
+        const [gx, gy] = [Math.floor(x / min), Math.floor(y / min)];
+        let free = true;
+        for (let a = -1; a <= 1 && free; a++) for (let b = -1; b <= 1 && free; b++) free = !near.get(`${gx + a},${gy + b}`)?.some((q) => Math.hypot(q[0] - x, q[1] - y) < min);
+        if (!free) continue;
+        const cell = `${gx},${gy}`;
+        if (near.has(cell)) near.get(cell).push([x, y]);
+        else near.set(cell, [[x, y]]);
+        // De store prikkene på originalen blir en liten runding, resten er bare et trykk med pennen
+        const r = (d * sp) / 2 - 0.15;
+        if (r < 0.12) out.push([[x, y], [x + 0.05, y]]);
+        else out.push(Array.from({ length: 9 }, (_, k) => [x + r * Math.cos(k * 0.785 + turn), y + r * Math.sin(k * 0.785 + turn)]));
+      }
   return out;
 }
 
