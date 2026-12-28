@@ -88,3 +88,18 @@ test('kuppelnettet er sporet, holder seg på arket, og standardarten er den samm
     for (const l of r.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);
   }
 });
+
+test('endrede standardverdier: gamle lenker får de gamle verdiene, nye lenker de nye', async () => {
+  const { OLD_DEFAULTS } = await import('../core/shareCode.js');
+  const defaults = (id) => defaultParams(GENERATORS.find((g) => g.meta.id === id));
+  for (const [id, old] of Object.entries(OLD_DEFAULTS)) {
+    const now = defaults(id);
+    const opened = expandPreset({ g: id, p: {}, G: {} }, defaults, {}).params;
+    for (const [k, v] of Object.entries(old)) {
+      assert.notEqual(now[k], v, `${id}.${k} er ikke endret, og skal ut av listen`);
+      assert.equal(opened[k], v, `${id}.${k}`);
+    }
+    const code = compactPreset({ generatorId: id, params: now, globals: {} }, defaults, {});
+    assert.deepEqual(expandPreset(JSON.parse(JSON.stringify(code)), defaults, {}).params, now, id);
+  }
+});

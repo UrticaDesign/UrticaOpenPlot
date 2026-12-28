@@ -16,16 +16,22 @@ const MAX_CODE_LAYERS = 60;
  * En kode har bare det som er endret fra standard. Skjelettene fikk ny standard (plansjer) 27. desember 2026:
  * nye koder sier alltid tegnemåten, og koder uten den er eldre og får den gamle standarden.
  */
+// Standardverdier som er endret etter at lenker ble delt. En lenke lagrer bare det som avviker fra standard,
+// så en lenke fra før nevner ikke disse feltene og skal få den gamle verdien. Nye lenker nevner dem alltid.
+// Endres en standard senere, føres den gamle verdien opp her.
+export const OLD_DEFAULTS = {
+  rockArt: { figure: 'farmers' },
+  boids: { count: 140, trailSteps: 260 },
+  guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
+  rhythm: { repeatRows: 1, echo: 1 },
+};
 const oldDefaults = (id, p) => {
   if (id === 'skeletons' && !p?.look) return { species: 'trex', look: 'built' };
-  // Helleristninger åpnet før med de bygde figurene. Lenker fra den tiden nevner ikke motivet.
-  if (id === 'rockArt' && !p?.figure) return { figure: 'farmers' };
-  return {};
+  return Object.fromEntries(Object.entries(OLD_DEFAULTS[id] ?? {}).filter(([k]) => p?.[k] === undefined));
 };
 const always = (id, p) => {
   if (id === 'skeletons' && p?.look) return { look: p.look };
-  if (id === 'rockArt' && p?.figure) return { figure: p.figure };
-  return {};
+  return Object.fromEntries(Object.keys(OLD_DEFAULTS[id] ?? {}).filter((k) => p?.[k] !== undefined).map((k) => [k, p[k]]));
 };
 
 /** left får nøklene til det som er for stort for koden. */
