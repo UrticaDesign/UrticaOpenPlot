@@ -9477,4 +9477,5 @@ export const DE = [
 "Kreuzende Striche ab Dunkelheit",
 "Winkel der kreuzenden Striche (°)",
 "Umriss um das Motiv zeichnen",
+"Umriss um kleine, dunkle Felder zeichnen",
 ];

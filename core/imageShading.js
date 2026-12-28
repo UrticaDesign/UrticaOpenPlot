@@ -1,9 +1,10 @@
 // core/imageShading.js
 // Felles grunnlag for de frittstående skraveringsgeneratorene fra bilde (Kategori 5 #5–#8):
-// kryss-skravering, konturfølgende skravering, grådige lange linjer og skribling.
+// kryss-skravering, grådige lange linjer og skribling. Konturfølgende skravering deler parameterne, men tegnes i
+// core/formHatching.js.
 // Selve teknikkene ligger i core/hatching.js (de samme som skyggepasset i Foto-til-skisse bruker).
 
-import { crossHatch, contourFlowStrokes, scribbleStrokes, greedyLongLines, handStroke } from './hatching.js';
+import { crossHatch, scribbleStrokes, greedyLongLines, handStroke } from './hatching.js';
 import { simplify, length } from './polyline.js';
 
 /**
@@ -56,7 +57,6 @@ export function runShading(technique, { boundsMm: b, params, rng, noise, imageSa
   };
   let strokes;
   if (technique === 'cross-hatch') strokes = crossHatch(b, dark, o, rng, noise);
-  else if (technique === 'contour-flow') strokes = contourFlowStrokes(b, dark, (x, y) => img.sampleGradient(x, y), o, rng, noise, progress);
   else if (technique === 'scribble') strokes = scribbleStrokes(b, img.createInkBuffer(0.5, dark), o, rng, noise, progress);
   else strokes = greedyLongLines(b, img.createInkBuffer(0.5, dark), o, rng, progress).map((s) => handStroke(s, o, rng, noise));
   return strokes.map((s) => simplify(s, 0.05)).filter((s) => s.length >= 2 && length(s) >= 0.6);

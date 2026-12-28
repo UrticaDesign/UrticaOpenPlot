@@ -9478,4 +9478,5 @@ export const KEYS = [
 "Kryssende strøk fra mørkhet",
 "Vinkel på kryssende strøk (°)",
 "Tegn omriss rundt motivet",
+"Tegn omriss rundt små, mørke felt",
 ];

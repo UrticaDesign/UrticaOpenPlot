@@ -135,7 +135,7 @@ export const BASIC_FIELDS = {
   stringArt: F('shape pinCount lineCount lineWeight toneCurve autoContrast drawPins'),
   lowPoly: F('pointCount edgeFocus fillStyle drawEdges spacingMinMm spacingMaxMm hatchAngle fixedAngleDeg'),
   crossHatching: F('toneLevels hatchSpacingMinMm hatchSpacingMaxMm primaryAngleDeg secondaryAngleOffsetDeg handJitterMm curvatureAmount colorMode spotChannel'),
-  flowHatching: F('toneLevels hatchSpacingMinMm hatchSpacingMaxMm primaryAngleDeg followImageContours handJitterMm curvatureAmount'),
+  flowHatching: F('toneLevels hatchSpacingMinMm hatchSpacingMaxMm strokeLengthMaxMm followImageContours crossDark outline'),
   greedyLines: F('toneLevels hatchSpacingMinMm enableHighlightProtection handJitterMm curvatureAmount'),
   scribbleSketch: F('toneLevels hatchSpacingMinMm hatchSpacingMaxMm strokeLengthMinMm strokeLengthMaxMm'),
   imageTopography: F('levels gamma smoothingCells curveSmoothing indexEvery skipLightest'),

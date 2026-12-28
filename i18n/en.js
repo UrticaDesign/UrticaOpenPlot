@@ -9477,4 +9477,5 @@ export const EN = [
 "Crossing strokes from darkness",
 "Angle of crossing strokes (°)",
 "Draw an outline around the subject",
+"Draw an outline around small dark areas",
 ];

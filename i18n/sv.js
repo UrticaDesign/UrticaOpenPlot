@@ -9477,4 +9477,5 @@ export const SV = [
 "Korsande streck från mörkhet",
 "Vinkel på korsande streck (°)",
 "Rita kontur runt motivet",
+"Rita kontur runt små, mörka fält",
 ];

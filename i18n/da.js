@@ -9477,4 +9477,5 @@ export const DA = [
 "Krydsende strøg fra mørkhed",
 "Vinkel på krydsende strøg (°)",
 "Tegn omrids omkring motivet",
+"Tegn omrids omkring små, mørke felter",
 ];

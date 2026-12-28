@@ -6,19 +6,25 @@ import { formField } from '../core/formField.js';
 import { formHatching } from '../core/formHatching.js';
 import { length, simplify } from '../core/polyline.js';
 
+const lines = shadingParams({ toneLevels: 6, hatchSpacingMinMm: 0.6, hatchSpacingMaxMm: 2.4, strokeLengthMinMm: 10, strokeLengthMaxMm: 60, wobbleAmplitudeMm: 0.05, handJitterMm: 0.05, curvatureAmount: 0.05 }, { follow: true, secondary: false, protect: false });
+const hand = lines.findIndex((d) => d.type === 'heading');
+
 export const meta = {
   id: 'flowHatching',
   name: 'Konturfølgende skravering',
   category: 'Bilde til plotter',
   usesImage: true,
+  // Form og dybde står rett etter linjene, og håndtegnet uttrykk til slutt
   params: [
-    ...shadingParams({ toneLevels: 6, hatchSpacingMinMm: 0.6, hatchSpacingMaxMm: 2.4, strokeLengthMinMm: 5, strokeLengthMaxMm: 30, wobbleAmplitudeMm: 0.05, handJitterMm: 0.05, curvatureAmount: 0.05 }, { follow: true, secondary: false, protect: false }),
+    ...lines.slice(0, hand),
     { type: 'heading', label: 'Form og dybde' },
     { key: 'formSmoothMm', label: 'Detalj i retningen (fin ← → rolig; mm)', type: 'range', min: 0.5, max: 6, step: 0.1, default: 1.6 },
     { key: 'crossDark', label: 'Kryssende strøk i mørke partier', type: 'checkbox', default: true },
     { key: 'crossFrom', label: 'Kryssende strøk fra mørkhet', type: 'range', min: 0.2, max: 0.9, step: 0.01, default: 0.55, showIf: { crossDark: true } },
     { key: 'crossAngleDeg', label: 'Vinkel på kryssende strøk (°)', type: 'range', min: 15, max: 90, step: 1, default: 55, showIf: { crossDark: true } },
     { key: 'outline', label: 'Tegn omriss rundt motivet', type: 'checkbox', default: true },
+    { key: 'outlineSpots', label: 'Tegn omriss rundt små, mørke felt', type: 'checkbox', default: true },
+    ...lines.slice(hand),
   ],
 };
 
