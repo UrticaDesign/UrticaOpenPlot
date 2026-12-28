@@ -6,10 +6,11 @@
 // bort ved at motivet må ha en kjerne som tåler å krympes. Lyse deler av motivet som ligner papiret, tas med til slutt
 // (sealShadedRooms og keepPaleParts). Ren JS, ingen DOM.
 
-const WORK_SIDE = 480; // arbeidsstørrelse: lengste side i piksler
+import { gaussianBlur } from './imageFilters.js';
+
+const WORK_SIDE = 640; // arbeidsstørrelse: lengste side i piksler
 const T_MIN = 6; // laveste og høyeste terskel for fargeavstand (CIELAB)
 const T_MAX = 30;
-const HELD = 0.4; // så stor del av kanten til en blek flate må ligge mot motivet
 
 const lin = new Float32Array(256);
 for (let i = 0; i < 256; i++) {
@@ -181,27 +182,32 @@ function borderIndexes(w, h, ring) {
 }
 
 /**
- * Papirets farge som en jevn flate over arket (andregrads i x og y), så gulnede kanter og skjevt lys følger med, men
+ * Papirets farge som en jevn flate over arket (et polynom i x og y av gitt grad), så gulnede kanter og skjevt lys følger med, men
  * ikke motivet. Tilpasses med minste kvadrater til pikslene i use. Gir null når pikslene er for få.
  */
-function paperSurface(planes, use, w, h) {
-  const N = 6;
-  const basis = (x, y) => [1, x, y, x * x, x * y, y * y];
+function paperSurface(planes, use, w, h, degree = 2) {
+  const N = ((degree + 1) * (degree + 2)) / 2;
+  const b = new Float64Array(N);
+  const basis = (x, y) => {
+    let k = 0;
+    for (let i = 0, px = 1; i <= degree; i++, px *= x) for (let j = 0, v = px; j <= degree - i; j++, v *= y) b[k++] = v;
+  };
   const M = Array.from({ length: N }, () => new Float64Array(N + planes.length));
   let count = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  const step = degree > 2 ? 3 : 1; // den finere flaten tilpasses til hver tredje piksel, det er mer enn nok
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
       const i = y * w + x;
       if (!use[i]) continue;
       count++;
-      const b = basis((2 * x) / w - 1, (2 * y) / h - 1);
+      basis((2 * x) / w - 1, (2 * y) / h - 1);
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) M[r][c] += b[r] * b[c];
         for (let c = 0; c < planes.length; c++) M[r][N + c] += b[r] * planes[c][i];
       }
     }
   }
-  if (count < 200) return null;
+  if (count < (step > 1 ? 40 : 200)) return null;
   for (let c = 0; c < N; c++) M[c][c] += count * 1e-4; // holder løsningen rolig
   for (let c = 0; c < N; c++) {
     let top = c;
@@ -214,12 +220,13 @@ function paperSurface(planes, use, w, h) {
     }
   }
   return planes.map((_, p) => {
+    const weight = M.map((row, r) => row[N + p] / row[r]);
     const out = new Float32Array(w * h);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const b = basis((2 * x) / w - 1, (2 * y) / h - 1);
+        basis((2 * x) / w - 1, (2 * y) / h - 1);
         let v = 0;
-        for (let r = 0; r < N; r++) v += b[r] * (M[r][N + p] / M[r][r]);
+        for (let r = 0; r < N; r++) v += b[r] * weight[r];
         out[y * w + x] = v;
       }
     }
@@ -271,39 +278,144 @@ function outsideOf(subject, w, h) {
   return flood(w, h, borderIndexes(w, h, 1), open);
 }
 
+const mix = (a, b, c, t) => (t < 0.5 ? a + (b - a) * t * 2 : b + (c - b) * (t - 0.5) * 2);
+
 /**
- * Bleke deler av motivet (en lys fiskebuk, en murvegg) skiller seg litt fra papiret, men mindre enn terskelen for
- * motivet. wide er bakgrunnen slik den blir med en terskel rett over papirets eget korn. Det som skiller den fra
- * outside, tas med i motivet når det er en flate, ikke bare en tynn rand, og en god del av kanten ligger mot motivet.
- * Flekker i papiret har mest fri kant, og rent papir mellom to armer har ingen tone. Begge er fortsatt bakgrunn.
- * Gir ny outside.
+ * Bleke deler av motivet (en lys fiskebuk, en gjennomsiktig finne, en murvegg) er nesten like papiret i hver piksel.
+ * To spor avslører dem likevel: et svakt fargeskjær, som blir tydelig når kornet glattes ut, og tynne, svake streker
+ * (omriss, skjell, finnestråler). Det som har skjær eller ligger innenfor slike streker, og som henger på motivet,
+ * tas med. Flekker i papiret og skygger på bakken har verken strek eller motiv rundt mesteparten av kanten, og regnes
+ * som bakgrunn. keep (0–1) sier hvor lite som skal til. Gir ny outside.
  */
-function keepPaleParts(outside, wide, d, pale, w, h) {
+function keepPaleParts(outside, planes, bg, d, low, dark, keep, w, h) {
   const n = w * h;
+  const side = Math.max(w, h);
+  // Bare papir og bleke deler måles, så mørke streker ikke smitter over på papiret ved siden av
+  const strong = new Uint8Array(n);
+  for (let i = 0; i < n; i++) strong[i] = !outside[i] || d[i] >= low ? 1 : 0;
+  const near = morph(strong, w, h, 2, true);
+  const m = new Float32Array(n);
+  for (let i = 0; i < n; i++) m[i] = near[i] ? 0 : 1;
+  const diffs = planes.map((p, c) => p.map((v, i) => v - bg[c][i]));
+  const smooth = (src, sigma) => {
+    const top = gaussianBlur(src.map((v, i) => v * m[i]), w, h, sigma);
+    const under = gaussianBlur(m, w, h, sigma);
+    return top.map((v, i) => (under[i] > 0.05 ? v / under[i] : 0));
+  };
+  const paper = [];
+  for (let i = 0; i < n; i++) if (m[i]) paper.push(i);
+  if (paper.length < 200) return outside;
+  const typical = (map) => median(paper.map((i) => map[i]));
+
+  // Fargeskjæret, målt mot en finere papirflate: den tilpasses fra kanten og innover til det som virkelig er papir
+  const soft = diffs.map((p) => smooth(p, side * 0.0035));
+  const tint = new Float32Array(n);
+  const off = (sheet) => {
+    const [p, q, r] = soft;
+    for (let i = 0; i < n; i++) {
+      const [a, b, c] = sheet ? [sheet[0][i], sheet[1][i], sheet[2][i]] : [0, 0, 0];
+      tint[i] = Math.sqrt((p[i] - a) ** 2 + (q[i] - b) ** 2 + (r[i] - c) ** 2);
+    }
+  };
+  off(null);
+  const ring = Math.max(2, Math.round(Math.min(w, h) * 0.03));
+  let use = new Uint8Array(n);
+  for (const i of borderIndexes(w, h, ring)) if (m[i] && tint[i] < low) use[i] = 1;
+  for (let round = 0; round < 8; round++) {
+    const sheet = paperSurface(soft, use, w, h, 4);
+    if (!sheet) break;
+    off(sheet);
+    const limit = Math.max(1, 2.5 * median(paper.filter((i) => use[i]).map((i) => tint[i])));
+    use = new Uint8Array(n);
+    for (const i of paper) if (tint[i] < limit) use[i] = 1;
+  }
+  const tintT = Math.max(mix(3.5, 1.8, 1.1, keep), mix(6, 2.8, 2, keep) * typical(tint));
+
+  // Tynt, mørkt blekk som ikke henger på motivet, er tekst og rammer. En løs finne er en flate, og er ikke det
+  const ink = new Uint8Array(n);
+  for (let i = 0; i < n; i++) ink[i] = outside[i] && d[i] >= low ? 1 : 0;
+  const solid = morph(morph(ink, w, h, 2, false), w, h, 2, true);
+  const blots = components(ink, w, h);
+  const filled = new Uint32Array(blots.sizes.length);
+  const black = new Uint32Array(blots.sizes.length);
+  for (let i = 0; i < n; i++) {
+    const c = blots.label[i];
+    if (!c) continue;
+    if (solid[i]) filled[c]++;
+    if (d[i] >= dark) black[c]++;
+  }
+  for (let i = 0; i < n; i++) {
+    const c = blots.label[i];
+    if (c && (black[c] < blots.sizes[c] * 0.15 || filled[c] >= Math.max(n * 0.0004, blots.sizes[c] * 0.25))) ink[i] = 0;
+  }
+  const text = morph(ink, w, h, 2, true);
+
+  // Strekene: mørkere enn papiret like ved (lysere når bakgrunnen er mørk)
+  const sign = median(Float32Array.from(bg[0])) > 50 ? 1 : -1;
+  const fine = gaussianBlur(diffs[0], w, h, 0.7);
+  const wide = smooth(diffs[0], side * 0.0065);
+  const line = fine.map((v, i) => sign * (wide[i] - v));
+  const lineT = Math.max(mix(2.5, 1.5, 1, keep), mix(7, 4.5, 3.2, keep) * typical(line.map(Math.abs)));
+  const marks = new Uint8Array(n);
+  for (let i = 0; i < n; i++) marks[i] = outside[i] && !text[i] && line[i] >= lineT ? 1 : 0;
+  // Prikker og korn er ikke streker: nabopiksler samles, og bare det som er langt nok, blir med
+  const joined = morph(marks, w, h, 2, true);
+  const found = components(joined, w, h);
+  const box = found.sizes.map(() => [w, h, 0, 0]);
+  for (let i = 0; i < n; i++) {
+    const b = box[found.label[i]];
+    const x = i % w;
+    const y = (i - x) / w;
+    if (x < b[0]) b[0] = x;
+    if (y < b[1]) b[1] = y;
+    if (x > b[2]) b[2] = x;
+    if (y > b[3]) b[3] = y;
+  }
+  const long = box.map((b, c) => c > 0 && Math.hypot(b[2] - b[0], b[3] - b[1]) >= side * 0.05);
+  for (let i = 0; i < n; i++) joined[i] = long[found.label[i]] ? 1 : 0;
+  const gap = Math.max(1, Math.round(side * mix(0.002, 0.006, 0.014, keep)));
+  const lines = morph(morph(joined, w, h, gap, true), w, h, gap, false);
+
+  const wall = new Uint8Array(n);
+  const seeds = [];
+  for (let i = 0; i < n; i++) {
+    if (!outside[i]) seeds.push(i);
+    wall[i] = outside[i] && !text[i] && (d[i] >= low || lines[i] || (m[i] && tint[i] >= tintT)) ? 1 : 0;
+  }
+  // Randen rett ved motivet måles ikke, så den følger det den ligger inntil
+  const body = morph(wall, w, h, 3, true);
+  for (let i = 0; i < n; i++) body[i] = !outside[i] || wall[i] || (body[i] && near[i] && !text[i]) ? 1 : 0;
+  // Et omriss med små brudd regnes som tett
+  const reach = outsideOf(flood(w, h, seeds, body), w, h);
+  const tight = Math.max(1, Math.round(side * mix(0.002, 0.006, 0.014, keep)));
+  const beyond = morph(flood(w, h, borderIndexes(w, h, 1), morph(reach, w, h, tight, false, 1)), w, h, tight, true);
+
   const extra = new Uint8Array(n);
-  for (let i = 0; i < n; i++) extra[i] = outside[i] && !wide[i] ? 1 : 0;
-  const r = Math.max(1, Math.round(Math.max(w, h) * 0.004));
+  for (let i = 0; i < n; i++) extra[i] = outside[i] && !beyond[i] ? 1 : 0;
+  const r = Math.max(1, Math.round(side * 0.003));
   const area = morph(morph(extra, w, h, r, false), w, h, r + 1, true);
   for (let i = 0; i < n; i++) area[i] &= extra[i];
   const { label, sizes } = components(area, w, h);
+  const inked = morph(lines, w, h, 2, true);
   const held = new Uint32Array(sizes.length);
   const free = new Uint32Array(sizes.length);
   const toned = new Uint32Array(sizes.length);
   for (let i = 0; i < n; i++) {
     const c = label[i];
     if (!c) continue;
-    if (d[i] >= pale) toned[c]++;
+    if (tint[i] >= tintT * 0.7 || lines[i] || d[i] >= low) toned[c]++;
     const x = i % w;
     for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
       if (j < 0 || j >= n) free[c]++;
       else if (!outside[j]) held[c]++;
-      else if (!label[j]) free[c]++;
+      else if (!label[j]) inked[i] ? held[c]++ : free[c]++;
     }
   }
+  const share = mix(0.8, 0.66, 0.35, keep);
   const open = outside.slice();
   for (let i = 0; i < n; i++) {
     const c = label[i];
-    if (c && toned[c] >= sizes[c] * 0.1 && held[c] >= HELD * (held[c] + free[c])) open[i] = 0;
+    if (c && sizes[c] >= n * 0.001 && toned[c] >= sizes[c] * 0.3 && held[c] >= share * (held[c] + free[c])) open[i] = 0;
   }
   return flood(w, h, borderIndexes(w, h, 1), open);
 }
@@ -311,10 +423,11 @@ function keepPaleParts(outside, wide, d, pale, w, h) {
 /**
  * Finner bakgrunnen i et bilde med rolig, jevn bakgrunn.
  * @param {{data:Uint8ClampedArray,width:number,height:number}} image  RGBA
+ * @param {number} keep  0–1: hvor mye av de lyse, papirlike partiene som blir med i motivet
  * @returns {{ ok:boolean, reason?:'busy'|'empty'|'nothing', data?:Uint8Array, removedShare?:number }}
  *   data: maske i bildets egne piksler, 1 = bakgrunn (skal viskes bort)
  */
-export function findBackground(image) {
+export function findBackground(image, keep = 0.5) {
   const { data, width: W, height: H } = image;
   const k = Math.min(1, WORK_SIDE / Math.max(W, H));
   const w = Math.max(8, Math.round(W * k));
@@ -365,6 +478,7 @@ export function findBackground(image) {
   const { label, sizes } = components(core, w, h);
   const biggest = Math.max(...sizes);
   let outside;
+  const faint = new Uint8Array(n); // bleke deler som er tatt med
   if (biggest < n * 0.002) {
     // Bare tynne streker (en strektegning): alt som ikke er bakgrunn, beholdes
     outside = outsideOf(fg, w, h);
@@ -376,9 +490,9 @@ export function findBackground(image) {
     const low = Math.max(T_MIN * 0.5, T * 0.4);
     outside = grown(low);
     sealShadedRooms(outside, d, low, w, h, edge);
-    // Papirets eget korn. Det som er mer enn dette fra papiret, kan være en blek del av motivet
-    const pale = Math.max(T_MIN * 0.5, 2.8 * median(d.filter((_, i) => outside[i])));
-    if (pale < low) outside = keepPaleParts(outside, grown(pale), d, pale, w, h);
+    const firm = outside;
+    outside = keepPaleParts(firm, planes, [bgL, bgA, bgB], d, low, T * 0.8, keep, w, h);
+    for (let i = 0; i < n; i++) faint[i] = firm[i] && !outside[i] ? 1 : 0;
   }
 
   let removed = 0;
@@ -399,7 +513,7 @@ export function findBackground(image) {
       const wi = wy * w + Math.min(w - 1, Math.floor((x * w) / W));
       let v = 0;
       if (sureOut[wi]) v = 1;
-      else if (sureIn[wi]) {
+      else if (sureIn[wi] && !faint[wi]) {
         const p = (y * W + x) * 4;
         labOf(lin[data[p]], lin[data[p + 1]], lin[data[p + 2]], tmp, 0);
         v = Math.hypot(tmp[0] - bgL[wi], tmp[1] - bgA[wi], tmp[2] - bgB[wi]) < edgeT ? 1 : 0;

@@ -316,7 +316,7 @@ Unter den Bildern erscheint ein Ausschnitt in voller Größe, vorher und nachher
 
 Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gjenopprett]] malt es zurück. [[⤡ Krymp til det som er igjen]] schneidet das Bild auf das Motiv zu. Drücke auf [[✓ Ferdig]], wenn du fertig bist. Die Zeichnung wird aus dem radierten Bild neu berechnet.
 
-[[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Das Bild bleibt auf dem Gerät.
+[[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Fehlt etwas Helles vom Motiv, ziehe [[Behold lyse partier]] nach rechts. Ist zu viel Hintergrund übrig, ziehe nach links. Das Bild bleibt auf dem Gerät.
 
 Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild.
 

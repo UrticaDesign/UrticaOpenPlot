@@ -9419,4 +9419,6 @@ export const DE = [
   "Alles steht wieder auf Anfang. Rückgängig holt es zurück.",
   "Die Form ist entfernt. Rückgängig holt sie zurück.",
   "Form:",
+  "Helle Bereiche behalten",
+  "Wie viel von den hellen Bereichen des Motivs stehen bleibt. Ziehe nach rechts, wenn etwas vom Motiv fehlt, und nach links, wenn zu viel Hintergrund übrig ist.",
 ];

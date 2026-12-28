@@ -9419,4 +9419,6 @@ export const SV = [
   "Allt är återställt till början. Ångra hämtar tillbaka det.",
   "Formen är borttagen. Ångra hämtar tillbaka den.",
   "Form:",
+  "Behåll ljusa partier",
+  "Hur mycket av de ljusa partierna i motivet som blir kvar. Dra åt höger om något av motivet är borta, och åt vänster om för mycket av bakgrunden är kvar.",
 ];

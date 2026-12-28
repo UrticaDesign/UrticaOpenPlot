@@ -9420,4 +9420,6 @@ export const KEYS = [
   "Alt er satt tilbake til start. Angre henter det tilbake.",
   "Formen er tatt bort. Angre henter den tilbake.",
   "Form:",
+  "Behold lyse partier",
+  "Hvor mye av de lyse partiene i motivet som blir stående. Dra mot høyre hvis noe av motivet er borte, og mot venstre hvis for mye av bakgrunnen er igjen.",
 ];

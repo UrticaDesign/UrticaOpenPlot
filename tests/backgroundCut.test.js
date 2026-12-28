@@ -99,3 +99,25 @@ test('en blek buk under en mørk rygg blir med, men papiret mellom to armer gjø
   assert.equal(arms.ok, true);
   assert.equal(at(arms.data, W, 200, 150), 1, 'papiret innenfor armene er bakgrunn');
 });
+
+test('en buk i papirets farge blir med når den har et svakt omriss, og «Behold lyse partier» styrer hvor lett', () => {
+  const [W, H] = [600, 420];
+  const paper = [240, 228, 205];
+  const oval = (x, y, k) => ((x - 300) / (220 * k)) ** 2 + ((y - 190) / (110 * k)) ** 2 <= 1;
+  const img = picture(W, H, paper, (x, y) => {
+    if (!oval(x, y, 1)) return null;
+    if (y < 190) return [70, 100, 130];
+    return oval(x, y, 0.985) ? paper : [222, 210, 187]; // buken er papir, omrisset er en svak strek
+  });
+  const lost = (keep) => {
+    const r = findBackground(img, keep);
+    assert.equal(r.ok, true);
+    assert.equal(at(r.data, W, 20, 20), 1, 'papiret rundt er bakgrunn');
+    let gone = 0, all = 0;
+    for (let y = 200; y < 290; y++) for (let x = 0; x < W; x++) if (oval(x, y, 0.95)) all++, (gone += at(r.data, W, x, y));
+    return gone / all;
+  };
+  const [little, normal, much] = [0, 0.5, 1].map(lost);
+  assert.ok(much < 0.02, `mye: ${much}`);
+  assert.ok(little >= normal && normal >= much, `${little} ${normal} ${much}`);
+});

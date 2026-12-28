@@ -9419,4 +9419,6 @@ export const EN = [
   "Everything is back to the start. Undo brings it back.",
   "The shape has been removed. Undo brings it back.",
   "Shape:",
+  "Keep light areas",
+  "How much of the light areas in the subject is kept. Drag right if part of the subject is missing, and left if too much of the background remains.",
 ];

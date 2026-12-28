@@ -9419,4 +9419,6 @@ export const DA = [
   "Alt er sat tilbage til start. Fortryd henter det tilbage.",
   "Formen er fjernet. Fortryd henter den tilbage.",
   "Form:",
+  "Behold lyse partier",
+  "Hvor meget af de lyse partier i motivet der bliver stående. Træk mod højre, hvis noget af motivet er væk, og mod venstre, hvis der er for meget baggrund tilbage.",
 ];
