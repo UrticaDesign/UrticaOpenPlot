@@ -82,7 +82,7 @@ Bildene og innstillingene dine blir på din egen maskin; de sendes ikke til noen
 ## Bruk uten nett (offline-versjon)
 
 Hele programmet finnes i én fil: [`offline/urtica-openplot.html`](offline/urtica-openplot.html)
-(omtrent 5 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
+(omtrent 9 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
 
 Med ikon på skrivebordet: last ned [`offline/urtica-openplot-offline.zip`](offline/urtica-openplot-offline.zip),
 pakk den ut og kjør installasjonsfilen for maskinen din (`installer-windows.bat`, `installer-mac.command`
@@ -223,6 +223,14 @@ node tools/build-wiki.mjs ../wiki
 ```bash
 npm install --no-save esbuild
 ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs
+```
+
+Filen bygges slank: programkoden ligger der én gang, pakket uten tap, og pakkes ut når filen åpnes.
+Den gamle, fulle byggemåten er beholdt. Legg til `--full` for å gå tilbake til den, og `--out=<mappe>` for å
+skrive til en annen mappe enn `offline/`:
+
+```bash
+ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs --full
 ```
 
 ## English summary
