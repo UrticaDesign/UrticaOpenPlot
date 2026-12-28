@@ -342,6 +342,7 @@ function evenRoutes(nodes, edges, gaps, passes) {
   if (odd) {
     const list = edges.concat([...meet]);
     for (const g of needed) if (!meet.has(g)) list.push(g, g);
+    if (passes === 1) return smoothRoutes(nodes, list);
     once = net(list);
     const plain = once.adj.map((l) => l.length % 2 === 1);
     for (const members of components(once.edges, once.adj)) {
@@ -389,6 +390,99 @@ function evenRoutes(nodes, edges, gaps, passes) {
     }
     for (const l of lines) out.push(l);
   }
+  return out;
+}
+
+/**
+ * Hver strek én gang, med færrest mulig løft og så rett fram som mulig. I hvert knutepunkt fortsetter pennen i den
+ * linjen som svinger minst, så et omriss tegnes helt selv om skraveringen møter det. Det blir igjen én løs ende der
+ * antallet er odde, og det er færrest mulig. Lukkede ringer flettes inn i en linje de berører, for da spares et løft.
+ */
+function smoothRoutes(nodes, edges) {
+  // Hver kant har to ender: 2i i knutepunktet a og 2i + 1 i b
+  const at = nodes.map(() => []);
+  edges.forEach((e, i) => { at[e.a].push(2 * i); at[e.b].push(2 * i + 1); });
+  const nodeOf = (h) => (h % 2 ? edges[h >> 1].b : edges[h >> 1].a);
+  const heading = (h) => {
+    const { pts } = edges[h >> 1];
+    const n = pts.length;
+    const p = pts[h % 2 ? n - 1 : 0];
+    let q = p;
+    for (let i = 1; i < n && D(p, q) < 0.05; i++) q = pts[h % 2 ? n - 1 - i : i];
+    const L = D(p, q) || 1;
+    return [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+  };
+  const mate = new Int32Array(edges.length * 2).fill(-1);
+  for (const ends of at) {
+    if (ends.length < 2) continue;
+    if (ends.length === 2) { mate[ends[0]] = ends[1]; mate[ends[1]] = ends[0]; continue; }
+    const dirs = ends.map(heading);
+    if (ends.length > 200) {
+      // Stråler fra ett punkt: hver av dem fortsetter i den som ligger rett overfor
+      const round = ends.map((h, i) => [Math.atan2(dirs[i][1], dirs[i][0]), h]).sort((p, q) => p[0] - q[0]);
+      const half = round.length >> 1;
+      for (let i = 0; i < half; i++) { const p = round[i][1], q = round[i + half][1]; mate[p] = q; mate[q] = p; }
+      continue;
+    }
+    const pairs = [];
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++) pairs.push([dirs[i][0] * dirs[j][0] + dirs[i][1] * dirs[j][1], ends[i], ends[j]]);
+    pairs.sort((p, q) => p[0] - q[0]);
+    for (const [, p, q] of pairs) if (mate[p] < 0 && mate[q] < 0) { mate[p] = q; mate[q] = p; }
+  }
+
+  // Linjene som blir av det: først de åpne, fra en løs ende, og så ringene
+  const used = new Uint8Array(edges.length);
+  const follow = (h) => {
+    const steps = [];
+    while (h >= 0 && !used[h >> 1]) {
+      used[h >> 1] = 1;
+      steps.push({ e: h >> 1, forward: h % 2 === 0 });
+      h = mate[h ^ 1];
+    }
+    return steps;
+  };
+  const open = [], rings = [];
+  for (let h = 0; h < mate.length; h++) if (mate[h] < 0 && !used[h >> 1]) open.push(follow(h));
+  for (let h = 0; h < mate.length; h += 2) if (!used[h >> 1]) rings.push(follow(h));
+
+  const from = (step) => nodeOf(step.forward ? 2 * step.e : 2 * step.e + 1);
+  const to = (step) => nodeOf(step.forward ? 2 * step.e + 1 : 2 * step.e);
+  const ringsAt = new Map();
+  rings.forEach((steps, r) => steps.forEach((step, i) => {
+    const v = from(step);
+    if (!ringsAt.has(v)) ringsAt.set(v, []);
+    ringsAt.get(v).push([r, i]);
+  }));
+  const taken = new Uint8Array(rings.length);
+  const weave = (steps) => {
+    const route = [];
+    const stack = [{ steps, i: 0 }];
+    let v = from(steps[0]);
+    while (stack.length) {
+      const near = ringsAt.get(v);
+      while (near?.length && taken[near[near.length - 1][0]]) near.pop();
+      if (near?.length) {
+        const [r, i] = near.pop();
+        taken[r] = 1;
+        stack.push({ steps: rings[r].slice(i).concat(rings[r].slice(0, i)), i: 0 });
+        continue;
+      }
+      const top = stack[stack.length - 1];
+      if (top.i >= top.steps.length) { stack.pop(); continue; }
+      const step = top.steps[top.i++];
+      route.push(step);
+      v = to(step);
+    }
+    return route;
+  };
+  const out = [];
+  for (const steps of open) out.push(...strokes(weave(steps), edges));
+  rings.forEach((steps, r) => {
+    if (taken[r]) return;
+    taken[r] = 1;
+    out.push(...strokes(weave(steps), edges));
+  });
   return out;
 }
 

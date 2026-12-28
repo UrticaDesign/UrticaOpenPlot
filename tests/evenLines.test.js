@@ -49,6 +49,19 @@ test('kjente figurer: to ganger gir én linje uten løft, og tre ganger like man
   assert.equal(evenRouter([[[0, 0], [9, 0]], [[0, 1], [9, 1]]])(2).length, 2, 'det som ikke berører noe, bindes ikke sammen');
 });
 
+test('én gang: et omriss tegnes helt, også der skraveringen møter det', () => {
+  const ring = Array.from({ length: 73 }, (_, i) => [50 * Math.cos((i % 72) * Math.PI / 36), 50 * Math.sin((i % 72) * Math.PI / 36)]);
+  const wave = Array.from({ length: 60 }, (_, i) => [i * 2, 80 + 4 * Math.sin(i / 6)]);
+  const hatch = Array.from({ length: 29 }, (_, i) => [wave[i * 2 + 1], [wave[i * 2 + 1][0] + 3, 95]]);
+  const spokes = Array.from({ length: 12 }, (_, i) => [ring[i * 6], [ring[i * 6][0] * 1.2, ring[i * 6][1] * 1.2]]);
+  const out = evenRouter([wave, ...hatch, ring, ...spokes])(1);
+  assert.equal(out.length, 1 + 29 + 12, 'ringen tegnes sammen med en av strekene som berører den');
+  assert.ok(out.some((l) => Math.abs(polylineLength(l) - polylineLength(wave)) < 0.01), 'bølgen er hel');
+  assert.ok(out.some((l) => polylineLength(l) > polylineLength(ring)), 'ringen er hel');
+  const rays = Array.from({ length: 500 }, (_, i) => [[0, 0], [9 * Math.cos(i / 80), 9 * Math.sin(i / 80)]]);
+  assert.equal(evenRouter(rays)(1).length, 250, 'stråler fra ett punkt');
+});
+
 test('tilfeldige streker: ingen forsvinner, ingen kommer til, og en runde gir aldri flere løft enn før', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const rng = createRng(seed);
