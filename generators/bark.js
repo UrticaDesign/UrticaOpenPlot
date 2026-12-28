@@ -2,6 +2,7 @@
 // Bark fra ulike trær: ribber, plater, flak og korkporer, tegnet etter art eller lest fra et foto.
 
 import { BARKS, bark } from '../core/bark.js';
+import { withLatin } from '../core/latinNames.js';
 import { isLit, lightFields } from '../core/light.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
@@ -37,7 +38,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Barken kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Slags tre', type: 'select', options: [...BARKS, 'mixed'], labels: LABELS, default: 'oak', showIf: isShaped, help: 'Stammen vokser utover, så den gamle barken må sprekke. Hvordan den sprekker, er ulikt fra art til art. Mål og antall er anslag.' },
+    { key: 'species', label: 'Slags tre', type: 'select', options: [...BARKS, 'mixed'], labels: withLatin('bark', LABELS), default: 'oak', showIf: isShaped, help: 'Stammen vokser utover, så den gamle barken må sprekke. Hvordan den sprekker, er ulikt fra art til art. Mål og antall er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare de store sprekkene', 2: 'Nivå 2: også skygge og flere lag', 3: 'Nivå 3: også riller og små merker', 4: 'Nivå 4: tette riller og skygge' }, default: '3', noRandom: true,

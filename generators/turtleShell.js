@@ -2,6 +2,7 @@
 // Skilpaddeskall fra navngitte arter, sett ovenfra, ett eller flere på arket.
 
 import { gridSpots } from '../core/gridSpots.js';
+import { withLatin } from '../core/latinNames.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { isLit, lightFields } from '../core/light.js';
 import { createNoise } from '../core/noise.js';
@@ -30,7 +31,7 @@ export const meta = {
     { name: 'Bare vekstringer', params: { marks: false, ringMm: 1.1 } },
   ],
   params: [
-    { key: 'species', label: 'Art', type: 'select', options: [...TURTLE_KINDS, 'mixed'], labels: LABELS, default: 'hermann', onPick: { mixed: { count: { min: 4 } } }, help: 'Antallet plater og formen følger beskrivelser av arten. Målene er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: [...TURTLE_KINDS, 'mixed'], labels: withLatin('turtleShell', LABELS), default: 'hermann', onPick: { mixed: { count: { min: 4 } } }, help: 'Antallet plater og formen følger beskrivelser av arten. Målene er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare platene', 2: 'Nivå 2: også mønster og noen vekstringer', 3: 'Nivå 3: alle vekstringene', 4: 'Nivå 4: tettere ringer og streker' }, default: '3', noRandom: true,

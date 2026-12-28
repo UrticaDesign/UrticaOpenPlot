@@ -1,6 +1,7 @@
 // generators/succulents.js
 // Sukkulenter og kaktus: bladrosetter, ribbekaktus, vortekaktus, fikenkaktus og saguaro, tegnet eller lest fra et foto.
 
+import { withLatin } from '../core/latinNames.js';
 import { isLit, lightFields } from '../core/light.js';
 import { motifSpots, placeMotif } from '../core/motifs.js';
 import { fillFields, isDrawn, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
@@ -38,7 +39,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Planten kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Slags plante', type: 'select', options: [...SUCCULENTS, 'mixed'], labels: LABELS, default: 'echeveria', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'I rosettene står hvert nytt blad 137,5° fra det forrige. Tønnekaktus har oftest 8 eller 13 ribber. Resten av formen er anslag.' },
+    { key: 'species', label: 'Slags plante', type: 'select', options: [...SUCCULENTS, 'mixed'], labels: withLatin('succulents', LABELS), default: 'echeveria', onPick: { mixed: { count: { min: 9 } } }, showIf: isShaped, help: 'I rosettene står hvert nytt blad 137,5° fra det forrige. Tønnekaktus har oftest 8 eller 13 ribber. Resten av formen er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare omrissene', 2: 'Nivå 2: også ribber og noen torner', 3: 'Nivå 3: alle torner og kanter', 4: 'Nivå 4: også fine streker på bladene' }, default: '3', noRandom: true,
