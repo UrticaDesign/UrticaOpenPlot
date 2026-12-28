@@ -10093,4 +10093,5 @@ export const KEYS = [
 "Ugle og spett",
 "Kråkefugler og duer",
 "Småfugler",
+"Tegningen kunne ikke hentes. Sjekk nettforbindelsen. Den hentes igjen når nettet er tilbake, eller når noe velges på nytt.",
 ];

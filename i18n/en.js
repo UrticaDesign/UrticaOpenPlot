@@ -10092,4 +10092,5 @@ export const EN = [
 "Owl and woodpecker",
 "Crows and doves",
 "Small birds",
+"The drawing could not be fetched. Check your internet connection. It is fetched again when you are back online, or when you choose something again.",
 ];

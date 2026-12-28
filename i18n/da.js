@@ -10092,4 +10092,5 @@ export const DA = [
 "Ugle og spætte",
 "Kragefugle og duer",
 "Småfugle",
+"Tegningen kunne ikke hentes. Tjek netforbindelsen. Den hentes igen, når nettet er tilbage, eller når noget vælges på ny.",
 ];

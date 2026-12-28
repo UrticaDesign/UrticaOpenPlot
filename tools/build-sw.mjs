@@ -26,11 +26,18 @@ export const MAP_FILES = ${JSON.stringify(maps, null, 2).replace(/"/g, "'")};
 `;
 const checking = process.argv.includes('--check');
 if (!checking) fs.writeFileSync(path.join(root, MAP_FILES_JS), mapFilesJs);
+// Data for sporede tegninger (core/tracedData.js) hentes først når motivet velges. Hver fil lagres for seg, med en kode av
+// innholdet, så en ny utgave av programmet bare henter dem som er nye eller endret
+const tracedDirs = ['core/birds', 'core/plates'];
+const traced = Object.fromEntries(
+  tracedDirs.flatMap((d) => fs.readdirSync(path.join(root, d)).sort().map((f) => `${d}/${f}`)).map((f) => [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 12)])
+);
 const files = [...include];
 const walk = (d) => {
   for (const name of fs.readdirSync(path.join(root, d)).sort()) {
     const rel = `${d}/${name}`;
     const st = fs.statSync(path.join(root, rel));
+    if (tracedDirs.includes(rel)) continue;
     if (st.isDirectory()) walk(rel);
     else if (/\.(js|mjs|json|png|jpg|webp|ico|txt)$/.test(name)) files.push(rel);
   }
@@ -42,7 +49,7 @@ const guideVersion = guideHash.digest('hex').slice(0, 12);
 const VERSION_JS = 'core/version.js';
 const hash = crypto.createHash('sha256');
 for (const f of files) if (f !== VERSION_JS) hash.update(f).update(fs.readFileSync(path.join(root, f)));
-hash.update(guideVersion);
+hash.update(guideVersion).update(JSON.stringify(traced));
 const version = hash.digest('hex').slice(0, 12);
 // Datoen for utgaven beholdes så lenge innholdet er det samme, ellers settes den til nå
 let built = new Date().toISOString().slice(0, 16) + 'Z';
@@ -72,6 +79,36 @@ const GUIDES = ${JSON.stringify(guides, null, 0).replace(/","/g, '",\n  "')};
 const FILES = ${JSON.stringify(['./', ...files], null, 0).replace(/","/g, '",\n  "')};
 // Kartfilene med kode av innholdet: de lagres når et område brukes, og bare så lenge innholdet er det samme
 const MAPS = ${JSON.stringify(maps, null, 0).replace(/","/g, '",\n  "')};
+// Strekene i de sporede tegningene, også med kode av innholdet. De har sitt eget lager, som følger med til neste utgave
+const TRACED_CACHE = 'urtica-openplot-traced';
+const TRACED = ${JSON.stringify(traced, null, 0).replace(/","/g, '",\n  "')};
+const tracedName = (url) => {
+  const f = new URL(url).href.slice(self.registration.scope.length).split('?')[0];
+  return new URL(url).href.startsWith(self.registration.scope) && Object.hasOwn(TRACED, f) ? f : null;
+};
+const tracedKey = (f) => f + '?v=' + TRACED[f];
+/** Henter en datafil fra nettet og lagrer den når innholdet er det denne utgaven venter. */
+async function fetchTraced(f) {
+  const res = await fetch(tracedKey(f));
+  if (res.ok && (await codeOf(res.clone())) === TRACED[f]) await (await caches.open(TRACED_CACHE)).put(tracedKey(f), res.clone());
+  return res;
+}
+/** Lagrer alle datafilene for bruk uten nett, noen få om gangen, så resten av siden ikke må vente på dem. */
+async function storeTraced() {
+  const c = await caches.open(TRACED_CACHE);
+  const missing = [];
+  for (const f of Object.keys(TRACED)) if (!(await c.match(tracedKey(f)))) missing.push(f);
+  const next = async () => {
+    for (let f = missing.shift(); f; f = missing.shift()) await fetchTraced(f).catch(() => {}); // hentes ellers når den trengs
+  };
+  await Promise.all([next(), next(), next()]);
+}
+/** Sletter datafiler som er tatt ut eller endret. */
+async function tidyTraced() {
+  const c = await caches.open(TRACED_CACHE);
+  const keep = new Set(Object.keys(TRACED).map((f) => new URL(tracedKey(f), self.registration.scope).href));
+  for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
+}
 const mapName = (url) => /\\/assets\\/maps\\/([^/]+)$/.exec(new URL(url).pathname)?.[1];
 async function codeOf(res) {
   const sum = await crypto.subtle.digest('SHA-256', await res.arrayBuffer());
@@ -121,6 +158,7 @@ self.addEventListener('install', (e) => {
           }
         })
       );
+      await storeTraced();
       await self.skipWaiting();
     })()
   );
@@ -129,8 +167,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k.startsWith('urtica-openplot-') && k !== CACHE && k !== RUNTIME && k !== GUIDE) await caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith('urtica-openplot-') && k !== CACHE && k !== RUNTIME && k !== GUIDE && k !== TRACED_CACHE) await caches.delete(k);
       await tidyData().catch(() => {});
+      await tidyTraced().catch(() => {});
       await self.clients.claim();
     })()
   );
@@ -156,6 +195,8 @@ self.addEventListener('fetch', (e) => {
       const map = mapName(req.url);
       const hit = (await (await caches.open(CACHE)).match(req, opts)) || (await (await caches.open(GUIDE)).match(req)) || (map && (await data.match(req)));
       if (hit) return hit;
+      const strokes = tracedName(req.url);
+      if (strokes) return (await (await caches.open(TRACED_CACHE)).match(tracedKey(strokes))) || fetchTraced(strokes);
       try {
         const res = await fetch(req);
         // Kartdata og andre filer som hentes ved bruk, lagres også, så de virker uten nett neste gang.

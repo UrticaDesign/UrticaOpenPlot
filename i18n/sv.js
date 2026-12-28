@@ -10092,4 +10092,5 @@ export const SV = [
 "Uggla och hackspett",
 "Kråkfåglar och duvor",
 "Småfåglar",
+"Teckningen kunde inte hämtas. Kontrollera nätanslutningen. Den hämtas igen när nätet är tillbaka, eller när något väljs på nytt.",
 ];

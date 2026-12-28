@@ -10092,4 +10092,5 @@ export const DE = [
 "Eule und Specht",
 "Rabenvögel und Tauben",
 "Kleinvögel",
+"Die Zeichnung konnte nicht geladen werden. Prüfe die Internetverbindung. Sie wird erneut geladen, wenn das Netz wieder da ist oder wenn etwas neu gewählt wird.",
 ];

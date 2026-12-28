@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import './tracedAll.js';
 import { BIRD_KINDS, birdPlate } from '../core/birdPlates.js';
 import { birdImage, generate, meta } from '../generators/birds.js';
 
