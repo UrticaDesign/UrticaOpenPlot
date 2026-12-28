@@ -10168,4 +10168,8 @@ export const EN = [
 "Same book, plate #: rowan (fig. #, Sorbus aucuparia).",
 "GBIF: today's Latin names and the names in the five languages. Betula verrucosa is today regarded as Betula pendula, and Quercus pedunculata Ehrh. as Quercus robur.",
 "Tree leaves: real leaves traced from prints, and computed leaves that can be shaped. Can also be drawn from a photo.",
+"Lime: real leaf, traced from a print",
+"Elm: real leaf, traced from a print",
+"Same book, plate #: elm (fig. #). Pokorny places all the elms under “Ulmus campestris”; the figure shows the rough-leaved form, here regarded as wych elm (Ulmus glabra). This is our own reading.",
+"Same book, plate #: lime (fig. #, “Tilia parvifolia”, today Tilia cordata).",
 ];

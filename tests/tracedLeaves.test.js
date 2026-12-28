@@ -15,7 +15,7 @@ const total = (list) => list.reduce((s, pl) => s + length(pl), 0);
 const box = { x: 10, y: 10, w: 190, h: 277 };
 
 test('sporede blader: hvert blad har omriss, nerver i fire ranger og et latinsk navn', () => {
-  assert.ok(TRACED_LEAF_KINDS.length >= 12);
+  assert.ok(TRACED_LEAF_KINDS.length >= 14);
   for (const [id, d] of Object.entries(TRACED_LEAVES)) {
     assert.ok(isTracedLeaf(id) && id.startsWith('traced'), id);
     assert.ok(d.rim.length >= 1 && d.rim[0].length > 200, `${id}: omriss`);
@@ -92,5 +92,5 @@ test('sporede blader: «Blader» tegner et sporet blad fra start, i lag for omri
 test('sporede blader: kilden står med lenke til boken og til siden hvert blad er hentet fra', () => {
   const text = JSON.stringify(ALGO_CREDITS.leafVeins);
   assert.ok(text.includes('Pokorny') && text.includes('osterreichsholz00poko'));
-  for (const leaf of [575, 577, 581, 583, 589, 611, 617, 633, 663, 667, 689]) assert.ok(text.includes(`/page/n${leaf - 1}/`), `blad ${leaf}`);
+  for (const leaf of [575, 577, 581, 583, 589, 591, 611, 653, 617, 633, 663, 667, 689]) assert.ok(text.includes(`/page/n${leaf - 1}/`), `blad ${leaf}`);
 });

@@ -865,7 +865,7 @@ export const DICE_RECIPES = {
     { species: of('hairs', 'hairTip'), detail: '3' },
   ] },
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
-    { species: of('tracedBirch', 'tracedDownyBirch', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen'), detail: of('2', '3'), tracedTurnDeg: [-15, 15] },
+    { species: of('tracedBirch', 'tracedDownyBirch', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm'), detail: of('2', '3'), tracedTurnDeg: [-15, 15] },
     { species: of('tracedOak', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut'), detail: of('2', '3'), tracedTurnDeg: [-12, 12] },
     { species: of('tracedBirch', 'tracedOak', 'tracedMaple', 'tracedAspen'), detail: '4' },
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },

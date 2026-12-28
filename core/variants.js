@@ -79,7 +79,7 @@ export const VARIANT_GROUPS = {
     ['Lerk og seder', ['larch', 'japlarch', 'cedar']],
   ],
   leafVeins: [
-    ['Ekte blader, sporet fra avtrykk', ['tracedBirch', 'tracedDownyBirch', 'tracedOak', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut']],
+    ['Ekte blader, sporet fra avtrykk', ['tracedBirch', 'tracedDownyBirch', 'tracedOak', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut']],
     ['Hele og tannede blader', ['birch', 'beech', 'hazel', 'alder', 'lime', 'willow', 'aspen', 'elm']],
     ['Blader med fliker', ['oak', 'maple', 'ginkgo', 'monstera']],
     ['Blader delt i småblader', ['rowan', 'ash', 'chestnut']],

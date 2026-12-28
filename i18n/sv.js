@@ -10168,4 +10168,8 @@ export const SV = [
 "Samma bok, tavla #: rönn (fig. #, Sorbus aucuparia).",
 "GBIF: dagens latinska namn och namnen på de fem språken. Betula verrucosa räknas i dag som Betula pendula, och Quercus pedunculata Ehrh. som Quercus robur.",
 "Blad från träd: äkta blad spårade från avtryck, och beräknade blad som kan formas. Kan också ritas efter ett foto.",
+"Lind: äkta blad, spårat från ett avtryck",
+"Alm: äkta blad, spårat från ett avtryck",
+"Samma bok, tavla #: alm (fig. #). Pokorny räknar alla almarna under «Ulmus campestris»; figuren visar den sträva formen, som här räknas som skogsalm (Ulmus glabra). Det är en egen tolkning.",
+"Samma bok, tavla #: lind (fig. #, «Tilia parvifolia», i dag Tilia cordata).",
 ];

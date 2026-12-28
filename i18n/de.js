@@ -10168,4 +10168,8 @@ export const DE = [
 "Dasselbe Buch, Tafel #: Eberesche (Fig. #, Sorbus aucuparia).",
 "GBIF: die heutigen lateinischen Namen und die Namen in den fünf Sprachen. Betula verrucosa gilt heute als Betula pendula und Quercus pedunculata Ehrh. als Quercus robur.",
 "Baumblätter: echte Blätter von Abdrücken, dazu berechnete, formbare Blätter. Auch nach einem Foto.",
+"Linde: echtes Blatt, von einem Abdruck nachgezogen",
+"Ulme: echtes Blatt, von einem Abdruck nachgezogen",
+"Dasselbe Buch, Tafel #: Ulme (Fig. #). Pokorny fasst alle Ulmen unter «Ulmus campestris» zusammen; die Figur zeigt die raublättrige Form, die hier als Bergulme (Ulmus glabra) angesehen wird. Das ist eine eigene Deutung.",
+"Dasselbe Buch, Tafel #: Linde (Fig. #, «Tilia parvifolia», heute Tilia cordata).",
 ];

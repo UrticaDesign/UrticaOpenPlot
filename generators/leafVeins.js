@@ -16,6 +16,8 @@ const LABELS = {
   tracedAlder: 'Svartor: ekte blad, sporet fra et avtrykk',
   tracedGoatWillow: 'Selje: ekte blad, sporet fra et avtrykk',
   tracedAspen: 'Osp: ekte blad, sporet fra et avtrykk',
+  tracedLime: 'Lind: ekte blad, sporet fra et avtrykk',
+  tracedElm: 'Alm: ekte blad, sporet fra et avtrykk',
   tracedMaple: 'Spisslønn: ekte blad, sporet fra et avtrykk',
   tracedAsh: 'Ask: ekte blad, sporet fra et avtrykk',
   tracedRowan: 'Rogn: ekte blad, sporet fra et avtrykk',

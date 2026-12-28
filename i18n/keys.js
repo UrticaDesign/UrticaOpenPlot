@@ -10169,4 +10169,8 @@ export const KEYS = [
 "Samme bok, tavle #: rogn (fig. #, Sorbus aucuparia).",
 "GBIF: dagens latinske navn og navnene på de fem språkene. Betula verrucosa regnes i dag som Betula pendula, og Quercus pedunculata Ehrh. som Quercus robur.",
 "Blader fra trær: ekte blader sporet fra avtrykk, og utregnede blader som kan formes. Kan også tegnes etter et foto.",
+"Lind: ekte blad, sporet fra et avtrykk",
+"Alm: ekte blad, sporet fra et avtrykk",
+"Samme bok, tavle #: alm (fig. #). Pokorny regner alle almene under «Ulmus campestris»; figuren viser den ruhårete formen, som her regnes som alm (Ulmus glabra). Det er en egen tolkning.",
+"Samme bok, tavle #: lind (fig. #, «Tilia parvifolia», i dag Tilia cordata).",
 ];

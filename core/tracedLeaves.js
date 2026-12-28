@@ -11,6 +11,8 @@ import hazel from './leafPlates/hazel.js';
 import alder from './leafPlates/alder.js';
 import goatWillow from './leafPlates/goatWillow.js';
 import aspen from './leafPlates/aspen.js';
+import lime from './leafPlates/lime.js';
+import elm from './leafPlates/elm.js';
 import maple from './leafPlates/maple.js';
 import ash from './leafPlates/ash.js';
 import rowan from './leafPlates/rowan.js';
@@ -19,7 +21,7 @@ import chestnut from './leafPlates/chestnut.js';
 /** Valget i «Art» → det sporede bladet. Navnene begynner med «traced», så de ikke blandes med de utregnede bladene. */
 export const TRACED_LEAVES = {
   tracedBirch: birch, tracedDownyBirch: downyBirch, tracedOak: oak, tracedBeech: beech, tracedHazel: hazel, tracedAlder: alder,
-  tracedGoatWillow: goatWillow, tracedAspen: aspen, tracedMaple: maple, tracedAsh: ash, tracedRowan: rowan, tracedChestnut: chestnut,
+  tracedGoatWillow: goatWillow, tracedAspen: aspen, tracedLime: lime, tracedElm: elm, tracedMaple: maple, tracedAsh: ash, tracedRowan: rowan, tracedChestnut: chestnut,
 };
 export const TRACED_LEAF_KINDS = Object.keys(TRACED_LEAVES);
 export const isTracedLeaf = (species) => Object.hasOwn(TRACED_LEAVES, species);

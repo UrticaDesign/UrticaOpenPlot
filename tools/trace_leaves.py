@@ -41,6 +41,8 @@ LEAVES = {
     'maple': dict(leaf=663, fig='1028', at=(0.69, 0.75)),
     'chestnut': dict(leaf=667, fig='1044', at=(0.29, 0.60)),
     'rowan': dict(leaf=689, fig='1238', at=(0.80, 0.71)),
+    'lime': dict(leaf=653, fig='973', at=(0.27, 0.23)),
+    'elm': dict(leaf=591, fig='139', at=(0.50, 0.25)),
 }
 
 
@@ -111,7 +113,12 @@ def trace_leaf(page, at, up=2):
     for size in (up, 1):  # blader med tynne nerver (osp) måles med en mindre åpning
         solid = morphology.binary_opening(dark, morphology.disk(size))  # bare det som er bredere enn det fine nettet
         solid = morphology.remove_small_objects(solid, 40 * up * up)
-        solid = morphology.binary_closing(solid, morphology.disk(2 * up)) & deep
+        solid = morphology.binary_closing(solid, morphology.disk(2 * up)) & inner
+        # Den mørke randen langs bladkanten er ikke en nerve: bare det som for det meste ligger inne i bladet, er med
+        lab3, n3 = ndi.label(solid, structure=np.ones((3, 3)))
+        if n3:
+            share = ndi.mean(deep, lab3, range(1, n3 + 1))
+            solid = np.concatenate([[False], np.asarray(share) > 0.5])[lab3]
         solid = morphology.remove_small_holes(solid, 60 * up * up)
         net = (fine & ~ndi.binary_dilation(solid, iterations=2)) | solid
         wide = ndi.distance_transform_edt(solid)
