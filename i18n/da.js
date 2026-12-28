@@ -9414,4 +9414,9 @@ export const DA = [
   "Brede tegninger får liggende ark, og høje får stående. Vælger du selv retningen, slås dette fra. Papiret vender sig ikke, når du bruger en cirkel, symmetri, flere kopier eller en udstillingsopsætning.",
   "Papiret er vendt til liggende, så tegningen får bedre plads.",
   "Papiret er vendt til stående, så tegningen får bedre plads.",
+  "Sætter alt tilbage til start: form, ramme, symmetri, effekter, lag og indstillingerne for tegningen. Tegningen, du har valgt, billedet, papiret og pennen beholdes. Kan fortrydes.",
+  "Fjerner formen, så hele tegningen vises. Fortryd henter den tilbage.",
+  "Alt er sat tilbage til start. Fortryd henter det tilbage.",
+  "Formen er fjernet. Fortryd henter den tilbage.",
+  "Form:",
 ];

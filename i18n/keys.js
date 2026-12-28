@@ -9415,4 +9415,9 @@ export const KEYS = [
   "Brede tegninger får liggende ark, og høye får stående. Velger du retningen selv, slås dette av. Papiret snur seg ikke når du bruker en sirkel, symmetri, flere kopier eller et utstillingsoppsett.",
   "Papiret er snudd til liggende, så tegningen får bedre plass.",
   "Papiret er snudd til stående, så tegningen får bedre plass.",
+  "Setter alt tilbake til start: form, ramme, symmetri, effekter, lag og innstillingene for tegningen. Tegningen du har valgt, bildet, papiret og pennen beholdes. Kan angres.",
+  "Tar bort formen, så hele tegningen vises. Angre henter den tilbake.",
+  "Alt er satt tilbake til start. Angre henter det tilbake.",
+  "Formen er tatt bort. Angre henter den tilbake.",
+  "Form:",
 ];
