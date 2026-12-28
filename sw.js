@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '9493fd322f99';
+const VERSION = '150bc10f9b2b';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -197,6 +197,18 @@ const FILES = ["./",
   "core/plates/lophius.js",
   "core/plates/megalops.js",
   "core/plates/mugil.js",
+  "core/plates/rayComber.js",
+  "core/plates/rayCook.js",
+  "core/plates/rayForkbeard.js",
+  "core/plates/rayGoldsinny.js",
+  "core/plates/rayGurnard.js",
+  "core/plates/rayKitt.js",
+  "core/plates/rayPoorCod.js",
+  "core/plates/rayRockling.js",
+  "core/plates/raySandeel.js",
+  "core/plates/rayShanny.js",
+  "core/plates/rayTadpoleFish.js",
+  "core/plates/rayWhiff.js",
   "core/plates/sphyraena.js",
   "core/plates/trigla.js",
   "core/plotCheck.js",

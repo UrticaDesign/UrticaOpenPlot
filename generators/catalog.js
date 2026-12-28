@@ -318,7 +318,7 @@ export const DESCRIPTIONS = {
   corals: 'Seks slags koraller, fra hjernekorallens buktende daler til øyekorallen i norske fjorder.',
   seaUrchins: 'Kråkeboller, sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.',
   birds: 'Fugler sporet strek for strek fra tresnittene i Yarrells fuglebok, med eller uten omgivelsene.',
-  oldPlates: 'Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker og Eytons fugleskjelett.',
+  oldPlates: 'Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, fiskene fra Cornwall hos Ray og Eytons fugleskjelett.',
   rockArt: 'Skip, dyr, hjul og mennesker hugget eller malt på berg. Regnes ut, eller leses fra et foto.',
   coins: 'Gamle mynter og gullsmykker med motiv, perler og din egen tekst. Regnes ut, eller leses fra et foto.',
   woodCarving: 'Karveskurd, bladranker, dyr i slyng og flettede bånd. Regnes ut, eller leses fra et foto.',
