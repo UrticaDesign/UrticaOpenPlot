@@ -9419,4 +9419,9 @@ export const DE = [
   "Alles steht wieder auf Anfang. Rückgängig holt es zurück.",
   "Die Form ist entfernt. Rückgängig holt sie zurück.",
   "Form:",
+  "Von Hand gezeichnet (echte Federstriche)",
+  "Von Hand, ohne den Stift so oft anzuheben",
+  "Mit Lineal (gerade Linien)",
+  "Die Striche sind von den Schraffurproben in einem Zeichenbuch von # nachgezeichnet. Jede Fläche bekommt ihre eigene Richtung, und kein Strich geht über die Fläche hinaus.",
+  "Charles D. Maginnis: „Pen Drawing“ (#), Abb. #, vom Autor gezeichnet, frei für jede Nutzung. Gescannt von der University of Toronto, im Internet Archive. Die Federstriche im Schatten sind von den Schraffurproben nachgezeichnet.",
 ];

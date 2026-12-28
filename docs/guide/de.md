@@ -718,6 +718,8 @@ Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til des
 
 Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
 
+In [[gen:meshModel]] ist der Schatten mit echten Federstrichen gezeichnet, nachgezeichnet aus einem Zeichenbuch von 1903. Unter [[Strøkene]] wählst du [[Tegnet for hånd (ekte pennestrøk)]], [[For hånd, uten å løfte pennen så ofte]] oder [[Med linjal (rette linjer)]]. Sollen auch die Kanten handgezeichnet aussehen, wählst du eine Hand in [[Håndtegnet uttrykk]].
+
 Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
 
 | Du möchtest | Wähle | Passe an |

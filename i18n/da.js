@@ -9419,4 +9419,9 @@ export const DA = [
   "Alt er sat tilbage til start. Fortryd henter det tilbage.",
   "Formen er fjernet. Fortryd henter den tilbage.",
   "Form:",
+  "Tegnet i hånden (ægte pennestrøg)",
+  "I hånden, uden at løfte pennen så ofte",
+  "Med lineal (lige linjer)",
+  "Strøgene er sporet fra skraveringsprøverne i en tegnebog fra #. Hver flade får sin egen retning, og ingen strøg går uden for fladen.",
+  "Charles D. Maginnis: »Pen Drawing« (#), fig. #, tegnet af forfatteren, fri til al brug. Scannet af University of Toronto, hos Internet Archive. Pennestrøgene i skyggen er sporet fra skraveringsprøverne.",
 ];

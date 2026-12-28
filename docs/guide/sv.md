@@ -718,6 +718,8 @@ Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]
 
 Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
 
+I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från en teckningsbok från 1903. Under [[Strøkene]] väljer du [[Tegnet for hånd (ekte pennestrøk)]], [[For hånd, uten å løfte pennen så ofte]] eller [[Med linjal (rette linjer)]]. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
+
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 
 | Du vill ha | Välj | Justera |

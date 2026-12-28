@@ -9419,4 +9419,9 @@ export const EN = [
   "Everything is back to the start. Undo brings it back.",
   "The shape has been removed. Undo brings it back.",
   "Shape:",
+  "Drawn by hand (real pen strokes)",
+  "By hand, lifting the pen less often",
+  "With a ruler (straight lines)",
+  "The strokes are traced from the hatching samples in a drawing book from #. Each face gets its own direction, and no stroke goes outside the face.",
+  "Charles D. Maginnis: “Pen Drawing” (#), fig. #, drawn by the author, free for any use. Scanned by the University of Toronto, at the Internet Archive. The pen strokes in the shading are traced from the hatching samples.",
 ];

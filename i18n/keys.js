@@ -9420,4 +9420,9 @@ export const KEYS = [
   "Alt er satt tilbake til start. Angre henter det tilbake.",
   "Formen er tatt bort. Angre henter den tilbake.",
   "Form:",
+  "Tegnet for hånd (ekte pennestrøk)",
+  "For hånd, uten å løfte pennen så ofte",
+  "Med linjal (rette linjer)",
+  "Strøkene er sporet fra skraveringsprøvene i en tegnebok fra #. Hver flate får sin egen retning, og ingen strøk går utenfor flaten.",
+  "Charles D. Maginnis: «Pen Drawing» (#), fig. #, tegnet av forfatteren, fri til all bruk. Skannet av University of Toronto, hos Internet Archive. Pennestrøkene i skyggen er sporet fra skraveringsprøvene.",
 ];

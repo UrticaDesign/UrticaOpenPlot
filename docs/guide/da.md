@@ -718,6 +718,8 @@ Vil du slippe for selv at vælge, trykker du på [[✨ Foreslå skygge til desig
 
 Naturmønstre som brosten, skaller og skeletter har deres egen skygge. Så er det den samme skygge begge steder: Ændrer du den ene, følger den anden med.
 
+I [[gen:meshModel]] er skyggen tegnet med ægte pennestrøg, sporet fra en tegnebog fra 1903. Under [[Strøkene]] vælger du [[Tegnet for hånd (ekte pennestrøk)]], [[For hånd, uten å løfte pennen så ofte]] eller [[Med linjal (rette linjer)]]. Vil du have, at kanterne også skal se håndtegnede ud, vælger du en hånd i [[Håndtegnet uttrykk]].
+
 Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen under [[Skyggelegging]]. Felterne under [[Strøkene]] skifter efter, hvad du vælger:
 
 | Du vil have | Vælg | Juster |

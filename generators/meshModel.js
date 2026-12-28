@@ -26,6 +26,7 @@ export const meta = {
     { key: 'featureDeg', label: 'Knekk fra vinkel (°)', type: 'range', min: 1, max: 90, step: 1, default: 25, showIf: { edges: 'feature' }, help: 'Lav verdi viser flere kanter. Høy verdi viser bare skarpe knekk.' },
     { type: 'heading', label: 'Skygge' },
     { key: 'hatchOn', label: 'Skyggeskravering', type: 'checkbox', default: true },
+    { key: 'hatchStyle', label: 'Strøkene', type: 'select', options: ['hand', 'zigzag', 'ruled'], labels: { hand: 'Tegnet for hånd (ekte pennestrøk)', zigzag: 'For hånd, uten å løfte pennen så ofte', ruled: 'Med linjal (rette linjer)' }, default: 'hand', showIf: { hatchOn: true }, help: 'Strøkene er sporet fra skraveringsprøvene i en tegnebok fra 1903. Hver flate får sin egen retning, og ingen strøk går utenfor flaten.' },
     { key: 'hatchLevels', label: 'Antall tonetrinn (kryss)', type: 'range', min: 1, max: 5, step: 1, default: 3, showIf: { hatchOn: true } },
     { key: 'hatchSpacingMm', label: 'Linjeavstand (tett ← → åpen; mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 1.2, showIf: { hatchOn: true } },
     { key: 'hatchAngleDeg', label: 'Vinkel på skraveringen (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: { hatchOn: true } },
@@ -62,7 +63,7 @@ export function generate({ boundsMm: b, params: p, modelData, progress }) {
     fill: p.sizePct / 100,
     edges: p.edges,
     featureDeg: p.featureDeg,
-    hatch: p.hatchOn ? { levels: p.hatchLevels, spacingMm: p.hatchSpacingMm, angleDeg: p.hatchAngleDeg, lightYawDeg: p.lightYawDeg, lightElevDeg: p.lightElevDeg, ambient: p.ambient, smooth: p.smoothShade } : null,
+    hatch: p.hatchOn ? { style: p.hatchStyle ?? 'hand', levels: p.hatchLevels, spacingMm: p.hatchSpacingMm, angleDeg: p.hatchAngleDeg, lightYawDeg: p.lightYawDeg, lightElevDeg: p.lightElevDeg, ambient: p.ambient, smooth: p.smoothShade } : null,
     slices: p.slices > 0 ? { count: p.slices, axis: p.sliceAxis } : null,
     depthTol: p.depthToleranceMm,
   });
@@ -70,7 +71,7 @@ export function generate({ boundsMm: b, params: p, modelData, progress }) {
   if (p.layerMode === 'single') return [{ layerIndex: 0, name: '3D-modell', polylines: [...r.hatch, ...r.slices, ...r.edges] }];
   return [
     { layerIndex: 0, name: 'Kanter', polylines: r.edges },
-    { layerIndex: 1, name: 'Skygge', polylines: r.hatch },
+    { layerIndex: 1, name: 'Skygge', polylines: r.hatch, handMade: p.hatchStyle !== 'ruled' },
     { layerIndex: 2, name: 'Snitt', polylines: r.slices },
   ]
     .filter((l) => l.polylines.length)

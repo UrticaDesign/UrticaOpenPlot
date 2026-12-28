@@ -718,6 +718,8 @@ If you would rather not choose everything yourself, press [[✨ Foreslå skygge 
 
 Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
 
+In [[gen:meshModel]], the shading is drawn with real pen strokes, traced from a drawing book from 1903. Under [[Strøkene]], choose [[Tegnet for hånd (ekte pennestrøk)]], [[For hånd, uten å løfte pennen så ofte]] or [[Med linjal (rette linjer)]]. If you want the edges to look hand-drawn too, choose a hand in [[Håndtegnet uttrykk]].
+
 To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
 
 | You want | Choose | Adjust |

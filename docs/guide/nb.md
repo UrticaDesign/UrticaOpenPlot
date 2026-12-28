@@ -718,6 +718,8 @@ Vil du slippe å velge selv, trykker du [[✨ Foreslå skygge til designet]]. Pr
 
 Naturmønstre som brostein, skjell og skjeletter har egen skyggelegging. Da er det den samme skyggen begge steder: endrer du den ene, følger den andre med.
 
+I [[gen:meshModel]] er skyggen tegnet med ekte pennestrøk, sporet fra en tegnebok fra 1903. Under [[Strøkene]] velger du [[Tegnet for hånd (ekte pennestrøk)]], [[For hånd, uten å løfte pennen så ofte]] eller [[Med linjal (rette linjer)]]. Vil du at kantene også skal se håndtegnet ut, velger du en hånd i [[Håndtegnet uttrykk]].
+
 Vil du at skyggen skal se gravert eller håndtegnet ut, velger du strekmåten under [[Skyggelegging]]. Feltene under [[Strøkene]] skifter etter hva du velger:
 
 | Du vil ha | Velg | Juster |

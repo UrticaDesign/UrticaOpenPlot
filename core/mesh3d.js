@@ -4,6 +4,8 @@
 // kanter (knekk, silhuett, alle), skyggeskravering som følger flaten (lys og vinkel), og snitt
 // (parallelle plan, som lagene i en 3D-printer). DOM-fri; brukes i workeren.
 
+import { handHatch } from './handHatch.js';
+import { createRng } from './prng.js';
 import { createDepthBuffer, fillTriangle, visibleRuns } from './raster.js';
 
 const DEG = Math.PI / 180;
@@ -499,6 +501,9 @@ export function renderMesh(mesh, bounds, o = {}) {
     light = [-Math.sin(cy) * Math.cos(ce), -Math.cos(cy) * Math.cos(ce), Math.sin(ce)];
     buf.shade = new Float32Array(buf.W * buf.H).fill(1);
   }
+  const byHand = !!h && !!h.style && h.style !== 'ruled';
+  const faces = byHand ? faceGroups(mesh, N, nt, nv, Math.cos((o.featureDeg ?? 30) * DEG)) : null;
+  if (faces) buf.id = new Int32Array(buf.W * buf.H).fill(-1);
   let wMin = Infinity;
   let wMax = -Infinity;
   for (let i = 0; i < nv; i++) (wMin = Math.min(wMin, S[i * 3 + 2])), (wMax = Math.max(wMax, S[i * 3 + 2]));
@@ -533,7 +538,7 @@ export function renderMesh(mesh, bounds, o = {}) {
       const s = front[t] ? 1 : -1; // baksider sett fra kameraet (åpne nett) lyses som forsider
       shade = VN ? [0, 1, 2].map((e) => lit(s, VN[t * 9 + e * 3], VN[t * 9 + e * 3 + 1], VN[t * 9 + e * 3 + 2])) : lit(s, N[t * 3], N[t * 3 + 1], N[t * 3 + 2]);
     }
-    fillTriangle(buf, sp(T[t * 3]), sp(T[t * 3 + 1]), sp(T[t * 3 + 2]), shade);
+    fillTriangle(buf, sp(T[t * 3]), sp(T[t * 3 + 1]), sp(T[t * 3 + 2]), shade, faces ? faces.of[t] : 0);
   }
   const tol = (o.depthTol ?? 0.012) * (wMax - wMin || 1);
   const out = { edges: [], hatch: [], slices: [] };
@@ -610,7 +615,102 @@ export function renderMesh(mesh, bounds, o = {}) {
   }
 
   // Skyggeskravering fra lysbufferen
-  if (h) out.hatch = hatchFromShade(buf, bounds, h);
+  if (h) out.hatch = byHand ? handShade(buf, h, (id) => faceAngle(faces, id, { W, T, N, front, toMm }, (h.angleDeg ?? 45) * DEG)) : hatchFromShade(buf, bounds, h);
+  return out;
+}
+
+/** Flatene i nettet slik øyet ser dem: trekanter som henger sammen uten en knekk imellom, hører til samme flate. */
+function faceGroups({ T, inner }, N, nt, nv, cosF) {
+  const up = Int32Array.from({ length: nt }, (_, t) => t);
+  const root = (t) => {
+    while (up[t] !== t) t = up[t] = up[up[t]];
+    return t;
+  };
+  const first = new Map();
+  for (let t = 0; t < nt; t++)
+    for (let e = 0; e < 3; e++) {
+      const k = edgeKey(T[t * 3 + e], T[t * 3 + ((e + 1) % 3)], nv);
+      const f = first.get(k);
+      if (f === undefined) first.set(k, t);
+      else if (inner?.has(k) || N[t * 3] * N[f * 3] + N[t * 3 + 1] * N[f * 3 + 1] + N[t * 3 + 2] * N[f * 3 + 2] >= cosF) up[root(t)] = root(f);
+    }
+  const of = new Int32Array(nt);
+  const members = new Map();
+  for (let t = 0; t < nt; t++) {
+    of[t] = root(t);
+    if (!members.has(of[t])) members.set(of[t], []);
+    members.get(of[t]).push(t);
+  }
+  return { of, members };
+}
+
+/** Retningen på strøkene i en flate. En plan flate får strøk som ligger i planet, så hver side av en terning får sin egen. */
+function faceAngle({ members }, id, { W, T, N, front, toMm }, angle) {
+  const list = members.get(id);
+  const n = [0, 1, 2].map((k) => N[list[0] * 3 + k]);
+  if (list.some((t) => N[t * 3] * n[0] + N[t * 3 + 1] * n[1] + N[t * 3 + 2] * n[2] < 0.98)) return angle;
+  const s = front[list[0]] ? 1 : -1;
+  const up = Math.abs(n[2]) < 0.97 ? [0, 0, 1] : [0, 1, 0];
+  const dot = n[0] * up[0] + n[1] * up[1] + n[2] * up[2];
+  const a = up.map((v, k) => v - n[k] * dot);
+  const la = Math.hypot(...a);
+  const b = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]];
+  const d = a.map((v, k) => (v * Math.sin(angle) + s * b[k] * Math.cos(angle)) / la);
+  const c = [0, 1, 2].map((k) => list.reduce((m, t) => m + W[T[t * 3] * 3 + k] + W[T[t * 3 + 1] * 3 + k] + W[T[t * 3 + 2] * 3 + k], 0) / (3 * list.length));
+  const [p, q] = [toMm(...c), toMm(...c.map((v, k) => v + d[k] * 0.01))];
+  const turn = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  return Math.sin(turn) < 0 ? turn + Math.PI : turn; // hånden drar strøkene nedover
+}
+
+// Mørkere flater får et lag til på skrå over det første, slik fig. 10 i samme bok viser det
+const PASSES = [[0, 1], [30, 1.1], [-34, 1.2], [62, 1.3], [14, 1.3]];
+
+/** Skygge med ekte pennestrøk, flate for flate. h.style: 'hand' (løse strøk) eller 'zigzag' (pennen løftes sjelden). */
+function handShade(buf, h, angleOf) {
+  const { W, H, cell, x0, y0, id, shade } = buf;
+  const boxes = new Map();
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const g = id[j * W + i];
+    if (g < 0) continue;
+    const q = boxes.get(g);
+    const d = 1 - shade[j * W + i];
+    if (!q) boxes.set(g, { i0: i, i1: i, j0: j, j1: j, n: 1, dark: d });
+    else {
+      q.i0 = Math.min(q.i0, i);
+      q.i1 = Math.max(q.i1, i);
+      q.j1 = j;
+      q.n++;
+      q.dark += d;
+    }
+  }
+  const at = (x, y) => {
+    const [i, j] = [Math.floor((x - x0) / cell), Math.floor((y - y0) / cell)];
+    return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i;
+  };
+  const levels = Math.max(1, Math.round(h.levels ?? 3));
+  const spacing = Math.max(0.2, h.spacingMm ?? 1);
+  const out = [];
+  for (const [g, q] of boxes) {
+    if (q.n * cell * cell < spacing * spacing * 2) continue;
+    const box = { x: x0 + q.i0 * cell, y: y0 + q.j0 * cell, w: (q.i1 - q.i0 + 1) * cell, h: (q.j1 - q.j0 + 1) * cell };
+    const rng = createRng(1009 + q.i0 * 31 + q.j0 * 7919 + Math.round(spacing * 100));
+    const angle = angleOf(g);
+    const sp = spacing * (1.2 - 0.35 * (q.dark / q.n));
+    const face = (x, y) => {
+      const k = at(x, y);
+      return k >= 0 && id[k] === g;
+    };
+    for (let L = 0; L < levels; L++) {
+      const [turn, wider] = PASSES[L % PASSES.length];
+      const from = (L + 1) / (levels + 1);
+      const inside = (x, y) => {
+        const k = at(x, y);
+        return k >= 0 && id[k] === g && 1 - shade[k] >= from;
+      };
+      const set = h.style === 'zigzag' ? 'H' : ['A', 'B', 'H', 'E'][Math.floor(rng.random() * 3 + (L ? 1 : 0))];
+      for (const pl of handHatch(inside, { box, spacingMm: sp * wider, angle: angle + turn * DEG, set, joined: h.style === 'zigzag', rng, face })) out.push(pl);
+    }
+  }
   return out;
 }
 

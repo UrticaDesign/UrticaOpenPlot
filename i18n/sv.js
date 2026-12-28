@@ -9419,4 +9419,9 @@ export const SV = [
   "Allt är återställt till början. Ångra hämtar tillbaka det.",
   "Formen är borttagen. Ångra hämtar tillbaka den.",
   "Form:",
+  "Tecknat för hand (äkta penndrag)",
+  "För hand, utan att lyfta pennan så ofta",
+  "Med linjal (raka linjer)",
+  "Strecken är spårade från skrafferingsproverna i en teckningsbok från #. Varje yta får sin egen riktning, och inga streck går utanför ytan.",
+  "Charles D. Maginnis: ”Pen Drawing” (#), fig. #, tecknad av författaren, fri för all användning. Skannad av University of Toronto, hos Internet Archive. Penndragen i skuggan är spårade från skrafferingsproverna.",
 ];
