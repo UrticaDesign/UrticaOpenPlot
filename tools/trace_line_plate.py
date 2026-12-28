@@ -1,6 +1,6 @@
 """Sporer en ren strektegning strek for strek (midtlinjen i hver strek) og skriver core/carvingPlates/<id>.js.
 Passer til tegninger uten tett skravering. Ingenting regnes ut: hver linje ligger der blekket ligger i skanningen.
-Bruk: python3 -I tools/trace_line_plate.py side.jpg x0 y0 x1 y1 id [blekkgrense 0.14] [korteste løse strek px 12] [R=8] [T=1.5] [x0,y0,x1,y1 som hoppes over ...]
+Bruk: python3 -I tools/trace_line_plate.py side.jpg x0 y0 x1 y1 id [blekkgrense 0.14] [korteste løse strek px 12] [R=9] [H=150] [T=1.5] [x0,y0,x1,y1 som hoppes over ...]
 Trenger numpy, scipy, scikit-image og Pillow."""
 import sys, json
 import numpy as np
@@ -13,6 +13,7 @@ thr = float(sys.argv[7]) if len(sys.argv) > 7 else 0.14
 minlen = float(sys.argv[8]) if len(sys.argv) > 8 else 12
 rest = sys.argv[9:]
 R = next((int(a[2:]) for a in rest if a.startswith('R=')), 0)  # R=8: svarte flater bredere enn dette får kanten sporet
+HOLE = next((int(a[2:]) for a in rest if a.startswith('H=')), 12)
 T = next((float(a[2:]) for a in rest if a.startswith('T=')), 0.8)  # T=1.5: grovere forenkling, mindre fil
 skips = [tuple(map(int, a.split(','))) for a in rest if '=' not in a]
 Z = 3
@@ -28,13 +29,15 @@ ink = g < bg - thr
 for sx0, sy0, sx1, sy1 in skips:  # figurnummer og signaturer
     ink[max(0, (sy0 - y0) * Z):max(0, (sy1 - y0) * Z), max(0, (sx0 - x0) * Z):max(0, (sx1 - x0) * Z)] = False
 ink = morphology.remove_small_objects(ink, max_size=40)
-ink = morphology.remove_small_holes(ink, max_size=12)
+ink = morphology.remove_small_holes(ink, max_size=HOLE)  # små lyse prikker i en svart flate er ikke ringer i tegningen
 edges = []
 if R:
-    thick = morphology.remove_small_objects(morphology.binary_opening(ink, morphology.disk(R)), max_size=200)
-    for c in measure.find_contours(filters.gaussian(thick.astype(float), 1.2), 0.5):
-        if len(c) >= 25: edges.append([int(round(v * 2 / Z)) for y, x in measure.approximate_polygon(c, T) for v in (x, y)])
-    ink = ink & ~morphology.binary_dilation(thick, morphology.disk(2))
+    # En svart flate (skygge) får bare omrisset sporet. Den finnes ved at blekket tåler en rund pensel med radius R.
+    core = morphology.remove_small_objects(morphology.binary_opening(ink, morphology.disk(R)), max_size=200)
+    patch = morphology.binary_dilation(core, morphology.disk(R + 2)) & ink
+    for c in measure.find_contours(filters.gaussian(patch.astype(float), 1.5), 0.5):
+        if len(c) >= 40: edges.append([int(round(v * 2 / Z)) for y, x in measure.approximate_polygon(c, T) for v in (x, y)])
+    ink = ink & ~morphology.binary_dilation(patch, morphology.disk(3))
 sk = morphology.skeletonize(ink)
 pts = set(zip(*np.nonzero(sk)))
 N8 = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
