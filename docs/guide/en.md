@@ -792,11 +792,28 @@ In [[gen:paintByNumber]] you can choose a colour key from small pictures of the 
 Under [[Plotter-optimalisering]] the most important things are on from the start: duplicate lines are removed, lines that meet are joined, and the order is made as short as possible. Leave this on. If the plot still takes a long time, try this:
 
 - Choose fewer lines or a larger distance in the algorithm.
-- Set [[Linjer som henger sammen]] to one stroke, so the pen is lifted less often.
+- Leave [[Linjer som henger sammen]] on [[Lange linjer med færrest løft]], so the pen is lifted less often. See [Long lines and several times](#langelinjer).
 - Choose the thorough version of [[Sortering]].
 - Split a long plot into several files with [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] only affects the estimated time, not the speed of the plotter. Set it to what you use, and the time will be more accurate.
+
+### Long lines and several times {#langelinjer}
+
+The strokes in the design stay as they are, but those that touch are drawn as long lines. To avoid lifts, the pen can go over the strokes several times. All strokes in the design are then drawn the same number of times, so none gets darker than the others.
+
+Choose the number in [[Hvor mange ganger hver strek tegnes]] under [[Penner og lag]]:
+
+| Choice | Result |
+|---|---|
+| [[Automatisk]] | Twice when it takes no longer, otherwise once |
+| [[Én gang]] | Lightest stroke and least ink |
+| [[To ganger]] | No lifts inside anything that is connected, and a darker stroke |
+| [[Fire ganger]] | Like twice, and darker still. A place to start with [[Evighetsblyant (metallspiss)]] |
+
+With three or five times, the pen has to be lifted where the strokes end, as often as with once. [[Plotter-optimalisering]] shows how many times the strokes are drawn now and how many lifts there are.
+
+> More times means more ink. Choose [[Én gang]] when the paper is thin or the drawing is very dense.
 
 ### Draw everything as one long line {#enlinje}
 

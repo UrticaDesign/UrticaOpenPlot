@@ -14,8 +14,11 @@ import { isClosed, length, resample } from '../core/polyline.js';
 import { createRng } from '../core/prng.js';
 import { runPipeline } from '../core/pipeline.js';
 import { movedDesign } from '../core/safePreset.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const draw = (id, params = {}, image = null) => runPipeline({ generator: getGenerator(id), params: { ...defaultParams(getGenerator(id)), ...params }, globals: defaultGlobals(), inputs: { image } });
 const lines = (r, i) => r.layers.find((l) => l.layerIndex === i)?.polylines ?? [];

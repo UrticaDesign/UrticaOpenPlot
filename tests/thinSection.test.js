@@ -5,11 +5,14 @@ import { createNoise } from '../core/noise.js';
 import { insideRings } from '../core/fillEngine.js';
 import { runPipeline } from '../core/pipeline.js';
 import { createRng } from '../core/prng.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { thinDemo } from '../core/thinDemo.js';
 import { colourOf, grains, interference, MINERAL_KEYS, MINERALS, mixedRock, retardation, ROCKS } from '../core/thinSection.js';
 import { splitGrains } from '../core/photoGrains.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const stone = getGenerator('stone');
 const draw = (params = {}, image = null) => runPipeline({ generator: stone, params: { ...defaultParams(stone), look: 'thin', ...params }, globals: defaultGlobals(), inputs: { image } });

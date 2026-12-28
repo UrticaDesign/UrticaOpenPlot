@@ -792,11 +792,28 @@ Du kan velge fargenøkkel i [[gen:paintByNumber]] ut fra små bilder av tegninge
 Under [[Plotter-optimalisering]] er det viktigste slått på fra start: doble linjer fjernes, linjer som møtes slås sammen, og rekkefølgen blir kortest mulig. La det stå på. Tar plottet fortsatt lang tid, prøv dette:
 
 - Velg færre linjer eller større avstand i algoritmen.
-- Sett [[Linjer som henger sammen]] til ett strøk, så pennen løftes sjeldnere.
+- La [[Linjer som henger sammen]] stå på [[Lange linjer med færrest løft]], så pennen løftes sjeldnere. Se [Lange linjer og flere ganger](#langelinjer).
 - Velg den grundige utgaven av [[Sortering]].
 - Del et langt plott i flere filer med [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] påvirker bare den beregnede tiden, ikke farten på plotteren. Sett den likt det du bruker, så stemmer tiden bedre.
+
+### Lange linjer og flere ganger {#langelinjer}
+
+Strekene i designet beholdes slik de er, men de som berører hverandre, tegnes som lange linjer. For å slippe løft kan pennen gå over strekene flere ganger. Da tegnes alle strekene i designet like mange ganger, så ingen blir mørkere enn de andre.
+
+Velg antallet i [[Hvor mange ganger hver strek tegnes]] under [[Penner og lag]]:
+
+| Valg | Slik blir det |
+|---|---|
+| [[Automatisk]] | To ganger når det ikke tar lengre tid, ellers én gang |
+| [[Én gang]] | Lysest strek og minst blekk |
+| [[To ganger]] | Ingen løft inne i det som henger sammen, og mørkere strek |
+| [[Fire ganger]] | Som to ganger, og enda mørkere. Et sted å begynne med [[Evighetsblyant (metallspiss)]] |
+
+Med tre eller fem ganger må pennen løftes der strekene ender, like ofte som med én gang. Under [[Plotter-optimalisering]] står det hvor mange ganger strekene tegnes nå, og hvor mange løft det blir.
+
+> Flere ganger gir mer blekk. Velg [[Én gang]] når papiret er tynt eller tegningen er svært tett.
 
 ### Tegn alt som én lang linje {#enlinje}
 

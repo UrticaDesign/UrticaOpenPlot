@@ -6,7 +6,10 @@ import { DICE_RECIPES } from '../core/diceRecipes.js';
 import { harmonize } from '../core/harmony.js';
 import { designProblem } from '../core/designCheck.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 function seeded(a) {
   return () => {

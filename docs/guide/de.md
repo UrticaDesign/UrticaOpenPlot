@@ -792,11 +792,28 @@ In [[gen:paintByNumber]] kannst du den Farbschlüssel anhand kleiner Bilder der 
 Unter [[Plotter-optimalisering]] ist das Wichtigste von Anfang an eingeschaltet: Doppelte Linien werden entfernt, Linien, die sich treffen, werden verbunden, und die Reihenfolge wird so kurz wie möglich. Lass das eingeschaltet. Dauert der Plot trotzdem lange, probiere Folgendes:
 
 - Wähle weniger Linien oder einen größeren Abstand im Algorithmus.
-- Stelle [[Linjer som henger sammen]] auf einen Zug, damit der Stift seltener gehoben wird.
+- Lass [[Linjer som henger sammen]] auf [[Lange linjer med færrest løft]], damit der Stift seltener abhebt. Siehe [Lange Linien und mehrere Durchgänge](#langelinjer).
 - Wähle die gründliche Variante von [[Sortering]].
 - Teile einen langen Plot in mehrere Dateien mit [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] beeinflusst nur die geschätzte Zeit, nicht die Geschwindigkeit des Plotters. Stelle den Wert ein, den du verwendest, dann stimmt die Zeit besser.
+
+### Lange Linien und mehrere Durchgänge {#langelinjer}
+
+Die Striche im Design bleiben, wie sie sind, aber Striche, die sich berühren, werden als lange Linien gezeichnet. Um Abhebungen zu vermeiden, kann der Stift mehrmals über die Striche fahren. Dann werden alle Striche im Design gleich oft gezeichnet, damit keiner dunkler wird als die anderen.
+
+Wähle die Anzahl in [[Hvor mange ganger hver strek tegnes]] unter [[Penner og lag]]:
+
+| Auswahl | Ergebnis |
+|---|---|
+| [[Automatisk]] | Zweimal, wenn es nicht länger dauert, sonst einmal |
+| [[Én gang]] | Hellster Strich und am wenigsten Tinte |
+| [[To ganger]] | Kein Abheben innerhalb von allem, was zusammenhängt, und ein dunklerer Strich |
+| [[Fire ganger]] | Wie zweimal, und noch dunkler. Ein guter Anfang mit [[Evighetsblyant (metallspiss)]] |
+
+Bei drei oder fünf Durchgängen muss der Stift dort abheben, wo die Striche enden, so oft wie bei einem. Unter [[Plotter-optimalisering]] steht, wie oft die Striche jetzt gezeichnet werden und wie oft der Stift abhebt.
+
+> Mehr Durchgänge bedeuten mehr Tinte. Wähle [[Én gang]], wenn das Papier dünn oder die Zeichnung sehr dicht ist.
 
 ### Alles als eine lange Linie zeichnen {#enlinje}
 
