@@ -87,7 +87,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf, splitName } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, variantName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
@@ -1090,6 +1090,18 @@ async function handleImageFile(file) {
   } catch (err) {
     document.getElementById('image-name').textContent = err.message;
   }
+  algoPicker?.refresh();
+}
+
+/** Bildet i verktøymenyen: de verktøyene som passer bildet best, med en kort grunn. Demobildet teller ikke. */
+let pickerImage = null;
+function imageForPicker() {
+  if (!currentImage || currentImage.name === 'demo') return null;
+  if (pickerImage?.id !== currentImage.id) {
+    const ranked = rankAlgorithms(analyzeImage(currentImage, {})).filter((r) => GENERATORS.some((g) => g.meta.id === r.id)).slice(0, 8);
+    pickerImage = { id: currentImage.id, thumb: currentImage.thumbnail, ranked };
+  }
+  return pickerImage;
 }
 
 function buildImagePanel() {
@@ -4420,12 +4432,15 @@ function paintAlgoCard() {
   document.getElementById('algo-current-name').textContent = meta.name;
   paintAlgoPlace();
 }
+const algoTree = buildTree(GENERATORS.map((g) => g.meta));
 /** «Område › Gruppe › Variant» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
 function paintAlgoPlace() {
   const { meta } = currentGenerator();
-  const place = placeOf(buildAreas([meta]), meta.id);
   const variant = currentVariant(meta, currentParams());
-  document.getElementById('algo-current-place').textContent = place ? [tr(place[0].name), groupLabel(place[1], tr), variant && splitName(tr(variant.name))[0]].filter(Boolean).join(' › ') : '';
+  document.getElementById('algo-current-place').textContent = nodePath(nodeOf(algoTree, meta.id)?.up)
+    .map((n) => groupLabel(n.name, tr))
+    .concat(variant ? variantName(tr(variant.name))[0] : [])
+    .join(' › ');
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -4467,6 +4482,8 @@ function buildGeneratorSelect() {
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
+    image: imageForPicker,
+    pickImage: () => document.getElementById('image-input').click(),
     chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
     choose: (id, variant) => {
       sel.value = id;

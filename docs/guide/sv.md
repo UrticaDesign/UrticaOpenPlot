@@ -48,7 +48,7 @@ Rutan [[Om algoritmen]] berättar också hur algoritmen används och vilka inst�
 
 ### Hitta rätt algoritm {#finn}
 
-Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Välj sedan en grupp, sedan en teckning och till sist en variant, till exempel arten i [[gen:skeletons]]. Teckningar utan varianter öppnas direkt. [[Åpne uten å velge]] behåller inställningarna som teckningen hade. Raden överst visar de fyra nivåerna [[Område]], [[Gruppe]], [[Tegning]] och [[Variant]], och [[Bytt]] tar dig tillbaka till en nivå. [[‹ Tilbake]] går ett steg tillbaka, både i översikten och ovanför teckningen. [[Vis alle i området]] visar alla grupper samlat. Tryck på bilden av den valda teckningen för att se andra i samma grupp. Sökningen hittar algoritmer efter namn eller efter vad de gör, och varianter efter namn. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
+Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Välj sedan en grupp, sedan en teckning och till sist en variant, till exempel arten i [[gen:skeletons]]. Teckningar utan varianter öppnas direkt. [[Åpne uten å velge]] behåller inställningarna som teckningen hade. Där det finns mycket att välja mellan finns det fler nivåer på vägen, till exempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], och sedan arten. Raden överst visar var du är, och [[Bytt]] tar dig tillbaka till en nivå. [[‹ Tilbake]] går ett steg tillbaka, både i översikten och ovanför teckningen. [[Vis alle i området]] visar alla grupper samlat. Tryck på bilden av den valda teckningen för att se andra i samma grupp. Sökningen hittar algoritmer efter namn eller efter vad de gör, grupper efter namn, och varianter och arter efter namn på ditt språk, på norska eller på latin. Favoriterna och de senast använda ligger under områdena. Knappen [[🏠 Hovedside]] ovanför teckningen tar dig alltid tillbaka till översikten. [Alla algoritmer](#alle) visas samlat, med exempelbilder.
 
 | Du vill ha | Prova |
 |---|---|
@@ -227,6 +227,8 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Tydliga färgytor eller logotyp | [[gen:vectorize]], [[gen:connectedSketch]] | Många nästan lika färger |
 | Enkelt motiv med mörka konturer | [[gen:stringArt]], [[gen:greedyLines]] | Många små detaljer |
 | Ett tydligt motiv med klara färger | [[gen:crossStitch]] | Detaljrika foton |
+
+Du kan också låta programmet välja åt dig: tryck på ”📷 Ladda upp en bild” överst i översikten ”Vad vill du rita?”. Då visas de verktyg som passar bilden bäst, med ett kort skäl under varje. Välj ett och se bilden ritad. Bilden följer med när du går tillbaka till översikten och provar ett annat.
 
 ### Färglägg ett foto i flera lager {#fargelag}
 
