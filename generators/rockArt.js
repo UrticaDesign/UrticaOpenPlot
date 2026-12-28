@@ -151,7 +151,8 @@ function make(p, b, { alone, avoid = null }) {
   out.waves = cutAway(out.waves, regions.map((q) => ({ ring: q[0] })), 2);
   if (p.look === 'paint') for (const q of regions) out.paint.push(...keep(fillRings(q, { pattern: 'parallel', spacingMm: Math.max(0.35, p.peckMm * 0.55), angleDeg: 78 + rng.range(-8, 8) }, rng, noise)));
   if (level > 1 && (p.look === 'peck' || p.look === 'dots')) out.pecks = keep(pecks(regions, p.peckMm * [1, 1.25, 1, 0.8][level - 1], rng));
-  if (level > 2) out.rock = cutAway(surface(b, level, noise, rng), regions.map((q) => ({ ring: q[0] })), 1.5);
+  // Montelius tegnet ikke sprekkene i berget på Tegneby, så det sporede feltet får dem først på nivå 4.
+  if (level > (plate ? 3 : 2)) out.rock = cutAway(surface(b, level, noise, rng), regions.map((q) => ({ ring: q[0] })), 1.5);
   if (p.slab) {
     const box = [inner.x, inner.y, inner.x + inner.w, inner.y + inner.h];
     out.rock = [stoneAround(b, [{ ring: [[b.x, b.y], [b.x, b.y], [b.x, b.y]], box }], seed + 5, 1)[0], ...out.rock.flatMap((pl) => divide([pl], (x, y) => x > inner.x && y > inner.y && x < inner.x + inner.w && y < inner.y + inner.h, 1).yes)];
