@@ -9918,4 +9918,12 @@ export const EN = [
   "Each stroke is drawn once.",
   "Pen lifts without long lines: #.",
   "Draw each stroke once",
+"Choose a ready-made area, and roads, water, nature and place names come with it. Find another place with the search box below “Area”. Under “Other places” you can upload your own map file.",
+"Other places: fetch or upload",
+"#. Type the name of the place in the search box below “Area”, press Search and choose a result. #. Wait a few seconds while elevation data, roads, water, nature and names are fetched automatically. #. Adjust the radius. No account is needed, but the computer must be online.",
+"Search for another place",
+"Town, island, mountain or address",
+"🔒 The search covers Norway, Sweden and Denmark. The search word is sent to OpenStreetMap.",
+"Choose the place:",
+"The text below the map is off because the tool writes it itself",
 ];

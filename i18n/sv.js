@@ -9918,4 +9918,12 @@ export const SV = [
   "Varje streck ritas en gång.",
   "Pennlyft utan långa linjer: #.",
   "Rita varje streck en gång",
+"Välj ett färdigt område, så följer vägar, vatten, natur och ortnamn med. En annan plats hittar du med sökfältet under ”Område”. Under ”Andra platser” kan du ladda upp din egen kartfil.",
+"Andra platser: hämta eller ladda upp",
+"#. Skriv platsens namn i sökfältet under ”Område”, tryck på Sök och välj en träff. #. Vänta några sekunder medan höjddata, vägar, vatten, natur och namn hämtas av sig själva. #. Justera radien. Inget konto behövs, men datorn måste vara på nätet.",
+"Sök efter en annan plats",
+"Stad, ö, berg eller adress",
+"🔒 Sökningen täcker Norge, Sverige och Danmark. Sökordet skickas till OpenStreetMap.",
+"Välj platsen:",
+"Texten under kartan är av eftersom verktyget skriver den själv",
 ];

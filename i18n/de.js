@@ -9918,4 +9918,12 @@ export const DE = [
   "Jeder Strich wird einmal gezeichnet.",
   "Abhebungen ohne lange Linien: #.",
   "Jeden Strich einmal zeichnen",
+"Wähle ein fertiges Gebiet, dann kommen Straßen, Wasser, Natur und Ortsnamen mit. Einen anderen Ort findest du mit dem Suchfeld unter „Gebiet“. Unter „Andere Orte“ kannst du deine eigene Kartendatei hochladen.",
+"Andere Orte: abrufen oder hochladen",
+"#. Gib den Namen des Ortes in das Suchfeld unter „Gebiet“ ein, drücke auf Suchen und wähle einen Treffer. #. Warte einige Sekunden, während Höhendaten, Straßen, Gewässer, Natur und Namen von selbst geholt werden. #. Passe den Radius an. Du brauchst kein Konto, aber das Gerät muss online sein.",
+"Nach einem anderen Ort suchen",
+"Stadt, Insel, Berg oder Adresse",
+"🔒 Die Suche umfasst Norwegen, Schweden und Dänemark. Das Suchwort wird an OpenStreetMap gesendet.",
+"Ort auswählen:",
+"Der Text unter der Karte ist aus, weil das Werkzeug ihn selbst schreibt",
 ];

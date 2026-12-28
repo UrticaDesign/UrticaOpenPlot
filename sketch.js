@@ -107,7 +107,7 @@ import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
 import { followFrames, followMarks } from './core/followDesign.js';
 import { paperTurn, turnSettingsOf } from './core/paperTurn.js';
-import { MAP_SECTION, splitScaleMode } from './core/mapContext.js';
+import { MAP_SECTION, splitScaleMode, mapTextFor } from './core/mapContext.js';
 import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
@@ -1753,11 +1753,7 @@ function goToPlace(r) {
   }
   setGlobal('mapLat', +r.lat.toFixed(4));
   setGlobal('mapLon', +r.lon.toFixed(4));
-  if (r.bbox) {
-    const [s, n, w, e] = r.bbox;
-    const km = Math.max(((n - s) * 110.54) / 2, ((e - w) * 111.32 * Math.cos((r.lat * Math.PI) / 180)) / 2);
-    setGlobal('radiusKm', Math.round(Math.max(1, Math.min(30, km)) * 10) / 10);
-  }
+  if (r.radiusKm) setGlobal('radiusKm', r.radiusKm);
   setGlobal('mapScaleMode', 'radius');
   liveMap = null;
   const place = r.name.split(',')[0].trim();
@@ -1765,31 +1761,42 @@ function goToPlace(r) {
   fetchLiveMap(place);
 }
 
+let mapSearchTurn = 0;
+/** Søker etter et sted. Treff og beskjeder står rett under søkefeltet. */
 async function searchMap() {
-  const q = document.getElementById('map-search').value.trim();
+  const turn = ++mapSearchTurn;
+  const field = document.getElementById('map-search');
+  const q = field.value.trim();
   const box = document.getElementById('map-results');
+  const say = (text, warn = false) => {
+    const p = document.createElement('p');
+    p.className = `muted status${warn ? ' warn' : ''}`;
+    p.textContent = text;
+    box.replaceChildren(p);
+  };
   box.innerHTML = '';
-  if (!q) return;
+  if (!q) return field.focus();
+  field.blur(); // tastaturet på telefon og nettbrett skal ikke dekke treffene
   const lq = q.toLowerCase();
   const results = MAP_PRESETS.filter((p) => p.name.toLowerCase().includes(lq) || p.id.includes(lq)).map((p) => ({ name: `${p.name} (ferdig område)`, preset: p.id }));
-  mapStatus('Søker …');
+  say('Søker …');
+  let failed = '';
   try {
     results.push(...(await searchPlace(q)));
-    mapNotice = '';
   } catch {
-    mapNotice = results.length ? '' : 'Stedssøket svarte ikke. Sjekk at maskinen er på nett, og prøv igjen. Koordinater kan også skrives inn under «Målestokk, form og pynt».';
+    failed = 'Stedssøket svarte ikke. Sjekk at maskinen er på nett, og prøv igjen. Koordinater kan også skrives inn under «Målestokk, form og pynt».';
   }
+  if (turn !== mapSearchTurn) return; // et nyere søk er i gang
+  if (!results.length) return say(failed || `Fant ingen steder for «${q}» i Norge, Sverige eller Danmark.`, true);
+  say('Velg stedet:');
   for (const r of results) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'link';
     b.textContent = r.name;
     if (!r.preset) b.classList.add('no-i18n');
     b.addEventListener('click', () => goToPlace(r));
     box.append(b);
   }
-  if (!results.length && !mapNotice) mapNotice = `Fant ingen steder for «${q}» i Norge, Sverige eller Danmark.`;
-  updateMapStatus();
 }
 
 async function handleMapFiles(files) {
@@ -1997,7 +2004,7 @@ const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'mapScaleMod
 function refreshMapLock() {
   const on = !!state.globals.mapLocked;
   document.getElementById('map-section').classList.toggle('map-locked', on);
-  const boxes = [...MAP_LOCK_KEYS.flatMap((k) => [globalControls.get(k), favControls.get(k)]), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
+  const boxes = [...MAP_LOCK_KEYS.flatMap((k) => [globalControls.get(k), favControls.get(k)]), document.getElementById('map-search-box'), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
   for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
 }
 
@@ -2100,6 +2107,7 @@ function wholeMapArea() {
 
 function buildMapPanel() {
   const boxes = { place: document.getElementById('map-place'), text: document.getElementById('map-text'), more: document.getElementById('map-params') };
+  const search = document.getElementById('map-search-box');
   for (const b of Object.values(boxes)) b.innerHTML = '';
   for (const def of MAP_SECTION.params) {
     if (def.hidden) continue;
@@ -2109,6 +2117,7 @@ function buildMapPanel() {
     });
     if (def.key) globalControls.set(def.key, ctrl);
     boxes[def.group || 'more'].append(ctrl);
+    if (def.key === 'mapPreset') boxes.place.append(search); // søket står rett under «Område»
   }
   refreshGlobalRelevance();
   refreshMapLock();
@@ -2989,7 +2998,6 @@ function bindSettingsSearch() {
       btn.textContent = 'Søk etter stedet';
       btn.addEventListener('click', () => {
         const ms = document.getElementById('map-search');
-        document.getElementById('map-more-places').open = true;
         ms.value = input.value.trim();
         input.value = '';
         run();
@@ -4311,6 +4319,7 @@ function switchGenerator(newId) {
   if (state.globals.eraseMarks?.length) state.globals.eraseMarks = [];
   forgetLineErase();
   forgetCheckFixes();
+  for (const [k, v] of Object.entries(mapTextFor(currentGenerator().meta, state.globals))) setGlobal(k, v);
   syncActiveLayer();
   buildGeneratorPanel();
   renderStack();
@@ -8431,6 +8440,7 @@ function resetAll() {
   const id = state.generatorId;
   for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = startParams(g);
   state.globals = resetGlobals(state.globals, freshGlobals());
+  Object.assign(state.globals, mapTextFor(currentGenerator().meta, state.globals));
   state.stack = [{ generatorId: id, params: { ...state.paramsByGenerator[id] }, enabled: true }];
   state.activeLayer = 0;
   state.locks = {};

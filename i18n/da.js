@@ -9918,4 +9918,12 @@ export const DA = [
   "Hver streg tegnes én gang.",
   "Penneløft uden lange linjer: #.",
   "Tegn hver streg én gang",
+"Vælg et færdigt område, så følger veje, vand, natur og stednavne med. Et andet sted finder du med søgefeltet under «Område». Under «Andre steder» kan du uploade din egen kortfil.",
+"Andre steder: hent eller upload",
+"#. Skriv navnet på stedet i søgefeltet under «Område», tryk på Søg, og vælg et resultat. #. Vent nogle sekunder, mens højdedata, veje, vand, natur og navne hentes af sig selv. #. Juster radius. Du behøver ingen konto, men maskinen skal være på nettet.",
+"Søg efter et andet sted",
+"By, ø, bakke eller adresse",
+"🔒 Søgningen dækker Norge, Sverige og Danmark. Søgeordet sendes til OpenStreetMap.",
+"Vælg stedet:",
+"Teksten under kortet er slået fra, fordi værktøjet selv skriver den",
 ];

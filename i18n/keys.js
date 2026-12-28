@@ -9919,4 +9919,12 @@ export const KEYS = [
   "Hver strek tegnes én gang.",
   "Penneløft uten lange linjer: #.",
   "Tegn hver strek én gang",
+"Velg et ferdig område, så følger veier, vann, natur og stedsnavn med. Et annet sted finner du med søkefeltet under «Område». Under «Andre steder» kan du laste opp din egen kartfil.",
+"Andre steder: hent eller last opp",
+"#. Skriv navnet på stedet i søkefeltet under «Område», trykk Søk og velg et treff. #. Vent noen sekunder, mens høydedata, veier, vann, natur og navn hentes av seg selv. #. Juster radiusen. Ingen konto trengs, men maskinen må være på nett.",
+"Søk etter et annet sted",
+"By, øy, fjell eller adresse",
+"🔒 Søket dekker Norge, Sverige og Danmark. Søkeordet sendes til OpenStreetMap.",
+"Velg stedet:",
+"Teksten under kartet er slått av fordi verktøyet skriver den selv",
 ];
