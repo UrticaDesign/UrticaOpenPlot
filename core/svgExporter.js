@@ -4,7 +4,6 @@
 // Lagnavn starter med et tall ("1 Kontur") slik at iDraw/AxiDraw-utvidelsen i
 // Inkscape kan plotte ett lag om gangen med "Layers"-modus.
 
-import { APP_NAME } from './appName.js';
 import { widthOf } from './penInfo.js';
 
 const fmt = (v, d) => {
@@ -112,7 +111,7 @@ export function exportSVG({ layers, paper, penWidthMm = 0.5, meta = null, decima
       : `  <sodipodi:namedview inkscape:document-units="mm" units="mm"/>`
   );
   if (meta) {
-    lines.push(`  <title>${escapeXml(meta.title || APP_NAME)}</title>`);
+    lines.push(`  <title>${escapeXml(meta.title || 'UrticaOpenPlot')}</title>`);
     lines.push(`  <metadata><![CDATA[${JSON.stringify(meta).replace(/]]>/g, ']] >')}]]></metadata>`);
   }
 

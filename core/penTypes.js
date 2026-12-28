@@ -42,6 +42,9 @@ export function penAllowsReverse(g) {
   return g.allowReverse !== false && PEN_TYPES[g.penType]?.reverse !== false;
 }
 
+/** Hvor mange ganger pennen går over hver strek. */
+export const penPassesOf = (g) => (penOn(g) ? Math.max(1, Math.round(g.penPasses ?? PEN_TYPES[g.penType]?.passes ?? 1)) : 1);
+
 /** Før optimaliseringen: fjern for korte strøk og legg strøkene i valgt retning. */
 export function applyPenBefore(layers, g) {
   const dir = strokeDirectionOf(g);
@@ -81,7 +84,7 @@ export function applyPenAfter(layers, g, paper) {
   let dips = 0;
   if (!penOn(g) && !g.dipEnabled) return { layers, dips, notes };
   const type = PEN_TYPES[g.penType] || {};
-  const passes = penOn(g) ? Math.max(1, Math.round(g.penPasses ?? type.passes ?? 1)) : 1;
+  const passes = penPassesOf(g);
   const flourish = penOn(g) ? Math.max(0, g.penStartFlourishMm ?? 0) : 0;
   const rev = penAllowsReverse(g);
   let out = layers.map((l) => {

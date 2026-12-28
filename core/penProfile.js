@@ -11,12 +11,14 @@
 import { PEN_TYPES } from './penTypes.js';
 import { PAPER_TYPES, DARK_PAPERS } from './paper.js';
 import { widthOf } from './penInfo.js';
+import { measureCrowding } from './crowding.js';
 
 export const PROFILE_KEYS = [
   'paperFormat',
   'paperCustomWidthMm',
   'paperCustomHeightMm',
   'orientation',
+  'autoPaper',
   'paperType',
   'paperBackground',
   'penType',
@@ -105,7 +107,7 @@ export function deleteProfile(name) {
  * Måler tegningen: total strek, korte strøk, hvor tett strekene ligger og hvor mye av arket
  * som blir nesten helt dekket (ruter på 5 mm der blekket dekker mer enn 85 %).
  */
-export function analyzeDrawing(layers, paper, penWidthMm) {
+export function analyzeDrawing(layers, paper, penWidthMm, samples = 12000) {
   const w = Math.max(0.05, penWidthMm || 0.4);
   const tile = 5;
   const W = Math.max(1, Math.ceil(paper.widthMm / tile));
@@ -144,7 +146,7 @@ export function analyzeDrawing(layers, paper, penWidthMm) {
   for (let k = 0; k < ink.length; k++) if (ink[k] > 0) used.push(Math.min(3, (ink[k] * w) / area));
   used.sort((a, b) => a - b);
   const solid = used.filter((v) => v > 0.85).length;
-  const { crowd, overlap } = closeness(layers.filter((l) => !l.screenOnly), w);
+  const { crowd, overlap, spots } = measureCrowding(layers.filter((l) => !l.screenOnly), (l) => Math.max(0.05, widthOf(l, w)), samples);
   return {
     totalMm: total,
     strokes,
@@ -154,59 +156,9 @@ export function analyzeDrawing(layers, paper, penWidthMm) {
     solidShare: used.length ? solid / used.length : 0,
     crowdShare: crowd,
     overlapShare: overlap,
+    crowdSpots: spots,
     usedTiles: used.length,
   };
-}
-
-/**
- * Andel av strekene som ligger nær en annen strek: «crowd» = nærmere enn pennebredden, men ikke
- * oppå (flyter sammen); «overlap» = rett oppå (tegnes to ganger). Prøvepunkter hver 2. pennebredde.
- */
-function closeness(layers, w) {
-  const step = Math.max(0.2, w * 2);
-  const cell = Math.max(0.2, w);
-  const samples = [];
-  layers.forEach((l, li) => {
-    l.polylines.forEach((pl, id) => {
-      let acc = 0;
-      let arc = 0;
-      for (let i = 1; i < pl.length; i++) {
-        const d = Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]);
-        acc += d;
-        arc += d;
-        if (acc < step) continue;
-        acc = 0;
-        samples.push([pl[i][0], pl[i][1], li * 1e6 + id, arc]);
-      }
-    });
-  });
-  const grid = new Map();
-  for (const sm of samples) {
-    const k = `${Math.floor(sm[0] / cell)},${Math.floor(sm[1] / cell)}`;
-    if (!grid.has(k)) grid.set(k, []);
-    grid.get(k).push(sm);
-  }
-  const every = Math.max(1, Math.floor(samples.length / 6000));
-  let total = 0;
-  let crowd = 0;
-  let overlap = 0;
-  for (let s = 0; s < samples.length; s += every) {
-    const [x, y, id, arc] = samples[s];
-    total++;
-    const gx = Math.floor(x / cell);
-    const gy = Math.floor(y / cell);
-    let near = Infinity;
-    for (let dx = -1; dx <= 1; dx++)
-      for (let dy = -1; dy <= 1; dy++)
-        for (const q of grid.get(`${gx + dx},${gy + dy}`) || []) {
-          if (q[2] === id && Math.abs(q[3] - arc) < w * 4) continue;
-          const d = Math.hypot(q[0] - x, q[1] - y);
-          if (d < near) near = d;
-        }
-    if (near <= w * 0.15) overlap++;
-    else if (near < w) crowd++;
-  }
-  return { crowd: total ? crowd / total : 0, overlap: total ? overlap / total : 0 };
 }
 
 // Parametere som betyr «avstand mellom linjene» (mm) i algoritmene
@@ -214,6 +166,9 @@ const SPACING_KEY = /^(hatchSpacing|hatchSpacingMin|fillSpacing|ringSpacing|line
 
 const PEN_INK_LIMIT = { none: 0.9, ballpoint: 1, fineliner: 0.8, gel: 0.8, marker: 0.55, brushpen: 0.6, pencil: 1.2, fountain: 0.7, dip: 0.7, brush: 0.5 };
 const WET_PENS = new Set(['brush', 'brushpen', 'marker', 'fountain', 'dip']);
+const SOAKED = 2; // lag blekk i gjennomsnitt over de tetteste rutene
+/** Så stor andel av strekene må ligge for tett før det nevnes. */
+export const CROWDED = 0.2;
 const OPAQUE_PENS = new Set(['gel']);
 
 /**
@@ -229,16 +184,18 @@ export function evaluateProfile(analysis, globals, gen = null, params = {}, seco
   const w = globals.penWidthMm ?? pen.width ?? 0.4;
   const bleed = (pen.bleed ?? 0.1) + (paper.bleed ?? 0.2) * 0.5;
   const limit = (PEN_INK_LIMIT[penId] ?? 0.9) * (1 - (paper.bleed ?? 0.2) * 0.4) * (paper.wet < 0.1 && WET_PENS.has(penId) ? 0.8 : 1);
-  const add = (level, text) => items.push({ level, text });
+  const add = (level, text, more) => items.push({ level, text, ...more });
   const a = analysis;
-  if (!a || !a.strokes) return { level: 'good', items: [], suggestions: [] };
+  if (!a || !a.strokes) return { level: 'good', items: [], suggestions: [], crowdSpots: [] };
 
   // 1) Tette områder og streker som ligger tettere enn pennen er bred
   const dense = a.solidShare > 0.08 || a.p95 > limit * 1.15;
-  const crowded = a.crowdShare > 0.25;
-  if (dense) add('warn', `Omtrent ${Math.round(a.solidShare * 100)} % av tegningen blir nesten helt dekket av blekk. Papiret kan bli blankt, bulkete eller gå i stykker, og blekket kan flyte sammen.`);
+  const crowded = a.crowdShare > CROWDED;
+  // En tørr penn kan dekke papiret helt uten å skade det. Med våt penn, eller to fulle lag blekk, kan det gå galt
+  const soaked = WET_PENS.has(penId) || a.p95 > SOAKED;
+  if (dense) add(soaked ? 'warn' : 'ok', `Omtrent ${Math.max(1, Math.round(a.solidShare * 100))} % av tegningen blir nesten helt dekket av blekk.`, { id: 'dense', effect: soaked ? 'Papiret kan bulke eller bli slitt, og blekket kan flyte utover.' : 'Det blir helt mørkt der. Papiret tåler det.' });
   else if (a.p95 > limit * 0.8) add('ok', 'Noen områder blir ganske mørke. Det går som regel bra, men test gjerne på et lite stykke først.');
-  if (crowded) add(dense ? 'ok' : 'warn', `Omtrent ${Math.round(a.crowdShare * 100)} % av strekene ligger tettere enn pennen er bred, så de flyter sammen.`);
+  if (crowded) add('ok', `Omtrent ${Math.round(a.crowdShare * 100)} % av strekene ligger tettere enn pennen er bred.`, { id: 'crowded', effect: 'De flyter sammen, så skygger kan bli mørke flater i stedet for enkeltstreker.' });
   else if (a.crowdShare > 0.1) add('ok', `Omtrent ${Math.round(a.crowdShare * 100)} % av strekene ligger tettere enn pennen er bred.`);
   if (dense || crowded) {
     const target = Math.round(w * (1.6 + bleed * 2) * 100) / 100;
@@ -265,9 +222,9 @@ export function evaluateProfile(analysis, globals, gen = null, params = {}, seco
 
   // 3) Papir og penn sammen
   if ((penId === 'brush' && (paper.wet ?? 0) < 0.5) || ((penId === 'dip' || penId === 'brushpen') && (paper.wet ?? 0) < 0.15))
-    add(penId === 'brush' ? 'warn' : 'ok', 'Papiret tåler lite væske. Våte penner og pensel kan få det til å bølge seg; velg tykkere papir.');
+    add(penId === 'brush' ? 'warn' : 'ok', 'Papiret tåler lite væske. Våte penner og pensel kan få det til å bølge seg; velg tykkere papir.', { id: 'paperWet' });
   if ((paper.texture ?? 0) > 0.6 && w < 0.4 && penId !== 'brush') add('ok', 'Ru papir gir brutte, levende streker med tynne penner. Glatt papir gir jevnere linjer.');
-  if (DARK_PAPERS.has(globals.paperBackground) && !OPAQUE_PENS.has(penId)) add('warn', 'Mørkt papir trenger en dekkende penn, for eksempel hvit gelpenn eller metallic.');
+  if (DARK_PAPERS.has(globals.paperBackground) && !OPAQUE_PENS.has(penId)) add('warn', 'Mørkt papir trenger en dekkende penn, for eksempel hvit gelpenn eller metallic.', { id: 'darkPaper' });
   if (penId === 'none') add('ok', 'Velg penntype under «Penner og lag» for en mer presis sjekk.');
 
   // 4) Tid
@@ -275,5 +232,5 @@ export function evaluateProfile(analysis, globals, gen = null, params = {}, seco
 
   const level = items.some((i) => i.level === 'warn') ? 'warn' : items.some((i) => i.level === 'ok') ? 'ok' : 'good';
   if (level === 'good') items.push({ level: 'good', text: 'Tegningen passer godt til pennen og papiret.' });
-  return { level, items, suggestions };
+  return { level, items, suggestions, crowdSpots: a.crowdSpots || [] };
 }

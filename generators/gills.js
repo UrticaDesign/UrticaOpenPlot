@@ -2,6 +2,7 @@
 // Undersiden av sopphatter: skiver, ribber, porer og pigger, tegnet etter art eller lest fra et foto.
 
 import { CAP_KINDS, capBelow } from '../core/gills.js';
+import { withLatin } from '../core/latinNames.js';
 import { isLit, lightFields } from '../core/light.js';
 import { motifSpots, placeMotif } from '../core/motifs.js';
 import { fillFields, isDrawn, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
@@ -37,7 +38,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Soppen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Slags sopp', type: 'select', options: [...CAP_KINDS, 'mixed'], labels: LABELS, default: 'field', onPick: { mixed: { count: { min: 8 } } }, showIf: isShaped, help: 'Tegningen viser mønsteret under hatten, og kan ikke brukes til å avgjøre om en sopp er spiselig. Antall skiver er anslag.' },
+    { key: 'species', label: 'Slags sopp', type: 'select', options: [...CAP_KINDS, 'mixed'], labels: withLatin('gills', LABELS), default: 'field', onPick: { mixed: { count: { min: 8 } } }, showIf: isShaped, help: 'Tegningen viser mønsteret under hatten, og kan ikke brukes til å avgjøre om en sopp er spiselig. Antall skiver er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: hatt og stilk', 2: 'Nivå 2: også skiver, porer eller pigger', 3: 'Nivå 3: også de korteste skivene og tykkelsen', 4: 'Nivå 4: også skygge mellom skivene' }, default: '3', noRandom: true,

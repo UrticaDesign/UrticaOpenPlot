@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <!-- Bare programmets egen kode får kjøre. Lages av tools/csp.mjs -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r8Z1WlUEZ1+VRIZL+5QLQgPWZKgdvjjeARc24jjLBqE='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://s3.amazonaws.com https://overpass-api.de https://nominatim.openstreetmap.org https://earthscope-geophysical-data.s3.amazonaws.com https://earthquake.usgs.gov; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r8Z1WlUEZ1+VRIZL+5QLQgPWZKgdvjjeARc24jjLBqE='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://s3.us-west-2.amazonaws.com https://overturemaps-extras-us-west-2.s3.amazonaws.com https://s3.amazonaws.com https://overpass-api.de https://nominatim.openstreetmap.org https://earthscope-geophysical-data.s3.amazonaws.com https://earthquake.usgs.gov; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Urtica OpenPlot</title>
+    <title>UrticaOpenPlot</title>
     <meta name="claude:search" content="Nettleserbasert generator for penplotter-kunst. Velg en algoritme som Joy Plot, Flow Field eller Schotter, juster parametere og seed, og last ned plotteklar SVG i millimeter. Mørkt arbeidsområde med kontrollpanel til venstre og arket i midten." />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/urtica-openplot-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon/urtica-openplot-192.png" />
-    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 128x128 256x256" href="assets/icon/urtica-openplot.ico" />
-    <link rel="apple-touch-icon" href="assets/icon/urtica-openplot-180.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/UrticaOpenPlot-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon/UrticaOpenPlot-192.png" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 128x128 256x256" href="assets/icon/UrticaOpenPlot.ico" />
+    <link rel="apple-touch-icon" href="assets/icon/UrticaOpenPlot-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#e8792b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Urtica OpenPlot" />
+    <meta name="apple-mobile-web-app-title" content="UrticaOpenPlot" />
     <link rel="stylesheet" href="style.css" />
     <!-- p5.js v1.11.x (aldri v2.0). Brukes kun til forhåndsvisning og PNG-eksport. -->
     <script src="vendor/p5.min.js"></script>
@@ -30,7 +30,7 @@
     </svg>
 
     <header id="topbar">
-      <div class="brand">Urtica <span>OpenPlot</span><img class="brand-logo" src="assets/urtica-design-logo.png" alt="Urtica design" title="Urtica design" /></div>
+      <div class="brand">Urtica<span>OpenPlot</span><img class="brand-logo" src="assets/urtica-design-logo.png" alt="Urtica design" title="Urtica design" /></div>
       <div id="stats" class="stats" aria-live="polite">
         <span><b id="stat-lines">–</b> linjer</span>
         <span><b id="stat-lifts">–</b> penneløft</span>
@@ -44,9 +44,9 @@
       <div class="history-actions">
         <button id="btn-undo" type="button" title="Angre siste endring (Ctrl/Cmd+Z)" aria-label="Angre">↶ Angre</button>
         <button id="btn-redo" type="button" title="Gjør om (Ctrl/Cmd+Shift+Z)" aria-label="Gjør om">↷</button>
-        <button id="btn-reset-all" type="button" title="Sett alle innstillinger tilbake til start (kan angres)">⟲ Nullstill</button>
+        <button id="btn-reset-all" type="button" title="Setter alt tilbake til start: form, ramme, symmetri, effekter, lag og innstillingene for tegningen. Tegningen du har valgt, bildet, papiret og pennen beholdes. Kan angres."><i>⟲</i> <span>Nullstill</span></button>
       </div>
-      <button id="btn-install-top" type="button" class="install-top" title="Installer Urtica OpenPlot som app, eller last ned offline-versjonen">📲 Installer</button>
+      <button id="btn-install-top" type="button" class="install-top" title="Installer UrticaOpenPlot som app, eller last ned offline-versjonen">📲 Installer</button>
       <div class="actions">
         <button id="btn-png" type="button" title="Last ned PNG-forhåndsvisning (tast 3)">PNG <kbd class="key-num">3</kbd></button>
         <button id="btn-pdf" type="button" title="PDF: vektortegning + innstillinger og bildebeskrivelse (tast 2)">PDF med innstillinger <kbd class="key-num">2</kbd></button>
@@ -55,8 +55,8 @@
           <button id="btn-export-more" type="button" aria-haspopup="true" aria-expanded="false" title="Alle formater for nedlasting">Mer ▾</button>
           <div id="export-menu" class="export-menu" role="menu" hidden>
             <button type="button" role="menuitem" data-export="svg">SVG, plotteklar <kbd>1</kbd></button>
-            <button type="button" role="menuitem" data-export="pdfSettings">PDF med innstillinger <kbd>2</kbd></button>
             <button type="button" role="menuitem" data-export="png">PNG-bilde <kbd>3</kbd></button>
+            <button type="button" role="menuitem" data-export="pdfSettings">PDF med innstillinger <kbd>2</kbd></button>
             <button type="button" role="menuitem" data-export="pdf">PDF, bare tegningen</button>
             <button type="button" role="menuitem" data-export="svg-layers">Én SVG per lag (zip)</button>
             <button type="button" role="menuitem" data-export="gcode">G-code</button>
@@ -67,6 +67,7 @@
             <p class="muted export-menu-note">Innstillinger for G-code og den samlede nedlastingen står under «Eksport til andre formater».</p>
           </div>
         </div>
+        <button id="btn-share" type="button" aria-haspopup="dialog" title="Del tegningen med en lenke eller en QR-kode">🔗 Del</button>
       </div>
     </header>
 
@@ -93,6 +94,7 @@
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
         <details class="explain" id="about-algo"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
+        <button id="btn-make-poster" type="button" title="Setter tegningen du har på arket inn i en plakat med overskrift og tekst. Angre henter tegningen tilbake.">🖼 Lag plakat av tegningen</button>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -122,6 +124,12 @@
         <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, så følger veier, vann, natur og stedsnavn med. Under «Andre steder» kan du søke etter et sted, hente kartdata eller laste opp din egen kartfil.</p></details>
         <div id="map-place"></div>
         <p id="map-status" class="muted status"></p>
+        <div id="map-zoom" class="preset-row map-zoom">
+          <button id="btn-map-fill" type="button">🔍 Fyll arket med stedet</button>
+          <button id="btn-map-pick" type="button" aria-pressed="false">👆 Pek ut noe i kartet</button>
+          <button id="btn-map-whole" type="button">↺ Hele området</button>
+        </div>
+        <details class="explain"><summary>Slik zoomer du inn</summary><p class="muted">«Fyll arket med stedet» gjør øya så stor som det er plass til. Smale odder kan gå ut over kanten. Med «Pek ut noe i kartet» trykker du på det som skal fylle arket, for eksempel en innsjø, en skog eller en bygning. «Hele området» går tilbake.</p></details>
         <details class="sub" id="map-text-section" open>
           <summary>Tekst på kartet</summary>
           <div id="map-text"></div>
@@ -134,13 +142,17 @@
           <button id="btn-map-search" type="button">Søk</button>
         </div>
         <div id="map-results" class="map-results"></div>
+        <details class="explain"><summary>Slik lager du kart over et annet sted</summary>
+          <p class="muted">1. Skriv navnet på stedet, trykk Søk og velg et treff. 2. Vent noen sekunder, mens høydedata, veier, vann, natur og navn hentes av seg selv. 3. Juster radiusen. Ingen konto trengs, men maskinen må være på nett.</p>
+          <p class="muted">Søket dekker Norge, Sverige og Danmark. Flytter du kartet med koordinatene, hentes nye data av seg selv. Går det ikke, prøv «Hent kartdata» om litt, eller last opp en kartfil.</p>
+        </details>
         <div class="preset-row">
           <button id="btn-map-fetch" type="button">Hent kartdata</button>
           <label class="link">Last opp kartfil (QGIS, GPX, OSM)<input id="map-file" type="file" multiple accept=".gpx,.osm,.xml,.json,.geojson,.gpkg,.shp,.dbf,.prj,.shx,.cpg,.zip,.tif,.tiff,.asc,.qgs,.qgz,application/gpx+xml,application/json,application/geopackage+sqlite3,application/zip,image/tiff" hidden /></label>
         </div>
         <p id="map-file-row" class="muted" hidden><span id="map-file-name"></span> <button id="btn-map-file-clear" type="button" class="link">Fjern fil</button> <button id="btn-map-file-draw" type="button" class="link" hidden>Tegn hvert lag med egen penn</button></p>
         <p id="map-file-note" class="muted" hidden></p>
-        <p class="muted privacy-note">🔒 Stedssøk og «Hent kartdata» sender søkeordet eller kartutsnittet til OpenStreetMap. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
+        <p class="muted privacy-note">🔒 Stedssøket sender søkeordet til OpenStreetMap. Kartdata for andre steder hentes fra åpne kartfliser hos Amazon (AWS), så de kan se hvilket kartutsnitt du henter. Opplastede kartfiler blir i nettleseren. Et GPX-spor eller et kart over hjemstedet kan vise hvor du bor og ferdes: tenk over det før du deler tegningen.</p>
         </details>
         <details class="sub">
           <summary>Målestokk, form og pynt</summary>
@@ -188,7 +200,8 @@
       </section>
 
       <section class="group image-first" id="design-section" hidden>
-        <h2>Design i kalenderen</h2>
+        <h2 data-design-for="calendar">Design i kalenderen</h2>
+        <h2 data-design-for="poster" hidden>Design i plakaten</h2>
         <label class="drop" id="design-drop">
           <span id="design-file-name">Ingen fil: kalenderen vises uten design</span>
           <span class="muted">Trykk for å velge et lagret oppsett (JSON) eller en SVG-fil, eller dra filen hit</span>
@@ -197,9 +210,11 @@
         <label class="field" id="design-saved-row" for="design-saved" hidden><span>Eller velg et lagret oppsett</span>
           <select id="design-saved" class="no-i18n"></select>
         </label>
+        <ul id="design-list" class="design-list" hidden></ul>
         <button id="btn-design-remove" type="button" class="link" hidden>Fjern designet</button>
+        <button id="btn-poster-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
         <p id="design-file-status" class="muted status"></p>
-        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p></details>
+        <details class="explain"><summary>Forklaring</summary><p class="muted" data-design-for="calendar">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p><p class="muted" data-design-for="poster" hidden>Last inn opptil seks design: SVG-filer fra andre prosjekter, eller oppsett du har lagret. De står ved siden av hverandre på plakaten. Et oppsett (JSON) tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, åpner du det og trykker «Lag plakat av tegningen» øverst i panelet. Designene blir i nettleseren og sendes ikke noe sted. De følger ikke med når plakaten lagres som oppsett eller deles.</p></details>
       </section>
 
       <section class="theme" id="theme-algo">
@@ -374,7 +389,7 @@
         <summary>Installer som app og bruk uten nett</summary>
         <div class="install-box offline-online" id="install-box">
           <p><b>Installer som app</b></p>
-          <p class="muted">Appen får eget ikon på Hjem-skjermen eller skrivebordet, åpner i eget vindu og virker uten nett etter første oppstart. Den installeres fra nettadressen <a id="app-url" href="https://urticadesign.github.io/Urtica_OpenPlot/" target="_blank" rel="noopener">urticadesign.github.io/Urtica_OpenPlot</a>. Ingen konto, ingen sporing, og ingenting sendes noe sted.</p>
+          <p class="muted">Appen får eget ikon på Hjem-skjermen eller skrivebordet, åpner i eget vindu og virker uten nett etter første oppstart. Den installeres fra nettadressen <a id="app-url" href="https://urticadesign.github.io/UrticaOpenPlot/" target="_blank" rel="noopener">urticadesign.github.io/UrticaOpenPlot</a>. Ingen konto, ingen sporing, og ingenting sendes noe sted.</p>
           <p><button id="btn-install" type="button" class="primary" hidden>📲 Installer appen</button></p>
           <p id="install-status" class="install-status" hidden></p>
           <p id="install-here" class="install-here" hidden></p>
@@ -394,21 +409,21 @@
         </div>
         <p><b>Offline-fil til egen datamaskin</b></p>
         <p class="muted">Hele programmet i én fil som kan lagres på din egen datamaskin, med Windows, macOS eller Linux. Åpne filen med et dobbeltklikk (Chrome, Edge, Firefox, Safari eller Chromium). Den virker uten internett, og ingenting sendes noe sted.</p>
-        <p class="muted">Linux: lagre filen i hjemmemappen (for eksempel Nedlastinger), fordi Firefox og Chromium installert som Snap eller Flatpak bare åpner filer der. Fra terminalen: xdg-open urtica-openplot.html</p>
+        <p class="muted">Linux: lagre filen i hjemmemappen (for eksempel Nedlastinger), fordi Firefox og Chromium installert som Snap eller Flatpak bare åpner filer der. Fra terminalen: xdg-open UrticaOpenPlot.html</p>
         <p class="muted">Uten nett virker ikke kartdata, steder på kart og demobildet, men alt annet virker, også egne bilder.</p>
-        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/urtica-openplot.html" download="urtica-openplot.html">⬇ Last ned offline-versjonen (omtrent 6 MB)</a></p>
-        <p class="offline-online"><a id="offline-zip-link" class="btn-link" href="offline/urtica-openplot-offline.zip" download="urtica-openplot-offline.zip">⬇ Med ikon på skrivebordet (zip for Windows, macOS og Linux)</a></p>
+        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 6 MB)</a></p>
+        <p class="offline-online"><a id="offline-zip-link" class="btn-link" href="offline/UrticaOpenPlot-offline.zip" download="UrticaOpenPlot-offline.zip">⬇ Med ikon på skrivebordet (zip for Windows, macOS og Linux)</a></p>
         <p class="muted offline-online">Zip-filen har programmet, ikonet og en liten installasjonsfil for hver maskin. Pakk ut og les LES-MEG.txt. Installasjonen kopierer bare filer til din egen brukermappe og krever ikke administrator.</p>
         <details class="sub" id="icon-help"><summary>Ikonet på skrivebordet viser nettleserens logo</summary>
-          <p class="muted">Programmet virker likevel. Logoen kommer når selve filen urtica-openplot.html eller en lenke til nettadressen ligger på skrivebordet, for da gir datamaskinen den nettleserens ikon. Siden selv kan ikke endre det, men du kan gi snarveien Urtica OpenPlot-ikonet:</p>
+          <p class="muted">Programmet virker likevel. Logoen kommer når selve filen UrticaOpenPlot.html eller en lenke til nettadressen ligger på skrivebordet, for da gir datamaskinen den nettleserens ikon. Siden selv kan ikke endre det, men du kan gi snarveien UrticaOpenPlot-ikonet:</p>
           <ul class="muted install-list">
-            <li><b>Windows:</b> enklest er installer-windows.bat i zip-filen, som lager en snarvei med riktig ikon. Eller last ned ikonfilen under, høyreklikk snarveien › «Egenskaper» › «Endre ikon» › «Bla gjennom» og velg urtica-openplot.ico. Ligger selve html-filen på skrivebordet, lag først en snarvei: høyreklikk filen › «Vis flere alternativer» › «Send til» › «Skrivebord (lag snarvei)».</li>
+            <li><b>Windows:</b> enklest er installer-windows.bat i zip-filen, som lager en snarvei med riktig ikon. Eller last ned ikonfilen under, høyreklikk snarveien › «Egenskaper» › «Endre ikon» › «Bla gjennom» og velg UrticaOpenPlot.ico. Ligger selve html-filen på skrivebordet, lag først en snarvei: høyreklikk filen › «Vis flere alternativer» › «Send til» › «Skrivebord (lag snarvei)».</li>
             <li><b>macOS:</b> enklest er installer-mac.command i zip-filen. Eller åpne PNG-bildet under i Forhåndsvisning, kopier det (⌘C), marker filen eller aliaset › Arkiv › «Vis info», klikk det lille ikonet øverst og lim inn (⌘V).</li>
             <li><b>Linux:</b> installer-linux.sh i zip-filen lager en programoppføring med riktig ikon.</li>
           </ul>
           <div class="guide-links">
-            <button type="button" data-iconfile="urtica-openplot.ico">⬇ Ikonfil for Windows (.ico)</button>
-            <button type="button" data-iconfile="urtica-openplot-512.png">⬇ Ikon som bilde (PNG)</button>
+            <button type="button" data-iconfile="UrticaOpenPlot.ico">⬇ Ikonfil for Windows (.ico)</button>
+            <button type="button" data-iconfile="UrticaOpenPlot-512.png">⬇ Ikon som bilde (PNG)</button>
           </div>
           <p id="icon-status" class="muted status"></p>
         </details>
@@ -434,6 +449,7 @@
         <label class="field checkbox"><input id="preset-keep-seed" type="checkbox" checked /><span>Behold seed når et oppsett brukes</span></label>
         <div class="preset-row files">
           <button id="btn-preset-export" type="button" class="link">Eksporter som fil</button>
+          <button id="btn-preset-export-all" type="button" class="link">Eksporter alle</button>
           <label class="link">Importer fil (.json eller .svg)<input id="preset-import" type="file" accept=".json,.svg,application/json,image/svg+xml" hidden /></label>
         </div>
         <div class="share-box">
@@ -448,7 +464,6 @@
             <button id="btn-share-link" type="button">Del lenke</button>
             <button id="btn-share-qr" type="button">QR-kode (PNG)</button>
           </div>
-          <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
         </div>
         <p id="preset-status" class="muted status"></p>
         <button id="btn-preset-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
@@ -468,9 +483,15 @@
         <button id="btn-stage-back" type="button" class="back-btn" aria-haspopup="dialog" title="Tilbake til gruppen denne tegningen ligger i">‹ Tilbake</button>
         <button id="btn-home" type="button" class="home-btn" aria-haspopup="dialog" title="Til hovedsiden, der du velger hva du vil tegne">🏠 Hovedside</button>
         <div id="stage-title" class="stage-title" aria-live="polite"></div>
+        <button id="btn-shape-off" type="button" class="shape-chip" title="Tar bort formen, så hele tegningen vises. Angre henter den tilbake." hidden><span></span> <b class="no-i18n" aria-hidden="true">✕</b></button>
+        <button id="btn-plot-check" type="button" class="check-btn" aria-haspopup="dialog" title="Kontroll før nedlasting: sier om noe bør rettes, og kan rette det" hidden><span class="mark no-i18n" aria-hidden="true">✓</span> <span class="word">Kontroll</span> <span class="n no-i18n"></span></button>
         <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       </div>
       <div id="stage-notice" class="stage-notice" role="status" hidden><span></span></div>
+        <div id="check-bar" class="check-bar" role="region" aria-label="Kontroll før nedlasting" hidden>
+          <p></p>
+          <div class="row"></div>
+        </div>
       <div id="busy" class="busy" hidden>
         <span>Beregner <b id="busy-pct"></b></span>
         <div class="bar"><div id="busy-bar"></div></div>
@@ -591,6 +612,31 @@
       </nav>
     </main>
 
+    <dialog id="check-dialog" class="check-dialog" aria-labelledby="check-dialog-title">
+      <h2 id="check-dialog-title">Kontroll før nedlasting</h2>
+      <p id="check-verdict" class="check-verdict"></p>
+      <ul id="check-list" class="check-list"></ul>
+      <details class="explain"><summary>Hva kontrollen ser etter</summary><p class="muted">Linjer utenfor arket og i margen, steder der pennen hakker eller går mange ganger over samme flekk, svært korte streker, og om tiden og antall penneløft går over grensene dine. Grensene stilles i panelet, under «Plotting og eksport». Rødt er bare for det som kan skade papiret eller plotteren. Tegningen endres først når du trykker på en av knappene, og alt kan angres. Kontrollen er et anslag: et prøveplott sier alltid mest.</p></details>
+      <div class="check-actions">
+        <button id="btn-check-close" type="button">Lukk</button>
+        <button id="btn-check-go" type="button" class="primary" hidden>Last ned likevel</button>
+      </div>
+    </dialog>
+
+    <dialog id="fix-dialog" class="check-dialog" aria-labelledby="fix-title">
+      <h2 id="fix-title"></h2>
+      <p id="fix-result" class="check-verdict" role="status"></p>
+      <div class="fix-views">
+        <figure><canvas id="fix-before"></canvas><figcaption>Før</figcaption></figure>
+        <figure><canvas id="fix-after"></canvas><figcaption>Etter</figcaption></figure>
+      </div>
+      <p id="fix-zoom" class="muted" hidden>Bildene er forstørret og viser stedet der det var mest å rette.</p>
+      <div class="check-actions">
+        <button id="btn-fix-undo" type="button">Angre</button>
+        <button id="btn-fix-keep" type="button" class="primary">Behold</button>
+      </div>
+    </dialog>
+
     <dialog id="algo-dialog" class="algo-dialog" aria-labelledby="algo-dialog-title">
       <div class="algo-dialog-box">
         <div class="algo-dialog-head">
@@ -630,6 +676,31 @@
           <button id="btn-hand-next" type="button">Neste →</button>
         </div>
         <p class="muted">Alt lagres med en gang i denne nettleseren. Last ned håndskriften som fil for å ta vare på den eller bruke den på en annen maskin.</p>
+      </div>
+    </div>
+
+    <div id="share-modal" class="compare-modal" hidden>
+      <div class="compare-box share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div class="compare-head"><strong id="share-title">Del tegningen</strong><button id="btn-share-close" type="button" title="Lukk">✕</button></div>
+        <p>Lenken åpner tegningen i programmet, klar til å endres. Den som får den, trenger ingen konto.</p>
+        <div id="share-missing" class="share-note" hidden>
+          <strong>Dette blir ikke med i lenken</strong>
+          <ul id="share-missing-list"></ul>
+          <button id="btn-share-file" type="button">Eksporter som fil</button>
+        </div>
+        <div id="share-private" class="share-note" hidden>
+          <strong>Dette kan den som får lenken, se</strong>
+          <div id="share-private-list"></div>
+          <p class="muted">Fjern krysset ved det som ikke skal være med. Tegningen i lenken bruker da programmets egne verdier i stedet.</p>
+        </div>
+        <div class="share-actions">
+          <button id="btn-share-send" type="button" class="primary" hidden>Del lenken …</button>
+          <button id="btn-share-copy" type="button">Kopier lenken</button>
+          <button id="btn-share-qr-save" type="button">Last ned QR-kode</button>
+        </div>
+        <p id="share-status" class="muted" role="status"></p>
+        <input id="share-link" class="no-i18n" type="text" readonly aria-label="Delelenken" hidden />
+        <img id="qr-preview" class="qr-preview" alt="QR-kode med innstillingene" hidden />
       </div>
     </div>
 

@@ -97,7 +97,7 @@ test('tekstene i index.html, sketch.js og core/ er oversatt', () => {
   const core = readdirSync(new URL('../core/', import.meta.url)).filter((f) => f.endsWith('.js'));
   const js = ['sketch.js', ...core.map((f) => 'core/' + f)].map(read).join('\n');
   for (const m of js.matchAll(/(?:\btr\(|\.(?:textContent|title|placeholder) = )'((?:[^'\\\n]|\\.)+)'/g)) see(m[1].replace(/\\'/g, "'"));
-  const own = new Set(['Urtica', 'OpenPlot', 'Urtica design', 'urticadesign.github.io/Urtica_OpenPlot']);
+  const own = new Set(['Urtica', 'OpenPlot', 'Urtica design', 'urticadesign.github.io/UrticaOpenPlot']);
   assert.deepEqual([...missing].filter((s) => !own.has(s)), [], 'legg tekstene sist i alle fem filene i i18n/');
 });
 
@@ -144,4 +144,12 @@ test('dato i signaturen følger språket', () => {
   assert.equal(formatDate(d, 'long', 'sv'), '17 december 2026');
   assert.equal(formatDate(d, 'long', 'de'), '17. Dezember 2026');
   assert.equal(formatDate(d, 'iso', 'nb'), '2026-12-17');
+});
+
+test('alt «Kontroll før nedlasting» kan si, er oversatt', () => {
+  const src = readFileSync(new URL('../core/plotCheck.js', import.meta.url), 'utf8') + readFileSync(new URL('../sketch.js', import.meta.url), 'utf8').match(/const CHECK_VERDICT[\s\S]*?CHECK_TAGS = .*/)[0];
+  const texts = [...src.matchAll(/(?<=[ (])(?:'([^'\n]{8,})'|`([^`\n]{8,})`)/g)].map((m) => (m[1] ?? m[2]).replace('ark: ${id}', 'ark: A#').replace(/\$\{[^}]*\}/g, '#')).filter((s) => /^\p{Lu}.* /u.test(s));
+  assert.ok(texts.length > 45, String(texts.length));
+  const known = new Set(KEYS);
+  assert.deepEqual(texts.map((s) => s.replace(/\d+/g, '#')).filter((s) => !known.has(s)), []);
 });

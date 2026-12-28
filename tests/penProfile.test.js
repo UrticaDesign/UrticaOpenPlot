@@ -20,7 +20,7 @@ test('profile: ballpoint flow field fits well', () => {
 
 test('profile: dense fill gives warning with spacing suggestion', () => {
   const e = check('voronoi', {}, { fillShow: 'both', fillSpacingMm: 0.3 });
-  assert.equal(e.level, 'warn');
+  assert.ok(e.items.some((i) => i.id === 'dense' || i.id === 'crowded'));
   const s = e.suggestions.find((x) => x.key === 'fillSpacingMm');
   assert.ok(s && s.to > s.from);
 });

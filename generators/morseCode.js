@@ -7,6 +7,9 @@
 import { textPolylines, textWidth } from '../core/strokeFont.js';
 
 const TAU = Math.PI * 2;
+// Luker i tidsenheter mellom to bokstaver og mellom to ord
+const LETTER_GAP = 3;
+const WORD_GAP = 7;
 
 /** Morsetabell (ITU) med nordiske bokstaver. */
 export const MORSE = {
@@ -74,7 +77,7 @@ function words(text) {
     for (const c of w) {
       const code = MORSE[c];
       if (!code) continue;
-      if (letters.length) s += 2; // 1 + 2 = 3 enheter mellom bokstaver
+      if (letters.length) s += LETTER_GAP;
       const marks = [];
       const s0 = s;
       [...code].forEach((m, i) => {
@@ -232,7 +235,8 @@ function place(paths, ws, unit, repeat, allowSplit = true) {
   let wi = 0;
   let rounds = 0;
   for (let pi = 0; pi < paths.length; pi++) {
-    const L = paths[pi].L;
+    // En ring biter seg selv i halen: det må være en ordluke mellom det siste ordet og det første
+    const L = paths[pi].L - (paths[pi].closed ? WORD_GAP * unit : 0);
     let s = 0;
     let any = false;
     while (true) {
@@ -243,7 +247,7 @@ function place(paths, ws, unit, repeat, allowSplit = true) {
         if (rounds > 2000) return placed;
       }
       const w = ws[wi];
-      const gap = any ? 7 * unit : 0;
+      const gap = any ? WORD_GAP * unit : 0;
       if (s + gap + w.len * unit <= L + 1e-6) {
         s += gap;
         placed.push({ path: paths[pi], pi, s, w });
@@ -294,7 +298,7 @@ function buildPaths(b, p, unit) {
   if (R <= r0) return { paths: [], letterH };
   if (p.layout === 'rings') {
     const paths = [];
-    for (let r = R; r >= r0; r -= gap) paths.push(makePath(circlePts(cx, cy, r, Math.max(0.3, unit / 4))));
+    for (let r = R; r >= r0; r -= gap) paths.push(Object.assign(makePath(circlePts(cx, cy, r, Math.max(0.3, unit / 4))), { closed: true }));
     return { paths, letterH };
   }
   // Arkimedisk spiral med radavstanden som stigning

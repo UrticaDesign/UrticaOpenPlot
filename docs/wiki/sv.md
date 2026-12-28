@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/UrticaDesign/Urtica_OpenPlot/main/assets/icon/urtica-openplot-256.png" width="110" alt="Urtica OpenPlot">
+<img src="https://raw.githubusercontent.com/UrticaDesign/UrticaOpenPlot/main/assets/icon/UrticaOpenPlot-256.png" width="110" alt="UrticaOpenPlot">
 
 {{open}}
 
@@ -6,9 +6,9 @@
 
 **Öppna i en ny flik:** Håll ner Ctrl (⌘ på Mac) och tryck på den orange knappen. På iPad och mobil: håll fingret på knappen och välj att öppna i en ny flik.
 
-Urtica OpenPlot är ett gratis program i webbläsaren som gör teckningar för pennplottrar. Du väljer ett mönster, en bild eller en karta, justerar tills du gillar resultatet och laddar ner en SVG-fil i rätt storlek. Programmet har {{count}} algoritmer.
+UrticaOpenPlot är ett gratis program i webbläsaren som gör teckningar för pennplottrar. Du väljer ett mönster, en bild eller en karta, justerar tills du gillar resultatet och laddar ner en SVG-fil i rätt storlek. Programmet har {{count}} algoritmer.
 
-[Bruksanvisningen som PDF](https://github.com/UrticaDesign/Urtica_OpenPlot/blob/main/assets/guide/vagledning-sv.pdf) · [Så installerar du](#installer)
+[Bruksanvisningen som PDF](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/vagledning-sv.pdf) · [Så installerar du](#installer)
 
 ## Hitta det du behöver
 
