@@ -43,6 +43,8 @@ const LATIN_ONLY = {
   'seaUrchins.slate': ['nb', 'da', 'sv'],
 };
 const OWN_LABELS = ['wood', 'shells', 'feathers', 'skeletons', 'seaUrchins'];
+// «Tyrannosaurus rex (Dinosaurier)»: utdødde arter har bare det latinske navnet, og parentesen er dyregruppen på tysk
+const GROUP = /^(Dinosaurier|Urvogel|Fischsaurier|Fossil)$/;
 const LATIN_IN_LABEL = /\(([A-Z][a-z]+(?: (?:× )?[a-z]+)*)\)/;
 
 /** Alle artsvalgene som har et latinsk navn: { where, label, latin } */
@@ -57,7 +59,7 @@ function speciesChoices() {
     for (const key of def.options) {
       const label = def.labels[key];
       const latin = LANGS.map((l) => LATIN_IN_LABEL.exec(t(label, l))?.[1]).find(Boolean);
-      if (latin) out.push({ where: `${id}.${key}`, label, latin });
+      if (latin && !GROUP.test(latin)) out.push({ where: `${id}.${key}`, label, latin });
     }
   }
   return out;

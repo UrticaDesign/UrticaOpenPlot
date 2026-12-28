@@ -67,7 +67,7 @@ const PRESET_LABELS = {
   rowan: 'Rogn (Sorbus aucuparia)',
   willow: 'Selje (Salix caprea)',
   yew: 'Barlind (Taxus baccata)',
-  cherry: 'Fuglekirsebær (Prunus avium)',
+  cherry: 'Morell (Prunus avium)',
   hazel: 'Hassel (Corylus avellana)',
   curlyBirch: 'Masurbjørk (Betula)',
   flameBirch: 'Flammebjørk (Betula)',
