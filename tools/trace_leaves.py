@@ -21,7 +21,7 @@ from scipy import ndimage as ndi
 from skimage import filters, measure, morphology
 
 sys.path.insert(0, str(Path(__file__).parent))
-from trace_lines import join_straight, skeleton_paths  # noqa: E402
+from trace_lines import skeleton_paths  # noqa: E402
 
 BOOK = 'osterreichsholz00poko'
 Image.MAX_IMAGE_PIXELS = None
@@ -69,6 +69,103 @@ def find_leaf(page, at):
     if (xs.max() - xs.min()) > 0.8 * tone.shape[1]:
         raise SystemExit(f'bladet ved {at} henger sammen med resten av siden')
     return (max(0, (xs.min() - pad) * 4), max(0, (ys.min() - pad) * 4), min(g.shape[1], (xs.max() + pad) * 4), min(g.shape[0], (ys.max() + pad) * 4))
+
+
+def heading(p, end, n=24):
+    """Retningen ut av en ende, lest over et stykke så små bukter ikke teller."""
+    a = np.array(p[-1] if end else p[0], float)
+    b = np.array(p[max(-len(p), -n)] if end else p[min(len(p) - 1, n - 1)], float)
+    d = a - b
+    m = np.linalg.norm(d)
+    return d / m if m else d
+
+
+def join_veins(paths, weight, straight=-0.5):
+    """I et kryss fortsetter den bredeste nerven i den biten som likner mest: rett videre og omtrent like bred.
+
+    Det fine nettet har mange sidegreiner som går nesten rett ut. Uten bredden ville en bred nerve ofte fortsette ut
+    i en tynn sidegrein, og resten av nerven bli stående igjen som egne biter."""
+    at = {}
+    for i, p in enumerate(paths):
+        at.setdefault(p[0], []).append((i, 0))
+        at.setdefault(p[-1], []).append((i, 1))
+    mate = {}
+    for ends in at.values():
+        if len(ends) < 2:
+            continue
+        pairs = []
+        for k, a in enumerate(ends):
+            for b in ends[k + 1:]:
+                if a[0] == b[0]:
+                    continue
+                c = float(np.dot(heading(paths[a[0]], a[1]), heading(paths[b[0]], b[1])))
+                if c > straight:
+                    continue
+                wa, wb = weight[a[0]], weight[b[0]]
+                # bredest først; mellom like brede teller rettest
+                pairs.append((-min(wa, wb) * (0.5 - 0.5 * c), a, b))
+        for _, a, b in sorted(pairs):
+            if a not in mate and b not in mate:
+                mate[a], mate[b] = b, a
+    done, out = set(), []
+    for i in range(len(paths)):
+        if i in done:
+            continue
+        cur, end, guard = i, 0, 0
+        while (cur, end) in mate and guard < len(paths):
+            cur, e2 = mate[(cur, end)]
+            end = 1 - e2
+            guard += 1
+            if cur == i:
+                break
+        line, first = [], True
+        end = 1 - end
+        while cur not in done:
+            done.add(cur)
+            seg = paths[cur] if end == 1 else paths[cur][::-1]
+            line += seg if first else seg[1:]
+            first = False
+            if (cur, end) not in mate:
+                break
+            cur, e2 = mate[(cur, end)]
+            end = 1 - e2
+        out.append(line)
+    return out
+
+
+def same_vein(chains, lng, reach, shortest):
+    """Gir hver kjede nummeret til nerven den hører til. To kjeder er samme nerve når en ende på den ene peker rett
+    mot en ende på den andre, og hullet mellom dem er lite."""
+    from scipy.spatial import cKDTree
+    ends = [(i, e) for i, c in enumerate(chains) if lng[i] >= shortest for e in (0, 1)]
+    group = list(range(len(chains)))
+    if len(ends) < 2:
+        return group
+    pts = np.array([chains[i][-1] if e else chains[i][0] for i, e in ends], float)
+    dirs = np.array([heading(chains[i], e) for i, e in ends])
+
+    def find(k):
+        while group[k] != k:
+            group[k] = group[group[k]]
+            k = group[k]
+        return k
+
+    pairs = []
+    for a, b in cKDTree(pts).query_pairs(reach):
+        if ends[a][0] == ends[b][0]:
+            continue
+        gap = pts[b] - pts[a]
+        d = np.linalg.norm(gap)
+        along = 1.0 if d < 3 else min(float(np.dot(gap / d, dirs[a])), float(np.dot(-gap / d, dirs[b])))
+        if float(np.dot(dirs[a], dirs[b])) < -0.85 and along > 0.9:
+            pairs.append((d, a, b))
+    used = set()
+    for _, a, b in sorted(pairs):
+        if a in used or b in used:
+            continue
+        used.update((a, b))
+        group[find(ends[a][0])] = find(ends[b][0])
+    return [find(k) for k in range(len(chains))]
 
 
 def trace_leaf(page, at, up=2):
@@ -136,19 +233,30 @@ def trace_leaf(page, at, up=2):
     # fra bredest til finest. Bredden leses som hvor mørk nerven er når bildet er gjort uskarpt: en bred nerve er
     # fortsatt mørk, det fine nettet forsvinner i bladets egen tone. En kort bit teller mindre enn en lang nerve.
     heavy = np.maximum(0, tone - ndi.gaussian_filter(g, 1.5 * up)) + 4.0 * wide
-    chains = join_straight(paths)
     side = max(g.shape)
-    score = []
+    weight = [float(np.median(heavy[np.asarray(p)[:, 0], np.asarray(p)[:, 1]])) for p in paths]
+    chains = join_veins(paths, weight)
+    med, lng = [], []
     for c in chains:
         q = np.asarray(c)
-        ln = float(np.hypot(*np.diff(q, axis=0).T).sum())
-        score.append(float(np.median(heavy[q[:, 0], q[:, 1]])) * min(1.0, ln / (0.10 * side)) + 1e-6 * ln)
-    order = np.argsort(score)[::-1]
-    total = sum(float(np.hypot(*np.diff(np.asarray(c), axis=0).T).sum()) for c in chains)
+        med.append(float(np.median(heavy[q[:, 0], q[:, 1]])))
+        lng.append(float(np.hypot(*np.diff(q, axis=0).T).sum()))
+    # En nerve som er brutt av et lite hull i avtrykket, er fortsatt én nerve: biter som ligger på rett linje etter
+    # hverandre, får samme plass i rekkefølgen, så nerven kommer hel og ikke som en stiplet linje.
+    group = same_vein(chains, lng, 0.03 * side, 0.004 * side)
+    members = {}
+    for i, k in enumerate(group):
+        members.setdefault(k, []).append(i)
+    score = {}
+    for k, ms in members.items():
+        ln = sum(lng[i] for i in ms)
+        score[k] = sum(med[i] * lng[i] for i in ms) / max(1e-9, ln) * min(1.0, ln / (0.10 * side)) + 1e-6 * ln
+    order = [i for k in sorted(members, key=lambda k: -score[k]) for i in sorted(members[k], key=lambda i: -lng[i])]
+    total = sum(lng)
     lines, rank, seen = [], [], 0.0
     for i in order:
         q = np.asarray(chains[i], float)
-        seen += float(np.hypot(*np.diff(q, axis=0).T).sum())
+        seen += lng[i]
         lines.append(measure.approximate_polygon(q[:, ::-1], 0.5))
         f = seen / max(1.0, total)
         rank.append(0 if f <= 0.04 else 1 if f <= 0.10 else 2 if f <= 0.22 else 3)
