@@ -9598,4 +9598,9 @@ export const SV = [
 "kornigt tryck eller teckning med toner",
 "Bilden är kornig, så kornen jämnas ut till toner innan den ritas.",
 "Skrafferingen i bilden är så tät att den läses som toner, inte som enskilda streck.",
+  "En linje går runt de vita partierna. Delar av bilden som ligger helt för sig själva binds ihop där det vita är smalast.",
+  "Utjämning (kantig ← → mjuk)",
+  "Längst till vänster går linjen rakt från punkt till punkt. Åt höger blir krusningarna lugnare och vågorna längre, och de minsta detaljerna försvinner.",
+  "Åt höger jämnas tonerna ut, så att små fläckar och korn i bilden inte syns. Konturen är lika skarp.",
+  "Punkterna (slumpmässiga ← → jämnt fördelade)",
 ];

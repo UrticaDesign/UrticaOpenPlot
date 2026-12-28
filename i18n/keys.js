@@ -9599,4 +9599,9 @@ export const KEYS = [
 "kornete trykk eller tegning med toner",
 "Bildet er kornet, så kornet jevnes ut til toner før det tegnes.",
 "Skraveringen i bildet er så tett at den leses som toner, ikke som enkeltstreker.",
+  "Én linje går rundt de hvite partiene. Deler av bildet som ligger helt for seg selv, bindes sammen der det hvite er smalest.",
+  "Utjevning (kantete ← → myk)",
+  "Helt til venstre går linjen rett fra punkt til punkt. Mot høyre blir krøllene roligere og bølgene lengre, og de minste detaljene forsvinner.",
+  "Mot høyre jevnes tonene ut, så små flekker og korn i bildet ikke synes. Omrisset er like skarpt.",
+  "Punktene (tilfeldige ← → jevnt fordelt)",
 ];

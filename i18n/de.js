@@ -9598,4 +9598,9 @@ export const DE = [
 "körniger Druck oder Zeichnung mit Tonwerten",
 "Das Bild ist körnig, deshalb wird das Korn vor dem Zeichnen zu Tonwerten geglättet.",
 "Die Schraffur im Bild ist so dicht, dass sie als Tonwerte gelesen wird, nicht als einzelne Striche.",
+  "Eine Linie läuft um die weißen Bereiche herum. Bildteile, die ganz für sich stehen, werden dort verbunden, wo das Weiß am schmalsten ist.",
+  "Glättung (kantig ← → weich)",
+  "Ganz links läuft die Linie gerade von Punkt zu Punkt. Nach rechts werden die Kringel ruhiger und die Wellen länger, und die kleinsten Details verschwinden.",
+  "Nach rechts werden die Töne ausgeglichen, sodass kleine Flecken und Korn im Bild nicht zu sehen sind. Der Umriss bleibt genauso scharf.",
+  "Die Punkte (zufällig ← → gleichmäßig verteilt)",
 ];

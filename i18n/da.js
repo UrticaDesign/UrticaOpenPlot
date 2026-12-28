@@ -9598,4 +9598,9 @@ export const DA = [
 "kornet tryk eller tegning med toner",
 "Billedet er kornet, så kornene jævnes ud til toner, før det tegnes.",
 "Skraveringen i billedet er så tæt, at den læses som toner, ikke som enkelte streger.",
+  "Én linje går uden om de hvide partier. Dele af billedet, der ligger helt for sig selv, bindes sammen, hvor det hvide er smallest.",
+  "Udjævning (kantet ← → blød)",
+  "Helt til venstre går linjen lige fra punkt til punkt. Mod højre bliver krøllerne roligere og bølgerne længere, og de mindste detaljer forsvinder.",
+  "Mod højre jævnes tonerne ud, så små pletter og korn i billedet ikke ses. Omridset er lige skarpt.",
+  "Punkterne (tilfældige ← → jævnt fordelt)",
 ];
