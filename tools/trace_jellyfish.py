@@ -21,15 +21,17 @@ from trace_plate import trace
 
 ACRASPEDA, CTENOPHORA = 'nordisches-plankton_1889-11_5', 'nordisches-plankton_1902_2'
 
+# Tersklene er satt lavt med vilje: også de svakeste strekene i originalen skal med (målt: under 1 % av blekket
+# i skannet er uten strek). Enkeltkorn i papiret tas av `speck`, og av `lonely`: bare helt korte streker som ligger langt fra alle andre.
 # scan: (Internet Archive-id, blad) · crop: figuren i skannet · up: forstørrelse før sporingen (tynne dobbeltstreker
 # skilles først da) · low/high: hvor mørkt blekket må være · skip: rektangler i utsnittet som ikke hører til figuren
 PLATES = {
     'aurelia': dict(scan=(ACRASPEDA, 55), crop=(60, 380, 1060, 1000)),
     'aureliaUnder': dict(scan=(ACRASPEDA, 55), crop=(0, 1078, 1140, 2112)),
-    'cyanea': dict(scan=(ACRASPEDA, 46), crop=(540, 1380, 1640, 2440), low=26, high=56),
-    'rhizostoma': dict(scan=(ACRASPEDA, 57), crop=(0, 950, 1130, 2078), skip=[(1022, 390, 1050, 650)]),
-    'periphylla': dict(scan=(ACRASPEDA, 36), crop=(600, 1330, 2180, 2725), low=30, high=56),
-    'pleurobrachia': dict(scan=(CTENOPHORA, 5), crop=(1290, 1090, 1860, 1730), up=5, low=30, high=56),
+    'cyanea': dict(scan=(ACRASPEDA, 46), crop=(540, 1380, 1640, 2440), low=14, high=30),
+    'rhizostoma': dict(scan=(ACRASPEDA, 57), crop=(0, 950, 1130, 2078), skip=[(1010, 380, 1130, 760)]),
+    'periphylla': dict(scan=(ACRASPEDA, 36), crop=(600, 1330, 2180, 2725), low=14, high=30),
+    'pleurobrachia': dict(scan=(CTENOPHORA, 5), crop=(1290, 1090, 1860, 1730), up=5, low=14, high=30),
 }
 
 
@@ -51,14 +53,14 @@ def build(pid, cfg, scans, root):
         req = urllib.request.Request(scan_url(book, leaf), headers={'User-Agent': 'plate-fetch/1.0'})
         with urllib.request.urlopen(req, timeout=180) as r, open(path, 'wb') as f:
             f.write(r.read())
-    up, low, high = cfg.get('up', 4), cfg.get('low', 38), cfg.get('high', 62)
+    up, low, high = cfg.get('up', 4), cfg.get('low', 20), cfg.get('high', 40)
     small = Image.open(path).convert('RGB').crop(cfg['crop'])
     rgb = small.resize((small.width * up, small.height * up), Image.BICUBIC)
     keep = np.ones((rgb.height, rgb.width), bool)
     for x0, y0, x1, y1 in cfg.get('skip', []):
         keep[y0 * up:y1 * up, x0 * up:x1 * up] = False
-    lines, groups, joins, near = trace(rgb, False, low, high, 0, keep, far=30 * up, shortest=5 * up, tol=0.3 * up, speck=10 * up * up, thick=14 * up,
-                                       snap=2 * up, gap=7 * up, cone=0.6, proof=0.6, groups=True, hat=ink(small, up), lonely=(14 * up, 8 * up))
+    lines, groups, joins, near = trace(rgb, False, low, high, 0, keep, far=30 * up, shortest=3 * up, tol=0.3 * up, speck=5 * up * up, thick=14 * up,
+                                       snap=2 * up, gap=7 * up, cone=0.6, proof=0.6, groups=True, hat=ink(small, up), lonely=(8 * up, 14 * up))
     # Rammen settes tett rundt strekene, så motivet fyller arket likt uansett utsnitt
     pts = np.vstack(lines)
     x0, y0 = pts.min(axis=0) - 2 * up

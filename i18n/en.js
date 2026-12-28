@@ -9408,7 +9408,7 @@ export const EN = [
 "Moon jellyfish (Aurelia aurita), seen from below",
 "Lion's mane jellyfish (Cyanea capillata), the bell seen from above",
 "Barrel jellyfish (Rhizostoma octopus)",
-"Helmet jellyfish (Periphylla periphylla), on the drawing “Periphylla hyacinthina”",
+"Helmet jellyfish (Periphylla periphylla)",
 "Sea gooseberry (Pleurobrachia pileus), young animal",
 "The level removes small, loose groups of lines, never a line that others are attached to. Level # needs a thin pen.",
 "Level #: only the lines that hang together in large groups",
@@ -9434,7 +9434,8 @@ export const EN = [
 "GBIF: “Periphylla hyacinthina” on the drawing is today a synonym of Periphylla periphylla.",
 "Store norske leksikon: glassmanet, by Lauritz S. Sømme. Used for the Norwegian names.",
 "Store norske leksikon: ribbemaneter, by Aino Hosia and Lauritz S. Sømme. Fact: the sea gooseberry is a comb jelly and not a true jellyfish.",
-"Lex, Danmarks Nationalleksikon: storgopler. Used for the Danish names.",
+"Lex, Danmarks Nationalleksikon: storgopler. Used for the Danish names. The helmet jellyfish has no Danish name there.",
 "Seawater.no: kronemanet. Used for the Norwegian name.",
 "Gaps between lines",
+"GBIF: today's names of the species in Norwegian (Artsdatabanken), Danish (the Danish national checklist), Swedish (Dyntaxa), German and English. No Danish or Swedish name was found for the helmet jellyfish, so only the Latin name is given there.",
 ];

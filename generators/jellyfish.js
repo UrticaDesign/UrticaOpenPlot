@@ -6,14 +6,14 @@
 
 import { JELLY_KINDS, jellyfish } from '../core/jellyfish.js';
 
-// Navnet som er gyldig i dag (GBIF, slått opp 27. og 28. des. 2026). Der tegningen har et eldre navn, står det etter.
+// Navnet som er gyldig i dag (GBIF, slått opp 27. og 28. des. 2026). Navnet i den gamle boka står bare i kildene.
 const LABELS = {
   aurelia: 'Glassmanet eller vannmann (Aurelia aurita), fra siden',
   aureliaUnder: 'Glassmanet eller vannmann (Aurelia aurita), sett nedenfra',
   cyanea: 'Rød brennmanet (Cyanea capillata), klokka sett ovenfra',
   rhizostoma: 'Lungemanet (Rhizostoma octopus)',
-  periphylla: 'Kronemanet (Periphylla periphylla), på tegningen «Periphylla hyacinthina»',
-  pleurobrachia: 'Sjøstikkelsbær (Pleurobrachia pileus), ungt dyr',
+  periphylla: 'Kronemanet (Periphylla periphylla)',
+  pleurobrachia: 'Sjøstikkelsbær eller kulekammanet (Pleurobrachia pileus), ungt dyr',
 };
 // Oppsett fra den første, beregnede utgaven av verktøyet hadde andre navn på artene
 const OLD_NAMES = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'aurelia', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };

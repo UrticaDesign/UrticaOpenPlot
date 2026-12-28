@@ -229,10 +229,11 @@ export const ALGO_CREDITS = {
     ['Samme hefte, figur 33: lungemanet (Rhizostoma octopus) fra Den engelske kanal, Vanhöffens egen tegning.', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n56/mode/1up'],
     ['Samme hefte, figur 1: kronemanet, på tegningen kalt «Periphylla hyacinthina», Vanhöffens egen tegning.', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n35/mode/1up'],
     ['Ernst Vanhöffen: «XI. Ctenophoren», i «Nordisches Plankton», 2. hefte (1903), figur 6: et ungt sjøstikkelsbær (Pleurobrachia), tegnet etter Alexander Agassiz (1835–1910).', 'https://archive.org/details/nordisches-plankton_1902_2/page/n4/mode/1up'],
+    ['GBIF: dagens navn på artene på norsk (Artsdatabanken), dansk (den danske artslisten), svensk (Dyntaxa), tysk og engelsk. For kronemaneten ble det ikke funnet noe dansk eller svensk navn, så der står bare det latinske.', 'https://www.gbif.org/species/2264442'],
     ['GBIF: «Periphylla hyacinthina» på tegningen er i dag et synonym for Periphylla periphylla.', 'https://www.gbif.org/species/5185412'],
     ['Store norske leksikon: glassmanet, av Lauritz S. Sømme. Brukt til de norske navnene.', 'https://snl.no/glassmanet'],
     ['Store norske leksikon: ribbemaneter, av Aino Hosia og Lauritz S. Sømme. Fakta: sjøstikkelsbær er en ribbemanet og ikke en ekte manet.', 'https://snl.no/ribbemaneter'],
-    ['Lex, Danmarks Nationalleksikon: storgopler. Brukt til de danske navnene.', 'https://lex.dk/storgopler'],
+    ['Lex, Danmarks Nationalleksikon: storgopler. Brukt til de danske navnene. Kronemaneten har ikke noe dansk navn der.', 'https://lex.dk/storgopler'],
     ['Seawater.no: kronemanet. Brukt til det norske navnet.', 'https://seawater.no/fauna/cnidaria/periphylla.html'],
   ],
   rockArt: [
