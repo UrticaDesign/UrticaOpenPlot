@@ -61,6 +61,7 @@ export const VARIANT_THUMBS = {
   meshModel: {"cols":6,"items":["model:tetrahedron","model:cube","model:octahedron","model:dodecahedron","model:icosahedron","model:cuboctahedron","model:truncatedOctahedron","model:truncatedCube","model:rhombicuboctahedron","model:icosidodecahedron","model:truncatedIcosahedron","model:geodesic","model:stellaOctangula","model:menger","model:roundedCube","model:gem"]},
   modularCircle: {"cols":4,"items":["mode:times","mode:stitch-polygon","mode:stitch-axes","mode:stitch-circle"]},
   moire: {"cols":6,"items":["patternType:lines","patternType:circles","patternType:spiral","patternType:log-spiral","patternType:radial","patternType:grid","patternType:wave-lines"]},
+  nettles: {"cols":6,"items":["species:dioicaFuchs","species:urensFuchs","species:urensFitch","species:urensLemaout","species:flowerMale","species:flowerFemale","species:raceme","species:fruit","species:hairs","species:hairTip"]},
   noiseTopo: {"cols":4,"items":["noiseType:simplex","noiseType:perlin","noiseType:ridged","noiseType:billow"]},
   noodles: {"cols":5,"items":["style:noodles","style:snakes","style:pipes","style:ropes","style:tracks"]},
   opArt: {"cols":6,"items":["style:bulge","style:swirl","style:waves","style:directional","style:ripple","style:fisheye","style:tunnel","style:folds","style:noise","style:multi","style:image","style:star-rings","style:none"]},
