@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '154e93166e53';
+const VERSION = '4c562b1dcff4';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-429f5b2d627a';
+const GUIDE = 'urtica-openplot-guide-4c9283bdbc7a';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -27,6 +27,32 @@ const FILES = ["./",
   "core/bark.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
+  "core/birdPlates.js",
+  "core/birds/blackbird.js",
+  "core/birds/bluetit.js",
+  "core/birds/bullfinch.js",
+  "core/birds/chaffinch.js",
+  "core/birds/crow.js",
+  "core/birds/eagleowl.js",
+  "core/birds/greattit.js",
+  "core/birds/gull.js",
+  "core/birds/heron.js",
+  "core/birds/lapwing.js",
+  "core/birds/magpie.js",
+  "core/birds/mallard.js",
+  "core/birds/muteswan.js",
+  "core/birds/oystercatcher.js",
+  "core/birds/raven.js",
+  "core/birds/robin.js",
+  "core/birds/sparrow.js",
+  "core/birds/starling.js",
+  "core/birds/stockdove.js",
+  "core/birds/swallow.js",
+  "core/birds/tufted.js",
+  "core/birds/wagtail.js",
+  "core/birds/woodpecker.js",
+  "core/birds/woodpigeon.js",
+  "core/birds/wren.js",
   "core/blockLetters.js",
   "core/boneShade.js",
   "core/borders.js",
@@ -368,6 +394,7 @@ const FILES = ["./",
   "generators/audioWave.js",
   "generators/bark.js",
   "generators/beetleTracks.js",
+  "generators/birds.js",
   "generators/boids.js",
   "generators/brushDabs.js",
   "generators/brushStrokes.js",
@@ -551,6 +578,7 @@ const FILES = ["./",
   "docs/guide/thumbs/audioWave.jpg",
   "docs/guide/thumbs/bark.jpg",
   "docs/guide/thumbs/beetleTracks.jpg",
+  "docs/guide/thumbs/birds.jpg",
   "docs/guide/thumbs/boids.jpg",
   "docs/guide/thumbs/brushDabs.jpg",
   "docs/guide/thumbs/brushStrokes.jpg",
@@ -712,6 +740,7 @@ const FILES = ["./",
   "assets/variants/audioWave.webp",
   "assets/variants/bark.webp",
   "assets/variants/beetleTracks.webp",
+  "assets/variants/birds.webp",
   "assets/variants/boids.webp",
   "assets/variants/brushDabs.webp",
   "assets/variants/brushStrokes.webp",
@@ -904,7 +933,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=429f5b2d627a', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=4c9283bdbc7a', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
