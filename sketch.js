@@ -61,6 +61,7 @@ import { loadImageFile, loadImageUrl, loadImageBlob, imageToPngBlob, loadDemoIma
 import { endgrainDemo } from './core/endgrainDemo.js';
 import { plankDemo } from './core/plankDemo.js';
 import { applyStart } from './core/starts.js';
+import { currentVariant, variantLists, variantParams } from './core/variants.js';
 import { treeDemo } from './core/treeDemo.js';
 import { webDemo } from './core/webDemo.js';
 import { leafDemo } from './core/leafDemo.js';
@@ -83,7 +84,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf, splitName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
@@ -3230,6 +3231,53 @@ function showTemplateBack() {
 }
 
 /** «Kom i gang»: ferdige utgangspunkt med ett trykk (bare algoritmer som har meta.starts). */
+function pickStart(gen, start) {
+  const id = gen.meta.id;
+  useTemplate(`start:${id}`, () => {
+    Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
+    state.userSet[id] = [];
+    syncActiveLayer();
+    restPaper();
+    buildGeneratorPanel();
+    scheduleRecompute();
+  });
+}
+
+/** Et valg kan gi et eget utgangspunkt (f.eks. superellipse = ett avrundet kvadrat); låste verdier står. */
+function applyOnPick(gen, params, def, v) {
+  const locked = keySet(state.locks, gen.meta.id);
+  for (const [k, val] of Object.entries(def.onPick[v])) {
+    if (locked.has(k)) continue;
+    // Tekst som brukeren har skrevet selv, byttes aldri ut av en mal
+    const pd = gen.meta.params.find((d) => d.key === k);
+    if (pd?.type === 'text') {
+      const known = [pd.default, ...Object.values(def.onPick).map((o) => o[k])].filter((x) => x != null);
+      if (!known.includes(params[k]) && !known.map((x) => tr(x)).includes(params[k])) continue;
+      params[k] = tr(val);
+      continue;
+    }
+    // { min: 6 } hever tallet, men lar et høyere tall stå
+    params[k] = val?.min != null ? Math.max(params[k], val.min) : val;
+  }
+}
+
+/** Nivå fire i velgeren: samme virkning som å velge varianten i feltet i panelet. */
+function pickVariant(v) {
+  const gen = currentGenerator();
+  if (v.start) return pickStart(gen, v.start);
+  const params = currentParams();
+  const def = gen.meta.params.find((d) => d.key === v.key);
+  Object.assign(params, variantParams(gen.meta, params, v));
+  setKey(state.userSet, gen.meta.id, v.key, true);
+  if (def.preset && gen.meta.presets?.[v.value]) Object.assign(params, gen.meta.presets[v.value]);
+  else if (def.onPick?.[v.value]) applyOnPick(gen, params, def, v.value);
+  syncActiveLayer();
+  restPaper();
+  buildGeneratorPanel();
+  updateImagePanelVisibility();
+  scheduleRecompute();
+}
+
 function buildStartRow(gen) {
   const id = gen.meta.id;
   const box = document.createElement('div');
@@ -3243,16 +3291,7 @@ function buildStartRow(gen) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = start.name;
-    b.addEventListener('click', () => {
-      useTemplate(`start:${id}`, () => {
-        Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
-        state.userSet[id] = [];
-        syncActiveLayer();
-        restPaper();
-        buildGeneratorPanel();
-        scheduleRecompute();
-      });
-    });
+    b.addEventListener('click', () => pickStart(gen, start));
     row.append(b);
   }
   const back = document.createElement('button');
@@ -3462,21 +3501,7 @@ function buildGeneratorPanel() {
         Object.assign(params, gen.meta.presets[v]);
         buildGeneratorPanel();
       } else if (def.onPick?.[v]) {
-        // Et valg kan gi et eget utgangspunkt (f.eks. superellipse = ett avrundet kvadrat); låste verdier står
-        const locked = keySet(state.locks, id);
-        for (const [k, val] of Object.entries(def.onPick[v])) {
-          if (locked.has(k)) continue;
-          // Tekst som brukeren har skrevet selv, byttes aldri ut av en mal
-          const pd = gen.meta.params.find((d) => d.key === k);
-          if (pd?.type === 'text') {
-            const known = [pd.default, ...Object.values(def.onPick).map((o) => o[k])].filter((x) => x != null);
-            if (!known.includes(params[k]) && !known.map((x) => tr(x)).includes(params[k])) continue;
-            params[k] = tr(val);
-            continue;
-          }
-          // { min: 6 } hever tallet, men lar et høyere tall stå
-          params[k] = val?.min != null ? Math.max(params[k], val.min) : val;
-        }
+        applyOnPick(gen, params, def, v);
         buildGeneratorPanel();
       } else {
         // Fyllet i mønsteret vises også i «Fyll og skravering»
@@ -3487,6 +3512,7 @@ function buildGeneratorPanel() {
         }
         ownShadeChanged(def.key, v);
         refreshGenRelevance();
+        if (def.type === 'select') paintAlgoPlace();
       }
       scheduleRecompute();
     });
@@ -4247,11 +4273,12 @@ function paintAlgoCard() {
   document.getElementById('algo-current-name').textContent = meta.name;
   paintAlgoPlace();
 }
-/** «Område › Gruppe» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
+/** «Område › Gruppe › Variant» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
 function paintAlgoPlace() {
   const { meta } = currentGenerator();
   const place = placeOf(buildAreas([meta]), meta.id);
-  document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
+  const variant = currentVariant(meta, currentParams());
+  document.getElementById('algo-current-place').textContent = place ? [tr(place[0].name), groupLabel(place[1], tr), variant && splitName(tr(variant.name))[0]].filter(Boolean).join(' › ') : '';
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -4292,9 +4319,11 @@ function buildGeneratorSelect() {
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
-    choose: (id) => {
+    chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
+    choose: (id, variant) => {
       sel.value = id;
       switchGenerator(id);
+      if (variant) pickVariant(variant);
       mobile?.nextStep(); // neste steg på mobil
     },
   });
@@ -8469,6 +8498,9 @@ window.penplotter = {
   buildSVG: () =>
     result && exportSVG({ layers: exportLayers(), paper: result.paper, penWidthMm: state.globals.penWidthMm, meta: exportMeta(), background: exportBackground(), nodeType: state.globals.svgNodeType }),
   setSeed,
+  /** Variantene i nivå fire av velgeren (for tools/build-guide-images.mjs og tester) */
+  variants: () => variantLists(currentGenerator().meta).flatMap((l) => l.items),
+  pickVariant,
   client,
   cancel: cancelCompute,
   /** mm på arket → punkt i tegneflaten (for tester og hjelpeverktøy) */
