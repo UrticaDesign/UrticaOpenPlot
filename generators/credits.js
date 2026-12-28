@@ -242,6 +242,26 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],
     ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
   ],
+  statues: [
+    ['Byste av en romersk kvinne, marmor, midten av 200-tallet e.Kr. The Metropolitan Museum of Art, New York (18.145.39). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_bust_of_a_woman_MET_DP344998.jpg'],
+    ['Hode av en ung mann med horn og pannebånd, gresk marmor, 200- til 100-tallet f.Kr. The Metropolitan Museum of Art (2012.479.10). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_head_of_a_horned_youth_wearing_a_diadem_MET_DP333696.jpg'],
+    ['Kouros, gresk yngling i marmor fra Naxos, cirka 590–580 f.Kr. The Metropolitan Museum of Art (32.11.1). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_statue_of_a_kouros_(youth)_MET_DT263.jpg'],
+    ['Hest i bronse, etter Giambologna (død 1608), Firenze, tidlig på 1600-tallet. The Metropolitan Museum of Art (24.212.22). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Horse_MET_DP-214-002.jpg'],
+    ['Relieff med ansiktet til en ugle, egyptisk kalkstein, 400–30 f.Kr. The Metropolitan Museum of Art (07.228.11). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Relief_plaque_with_face_of_an_owl_hieroglyph_MET_DP243859.jpg'],
+    ['Søyle fra Artemis-tempelet i Sardis, gresk marmor, cirka 300 f.Kr. The Metropolitan Museum of Art (26.59.1). Foto: The Met, CC0. Tegningen er lest ut av fotoet, og viser toppen av søylen.', 'https://commons.wikimedia.org/wiki/File:Marble_column_from_the_Temple_of_Artemis_at_Sardis_MET_DP144130.jpg'],
+    ['Store norske leksikon: kobberstikk. Fakta: linjer som smalner av, og kryssende streker som gir tone.', 'https://snl.no/kobberstikk'],
+    ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
+  ],
+  paintings: [
+    ['Store norske leksikon: freske. Fakta: maling på våt puss, og hvordan den eldes.', 'https://snl.no/freske'],
+    ['Lex.dk: kalkmaleri, teknikker. Fakta: konturer, få farger og ranker i kirkehvelv.', 'https://lex.dk/kalkmaleri_-_teknikker'],
+    ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
+  ],
+  latticework: [
+    ['Store norske leksikon: glassmaleri. Fakta: farget glass holdt sammen av blysprosser.', 'https://snl.no/glassmaleri'],
+    ['Store norske leksikon: smijernskunst. Fakta: porter og gitre med voluter, spyd og ringer.', 'https://snl.no/smijernskunst'],
+    ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
+  ],
   birds: [
     ['William Yarrell: «A History of British Birds», 4. utgave (1871–1885), skannet for Internet Archive. Opphavsretten er utløpt. De fleste bildene i verket ble tegnet av Alexander Fussell og skåret i tre. Strekene er sporet strek for strek fra skannene, og et lite bilde av hver original følger med programmet.', 'https://archive.org/details/historyofbritish01yarr_1'],
     ['Wikipedia: Alexander Fussell (CC BY-SA). Fakta: tegnet nesten 500 av de 520 tresnittene i Yarrells verk.', 'https://en.wikipedia.org/wiki/Alexander_Fussell'],
@@ -631,6 +651,38 @@ export const ALGO_CREDITS = {
   skyline: [['Skjult linjefjerning med horisontmetoden', W('Hidden-line_removal')]],
   metroMap: [['Harry Beck: London Underground-kartet (1931), oktilineære linjer', W('Harry_Beck')]],
   cityMap: [['Watabou: «Medieval Fantasy City Generator», inspirasjon til genererte byer', 'https://watabou.github.io/'], PERLIN],
+};
+
+export const EXAMPLES_INTRO = 'Motivene er tegnet for programmet ut fra beskrivelser, og ingen er tegnet av. Eksempler på de samme motivene:';
+/**
+ * Dokumenterte ristninger og funn som viser de samme motivene som verktøyet: [tekst, lenke, motivene i verktøyet].
+ * Figurene er tegnet ut fra beskrivelsene i ALGO_CREDITS, og ikke etter disse. De er eksempler, ikke forbilder.
+ */
+export const MOTIF_EXAMPLES = {
+  rockArt: [
+    ['Sola og Stavanger, Rogaland: skip fra eldre bronsealder på Haga og Kråkhaug, og fra yngre bronsealder på Revheim og Sunde.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/', ['ship', 'lateShip']],
+    ['Madsebakke, Bornholm: hjul med eiker, fotsåler, skålgroper og skip.', 'https://lex.dk/Madsebakke', ['wheel', 'feet', 'cups']],
+    ['Leirfall, Stjørdal: fotsåler, hester, skip og mennesker på rekke. Wikipedia (CC BY-SA).', 'https://en.wikipedia.org/wiki/Leirfall_rock_carvings', ['feet', 'horse', 'human']],
+    ['Ausevik, Kinn: spiraler, ringer i hverandre og hjort.', 'https://kringom.no/en/sunnfjord/kinn/mysterious-rock-carvings-ausevik', ['rings', 'spiral']],
+    ['Solberg, Østfold: vogner, trær, skip og mennesker. The Megalithic Portal.', 'https://www.megalithic.co.uk/article.php?sid=12113', ['wagon', 'tree', 'human']],
+    ['Kungagraven i Kivik, Skåne: vogn med to hester og hjul med fire eiker. Wikipedia (CC BY-SA).', 'https://en.wikipedia.org/wiki/The_King%27s_Grave', ['wagon', 'wheel']],
+    ['Tanum, Bohuslän: ryttere på Litsleby, og menn med økser på Aspeberget, Fossum og Vitlycke. Länsstyrelsen Västra Götaland.', 'https://www.lansstyrelsen.se/vastra-gotaland/besoksmal/kulturmiljoer/tanums-varldsarv.html', ['rider', 'axe', 'horse']],
+    ['Steiner fra Sjælland: hender med spredte fingre. Lex.dk: helleristninger, av Laura Ahlqvist.', 'https://lex.dk/helleristninger', ['hand']],
+    ['Hjemmeluft i Alta: elg, rein, bjørn, hval, kveite og båter. Verdensarvsenter for bergkunst.', 'https://www.altamuseum.no/en/the-rock-art-of-alta/rock-art-sites/hjemmeluft', ['elk', 'reindeer', 'bear', 'whale', 'halibut']],
+    ['Leiknes, Nordland: to svaner, en spekkhogger i full størrelse, elg, rein og bjørn.', 'https://arcticnorway.com/discover/viking-and-early-history/animal-rock-at-leiknes/', ['swan', 'whale', 'elk', 'reindeer', 'bear']],
+    ['Nämforsen, Ångermanland: laks, elg og båter med elghode i stavnen. Jan Magne Gjerde i Adoranten.', 'https://www.rockartscandinavia.com/images/articles/a15gjerde.pdf', ['salmon', 'boat', 'elk']],
+    ['Vingen, Bremanger: hjort i mange former.', 'https://kringom.no/en/vingen-rock-carving-site', ['deer']],
+    ['Hell, Stjørdal: to store reiner og et innviklet, geometrisk mønster. Wikipedia (CC BY-SA).', 'https://en.wikipedia.org/wiki/Rock_carvings_in_Central_Norway', ['reindeer', 'mesh']],
+  ],
+  coins: [
+    ['Harald Hardrådes penning fra St. Olavs voll i Sarpsborg: treenighetsknute og kors. Historisk museum.', 'https://www.historiskmuseum.no/utstillinger/gull-verdt/mynten-som-etablerte-norges-pengevesen.html', ['triquetra', 'cross']],
+    ['Penning fra Magnus Lagabøte: brystbilde av kongen. Numista.', 'https://en.numista.com/121750', ['king']],
+    ['Skatten fra en eng ved Ribe, Danmark: mynter med vikingskip.', 'https://www.medieval.eu/amazing-treasure-of-viking-coins-discovered-at-ribe/', ['ship']],
+    ['Type A, Meckenheim i Tyskland: mannshode fra siden. Museum August Kestner, Hannover.', 'https://nds.museum-digital.de/pdf/object/6125.pdf?lang=en', ['bractA']],
+    ['Type B, Gudme på Fyn: figurer tolket som drapet på Balder. Nationalmuseet, København.', 'https://artsandculture.google.com/asset/gudme-2-large-gold-bracteate/cQHkquR4u6Q8gQ', ['bractB']],
+    ['Type C og D, Råde i Østfold: stort hode på et hestelignende dyr, og sterkt stiliserte dyr. Science Norway.', 'https://sciencenorway.no/archaeology/seven-rare-gold-pendants-were-sacrificed-1500-years-ago-in-ostfold-county-of-norway/1854637', ['bractC', 'bractD']],
+    ['Brakteat fra Erfurt: erkebiskop Heinrich under en bue med tårn. Münzkabinett, Berlin.', 'https://smb.museum-digital.de/pdf/object/149678.pdf?lang=en', ['hollow']],
+  ],
 };
 
 /** Felles motorer som brukes av mange algoritmer. */

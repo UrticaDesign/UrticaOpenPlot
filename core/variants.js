@@ -33,7 +33,7 @@ export const VARIANTS = {
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
   spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', oldPlates: 'motif', birds: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
-  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
+  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
   photoSketch: 'sketchPreset', vectorize: 'mode', stippling: 'dotStyle', halftone: 'colorMode', spiralPortrait: 'spiralType', concentricRings: 'mode', shortStrokes: 'direction',
   centerline: null, scribbleSketch: null, greedyLines: null, imageTopography: null, charcoalGuide: null, crossHatching: null, flowHatching: null, imageFlow: null, lowPoly: null,
