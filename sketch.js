@@ -18,7 +18,7 @@ import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.j
 import { exportGcode, exportHPGL, exportDXF, exportLayerSVGs } from './core/exporters.js';
 import { buildZip } from './core/zip.js';
 import { exportQgis } from './core/gisExport.js';
-import { runPipeline, DEFAULT_LAYER_COLORS, shapeWallFor } from './core/pipeline.js';
+import { runPipeline, DEFAULT_LAYER_COLORS, shapeWallFor, designBounds } from './core/pipeline.js';
 import { changeable } from './core/series.js';
 import { FILENAME_PRESETS, exportSVG, buildFilename, DEFAULT_FILENAME_TEMPLATE } from './core/svgExporter.js';
 import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
@@ -56,7 +56,7 @@ import { exportPDF, describeImage, dataUrlToBytes } from './core/pdfExporter.js'
 import { createShadeIdeas } from './core/shadeIdeasDialog.js';
 import { PlotWorkerClient } from './core/workerClient.js';
 import { motifCrop, paletteOfImage } from './core/imagePalette.js';
-import { IMAGE_SECTION, computePlacement, cropRect } from './core/imageSampler.js';
+import { IMAGE_SECTION, computePlacement, cropRect, scaledImageSettings } from './core/imageSampler.js';
 import { loadImageFile, loadImageUrl, loadImageBlob, imageToPngBlob, loadDemoImage, imageFromPixels } from './core/imageLoader.js';
 import { endgrainDemo } from './core/endgrainDemo.js';
 import { plankDemo } from './core/plankDemo.js';
@@ -8596,10 +8596,14 @@ function createSketch(holder) {
       if ((photo || eraserTool || toneTool()) && imageCanvas && stackUsesImage()) {
         const b = paper.boundsMm;
         const cr = cropRect(imageCanvas.width, imageCanvas.height, g);
-        const pl = woodReading()?.place ?? computePlacement(cr.w, cr.h, b, g);
+        const at = imageFrame();
+        const pl = woodReading()?.place ?? computePlacement(cr.w, cr.h, at.b, at.g);
         ctx.save();
         ctx.beginPath();
         ctx.rect(b.x, b.y, b.w, b.h);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.rect(at.b.x, at.b.y, at.b.w, at.b.h);
         ctx.clip();
         ctx.globalAlpha = imageToolActive() ? 0.5 : 0.3;
         if (pl.flip) {
@@ -9688,8 +9692,7 @@ function toneOverlay() {
 
 function paintToneAt(aMm, bMm, snap, pressure = 1) {
   if (!result || !currentImage || !tone.mask) return;
-  const g = state.globals;
-  const b = result.paper.boundsMm;
+  const { b, g } = imageFrame();
   const A = mmToImagePx(aMm[0], aMm[1], currentImage.width, currentImage.height, b, g);
   const B = mmToImagePx(bMm[0], bMm[1], currentImage.width, currentImage.height, b, g);
   const r = (toneSizeMm() / 2) * (A.pxPerMmX + A.pxPerMmY) / 2;
@@ -9746,8 +9749,7 @@ const brushMm = () => state.globals.eraserSizeMm ?? 6;
 
 function paintAt(aMm, bMm, value) {
   if (!result || !currentImage || !eraser.mask) return;
-  const g = state.globals;
-  const b = result.paper.boundsMm;
+  const { b, g } = imageFrame();
   const A = mmToImagePx(aMm[0], aMm[1], currentImage.width, currentImage.height, b, g);
   const B = mmToImagePx(bMm[0], bMm[1], currentImage.width, currentImage.height, b, g);
   const rx = (brushMm() / 2) * A.pxPerMmX;
@@ -10321,13 +10323,26 @@ let woodDrag = null; // { mm, i } mens et punkt dras (i = -1 for margen)
 const woodPhotoOn = () => readsPhoto(currentGenerator(), currentParams()) && !!result && !!currentImage;
 const woodReading = () => (woodPhotoOn() ? (result.layers || []).find((l) => l.photo)?.photo || null : null);
 
+/**
+ * Området bildet er lagt i, og innstillingene som gjelder der: et design som er forminsket, forstørret
+ * eller flyttet, tar bildet med seg. k: størrelsen (1 = hele tegneområdet).
+ */
+function imageFrame() {
+  const reads = (e) => needsImage(getGenerator(e.generatorId), e.params);
+  const current = { generatorId: state.generatorId, params: currentParams() };
+  const params = (reads(current) ? current : enabledStack().find(reads))?.params;
+  const k = (params?.designScalePct ?? 100) / 100;
+  return { b: designBounds(result.paper.boundsMm, params), g: scaledImageSettings(state.globals, k), k };
+}
+
 /** Hvor bildet ligger på arket. */
 function imagePlacement() {
   const g = state.globals;
   const cr = cropRect(currentImage.width, currentImage.height, g);
   const own = woodReading()?.place; // med en fiktiv del er fotoet mindre enn arket
   if (own) return { cr, pl: own };
-  return { cr, pl: computePlacement(cr.w, cr.h, result.paper.boundsMm, g) };
+  const at = imageFrame();
+  return { cr, pl: computePlacement(cr.w, cr.h, at.b, at.g) };
 }
 /** Punkt på arket (mm) → andel av hele bildet, eller null utenfor bildet. */
 function mmToImageFraction([x, y]) {
@@ -10816,8 +10831,8 @@ function bindStageTools() {
       requestRedraw();
     } else if (gesture.type === 'move-image') {
       const sign = 1;
-      setGlobal('offsetXMm', gesture.ox + (sign * (pt[0] - gesture.start[0])) / s);
-      setGlobal('offsetYMm', gesture.oy + (pt[1] - gesture.start[1]) / s);
+      setGlobal('offsetXMm', gesture.ox + (sign * (pt[0] - gesture.start[0])) / (s * imageFrame().k));
+      setGlobal('offsetYMm', gesture.oy + (pt[1] - gesture.start[1]) / (s * imageFrame().k));
       gesture.changed = true;
       requestRedraw();
     } else if (gesture.type === 'line-erase') {
@@ -10859,8 +10874,8 @@ function bindStageTools() {
     } else if (gesture.type === 'pinch-image' && pointers.size >= 2) {
       const { d, m } = pinchInfo();
       setGlobal('zoom', Math.max(0.2, Math.min(8, gesture.zoom0 * (d / gesture.d0))));
-      setGlobal('offsetXMm', gesture.ox + (m[0] - gesture.m0[0]) / s);
-      setGlobal('offsetYMm', gesture.oy + (m[1] - gesture.m0[1]) / s);
+      setGlobal('offsetXMm', gesture.ox + (m[0] - gesture.m0[0]) / (s * imageFrame().k));
+      setGlobal('offsetYMm', gesture.oy + (m[1] - gesture.m0[1]) / (s * imageFrame().k));
       gesture.changed = true;
       requestRedraw();
     }

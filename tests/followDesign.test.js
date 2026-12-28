@@ -93,6 +93,11 @@ test('i et foto følger merket stedet i bildet', () => {
   const a = at({});
   const dark = (r) => { const p = r.layers.flatMap((l) => l.polylines).flat(); return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]; };
   for (const g of [{ paperFormat: 'A5' }, { orientation: 'landscape' }, { zoom: 1.3, offsetXMm: 8 }, { cropLeftPct: 20 }, { flipHorizontal: true }]) close(move(a, at(g), dark(a)), dark(at(g)), 3, JSON.stringify(g));
+  // Et forminsket design tar bildet med seg, også når det regnes ut på nytt
+  for (const p of [{ designScalePct: 60 }, { designScalePct: 60, designOffsetXPct: 12 }, { designScalePct: 60, designRecompute: false }]) {
+    const b = run([entry('halftone', p)], {}, { image });
+    close(move(a, b, dark(a)), dark(b), 1.5, JSON.stringify(p));
+  }
 });
 
 test('rammene lagres ikke i oppsett, lenker og filer', () => {
