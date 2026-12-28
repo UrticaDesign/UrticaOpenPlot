@@ -69,6 +69,33 @@ function distanceToLand(land, W, H) {
   return d;
 }
 
+/** Er punktet på land? Ringene er strandlinjen og innsjøene slik de er tegnet, og hver rad regnes ut bare én gang. */
+function landTest(rings, lakes, b) {
+  const step = 0.05;
+  const rows = new Map();
+  const cuts = (list, y) => {
+    const xs = [];
+    for (const r of list)
+      for (let i = 0, n = r.length; i < n; i++) {
+        const [p, q] = [r[i], r[(i + 1) % n]];
+        if (p[1] > y !== q[1] > y) xs.push(p[0] + ((y - p[1]) / (q[1] - p[1])) * (q[0] - p[0]));
+      }
+    return xs.sort((a, c) => a - c);
+  };
+  const inside = (xs, x) => {
+    let n = 0;
+    while (n < xs.length && xs[n] < x) n++;
+    return n % 2 === 1;
+  };
+  const closed = lakes.filter((r) => r.length > 3 && Math.hypot(r[0][0] - r.at(-1)[0], r[0][1] - r.at(-1)[1]) < 0.01);
+  return (x, y) => {
+    const k = Math.round((y - b.y) / step);
+    if (!rows.has(k)) rows.set(k, [cuts(rings, b.y + (k + 0.013) * step), cuts(closed, b.y + (k + 0.013) * step)]);
+    const [land, water] = rows.get(k);
+    return inside(land, x) && !inside(water, x);
+  };
+}
+
 export function generate({ boundsMm: b, params: p, mapData: map, noise, progress }) {
   if (!map?.elevation) return [];
   const res = p.gridResolutionMm;
@@ -77,18 +104,17 @@ export function generate({ boundsMm: b, params: p, mapData: map, noise, progress
   const H = grid.rows;
   progress?.(0.25);
   // Klipp først (rutenettet går utenfor arket), så forenkle og glatt hver bit
-  const smoothAll = (pl) =>
-    clipPolyline(pl, b).map((q) => {
-      const s = simplify(q, map.simplifyMm);
-      return s.length > 3 ? chaikin(s, 1) : s;
-    });
+  const soft = (q) => {
+    const s = simplify(q, map.simplifyMm);
+    return s.length > 3 ? chaikin(s, 1) : s;
+  };
+  const smoothAll = (pl) => clipPolyline(pl, b).map(soft);
   // Strandlinjen; små øyer (lukkede kurver med lite areal) fjernes
-  const coast = isolines(grid, 0.5, { padValue: -1 })
-    .filter((pl) => {
-      const closed = Math.hypot(pl[0][0] - pl[pl.length - 1][0], pl[0][1] - pl[pl.length - 1][1]) < 1e-6;
-      return !closed || Math.abs(polygonArea(pl)) >= p.minIslandAreaMm2;
-    })
-    .flatMap(smoothAll);
+  const shore = isolines(grid, 0.5, { padValue: -1 }).filter((pl) => {
+    const closed = Math.hypot(pl[0][0] - pl[pl.length - 1][0], pl[0][1] - pl[pl.length - 1][1]) < 1e-6;
+    return !closed || Math.abs(polygonArea(pl)) >= p.minIslandAreaMm2;
+  });
+  const coast = shore.flatMap(smoothAll);
   const layers = [{ layerIndex: 0, color: '#000000', name: 'Kystlinje', polylines: coast }];
   const lakes = p.includeLakes ? map.project(map.knownCoast ? ['water'] : ['water', 'coastline']) : [];
   if (lakes.length) layers[0].polylines.push(...lakes);
@@ -110,11 +136,8 @@ export function generate({ boundsMm: b, params: p, mapData: map, noise, progress
     layers.push({ layerIndex: 1, color: '#1c7ed6', name: 'Bølger', polylines: ripples });
   }
   progress?.(0.7);
-  const isLand = (x, y) => {
-    const i = Math.floor((x - b.x) / res);
-    const j = Math.floor((y - b.y) / res);
-    return i >= 0 && j >= 0 && i < W && j < H && grid.data[j * W + i] > 0.5;
-  };
+  // Fyllet følger den samme strandlinjen som er tegnet: øyer som er for små, får heller ikke fyll, og innsjøer er vann
+  const isLand = landTest(shore.map(soft), lakes, b);
   const angle = (p.hatchAngleDeg * Math.PI) / 180;
   const hatch = (pattern, a, test) => (!pattern || pattern === 'parallel' ? hatchRegion(b, a, p.hatchSpacingMm, test, { sampleMm: res * 0.8 }) : patternWhere(b, { pattern, spacingMm: p.hatchSpacingMm, angleDeg: p.hatchAngleDeg }, test, createRng(1), noise));
   if (p.hatchLand) layers.push({ layerIndex: 2, color: '#000000', name: 'Skravur land', polylines: hatch(p.landPattern, angle, isLand) });

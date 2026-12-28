@@ -115,7 +115,7 @@ export const BASIC_FIELDS = {
 
   // Tredimensjonalt
   wireframe3d: F('shape uLines vLines lineMode hiddenLines yawDeg elevationDeg twist'),
-  meshModel: F('source model detail yawDeg elevationDeg sizePct edges hatchOn hatchSpacingMm'),
+  meshModel: F('source model detail yawDeg elevationDeg edges hatchOn hatchStyle hatchSpacingMm'),
   isometric: F('mode cols rows maxHeight emptyChance rounding shadeRightMm shadeLeftMm'),
 
   // Bilde

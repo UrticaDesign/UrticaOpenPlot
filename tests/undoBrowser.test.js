@@ -116,6 +116,20 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
     await roundTrip('Viskelær på bildet', () => stroke('erase'));
     await roundTrip('Forsterk med penselen', () => stroke('tone-up'));
     await roundTrip('Viskelær på linjene', () => stroke('erase-lines'));
+    await t.test('Viskede linjer følger motivet, og papiret angres med ett trykk', async () => {
+      await stroke('erase-lines');
+      await settled();
+      const was = await lines();
+      await page.evaluate(() => { const s = document.querySelector('[data-key="paperFormat"] select'); s.value = 'A3'; s.dispatchEvent(new Event('change')); });
+      await settled();
+      assert.notEqual(await lines(), was);
+      await press('btn-undo');
+      await settled();
+      assert.equal(await lines(), was);
+      await press('btn-undo'); // og så strøket
+      await settled();
+      assert.notEqual(await lines(), was);
+    });
     await t.test('Angre ved viskelæret og øverst er enige', async () => {
       const clean = await lines();
       await stroke('erase');
