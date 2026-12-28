@@ -92,12 +92,12 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
-import { cleanSetup, isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
+import { cleanSetup, isHexColor, layerLook, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
-import { MAP_SECTION } from './core/mapContext.js';
+import { MAP_SECTION, splitScaleMode } from './core/mapContext.js';
 import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
@@ -163,7 +163,7 @@ function loadState() {
         base.paramsByGenerator[leaves.generatorId] ??= leaves.params;
         delete base.paramsByGenerator.leafVeins;
       }
-      base.globals = { ...base.globals, ...(saved.globals || {}) };
+      base.globals = { ...base.globals, ...splitScaleMode({ ...(saved.globals || {}) }) };
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -591,7 +591,7 @@ async function buildImageLayers() {
   state.globals.penColors = [];
   state.globals.penWidths = [];
   state.globals.eraseMarks = [];
-  lineEraseHistory.length = 0;
+  forgetLineErase();
   setGlobal('layerDistribution', 'generator');
   document.getElementById('generator-select').value = state.generatorId;
   buildGeneratorPanel();
@@ -732,6 +732,7 @@ function cancelCompute() {
   clearTimeout(busyTimer);
   setBusy(false);
   document.getElementById('stat-ms').textContent = 'avbrutt';
+  saveState(); // innstillingene som vises, er de som huskes, selv om tegningen ikke ble ferdig
 }
 
 // ---------------------------------------------------------------- bilde
@@ -1409,7 +1410,7 @@ const presetCovering = (lat, lon) => {
 /** Radius i km for det synlige kartet (også i målestokk-modus). */
 function mapRadiusKm() {
   const g = state.globals;
-  if (g.scaleMode !== 'scale') return g.radiusKm;
+  if (g.mapScaleMode !== 'scale') return g.radiusKm;
   const b = result?.mapFrame?.boundsMm || result?.paper?.boundsMm || { w: 170, h: 257 };
   return Math.max(0.3, Math.min(40, (Math.min(b.w, b.h) / 2) * Number(g.scaleDenominator) / 1e6));
 }
@@ -1638,7 +1639,7 @@ function goToPlace(r) {
     const km = Math.max(((n - s) * 110.54) / 2, ((e - w) * 111.32 * Math.cos((r.lat * Math.PI) / 180)) / 2);
     setGlobal('radiusKm', Math.round(Math.max(1, Math.min(30, km)) * 10) / 10);
   }
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   liveMap = null;
   const place = r.name.split(',')[0].trim();
   setGlobal('mapPlaceName', place);
@@ -1696,7 +1697,7 @@ async function handleMapFiles(files) {
       setGlobal('mapLat', exact(f.lat, 4));
       setGlobal('mapLon', exact(f.lon, 4));
       setGlobal('radiusKm', f.frame ? exact(Math.max(0.5, Math.min(30, f.radiusKm)), 1) : Math.round(f.radiusKm * 10) / 10);
-      setGlobal('scaleMode', 'radius');
+      setGlobal('mapScaleMode', 'radius');
       if (f.frame) setGlobal('rotationDeg', +f.frame.rotationDeg.toFixed(2));
     }
     const lines = f.ways.length;
@@ -1757,7 +1758,7 @@ const editLabel = (label, change) =>
 const mapBounds = () => result.mapFrame?.boundsMm || result.paper.boundsMm;
 function currentMapView() {
   const g = state.globals;
-  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: mapBounds() });
+  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.mapScaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: mapBounds() });
 }
 function mapLabelAt([x, y]) {
   if (!mapNamesOn()) return null;
@@ -1863,13 +1864,13 @@ function updateMapNames() {
 }
 
 // Det som bestemmer hvor kartet ligger og hvor stort det er
-const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'scaleMode', 'scaleDenominator', 'rotationDeg', 'maskShape', 'simplifyToleranceMm'];
+const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'mapScaleMode', 'scaleDenominator', 'rotationDeg', 'maskShape', 'simplifyToleranceMm'];
 
 /** Et låst kart kan ikke byttes, flyttes eller få ny målestokk før det låses opp. */
 function refreshMapLock() {
   const on = !!state.globals.mapLocked;
   document.getElementById('map-section').classList.toggle('map-locked', on);
-  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
+  const boxes = [...MAP_LOCK_KEYS.flatMap((k) => [globalControls.get(k), favControls.get(k)]), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
   for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
 }
 
@@ -1924,7 +1925,7 @@ function zoomMapTo(ring) {
     roundMm: disc?.r ?? (Math.min(b.w, b.h) / 2) * (g.maskShape === 'hexagon' ? 0.86 : 1),
   });
   mapBeforeZoom ||= { mapLat: g.mapLat, mapLon: g.mapLon, radiusKm: mapRadiusKm() };
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   setGlobal('mapLat', +fit.lat.toFixed(5));
   setGlobal('mapLon', +fit.lon.toFixed(5));
   setGlobal('radiusKm', +fit.radiusKm.toFixed(3));
@@ -1966,7 +1967,7 @@ function wholeMapArea() {
   if (!mapBeforeZoom) return flashStage('Bruk skyveren for radius for å zoome ut.');
   for (const [k, v] of Object.entries(mapBeforeZoom)) setGlobal(k, v);
   mapBeforeZoom = null;
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   onGlobalChange('radiusKm', state.globals.radiusKm);
 }
 
@@ -2589,6 +2590,7 @@ function addFavStar(ctrl, key) {
     const open = old?.open;
     const fresh = buildFavSection();
     if (old) old.replaceWith(fresh);
+    refreshMapLock();
     if (open || i < 0) fresh.open = true;
   };
   star.dataset.fav = key;
@@ -2886,11 +2888,11 @@ function onGlobalChange(key, value) {
       setGlobal('mapLat', p.lat);
       setGlobal('mapLon', p.lon);
       setGlobal('radiusKm', p.radiusKm);
-      setGlobal('scaleMode', 'radius');
+      setGlobal('mapScaleMode', 'radius');
     }
   }
 
-  if (['mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'scaleMode', 'scaleDenominator'].includes(key)) queueLiveMap();
+  if (['mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'mapScaleMode', 'scaleDenominator'].includes(key)) queueLiveMap();
 
   if (key === 'mapLocked') refreshMapLock();
   if (key === 'shapeType') renderStack();
@@ -4027,10 +4029,8 @@ function switchGenerator(newId) {
     if (mine && (!cur || !keySet(state.userSet, g.meta.id).size)) state.paramsByGenerator[g.meta.id] = startParams(g);
   }
   // Viskede linjer hører til tegningen som var; ny algoritme starter uten
-  if (state.globals.eraseMarks?.length) {
-    state.globals.eraseMarks = [];
-    lineEraseHistory.length = 0;
-  }
+  if (state.globals.eraseMarks?.length) state.globals.eraseMarks = [];
+  forgetLineErase();
   syncActiveLayer();
   buildGeneratorPanel();
   renderStack();
@@ -6693,10 +6693,10 @@ function setupForField(preset) {
     if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
       throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
     }
-    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: isHexColor(e.color) ? e.color : undefined };
+    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), ...layerLook(e) };
   });
   if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
-  const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
+  const globals = { ...defaultGlobals(), ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
   Object.assign(globals, moveKnotFill(layers.filter((e) => e.generatorId === 'celticKnot').map((e) => e.params), globals));
   globals.penColors = (Array.isArray(globals.penColors) ? globals.penColors : []).map((c) => (isHexColor(c) ? c : ''));
   return { generatorId: layers[0].generatorId, params: layers[0].params, stack: layers.length > 1 ? layers : null, globals };
@@ -7929,16 +7929,23 @@ function updateHistoryButtons() {
   if (r) r.disabled = !history.future.length;
 }
 
+/** Alle felles felt viser det som gjelder nå, også kopiene under «Favoritter», og bare de som har noe å si, er synlige. */
+function showGlobals() {
+  for (const ctrls of [globalControls, favControls]) for (const [key, ctrl] of ctrls) ctrl._set?.(state.globals[key]);
+  refreshMapLock();
+  renderFillLayers();
+  refreshGlobalRelevance();
+  forgetLineErase();
+  showBrushSizes();
+}
+
 /** Bygger hele panelet på nytt fra tilstanden (etter angre, nullstill eller innlasting). */
 function refreshAllFromState() {
   document.getElementById('generator-select').value = state.generatorId;
   document.getElementById('seed-input').value = state.globals.seed;
   buildGeneratorPanel();
   renderStack();
-  for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
-  refreshMapLock();
-  renderFillLayers();
-  refreshGlobalRelevance();
+  showGlobals();
   updateImagePanelVisibility();
   deriveResult();
   applyPenColors();
@@ -8017,10 +8024,10 @@ function applyPreset(saved, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
+  state.globals = { ...state.globals, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined, haloMm: haloOf(e.haloMm) || undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;
@@ -8045,8 +8052,7 @@ function applyPreset(saved, opts = {}) {
   document.getElementById('seed-input').value = state.globals.seed;
   buildGeneratorPanel();
   renderStack();
-  for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
-  refreshMapLock();
+  showGlobals();
   updateImagePanelVisibility();
   scheduleRecompute();
 }
@@ -9517,6 +9523,11 @@ function paintAt(aMm, bMm, value) {
 }
 
 const lineEraseHistory = [];
+/** En annen tegning er hentet fram: «Angre» i viskelæret gjelder ikke strøk fra den forrige. */
+function forgetLineErase() {
+  lineEraseHistory.length = 0;
+  updateEraserButtons();
+}
 const lineTool = () => tool === 'erase-lines' || tool === 'erase-whole';
 
 function addEraseMark(mm, refresh = true) {
@@ -9676,6 +9687,10 @@ function updateEraserButtons() {
   }
 }
 
+/** Glidebryterne for viskelær og pensel viser det som gjelder, også etter «Angre» og når et oppsett hentes. */
+const brushSliders = [];
+const showBrushSizes = () => brushSliders.forEach((show) => show());
+
 /** Styrke, størrelse og myk kant for penselen, og angre/fjern alt. */
 function bindToneControls() {
   const sliders = [
@@ -9688,9 +9703,13 @@ function bindToneControls() {
     const out = document.getElementById(`${id}-out`);
     if (!el) continue;
     const fill = () => el.style.setProperty('--fill', `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
-    el.value = get();
-    out.textContent = fmt(get());
-    fill();
+    const show = () => {
+      el.value = get();
+      out.textContent = fmt(get());
+      fill();
+    };
+    show();
+    brushSliders.push(show);
     el.addEventListener('input', () => {
       fill();
       state.globals[key] = parseFloat(el.value);
@@ -9706,6 +9725,7 @@ function bindToneControls() {
 
 function setTool(t) {
   tool = t;
+  threadRelink = false;
   if (t === 'view') imageOffInTool = false;
   if (t === 'light') openLight();
   for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
@@ -10359,7 +10379,8 @@ function bindStageTools() {
       else if (hit) gesture = { type: 'thread-drag', t: hit, start: pt, last: pt, moved: false };
       else gesture = { type: 'knot-tap', start: pt, last: pt, threads: true };
     } else if (tool === 'light') {
-      gesture = { type: 'light', start: pt, last: pt };
+      const { lightDeg, lightHeightDeg } = currentParams();
+      gesture = { type: 'light', start: pt, last: pt, before: { lightDeg, lightHeightDeg } };
       moveLight(screenToMm(pt[0], pt[1]));
     } else if (tool === 'pith' || tool === 'bark') {
       const hit = woodPointAt(screenToMm(pt[0], pt[1]), 14 / viewTransform().s);
@@ -10439,6 +10460,13 @@ function bindStageTools() {
         countTone(tone.mask);
         tone.version++;
       }
+      if (gesture?.type === 'light') {
+        Object.assign(currentParams(), gesture.before);
+        showLightInfo();
+      }
+      // Et punkt eller en tråd som var på vei et annet sted, blir liggende der den lå
+      woodDrag = null;
+      threadDrag = null;
       const { d, m } = pinchInfo();
       gesture =
         tool === 'image'
@@ -10713,10 +10741,14 @@ function bindStageTools() {
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');
   const sizeOut = document.getElementById('eraser-size-out');
-  size.value = brushMm();
-  sizeOut.textContent = `${brushMm()} mm`;
   const sizeFill = () => size.style.setProperty('--fill', `${((size.value - size.min) / (size.max - size.min)) * 100}%`);
-  sizeFill();
+  const showSize = () => {
+    size.value = brushMm();
+    sizeOut.textContent = `${brushMm()} mm`;
+    sizeFill();
+  };
+  showSize();
+  brushSliders.push(showSize);
   size.addEventListener('input', () => {
     sizeFill();
     state.globals.eraserSizeMm = parseFloat(size.value);

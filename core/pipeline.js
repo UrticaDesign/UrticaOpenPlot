@@ -773,7 +773,7 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
     // Et ark er minst 30 mm: et mindre felt regnes ut større og krympes
     const up = w && h ? Math.max(1, 30 / Math.min(w, h)) : 1;
     const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
-    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, haloMm: e.haloMm, color: e.color }));
+    const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, haloMm: e.haloMm, color: e.color, hand: e.hand }));
     let { layers } = runPipeline({ generator: getGenerator(preset.generatorId), params: preset.params, stack, globals, inputs: { fontData } });
     if (!w && preset.globals.eraseMarks?.length) layers = applyEraseMarks(layers, preset.globals.eraseMarks);
     layers = layers.filter((l) => !l.screenOnly).map((l) => ({
