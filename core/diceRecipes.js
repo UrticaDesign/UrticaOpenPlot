@@ -847,6 +847,12 @@ export const DICE_RECIPES = {
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
   ] },
+  nettles: { sets: [
+    { species: 'dioicaFuchs', detail: '3' },
+    { species: of('urensFuchs', 'urensFitch', 'urensLemaout'), detail: '3' },
+    { species: of('flowerMale', 'flowerFemale', 'raceme', 'fruit'), detail: '3' },
+    { species: of('hairs', 'hairTip'), detail: '3' },
+  ] },
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },
     { species: of('maple', 'oak', 'aspen'), count: 1, turnDeg: [-12, 12] },

@@ -299,6 +299,16 @@ export const ALGO_CREDITS = {
     ['Herbert L. Edlin: «Conifers» (Forestry Commission, 3. utgave 1985). Fakta: skjev kongle hos korsikansk furu, krøllete kant hos sitkagran, utoverbøyde skjell hos japansk lerk, dekkblad hos douglasgran og nobeledelgran, tønneformet kongle hos seder.', 'https://cdn.forestresearch.gov.uk/1985/03/fcbk015_3ed.pdf'],
     ['BBC Countryfile: «How to identify conifer cones». Fakta: lengder, pigger hos vrifuru og opptil 25 skjell hos hemlokk.', 'https://www.countryfile.com/wildlife/trees-plants/how-to-identify-conifer-cones'],
   ],
+  nettles: [
+    ['Leonhart Fuchs (1501–1566): «De historia stirpium commentarii insignes» (Basel: Isingrin, 1542), side 107, tresnittet «Urtica maior». Storneslen med rot er sporet strek for strek fra det. Tegnet av Albrecht Meyer, ført over på treblokken av Heinrich Füllmaurer og skåret av Veit Rudolf Speckle. Boka er fri for opphavsrett. Skannet er fra Smithsonian Libraries og ligger i Internet Archive.', 'https://archive.org/details/Dehistoriastirp00Fuch/page/n140/mode/1up'],
+    ['Samme bok, side 108, tresnittet «Urtica minor»: smånesle (Urtica urens) med rot.', 'https://archive.org/details/Dehistoriastirp00Fuch/page/n141/mode/1up'],
+    ['Walter Hood Fitch (1817–1892) og Worthington George Smith (1835–1917): «Illustrations of the British Flora» (London: L. Reeve, 1880), figur 900: skudd av smånesle (Urtica urens) med blomster forstørret. Begge tegnerne døde for over 70 år siden, så tegningene er fri for opphavsrett. Skannet er fra New York Botanical Garden.', 'https://archive.org/details/illustrationsofb00fitc/page/n232/mode/1up'],
+    ['Emmanuel Le Maout (1799–1877) og Joseph Decaisne (1807–1882): «A General System of Botany» (London: Longmans, Green, 1876), side 665: toppen av et skudd av smånesle, hannblomst, hunnblomst, blomsterklase og frukt av nesle. Trestikkene er tegnet av Louis Steinheil (1814–1885) og Alfred Riocreux (1820–1912), så de er fri for opphavsrett. Skannet er fra Wellesley College Library.', 'https://archive.org/details/generalsystemofb00lema/page/n682/mode/1up'],
+    ['Anton Kerner von Marilaun (1831–1898): «The Natural History of Plants», bind 1 (London: Blackie, 1895), figur 117 på side 439: snitt gjennom et blad av stornesle med brennhår, og tuppen av et brennhår. Boka kom først på tysk i 1887. Tegneren av figuren er ikke navngitt, og figuren er over 130 år gammel. Skannet er fra University of California Libraries.', 'https://archive.org/details/naturalhistoryof01kernrich/page/n466/mode/1up'],
+    ['Artsdatabanken: stornesle (Urtica dioica). Brukt til de norske navnene.', 'https://artsdatabanken.no/arter/takson/Urtica%20dioica'],
+    ['Store norske leksikon: stornesle og smånesle. Fakta: stornesle er flerårig med hann- og hunnblomster på hver sin plante, smånesle er ettårig med begge på samme plante.', 'https://snl.no/stornesle'],
+    ['GBIF: Urtica dioica og Urtica urens er gyldige navn i dag. Brukt til de danske, svenske, tyske og engelske navnene (Danmarks artsliste, Dyntaxa, Rote Liste 2018 og UK Species Inventory).', 'https://www.gbif.org/species/7960979'],
+  ],
   leafVeins: [
     ['Store norske leksikon: osp. Fakta: nesten rundt blad med buet kant og lang stilk.', 'https://snl.no/osp'],
     ['Store norske leksikon: alm. Fakta: dobbelt sagtannet blad med skjev grunn.', 'https://snl.no/alm'],
