@@ -3,9 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { FILL_PATTERNS } from '../core/fillEngine.js';
 import { OWN_FILLS, FILL_DEFAULTS, ownFillOf, ownFillOn, ownFillLinked, ownFillExtended, linkOwnFill, ownFillFromShared, ownFiller } from '../core/ownFill.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const W = 60, H = 80;
 const data = new Uint8ClampedArray(W * H * 4);

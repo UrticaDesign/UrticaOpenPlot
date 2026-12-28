@@ -167,7 +167,7 @@ export function checkPlot({ layers, paper, globals: g, stats, profile = null, pe
   const wet = WET_PENS.has(g.penType);
   if (m.wornMm2 >= 25) {
     const heavy = (wet ? m.wornMm2 : m.heavyMm2) >= 25;
-    add('worn', heavy ? 'warn' : 'ok', `Omtrent ${Math.round(m.wornMm2)} mm² får mer enn tre lag blekk oppå hverandre.`, heavy ? 'Papiret kan slites i stykker der.' : 'Det blir ekstra mørkt der. Papiret tåler det.', { spots: m.spots.worn, fixes: [{ label: 'Fjern strekene som blir for mye', set: { fixWorn: true } }] });
+    add('worn', heavy ? 'warn' : 'ok', `Omtrent ${Math.round(m.wornMm2)} mm² får mer enn tre lag blekk oppå hverandre.`, heavy ? 'Papiret kan slites i stykker der.' : 'Det blir ekstra mørkt der. Papiret tåler det.', { spots: m.spots.worn, fixes: [...(layers.some((l) => l.passes > 1) ? [{ label: 'Tegn hver strek én gang', set: { drawTimes: '1' }, whole: true }] : []), { label: 'Fjern strekene som blir for mye', set: { fixWorn: true } }] });
   }
   if (found.dense || found.crowded) {
     const { crowdSpots: spots } = profile;
@@ -196,7 +196,7 @@ export function checkPlot({ layers, paper, globals: g, stats, profile = null, pe
   const minutes = Math.round((stats?.seconds ?? 0) / 60);
   if (g.checkMaxLifts > 0 && lifts > g.checkMaxLifts) {
     const fixes = [{ label: 'Ikke si fra om penneløft', set: { checkMaxLifts: 0 }, quiet: true }];
-    if (g.penLiftMode === 'ends' && g.enableLineJoining !== false && !oneLineOn(g)) fixes.unshift({ label: 'Tegn i ett strøk der linjene møtes', set: { penLiftMode: 'network' }, whole: true });
+    if (g.penLiftMode === 'ends' && g.enableLineJoining !== false && !oneLineOn(g)) fixes.unshift({ label: 'Tegn i ett strøk der linjene møtes', set: { penLiftMode: 'even' }, whole: true });
     add('lifts', 'ok', `Penneløft: ${lifts}. Grensen er satt til ${g.checkMaxLifts}.`, 'Det skader ikke, men plottingen tar lengre tid.', { ask: true, fixes });
   }
   if (g.checkMaxMinutes > 0 && minutes > g.checkMaxMinutes) {

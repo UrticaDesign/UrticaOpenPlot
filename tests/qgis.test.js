@@ -11,9 +11,12 @@ import { buildZip } from '../core/zip.js';
 import { demSampler } from '../core/elevation.js';
 import { haversineM } from '../core/geoProjection.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 import { drawSharedOnce } from '../generators/qgisMap.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const file = (name) => ({ name, bytes: new Uint8Array(readFileSync(new URL(`fixtures/qgis/${name}`, import.meta.url))) });
 const text = (name, s) => ({ name, bytes: new TextEncoder().encode(s) });

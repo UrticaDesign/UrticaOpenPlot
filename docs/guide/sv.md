@@ -777,11 +777,28 @@ Ljusa färger målas först. Du kan be om paus före varje lager så att färgen
 Under [[Plotter-optimalisering]] är det viktigaste påslaget från början: dubbla linjer tas bort, linjer som möts slås ihop och ordningen blir så kort som möjligt. Låt det vara på. Tar plotten ändå lång tid, prova detta:
 
 - Välj färre linjer eller större avstånd i algoritmen.
-- Ställ in [[Linjer som henger sammen]] på ett drag, så att pennan lyfts mer sällan.
+- Låt [[Linjer som henger sammen]] stå på [[Lange linjer med færrest løft]], så lyfts pennan mer sällan. Se [Långa linjer och flera gånger](#langelinjer).
 - Välj den grundliga varianten av [[Sortering]].
 - Dela en lång plott i flera filer med [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] påverkar bara den beräknade tiden, inte plotterns fart. Ställ in den på det du använder, så stämmer tiden bättre.
+
+### Långa linjer och flera gånger {#langelinjer}
+
+Strecken i designen behålls som de är, men de som rör vid varandra ritas som långa linjer. För att slippa lyft kan pennan gå över strecken flera gånger. Då ritas alla streck i designen lika många gånger, så att inget blir mörkare än de andra.
+
+Välj antalet i [[Hvor mange ganger hver strek tegnes]] under [[Penner og lag]]:
+
+| Val | Så blir det |
+|---|---|
+| [[Automatisk]] | Två gånger när det inte tar längre tid, annars en gång |
+| [[Én gang]] | Ljusast streck och minst bläck |
+| [[To ganger]] | Inga lyft inne i det som hänger ihop, och mörkare streck |
+| [[Fire ganger]] | Som två gånger, och ännu mörkare. Ett ställe att börja med [[Evighetsblyant (metallspiss)]] |
+
+Med tre eller fem gånger måste pennan lyftas där strecken slutar, lika ofta som med en gång. Under [[Plotter-optimalisering]] står det hur många gånger strecken ritas nu och hur många lyft det blir.
+
+> Fler gånger ger mer bläck. Välj [[Én gang]] när papperet är tunt eller teckningen är mycket tät.
 
 ### Rita allt som en lång linje {#enlinje}
 

@@ -17,6 +17,9 @@ const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** Pennen må kunne snu linjer for å tegne alt i ett strøk. */
 export const oneLineOn = (g) => g.penLiftMode === 'one-line' && g.enableLineJoining !== false;
 
+/** Skal alle strekene tegnes like mange ganger, med færrest løft? Også «Én lang linje» når den tegnes to, fire … ganger. */
+export const evenOn = (g) => g.enableLineJoining !== false && !g.redwork && (g.penLiftMode === 'even' || (oneLineOn(g) && Number(g.drawTimes) % 2 === 0));
+
 /** Skal lag med samme farge samles til ett lag? */
 export function mergesColors(g, allowReverse = true) {
   if (g.singleColor || g.mergeSameColor === 'on') return true;
@@ -58,11 +61,12 @@ export function mergeLayersByColor(layers, g) {
 
 /**
  * Tegner alt som berører hverandre i ett strøk. Gir én linje for hver sammenhengende del.
+ * even: gir bare nettet, til evenRouter().
  * @returns {{ polylines: Array, retraceMm: number }} retraceMm: hvor mye som tegnes to ganger
  */
-export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300000, even = false, passes = 1 } = {}) {
+export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300000, even = false } = {}) {
   const lines = polylines.filter((pl) => pl && pl.length >= 2);
-  if (!lines.length || (lines.length < 2 && !even)) return { polylines: lines, retraceMm: 0 };
+  if (!even && lines.length < 2) return { polylines: lines, retraceMm: 0 };
   const tol = Math.max(EPS, toleranceMm);
 
   // 1. Hvor linjene berører hverandre. union: hvilke linjer som henger sammen så langt
@@ -114,6 +118,7 @@ export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300
         stamp[sj] = si;
         const lj = segLine[sj], m = segK[sj];
         if (lj === li && m - k <= 1) continue;
+        if (even && find(li) === find(lj)) continue; // henger alt sammen: da trengs ikke krysset
         const x = intersect(a, b, lines[lj][m], lines[lj][m + 1]);
         if (!x) continue;
         const fresh = lj !== li && union(li, lj);
@@ -143,7 +148,9 @@ export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300
       // På samme linje: ikke biten som enden selv ligger på
       const own = (lj, k, hit) => lj === li && Math.abs(cum[k] + hit.t * (cum[k + 1] - cum[k]) - at) <= tol * 3;
       for (const [lj, h] of nearest(p, own)) {
-        union(li, lj);
+        const last = lines[lj].length - 2;
+        const ends = (h.k === 0 && h.t === 0) || (h.k === last && h.t === 1);
+        if (!union(li, lj) && even && !ends) continue;
         links.push([p, cutAt(lj, h.k, h.t, h.x, h.y)]);
       }
     }
@@ -188,6 +195,11 @@ export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300
     }
     if (cur.length >= 2) addEdge(cur);
   });
+  if (even) {
+    // Endene legges nøyaktig i knutepunktet (høyst EPS unna), så hver runde over streken blir helt lik
+    for (const e of edges) e.pts = [nodes[e.a], ...e.pts.slice(1, -1), nodes[e.b]];
+    return { nodes, edges, gaps: joints(nodes, links, nodeAt) };
+  }
   const linked = new Set();
   for (const [p, q] of links) {
     const a = nodeAt(p), b = nodeAt(q);
@@ -198,7 +210,6 @@ export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300
   }
 
   // 3. Linjene som må tegnes to ganger, og så én rute for hver sammenhengende del
-  if (even) return { polylines: evenRoutes(nodes, edges, Math.max(1, Math.round(passes))), retraceMm: 0 };
   const adj = nodes.map(() => []);
   const attach = (i) => { adj[edges[i].a].push(i); adj[edges[i].b].push(i); };
   edges.forEach((_, i) => attach(i));
@@ -257,36 +268,99 @@ function strokes(route, edges) {
 }
 
 /**
- * Hver kant tegnes nøyaktig så mange ganger som passes sier, med færrest mulig løft.
- * Går alt to ganger, har alle knutepunkter et partall linjer, og hver del av nettet er én lukket rute uten løft
- * (Euler). Ved et oddetall må den siste runden løftes der linjer ender: et knutepunkt med et oddetall linjer er
- * alltid enden på et strøk, så to og to av dem bindes sammen med et løft, de nærmeste først.
+ * Færrest løft når alle strekene skal tegnes like mange ganger. Strekene er de samme; bare rekkefølgen og
+ * retningen er nye. Nettet regnes ut én gang, og funksjonen som kommer tilbake, gir linjene for et antall ganger.
+ * Et kryss brukes bare når det binder sammen noe som ellers henger løst, så linjene brytes opp minst mulig.
  */
-function evenRoutes(nodes, edges, passes) {
+export function evenRouter(polylines, { toleranceMm = 0.15 } = {}) {
+  const lines = polylines.filter((pl) => pl && pl.length >= 2);
+  if (!lines.length) return () => [];
+  const { nodes, edges, gaps } = routeOneLine(lines, { toleranceMm, even: true });
+  return (passes) => evenRoutes(nodes, edges, gaps, Math.max(1, Math.round(passes)));
+}
+
+/** Små mellomrom (høyst toleransen) mellom to knutepunkter, de korteste først. */
+function joints(nodes, links, nodeAt) {
+  const seen = new Set();
+  const out = [];
+  for (const [p, q] of links) {
+    const a = nodeAt(p), b = nodeAt(q);
+    const key = a < b ? `${a},${b}` : `${b},${a}`;
+    if (a === b || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ pts: [nodes[a], nodes[b]], len: D(nodes[a], nodes[b]), a, b, virtual: false });
+  }
+  return out.sort((x, y) => x.len - y.len);
+}
+
+/**
+ * Hver strek tegnes nøyaktig så mange ganger som passes sier, med færrest mulig løft.
+ * Går alt to ganger, har alle knutepunkter et partall linjer, og hver del av nettet er én lukket rute uten løft
+ * (Euler). Ved et oddetall må pennen løftes i én av rundene: et knutepunkt med et oddetall linjer er alltid
+ * enden på et strøk, så to og to av dem bindes sammen med et løft, de nærmeste først.
+ */
+function evenRoutes(nodes, edges, gaps, passes) {
   const twice = Math.floor(passes / 2);
   const odd = passes % 2 === 1;
-  const adj = nodes.map(() => []);
-  edges.forEach((e, i) => { adj[e.a].push(i); adj[e.b].push(i); });
-  const parts = components(edges, adj);
+  const n = nodes.length;
+
+  // Endene som møtes over et lite mellomrom, når pennen skal gjennom et oddetall ganger
+  const degree = new Uint32Array(n);
+  for (const e of edges) { degree[e.a]++; degree[e.b]++; }
+  const meet = new Set();
+  if (odd) {
+    for (const g of gaps) {
+      if (degree[g.a] % 2 === 0 || degree[g.b] % 2 === 0) continue;
+      meet.add(g);
+      degree[g.a]++;
+      degree[g.b]++;
+    }
+  }
+  // Mellomrommene som trengs for at det som berører hverandre, blir én del. Med én runde sparer de bare et løft
+  // når den ene delen er lukket, for ellers må pennen løftes i de løse endene uansett
+  const root = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (i) => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
+  for (const e of edges) root[find(e.a)] = find(e.b);
+  if (passes === 1) for (const g of meet) root[find(g.a)] = find(g.b);
+  const loose = new Uint32Array(n);
+  for (let v = 0; v < n; v++) loose[find(v)] += degree[v] % 2;
+  const needed = new Set();
+  for (const g of gaps) {
+    const a = find(g.a), b = find(g.b);
+    if (a === b || (passes === 1 && loose[a] && loose[b])) continue;
+    root[a] = b;
+    loose[b] += loose[a];
+    needed.add(g);
+  }
+  const net = (list) => {
+    const adj = nodes.map(() => []);
+    list.forEach((e, i) => { adj[e.a].push(i); adj[e.b].push(i); });
+    return { edges: list, adj };
+  };
 
   let once = null;
   if (odd) {
-    once = { edges: edges.slice(), adj: adj.map((l) => l.slice()) };
-    for (const members of parts) {
-      const ends = members.filter((v) => adj[v].length % 2 === 1);
-      for (const [v, w] of nearestPairs(ends, nodes)) {
-        const i = once.edges.push({ pts: null, len: 0, a: v, b: w, virtual: true }) - 1;
-        once.adj[v].push(i);
-        once.adj[w].push(i);
+    const list = edges.concat([...meet]);
+    for (const g of needed) if (!meet.has(g)) list.push(g, g);
+    once = net(list);
+    const plain = once.adj.map((l) => l.length % 2 === 1);
+    for (const members of components(once.edges, once.adj)) {
+      for (const [a, b] of nearestPairs(members.filter((v) => plain[v]), nodes)) {
+        const i = once.edges.push({ pts: null, len: 0, a, b, virtual: true }) - 1;
+        once.adj[a].push(i);
+        once.adj[b].push(i);
       }
     }
     once.used = new Uint8Array(once.edges.length);
   }
   let both = null;
   if (twice) {
-    const m = edges.length;
-    both = { edges: edges.concat(edges), adj: adj.map((l) => l.concat(l.map((i) => i + m))), used: new Uint8Array(m * 2) };
+    const list = edges.concat([...needed]);
+    both = net(list.concat(list));
+    both.used = new Uint8Array(both.edges.length);
   }
+  const { edges: any, adj: near } = once || both;
+  const parts = components(any, near);
 
   const out = [];
   for (const members of parts) {
