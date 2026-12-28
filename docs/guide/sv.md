@@ -318,7 +318,7 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 
 [[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
 
-Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild.
+Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
 ### Lyft fram eller dämpa ett område {#tone}
 
@@ -530,7 +530,7 @@ Ljud kan också göra vågor i strecken i andra algoritmer. Välj typen ljud und
 
 ### Skriv med morse {#morse}
 
-Välj [[gen:morseCode]] och skriv texten. Den kan stå i rader, ringar eller en spiral. Med [[🎤 Snakk inn]] kan du säga texten i stället, i webbläsare som stöder det. Då skickas ljudet till webbläsarens leverantör för att tolkas.
+Välj [[gen:morseCode]] och skriv texten. Den kan stå i rader, ringar eller en spiral. Med [[🎤 Snakk inn]] kan du säga texten i stället, i webbläsare som stöder det. Då skickas ljudet till webbläsarens leverantör för att tolkas. På iPad och iPhone öppnar knappen tangentbordet: tryck på mikrofonen där och tala.
 
 ## Text, handstil och brev {#tekst}
 
