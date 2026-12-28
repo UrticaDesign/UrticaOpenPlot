@@ -211,7 +211,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 
 1. Wähle den Bereich [[Foto til tegning]] und einen Algorithmus.
 2. Drücke auf das Feld unter [[Bilde]] und wähle ein Bild, oder ziehe das Bild dorthin. Das letzte Bild wird auf deinem Gerät gemerkt.
-3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen. Ist das Bild eine Strichzeichnung, werden nur die Striche gezeichnet, ohne Schraffur darüber. Ist das Bild ein alter, körniger Druck, wird das Korn zuerst zu Tonwerten geglättet. Einstellungen, die du gesperrt hast, werden nicht geändert.
+3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen. Ist das Bild eine Strichzeichnung, werden nur die Striche gezeichnet, ohne Schraffur darüber. Ist das Bild ein alter, körniger Druck, wird das Korn zuerst zu Tonwerten geglättet. Ist das Motiv fast so hell wie das Papier, werden Rippen, Falten und Umrisse mit [[Lokal kontrast]] hervorgeholt. Einstellungen, die du gesperrt hast, werden nicht geändert.
 4. Verfeinere das Ergebnis mit den Reglern.
 5. Zoome hinein und sieh dir die Striche an, und prüfe oben die Plotzeit.
 6. Lade die SVG herunter.
@@ -287,6 +287,7 @@ Aus dem Bild werden Kreuze wie in der Stickerei, mit einer Ebene pro Farbe. Jede
 - **Zuschneiden:** Schneide das Bild auf das Motiv zu, damit es das Blatt füllt.
 - **Hintergrund:** [[Fjern bakgrunn (papirtone, skygger)]] hilft, wenn der Hintergrund hell und gleichmäßig ist.
 - **Ton:** Dunkle Bereiche bekommen viele Striche. Ist die Zeichnung zu dunkel, erhöhe [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Ist sie zu blass, erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Details:** [[Lokal kontrast]] holt Falten, Rippen und Umrisse in hellen und dunklen Teilen hervor. Nutze ihn, wenn helle Teile des Motivs verschwinden oder dunkle Teile zu einer gleichmäßigen Fläche werden.
 - **Kontrolle:** Der Knopf [[🖼 Vis bildet]] bei der Zeichnung blendet das Foto hinter den Strichen ein und aus. Das macht auch [[Vis bildet under (kun skjerm)]] in den Einstellungen. Die Zeichnung ändert sich nicht, und das Foto kommt nicht mit in die SVG-Datei.
 - **Umkehren** ergibt weiße Striche auf schwarzem Papier. Nimm dafür einen weißen Gelstift oder einen anderen deckenden Stift.
 - **Entfernen:** [[✕ Fjern bildet]] nimmt das Bild vom Blatt und aus dem Speicher des Geräts. Deine Bilddatei bleibt unberührt.

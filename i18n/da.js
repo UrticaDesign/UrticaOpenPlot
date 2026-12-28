@@ -9808,4 +9808,7 @@ export const DA = [
   "Behold lyse partier",
   "Hvor meget af de lyse partier i motivet der bliver stående. Træk mod højre, hvis noget af motivet er væk, og mod venstre, hvis der er for meget baggrund tilbage.",
 "Tag små prikker med i lyse flader",
+"Lokal kontrast",
+"Henter folder, ribber og omrids frem både hvor billedet er lyst, og hvor det er mørkt. # er billedet, som det er.",
+"Lokal kontrast henter detaljerne frem i både lyse og mørke dele af motivet.",
 ];

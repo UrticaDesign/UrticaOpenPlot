@@ -9808,4 +9808,7 @@ export const DE = [
   "Helle Bereiche behalten",
   "Wie viel von den hellen Bereichen des Motivs stehen bleibt. Ziehe nach rechts, wenn etwas vom Motiv fehlt, und nach links, wenn zu viel Hintergrund übrig ist.",
 "Kleine Punkte in hellen Flächen mitnehmen",
+"Lokaler Kontrast",
+"Holt Falten, Rippen und Umrisse hervor, wo das Bild hell ist und wo es dunkel ist. # ist das Bild, wie es ist.",
+"Lokaler Kontrast holt die Details in hellen und dunklen Teilen des Motivs hervor.",
 ];

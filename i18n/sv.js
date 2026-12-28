@@ -9808,4 +9808,7 @@ export const SV = [
   "Behåll ljusa partier",
   "Hur mycket av de ljusa partierna i motivet som blir kvar. Dra åt höger om något av motivet är borta, och åt vänster om för mycket av bakgrunden är kvar.",
 "Ta med små prickar i ljusa ytor",
+"Lokal kontrast",
+"Tar fram veck, ribbor och konturer både där bilden är ljus och där den är mörk. # är bilden som den är.",
+"Lokal kontrast tar fram detaljerna i både ljusa och mörka delar av motivet.",
 ];

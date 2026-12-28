@@ -211,7 +211,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 
 1. Välj området [[Foto til tegning]] och en algoritm.
 2. Tryck på fältet under [[Bilde]] och välj en bild, eller dra dit bilden. Den senaste bilden sparas på din enhet.
-3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Inställningar som du har låst ändras inte.
+3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Är motivet nästan lika ljust som papperet tas ribbor, veck och konturer fram med [[Lokal kontrast]]. Inställningar som du har låst ändras inte.
 4. Finjustera med reglagen.
 5. Zooma in och titta på strecken, och kontrollera plottiden högst upp.
 6. Ladda ner SVG.
@@ -287,6 +287,7 @@ Bilden blir till kors som i broderi, med ett lager per färg. Varje färg kan ha
 - **Beskär** till motivet så att det fyller arket.
 - **Bakgrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjälper när bakgrunden är ljus och jämn.
 - **Ton:** Mörka områden får många streck. Är teckningen för mörk, öka [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Är den för blek, öka [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Detaljer:** [[Lokal kontrast]] tar fram veck, ribbor och konturer i ljusa och mörka delar. Använd den när ljusa delar av motivet försvinner eller när mörka delar blir en jämn yta.
 - **Kontroll:** Knappen [[🖼 Vis bildet]] vid teckningen slår på och av fotot bakom strecken. Det gör även [[Vis bildet under (kun skjerm)]] i inställningarna. Teckningen ändras inte, och fotot kommer inte med i SVG-filen.
 - **Invertering** ger vita streck på svart papper. Använd då en vit gelpenna eller någon annan täckande penna.
 - **Ta bort:** [[✕ Fjern bildet]] tar bort bilden från arket och från lagringen på enheten. Din bildfil rörs inte.

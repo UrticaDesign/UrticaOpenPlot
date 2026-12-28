@@ -9809,4 +9809,7 @@ export const KEYS = [
   "Behold lyse partier",
   "Hvor mye av de lyse partiene i motivet som blir stående. Dra mot høyre hvis noe av motivet er borte, og mot venstre hvis for mye av bakgrunnen er igjen.",
 "Ta med små prikker i lyse flater",
+"Lokal kontrast",
+"Henter fram folder, ribber og omriss både der bildet er lyst og der det er mørkt. # er bildet som det er.",
+"Lokal kontrast henter fram detaljene i både lyse og mørke deler av motivet.",
 ];

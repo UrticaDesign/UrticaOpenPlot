@@ -9808,4 +9808,7 @@ export const EN = [
   "Keep light areas",
   "How much of the light areas in the subject is kept. Drag right if part of the subject is missing, and left if too much of the background remains.",
 "Include small dots in light areas",
+"Local contrast",
+"Brings out folds, ribs and outlines both where the picture is light and where it is dark. # is the picture as it is.",
+"Local contrast brings out the details in both light and dark parts of the subject.",
 ];

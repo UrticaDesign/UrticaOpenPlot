@@ -186,6 +186,11 @@ export function checkDrawing(img, colour = () => 0) {
   const mid = centre(dark, W, H, 0.7);
   const inner = measureLines(mid.dark, mid.W, mid.H);
   if (edgeDark(dark, W, H) > 0.7 && onEvenPaper(inner)) return found('lines', { ...inner, framed: true });
+  // Også et trykk med myke toner (litografi) kan være kornet. Kornet er så fint at det må måles i større bilde
+  if (m.paperEven > 0.85 && order < 0.6) {
+    const big = shrink(img, 1280);
+    return found(null, { grain: strokeOrder(big.dark, big.W, big.H) < 0.42 });
+  }
   return found(null);
 }
 
