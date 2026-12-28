@@ -8,6 +8,8 @@ import { defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
 
+// Lange linjer er standard i main: strekene telles hver for seg her
+const single = { ...defaultGlobals(), penLiftMode: 'ends' };
 const b = { x: 20, y: 20, w: 170, h: 257 };
 
 test('sporet felt: alle flatene er med, lukket og innenfor tegneflaten', () => {
@@ -30,7 +32,7 @@ test('sporet felt: figurene flyttes ikke av variant, variasjon eller størrelse'
 
 test('sporet felt: hakk, maling og bare hakk gir streker', () => {
   for (const look of ['peck', 'dots', 'paint', 'line']) {
-    const r = runPipeline({ generator: rockArt, params: { ...defaultParams(rockArt), figure: 'tegneby', look, detail: '2' }, globals: defaultGlobals() });
+    const r = runPipeline({ generator: rockArt, params: { ...defaultParams(rockArt), figure: 'tegneby', look, detail: '2' }, globals: single });
     assert.ok(r.stats.total.polylines > 150, look);
   }
 });
@@ -58,7 +60,7 @@ test('de sporede akantusrankene tegnes strek for strek, også speilet og som kal
     for (const l of all) for (const [x, y] of l) assert.ok(x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h, id);
     assert.ok(plateLines(plate, b, { shortest: 0.03 }).length < all.length);
     for (const over of [{}, { mirrored: true }, { fantasy: 100 }, { detail: '1' }, { frame: false }]) {
-      const r = runPipeline({ generator: carving, params: { ...defaultParams(carving), carving: id, ...over }, globals: defaultGlobals() });
+      const r = runPipeline({ generator: carving, params: { ...defaultParams(carving), carving: id, ...over }, globals: single });
       assert.ok(r.stats.total.polylines > (over.detail ? 30 : 100), `${id} ${JSON.stringify(over)} ${r.stats.total.polylines}`);
     }
   }
@@ -71,7 +73,7 @@ test('kornbunten er sporet, holder seg på arket, og standardarten er den samme 
   const seeds = GENERATORS.find((g) => g.meta.id === 'seedHeads');
   assert.equal(defaultParams(seeds).species, 'umbel');
   for (const over of [{}, { detail: '1' }, { heightPct: 50 }, { dew: 'tips' }]) {
-    const r = runPipeline({ generator: seeds, params: { ...defaultParams(seeds), species: 'sheaf', ...over }, globals: defaultGlobals() });
+    const r = runPipeline({ generator: seeds, params: { ...defaultParams(seeds), species: 'sheaf', ...over }, globals: single });
     assert.ok(r.stats.total.polylines > 150, JSON.stringify(over));
     const box = r.paper.boundsMm;
     for (const l of r.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);
@@ -82,7 +84,7 @@ test('kuppelnettet er sporet, holder seg på arket, og standardarten er den samm
   const web = GENERATORS.find((g) => g.meta.id === 'spiderWeb');
   assert.equal(defaultParams(web).species, 'cross');
   for (const over of [{}, { detail: '1' }, { count: 3 }, { dew: 'all' }, { surround: 'corner' }]) {
-    const r = runPipeline({ generator: web, params: { ...defaultParams(web), species: 'dome', ...over }, globals: defaultGlobals() });
+    const r = runPipeline({ generator: web, params: { ...defaultParams(web), species: 'dome', ...over }, globals: single });
     assert.ok(r.stats.total.polylines > 150, JSON.stringify(over));
     const box = r.paper.boundsMm;
     for (const l of r.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);

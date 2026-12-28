@@ -14,7 +14,7 @@ for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'nettles', 'wildPlants', 'b
     const seen = new Map();
     for (const v of def.options) {
       const params = { ...base, detail: '1', [def.key]: v };
-      for (const [k, x] of Object.entries(def.onPick?.[v] ?? {})) params[k] = Math.max(params[k], x.min);
+      for (const [k, x] of Object.entries(def.onPick?.[v] ?? {})) params[k] = x?.min === undefined ? x : Math.max(params[k], x.min); // et valg kan også sette en fast verdi
       const out = JSON.stringify(gen.generate({ params, rng: createRng(1), noise: createNoise(1), paper, boundsMm: paper.boundsMm, widthMm: paper.widthMm, heightMm: paper.heightMm }).map((l) => l.polylines));
       assert.ok(!seen.has(out), `${v} er lik ${seen.get(out)}`);
       seen.set(out, v);
