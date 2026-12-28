@@ -80,6 +80,7 @@ import { computeStats } from './core/optimizer.js';
 import { mergesColors, oneLineOn } from './core/oneLine.js';
 import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, inkLook, formatClock } from './core/plotSim.js';
 import { checkPlot } from './core/plotCheck.js';
+import { FIX_KEYS, FIX_OFF } from './core/plotFix.js';
 import { THEMES, themeVars, themeColors } from './core/themes.js';
 import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
@@ -604,6 +605,7 @@ async function buildImageLayers() {
   state.globals.penWidths = [];
   state.globals.eraseMarks = [];
   forgetLineErase();
+  forgetCheckFixes();
   setGlobal('layerDistribution', 'generator');
   document.getElementById('generator-select').value = state.generatorId;
   buildGeneratorPanel();
@@ -2108,7 +2110,13 @@ function pictureSelect(def, value, onChange) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.value = opt;
-    b.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${hatchPicture(opt)}"/></svg>`;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', hatchPicture(opt));
+    svg.append(path);
+    b.append(svg);
     const name = document.createElement('small');
     name.textContent = def.labels?.[opt] ?? opt;
     b.append(name);
@@ -3003,7 +3011,7 @@ function onGlobalChange(key, value) {
     return;
   }
 
-  if (/^checkMax|^plotMachine$|^plotReach|^layerCodes$|^penWidthMm$/.test(key)) schedulePlotCheck();
+  if (/^checkMax|^plotMachine$|^plotReach|^layerCodes$|^penWidthMm$|^splitPlotMinutes$|^paperBackground$/.test(key)) schedulePlotCheck();
   if (PREVIEW_ONLY_KEYS.has(key) && !(key === 'penWidthMm' && widthShapesLines(state.globals))) {
     saveState();
     updateLegend();
@@ -3014,7 +3022,7 @@ function onGlobalChange(key, value) {
 }
 
 /** Pennebredden er oftest bare utseende, men disse innstillingene lager linjer eller råd ut fra den. */
-const widthShapesLines = (g) => (g.fxThickMm ?? 0) > 0 || (g.fxNodeType && g.fxNodeType !== 'none') || (g.penType && g.penType !== 'none') || (g.harmony && g.harmony !== 'none') || !!g.qrOnSheet;
+const widthShapesLines = (g) => !!g.fixThin || !!g.fixWorn || (g.fxThickMm ?? 0) > 0 || (g.fxNodeType && g.fxNodeType !== 'none') || (g.penType && g.penType !== 'none') || (g.harmony && g.harmony !== 'none') || !!g.qrOnSheet;
 
 let relevanceQueued = false;
 function setGlobal(key, value) {
@@ -3191,6 +3199,7 @@ function rollDice(retries = 3) {
   lastRoll = { id, recipe: res.recipe };
   diceCheck = { params: res.params, left: retries };
   state.paramsByGenerator[id] = res.params;
+  forgetCheckFixes();
   buildGeneratorPanel();
   const note = document.getElementById('dice-note');
   if (note) {
@@ -4139,6 +4148,7 @@ function switchGenerator(newId) {
   if (!currentImage) orientOnEnsure = true;
   if (state.keepOnSwitch) {
     // Behold det forrige som lag: den nye algoritmen legges oppå i stabelen
+    forgetCheckFixes();
     syncActiveLayer();
     const g = getGenerator(newId);
     state.stack.splice(state.activeLayer + 1, 0, { generatorId: g.meta.id, params: { ...(state.paramsByGenerator[g.meta.id] || defaultParams(g)) }, enabled: true });
@@ -4159,6 +4169,7 @@ function switchGenerator(newId) {
   // Viskede linjer hører til tegningen som var; ny algoritme starter uten
   if (state.globals.eraseMarks?.length) state.globals.eraseMarks = [];
   forgetLineErase();
+  forgetCheckFixes();
   syncActiveLayer();
   buildGeneratorPanel();
   renderStack();
@@ -5020,7 +5031,8 @@ function setPenWidth(idx, width) {
   scheduleProfileCheck();
   p5inst?.redraw();
   // Lag med samme farge samles bare når pennene er like brede
-  if (mergingColors() && !state.globals.singleColor) scheduleRecompute();
+  if ((mergingColors() && !state.globals.singleColor) || state.globals.fixThin || state.globals.fixWorn) scheduleRecompute();
+  else schedulePlotCheck();
 }
 
 function setPenColor(idx, color) {
@@ -6903,7 +6915,7 @@ function setCalendarDesign(design) {
 }
 
 /** Innstillinger som hører til tegningen og ikke til arket, pennen eller filene. De settes tilbake når tegningen blir en plakat. */
-const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
+const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|fix[A-Z]|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
 const SHEET_LAYERS = new Set(['Signatur', 'Skjæremerker', 'Merker']);
 
 /** «Lag plakat av tegningen»: strekene slik de står på arket blir et design i plakaten, også når de kommer fra foto eller kart. */
@@ -8181,7 +8193,7 @@ function applyPreset(saved, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())), ...turnSettingsOf(preset.globals) };
+  state.globals = { ...state.globals, ...FIX_OFF, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())), ...turnSettingsOf(preset.globals) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
@@ -8461,10 +8473,18 @@ function scheduleProfileCheck() {
   profileUi.timer = setTimeout(runProfileCheck, 60);
 }
 
+/** Målingen av tegningen, felles for profilsjekken og kontrollen før nedlasting. */
+const analysis = { of: null, key: '', value: null };
+function drawingAnalysis() {
+  const key = `${state.globals.penWidthMm}|${JSON.stringify(state.globals.penWidths || '')}`;
+  if (analysis.of !== result || analysis.key !== key) Object.assign(analysis, { of: result, key, value: analyzeDrawing(result.layers, result.paper, state.globals.penWidthMm) });
+  return analysis.value;
+}
+
 function runProfileCheck() {
   if (!result || state.globals.profileCheck === false) return renderProfileCheck(null);
   const gen = currentGenerator();
-  const a = analyzeDrawing(result.layers, result.paper, state.globals.penWidthMm);
+  const a = drawingAnalysis();
   const ev = evaluateProfile(a, state.globals, gen, currentParams(), result.stats?.total?.seconds || 0);
   renderProfileCheck(ev);
 }
@@ -8867,17 +8887,18 @@ function createSketch(holder) {
 // ---------------------------------------------------------------- kontroll før nedlasting (core/plotCheck.js)
 const plotCheck = { timer: 0, of: null, report: null, spots: null, go: null };
 
-function runPlotCheck() {
+function runPlotCheck(pens = false) {
   clearTimeout(plotCheck.timer);
   if (!result) return null;
   const g = state.globals;
-  const key = `${g.checkMaxMinutes}|${g.checkMaxLifts}|${g.penWidthMm}|${g.profileCheck}|${g.plotMachine}|${g.plotReachXMm}|${g.plotReachYMm}|${g.layerCodes}`;
-  if (plotCheck.of === result && plotCheck.key === key) return plotCheck.report;
+  const key = `${g.fixThin}|${JSON.stringify(g.penWidths || '')}|${g.penType}|${g.paperType}|${g.paperBackground}|${g.splitPlotMinutes}|${g.checkMaxMinutes}|${g.checkMaxLifts}|${g.penWidthMm}|${g.profileCheck}|${g.plotMachine}|${g.plotReachXMm}|${g.plotReachYMm}|${g.layerCodes}`;
+  if (plotCheck.of === result && plotCheck.key === key && (plotCheck.pens || !pens)) return plotCheck.report;
   const seconds = result.stats?.total?.seconds || 0;
-  const profile = g.profileCheck === false ? null : evaluateProfile(analyzeDrawing(result.layers, result.paper, g.penWidthMm), g, currentGenerator(), currentParams(), seconds);
+  const profile = g.profileCheck === false ? null : evaluateProfile(drawingAnalysis(), g, currentGenerator(), currentParams(), seconds);
   plotCheck.of = result;
   plotCheck.key = key;
-  plotCheck.report = checkPlot({ layers: result.layers, paper: result.paper, globals: g, stats: result.stats?.total, profile });
+  plotCheck.pens = pens;
+  plotCheck.report = checkPlot({ layers: result.layers, paper: result.paper, globals: g, stats: result.stats?.total, profile, pens });
   return plotCheck.report;
 }
 
@@ -8894,21 +8915,37 @@ function updateCheckButton() {
   if (btn.hidden) return;
   btn.classList.remove('good', 'ok', 'warn');
   btn.classList.add(report.level);
-  btn.querySelector('.mark').textContent = plotCheck.spots ? '✕' : { good: '✓', ok: '✓', warn: '⚠' }[report.level];
-  btn.querySelector('.word').textContent = tr(plotCheck.spots ? 'Skjul merkene' : 'Kontroll');
-  btn.querySelector('.n').textContent = report.warnings && !plotCheck.spots ? String(report.warnings) : '';
+  btn.querySelector('.mark').textContent = { good: '✓', ok: '✓', warn: '⚠' }[report.level];
+  btn.querySelector('.n').textContent = report.warnings ? String(report.warnings) : '';
 }
 
-/** Røde ringer i tegningen der kontrollen fant noe. Bare på skjermen, aldri i filen. */
-function showCheckSpots(spots) {
-  plotCheck.spots = spots;
-  updateCheckButton();
+/** Røde ringer i tegningen der kontrollen fant noe, med valgene ved siden av. Bare på skjermen, aldri i filen. */
+function showCheckSpots(it) {
+  plotCheck.spots = it?.spots ?? null;
+  const bar = document.getElementById('check-bar');
+  bar.hidden = !it;
+  if (it) {
+    bar.querySelector('p').textContent = tr('Ringene viser stedene.');
+    const button = (label, cls, run) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = tr(label);
+      b.addEventListener('click', run);
+      return b;
+    };
+    bar.querySelector('.row').replaceChildren(
+      ...it.fixes.slice(0, 1).map((fix) => button(fix.label, 'fix', () => useCheckFix(it, fix))),
+      button('Alle valg', '', () => openPlotCheck(plotCheck.go)),
+      button('Skjul ringene', '', () => showCheckSpots(null)),
+    );
+  }
   requestRedraw();
 }
 
 function openPlotCheck(go = null) {
   const dialog = document.getElementById('check-dialog');
-  const report = runPlotCheck();
+  const report = runPlotCheck(true);
   if (!report) return;
   plotCheck.go = go;
   document.getElementById('btn-check-go').hidden = !go;
@@ -8923,39 +8960,135 @@ function openPlotCheck(go = null) {
     });
     return b;
   };
+  document.getElementById('check-verdict').textContent = tr(CHECK_VERDICT[report.level]);
+  document.getElementById('check-verdict').className = `check-verdict ${report.level}`;
   document.getElementById('check-list').replaceChildren(...report.items.map((it) => {
     const li = document.createElement('li');
     li.className = it.level;
     const mark = document.createElement('span');
     mark.className = 'mark no-i18n';
-    mark.textContent = { good: '✓', ok: 'i', warn: '⚠' }[it.level];
-    const text = document.createElement('span');
-    text.textContent = tr(it.text);
-    li.append(mark, text);
+    mark.textContent = { good: '✓', ok: 'i', warn: '⚠', done: '✓' }[it.level];
+    const body = document.createElement('div');
+    const line = (cls, text) => {
+      const e = document.createElement('p');
+      e.className = cls;
+      e.textContent = tr(text);
+      body.append(e);
+    };
+    line('what', it.text);
+    if (it.effect) line('effect', it.effect);
+    if (CHECK_TAGS[it.level]) line('tag', CHECK_TAGS[it.level]);
     const row = document.createElement('div');
     row.className = 'row';
-    if (it.spots?.length) row.append(button('Vis på tegningen', () => showCheckSpots(it.spots)));
-    if (it.fix) row.append(button(it.fix.label, () => {
-      setGlobal(it.fix.key, it.fix.to);
-      recordNow();
-      saveState();
-      scheduleRecompute();
-    }));
-    if (row.childElementCount) li.append(row);
+    it.fixes.forEach((fix, k) => {
+      const b = button(fix.label, () => (fix.undo ? undoHistory() : useCheckFix(it, fix)));
+      if (!k && it.level !== 'done' && !fix.quiet) b.className = 'fix';
+      row.append(b);
+    });
+    if (it.spots?.length) row.append(button('Vis på tegningen', () => showCheckSpots(it)));
+    if (row.childElementCount) body.append(row);
+    li.append(mark, body);
     return li;
   }));
   if (!dialog.open) dialog.showModal();
 }
 
+const CHECK_VERDICT = {
+  good: 'Klar til nedlasting.',
+  ok: 'Du trenger ikke gjøre noe. Tegningen kan lastes ned og plottes som den er.',
+  warn: 'Se på det som er merket med rødt før du plotter.',
+};
+const CHECK_TAGS = { ok: 'Trenger ikke gjøre noe', warn: 'Bør rettes' };
+
+/** Bruker en rettelse fra kontrollen, og viser før og etter. Ingenting beholdes uten at brukeren har sett det. */
+async function useCheckFix(it, fix) {
+  const go = plotCheck.go;
+  if (history.last !== snapState()) recordNow();
+  const before = result;
+  const width = state.globals.penWidthMm;
+  const params = Object.entries(fix.params || {});
+  if (params.length) {
+    Object.assign(currentParams(), fix.params);
+    buildGeneratorPanel();
+  }
+  for (const [k, v] of Object.entries(fix.set || {})) setGlobal(k, v);
+  recordNow();
+  updateHistoryButtons();
+  if (fix.quiet || it.level === 'done' || !before) {
+    // Ingenting å sammenligne: grensen er endret, eller en rettelse er tatt tilbake
+    await recompute();
+    openPlotCheck(go);
+    return;
+  }
+  const dialog = document.getElementById('fix-dialog');
+  dialog.classList.add('busy');
+  document.getElementById('fix-title').textContent = tr(fix.label);
+  document.getElementById('fix-result').textContent = tr('Retter tegningen …');
+  for (const id of ['fix-before', 'fix-after']) document.getElementById(id).width = 0;
+  plotCheck.back = go;
+  dialog.showModal();
+  await recompute();
+  dialog.classList.remove('busy');
+  if (!dialog.open || !result?.paper) return dialog.close();
+  const report = runPlotCheck();
+  const left = report.items.find((i) => i.id === it.id) || (['dense', 'crowded'].includes(it.id) && report.items.find((i) => ['dense', 'crowded'].includes(i.id)));
+  const lines = [left ? `Etter rettelsen: ${left.text}` : 'Dette er rettet.'];
+  const time = (r) => Math.max(1, Math.round((r.stats?.total?.seconds || 0) / 60));
+  if (time(before) !== time(result)) lines.push(`Plottet tar omtrent ${time(result)} minutter. Før: ${time(before)}.`);
+  document.getElementById('fix-result').textContent = lines.map((l) => tr(l)).join(' ');
+  const at = fix.whole ? null : busiestSpot(it.spots, before.paper);
+  document.getElementById('fix-zoom').hidden = !at;
+  drawFixView(document.getElementById('fix-before'), before, width, at);
+  drawFixView(document.getElementById('fix-after'), result, state.globals.penWidthMm, at);
+}
+
+const FIX_VIEW_MM = 36;
+/** Utsnittet der kontrollen fant mest, eller null når hele arket skal vises. */
+function busiestSpot(spots, paper) {
+  if (!spots?.length) return null;
+  const r = FIX_VIEW_MM / 2;
+  const near = (p) => spots.reduce((n, q) => n + (Math.abs(q[0] - p[0]) < r && Math.abs(q[1] - p[1]) < r), 0);
+  const best = spots.reduce((a, p) => { const n = near(p); return n > a.n ? { p, n } : a; }, { p: spots[0], n: 0 }).p;
+  const inside = (v, size) => Math.min(Math.max(v, Math.min(r, size / 2)), Math.max(size - r, size / 2));
+  return [inside(best[0], paper.widthMm), inside(best[1], paper.heightMm)];
+}
+
+/** Tegner arket, eller et forstørret utsnitt rundt at, med ekte pennebredde. */
+function drawFixView(canvas, r, penWidthMm, at) {
+  const [w, h] = at ? [FIX_VIEW_MM, FIX_VIEW_MM] : [r.paper.widthMm, r.paper.heightMm];
+  const k = 560 / Math.max(w, h);
+  canvas.width = Math.round(w * k);
+  canvas.height = Math.round(h * k);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = PAPER_BACKGROUNDS[state.globals.paperBackground] || '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(k, k);
+  if (at) ctx.translate(w / 2 - at[0], h / 2 - at[1]);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const l of r.layers) {
+    if (l.screenOnly) continue;
+    ctx.strokeStyle = layerColor(l.layerIndex);
+    ctx.lineWidth = widthOf(l, penWidthMm);
+    ctx.beginPath();
+    for (const pl of l.polylines) pl.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+}
+
+/** Rettelsene fra kontrollen hører til tegningen som var. Et nytt motiv starter uten, så ingen streker forsvinner uten at brukeren har bedt om det. */
+function forgetCheckFixes() {
+  for (const k of FIX_KEYS) if (state.globals[k] !== undefined && state.globals[k] !== FIX_OFF[k]) setGlobal(k, FIX_OFF[k]);
+}
+
 /** Filer til plotteren: spør først når brukeren har slått det på og noe bør sjekkes. */
 function checkFirst(download) {
-  if (state.globals.checkAsk && runPlotCheck()?.level === 'warn') openPlotCheck(download);
+  if (state.globals.checkAsk && runPlotCheck()?.ask) openPlotCheck(download);
   else download();
 }
 
 function bindPlotCheck() {
   const dialog = document.getElementById('check-dialog');
-  document.getElementById('btn-plot-check').addEventListener('click', () => (plotCheck.spots ? showCheckSpots(null) : openPlotCheck()));
+  document.getElementById('btn-plot-check').addEventListener('click', () => openPlotCheck());
   document.getElementById('btn-check-close').addEventListener('click', () => dialog.close());
   document.getElementById('btn-check-go').addEventListener('click', () => {
     dialog.close();
@@ -8964,14 +9097,24 @@ function bindPlotCheck() {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
   });
+  const fixed = document.getElementById('fix-dialog');
+  const done = (undo) => {
+    fixed.close();
+    if (undo) undoHistory();
+    else openPlotCheck(plotCheck.back);
+  };
+  document.getElementById('btn-fix-keep').addEventListener('click', () => done(false));
+  document.getElementById('btn-fix-undo').addEventListener('click', () => done(true));
 }
 
 function drawCheckSpots(p, s) {
   if (!plotCheck.spots) return;
   p.noFill();
-  p.stroke(216, 30, 30, 220);
-  p.strokeWeight(2 / s);
-  for (const [x, y] of plotCheck.spots) p.circle(x, y, Math.max(5, 14 / s));
+  // Mange ringer tegnes tynnere, så tegningen synes gjennom
+  const many = plotCheck.spots.length > 40;
+  p.stroke(216, 30, 30, many ? 130 : 220);
+  p.strokeWeight((many ? 1 : 2) / s);
+  for (const [x, y] of plotCheck.spots) p.circle(x, y, many ? Math.max(4, 8 / s) : Math.max(5, 14 / s));
 }
 
 // ---------------------------------------------------------------- kull på skjermen (Støttet kulltegning)

@@ -910,7 +910,25 @@ button.algo-step { border-style: solid; }
 .check-list li.warn > .mark { color: #d04a3a; }
 .check-list li.ok > .mark { color: #b07a10; }
 .check-list li.good > .mark { color: #2e9d57; }
-.check-list .row { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.check-list li.done > .mark { color: #2e9d57; }
+.check-list p { margin: 0; }
+.check-list .what { font-weight: 600; }
+.check-list .tag { display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; }
+.check-list .warn .tag { border-color: #d04a3a; color: #d04a3a; }
+.check-list .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.check-list .row button { min-height: 40px; }
+.check-list .fix { border-color: var(--accent); font-weight: 600; }
+.check-verdict { margin: 0 0 12px; line-height: 1.45; }
+.check-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; max-width: 560px; margin: 0 auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); pointer-events: auto; }
+.check-bar[hidden] { display: none; }
+.check-bar p { margin: 0 0 6px; font-size: 13px; line-height: 1.4; }
+.check-bar .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.check-bar button { min-height: 40px; }
+.check-bar .fix { border-color: var(--accent); font-weight: 600; }
+.fix-views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.fix-views figure { margin: 0; text-align: center; }
+.fix-views canvas { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.busy .fix-views, .busy .check-actions { visibility: hidden; }
 .check-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 @media (max-width: 760px) and (orientation: portrait) {
   .check-btn .word { display: none; }
