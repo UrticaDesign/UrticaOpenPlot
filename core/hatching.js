@@ -135,99 +135,12 @@ export function crossHatch(bounds, dark, o, rng, noise) {
 }
 
 /**
- * Konturfølgende strøk: korte strømlinjer langs bildets isofoter (vinkelrett på gradienten),
- * blandet med en fast vinkel (followImageContours 0..1). Avstanden mellom strøk følger mørkheten.
- */
-export function contourFlowStrokes(bounds, dark, gradient, o, rng, noise, progress) {
-  const { x, y, w, h } = bounds;
-  const minS = o.hatchSpacingMinMm;
-  const maxS = o.hatchSpacingMaxMm;
-  const hash = new SpatialHash(Math.max(minS, 0.5));
-  const base = (o.primaryAngleDeg * Math.PI) / 180;
-  const follow = o.followImageContours;
-  const floor = o.minDarkness;
-  const step = 0.5;
-
-  const dirAt = (px, py, prev) => {
-    const g = gradient(px, py);
-    let a = base;
-    if (follow > 0 && g.magnitude > 0.02) {
-      let tang = g.angle + Math.PI / 2;
-      // Isofoten har ingen fortegn: velg retningen nærmest forrige / grunnvinkelen
-      const ref = prev ?? base;
-      if (Math.cos(tang - ref) < 0) tang += Math.PI;
-      // Bland vinkler via vektorer
-      const wgt = follow * Math.min(1, g.magnitude * 4);
-      const vx = Math.cos(ref) * (1 - wgt) + Math.cos(tang) * wgt;
-      const vy = Math.sin(ref) * (1 - wgt) + Math.sin(tang) * wgt;
-      a = Math.atan2(vy, vx);
-    } else if (prev !== undefined) {
-      a = Math.cos(base - prev) < 0 ? base + Math.PI : base;
-    }
-    return a;
-  };
-  const spacingAt = (d) => lerp(maxS, minS, Math.min(1, Math.max(0, (d - floor) / (1 - floor))));
-
-  // Kandidatpunkter på et jittret rutenett, i tilfeldig rekkefølge
-  const cand = [];
-  const cs = minS;
-  for (let yy = y; yy < y + h; yy += cs)
-    for (let xx = x; xx < x + w; xx += cs) cand.push([xx + rng.random() * cs, yy + rng.random() * cs]);
-  const order = rng.shuffle(cand.map((_, i) => i));
-
-  const strokes = [];
-  let id = 0;
-  for (let n = 0; n < order.length; n++) {
-    if ((n & 1023) === 0) progress?.(n / order.length);
-    const [sx, sy] = cand[order[n]];
-    const d0 = dark(sx, sy);
-    if (d0 <= floor) continue;
-    const sp = spacingAt(d0);
-    if (hash.hasNear(sx, sy, sp)) continue;
-    const myId = id++;
-    const target = rng.range(o.strokeLengthMinMm, o.strokeLengthMaxMm) * lerp(0.6, 1, d0);
-    const trace = (sign) => {
-      const pts = [];
-      let px = sx;
-      let py = sy;
-      let prev = sign > 0 ? undefined : undefined;
-      let a0 = dirAt(px, py);
-      if (sign < 0) a0 += Math.PI;
-      prev = a0;
-      let len = 0;
-      while (len < target / 2) {
-        const a = dirAt(px, py, prev);
-        const nx = px + Math.cos(a) * step;
-        const ny = py + Math.sin(a) * step;
-        if (nx < x || nx > x + w || ny < y || ny > y + h) break;
-        const d = dark(nx, ny);
-        if (d <= floor) break;
-        if (hash.hasNear(nx, ny, spacingAt(d) * 0.75, (e) => e.item !== myId)) break;
-        pts.push([nx, ny]);
-        px = nx;
-        py = ny;
-        prev = a;
-        len += step;
-      }
-      return pts;
-    };
-    const fwd = trace(1);
-    const back = trace(-1);
-    const pl = back.reverse().concat([[sx, sy]], fwd);
-    if (pl.length < 3) continue;
-    for (const pt of pl) hash.insert(pt[0], pt[1], myId);
-    strokes.push(handStroke(pl, { ...o, angleJitterDeg: o.angleJitterDeg * 0.3 }, rng, noise));
-  }
-  return strokes;
-}
-
-/**
  * Skribling: små sammenhengende kruseduller som vandrer gjennom mørke områder.
  * Bruker en blekkbuffer som lyses opp etter hvert, så tettheten følger tonen.
  */
-export function scribbleStrokes(bounds, ink, o, rng, noise, progress) {
+export function scribbleStrokes(bounds, ink, o, rng, noise, progress, dark = null) {
   const strokes = [];
-  const maxScribbles = 4000;
+  const maxScribbles = 9000;
   const floor = Math.max(0.05, o.minDarkness);
   const { x, y, w, h } = bounds;
   let misses = 0;
@@ -257,7 +170,8 @@ export function scribbleStrokes(bounds, ink, o, rng, noise, progress) {
     const steps = Math.round(rng.range(o.strokeLengthMinMm, o.strokeLengthMaxMm) * 3);
     for (let k = 0; k < steps; k++) {
       const d = ink.sample(px, py);
-      if (d < floor * 0.7) break;
+      // I lyse partier bruker krusedullen opp blekket med en gang. Da får den gå en runde til, så lenge bildet har tone der
+      if (d < floor * 0.7 && (k > 16 || !dark || dark(px, py) < floor)) break;
       const r = lerp(o.hatchSpacingMaxMm, o.hatchSpacingMinMm, d) * 0.8;
       heading += noise.simplex2(px * 0.05, py * 0.05 + sIdx) * 0.25;
       phase += 0.9;

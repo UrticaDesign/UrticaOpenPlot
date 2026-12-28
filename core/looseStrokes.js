@@ -162,7 +162,7 @@ function zigzag(raw, sp, rand, inside) {
 }
 
 /** Linjene heller mot hverandre, så hver vending blir en spiss, som når hånden går fort fram og tilbake. */
-function pointed(rows, rand) {
+export function pointed(rows, rand) {
   const turns = rows.slice(1).map((row, i) => {
     const [p, q] = [rows[i].at(-1), row[0]];
     const f = 0.3 + 0.4 * rand();
