@@ -9472,4 +9472,9 @@ export const DA = [
 "laver alle farverne.",
 "Runde, sorte prikker får omrids",
 "Midterlinjen af en prik er kun en stump. Med omrids bliver en pupil eller et punktum stående som en lille ring.",
+"Form og dybde",
+"Krydsende strøg i mørke partier",
+"Krydsende strøg fra mørkhed",
+"Vinkel på krydsende strøg (°)",
+"Tegn omrids omkring motivet",
 ];

@@ -9472,4 +9472,9 @@ export const DE = [
 "macht alle Farben.",
 "Runde, schwarze Punkte bekommen einen Umriss",
 "Die Mittellinie eines Punktes ist nur ein Stummel. Mit Umriss bleibt eine Pupille oder ein Punkt als kleiner Ring stehen.",
+"Form und Tiefe",
+"Kreuzende Striche in dunklen Bereichen",
+"Kreuzende Striche ab Dunkelheit",
+"Winkel der kreuzenden Striche (°)",
+"Umriss um das Motiv zeichnen",
 ];

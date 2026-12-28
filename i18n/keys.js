@@ -9473,4 +9473,9 @@ export const KEYS = [
 "lager alle fargene.",
 "Runde, svarte prikker får omriss",
 "Midtlinjen av en prikk er bare en stump. Med omriss blir en pupill eller et punktum stående som en liten ring.",
+"Form og dybde",
+"Kryssende strøk i mørke partier",
+"Kryssende strøk fra mørkhet",
+"Vinkel på kryssende strøk (°)",
+"Tegn omriss rundt motivet",
 ];

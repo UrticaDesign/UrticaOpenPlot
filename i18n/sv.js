@@ -9472,4 +9472,9 @@ export const SV = [
 "gör alla färgerna.",
 "Runda, svarta prickar får kontur",
 "Mittlinjen av en prick är bara en stump. Med kontur blir en pupill eller en punkt kvar som en liten ring.",
+"Form och djup",
+"Korsande streck i mörka partier",
+"Korsande streck från mörkhet",
+"Vinkel på korsande streck (°)",
+"Rita kontur runt motivet",
 ];

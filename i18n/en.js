@@ -9472,4 +9472,9 @@ export const EN = [
 "makes all the colours.",
 "Round black dots get an outline",
 "The centre line of a dot is only a stub. With an outline, a pupil or a full stop stays as a small ring.",
+"Form and depth",
+"Crossing strokes in dark areas",
+"Crossing strokes from darkness",
+"Angle of crossing strokes (°)",
+"Draw an outline around the subject",
 ];
