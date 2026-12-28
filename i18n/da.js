@@ -9804,4 +9804,6 @@ export const DA = [
   "Ingen #D-fil er uploadet, så et indbygget legeme vises. Tryk på «Upload din egen #D-fil» under «Model» i panelet.",
   "Upload en STL fra #D-print (Tinkercad, Printables) i feltet lige nedenunder.",
   "Upload filen i feltet «Fil fra en anden maskine» øverst i værktøjet. Ægte størrelse beholder millimetrene fra filen; det, der havner uden for margenen, klippes væk.",
+  "Behold lyse partier",
+  "Hvor meget af de lyse partier i motivet der bliver stående. Træk mod højre, hvis noget af motivet er væk, og mod venstre, hvis der er for meget baggrund tilbage.",
 ];

@@ -9805,4 +9805,6 @@ export const KEYS = [
   "Ingen #D-fil er lastet opp, så et innebygd legeme vises. Trykk «Last opp din egen #D-fil» under «Modell» i panelet.",
   "Last opp en STL fra #D-printing (Tinkercad, Printables) i feltet rett under.",
   "Last opp filen i feltet «Fil fra en annen maskin» øverst i verktøyet. Ekte størrelse beholder millimeterne fra filen; det som havner utenfor margen, klippes bort.",
+  "Behold lyse partier",
+  "Hvor mye av de lyse partiene i motivet som blir stående. Dra mot høyre hvis noe av motivet er borte, og mot venstre hvis for mye av bakgrunnen er igjen.",
 ];

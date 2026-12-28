@@ -9804,4 +9804,6 @@ export const SV = [
   "Ingen #D-fil har laddats upp, så en inbyggd kropp visas. Tryck på ”Ladda upp din egen #D-fil” under ”Modell” i panelen.",
   "Ladda upp en STL från #D-utskrift (Tinkercad, Printables) i fältet direkt under.",
   "Ladda upp filen i fältet ”Fil från en annan maskin” överst i verktyget. Verklig storlek behåller millimetrarna från filen; det som hamnar utanför marginalen klipps bort.",
+  "Behåll ljusa partier",
+  "Hur mycket av de ljusa partierna i motivet som blir kvar. Dra åt höger om något av motivet är borta, och åt vänster om för mycket av bakgrunden är kvar.",
 ];

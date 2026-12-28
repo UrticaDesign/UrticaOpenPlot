@@ -9804,4 +9804,6 @@ export const DE = [
   "Es wurde keine #D-Datei hochgeladen, daher wird ein eingebauter Körper gezeigt. Tippe im Bedienfeld unter „Modell“ auf „Eigene #D-Datei hochladen“.",
   "Lade eine STL aus dem #D-Druck (Tinkercad, Printables) im Feld direkt darunter hoch.",
   "Lade die Datei im Feld „Datei von einer anderen Maschine“ oben im Werkzeug hoch. Die tatsächliche Größe behält die Millimeter aus der Datei; was außerhalb des Rands liegt, wird abgeschnitten.",
+  "Helle Bereiche behalten",
+  "Wie viel von den hellen Bereichen des Motivs stehen bleibt. Ziehe nach rechts, wenn etwas vom Motiv fehlt, und nach links, wenn zu viel Hintergrund übrig ist.",
 ];

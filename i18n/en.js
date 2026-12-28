@@ -9804,4 +9804,6 @@ export const EN = [
   "No #D file has been uploaded, so a built-in solid is shown. Tap \"Upload your own #D file\" under \"Model\" in the panel.",
   "Upload an STL from #D printing (Tinkercad, Printables) in the field right below.",
   "Upload the file in the \"File from another machine\" field at the top of the tool. Actual size keeps the millimetres from the file; anything outside the margin is clipped.",
+  "Keep light areas",
+  "How much of the light areas in the subject is kept. Drag right if part of the subject is missing, and left if too much of the background remains.",
 ];
