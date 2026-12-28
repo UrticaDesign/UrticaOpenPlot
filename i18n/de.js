@@ -9401,4 +9401,5 @@ export const DE = [
 "Die Felsfläche von Tegneby ist Kante für Kante nach einer alten Abbildung des echten Felsens nachgezeichnet. Die anderen Figuren sind nach Beschreibungen für das Programm gezeichnet, nicht nach bestimmten Fundstellen. Räder mit Speichen sind in der Bronzezeit häufig, aber ähnliche Zeichen wurden in neuerer Zeit missbraucht. Ringe oder eine Spirale sind ein sicherer Tausch.",
 "Tegneby in Tanum, nachgezeichnet",
 "Oscar Montelius: „Kulturgeschichte Schwedens“ (#), Abb. #, die Felszeichnungen von Tegneby in Tanum, Bohuslän. Gemeinfrei. Gescannt beim Internet Archive. Kante für Kante nachgezeichnet.",
+"Stufe # passt zu einem dicken Filzstift. Stufe # passt zu einem dünnen Stift und einem großen Blatt. Das nachgezeichnete Feld von Tegneby bekommt Risse im Fels erst auf Stufe #, weil die alte Zeichnung sie nicht zeigt.",
 ];

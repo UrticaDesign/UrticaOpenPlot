@@ -58,7 +58,7 @@ export const meta = {
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare figurene', 2: 'Nivå 2: også hakk', 3: 'Nivå 3: også sprekker i berget', 4: 'Nivå 4: også striper etter isen' }, default: '3', noRandom: true,
-      help: 'Nivå 1 passer til tykk tusj. Nivå 4 passer til en tynn penn og et stort ark.',
+      help: 'Nivå 1 passer til tykk tusj. Nivå 4 passer til en tynn penn og et stort ark. Det sporede feltet på Tegneby får sprekker i berget først på nivå 4, fordi avtegningen ikke viser dem.',
     },
     { key: 'count', label: 'Antall figurer', type: 'range', min: 1, max: 60, step: 1, default: 19, showIf: built },
     { key: 'rockVariation', label: 'Variant av berget', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: isShaped },

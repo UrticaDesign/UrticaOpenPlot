@@ -9401,4 +9401,5 @@ export const SV = [
 "Hällen vid Tegneby är kalkerad kant för kant efter en gammal avritning av den riktiga hällen. De andra figurerna är ritade för programmet utifrån beskrivningar, och inte efter bestämda hällar. Hjul med ekrar är vanliga under bronsåldern, men liknande tecken har missbrukats i modern tid. Ringar eller spiral är ett säkert byte.",
 "Tegneby i Tanum, kalkerad",
 "Oscar Montelius: ”Kulturgeschichte Schwedens” (#), fig. #, hällristningarna vid Tegneby i Tanum, Bohuslän. Fri att använda. Skannad hos Internet Archive. Kalkerad kant för kant.",
+"Nivå # passar till tjock tusch. Nivå # passar till en tunn penna och ett stort ark. Det kalkerade fältet vid Tegneby får sprickor i berget först på nivå #, eftersom avritningen inte visar dem.",
 ];

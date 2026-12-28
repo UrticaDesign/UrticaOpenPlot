@@ -9401,4 +9401,5 @@ export const EN = [
 "The rock at Tegneby is traced edge by edge from an old drawing of the real rock. The other figures are drawn for the program from descriptions, not from particular sites. Spoked wheels are common in the Bronze Age, but similar signs have been misused in modern times. Rings or a spiral are a safe swap.",
 "Tegneby in Tanum, traced",
 "Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, the rock carvings at Tegneby in Tanum, Bohuslän. Public domain. Scanned at the Internet Archive. Traced edge by edge.",
+"Level # suits a thick marker. Level # suits a thin pen and a large sheet. The traced field at Tegneby gets cracks in the rock only at level #, because the old drawing does not show them.",
 ];

@@ -9401,4 +9401,5 @@ export const DA = [
 "Feltet på Tegneby er sporet kant for kant efter en gammel aftegning af den ægte klippe. De andre figurer er tegnet til programmet ud fra beskrivelser, og ikke efter bestemte felter. Hjul med eger er almindelige i bronzealderen, men lignende tegn er blevet misbrugt i nyere tid. Ringe eller spiral er et sikkert bytte.",
 "Tegneby i Tanum, sporet",
 "Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, helleristningerne på Tegneby i Tanum, Bohuslän. Fri til al brug. Skannet hos Internet Archive. Sporet kant for kant.",
+"Niveau # passer til tyk tusch. Niveau # passer til en tynd pen og et stort ark. Det sporede felt på Tegneby får først sprækker i klippen på niveau #, fordi aftegningen ikke viser dem.",
 ];
