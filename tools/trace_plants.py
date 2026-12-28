@@ -46,6 +46,24 @@ PLATES = {
     # Brennhår i snitt gjennom bladet, og den avbrukne tuppen: trestikk hos Kerner
     'hairs': dict(scan=(KERNER, 467), crop=(880, 1130, 1500, 2770), skip=[(270, 150, 330, 210)], thick=5),
     'hairTip': dict(scan=(KERNER, 467), crop=(500, 2390, 660, 2770), skip=[(95, 130, 140, 180)]),
+    # Svartsøtvier og slyngsøtvier
+    'nigrumFuchs': dict(scan=(FUCHS, 720), crop=(0, 360, 2850, 4500), up=2, reach=5, lonely=(30, 25), skip=[(190, 2790, 800, 2950), (2228, 2745, 2660, 2865)]),
+    'nigrumFitch': dict(scan=(FITCH, 187), crop=(175, 1845, 945, 3025), **FINE),
+    'dulcamaraFitch': dict(scan=(FITCH, 187), crop=(1085, 265, 1835, 1385), **FINE),
+    # Hestehov, svarthyll, filtkongslys og mørkkongslys: tresnitt hos Fuchs
+    'tussilagoFuchs': dict(scan=(FUCHS, 174), crop=(330, 600, 2767, 4450), up=2, reach=5, lonely=(40, 25), skip=[(0, 2940, 690, 3140), (1530, 2950, 1920, 3130)]),
+    'sambucusFuchs': dict(scan=(FUCHS, 98), crop=(60, 90, 2853, 4600), up=2, reach=5, lonely=(30, 25), skip=[(330, 430, 430, 510), (250, 3690, 850, 3840), (1810, 3780, 2080, 3900)]),
+    'thapsusFuchs': dict(scan=(FUCHS, 880), crop=(250, 200, 2751, 4700), up=2, reach=5, lonely=(40, 25), skip=[(0, 400, 90, 560), (0, 3365, 690, 3560), (1740, 3380, 2501, 3540)]),
+    'verbascumNigrumFuchs': dict(scan=(FUCHS, 882), crop=(100, 300, 2806, 4680), up=2, reach=5, lonely=(30, 25), skip=[(370, 150, 520, 230), (2100, 1610, 2706, 1950)]),
+    # Flere vanlige planter: tresnitt hos Fuchs
+    'taraxacumFuchs': dict(scan=(FUCHS, 714), crop=(40, 150, 2780, 4550), up=2, reach=5, lonely=(40, 25), skip=[(220, 3200, 840, 3370), (1620, 3200, 2120, 3370), (360, 330, 540, 430)]),
+    'plantagoMajorFuchs': dict(scan=(FUCHS, 71), crop=(0, 250, 2700, 4330), up=2, reach=5, lonely=(40, 25), skip=[(2120, 0, 2260, 110), (90, 2810, 670, 3040), (1820, 2810, 2340, 2975), (2200, 3370, 2320, 3490)]),
+    'plantagoLanceolataFuchs': dict(scan=(FUCHS, 72), crop=(250, 300, 2650, 4260), up=2, reach=5, lonely=(40, 25), skip=[(70, 1920, 680, 2170), (2000, 1940, 2400, 2170)]),
+    'bellisFuchs': dict(scan=(FUCHS, 181), crop=(0, 1150, 2200, 3560), up=2, reach=5, lonely=(40, 25)),
+    'callunaFuchs': dict(scan=(FUCHS, 289), crop=(0, 150, 2650, 4130), up=2, reach=5, lonely=(40, 25), skip=[(2240, 290, 2390, 370), (410, 2880, 760, 3010), (1430, 2880, 1770, 3010)]),
+    'fragariaFuchs': dict(scan=(FUCHS, 887), crop=(80, 560, 2500, 3540), up=2, reach=5, lonely=(40, 25), skip=[(2300, 40, 2420, 170)]),
+    'papaverFuchs': dict(scan=(FUCHS, 549), crop=(30, 20, 2863, 4560), up=2, reach=5, lonely=(40, 25), skip=[(2110, 2930, 2833, 3290), (2262, 670, 2352, 745)]),
+    'cyanusFuchs': dict(scan=(FUCHS, 462), crop=(500, 40, 2722, 4560), up=2, reach=5, lonely=(40, 25), skip=[(120, 3490, 640, 3640), (1340, 3570, 1870, 3680)]),
 }
 
 

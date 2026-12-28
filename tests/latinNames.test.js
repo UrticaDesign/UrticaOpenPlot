@@ -29,5 +29,5 @@ test('valgene uten navn er de som er for vide, og blandingene', () => {
 
 test('det latinske navnet gjør ikke filnavnet lengre', () => {
   const { meta } = GENERATORS.find((g) => g.meta.id === 'leafVeins');
-  assert.equal(variantSlug(meta, { species: 'birch' }), 'hengebjork');
+  assert.equal(variantSlug(meta, { species: 'ginkgo' }), 'ginkgo');
 });
