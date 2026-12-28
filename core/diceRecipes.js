@@ -989,9 +989,9 @@ export const DICE_RECIPES = {
     ...PHOTO,
   ] },
   skeletons: { base: { skeletonVariation: [1, 99] }, sets: [
-    { species: of('trex', 'triceratops', 'stegosaurus', 'diplodocus'), part: 'whole', count: 1 },
-    { species: of('cod', 'herring', 'ichthyosaur'), part: 'whole', count: 1 },
-    { species: of('pigeon', 'archaeopteryx', 'cat', 'frog', 'adder'), part: 'whole', count: 1 },
+    { species: of('trex', 'triceratops', 'stegosaurus', 'brontosaurus'), part: 'whole', count: 1 },
+    { species: of('barbel', 'moonfish', 'ichthyosaur'), part: 'whole', count: 1 },
+    { species: of('pigeon', 'archaeopteryx', 'cat', 'cobra', 'draco'), part: 'whole', count: 1 },
     { species: 'archaeopteryx', part: 'whole', count: 1, plumes: true, stone: of(true, false) },
     { species: 'mixed', part: 'skull', count: of(9, 12) },
     { species: 'mixed', part: 'whole', count: of(6, 8) },

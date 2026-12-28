@@ -37,8 +37,26 @@ test('alle arter har hele knokler, og delene er utsnitt av hele dyret', () => {
 });
 
 test('hver art kan tegnes, hel og som skalle, og holder seg på arket', () => {
-  for (const species of SKELETON_KINDS) for (const part of ['whole', 'skull']) onSheet(draw({ species, part }), `${species} ${part}`);
-  onSheet(draw({ species: 'mixed', count: 12, turnDeg: 40 }), 'mixed');
+  for (const species of SKELETON_KINDS) for (const part of ['whole', 'skull']) onSheet(draw({ species, look: 'built', part }), `${species} ${part}`);
+  for (const look of ['plate', 'built']) onSheet(draw({ species: 'mixed', look, count: 12, turnDeg: 40 }), `mixed ${look}`);
+});
+
+test('oppbygde skjeletter kan ikke velges, men oppsett fra før åpnes med dem', async () => {
+  const { cleanValue } = await import('../core/safePreset.js');
+  const field = (key) => G.meta.params.find((d) => d.key === key);
+  assert.ok(!field('look').options.includes('built'));
+  assert.equal(cleanValue(field('look'), 'built'), 'built');
+  for (const kind of ['cod', 'herring', 'adder', 'frog', 'diplodocus', 'lynx', 'capercaillie']) {
+    assert.ok(!field('species').options.includes(kind), kind);
+    assert.equal(cleanValue(field('species'), kind), kind);
+    onSheet(draw({ species: kind, look: 'built' }), kind);
+  }
+  assert.equal(cleanValue(field('species'), 'enhjørning'), undefined);
+  assert.equal(G.meta.starts.some((s) => s.params.look === 'built'), false);
+  // Et ark med skaller er sporet: ingen utregnet skygge og ingen tenner i eget lag
+  const skulls = draw({ species: 'mixed', part: 'skull', count: 12 });
+  onSheet(skulls, 'skaller');
+  assert.equal(named(skulls, 'Tenner, klør og horn').length, 0);
 });
 
 test('knokler som ligger bak andre, er skjult', () => {
@@ -147,7 +165,7 @@ test('dyrene med plansje er sporet, delene er utsnitt, lyset kan flyttes, og gam
   for (const kind of PLATE_KINDS) {
     const all = { ...skeletonPlate(kind), parts: platePartsOf(kind) };
     for (const ring of all.bones) assert.deepEqual(ring[0], ring.at(-1), 'omrissene er lukket');
-    assert.ok(platesWithHoles(all.bones).reduce((n, q) => n + 1 + q.holes.length, 0) + cellsWithHoles(all.cells).length > (kind === 'diplodocus' ? 0 : 5), kind);
+    assert.ok(platesWithHoles(all.bones).reduce((n, q) => n + 1 + q.holes.length, 0) + cellsWithHoles(all.cells).length > 5, kind);
     for (const part of ['skull', 'fore', 'hind', 'tail']) {
       const some = skeletonPlate(kind, part);
       // Noen plansjer har bare noen av delene, og viser hele skjelettet for de andre
@@ -169,23 +187,24 @@ test('gaupe og storfugl er litografier uten streker i skyggen, så skyggen tegne
   assert.equal(shaded({ species: 'triceratops', plateTone: 'plate' }), true);
 });
 
-test('strekene i kobberstikkene møtes, ende mot ende eller ende mot strek', async () => {
+test('strekene møtes ende mot ende eller ende mot strek der de rører hverandre i originalen', async () => {
   const { skeletonPlate } = await import('../core/skeletonPlates.js');
-  for (const kind of ['triceratops', 'stegosaurus', 'trex', 'iguanodon', 'compsognathus', 'scelidosaurus', 'hypsilophodon', 'draco']) {
+  for (const kind of ['triceratops', 'stegosaurus', 'trex', 'brontosaurus', 'iguanodon', 'compsognathus', 'scelidosaurus', 'hypsilophodon', 'cat', 'draco', 'moonfish']) {
     const plate = skeletonPlate(kind);
-    const all = [...plate.main, ...plate.edge, ...plate.inner, ...plate.shade, ...plate.twigs];
-    const near = ([x, y], line) => line.some((b, i) => {
-      if (!i) return false;
+    const all = [...plate.main, ...plate.edge, ...plate.shade, ...plate.twigs];
+    const far = ([x, y], line) => line.reduce((least, b, i) => {
+      if (!i) return least;
       const a = line[i - 1];
       const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
       const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y) < 4;
-    });
-    const boxes = all.map((l) => [Math.min(...l.map((q) => q[0])) - 4, Math.min(...l.map((q) => q[1])) - 4, Math.max(...l.map((q) => q[0])) + 4, Math.max(...l.map((q) => q[1])) + 4]);
-    const meets = (e, own) => all.some((l, i) => l !== own && e[0] > boxes[i][0] && e[1] > boxes[i][1] && e[0] < boxes[i][2] && e[1] < boxes[i][3] && near(e, l));
+      return Math.min(least, Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y));
+    }, Infinity);
+    const boxes = all.map((l) => [Math.min(...l.map((q) => q[0])) - 5, Math.min(...l.map((q) => q[1])) - 5, Math.max(...l.map((q) => q[0])) + 5, Math.max(...l.map((q) => q[1])) + 5]);
     const ends = plate.main.flatMap((l) => [[l[0], l], [l.at(-1), l]]);
-    const met = ends.filter(([e, l]) => meets(e, l)).length / ends.length;
-    assert.ok(met > 0.93, `${kind}: ${met.toFixed(3)}`);
+    // Mange streker i et stikk slutter fritt. Nesten møtte ender skal det derimot ikke være
+    const gap = ends.map(([e, own]) => Math.min(...all.filter((l, i) => l !== own && e[0] > boxes[i][0] && e[1] > boxes[i][1] && e[0] < boxes[i][2] && e[1] < boxes[i][3]).map((l) => far(e, l))));
+    const nearly = gap.filter((d) => d > 1.6 && d < 5).length / ends.length;
+    assert.ok(nearly < 0.04, `${kind}: ${nearly.toFixed(3)}`);
   }
 });
 

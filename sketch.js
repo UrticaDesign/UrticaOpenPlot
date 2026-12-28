@@ -2183,20 +2183,26 @@ function buildControl(def, getValue, onChange) {
     paint(value);
   } else if (def.type === 'select') {
     input = document.createElement('select');
-    for (const opt of def.options) {
+    const choice = (opt) => {
       const o = document.createElement('option');
       o.value = String(opt);
       o.textContent = def.labels?.[opt] ?? String(opt);
       input.append(o);
-    }
-    input.value = String(value);
+    };
+    def.options.forEach(choice);
+    // Et valg som er tatt ut av menyen, vises bare når et eldre oppsett bruker det
+    const show = (v) => {
+      if (def.legacy?.includes(v) && ![...input.options].some((o) => o.value === String(v))) choice(v);
+      input.value = String(v);
+    };
+    show(value);
     input.addEventListener('change', () => {
       const raw = input.value;
       const v = typeof def.options[0] === 'number' ? parseFloat(raw) : raw;
       onChange(v);
     });
     wrap.append(title, input);
-    wrap._set = (v) => (input.value = String(v));
+    wrap._set = show;
   } else if (def.type === 'text') {
     if (def.singleLine) {
       input = document.createElement('input');

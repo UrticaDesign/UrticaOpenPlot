@@ -307,7 +307,7 @@ export const DESCRIPTIONS = {
   graining: 'Malte årer som ligner eik, mahogni eller furu, på dører og møbler. Regnes ut, eller leses fra et foto.',
   paintedMarble: 'Hvit marmor, porfyr og verde antico, malt på søyler, gulv og plater. Regnes ut, eller leses fra et foto.',
   feathers: 'Fjær fra navngitte fugler og fjærkledde dinosaurer, stråle for stråle, tegnet eller lest fra et foto.',
-  skeletons: 'Skjeletter av fisk, fugler, dinosaurer og andre dyr, hele eller i deler. Regnes ut, eller leses fra et foto.',
+  skeletons: 'Skjeletter av fisk, fugler, dinosaurer og andre dyr, sporet strek for strek fra gamle plansjer, eller lest fra et foto.',
   wings: 'Vinger fra øyenstikkere og sommerfugler, med ribber og celler. Høyre og venstre side er aldri helt like.',
   coats: 'Mønsteret i pelsen til sebra, sjiraff, tiger, leopard og andre kattedyr, tegnet hår for hår.',
   scales: 'Skjellene på slanger, øgler og fisk, som skinn over arket eller som en hel slange.',
