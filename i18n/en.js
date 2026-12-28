@@ -9535,4 +9535,6 @@ export const EN = [
   "The rings show the places.",
   "Hide the rings",
   "All options",
+"Tap the microphone on the keyboard and speak. The text appears in the field. If there is no microphone, turn on dictation in Settings on the device, under General and Keyboard.",
+"No speech was picked up. Try again, or type the text.",
 ];

@@ -318,7 +318,7 @@ Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gje
 
 [[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Das Bild bleibt auf dem Gerät.
 
-Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild.
+Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild. Was du wegradiert hast, folgt dem Motiv, wenn du das Papierformat wechselst, das Blatt drehst oder das Design verschiebst, skalierst und drehst.
 
 ### Einen Bereich hervorheben oder abschwächen {#tone}
 
@@ -530,7 +530,7 @@ Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den 
 
 ### Mit Morse schreiben {#morse}
 
-Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt.
+Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt. Auf iPad und iPhone öffnet die Taste die Tastatur: Tippe dort auf das Mikrofon und sprich.
 
 ## Text, Handschrift und Briefe {#tekst}
 

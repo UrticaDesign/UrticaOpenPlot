@@ -101,6 +101,7 @@ import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
+import { followFrames, followMarks } from './core/followDesign.js';
 import { paperTurn, turnSettingsOf } from './core/paperTurn.js';
 import { MAP_SECTION, splitScaleMode } from './core/mapContext.js';
 import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
@@ -111,6 +112,7 @@ import { fitObject, mainObject, objectAt } from './core/mapZoom.js';
 import { designProblem } from './core/designCheck.js';
 import { createDemoAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
+import { createSpeech } from './core/speech.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
 import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
 import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
@@ -715,6 +717,7 @@ async function recompute() {
   try {
     rawResult = await turnPaper(request, await client.run(request, (v) => setBusy(true, v)));
     if (rerollIfUgly(request)) return;
+    if (followDesign()) return scheduleRecompute();
     sheetQr = state.globals.qrOnSheet ? await buildSheetQr() : null;
     deriveResult();
   } catch (err) {
@@ -6915,7 +6918,7 @@ function setCalendarDesign(design) {
 }
 
 /** Innstillinger som hører til tegningen og ikke til arket, pennen eller filene. De settes tilbake når tegningen blir en plakat. */
-const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|fix[A-Z]|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
+const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|handFrames|fix[A-Z]|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
 const SHEET_LAYERS = new Set(['Signatur', 'Skjæremerker', 'Merker']);
 
 /** «Lag plakat av tegningen»: strekene slik de står på arket blir et design i plakaten, også når de kommer fra foto eller kart. */
@@ -8193,7 +8196,9 @@ function applyPreset(saved, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...FIX_OFF, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())), ...turnSettingsOf(preset.globals) };
+  // Viskede partier i tegningen som var, hører ikke til oppsettet som hentes
+  state.globals = { ...state.globals, eraseMarks: [], handFrames: undefined, ...FIX_OFF, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())), ...turnSettingsOf(preset.globals) };
+  forgetLineErase();
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
@@ -9828,7 +9833,46 @@ function paintAt(aMm, bMm, value) {
   eraser.version++;
 }
 
-const lineEraseHistory = [];
+const lineEraseHistory = []; // { marks, frames }
+/** Viskemerkene nå, og hvor motivet ligger, så de kan hentes fram igjen også etter at motivet er flyttet. */
+const erasedNow = () => ({ marks: (state.globals.eraseMarks || []).slice(), frames: rawResult?.fit?.frames });
+function restoreErased({ marks, frames }) {
+  const follow = followFrames(frames, rawResult?.fit?.frames);
+  state.globals.eraseMarks = follow ? followMarks(marks, follow) : marks;
+}
+
+/**
+ * Viskede partier og egne tråder følger motivet: er papiret byttet eller snudd, eller designet flyttet, dreid
+ * eller skalert siden sist, flyttes de etter. handFrames sier hvor motivet lå, og lagres sammen med dem, så
+ * «Angre» får med begge. Gir true når tegningen må regnes ut på nytt.
+ */
+function followDesign() {
+  const g = state.globals;
+  const frames = rawResult?.fit?.frames;
+  if (!frames) return false;
+  const threaded = enabledStack().map((e, k) => [e, k]).filter(([e]) => e.generatorId === 'connectedSketch' && e.params?.threadEdits);
+  if (!g.eraseMarks?.length && !threaded.length) {
+    delete g.handFrames;
+    return false;
+  }
+  const before = snapState();
+  const was = g.handFrames;
+  g.handFrames = frames;
+  const follow = followFrames(was, frames);
+  if (follow && g.eraseMarks?.length) g.eraseMarks = followMarks(g.eraseMarks, follow);
+  let again = false;
+  for (const [e, k] of threaded) {
+    const move = followFrames(was, frames, `raw:${k}:connectedSketch`);
+    if (!move) continue;
+    const at = (q) => q && move(q).at;
+    e.params.threadEdits = parseThreadEdits(e.params.threadEdits).map((t) => formatThreadEdit({ ...t, a: at(t.a), b: at(t.b), via: at(t.via) })).join(';');
+    if (e === state.stack[state.activeLayer]) currentParams().threadEdits = e.params.threadEdits;
+    again = true;
+  }
+  if (history.last === before) history.last = snapState(); // ikke et eget steg å angre
+  return again;
+}
+
 /** En annen tegning er hentet fram: «Angre» i viskelæret gjelder ikke strøk fra den forrige. */
 function forgetLineErase() {
   lineEraseHistory.length = 0;
@@ -9838,6 +9882,7 @@ const lineTool = () => tool === 'erase-lines' || tool === 'erase-whole';
 
 function addEraseMark(mm, refresh = true) {
   const marks = (state.globals.eraseMarks ||= []);
+  state.globals.handFrames ||= rawResult?.fit?.frames;
   const whole = tool === 'erase-whole';
   // Klikk for hele linjer: liten treffsone (minst 1,5 mm) så det er lett å treffe én linje
   const r = whole ? Math.max(0.75, brushMm() / 4) : brushMm() / 2;
@@ -9856,14 +9901,14 @@ function refreshAfterErase() {
 function lineEraseUndo() {
   const prev = lineEraseHistory.pop();
   if (!prev) return;
-  state.globals.eraseMarks = prev;
+  restoreErased(prev);
   refreshAfterErase();
   saveState();
 }
 
 function lineEraseClear() {
   if (!state.globals.eraseMarks?.length) return;
-  lineEraseHistory.push(state.globals.eraseMarks.slice());
+  lineEraseHistory.push(erasedNow());
   state.globals.eraseMarks = [];
   refreshAfterErase();
   saveState();
@@ -10698,7 +10743,7 @@ function bindStageTools() {
       gesture = { type: 'move-image', start: pt, ox: state.globals.offsetXMm ?? 0, oy: state.globals.offsetYMm ?? 0, changed: false };
     } else if (tool === 'erase-lines' || tool === 'erase-whole') {
       const mm = screenToMm(pt[0], pt[1]);
-      const before = (state.globals.eraseMarks || []).slice();
+      const before = erasedNow();
       gesture = { type: 'line-erase', last: mm, before };
       addEraseMark(mm);
       brushCursor = mm;
@@ -10752,7 +10797,7 @@ function bindStageTools() {
       // To fingre: avbryt et påbegynt visk eller penselstrøk og start klyping
       if (gesture?.type === 'pending') clearTimeout(gesture.timer);
       if (gesture?.type === 'line-erase') {
-        state.globals.eraseMarks = gesture.before;
+        restoreErased(gesture.before);
         refreshAfterErase();
       }
       if (gesture?.type === 'paint') {
@@ -11228,11 +11273,7 @@ function applyLanguage(lang) {
 
 init();
 
-/**
- * «🎤 Snakk inn»: tale til tekst med nettleserens talegjenkjenning (Chrome, Edge, Safari på Mac).
- * Lyden sendes til nettleserens leverandør (Google, Microsoft eller Apple) for å tolkes. På iPad
- * brukes mikrofonknappen på tastaturet (diktering) i tekstfeltet i stedet.
- */
+/** «🎤 Snakk inn» under et tekstfelt. Selve inntalingen, og hva som skjer på iPad, står i core/speech.js. */
 function speechButton(input, onText) {
   const box = document.createElement('div');
   box.className = 'speech-row';
@@ -11242,47 +11283,21 @@ function speechButton(input, onText) {
   btn.textContent = '🎤 Snakk inn';
   const note = document.createElement('div');
   note.className = 'speech-note';
-  note.textContent = 'Personvern: talegjenkjenningen sender lyden til nettleserens leverandør (Google, Microsoft eller Apple). Ingen lyd lagres i appen.';
-  const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
-  let rec = null;
-  btn.addEventListener('click', () => {
-    if (!SR) {
-      note.textContent = 'Denne nettleseren har ikke talegjenkjenning. På iPad: trykk i tekstfeltet og bruk mikrofonknappen på tastaturet (diktering). På PC: bruk Chrome eller Edge.';
-      input.focus();
-      return;
-    }
-    if (rec) {
-      rec.stop();
-      return;
-    }
-    rec = new SR();
-    const lang = document.documentElement.lang || 'nb';
-    rec.lang = LANG_LOCALES[lang] || 'nb-NO';
-    rec.interimResults = true;
-    rec.continuous = false;
-    const before = input.value.trim();
-    btn.textContent = '⏹ Stopp';
-    btn.classList.add('active');
-    rec.onresult = (e) => {
-      const said = Array.from(e.results, (r) => r[0].transcript).join(' ').trim();
-      input.value = before ? `${before} ${said}` : said;
-      if (e.results[e.results.length - 1].isFinal) onText(input.value);
-    };
-    rec.onerror = (e) => {
-      note.textContent = e.error === 'not-allowed' ? 'Mikrofonen er ikke tillatt her. Gi nettleseren lov til å bruke mikrofonen, eller skriv teksten. På iPad: trykk i tekstfeltet og bruk mikrofonknappen på tastaturet (diktering).' : `Talegjenkjenningen stoppet (${e.error}).`;
-    };
-    rec.onend = () => {
-      btn.textContent = '🎤 Snakk inn';
-      btn.classList.remove('active');
-      rec = null;
-      onText(input.value);
-    };
-    try {
-      rec.start();
-    } catch {
-      rec = null;
-    }
+  note.setAttribute('role', 'status');
+  const speech = createSpeech({
+    input,
+    lang: () => LANG_LOCALES[getLang()] || 'nb-NO',
+    onText,
+    onNote: (text) => (note.textContent = text),
+    onActive: (on) => {
+      btn.textContent = on ? '⏹ Stopp' : '🎤 Snakk inn';
+      btn.classList.toggle('active', on);
+    },
   });
-  box.append(btn, note);
+  btn.addEventListener('click', () => speech.toggle());
+  const privacy = document.createElement('div');
+  privacy.className = 'speech-note';
+  privacy.textContent = 'Personvern: talegjenkjenningen sender lyden til nettleserens leverandør (Google, Microsoft eller Apple). Ingen lyd lagres i appen.';
+  box.append(btn, note, privacy);
   return box;
 }

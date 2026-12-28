@@ -9535,4 +9535,6 @@ export const DA = [
   "Ringene viser stederne.",
   "Skjul ringene",
   "Alle valg",
+"Tryk på mikrofonen på tastaturet, og tal. Teksten kommer i feltet. Mangler mikrofonen, slår du diktering til i Indstillinger på enheden, under Generelt og Tastatur.",
+"Der blev ikke opfattet nogen tale. Prøv en gang til, eller skriv teksten.",
 ];
