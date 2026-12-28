@@ -13,6 +13,8 @@ export const LATIN_NAMES = {
     swallow: 'Hirundo rustica', woodpecker: 'Dendrocopos major', crow: 'Corvus cornix', mallard: 'Anas platyrhynchos', heron: 'Ardea cinerea', gull: 'Larus canus', oystercatcher: 'Haematopus ostralegus',
   },
   leafVeins: {
+    tracedBirch: 'Betula pendula', tracedDownyBirch: 'Betula pubescens', tracedOak: 'Quercus robur', tracedBeech: 'Fagus sylvatica', tracedHazel: 'Corylus avellana', tracedAlder: 'Alnus glutinosa',
+    tracedGoatWillow: 'Salix caprea', tracedAspen: 'Populus tremula', tracedMaple: 'Acer platanoides', tracedAsh: 'Fraxinus excelsior', tracedRowan: 'Sorbus aucuparia', tracedChestnut: 'Aesculus hippocastanum',
     birch: 'Betula pendula', beech: 'Fagus sylvatica', oak: 'Quercus robur', hazel: 'Corylus avellana', alder: 'Alnus glutinosa', lime: 'Tilia cordata',
     maple: 'Acer platanoides', willow: 'Salix', aspen: 'Populus tremula', elm: 'Ulmus glabra', rowan: 'Sorbus aucuparia', ash: 'Fraxinus excelsior',
     chestnut: 'Aesculus hippocastanum', ginkgo: 'Ginkgo biloba', monstera: 'Monstera deliciosa', waterlily: 'Nymphaea alba', lily: 'Convallaria majalis',

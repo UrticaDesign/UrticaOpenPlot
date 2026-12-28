@@ -336,7 +336,7 @@ export const DESCRIPTIONS = {
   cones: 'Kongler fra gran, furu og andre trær, lukket eller åpne, sett fra siden eller fra enden.',
   wildPlants: 'Femten vanlige planter som søtvier, hestehov, løvetann og røsslyng, sporet strek for strek fra gamle tresnitt.',
   nettles: 'Stornesle og smånesle med rot, skudd, blomster, frukt og brennhår, sporet strek for strek fra gamle tresnitt og trestikk.',
-  leafVeins: 'Blader fra trær og andre planter, med fine nerver og skjevhetene hver art har. Kan også tegnes etter et foto.',
+  leafVeins: 'Blader fra trær: ekte blader sporet fra avtrykk, og utregnede blader som kan formes. Kan også tegnes etter et foto.',
   bark: 'Bark med ribber, plater, flak eller korkporer, slik den sprekker hos hvert tre. Kan også tegnes etter et foto.',
   succulents: 'Rosetter av tykke blader, og kaktuser med ribber, vorter og torner. Kan også tegnes etter et foto.',
   gills: 'Undersiden av sopper, med skiver, ribber, porer eller pigger. Kan også tegnes etter et foto.',
