@@ -209,7 +209,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 
 1. Vælg området [[Foto til tegning]] og en algoritme.
 2. Tryk på feltet under [[Bilde]], og vælg et billede, eller træk billedet derhen. Det seneste billede huskes på din enhed.
-3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer. Er billedet en stregtegning, bliver kun stregerne tegnet, uden skravering over dem. Er billedet et gammelt tryk med korn, jævnes kornene ud til toner først. Indstillinger, du har låst, bliver ikke ændret.
+3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer. Er billedet en stregtegning, bliver kun stregerne tegnet, uden skravering over dem. Er billedet et gammelt tryk med korn, jævnes kornene ud til toner først. Er motivet næsten lige så lyst som papiret, hentes ribber, folder og omrids frem med [[Lokal kontrast]]. Indstillinger, du har låst, bliver ikke ændret.
 4. Finjustér med skyderne.
 5. Zoom ind, og se på stregerne, og tjek plottetiden øverst.
 6. Download SVG.
@@ -283,6 +283,7 @@ Billedet bliver til krydser som i broderi, med ét lag pr. farve. Hver farve kan
 - **Beskær** til motivet, så det fylder arket.
 - **Baggrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjælper, når baggrunden er lys og jævn.
 - **Tone:** Mørke områder får mange streger. Er tegningen for mørk, så øg [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Er den for bleg, så øg [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Detaljer:** [[Lokal kontrast]] henter folder, ribber og omrids frem i lyse og mørke dele. Brug den, når lyse dele af motivet forsvinder, eller når mørke dele bliver en jævn flade.
 - **Kontrol:** Knappen [[🖼 Vis bildet]] ved tegningen slår fotoet bag stregerne til og fra. Det samme gør [[Vis bildet under (kun skjerm)]] i indstillingerne. Tegningen ændres ikke, og fotoet kommer ikke med i SVG-filen.
 - **Invertering** giver hvide streger på sort papir. Brug så en hvid gelpen eller en anden dækkende pen.
 - **Fjern:** [[✕ Fjern bildet]] tager billedet væk fra arket og fra lageret på enheden. Din billedfil røres ikke.

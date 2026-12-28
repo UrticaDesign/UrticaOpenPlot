@@ -9719,4 +9719,7 @@ export const EN = [
 "Store norske leksikon: stornesle and smånesle. Fact: common nettle is perennial with male and female flowers on separate plants, small nettle is annual with both on the same plant.",
 "GBIF: Urtica dioica and Urtica urens are accepted names today. Used for the Danish, Swedish, German and English names (the Danish checklist, Dyntaxa, Rote Liste # and UK Species Inventory).",
 "Walter Hood Fitch (#–#) and Worthington George Smith (#–#): “Illustrations of the British Flora” (London: L. Reeve, #), figure #: shoot of small nettle (Urtica urens) with flowers enlarged. Both artists died more than # years ago, so the drawings are out of copyright. The scan is from the New York Botanical Garden.",
+"Local contrast",
+"Brings out folds, ribs and outlines both where the picture is light and where it is dark. # is the picture as it is.",
+"Local contrast brings out the details in both light and dark parts of the subject.",
 ];

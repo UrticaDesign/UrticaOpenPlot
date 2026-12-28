@@ -69,7 +69,19 @@ const plate = picture('stikk', (x, y) => {
   const width = Math.hypot((x - 180) / 160, (y - 220) / 205) < 1 ? 0.8 - 0.5 * ((x - 20) / 320) : 0;
   return mix([226, 216, 206], [95, 85, 78], width ? Math.max(0, Math.min(1, 0.5 + (width - 0.5) + 0.75 * Math.sin((x * 2 * Math.PI) / 3.4))) : 0).map((v) => v + grain(x, y) * 0.4);
 });
-const ALL = { ...DRAWINGS, kornet: print, stikk: plate, kule: ball, landskap: scene, form: shape };
+// Skjell på farget papir: toppen av ribbene er nesten like lys som papiret, midten er mørk med svake ribber,
+// og en bit av noe annet stikker inn i et hjørne (som litografiet Urtica prøvde 28. des.)
+const RIBS = 16;
+const SHELL = { x: 180, y: 200, r: 150 };
+const shell = picture('skjell', (x, y) => {
+  const r = Math.hypot(x - SHELL.x, y - SHELL.y);
+  const wave = Math.cos(Math.atan2(y - SHELL.y, x - SHELL.x) * RIBS);
+  let v = 220;
+  if (r < SHELL.r) v = 212 - 55 * Math.max(0, -wave) ** 2 - 40 * Math.exp((r - SHELL.r) / 5) - 90 * Math.exp(-((r / 65) ** 4)) * (0.85 - 0.15 * wave);
+  if (x > 320 && y > 385) v = 110;
+  return [v, v * 0.97, v * 0.88].map((q) => q + grain(x, y));
+});
+const ALL = { ...DRAWINGS, kornet: print, stikk: plate, kule: ball, landskap: scene, form: shape, skjell: shell };
 const TOOLS = GENERATORS.filter((g) => g.meta.usesImage);
 const B = { w: 190, h: 232 };
 const len = (l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
@@ -207,4 +219,37 @@ test('tett kobberstikk: midtlinjen følger strekene, de andre verktøyene leser 
   const raster = suggestSettings(getGenerator('halftone'), st, B).globals;
   assert.ok(raster.blurRadiusPx >= 1 && raster.sharpenAmount === 0, 'skraveringen jevnes ut, så rasteret ikke får striper');
   assert.ok(suggestSettings(getGenerator('centerline'), st, B).globals.blurRadiusPx < 1);
+});
+
+test('lyst motiv på farget papir: omrisset, de lyse ribbene og midten kjennes igjen', () => {
+  const st = analyzeImage(shell);
+  assert.ok(st.plainBackground && st.paperTone, 'biten i hjørnet skjuler ikke at arket er jevnt');
+  // Fra piksler til mm på arket: bildet fyller 190 mm i bredden
+  for (const id of ['tspArt', 'stippling', 'crossHatching', 'flowHatching']) {
+    const g = getGenerator(id);
+    const s = suggestSettings(g, st, B);
+    assert.equal(s.globals.localContrast, 1);
+    const params = { ...Object.fromEntries(g.meta.params.filter((d) => d.key).map((d) => [d.key, d.default])), ...s.params };
+    const res = runPipeline({ generator: g, params, globals: { ...defaultGlobals(), ...s.globals }, inputs: { image: shell } });
+    const b = res.paper.boundsMm;
+    const k = Math.max(b.w / W, b.h / H);
+    const rim = new Array(48).fill(0);
+    let groove = 0, crest = 0, midGroove = 0, midCrest = 0;
+    const add = (px, py, mm) => {
+      const x = (px - b.x - b.w / 2) / k + W / 2 - SHELL.x, y = (py - b.y - b.h / 2) / k + H / 2 - SHELL.y;
+      const r = Math.hypot(x, y) / SHELL.r, a = Math.atan2(y, x), wave = Math.cos(a * RIBS);
+      if (r > 0.92 && r < 1.03) rim[Math.floor(((a + Math.PI) / (2 * Math.PI)) * 48) % 48] += mm;
+      if (r > 0.6 && r < 0.88) wave < 0 ? (groove += mm) : (crest += mm);
+      if (r > 0.2 && r < 0.4) wave < 0 ? (midGroove += mm) : (midCrest += mm);
+    };
+    for (const l of res.layers.flatMap((l) => l.polylines)) {
+      for (let i = 1; i < l.length; i++) {
+        const [p, q] = [l[i - 1], l[i]], d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d) || 1;
+        for (let j = 0; j < n; j++) add(p[0] + ((q[0] - p[0]) * (j + 0.5)) / n, p[1] + ((q[1] - p[1]) * (j + 0.5)) / n, d / n);
+      }
+    }
+    assert.ok(rim.filter((v) => v > 0).length >= 46, `${id}: omrisset er helt (${rim.filter((v) => v > 0).length} av 48 deler)`);
+    assert.ok(groove > crest * 2, `${id}: ribbene skilles`);
+    assert.ok(midGroove > midCrest * 2, `${id}: midten er ikke en jevn flate`);
+  }
 });

@@ -209,7 +209,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 
 1. Choose the area [[Foto til tegning]] and an algorithm.
 2. Press the field under [[Bilde]] and choose an image, or drag the image there. The latest image is remembered on your device.
-3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit. If the image is a line drawing, only the lines are drawn, with no hatching over them. If the image is an old, grainy print, the grain is smoothed into tones first. Settings you have locked are not changed.
+3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit. If the image is a line drawing, only the lines are drawn, with no hatching over them. If the image is an old, grainy print, the grain is smoothed into tones first. If the subject is almost as light as the paper, ribs, folds and outlines are brought out with [[Lokal kontrast]]. Settings you have locked are not changed.
 4. Fine-tune with the sliders.
 5. Zoom in and look at the lines, and check the plot time at the top.
 6. Download the SVG.
@@ -283,6 +283,7 @@ Open [[Bildejustering (beskjæring, bakgrunn, tone …)]] below the image.
 - **Crop** to the subject, so it fills the sheet.
 - **Background:** [[Fjern bakgrunn (papirtone, skygger)]] helps when the background is light and even.
 - **Tone:** Dark areas get many lines. If the drawing is too dark, increase [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. If it is too pale, increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Details:** [[Lokal kontrast]] brings out folds, ribs and outlines in light and dark parts. Use it when light parts of the subject disappear, or when dark parts become one even area.
 - **Check:** The [[🖼 Vis bildet]] button by the drawing turns the photo behind the lines on and off. So does [[Vis bildet under (kun skjerm)]] in the settings. The drawing does not change, and the photo is not included in the SVG file.
 - **Inverting** gives white lines on black paper. Use a white gel pen or another opaque pen.
 - **Remove:** [[✕ Fjern bildet]] takes the image off the sheet and out of the storage on the device. Your image file is not touched.

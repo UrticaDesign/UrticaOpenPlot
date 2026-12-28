@@ -9720,4 +9720,7 @@ export const KEYS = [
 "Store norske leksikon: stornesle og smånesle. Fakta: stornesle er flerårig med hann- og hunnblomster på hver sin plante, smånesle er ettårig med begge på samme plante.",
 "GBIF: Urtica dioica og Urtica urens er gyldige navn i dag. Brukt til de danske, svenske, tyske og engelske navnene (Danmarks artsliste, Dyntaxa, Rote Liste # og UK Species Inventory).",
 "Walter Hood Fitch (#–#) og Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), figur #: skudd av smånesle (Urtica urens) med blomster forstørret. Begge tegnerne døde for over # år siden, så tegningene er fri for opphavsrett. Skannet er fra New York Botanical Garden.",
+"Lokal kontrast",
+"Henter fram folder, ribber og omriss både der bildet er lyst og der det er mørkt. # er bildet som det er.",
+"Lokal kontrast henter fram detaljene i både lyse og mørke deler av motivet.",
 ];

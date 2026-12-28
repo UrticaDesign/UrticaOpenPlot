@@ -9719,4 +9719,7 @@ export const DE = [
 "Store norske leksikon: stornesle und smånesle. Fakten: Die Große Brennnessel ist mehrjährig mit männlichen und weiblichen Blüten auf getrennten Pflanzen, die Kleine Brennnessel ist einjährig mit beiden auf derselben Pflanze.",
 "GBIF: Urtica dioica und Urtica urens sind heute gültige Namen. Für die dänischen, schwedischen, deutschen und englischen Namen verwendet (dänische Artenliste, Dyntaxa, Rote Liste # und UK Species Inventory).",
 "Walter Hood Fitch (#–#) und Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), Figur #: Spross der Kleinen Brennnessel (Urtica urens) mit vergrößerten Blüten. Beide Zeichner starben vor über # Jahren, die Zeichnungen sind also gemeinfrei. Der Scan stammt vom New York Botanical Garden.",
+"Lokaler Kontrast",
+"Holt Falten, Rippen und Umrisse hervor, wo das Bild hell ist und wo es dunkel ist. # ist das Bild, wie es ist.",
+"Lokaler Kontrast holt die Details in hellen und dunklen Teilen des Motivs hervor.",
 ];
