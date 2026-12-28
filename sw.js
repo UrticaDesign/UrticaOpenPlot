@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '0935b678844e';
+const VERSION = '87bd92110b64';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -155,6 +155,7 @@ const FILES = ["./",
   "core/nestCombs.js",
   "core/nettles.js",
   "core/noise.js",
+  "core/oldFill.js",
   "core/oneLine.js",
   "core/optimizer.js",
   "core/osmData.js",

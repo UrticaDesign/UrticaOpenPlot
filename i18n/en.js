@@ -9764,4 +9764,5 @@ export const EN = [
 "Suits your picture best",
 "Choose a tool and see your picture drawn. The picture stays with you when you come back here and try another.",
 "outline of the solid areas and one line in thin strokes",
+"Hand-drawn (real pen strokes)",
 ];

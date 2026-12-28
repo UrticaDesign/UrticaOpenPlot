@@ -9,10 +9,11 @@ import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
+import { renewFills, withOldFill } from './core/oldFill.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
 import { LOOK_KEYS, advOn, advUsesImage, hasOwnShade, linkShade, lookChanges } from './core/advShade.js';
 import { HAND_LABELS, HAND_STYLES, handPreset, randomHand } from './core/handDrawn.js';
-import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
+import { GLOBAL_SECTIONS, KNOT_FILL_CONTROLS, HAND_FILL_DEFS, PREVIEW_ONLY_KEYS, EXPORT_SECTION, MAKER_SECTION, MARK_COLORS, defaultGlobals } from './core/settings.js';
 import * as Maker from './core/makerspace.js';
 import { parseVectorFile, BINARY_KINDS, detectKind } from './core/vectorImport.js';
 import { exportGcode, exportHPGL, exportDXF, exportLayerSVGs } from './core/exporters.js';
@@ -183,6 +184,7 @@ function loadState() {
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
+      base.handFill = !!saved.handFill;
       base.autoCrop = saved.autoCrop;
       if (Array.isArray(saved.stack) && saved.stack.length) {
         base.stack = saved.stack.map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
@@ -218,6 +220,13 @@ function loadState() {
     const knots = (base.stack || []).filter((e) => e.generatorId === 'celticKnot').map((e) => e.params);
     Object.assign(base.globals, moveKnotFill(knots, base.globals));
     moveKnotFill([base.paramsByGenerator.celticKnot], {});
+  }
+  // «Håndtegnet» ble standardfyllet (Urtica 28. des.). Tegningen som er i gang, og fyll brukeren har valgt, blir stående
+  if (!base.handFill) {
+    const inUse = new Set([base.generatorId, ...(base.stack || []).map((e) => e.generatorId)]);
+    renewFills(base.paramsByGenerator, base.userSet, inUse, (id) => defaultParams(getGenerator(id)));
+    if (base.globals.fillShow === 'design' && base.globals.fillPattern === 'parallel') base.globals.fillPattern = 'hand';
+    base.handFill = true;
   }
   for (const g of GENERATORS) {
     base.paramsByGenerator[g.meta.id] = { ...defaultParams(g), ...(base.paramsByGenerator[g.meta.id] || {}) };
@@ -3678,7 +3687,7 @@ function buildGeneratorPanel() {
       if (def.type === 'range') heavyNote(ctrl, def, params[def.key]);
     }
     root.append(ctrl);
-    if (def.key && OWN_FILLS[id] && def.key === Object.keys(OWN_FILLS[id].setAngle(0))[0]) root.append(moreFillButton({ key: 'ownFillMore', basic: true, showIf: (p) => ownFillOn(id, p) }));
+    if (def.key && OWN_FILLS[id] && def.key === Object.keys(OWN_FILLS[id].setAngle(0))[0]) root.append(buildHandFill((p) => ownFillOn(id, p) && ownFillOf(id, p).pattern(p) === 'hand' && ownFillLinked(state.globals)), moreFillButton({ key: 'ownFillMore', basic: true, showIf: (p) => ownFillOn(id, p) }));
   }
   if (id === 'inkBlot') root.append(buildBlotShapeRow());
   refreshGenRelevance();
@@ -3801,8 +3810,26 @@ function buildSharedFill(shared) {
     if (def.type !== 'heading') sharedFillControls.set(def.key, ctrl);
     out.push(ctrl);
   }
+  out.push(buildHandFill((p) => isRelevant(shared, p) && p.fillShow !== 'design' && p.fillPattern === 'hand'));
   out.push(moreFillButton({ key: 'knotFillMore', basic: true, showIf: shared.showIf }));
   return out;
+}
+
+/** Strøkene i «Håndtegnet», rett under fyllet i algoritmens panel. Resten av valgene er foldet sammen. */
+function buildHandFill(showIf) {
+  const box = document.createElement('div');
+  box.className = 'hand-fill';
+  box._def = { key: 'handFill', basic: true, showIf };
+  const [style, ...more] = HAND_FILL_DEFS;
+  for (const def of [style, { type: 'heading', fold: true, label: 'Endre strøkene' }, ...more]) {
+    const ctrl = buildControl(def, () => state.globals[def.key], (v) => {
+      onGlobalChange(def.key, v);
+      globalControls.get(def.key)?._set(v);
+    });
+    if (def.key) sharedFillControls.set(def.key, ctrl);
+    box.append(ctrl);
+  }
+  return box;
 }
 
 /** Knappen i algoritmens panel som åpner «Fyll og skravering». */
@@ -4162,6 +4189,7 @@ function refreshGenRelevance() {
   const gid = state.generatorId;
   const hide = uiLevel === 'beginner' ? (d) => isAdvanced(d, gid) : null;
   const n = !root ? 0 : refreshRelevance(root, { layerCount: state.globals.layerCount, ...(currentGenerator().meta.sharedFill ? { ...state.globals, knotFillArea: knotAreaOf(state.globals) } : {}), ...currentParams() }, revealed.has(root) ? null : hide);
+  for (const box of root?.querySelectorAll('.hand-fill') ?? []) refreshRelevance(box, state.globals);
   if (root) paintLevelMore(root, n, FIELDS_HIDDEN, refreshGenRelevance);
   const sg = document.querySelector('#gen-params .suggest-globals');
   const cond = currentGenerator().meta.suggestGlobalsIf;
@@ -8353,7 +8381,10 @@ function bindHistoryControls() {
 }
 
 /** Oppsett laget før en algoritme fikk nye innstillinger, tolkes slik de var. */
-const upgradeParams = (gen, params) => (gen.upgradeParams && params ? gen.upgradeParams(params) : params);
+const upgradeParams = (gen, params) => {
+  const p = params && withOldFill(gen.meta.id, params);
+  return gen.upgradeParams && p ? gen.upgradeParams(p) : p;
+};
 
 function applyPreset(saved, opts = {}) {
   const preset = movedDesign(saved);

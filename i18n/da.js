@@ -9764,4 +9764,5 @@ export const DA = [
 "Passer bedst til dit billede",
 "Vælg et værktøj og se dit billede tegnet. Billedet følger med, når du går tilbage hertil og prøver et andet.",
 "omrids af fladerne og én linje i tynde streger",
+"Håndtegnet (ægte pennestrøg)",
 ];

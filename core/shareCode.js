@@ -2,6 +2,8 @@
 // Kort innstillingskode: bare det som er endret fra standard, pakket (deflate) og skrevet som
 // base64url. Brukes i PDF-en, i delingslenker og i QR-koder, og kan limes inn igjen i generatoren.
 
+import { OLD_GLOBAL_FILL, withOldFill } from './oldFill.js';
+
 const PREFIX = 'PPG1-';
 // Store tekstverdier (bilder, opplastede former, håndskrevne signaturer) tas ikke med i koden
 const MAX_TEXT = 400;
@@ -18,6 +20,9 @@ const MAX_CODE_LAYERS = 60;
  */
 const oldDefaults = (id, p) => (id === 'skeletons' && !p?.look ? { species: 'trex', look: 'built' } : {});
 const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look } : {});
+
+/** Koder uten dette merket er fra før «Håndtegnet» ble standardfyllet, og får fyllet de hadde. */
+const HAND_FILL = 1;
 
 /** left får nøklene til det som er for stort for koden. */
 function diff(values, defaults, left = []) {
@@ -42,7 +47,7 @@ function diff(values, defaults, left = []) {
  * nøklene til innstillingene som er for store til å bli med.
  */
 export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
-  const out = { g: preset.generatorId, p: { ...diff(preset.params, getDefaults(preset.generatorId), left), ...always(preset.generatorId, preset.params) }, G: diff(preset.globals, globalDefaults, left) };
+  const out = { f: HAND_FILL, g: preset.generatorId, p: { ...diff(preset.params, getDefaults(preset.generatorId), left), ...always(preset.generatorId, preset.params) }, G: diff(preset.globals, globalDefaults, left) };
   if (preset.stack && preset.stack.length > 1) {
     out.s = preset.stack.map((e) => {
       const o = { g: e.generatorId, p: { ...diff(e.params, getDefaults(e.generatorId), left), ...always(e.generatorId, e.params) } };
@@ -59,14 +64,15 @@ export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
 
 /** Tilbake til et vanlig oppsett (samme form som presetManager.makePreset). */
 export function expandPreset(c, getDefaults, globalDefaults) {
+  const filled = (id, p) => (c.f ? p : withOldFill(id, p));
   const preset = {
     app: 'penplotter-generator',
     generatorId: c.g,
-    params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...(c.p || {}) },
-    globals: { ...globalDefaults, ...(c.G || {}) },
+    params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...filled(c.g, c.p || {}) },
+    globals: { ...globalDefaults, ...(c.f ? {} : OLD_GLOBAL_FILL), ...(c.G || {}) },
   };
   if (Array.isArray(c.s) && c.s.length > 1) {
-    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...oldDefaults(e.g, e.p), ...(e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h, haloMm: e.l || undefined }));
+    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...oldDefaults(e.g, e.p), ...filled(e.g, e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h, haloMm: e.l || undefined }));
   }
   return preset;
 }

@@ -8,6 +8,7 @@ import { PAPER_FORMAT_IDS, PAPER_FORMAT_LABELS, PAPER_TYPE_IDS, PAPER_TYPE_LABEL
 import { FRAME_STYLES, FRAME_STYLE_LABELS, REG_STYLES, REG_STYLE_LABELS } from './frame.js';
 import { DEFAULT_FILENAME_TEMPLATE, FILENAME_PRESETS, FILENAME_PRESET_LABELS } from './svgExporter.js';
 import { SYMMETRY_MODES, SYMMETRY_LABELS } from './symmetry.js';
+import { STROKE_NAMES } from './handHatch.js';
 import { FILL_PATTERNS, FILL_LABELS, TILE_PATTERNS } from './fillEngine.js';
 import { INWARD } from './gradualCopies.js';
 import { isSashiko } from './sashiko.js';
@@ -46,6 +47,17 @@ const advFlats = (g) => advLight(g) && !g.advOwn;
 const manyCopies = (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || (!!g.multiUpLayout && ['random', 'circle', 'cascade', ...INWARD].includes(g.multiUpLayout)) || (!!g.series && g.series !== 'none');
 
 // type 'part' deler en stor seksjon i underdeler som åpnes hver for seg (open: åpen fra start).
+const handFill = { fillShow: '!design', fillPattern: 'hand' };
+const handLines = { ...handFill, fillHandStyle: '!dots' };
+/** Strøkene i fyllet «Håndtegnet». Vises i «Fyll og skravering» og rett under fyllet i panelet til verktøyet. */
+export const HAND_FILL_DEFS = [
+  { key: 'fillHandStyle', label: 'Strøkene', type: 'select', pictures: true, options: Object.keys(STROKE_NAMES), labels: STROKE_NAMES, default: 'hand', showIf: handFill },
+  { key: 'fillHandLengthPct', label: 'Lengde på strøkene (korte ← → lange; %)', type: 'range', min: 40, max: 250, step: 5, default: 100, showIf: handLines },
+  { key: 'fillHandUneven', label: 'Ujevn hånd (0 = jevn, 1 = som på originalen)', type: 'range', min: 0, max: 2, step: 0.1, default: 1, showIf: handFill },
+  { key: 'fillHandTwicePct', label: 'Trykk: strøk som tegnes to ganger (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: handLines },
+  { key: 'fillHandVariant', label: 'Variant av strøkene', type: 'range', min: 1, max: 40, step: 1, default: 1, showIf: handFill },
+];
+
 export const GLOBAL_SECTIONS = [
   {
     title: 'Form (avgrens mønsteret)',
@@ -214,9 +226,10 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillBackground', label: 'Fyll også rommet rundt alt (bakgrunnen)', type: 'checkbox', default: false, showIf: { fillShow: '!design', fillSource: 'faces' } },
       { key: 'fillFaceResolutionMm', label: 'Nøyaktighet for rommene (fin ← → grov)', type: 'range', min: 0.2, max: 1.5, step: 0.05, default: 0.35, showIf: { fillShow: '!design', fillSource: 'faces' } },
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
-      { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
+      { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'hand', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
-      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
+      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['hand', 'parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
+      ...HAND_FILL_DEFS,
       { key: 'fillAngleCount', label: 'Antall retninger', type: 'range', min: 1, max: 4, step: 1, default: 1, showIf: { fillShow: '!design', fillPattern: ['cross', 'parallel', 'wavy', 'zigzag'] } },
       { key: 'fillCrossAngleDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 5, max: 175, step: 1, default: 90, showIf: (g) => g.fillShow !== 'design' && (g.fillPattern === 'cross' || (['parallel', 'wavy', 'zigzag'].includes(g.fillPattern) && g.fillAngleCount > 1)) },
       { key: 'fillAngleMode', label: 'Vinkel per form', type: 'select', options: ['fixed', 'alternate', 'jitter', 'random'], labels: { fixed: 'Lik for alle', alternate: 'Annenhver dreid', jitter: 'Litt variasjon', random: 'Helt tilfeldig' }, default: 'fixed', showIf: (g) => g.fillShow !== 'design' && g.fillPattern !== 'concentric' && !TILE_PATTERNS.includes(g.fillPattern) },

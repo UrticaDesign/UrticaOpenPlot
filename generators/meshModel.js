@@ -4,13 +4,9 @@
 // kombineres: kanter (knekk og silhuett), skyggeskravering som følger flatene, og snitt som lagene i en
 // 3D-printer. Bro mellom 3D-printing og penplotter.
 
+import { STROKE_NAMES } from '../core/handHatch.js';
 import { builtinModel, meshFromTriangles, renderMesh, MODEL_IDS, MODEL_LABELS } from '../core/mesh3d.js';
 
-const STROKE_NAMES = {
-  hand: 'Tegnet for hånd (ekte pennestrøk)', calm: 'Lange, rolige strøk', tremble: 'Skjelvende linjer', open: 'Åpne, lange strøk',
-  rough: 'Grove, løse strøk', press: 'Grove strøk med mer trykk', short: 'Korte strøk', ragged: 'Korte, ujevne strøk',
-  cross: 'Kryssede strøk', patches: 'Flekker i flere retninger', zigzag: 'For hånd, uten å løfte pennen så ofte', dots: 'Prikker',
-};
 const STROKES = Object.keys(STROKE_NAMES);
 const LINES = STROKES.filter((k) => k !== 'dots');
 const byHand = { hatchOn: true, hatchStyle: '!ruled' };

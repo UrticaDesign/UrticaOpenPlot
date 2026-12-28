@@ -706,6 +706,8 @@ Bis zu drei Störungen lassen sich kombinieren. Sie können auf einen Teil des B
 
 Die Füllung bekommt eine eigene Ebene. Geht es langsam, erhöhe [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] ist die Standardfüllung. Die Striche sind aus alten Zeichenbüchern nachgezeichnet, und direkt unter der Füllung wählst du zwischen zwölf Arten: [[Strøkene]]. Unter [[Endre strøkene]] bestimmst du Länge, Druck und wie ungleichmäßig die Hand ist, und [[Variant av strøkene]] zeichnet dieselbe Füllung mit anderen Strichen. Für gerade Linien wähle [[Parallelle linjer]]. Setups und Links, die du schon hast, behalten ihre Füllung.
+
 Bei [[gen:celticKnot]] kannst du [[Inni båndet]], [[Rommene mellom båndene]] oder beides wählen. Die wichtigsten Optionen stehen auch im Panel des Knotens. Es ist an beiden Stellen dieselbe Füllung, eine Änderung an einer Stelle erscheint also auch an der anderen.
 
 Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] und [[gen:lowPoly]]. Schalte die Füllung im Panel des Musters ein und klicke auf [[Flere valg for fyllet]], um Luft zum Rand zu lassen, die Dichte zu variieren oder nur einige Felder zu füllen. [[Hva fylles]] steht dann auf [[Mønsterets egne felt (fliser, ruter, celler …)]].
