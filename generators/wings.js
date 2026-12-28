@@ -2,6 +2,7 @@
 // Vinger hos navngitte øyenstikkere og sommerfugler: hele dyret, vingene på én side eller en samling.
 
 import { gridSpots } from '../core/gridSpots.js';
+import { withLatin } from '../core/latinNames.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
 import { createRng } from '../core/prng.js';
@@ -35,7 +36,7 @@ export const meta = {
     { name: 'Fantasivinger', params: { species: 'admiral', fantasy: 70 } },
   ],
   params: [
-    { key: 'species', label: 'Art', type: 'select', options: [...WING_SPECIES, 'mixed'], labels: LABELS, default: 'bluehawker', onPick: { mixed: { count: { min: 6 } } }, help: 'Formen og mønsteret følger beskrivelser av arten. Målene er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: [...WING_SPECIES, 'mixed'], labels: withLatin('wings', LABELS), default: 'bluehawker', onPick: { mixed: { count: { min: 6 } } }, help: 'Formen og mønsteret følger beskrivelser av arten. Målene er anslag.' },
     { key: 'part', label: 'Vis', type: 'select', options: ['whole', 'side', 'fore', 'hind'], labels: { whole: 'Hele dyret', side: 'Begge vingene på én side', fore: 'Bare forvingen', hind: 'Bare bakvingen' }, default: 'whole' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

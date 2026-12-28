@@ -36,6 +36,7 @@ const besides = { artPlace: ['top', 'bottom', 'left', 'right', 'center', 'around
 
 export const meta = {
   id: 'calendar',
+  keepsSheet: true, // arket er en del av oppsettet (core/paperTurn.js)
   name: 'Kalender',
   category: 'Tekst, lyd og verktøy',
   seedless: true,

@@ -61,6 +61,7 @@ import { loadImageFile, loadImageUrl, loadImageBlob, imageToPngBlob, loadDemoIma
 import { endgrainDemo } from './core/endgrainDemo.js';
 import { plankDemo } from './core/plankDemo.js';
 import { applyStart } from './core/starts.js';
+import { currentVariant, variantLists, variantParams } from './core/variants.js';
 import { treeDemo } from './core/treeDemo.js';
 import { webDemo } from './core/webDemo.js';
 import { leafDemo } from './core/leafDemo.js';
@@ -83,7 +84,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf, splitName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
@@ -92,11 +93,13 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
+import { activeShape, resetGlobals } from './core/resetAll.js';
 import { cleanSetup, isHexColor, layerLook, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
+import { paperTurn, turnSettingsOf } from './core/paperTurn.js';
 import { MAP_SECTION, splitScaleMode } from './core/mapContext.js';
 import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
@@ -141,11 +144,16 @@ let calendarDesign = null; // design lagt inn i kalenderen eller plakaten: { id,
 let suggestion = null; // forslag ut fra bildet: { generatorId, imageId, text, undo: { params, globals } }
 let recording = null;
 
+/** Innstillingene en ny tegning starter med: papiret følger tegningen til brukeren velger retningen selv. */
+function freshGlobals() {
+  return { ...defaultGlobals(), autoPaper: true };
+}
+
 function loadState() {
   const base = {
     generatorId: GENERATORS[0].meta.id,
     paramsByGenerator: {},
-    globals: defaultGlobals(),
+    globals: freshGlobals(),
     stack: null, // lagstabel: [{ generatorId, params, enabled }]
     activeLayer: 0,
     locks: {}, // låste innstillinger per algoritme: { id: [nøkler] }
@@ -164,6 +172,8 @@ function loadState() {
         delete base.paramsByGenerator.leafVeins;
       }
       base.globals = { ...base.globals, ...splitScaleMode({ ...(saved.globals || {}) }) };
+      // Lagret før papiret kunne snu seg selv: liggende ark er valgt med vilje, og blir liggende
+      if (saved.globals && !('autoPaper' in saved.globals)) base.globals.autoPaper = saved.globals.orientation !== 'landscape';
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -227,6 +237,7 @@ function knownPlacesInState(s) {
 let skipSave = false; // settes når brukeren har bedt om å glemme lagrede data
 function saveState() {
   recordHistory();
+  updateShapeChip();
   if (skipSave) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -637,6 +648,33 @@ function scheduleRecompute() {
   });
 }
 
+/** «Snu papiret etter tegningen»: ligger arket feil vei, regnes tegningen ut på nytt med arket snudd. */
+async function turnPaper(request, first) {
+  if (!request.globals.autoPaper || stackUsesImage()) return first; // bilder har sitt eget valg (autoOrientation)
+  const orientation = paperTurn(first, request.globals);
+  if (!orientation) return first;
+  const globals = { ...request.globals, orientation };
+  const turned = await client.run({ ...request, globals }, (v) => setBusy(true, v));
+  if (paperTurn(turned, globals)) return first; // tegningen retter seg etter arket og passer like dårlig begge veier
+  const before = snapState();
+  const sameTemplate = templateBack?.after === templateSignature();
+  setGlobal('orientation', orientation);
+  lastRequest = { ...request, globals };
+  if (sameTemplate) templateBack.after = templateSignature(); // malen er fortsatt urørt av brukeren
+  if (history.last === before) history.last = snapState(); // ikke et eget steg å angre
+  flashStage(orientation === 'landscape' ? 'Papiret er snudd til liggende, så tegningen får bedre plass.' : 'Papiret er snudd til stående, så tegningen får bedre plass.');
+  return turned;
+}
+
+/** Et nytt motiv starter på stående ark, så et bredt motiv før det ikke bestemmer retningen. */
+function restPaper() {
+  if (state.globals.paperTurnWait) {
+    setGlobal('autoPaper', true);
+    state.globals.paperTurnWait = false;
+  }
+  if (state.globals.autoPaper && !stackUsesImage() && !state.globals.eraseMarks?.length) setGlobal('orientation', 'portrait');
+}
+
 let lastRequest = null; // det siste oppdraget til workeren, som forslagene til skygge bygger på
 async function recompute() {
   syncActiveLayer();
@@ -672,7 +710,7 @@ async function recompute() {
   clearTimeout(busyTimer);
   busyTimer = setTimeout(() => setBusy(true, 0), 150);
   try {
-    rawResult = await client.run(request, (v) => setBusy(true, v));
+    rawResult = await turnPaper(request, await client.run(request, (v) => setBusy(true, v)));
     if (rerollIfUgly(request)) return;
     sheetQr = state.globals.qrOnSheet ? await buildSheetQr() : null;
     deriveResult();
@@ -2386,7 +2424,7 @@ function buildGlobalPanel() {
     rs.className = 'link section-reset';
     rs.textContent = '↺ Nullstill seksjonen';
     rs.addEventListener('click', () => {
-      const defs = defaultGlobals();
+      const defs = freshGlobals();
       for (const def of section.params) if (def.key && def.key in defs) setGlobal(def.key, defs[def.key]);
       // Feltene for hånden går tilbake til hånden som er valgt, ikke til en annen hånd
       const hand = handPreset(state.globals.handStyle);
@@ -2850,6 +2888,10 @@ function onGlobalChange(key, value) {
     } else if (value !== 'none') setGlobal('dipEnabled', false);
     if (t && t.reverse === false && state.globals.penStrokeDirection === 'any') setGlobal('penStrokeDirection', 'down');
   }
+  if (key === 'orientation' || key === 'autoPaper') {
+    if (key === 'orientation') setGlobal('autoPaper', false); // valgt for hånd: papiret blir liggende slik
+    state.globals.paperTurnWait = false;
+  }
   if (key === 'paperFormat') {
     // Standardmarg per format (A5 15, A4 20, A3 25 mm)
     const m = defaultMargin(value);
@@ -3197,6 +3239,53 @@ function showTemplateBack() {
 }
 
 /** «Kom i gang»: ferdige utgangspunkt med ett trykk (bare algoritmer som har meta.starts). */
+function pickStart(gen, start) {
+  const id = gen.meta.id;
+  useTemplate(`start:${id}`, () => {
+    Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
+    state.userSet[id] = [];
+    syncActiveLayer();
+    restPaper();
+    buildGeneratorPanel();
+    scheduleRecompute();
+  });
+}
+
+/** Et valg kan gi et eget utgangspunkt (f.eks. superellipse = ett avrundet kvadrat); låste verdier står. */
+function applyOnPick(gen, params, def, v) {
+  const locked = keySet(state.locks, gen.meta.id);
+  for (const [k, val] of Object.entries(def.onPick[v])) {
+    if (locked.has(k)) continue;
+    // Tekst som brukeren har skrevet selv, byttes aldri ut av en mal
+    const pd = gen.meta.params.find((d) => d.key === k);
+    if (pd?.type === 'text') {
+      const known = [pd.default, ...Object.values(def.onPick).map((o) => o[k])].filter((x) => x != null);
+      if (!known.includes(params[k]) && !known.map((x) => tr(x)).includes(params[k])) continue;
+      params[k] = tr(val);
+      continue;
+    }
+    // { min: 6 } hever tallet, men lar et høyere tall stå
+    params[k] = val?.min != null ? Math.max(params[k], val.min) : val;
+  }
+}
+
+/** Nivå fire i velgeren: samme virkning som å velge varianten i feltet i panelet. */
+function pickVariant(v) {
+  const gen = currentGenerator();
+  if (v.start) return pickStart(gen, v.start);
+  const params = currentParams();
+  const def = gen.meta.params.find((d) => d.key === v.key);
+  Object.assign(params, variantParams(gen.meta, params, v));
+  setKey(state.userSet, gen.meta.id, v.key, true);
+  if (def.preset && gen.meta.presets?.[v.value]) Object.assign(params, gen.meta.presets[v.value]);
+  else if (def.onPick?.[v.value]) applyOnPick(gen, params, def, v.value);
+  syncActiveLayer();
+  restPaper();
+  buildGeneratorPanel();
+  updateImagePanelVisibility();
+  scheduleRecompute();
+}
+
 function buildStartRow(gen) {
   const id = gen.meta.id;
   const box = document.createElement('div');
@@ -3210,14 +3299,7 @@ function buildStartRow(gen) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = start.name;
-    b.addEventListener('click', () => {
-      useTemplate(`start:${id}`, () => {
-        Object.assign(currentParams(), applyStart(gen.meta, currentParams(), start, keySet(state.locks, id), PLACEMENT_KEYS));
-        state.userSet[id] = [];
-        buildGeneratorPanel();
-        scheduleRecompute();
-      });
-    });
+    b.addEventListener('click', () => pickStart(gen, start));
     row.append(b);
   }
   const back = document.createElement('button');
@@ -3427,21 +3509,7 @@ function buildGeneratorPanel() {
         Object.assign(params, gen.meta.presets[v]);
         buildGeneratorPanel();
       } else if (def.onPick?.[v]) {
-        // Et valg kan gi et eget utgangspunkt (f.eks. superellipse = ett avrundet kvadrat); låste verdier står
-        const locked = keySet(state.locks, id);
-        for (const [k, val] of Object.entries(def.onPick[v])) {
-          if (locked.has(k)) continue;
-          // Tekst som brukeren har skrevet selv, byttes aldri ut av en mal
-          const pd = gen.meta.params.find((d) => d.key === k);
-          if (pd?.type === 'text') {
-            const known = [pd.default, ...Object.values(def.onPick).map((o) => o[k])].filter((x) => x != null);
-            if (!known.includes(params[k]) && !known.map((x) => tr(x)).includes(params[k])) continue;
-            params[k] = tr(val);
-            continue;
-          }
-          // { min: 6 } hever tallet, men lar et høyere tall stå
-          params[k] = val?.min != null ? Math.max(params[k], val.min) : val;
-        }
+        applyOnPick(gen, params, def, v);
         buildGeneratorPanel();
       } else {
         // Fyllet i mønsteret vises også i «Fyll og skravering»
@@ -3452,6 +3520,7 @@ function buildGeneratorPanel() {
         }
         ownShadeChanged(def.key, v);
         refreshGenRelevance();
+        if (def.type === 'select') paintAlgoPlace();
       }
       scheduleRecompute();
     });
@@ -4041,6 +4110,7 @@ function switchGenerator(newId) {
   buildGeneratorPanel();
   renderStack();
   updateImagePanelVisibility();
+  restPaper();
   applyAutoOrientation();
   // Verktøyene til den valgte algoritmen åpnes
   const genDet = document.getElementById('gen-title')?.closest('details');
@@ -4211,11 +4281,12 @@ function paintAlgoCard() {
   document.getElementById('algo-current-name').textContent = meta.name;
   paintAlgoPlace();
 }
-/** «Område › Gruppe» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
+/** «Område › Gruppe › Variant» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
 function paintAlgoPlace() {
   const { meta } = currentGenerator();
   const place = placeOf(buildAreas([meta]), meta.id);
-  document.getElementById('algo-current-place').textContent = place ? `${tr(place[0].name)} › ${groupLabel(place[1], tr)}` : '';
+  const variant = currentVariant(meta, currentParams());
+  document.getElementById('algo-current-place').textContent = place ? [tr(place[0].name), groupLabel(place[1], tr), variant && splitName(tr(variant.name))[0]].filter(Boolean).join(' › ') : '';
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -4256,9 +4327,11 @@ function buildGeneratorSelect() {
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
-    choose: (id) => {
+    chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
+    choose: (id, variant) => {
       sel.value = id;
       switchGenerator(id);
+      if (variant) pickVariant(variant);
       mobile?.nextStep(); // neste steg på mobil
     },
   });
@@ -5863,6 +5936,8 @@ function buildKeyProfileBox({ store, id, title, placeholder, saveText, saveTitle
   };
   const apply = (p) => {
     for (const [k, v] of Object.entries(p.values)) setGlobal(k, v);
+    if ('orientation' in p.values) Object.assign(state.globals, { paperTurnWait: false });
+    if ('orientation' in p.values && !('autoPaper' in p.values)) setGlobal('autoPaper', false);
     if ('penWidthMm' in p.values) state.globals.penWidths = [];
     applyPenColors();
     refreshGlobalRelevance();
@@ -6807,6 +6882,7 @@ function posterFrom(design) {
   state.stack = [{ generatorId: 'poster', params: { ...state.paramsByGenerator.poster }, enabled: true }];
   state.activeLayer = 0;
   setCalendarDesign(design);
+  restPaper();
   refreshAllFromState();
 }
 
@@ -7797,7 +7873,7 @@ function currentPreset() {
 
 // ---------------------------------------------------------------- angre / gjør om / nullstill alt
 // Hver endring tas vare på (samlet når man drar i en glidebryter), så man kan gå tilbake når man
-// har forvillet seg ut i en retning man ikke ville. «Nullstill alt» kan også angres.
+// har forvillet seg ut i en retning man ikke ville. «Nullstill» kan også angres.
 const history = { past: [], future: [], last: null, timer: null, restoring: false };
 const snapState = () =>
   JSON.stringify({ generatorId: state.generatorId, paramsByGenerator: state.paramsByGenerator, globals: state.globals, stack: state.stack, activeLayer: state.activeLayer });
@@ -7826,6 +7902,11 @@ function restoreSnapshot(snap) {
   state.globals = s.globals;
   state.stack = s.stack;
   state.activeLayer = s.activeLayer;
+  if (history.beforeReset?.snap === snap) {
+    // Låser og egne endringer ligger utenfor historikken, men «Nullstill» tok dem også
+    state.locks = history.beforeReset.locks;
+    state.userSet = history.beforeReset.userSet;
+  }
   history.last = snap;
   refreshAllFromState();
   history.restoring = false;
@@ -7959,32 +8040,49 @@ function refreshAllFromState() {
   saveState();
 }
 
-let resetArmed = null;
-function resetAll(btn) {
-  if (!resetArmed) {
-    btn.textContent = 'Trykk igjen';
-    btn.classList.add('armed');
-    resetArmed = setTimeout(() => {
-      resetArmed = null;
-      btn.textContent = '⟲ Nullstill';
-      btn.classList.remove('armed');
-    }, 3500);
-    return;
-  }
-  clearTimeout(resetArmed);
-  resetArmed = null;
-  btn.textContent = '⟲ Nullstill';
-  btn.classList.remove('armed');
+/** «Nullstill» øverst: ett trykk, og «Angre» henter alt tilbake. Valgt tegning, bilde, papir og utstyr beholdes. */
+function resetAll() {
+  syncActiveLayer();
   if (history.last !== snapState()) recordNow();
-  const keepGen = state.generatorId;
-  for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = defaultParams(g);
-  state.globals = { ...defaultGlobals(), seed: state.globals.seed };
-  state.generatorId = keepGen;
-  state.stack = [{ generatorId: keepGen, params: { ...state.paramsByGenerator[keepGen] }, enabled: true }];
+  history.beforeReset = { snap: history.last, locks: state.locks, userSet: state.userSet };
+  const id = state.generatorId;
+  for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = startParams(g);
+  state.globals = resetGlobals(state.globals, freshGlobals());
+  state.stack = [{ generatorId: id, params: { ...state.paramsByGenerator[id] }, enabled: true }];
   state.activeLayer = 0;
   state.locks = {};
   state.userSet = {};
+  fillSub = null;
   refreshAllFromState();
+  recordNow();
+  updateHistoryButtons();
+  flashStage('Alt er satt tilbake til start. Angre henter det tilbake.');
+}
+
+/** Merket over tegningen når en form klipper den, så den kan tas bort uten å lete i panelet. */
+function updateShapeChip() {
+  const btn = document.getElementById('btn-shape-off');
+  const shape = activeShape(state.globals, state.stack, stackUsesMap());
+  btn.hidden = !shape;
+  if (shape) btn.querySelector('span').textContent = `Form: ${shape.label}`;
+}
+
+function removeActiveShape() {
+  const shape = activeShape(state.globals, state.stack, stackUsesMap());
+  if (!shape) return;
+  if (shape.from === 'layer') {
+    for (const e of state.stack) if (/^shape(out)?:/.test(e.shapeArea || '')) delete e.shapeArea;
+    renderStack();
+    updateImagePanelVisibility();
+    scheduleRecompute();
+  } else {
+    const key = shape.from === 'map' ? 'maskShape' : 'shapeType';
+    const value = shape.from === 'map' ? 'rectangle' : 'none';
+    setGlobal(key, value);
+    onGlobalChange(key, value);
+  }
+  saveState();
+  flashStage('Formen er tatt bort. Angre henter den tilbake.');
 }
 
 function recordNow() {
@@ -7998,8 +8096,8 @@ function recordNow() {
 function bindHistoryControls() {
   document.getElementById('btn-undo').addEventListener('click', undoHistory);
   document.getElementById('btn-redo').addEventListener('click', redoHistory);
-  const reset = document.getElementById('btn-reset-all');
-  reset.addEventListener('click', () => resetAll(reset));
+  document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+  document.getElementById('btn-shape-off').addEventListener('click', removeActiveShape);
   history.last = snapState();
   updateHistoryButtons();
   window.addEventListener('keydown', (e) => {
@@ -8030,7 +8128,7 @@ function applyPreset(saved, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
+  state.globals = { ...state.globals, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())), ...turnSettingsOf(preset.globals) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
@@ -8160,10 +8258,13 @@ function refreshProfileList(selected = '') {
 function applyProfile(profile) {
   const defs = defaultGlobals();
   const before = state.globals.paperFormat;
+  const autoBefore = state.globals.autoPaper;
   for (const k of PROFILE_KEYS) {
     const v = k in profile.values ? profile.values[k] : defs[k];
     if (v !== undefined) setGlobal(k, v);
   }
+  // Profiler fra før papiret kunne snu seg selv: bare liggende ark er et bevisst valg
+  if (!('autoPaper' in profile.values)) setGlobal('autoPaper', profile.values.orientation === 'landscape' ? false : autoBefore);
   state.globals.penWidths = Array.isArray(profile.values.penWidths) ? profile.values.penWidths.slice() : [];
   if (state.globals.paperFormat !== before) {
     // Standardmarg for det nye formatet
@@ -8427,6 +8528,9 @@ window.penplotter = {
   buildSVG: () =>
     result && exportSVG({ layers: exportLayers(), paper: result.paper, penWidthMm: state.globals.penWidthMm, meta: exportMeta(), background: exportBackground(), nodeType: state.globals.svgNodeType }),
   setSeed,
+  /** Variantene i nivå fire av velgeren (for tools/build-guide-images.mjs og tester) */
+  variants: () => variantLists(currentGenerator().meta).flatMap((l) => l.items),
+  pickVariant,
   client,
   cancel: cancelCompute,
   /** mm på arket → punkt i tegneflaten (for tester og hjelpeverktøy) */

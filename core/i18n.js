@@ -11,6 +11,7 @@ import { EN } from '../i18n/en.js';
 import { SV } from '../i18n/sv.js';
 import { DE } from '../i18n/de.js';
 import { NB } from '../i18n/nb.js';
+import { addLatin, splitLatin } from './latinNames.js';
 
 export const LANGS = ['nb', 'da', 'en', 'sv', 'de'];
 export const LANG_NAMES = { nb: 'Norsk', da: 'Dansk', en: 'English', sv: 'Svenska', de: 'Deutsch' };
@@ -132,6 +133,9 @@ export function t(s, l = lang) {
     if (done.some((d, i) => d !== parts[i])) return lead + done.join(' · ') + trail;
   }
   if (tr == null) {
+    // Artsvalg med latinsk navn: oversett resten, og sett navnet inn igjen på samme sted
+    const latin = splitLatin(core);
+    if (latin && m.has(latin.text.replace(NUM, '#'))) return lead + addLatin(t(latin.text, l), latin.latin) + trail;
     const f = composite(core, l);
     return f == null ? s : lead + f + trail;
   }
