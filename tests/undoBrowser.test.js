@@ -35,11 +35,15 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
       }, id);
       await settled();
     };
-    // Ferdig regnet ut, og endringen er tatt vare på
+    // Ferdig regnet ut, og endringen er tatt vare på. På en travel maskin kan utregningen starte sent, så det må være rolig hele ventetiden.
     const settled = async () => {
       await page.waitForTimeout(250);
-      await page.waitForFunction(() => document.getElementById('busy').hidden && window.penplotter.result, null, { timeout: 60000 });
-      await page.waitForTimeout(700);
+      await page.evaluate(() => { window.quietSince = 0; });
+      await page.waitForFunction(() => {
+        const quiet = document.getElementById('busy').hidden && window.penplotter.result;
+        window.quietSince = quiet ? window.quietSince || performance.now() : 0;
+        return quiet && performance.now() - window.quietSince > 900;
+      }, null, { timeout: 60000 });
     };
     const press = (id) => page.evaluate((b) => document.getElementById(b).click(), id);
     const lines = () => page.evaluate(() => {
