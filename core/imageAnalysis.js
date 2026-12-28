@@ -651,7 +651,7 @@ export function rankAlgorithms(st) {
     set('tspArt', clean ? 0.88 : 0.8, 'én sammenhengende linje');
     set('stippling', clean ? 0.9 : 0.8, clean ? 'lys bakgrunn: prikkene samler seg på motivet' : 'punkter etter tonen');
     set('crossHatching', clear || clean ? 0.82 : 0.7, 'klassisk kryss-skravering');
-    set('flowHatching', st.edgeDensity > 0.04 ? 0.78 : 0.65, 'skravering som følger formene');
+    set('flowHatching', clean && !st.colorful ? 0.89 : st.edgeDensity > 0.04 ? 0.78 : 0.65, 'skravering som følger formene');
     set('halftone', st.flat && !clean ? 0.82 : 0.7, st.flat && !clean ? 'lite kontrast: tydelige prikker i raster' : 'prikker i raster');
     set('photoSketch', st.edgeDensity > 0.04 ? 0.75 : 0.6, 'tegner kontur og skygge');
     set('imageTopography', st.flat && !clean ? 0.75 : 0.5, 'høydekurver etter tonen');
