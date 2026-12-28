@@ -38,6 +38,8 @@ export const meta = {
   seedless: true, // «Variant av skjelettet» bestemmer i stedet
   usesImage: isPhoto,
   wholeSheet: surfaceGrows,
+  // Strekene hentes når arten velges (core/tracedData.js). «Ulike arter» henter dem arket trenger
+  traced: { folder: 'skeletonPlates', key: 'species', files: Object.fromEntries([...PLATE_KINDS, ...TONE_KINDS].map((k) => [k, k])), when: traced },
   readsRawImage: true,
   maxLayers: 12,
   // «Kom i gang»-knappene (core/starts.js)

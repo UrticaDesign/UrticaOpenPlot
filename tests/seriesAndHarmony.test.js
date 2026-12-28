@@ -1,6 +1,7 @@
 // Serier på ett ark og harmonisering. Begge er av som standard.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js';
 import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js';
 import { defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';

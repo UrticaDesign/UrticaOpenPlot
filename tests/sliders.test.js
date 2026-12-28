@@ -1,6 +1,7 @@
 // Skyverne: samme retning overalt, og lagrede verdier som ikke endres av visningen. Detaljnivåene: hvert nivå har en virkning.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js';
 import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js';
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';
@@ -49,6 +50,7 @@ for (const [id, key, kinds] of [
   ['succulents', 'species', ['echeveria', 'agave', 'barrel', 'pear']],
   ['gills', 'species', ['field', 'bolete', 'hedgehog', 'chanterelle']],
   ['ferns', 'species', ['bracken', 'maleFern', 'ostrichFern', 'hartsTongue']],
+  ['wildPlants', 'species', ['nigrumFuchs', 'nigrumFitch', 'dulcamaraFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'sambucusFuchs', 'taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'callunaFuchs', 'fragariaFuchs', 'papaverFuchs', 'cyanusFuchs']],
   ['nettles', 'species', ['dioicaFuchs', 'urensFuchs', 'urensFitch', 'urensLemaout', 'flowerMale', 'flowerFemale', 'raceme', 'fruit', 'hairs', 'hairTip']],
   ['shells', 'species', ['wentletrap', 'pelican', 'snail', 'nautilus']],
   ['seaUrchins', 'species', ['echinocorys', 'asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'encrinus', 'pentacrinites']],

@@ -851,6 +851,13 @@ export const DICE_RECIPES = {
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
   ] },
+  wildPlants: { sets: [
+    { species: of('nigrumFuchs', 'nigrumFitch', 'dulcamaraFitch'), detail: '3' },
+    { species: of('tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs'), detail: '3' },
+    { species: of('sambucusFuchs', 'callunaFuchs', 'fragariaFuchs'), detail: '3' },
+    { species: of('taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs'), detail: '3' },
+    { species: of('papaverFuchs', 'cyanusFuchs'), detail: '3' },
+  ] },
   nettles: { sets: [
     { species: 'dioicaFuchs', detail: '3' },
     { species: of('urensFuchs', 'urensFitch', 'urensLemaout'), detail: '3' },
@@ -858,6 +865,9 @@ export const DICE_RECIPES = {
     { species: of('hairs', 'hairTip'), detail: '3' },
   ] },
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
+    { species: of('tracedBirch', 'tracedDownyBirch', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm'), tracedCoarsePct: [15, 60], tracedTurnDeg: [-15, 15] },
+    { species: of('tracedOak', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut'), tracedCoarsePct: [15, 60], tracedTurnDeg: [-12, 12] },
+    { species: of('tracedBirch', 'tracedOak', 'tracedMaple', 'tracedAspen'), tracedCoarsePct: 0 },
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },
     { species: of('maple', 'oak', 'aspen'), count: 1, turnDeg: [-12, 12] },
     { species: of('oak', 'lime', 'elm'), count: 1, skewPct: [130, 180], localPct: [120, 170], turnDeg: [-12, 12] },

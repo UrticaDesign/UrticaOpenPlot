@@ -1,6 +1,7 @@
 // Trinnløst detaljnivå: hele nivåer som før, og mellomtrinn der detaljene kommer gradvis til (core/gradualDetail.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js';
 import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js';
 import { defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';
@@ -48,7 +49,7 @@ test('valg som hører til nivået over, vises på vei dit', () => {
   assert.equal(isRelevant(holes, { style: 'silhouette', detail: '1.2' }), true);
 });
 
-for (const [id, params] of [['leafVeins', {}], ['seedHeads', {}], ['nettles', {}], ['coats', {}], ['spiderWeb', {}], ['bark', {}], ['corals', {}], ['wood', {}]])
+for (const [id, params] of [['leafVeins', { species: 'birch' }], ['seedHeads', {}], ['nettles', {}], ['coats', {}], ['spiderWeb', {}], ['bark', {}], ['corals', {}], ['wood', {}]])
   test(`${id}: detaljene kommer gradvis, og ingen strek forsvinner på veien opp`, () => {
     const at = (detail) => draw(id, { ...params, detail });
     assert.deepEqual(at(2), at('2'), 'et helt tall er det samme som det hele nivået');
@@ -61,12 +62,12 @@ for (const [id, params] of [['leafVeins', {}], ['seedHeads', {}], ['nettles', {}
   });
 
 test('eget fyll i mønsteret følger med mellom nivåene', () => {
-  const layers = draw('leafVeins', { detail: '2.5', leafFill: 'parallel' });
-  assert.ok(ink(layers) > ink(draw('leafVeins', { detail: '2.5' })));
+  const layers = draw('leafVeins', { species: 'birch', detail: '2.5', leafFill: 'parallel' });
+  assert.ok(ink(layers) > ink(draw('leafVeins', { species: 'birch', detail: '2.5' })));
 });
 
 test('detaljnivået kan endres litt for hver kopi, men velges aldri av seg selv', () => {
-  const entries = [{ generator: getGenerator('leafVeins'), params: defaultParams(getGenerator('leafVeins')) }];
+  const entries = [{ generator: getGenerator('leafVeins'), params: { ...defaultParams(getGenerator('leafVeins')), species: 'birch' } }];
   assert.ok(changeable(entries[0]).some((d) => d.key === 'detail'));
   assert.equal(changeField(entries, 'detail').def.key, 'detail');
   assert.notEqual(changeField(entries, 'auto').def.key, 'detail');

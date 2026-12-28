@@ -1,6 +1,7 @@
 // Skjeletter (core/skeletons.js, core/boneShade.js og generators/skeletons.js): antall knokler, deler, overlapp, lys, funn og foto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js';
 import { boneSolid } from '../core/boneShade.js';
 import { insideRings } from '../core/fillEngine.js';
 import { naturalDemo } from '../core/naturalDemo.js';

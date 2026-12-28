@@ -5,42 +5,29 @@
 // core/plates/. Et lite bilde av originalen (assets/plates/) kan vises bak tegningen med «🖼 Vis bildet».
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
+import { tracedData } from '../core/tracedData.js';
 import { lazyPlate, shadeLines, tracedParams, tracedStrokes } from '../core/tracedPlate.js';
 
 // Urtica 27. des. 21:55 UTC om skyggene: «Nei, de er ikke håndtegnet, de er fortsatt stiliserte». Skyggelaget tilbys
 // ikke før en skygge er god nok ved siden av originalen. Koden og tonen i plansjedataene står, så et nytt forsøk kan prøves.
 export const SHADOWS_OFFERED = false;
-import anarhichas from '../core/plates/anarhichas.js';
-import bagre from '../core/plates/bagre.js';
-import caranx from '../core/plates/caranx.js';
-import clupea from '../core/plates/clupea.js';
-import cyclopterus from '../core/plates/cyclopterus.js';
-import esox from '../core/plates/esox.js';
-import exocoetus from '../core/plates/exocoetus.js';
-import gadus from '../core/plates/gadus.js';
-import limosa from '../core/plates/limosa.js';
-import lophius from '../core/plates/lophius.js';
-import megalops from '../core/plates/megalops.js';
-import mugil from '../core/plates/mugil.js';
-import rayKitt from '../core/plates/rayKitt.js';
-import rayWhiff from '../core/plates/rayWhiff.js';
-import rayGoldsinny from '../core/plates/rayGoldsinny.js';
-import rayCook from '../core/plates/rayCook.js';
-import rayComber from '../core/plates/rayComber.js';
-import rayPoorCod from '../core/plates/rayPoorCod.js';
-import rayForkbeard from '../core/plates/rayForkbeard.js';
-import rayTadpoleFish from '../core/plates/rayTadpoleFish.js';
-import rayRockling from '../core/plates/rayRockling.js';
-import rayShanny from '../core/plates/rayShanny.js';
-import rayGurnard from '../core/plates/rayGurnard.js';
-import raySandeel from '../core/plates/raySandeel.js';
-import sphyraena from '../core/plates/sphyraena.js';
-import trigla from '../core/plates/trigla.js';
 
-// Nordiske fisker først, så de andre fiskene, så fiskene fra Cornwall hos Ray (tools/build_ray_plates.py), så fugleskjelettet. Strekene pakkes ut når motivet brukes (lazyPlate).
-const RAW = { anarhichas, cyclopterus, lophius, gadus, clupea, esox, megalops, caranx, sphyraena, mugil, exocoetus, trigla, bagre, rayKitt, rayWhiff, rayGoldsinny, rayCook, rayComber, rayPoorCod, rayForkbeard, rayTadpoleFish, rayRockling, rayShanny, rayGurnard, raySandeel, limosa };
-export const DATA = Object.fromEntries(Object.entries(RAW).map(([id, raw]) => [id, lazyPlate(raw)]));
-export const PLATE_MOTIFS = Object.keys(DATA);
+// Nordiske fisker først, så de andre fiskene, så fiskene fra Cornwall hos Ray (tools/build_ray_plates.py), så fugleskjelettet. Strekene hentes og pakkes ut når motivet brukes.
+export const PLATE_MOTIFS = [
+  'anarhichas', 'cyclopterus', 'lophius', 'gadus', 'clupea', 'esox', 'megalops', 'caranx', 'sphyraena', 'mugil', 'exocoetus', 'trigla', 'bagre',
+  'rayKitt', 'rayWhiff', 'rayGoldsinny', 'rayCook', 'rayComber', 'rayPoorCod', 'rayForkbeard', 'rayTadpoleFish', 'rayRockling', 'rayShanny', 'rayGurnard', 'raySandeel', 'limosa',
+];
+// Dataene hentes først når motivet velges, så det feltene trenger å vite på forhånd, står her (vokter: tests/oldPlates.test.js)
+const NO_OUTLINE = new Set(PLATE_MOTIFS.filter((m) => m.startsWith('ray') || m === 'limosa'));
+const HAS_TONE = new Set(['limosa']);
+export const hasPlateOutline = (motif) => PLATE_MOTIFS.includes(motif) && !NO_OUTLINE.has(motif);
+export const hasPlateTone = (motif) => HAS_TONE.has(motif);
+const plates = new Map();
+/** Dataene til et motiv, slik tracedStrokes() leser dem. */
+export function plateData(motif) {
+  if (!plates.has(motif)) plates.set(motif, lazyPlate(tracedData('plates', motif)));
+  return plates.get(motif);
+}
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
 
@@ -85,6 +72,7 @@ export const meta = {
   fileVariant: 'motif',
   // En serie viser ett motiv i hver kopi, siden ingenting er tilfeldig
   series: () => ['motif', PLATE_MOTIFS],
+  traced: { folder: 'plates', key: 'motif' }, // strekene hentes når motivet velges (core/tracedData.js)
   maxLayers: 4,
   plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)
   starts: [
@@ -100,10 +88,10 @@ export const meta = {
     { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'anarhichas', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen». Et håndtegnet preg velges under «Håndtegnet uttrykk» lenger ned i panelet. Det er av fra start, så tegningen følger originalen.' },
     ...tracedParams({ onPick: { faithful: { plateStrokes: true }, sketch: { plateStrokes: true }, outline: { plateStrokes: true } } }),
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
-    { key: 'plateShade', label: 'Svake skygger fra originalen', type: 'checkbox', default: true, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone, help: 'Den myke tonen i originalen tegnes som fin skravering i sitt eget lag: tettere der originalen er mørkere. Selve strekene endres ikke.' },
-    { key: 'plateShadeMm', label: 'Avstand mellom skyggestrekene (mm, tett ← → glissent)', type: 'range', min: 0.3, max: 2.5, step: 0.1, default: 1, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone && p.plateShade !== false },
-    { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
-    { key: 'plateStrokes', label: 'Strekene inni motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0 && p.plateOutline !== false, help: 'Uten dem tegnes bare omrisset, som en silhuett.' },
+    { key: 'plateShade', label: 'Svake skygger fra originalen', type: 'checkbox', default: true, showIf: (p) => SHADOWS_OFFERED && hasPlateTone(p.motif), help: 'Den myke tonen i originalen tegnes som fin skravering i sitt eget lag: tettere der originalen er mørkere. Selve strekene endres ikke.' },
+    { key: 'plateShadeMm', label: 'Avstand mellom skyggestrekene (mm, tett ← → glissent)', type: 'range', min: 0.3, max: 2.5, step: 0.1, default: 1, showIf: (p) => SHADOWS_OFFERED && hasPlateTone(p.motif) && p.plateShade !== false },
+    { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => hasPlateOutline(p.motif), help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
+    { key: 'plateStrokes', label: 'Strekene inni motivet', type: 'checkbox', default: true, showIf: (p) => hasPlateOutline(p.motif) && p.plateOutline !== false, help: 'Uten dem tegnes bare omrisset, som en silhuett.' },
   ],
 };
 
@@ -123,8 +111,8 @@ export function upgradeParams(p) {
 }
 
 export function generate({ boundsMm: b, params: p }) {
-  const motif = DATA[p.motif] ? p.motif : OLD_NAMES[p.motif] || 'megalops';
-  const d = DATA[motif];
+  const motif = PLATE_MOTIFS.includes(p.motif) ? p.motif : OLD_NAMES[p.motif] || 'megalops';
+  const d = plateData(motif);
   const size = Math.max(0.05, Math.min(1, p.plateSizePct / 100));
   const k = Math.min(b.w / d.w, b.h / d.h) * size; // mm per bildepunkt
   const x0 = b.x + (b.w - d.w * k) / 2, y0 = b.y + (b.h - d.h * k) / 2;

@@ -20,12 +20,15 @@ import { cutAway } from './woodDetails.js';
 import { FERNS, fernHeight, isFern, makeFern } from './ferns.js';
 import { lightFields } from './light.js';
 import { relief } from './relief.js';
+import { isTracedLeaf, tracedLeaf } from './tracedLeaves.js';
 import { shadeLayer } from './shade.js';
 
 const TAU = Math.PI * 2;
 const KINDS = { ...LEAVES, ...FERNS };
 export const isPhoto = (p) => p.source === 'photo';
-export const isDrawn = (p) => p.source !== 'photo';
+/** Et blad sporet fra et avtrykk av et ekte blad (core/tracedLeaves.js): det har ingen av valgene til de utregnede bladene. */
+export const isTraced = (p) => p.source !== 'photo' && isTracedLeaf(p.species);
+export const isDrawn = (p) => p.source !== 'photo' && !isTracedLeaf(p.species);
 const many = (p) => isDrawn(p) && p.count > 1;
 const grows = (p) => isPhoto(p) && (p.fiction ?? 'none') !== 'none';
 
@@ -46,12 +49,16 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
   // «Kom i gang»-knappene (core/starts.js)
   starts,
   params: [
-    { key: 'source', label: 'Bladet kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Regnes ut etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
+    { key: 'source', label: 'Bladet kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Velges etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
     species,
     {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: detail, default: '3', noRandom: true,
+      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: detail, default: '3', noRandom: true, showIf: (p) => !isTraced(p),
       help: 'Nivå 1 passer til tykk tusj og kutting. Nivå 4 passer til en tynn penn og store blader.',
     },
+    { key: 'tracedCoarsePct', label: 'Nerver (alle ← → bare de bredeste)', type: 'range', min: 0, max: 100, step: 1, default: 30, showIf: isTraced, help: 'Nervene kommer gradvis til, fra de bredeste til det fineste nettet. Helt til venstre er hele nervenettet med: det passer til en tynn penn og et stort blad.' },
+    { key: 'tracedSizePct', label: 'Størrelse på bladet (% av arket)', type: 'range', min: 10, max: 100, step: 1, default: 96, showIf: isTraced },
+    { key: 'tracedTurnDeg', label: 'Drei bladet (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, showIf: isTraced },
+    { key: 'tracedMirror', label: 'Speilvend bladet', type: 'checkbox', default: false, showIf: isTraced },
     { key: 'count', label: 'Antall blader', type: 'range', min: 1, max: 24, step: 1, default: 1, showIf: isDrawn },
     { key: 'layout', label: 'Bladene ligger', type: 'select', options: ['plate', 'scatter', 'wreath', 'twig', 'rosette'], labels: { rosette: 'I en rosett fra samme rot', plate: 'I rader', scatter: 'Spredt over arket', wreath: 'I en krans', twig: 'På en kvist' }, default: 'plate', showIf: many },
     { key: 'leafVariation', label: 'Variant av bladet', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: (p) => isDrawn(p) || p.fiction === 'grow' },
@@ -282,7 +289,8 @@ export const leafSheet = (all) => function generate(ctx) {
   let part;
   let info;
   let fiction = [];
-  if (isDrawn(p)) part = drawLeaves(p, b, all);
+  if (isTraced(p)) part = { ...tracedLeaf(p.species, b, { coarsePct: p.tracedCoarsePct, sizePct: p.tracedSizePct, turnDeg: p.tracedTurnDeg, mirror: p.tracedMirror }), fields: [], spores: [] };
+  else if (isDrawn(p)) part = drawLeaves(p, b, all);
   else {
     part = readLines(p, b, ctx.imageSampler, { share: grows(p) ? p.photoPct / 100 : null, kind: 'leaf', progress: ctx.progress });
     info = part.info;
@@ -322,7 +330,7 @@ export const leafSheet = (all) => function generate(ctx) {
       to: fills, layer: p.partLayers ? 3 : 0, name: p.partLayers ? 'Fyll' : 'Omriss og hovednerver', color: p.partLayers ? '#8a9a5c' : undefined, rings, pattern: p.leafFill, spacing: sp, angle: (p.leafFillAngleDeg * Math.PI) / 180,
       draw: () => fillRings(rings, { pattern: p.leafFill, spacingMm: sp, angleDeg: p.leafFillAngleDeg, waveAmpMm: sp * 0.45, waveLenMm: sp * 4, dotSizeMm: p.leafFill === 'circles' ? sp * 0.6 : Math.min(0.5, sp * 0.35), tileMm: sp * 5 }, createRng(seed), createNoise(seed)),
     });
-    if (isPhoto(p)) {
+    if (!isDrawn(p)) {
       if (part.rims.length) add(part.rims);
     } else for (const f of part.fields) {
       const every = p.leafFillArea === 'fields' && f.list.length > 1;
@@ -351,7 +359,7 @@ export const leafSheet = (all) => function generate(ctx) {
     { layerIndex: 4, name: 'Duggdråper', color: '#2a86bd', polylines: discs },
     { layerIndex: 5, name: 'Fiktiv del', color: '#1f6f8b', polylines: fiction },
     // Nervene ligger som furer, og feltene mellom dem buer opp
-    ...shadeLayer(p, () => relief(isPhoto(p) ? (part.rims.length ? [{ rings: part.rims, furrows: [...part.main, ...part.side] }] : []) : part.fields.flatMap((f) => (f.parts.length > 1 ? f.parts.map((q) => ({ rings: [q.ring], furrows: q.veins })) : [{ rings: f.rims, furrows: [...f.main, ...f.parts[0].veins] }])), { body: 0.25 }), { layerIndex: 6, seed, clip }),
+    ...shadeLayer(p, () => relief(!isDrawn(p) ? (part.rims.length ? [{ rings: part.rims, furrows: [...part.main, ...part.side] }] : []) : part.fields.flatMap((f) => (f.parts.length > 1 ? f.parts.map((q) => ({ rings: [q.ring], furrows: q.veins })) : [{ rings: f.rims, furrows: [...f.main, ...f.parts[0].veins] }])), { body: 0.25 }), { layerIndex: 6, seed, clip }),
     { layerIndex: 7, name: 'Sporehoper', color: '#a5642c', polylines: clip(part.spores ?? []) },
   ];
   if (!p.partLayers) return [{ ...layers[0], polylines: layers.flatMap((l) => l.polylines) }, ...own.guides];

@@ -1,35 +1,22 @@
 // core/skeletonPlates.js
 // Skjeletter sporet strek for strek fra gamle plansjer som er fri for opphavsrett. DOM-fri.
 
-import adder from './skeletonPlates/adder.js';
-import archaeopteryx from './skeletonPlates/archaeopteryx.js';
-import barbel from './skeletonPlates/barbel.js';
-import brontosaurus from './skeletonPlates/brontosaurus.js';
-import capercaillie from './skeletonPlates/capercaillie.js';
-import cat from './skeletonPlates/cat.js';
-import cobra from './skeletonPlates/cobra.js';
-import compsognathus from './skeletonPlates/compsognathus.js';
-import draco from './skeletonPlates/draco.js';
-import frog from './skeletonPlates/frog.js';
-import haddock from './skeletonPlates/haddock.js';
-import hypsilophodon from './skeletonPlates/hypsilophodon.js';
-import ichthyosaur from './skeletonPlates/ichthyosaur.js';
-import iguanodon from './skeletonPlates/iguanodon.js';
-import lynx from './skeletonPlates/lynx.js';
-import moonfish from './skeletonPlates/moonfish.js';
-import pigeon from './skeletonPlates/pigeon.js';
-import scelidosaurus from './skeletonPlates/scelidosaurus.js';
-import stegosaurus from './skeletonPlates/stegosaurus.js';
-import triceratops from './skeletonPlates/triceratops.js';
-import trex from './skeletonPlates/trex.js';
+import { tracedSet } from './tracedData.js';
 
 /* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene og pennetegningene har streker (main), streker langs ytterkanten (edge),
    ytterkanten som hele ringer (whole), korte kvister med en løs ende (twigs) og flatene mellom dem (cells).
    Litografiene har ett omriss rundt alt som henger sammen, og egne omriss for hver del (cut). */
-const PLATES = { archaeopteryx, triceratops, stegosaurus, trex, brontosaurus, iguanodon, compsognathus, scelidosaurus, hypsilophodon, ichthyosaur, capercaillie, pigeon, cat, lynx, cobra, adder, draco, frog, moonfish, barbel, haddock };
+const LEGS = ['skull', 'fore', 'hind', 'tail'];
+/** Delene hver plansje er delt i. Strekene hentes først når arten velges (core/tracedData.js), så dette må stå her. */
+const PARTS = {
+  archaeopteryx: ['skull', 'tail', 'hind', 'fore'], triceratops: LEGS, stegosaurus: LEGS, trex: LEGS, brontosaurus: LEGS, iguanodon: LEGS, compsognathus: LEGS, scelidosaurus: LEGS,
+  hypsilophodon: LEGS, ichthyosaur: ['skull'], capercaillie: ['skull'], pigeon: ['skull'], cat: ['skull'], lynx: [...LEGS, 'chest'], cobra: ['skull'], adder: ['skull'], draco: ['skull'],
+  frog: ['skull'], moonfish: ['skull', 'tail'], barbel: ['skull', 'tail'], haddock: ['skull'],
+};
+const PLATES = tracedSet('skeletonPlates', Object.keys(PARTS));
 /** Litografier med toner har ingen streker å spore. De finnes bare for oppsett fra før, og kan ikke velges lenger. */
 export const TONE_KINDS = ['lynx', 'capercaillie'];
-export const PLATE_KINDS = Object.keys(PLATES).filter((k) => !TONE_KINDS.includes(k));
+export const PLATE_KINDS = Object.keys(PARTS).filter((k) => !TONE_KINDS.includes(k));
 const LAYERS = ['bones', 'ribs', 'main', 'edge', 'whole', 'cells', 'inner', 'twigs', 'shade', 'plume', 'stone'];
 
 const points = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i], flat[2 * i + 1]]);
@@ -106,11 +93,12 @@ function dropStrays(plate) {
   for (const key of ['main', 'edge', 'inner', 'twigs', 'shade']) plate[key] = items.filter((q) => q.key === key && sizes[q.group] >= least).map((q) => q.line);
 }
 
+const NO_WHOLE = ['archaeopteryx', ...TONE_KINDS];
 /** Om ytterkanten finnes som hele ringer, så brudd i originalen kan lukkes. */
-export const hasWhole = (kind, part = 'whole') => part === 'whole' && !!PLATES[kind]?.whole;
+export const hasWhole = (kind, part = 'whole') => part === 'whole' && Object.hasOwn(PARTS, kind) && !NO_WHOLE.includes(kind);
 
 /** Delene plansjen er delt i. */
-export const platePartsOf = (kind) => Object.keys(PLATES[kind].cut ?? PLATES[kind].parts);
+export const platePartsOf = (kind) => PARTS[kind];
 
 /** Plansjen som punktlister, hele eller én del. Fjær og stein hører bare til hele skjelettet. Deler som mangler, gir hele skjelettet. */
 export function skeletonPlate(kind, part = 'whole') {

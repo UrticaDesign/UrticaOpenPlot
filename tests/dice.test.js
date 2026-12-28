@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { needsAudio } from '../core/audioSampler.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { GENERATORS, getGenerator, defaultParams } from '../generators/index.js';
 import { DICE_RECIPES } from '../core/diceRecipes.js';
 import { harmonize } from '../core/harmony.js';

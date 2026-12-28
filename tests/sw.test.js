@@ -78,6 +78,7 @@ function runSw(net) {
   const wait = (t, e) => new Promise((ok, no) => on[t]({ ...e, waitUntil: (p) => p.then(ok, no), respondWith: (p) => p.then(ok, no) }));
   return {
     data: () => caches.open('urtica-openplot-data'),
+    open: caches.open,
     activate: () => wait('activate', {}),
     get: (path) => wait('fetch', { request: { method: 'GET', url: base + path, mode: 'cors' } }),
   };
@@ -114,4 +115,20 @@ test('en kartfil lagres bare når innholdet er riktig, og andre filer hentes fri
   body = 'zip';
   await sw.get('offline/UrticaOpenPlot-offline.zip');
   assert.ok(!(await d.keys()).some((k) => k.url.includes('/offline/')));
+});
+
+test('strekene i de sporede tegningene lagres én gang og blir med til neste utgave', async () => {
+  const f = 'core/birds/wren.js', key = `${f}?v=${codeOf(f)}`;
+  let hits = 0, body = 'halv fil';
+  const sw = runSw(() => (hits++, new Response(body)));
+  const store = await sw.open('urtica-openplot-traced');
+  await sw.get(f); // feil innhold: brukes, men lagres ikke
+  assert.equal((await store.keys()).length, 0);
+  body = fs.readFileSync(f);
+  await sw.get(f);
+  await sw.get(f);
+  assert.equal(hits, 2);
+  await store.put('core/birds/fjernet.js?v=1', new Response('fugl som er tatt ut'));
+  await sw.activate();
+  assert.deepEqual((await store.keys()).map((k) => k.url), [`https://eksempel.test/app/${key}`]);
 });

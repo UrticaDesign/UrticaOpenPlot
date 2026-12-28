@@ -43,7 +43,7 @@ test('blader: nervene holder seg innenfor kanten hos alle artene', () => {
 });
 
 test('blader: hvert detaljnivå legger til nerver, og arten bestemmer hvor mange', () => {
-  const at = (detail, i) => total(lines(draw('leafVeins', { detail }), i));
+  const at = (detail, i) => total(lines(draw('leafVeins', { species: 'birch', detail }), i));
   assert.equal(at('1', 1), 0);
   assert.ok(at('2', 1) > 100 && at('2', 2) === 0);
   assert.ok(at('3', 2) > 100 && at('4', 2) > at('3', 2) * 1.5);
