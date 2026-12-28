@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '7ab1e35ae308';
+const VERSION = '269c160dc138';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -303,6 +303,7 @@ const FILES = ["./",
   "core/shibori.js",
   "core/signature.js",
   "core/skeletonBones.js",
+  "core/skeletonPlates/adder.js",
   "core/skeletonPlates/archaeopteryx.js",
   "core/skeletonPlates/barbel.js",
   "core/skeletonPlates/brontosaurus.js",
@@ -311,6 +312,8 @@ const FILES = ["./",
   "core/skeletonPlates/cobra.js",
   "core/skeletonPlates/compsognathus.js",
   "core/skeletonPlates/draco.js",
+  "core/skeletonPlates/frog.js",
+  "core/skeletonPlates/haddock.js",
   "core/skeletonPlates/hypsilophodon.js",
   "core/skeletonPlates/ichthyosaur.js",
   "core/skeletonPlates/iguanodon.js",

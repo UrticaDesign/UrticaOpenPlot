@@ -35,6 +35,8 @@ OSBORN='H. F. Osborn: «Skeletal adaptations of Ornitholestes, Struthiomimus, Ty
 CAT='J. Reighard og H. S. Jennings: «Anatomy of the Cat» (1901, tegnet av Louise Burridge Jennings, fri for opphavsrett)'
 JAMMES='L. Jammes: «Zoologie pratique» (1904, tegnet av Jammes selv, fri for opphavsrett)'
 BUCKLAND='W. Buckland: «Geology and Mineralogy» (1836, fri for opphavsrett)'
+ROGET='P. M. Roget: «Animal and Vegetable Physiology», bind 1 (1834, fri for opphavsrett)'
+JONES='T. R. Jones: «The Animal Creation» (1865, fri for opphavsrett)'
 OWEN='R. Owen: «On the Anatomy of Vertebrates» (1866, fri for opphavsrett)'
 # side: bildenummer i skannet. rot og box: dreining og utsnitt. S: forstørring før sporingen. shaded: om stikket har skyggestreker.
 # low og high: hvor mørkt blekket må være. Tegninger uten skygge tåler lave grenser, så også de svakeste strekene blir med.
@@ -112,6 +114,14 @@ PLATES={
 'ichthyosaur':dict(side='0143',rot=-90,box=(230,220,2330,720),S=3,low=45,high=80,size=23,blur=1,thick=60,speck=300,pores=40,head='Ichthyosaurus communis, plansje 8 i '+BUCKLAND,
  ground=[box(1390,0,1880,24),box(780,425,1420,500)],
  parts={'skull':box(0,100,420,360)}),
+'frog':dict(side='0485',rot=0,box=(200,650,1650,1720),low=45,high=80,size=17,blur=1,thick=60,speck=100,pores=30,paper=.24,head='Rana temporaria, figur 200 i '+ROGET,
+ text=[box(200,130,330,215),box(150,680,215,725)],
+ parts={'skull':[(640,60),(800,60),(845,150),(872,240),(872,325),(790,340),(590,330),(590,230),(615,110)]}),
+'adder':dict(side='0491',rot=0,box=(130,900,1650,1700),low=45,high=80,size=17,blur=1,thick=60,speck=100,pores=30,paper=.24,head='Vipera berus, figur 201 i '+ROGET,
+ text=[box(130,150,260,235)],
+ parts={'skull':box(280,70,510,260)}),
+'haddock':dict(side='0337',rot=0,box=(100,2545,2050,3450),low=45,high=80,size=17,blur=1,thick=60,speck=100,pores=30,paper=.12,head='Melanogrammus aeglefinus, figur 244 i '+JONES,
+ parts={'skull':[(0,285),(400,285),(470,515),(470,695),(0,695)]}),
 }
 for k,q in PLATES.items():
     q.setdefault('S',3);x0,y0=q['box'][:2] if 'at' in q else(0,0)
@@ -249,7 +259,23 @@ def run(k):
     # Komprimeringen i skannet lager svake spor langs kraftige streker. En løs, kort strek som er mye svakere enn naboen, er et slikt spor
     from trace_ink import darkness
     d=ndi.gaussian_filter(darkness(im,Z),.4*Z);dd=np.maximum(d,0);top=ndi.maximum_filter(dd,size=12*Z+1)
+    # Tekst på baksiden som skinner gjennom papiret, gir små grupper av svake streker som ikke henger sammen med noe
+    faint=set()
+    if P.get('paper'):
+        group=list(range(len(met)))
+        def root(i):
+            while group[i]!=i:i=group[i]
+            return i
+        for i,q in enumerate(met):
+            for e in(q[0],q[-1]):
+                for j in tree.query_ball_point(e,3):group[root(i)]=root(own[j])
+        by={}
+        for i in range(len(met)):by.setdefault(root(i),[]).append(i)
+        for g in by.values():
+            p=np.vstack([pts[i] for i in g]).astype(int)
+            if sum(le[i] for i in g)<90 and d[p[:,1].clip(0,h*Z-1),p[:,0].clip(0,w*Z-1)].mean()<P['paper']:faint.update(g)
     def ghost(i):
+        if i in faint:return True
         if loose[i]<2 or le[i]>18:return False
         p=dense(met[i]).astype(int);y,x=p[:,1].clip(0,h*Z-1),p[:,0].clip(0,w*Z-1);return dd[y,x].mean()<P.get('ghost',.16) and dd[y,x].mean()<.3*top[y,x].mean()
     for i,(q,edge) in enumerate(segs):

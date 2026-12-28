@@ -18,7 +18,7 @@ import { cutAway } from '../core/woodDetails.js';
 
 const LABELS = {
   cod: 'Torsk (Gadus morhua)', herring: 'Sild (Clupea harengus)', pigeon: 'Klippedue (Columba livia)', trex: 'Tyrannosaurus rex (dinosaur)', triceratops: 'Triceratops prorsus (dinosaur)', stegosaurus: 'Stegosaurus ungulatus (dinosaur)', diplodocus: 'Diplodocus carnegii (dinosaur)', brontosaurus: 'Brontosaurus excelsus (dinosaur)',
-  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Ichthyosaurus communis (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Frosk (Rana temporaria)', lynx: 'Gaupe (Lynx lynx)', capercaillie: 'Storfugl (Tetrao urogallus)', iguanodon: 'Iguanodon bernissartensis (dinosaur)', compsognathus: 'Compsognathus longipes (dinosaur)', scelidosaurus: 'Scelidosaurus harrisonii (dinosaur)', cobra: 'Brilleslange (Naja naja)', draco: 'Flygeagame (Draco volans)', moonfish: 'Selene setapinnis (fisk)', barbel: 'Flodbarbe (Barbus barbus)', hypsilophodon: 'Hypsilophodon foxii (dinosaur)', mixed: 'Ulike arter på samme ark',
+  archaeopteryx: 'Archaeopteryx siemensii (urfugl)', ichthyosaur: 'Ichthyosaurus communis (fiskeøgle)', cat: 'Katt (Felis catus)', adder: 'Hoggorm (Vipera berus)', frog: 'Buttsnutefrosk (Rana temporaria)', lynx: 'Gaupe (Lynx lynx)', capercaillie: 'Storfugl (Tetrao urogallus)', iguanodon: 'Iguanodon bernissartensis (dinosaur)', compsognathus: 'Compsognathus longipes (dinosaur)', scelidosaurus: 'Scelidosaurus harrisonii (dinosaur)', cobra: 'Brilleslange (Naja naja)', draco: 'Flygeagame (Draco volans)', moonfish: 'Selene setapinnis (fisk)', barbel: 'Flodbarbe (Barbus barbus)', haddock: 'Hyse (Melanogrammus aeglefinus)', hypsilophodon: 'Hypsilophodon foxii (dinosaur)', mixed: 'Ulike arter på samme ark',
 };
 const PART_LABELS = { whole: 'Hele skjelettet', skull: 'Hodeskallen', chest: 'Ryggvirvler og ribbein', fore: 'Arm, vinge eller brystfinne', hind: 'Bekken og bein eller bukfinne', tail: 'Halen' };
 const FORMS = { wings: 'Vinger som en drage', heads: 'Flere hoder', swap: 'Hode fra en annen art', spikes: 'Pigger langs ryggen' };
@@ -43,7 +43,7 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Triceratops', params: {} },
-    { name: 'Fiskebein', params: { species: 'barbel' } },
+    { name: 'Fiskeskjelett', params: { species: 'barbel' } },
     { name: 'Hodeskaller på rekke', params: { species: 'mixed', part: 'skull', count: 12 } },
     { name: 'Slangeskjelett', params: { species: 'cobra' } },
     { name: 'Fossil i stein', params: { species: 'archaeopteryx', plumes: true, stone: true } },

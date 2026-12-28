@@ -92,9 +92,9 @@ export const VARIANT_GROUPS = {
   skeletons: [
     ['Dinosaurer og urtidsdyr', ['archaeopteryx', 'triceratops', 'stegosaurus', 'trex', 'brontosaurus', 'iguanodon', 'compsognathus', 'scelidosaurus', 'hypsilophodon', 'ichthyosaur']],
     ['Fugler', ['pigeon']],
-    ['Fisk', ['moonfish', 'barbel']],
+    ['Fisk', ['moonfish', 'barbel', 'haddock']],
     ['Pattedyr', ['cat']],
-    ['Krypdyr', ['cobra', 'draco']],
+    ['Krypdyr og frosker', ['cobra', 'adder', 'draco', 'frog']],
   ],
   feathers: [
     ['Skogsfugler', ['jay', 'magpie', 'woodpigeon', 'woodpecker', 'greenwoodpecker', 'goldfinch', 'pheasant']],
