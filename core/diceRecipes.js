@@ -1045,7 +1045,7 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
   oldPlates: { sets: [
-    { motif: of('megalops', 'caranx', 'sphyraena', 'mugil'), detail: of('2', '3') },
+    { motif: of('megalops', 'caranx', 'sphyraena', 'mugil', 'exocoetus', 'trigla', 'bagre'), detail: of('2', '3') },
     { motif: 'megalops', detail: '1', plateOutline: true },
     { motif: 'limosa', detail: of('2', '3') },
   ] },

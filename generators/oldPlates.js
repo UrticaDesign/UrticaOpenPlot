@@ -12,11 +12,14 @@ import { groupLengths, pickJoins, shadeLines } from '../core/tracedPlate.js';
 export const SHADOWS_OFFERED = false;
 import caranx from '../core/plates/caranx.js';
 import limosa from '../core/plates/limosa.js';
+import exocoetus from '../core/plates/exocoetus.js';
+import trigla from '../core/plates/trigla.js';
+import bagre from '../core/plates/bagre.js';
 import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
 import sphyraena from '../core/plates/sphyraena.js';
 
-export const DATA = { megalops, caranx, sphyraena, mugil, limosa };
+export const DATA = { megalops, caranx, sphyraena, mugil, exocoetus, trigla, bagre, limosa };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
@@ -27,6 +30,9 @@ const LABELS = {
   caranx: 'Caranx hippos, på plansjen «Scomber carangus» (Bloch, plansje 340)',
   sphyraena: 'Sphyraena sphyraena, på plansjen «Esox sphyraena» (Bloch, plansje 389)',
   mugil: 'Mugil cephalus, på plansjen «Mugil plumieri» (Bloch, plansje 396)',
+  exocoetus: 'Exocoetus volitans, på plansjen «Exocoetus evolans» (Bloch, plansje 398)',
+  trigla: 'Trigla lyra (Bloch, plansje 350)',
+  bagre: 'Bagre bagre, på plansjen «Silurus bagre» (Bloch, plansje 365)',
   limosa: 'Limosa lapponica, skjelett, på plansjen «Limosa rufa» (Eyton, bind 2)',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
@@ -48,6 +54,9 @@ export const meta = {
     { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
     { name: 'Blochs barrakuda', params: { motif: 'sphyraena', detail: '3' } },
     { name: 'Blochs hestemakrell', params: { motif: 'caranx', detail: '2' } },
+    { name: 'Blochs flygefisk', params: { motif: 'exocoetus', detail: '3' } },
+    { name: 'Blochs knurr', params: { motif: 'trigla', detail: '3' } },
+    { name: 'Blochs havmalle', params: { motif: 'bagre', detail: '2' } },
     { name: 'Eytons spoveskjelett', params: { motif: 'limosa', detail: '3' } },
   ],
   params: [

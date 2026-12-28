@@ -36,6 +36,9 @@ PLATES = {
     'caranx': dict(source='bloch-340', scan=('DMarcusElieserBplatBlocB', 38), kind='engraving', crop=(165, 526, 4100, 2230), low=22, high=36, size=13, mask='ink', skip=[(130, 1897, 1440, 2240)]),
     'sphyraena': dict(source='bloch-389', scan=('DMarcusElieserBplatBlocB', 136), kind='engraving', crop=(162, 960, 4135, 1790), low=22, high=36, size=13, mask='ink'),
     'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink'),
+    'exocoetus': dict(source='bloch-398', scan=('DMarcusElieserBplatBlocB', 154), kind='engraving', crop=(300, 800, 4010, 2250), low=22, high=36, size=13, mask='ink', skip=[(700, 1900, 1340, 2500), (3380, 600, 4100, 900)]),
+    'trigla': dict(source='bloch-350', scan=('DMarcusElieserBplatBlocB', 58), kind='engraving', crop=(270, 770, 4000, 2450), low=22, high=36, size=13, skip=[(680, 2000, 1460, 2480), (3500, 600, 4000, 950)]),
+    'bagre': dict(source='bloch-365', scan=('DMarcusElieserBplatBlocB', 88), kind='engraving', crop=(150, 590, 4140, 2350), low=22, high=36, size=13, skip=[(530, 1810, 1270, 2520), (3480, 590, 4180, 860), (1530, 710, 1940, 1090)]),
     # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
     'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True),
 }
