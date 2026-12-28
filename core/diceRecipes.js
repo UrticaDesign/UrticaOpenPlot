@@ -1047,8 +1047,7 @@ export const DICE_RECIPES = {
   oldPlates: { sets: [
     { motif: of('megalops', 'caranx', 'sphyraena', 'mugil'), detail: of('2', '3') },
     { motif: 'megalops', detail: '1', plateOutline: true },
-    { motif: of('amphicoryna', 'lagena', 'limosa'), detail: '3' },
-    { motif: 'globigerina', detail: of('2', '3') },
+    { motif: 'limosa', detail: of('2', '3') },
   ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },

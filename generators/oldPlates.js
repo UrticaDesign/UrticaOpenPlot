@@ -10,26 +10,13 @@ import { groupLengths, pickJoins, shadeLines } from '../core/tracedPlate.js';
 // Urtica 27. des. 21:55 UTC om skyggene: «Nei, de er ikke håndtegnet, de er fortsatt stiliserte». Skyggelaget tilbys
 // ikke før en skygge er god nok ved siden av originalen. Koden og tonen i plansjedataene står, så et nytt forsøk kan prøves.
 export const SHADOWS_OFFERED = false;
-import amphicoryna from '../core/plates/amphicoryna.js';
 import caranx from '../core/plates/caranx.js';
-import globigerina from '../core/plates/globigerina.js';
-import lagena from '../core/plates/lagena.js';
 import limosa from '../core/plates/limosa.js';
 import megalops from '../core/plates/megalops.js';
 import mugil from '../core/plates/mugil.js';
 import sphyraena from '../core/plates/sphyraena.js';
-import eucyrtidium from '../core/plates/eucyrtidium.js';
-import eucecryphalus from '../core/plates/eucecryphalus.js';
-import eucecryphalusTop from '../core/plates/eucecryphalusTop.js';
-import rhaphidococcus from '../core/plates/rhaphidococcus.js';
-import cladococcus from '../core/plates/cladococcus.js';
-import surirella from '../core/plates/surirella.js';
-import asterolampra from '../core/plates/asterolampra.js';
-import astroschema from '../core/plates/astroschema.js';
-import theopilium from '../core/plates/theopilium.js';
-import theopiliumTop from '../core/plates/theopiliumTop.js';
 
-export const DATA = { megalops, caranx, sphyraena, mugil, amphicoryna, globigerina, lagena, theopilium, theopiliumTop, eucyrtidium, eucecryphalus, eucecryphalusTop, rhaphidococcus, cladococcus, surirella, asterolampra, astroschema, limosa };
+export const DATA = { megalops, caranx, sphyraena, mugil, limosa };
 export const PLATE_MOTIFS = Object.keys(DATA);
 /** Bildet av originalen til et motiv, slik det ligger i programmet. */
 export const plateImage = (motif) => `assets/plates/${motif}.jpg`;
@@ -40,23 +27,10 @@ const LABELS = {
   caranx: 'Caranx hippos, på plansjen «Scomber carangus» (Bloch, plansje 340)',
   sphyraena: 'Sphyraena sphyraena, på plansjen «Esox sphyraena» (Bloch, plansje 389)',
   mugil: 'Mugil cephalus, på plansjen «Mugil plumieri» (Bloch, plansje 396)',
-  amphicoryna: 'Amphicoryna spinicosta, på plansjen «Nodosaria spinicosta» (Haeckel, tavle 2, fig. 1)',
-  globigerina: 'Globigerina bulloides (Haeckel, tavle 2, fig. 10)',
-  lagena: 'Lagena interrupta (Haeckel, tavle 2, fig. 18)',
-  theopilium: 'Theopilium cranoides, på plansjen «Eucyrtidium cranoides» (Haeckel 1862, tavle VII, fig. 2)',
-  theopiliumTop: 'Theopilium cranoides sett ovenfra, på plansjen «Eucyrtidium cranoides» (Haeckel 1862, tavle VII, fig. 3)',
-  eucyrtidium: 'Eucyrtidium carinatum, navnet på plansjen (Haeckel 1862, tavle VII, fig. 4)',
-  eucecryphalus: 'Eucecryphalus gegenbauri (Haeckel 1862, tavle V, fig. 13)',
-  eucecryphalusTop: 'Eucecryphalus gegenbauri sett ovenfra (Haeckel 1862, tavle V, fig. 14)',
-  rhaphidococcus: 'Rhaphidococcus simplex, navnet på plansjen (Haeckel 1862, tavle XIII, fig. 5)',
-  cladococcus: 'Cladococcus bifurcus, navnet på plansjen (Haeckel 1862, tavle XIII, fig. 7)',
-  surirella: 'Surirella macraeana, kiselalge (Haeckel, «Kunstformen der Natur», tavle 4, fig. 14)',
-  asterolampra: 'Asterolampra eximia, kiselalge (Haeckel, «Kunstformen der Natur», tavle 4, fig. 16)',
-  astroschema: 'Asteroschema brachiatum, slangestjerne, på plansjen «Astroschema brachiatum» (Haeckel, «Kunstformen der Natur», tavle 10, fig. 4)',
   limosa: 'Limosa lapponica, skjelett, på plansjen «Limosa rufa» (Eyton, bind 2)',
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
-const OLD_NAMES = { fish: 'megalops', nodosaria: 'amphicoryna', forams: 'globigerina' };
+const OLD_NAMES = { fish: 'megalops' };
 // Detaljnivå: hvor lang en gruppe av sammenhengende streker minst må være, i promille av motivets lengste side
 const SHORTEST = { 1: 150, 2: 25, 3: 0 };
 
@@ -74,9 +48,6 @@ export const meta = {
     { name: 'Blochs tarpon, alle strekene', params: { detail: '3' } },
     { name: 'Blochs barrakuda', params: { motif: 'sphyraena', detail: '3' } },
     { name: 'Blochs hestemakrell', params: { motif: 'caranx', detail: '2' } },
-    { name: 'Amphicoryna fra Haeckels strekark', params: { motif: 'amphicoryna', detail: '3' } },
-    { name: 'Globigerina med kalknåler', params: { motif: 'globigerina', detail: '2' } },
-    { name: 'Lagena, flasken', params: { motif: 'lagena', detail: '3' } },
     { name: 'Eytons spoveskjelett', params: { motif: 'limosa', detail: '3' } },
   ],
   params: [

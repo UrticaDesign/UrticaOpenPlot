@@ -38,20 +38,6 @@ PLATES = {
     'mugil': dict(source='bloch-396', scan=('DMarcusElieserBplatBlocB', 150), kind='engraving', crop=(230, 700, 4050, 2120), low=22, high=36, size=13, mask='ink'),
     # Eyton: «Osteologia avium» (1867), bind 2. Litografi med krittone: bare strekene, uten omriss rundt hele motivet
     'limosa': dict(source='eyton-121', scan=('OsteologiaaviumIIEyto', 120), kind='engraving', crop=(200, 100, 2650, 3700), low=16, high=28, size=15, mask='ink', outline=False, shade=True),
-    'amphicoryna': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1480, 450, 1920, 1540), shade=True, clean=True, skip=[(206, 246, 234, 290)]),
-    'globigerina': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1000, 1740, 2400, 3140), circle=(700, 700, 640), shortest=36, picture=900,
-                        needles=[(710, 700, 330), (510, 260, 190), (910, 250, 190)]),
-    'theopilium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(128, 345, 680, 1180), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
-    'theopiliumTop': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(630, 370, 1145, 870), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
-    'eucyrtidium': dict(source='radiolarien-7', scan=('dieradiolarienrh00haec', 34), kind='key', crop=(1745, 345, 2240, 1205), clean=True, open=3, low=8, silhouette=14, pores=16, dots=True),
-    'rhaphidococcus': dict(source='radiolarien-13', scan=('dieradiolarienrh00haec', 56), kind='key', crop=(150, 2135, 1260, 3240), clean=True, open=0, low=8, pores=16, dots=True, skip=[(520, 65, 585, 125), (370, 0, 462, 120)], silhouette=14),
-    'cladococcus': dict(source='radiolarien-13', scan=('dieradiolarienrh00haec', 56), kind='key', crop=(1290, 2130, 2400, 3240), clean=True, open=0, low=8, pores=16, skip=[(515, 55, 580, 115), (0, 0, 200, 170)]),
-    'eucecryphalusTop': dict(source='radiolarien-5', scan=('dieradiolarienrh00haec', 26), kind='key', crop=(160, 2350, 1040, 3210), clean=True, open=0, low=8, pores=16, skip=[(65, 85, 135, 135)], silhouette=14),
-    'surirella': dict(source='kunstformen-4', scan=('KunstformenderN00Haec', 30), kind='key', crop=(250, 1990, 900, 3160), clean=True, open=0, low=10, silhouette=14, skip=[(0, 0, 150, 110)]),
-    'asterolampra': dict(source='kunstformen-4', scan=('KunstformenderN00Haec', 30), kind='key', crop=(480, 3190, 1420, 4130), clean=True, open=0, low=10, silhouette=14),
-    'astroschema': dict(source='kunstformen-10', scan=('KunstformenderN00Haec', 58), kind='key', crop=(270, 480, 1440, 2240), clean=True, open=0, low=10, silhouette=14, skip=[(190, 190, 290, 280)]),
-    'eucecryphalus': dict(source='radiolarien-5', scan=('dieradiolarienrh00haec', 26), kind='key', crop=(190, 745, 1060, 1160), clean=True, open=0, low=8, pores=16, silhouette=14),
-    'lagena': dict(source='haeckel-2-streker', scan=('KunstformenderN00Haec', 20), kind='key', crop=(1800, 3010, 2270, 3848), shade=True, clean=True, skip=[(226, 570, 277, 620), (150, 0, 196, 48)]),
 }
 
 
