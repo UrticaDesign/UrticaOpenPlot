@@ -93,7 +93,7 @@ export function upgradeParams(p) {
     const { detail, plateJoin, plateJoinMm, ...rest } = q;
     q = rest;
     if (detail != null) q.traceDetail = OLD_DETAIL[detail] ?? 40;
-    if (plateJoin != null) q.traceJoin = plateJoin === 'near' ? Math.round(20 + Math.min(1.5, plateJoinMm ?? 1) / 1.5 * 80) : OLD_JOIN[plateJoin] ?? 20;
+    if (plateJoin != null) q.traceJoin = plateJoin === 'near' ? Math.round(20 + Math.min(1, plateJoinMm ?? 1) * 80) : OLD_JOIN[plateJoin] ?? 20;
   }
   return q;
 }

@@ -145,5 +145,5 @@ test('ferdige valg stiller de tre glidebryterne, og gamle oppsett oversettes', (
   assert.ok(fit(1.2) < fit(0.4) && fit(0.4) <= fit(0), `${[fit(0), fit(0.4), fit(1.2)]}`);
   for (const [name, values] of Object.entries(TRACE_PRESETS)) for (const key of Object.keys(values)) assert.equal(fields[0].onPick[name][key], values[key]);
   assert.deepEqual(upgradeParams({ motif: 'gadus', detail: '1', plateJoin: 'scan' }), { motif: 'gadus', traceDetail: 100, traceJoin: 0 });
-  assert.equal(upgradeParams({ motif: 'gadus', plateJoin: 'near', plateJoinMm: 0.75 }).traceJoin, 60);
+  assert.equal(upgradeParams({ motif: 'gadus', plateJoin: 'near', plateJoinMm: 0.5 }).traceJoin, 60);
 });

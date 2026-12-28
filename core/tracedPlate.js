@@ -178,6 +178,32 @@ export function tracedParams({ onPick = {}, start = {} } = {}) {
   ];
 }
 
+/** Hvilke streker som møtes, for data uten `groups` fra sporingen: en ende som ligger inntil en annen strek, hører til
+ * samme gruppe som den. Gir gruppens nummer for hver strek. */
+function meeting(d) {
+  const cell = 3, gw = Math.ceil(d.w / cell) + 2;
+  const grid = new Map();
+  d.lines.forEach((s, i) => {
+    for (let q = 0; q < s.length; q += 2) {
+      const key = Math.floor(s[q + 1] / cell) * gw + Math.floor(s[q] / cell);
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(i, s[q], s[q + 1]);
+    }
+  });
+  const root = d.lines.map((_, i) => i);
+  const find = (i) => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
+  d.lines.forEach((s, i) => {
+    for (const e of [0, s.length - 2]) {
+      const cx = Math.floor(s[e] / cell), cy = Math.floor(s[e + 1] / cell);
+      for (let gy = cy - 1; gy <= cy + 1; gy++) for (let gx = cx - 1; gx <= cx + 1; gx++) {
+        const list = grid.get(gy * gw + gx);
+        if (list) for (let q = 0; q < list.length; q += 3) if (list[q] !== i && Math.hypot(list[q + 1] - s[e], list[q + 2] - s[e + 1]) <= 2) root[find(i)] = find(list[q]);
+      }
+    }
+  });
+  return root.map((_, i) => find(i));
+}
+
 const facts = new WeakMap();
 /** Det som regnes én gang per motiv: lengden av hver strek og av gruppen den hører til, og hvor tett strekene ligger rundt den. */
 function strokeFacts(d) {
@@ -196,7 +222,7 @@ function strokeFacts(d) {
     own[i] = sum;
   });
   const total = [];
-  const groups = d.groups || lines.map((_, i) => i);
+  const groups = d.groups || meeting(d);
   lines.forEach((_, i) => { total[groups[i]] = (total[groups[i]] || 0) + own[i]; });
   const group = Float32Array.from(lines, (_, i) => total[groups[i]]);
   // Tettheten måles mot de tetteste rutene i motivet, så 1 betyr «så mørkt som det blir her»
@@ -241,6 +267,49 @@ function pointsAt(s, j) {
   return la > 0 && lb > 0 && (ax * bx + ay * by) / (la * lb) >= 0.9;
 }
 
+const found = new WeakMap();
+/** Løse ender som peker mot en annen strek like ved, for data som ikke har `near` fra sporingen (bare { w, h, lines }).
+ * Regnes én gang per motiv: [x, y, x, y, strek, strek, avstand]. En ende som alt møter en strek, får ingen forbindelse. */
+function looseEnds(d) {
+  if (d.near) return d.near;
+  if (found.has(d)) return found.get(d);
+  const side = Math.max(d.w, d.h), reach = 0.007 * side, cell = reach, gw = Math.ceil(d.w / cell) + 1;
+  const grid = new Map();
+  d.lines.forEach((s, i) => {
+    for (let q = 0; q < s.length; q += 2) {
+      const key = Math.floor(s[q + 1] / cell) * gw + Math.floor(s[q] / cell);
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(i, s[q], s[q + 1]);
+    }
+  });
+  const near = [];
+  d.lines.forEach((s, i) => {
+    const n = s.length;
+    if (n < 4) return;
+    for (const e of [0, n - 2]) {
+      const back = e ? Math.max(0, n - 8) : Math.min(n - 2, 6);
+      const ax = s[e] - s[back], ay = s[e + 1] - s[back + 1], la = Math.hypot(ax, ay);
+      if (!la) continue;
+      let best = null, touching = false;
+      const cx = Math.floor(s[e] / cell), cy = Math.floor(s[e + 1] / cell);
+      for (let gy = cy - 1; gy <= cy + 1 && !touching; gy++) for (let gx = cx - 1; gx <= cx + 1 && !touching; gx++) {
+        const list = grid.get(gy * gw + gx);
+        if (!list) continue;
+        for (let q = 0; q < list.length; q += 3) {
+          if (list[q] === i) continue;
+          const bx = list[q + 1] - s[e], by = list[q + 2] - s[e + 1], dist = Math.hypot(bx, by);
+          if (dist < 1.5) { touching = true; break; }
+          if (dist > reach || (ax * bx + ay * by) / (la * dist) < 0.9) continue;
+          if (!best || dist < best[6]) best = [s[e], s[e + 1], list[q + 1], list[q + 2], i, list[q], dist];
+        }
+      }
+      if (best && !touching) near.push(best);
+    }
+  });
+  found.set(d, near);
+  return near;
+}
+
 /** Strekene som skal tegnes med de felles glidebryterne, i motivets bildepunkter.
  * `p` har traceJoin, traceDetail og traceDark (0–100), `mmPerPx` er målestokken på arket.
  * Gir { lines, joins, dark, kept }: lines og dark som flate [x, y, x, y, …], joins som [x, y, x, y], og kept[i] som sier
@@ -275,8 +344,8 @@ export function tracedStrokes(d, p = {}, mmPerPx = 0.1) {
   const both = (j) => kept[j[4]] && kept[j[5]];
   const joins = join >= 0.1 ? (d.joins || []).filter(both).map((j) => j.slice(0, 4)) : [];
   if (join > 0.2) {
-    const reach = px(1.5 * ((join - 0.2) / 0.8));
-    for (const j of d.near || []) if (both(j) && j[6] <= reach && pointsAt(d.lines[j[4]], j)) joins.push(j.slice(0, 4));
+    const reach = px(1.0 * ((join - 0.2) / 0.8));
+    for (const j of looseEnds(d)) if (both(j) && j[6] <= reach && pointsAt(d.lines[j[4]], j)) joins.push(j.slice(0, 4));
   }
   const rounds = d.dark || [];
   const shown = rounds.length ? Math.max(1, Math.ceil((1 - dark) * rounds.length)) : 0;
