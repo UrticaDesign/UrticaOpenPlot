@@ -5,8 +5,9 @@
 // Slik får et verktøy dette:
 //   1. legg filene i core/<mappe>/<motiv>.js med `export default { … }`, og mappen i FOLDERS under
 //   2. sett meta.traced = { folder: '<mappe>', key: '<innstillingen som velger motivet>' }
-//   3. les dataene i generate() med tracedData('<mappe>', motiv)
-//   4. legg mappen i `traced` i tools/build-sw.mjs, så filene lagres for bruk uten nett
+//      Heter filene noe annet enn valgene: files: { valg: 'fil' }. Trengs de bare noen ganger: when: (p) => …
+//   3. les dataene i generate() med tracedData('<mappe>', motiv), eller fra en samling laget med tracedSet()
+//   4. legg mappen i `tracedDirs` i tools/build-sw.mjs, så filene lagres for bruk uten nett
 // Alt annet (navn, etiketter, om et felt skal vises) må ligge i verktøyet selv, ikke i dataene.
 //
 // Pipelinen er synkron. Mangler et motiv, kaster tracedData() en MissingTraced; withTraced() henter det og kjører på
@@ -19,6 +20,8 @@ export const TRACED_FAILED = 'Tegningen kunne ikke hentes. Sjekk nettforbindelse
 
 const FOLDERS = {
   birds: (id) => import(`./birds/${id}.js`),
+  leafPlates: (id) => import(`./leafPlates/${id}.js`),
+  plantPlates: (id) => import(`./plantPlates/${id}.js`),
   plates: (id) => import(`./plates/${id}.js`),
 };
 
@@ -40,6 +43,13 @@ export function tracedData(folder, id) {
   return data;
 }
 
+/** En samling { valg: data } der dataene slås opp først når et valg leses. Navnene kan leses uten at noe er hentet.
+ * `files` er en liste med navn, eller { valg: 'fil' } når filene heter noe annet enn valgene. */
+export function tracedSet(folder, files) {
+  const pairs = Array.isArray(files) ? files.map((id) => [id, id]) : Object.entries(files);
+  return Object.freeze(Object.defineProperties({}, Object.fromEntries(pairs.map(([id, file]) => [id, { enumerable: true, get: () => tracedData(folder, file) }]))));
+}
+
 /** Henter dataene til et motiv. Navnet kan komme fra en fil eller en lenke, så bare enkle navn slipper gjennom. */
 export function loadTraced(folder, id) {
   const name = `${folder}/${id}`;
@@ -57,16 +67,22 @@ export function loadTraced(folder, id) {
   return loading.get(name);
 }
 
+/** Filen til et valg (meta.traced), eller undefined når valget ikke er sporet. */
+export const tracedFile = (t, id) => (t.files ? (Object.hasOwn(t.files, id) ? t.files[id] : undefined) : id);
+
 /** Motivene lagene kommer til å bruke, så de hentes samtidig i stedet for ett om gangen. */
 function expected(entries, globals) {
   const out = [];
   for (const { generator, params } of entries) {
     const t = generator?.meta.traced;
-    if (!t) continue;
+    if (!t || (t.when && !t.when(params ?? {}))) continue;
     const { options } = generator.meta.params.find((d) => d.key === t.key);
     // En serie viser et nytt motiv i hver rute, vanligvis høyst tolv
     const ids = seriesOn(globals) ? [params?.[t.key], ...options.slice(0, 12)] : [params?.[t.key]];
-    for (const id of new Set(ids)) if (options.includes(id)) out.push([t.folder, id]);
+    for (const id of new Set(ids)) {
+      const file = options.includes(id) && tracedFile(t, id);
+      if (file) out.push([t.folder, file]);
+    }
   }
   return out;
 }

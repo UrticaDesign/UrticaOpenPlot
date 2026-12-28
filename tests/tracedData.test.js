@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { defaultParams, GENERATORS, getGenerator } from '../generators/index.js';
 import { defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';
-import { loadTraced, MissingTraced, tracedData, withTraced } from '../core/tracedData.js';
+import { loadTraced, MissingTraced, tracedData, tracedFile, withTraced } from '../core/tracedData.js';
 
 const birds = getGenerator('birds'), plates = getGenerator('oldPlates'), poster = getGenerator('poster');
 const G = defaultGlobals();
@@ -49,15 +49,32 @@ test('hvert motiv har sin fil, og filene lagres for bruk uten nett, utenom dem s
   const sw = fs.readFileSync('sw.js', 'utf8');
   const files = JSON.parse(sw.match(/const FILES = (\[[\s\S]*?\]);/)[1]);
   const traced = JSON.parse(sw.match(/const TRACED = (\{[\s\S]*?\});/)[1]);
+  const wanted = new Map(); // to verktøy kan dele mappe
   for (const { meta } of GENERATORS.filter((g) => g.meta.traced)) {
     const { folder, key } = meta.traced;
-    const want = meta.params.find((d) => d.key === key).options.map((id) => `core/${folder}/${id}.js`).sort();
-    assert.deepEqual(fs.readdirSync(`core/${folder}`).map((f) => `core/${folder}/${f}`).sort(), want, meta.id);
+    const ids = meta.params.find((d) => d.key === key).options.map((id) => tracedFile(meta.traced, id)).filter(Boolean);
+    wanted.set(folder, [...(wanted.get(folder) ?? []), ...ids]);
+  }
+  assert.ok(wanted.size >= 4);
+  for (const [folder, ids] of wanted) {
+    const want = ids.map((id) => `core/${folder}/${id}.js`).sort();
+    assert.deepEqual(fs.readdirSync(`core/${folder}`).map((f) => `core/${folder}/${f}`).sort(), want, folder);
     for (const f of want) {
       assert.ok(traced[f], `${f} mangler i sw.js`);
       assert.ok(!files.includes(f), `${f} hentes ved start`);
     }
   }
+});
+
+test('planter og blader hentes på samme måte, og et utregnet blad eller et foto trenger ingen fil', async () => {
+  const leaves = getGenerator('leafVeins'), nettles = getGenerator('nettles');
+  missing('leafPlates', 'birch');
+  assert.ok(count(await run(leaves, { ...defaultParams(leaves), species: 'birch' })) > 10);
+  missing('leafPlates', 'birch');
+  assert.ok(count(await run(leaves, defaultParams(leaves))) > 10);
+  missing('leafPlates', 'oak');
+  assert.ok(count(await run(nettles, defaultParams(nettles))) > 100);
+  missing('plantPlates', 'hairs');
 });
 
 test('ingen kode laster motivene ved start med en vanlig import', () => {

@@ -29,7 +29,7 @@ export const VARIANTS = {
   flowField: 'fieldType', joyPlot: null, noiseTopo: 'noiseType', sandLines: 'style', differentialGrowth: 'startShape', spaceColonization: 'attractorMask', lSystem: 'preset',
   reactionDiffusion: 'preset', phyllotaxis: 'style', substrate: 'style', physarum: 'style', dla: 'style', attractors: 'type', fieldLines: 'layout', boids: 'style',
   // Natur, kultur og håndverk
-  nettles: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
+  nettles: 'species', wildPlants: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
   spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', oldPlates: 'motif', birds: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
@@ -53,6 +53,11 @@ export const VARIANTS = {
  * Rekkefølgen her er rekkefølgen i velgeren. Nye arter må inn her, ellers sier tests/variants.test.js fra.
  */
 export const VARIANT_GROUPS = {
+  wildPlants: [
+    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs']],
+    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs']],
+    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs']],
+  ],
   birds: [
     ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],
     ['Ugle og spett', ['eagleowl', 'woodpecker']],
@@ -74,6 +79,7 @@ export const VARIANT_GROUPS = {
     ['Lerk og seder', ['larch', 'japlarch', 'cedar']],
   ],
   leafVeins: [
+    ['Ekte blader, sporet fra avtrykk', ['tracedBirch', 'tracedDownyBirch', 'tracedOak', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut']],
     ['Hele og tannede blader', ['birch', 'beech', 'hazel', 'alder', 'lime', 'willow', 'aspen', 'elm']],
     ['Blader med fliker', ['oak', 'maple', 'ginkgo', 'monstera']],
     ['Blader delt i småblader', ['rowan', 'ash', 'chestnut']],

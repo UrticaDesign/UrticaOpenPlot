@@ -13,6 +13,8 @@ export const LATIN_NAMES = {
     swallow: 'Hirundo rustica', woodpecker: 'Dendrocopos major', crow: 'Corvus cornix', mallard: 'Anas platyrhynchos', heron: 'Ardea cinerea', gull: 'Larus canus', oystercatcher: 'Haematopus ostralegus',
   },
   leafVeins: {
+    tracedBirch: 'Betula pendula', tracedDownyBirch: 'Betula pubescens', tracedOak: 'Quercus robur', tracedBeech: 'Fagus sylvatica', tracedHazel: 'Corylus avellana', tracedAlder: 'Alnus glutinosa',
+    tracedGoatWillow: 'Salix caprea', tracedAspen: 'Populus tremula', tracedLime: 'Tilia cordata', tracedElm: 'Ulmus glabra', tracedMaple: 'Acer platanoides', tracedAsh: 'Fraxinus excelsior', tracedRowan: 'Sorbus aucuparia', tracedChestnut: 'Aesculus hippocastanum',
     birch: 'Betula pendula', beech: 'Fagus sylvatica', oak: 'Quercus robur', hazel: 'Corylus avellana', alder: 'Alnus glutinosa', lime: 'Tilia cordata',
     maple: 'Acer platanoides', willow: 'Salix', aspen: 'Populus tremula', elm: 'Ulmus glabra', rowan: 'Sorbus aucuparia', ash: 'Fraxinus excelsior',
     chestnut: 'Aesculus hippocastanum', ginkgo: 'Ginkgo biloba', monstera: 'Monstera deliciosa', waterlily: 'Nymphaea alba', lily: 'Convallaria majalis',
@@ -21,6 +23,14 @@ export const LATIN_NAMES = {
   nettles: {
     dioicaFuchs: 'Urtica dioica', urensFuchs: 'Urtica urens', urensFitch: 'Urtica urens', urensLemaout: 'Urtica urens',
     flowerMale: 'Urtica', flowerFemale: 'Urtica', raceme: 'Urtica', fruit: 'Urtica', hairs: 'Urtica dioica', hairTip: 'Urtica',
+  },
+  // «Solanum hortense» og «Verbascum candidum mas» hos Fuchs regnes i dag som Solanum nigrum og Verbascum thapsus
+  wildPlants: {
+    nigrumFuchs: 'Solanum nigrum', nigrumFitch: 'Solanum nigrum', dulcamaraFitch: 'Solanum dulcamara', tussilagoFuchs: 'Tussilago farfara',
+    thapsusFuchs: 'Verbascum thapsus', verbascumNigrumFuchs: 'Verbascum nigrum', sambucusFuchs: 'Sambucus nigra',
+    // Løvetann er en stor gruppe småarter: slekten
+    taraxacumFuchs: 'Taraxacum', plantagoMajorFuchs: 'Plantago major', plantagoLanceolataFuchs: 'Plantago lanceolata', bellisFuchs: 'Bellis perennis',
+    callunaFuchs: 'Calluna vulgaris', fragariaFuchs: 'Fragaria vesca', papaverFuchs: 'Papaver rhoeas', cyanusFuchs: 'Centaurea cyanus',
   },
   ferns: {
     bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',

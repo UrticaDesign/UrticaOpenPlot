@@ -83,9 +83,9 @@ test('støyen er lik på begge sider av skjøten', () => {
 
 test('tykke hovedlinjer og tynne småstreker, og en strek som er tegnet for hånd', () => {
   const len = (res, name) => res.layers.filter((l) => l.name === name).flatMap((l) => l.polylines).reduce((s, pl) => s + length(pl), 0);
-  const plain = draw('leafVeins');
-  const long = draw('leafVeins', { fxThickMm: 1.2, fxThickShape: 'long' });
-  const even = draw('leafVeins', { fxThickMm: 1.2, fxThickShape: 'even' });
+  const plain = draw('leafVeins', {}, { species: 'birch' });
+  const long = draw('leafVeins', { fxThickMm: 1.2, fxThickShape: 'long' }, { species: 'birch' });
+  const even = draw('leafVeins', { fxThickMm: 1.2, fxThickShape: 'even' }, { species: 'birch' });
   assert.ok(len(long, 'Omriss og hovednerver') > len(plain, 'Omriss og hovednerver') * 2);
   // Tverrnervene går i ett fra sidenerve til sidenerve, så de er ikke de aller korteste strekene
   assert.ok(len(long, 'Fint nett') < len(even, 'Fint nett') * 0.75);
