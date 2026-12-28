@@ -596,7 +596,14 @@ Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (m
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
 
-Die Schaltfläche [[Kontroll]] über der Zeichnung sammelt, was vor dem Plotten angesehen werden sollte: Linien außerhalb des Blatts, Stellen, an denen der Stift ruckelt oder das Papier abnutzt, viele Stifthübe und lange Dauer. Rote Ringe zeigen, wo. Unter [[Kontroll før nedlasting]] stellst du die Grenzen ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird. Die Kontrolle verändert die Zeichnung nie.
+Die Schaltfläche [[Kontroll]] über der Zeichnung sagt dir, ob vor dem Plotten etwas behoben werden sollte. Ein rotes Zeichen bedeutet, dass etwas dem Papier oder dem Plotter schaden kann. Alles andere ist nur gut zu wissen, und die Zeichnung kann so geplottet werden, wie sie ist. Jeder Punkt sagt, was auf dem Papier passiert, wenn du nichts tust, und hat eine Schaltfläche, die es behebt:
+
+- **Kurze Striche:** [[Fjern de korte strekene]] entfernt, was nur zu Punkten würde.
+- **Zu enge Striche:** [[Fjern strekene som ligger for tett]] lichtet die Schatten. Du kannst auch einen dünneren Stift oder ein größeres Blatt wählen.
+- **Zu viel Tinte:** [[Fjern strekene som blir for mye]] schont das Papier, wo sich viele Striche kreuzen.
+- **Der Stift geht auf der Stelle hin und her:** [[Rett ut stedene]].
+
+Nach jeder Korrektur siehst du Bilder von vorher und nachher und wählst [[Behold]] oder [[Angre]]. Die Korrektur lässt sich auch später im selben Fenster zurücknehmen. Es werden keine Striche entfernt, bevor du drückst, und ein neues Motiv beginnt ohne Korrekturen. Unter [[Kontroll før nedlasting]] stellst du die Grenzen für Dauer und Stifthübe ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird.
 
 ### Mehrere Farben verwenden {#farger}
 

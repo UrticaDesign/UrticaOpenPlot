@@ -596,7 +596,14 @@ If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (met
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
-The [[Kontroll]] button above the drawing gathers what you should look at before plotting: lines outside the sheet, places where the pen stutters or wears the paper, many pen lifts and a long plotting time. Red rings show where. Under [[Kontroll før nedlasting]] you set the limits, and can have the program ask before a file is downloaded. The check never changes the drawing.
+The [[Kontroll]] button above the drawing tells you if something should be fixed before plotting. A red sign means that something can damage the paper or the plotter. Everything else is just good to know, and the drawing can be plotted as it is. Each point tells you what happens on paper if you do nothing, and has a button that fixes it:
+
+- **Short strokes:** [[Fjern de korte strekene]] removes what would only become dots.
+- **Strokes too close together:** [[Fjern strekene som ligger for tett]] thins out the shading. You can also choose a thinner pen or a larger sheet.
+- **Too much ink:** [[Fjern strekene som blir for mye]] spares the paper where many strokes cross.
+- **The pen goes back and forth on the spot:** [[Rett ut stedene]].
+
+After each fix you see pictures of before and after, and choose [[Behold]] or [[Angre]]. You can also take the fix back later in the same box. No strokes are removed until you press, and a new design starts without fixes. Under [[Kontroll før nedlasting]] you set the limits for time and pen lifts, and can have the program ask before a file is downloaded.
 
 ### Use several colours {#farger}
 

@@ -145,3 +145,11 @@ test('dato i signaturen følger språket', () => {
   assert.equal(formatDate(d, 'long', 'de'), '17. Dezember 2026');
   assert.equal(formatDate(d, 'iso', 'nb'), '2026-12-17');
 });
+
+test('alt «Kontroll før nedlasting» kan si, er oversatt', () => {
+  const src = readFileSync(new URL('../core/plotCheck.js', import.meta.url), 'utf8') + readFileSync(new URL('../sketch.js', import.meta.url), 'utf8').match(/const CHECK_VERDICT[\s\S]*?CHECK_TAGS = .*/)[0];
+  const texts = [...src.matchAll(/(?<=[ (])(?:'([^'\n]{8,})'|`([^`\n]{8,})`)/g)].map((m) => (m[1] ?? m[2]).replace('${larger}', 'A#').replace(/\$\{[^}]*\}/g, '#')).filter((s) => /^\p{Lu}.* /u.test(s));
+  assert.ok(texts.length > 45, String(texts.length));
+  const known = new Set(KEYS);
+  assert.deepEqual(texts.map((s) => s.replace(/\d+/g, '#')).filter((s) => !known.has(s)), []);
+});
