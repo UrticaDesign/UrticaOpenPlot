@@ -179,7 +179,8 @@ export function renderPaintKey(box, { preview, items, params, onChange, onDownlo
     // Fargesirkelen
     const wheel = wheelSvg(items);
     const pic = el('div', 'key-wheel');
-    pic.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wheel.width} ${wheel.height}" role="img">${wheel.svg}</svg>`;
+    const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wheel.width} ${wheel.height}" role="img">${wheel.svg}</svg>`, 'image/svg+xml');
+    pic.append(document.importNode(doc.documentElement, true));
     pic.firstChild.setAttribute('aria-label', tr('Fargesirkel med tallene i nøkkelen'));
     parts.push(foldable('why', 'Hvorfor passer fargene sammen?', pic, el('p', 'no-i18n', whyText(items, params)), el('p', '', 'Dette er malernes fargesirkel, der rødt står mot grønt, gult mot fiolett og blått mot oransje. Lyse farger står ytterst og mørke innerst. Hvitt, grått og sort står under.')));
 
