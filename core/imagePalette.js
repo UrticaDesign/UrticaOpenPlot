@@ -31,10 +31,18 @@ export function findBackground(lab, W, H) {
   return { lab: med, tol: Math.max(8, Math.min(16, dist[Math.floor(dist.length * 0.75)] * 2.2)) };
 }
 
-/** Maske (1 = bakgrunn): bakgrunnsfargen, i flater som ikke er bare småflekker. */
+/** Lys og nesten fargeløs bakgrunn er papir: da er den samme fargen papir også inne i motivet. */
+export const isPaper = (bg) => !!bg && bg.lab[0] > 78 && Math.hypot(bg.lab[1], bg.lab[2]) < 16;
+
+/**
+ * Maske (1 = bakgrunn): bakgrunnsfargen, i flater som ikke er bare småflekker.
+ * På papir (Urtica 28. des.: fargelaget fylte hele figuren i en strektegning) regnes alt med papirets
+ * farge som bakgrunn, også små felt som er stengt inne av streker.
+ */
 export function backgroundMask(lab, W, H, bg) {
   const mask = new Uint8Array(W * H);
   if (!bg) return mask;
+  const paper = isPaper(bg);
   const dist = new Float32Array(W * H);
   for (let i = 0; i < mask.length; i++) {
     const dl = lab[i * 3] - bg.lab[0], da = lab[i * 3 + 1] - bg.lab[1], db = lab[i * 3 + 2] - bg.lab[2];
@@ -61,7 +69,7 @@ export function backgroundMask(lab, W, H, bg) {
       }
     }
     // Hull i motivet der bakgrunnen vises, er like jevne som bakgrunnen; grå flater i motivet er ikke det
-    if (cells.length < minCells || (!atEdge && sum / cells.length > bg.tol * 0.45)) for (const i of cells) mask[i] = 0;
+    if (!paper && (cells.length < minCells || (!atEdge && sum / cells.length > bg.tol * 0.45))) for (const i of cells) mask[i] = 0;
   }
   return mask;
 }

@@ -39,10 +39,20 @@ export function createPhotoDialog({ control, isEasy, apply }) {
     c.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
     return c;
   };
+  /** Et drag i en glidebryter er ett steg: samme felt rett etter forrige endring gir ikke et nytt. */
+  let field = { key: null, at: 0 };
+  const rememberField = (key) => {
+    const t = performance.now();
+    if (field.key !== key || t - field.at > 700) remember();
+    field = { key, at: t };
+  };
   const remember = () => {
-    undo.push(copy(fix));
+    field = { key: null, at: 0 };
+    undo.push({ fix: copy(fix), source });
+    showUndo();
     if (undo.length > 60) undo.shift();
   };
+  const showUndo = () => { el('btn-photofix-undo').disabled = !undo.length; };
   const refresh = () => {
     if (queued) return;
     queued = true;
@@ -67,7 +77,10 @@ export function createPhotoDialog({ control, isEasy, apply }) {
   /** Rensingen venter til brukeren har sluppet glidebryteren. */
   function cleanSoon() {
     clearTimeout(waiting);
-    if (!cleaning()) return refresh();
+    if (!cleaning()) {
+      el('photofix-found').hidden = true;
+      return refresh();
+    }
     el('photofix-found').hidden = false;
     el('photofix-found').textContent = 'Renser bildet …';
     waiting = setTimeout(() => {
@@ -237,6 +250,7 @@ export function createPhotoDialog({ control, isEasy, apply }) {
     for (const d of FIX_FIELDS) {
       if (!d.when(fix) || (easy && !d.easy && fix[d.key] === (CLEAN_PRESETS[fix.clean][d.key] ?? d.default))) continue;
       root.append(control(d, () => fix[d.key], (v) => {
+        rememberField(d.key);
         fix[d.key] = v;
         if (d.key === 'clean') Object.assign(fix, CLEAN_PRESETS[v]);
         if (d.key.startsWith('clean')) cleanSoon();
@@ -302,13 +316,19 @@ export function createPhotoDialog({ control, isEasy, apply }) {
     const n = e.shiftKey ? 10 : 1;
     movePoint(picked, fix.pts[picked][0] + (step[0] * n) / source.width, fix.pts[picked][1] + (step[1] * n) / source.height);
   });
-  el('btn-photofix-undo').addEventListener('click', () => {
+  function undoLast() {
     if (!undo.length) return;
-    fix = undo.pop();
+    const last = undo.pop();
+    if (last.source !== source) showPhoto(last.source); // et testbilde ble prøvd: tilbake til fotoet
+    fix = last.fix;
     picked = -1;
+    field = { key: null, at: 0 };
+    showUndo();
     buildFields();
+    cleanSoon();
     refresh();
-  });
+  }
+  el('btn-photofix-undo').addEventListener('click', undoLast);
   el('btn-photofix-reset').addEventListener('click', () => {
     remember();
     fix = defaultFix(fix.mode, source.width, source.height);
@@ -324,11 +344,13 @@ export function createPhotoDialog({ control, isEasy, apply }) {
   /** Bytter til et testbilde for den valgte måten, så den kan prøves uten eget foto. */
   el('btn-photofix-demo').addEventListener('click', () => {
     const { mode, clean } = fix;
+    remember();
+    const before = undo;
     if (mode === 'flat') {
       const kind = clean === 'none' ? 'print' : clean;
-      return start({ ...cleanDemo(kind), name: CLEAN_DEMOS[kind] }, null, mode, kind);
+      return start({ ...cleanDemo(kind), name: CLEAN_DEMOS[kind] }, null, mode, kind, before);
     }
-    start({ ...skewDemo(mode), name: SKEW_DEMOS[mode] }, null, mode);
+    start({ ...skewDemo(mode), name: SKEW_DEMOS[mode] }, null, mode, null, before);
   });
   const close = () => {
     el('photofix-modal').hidden = true;
@@ -345,22 +367,31 @@ export function createPhotoDialog({ control, isEasy, apply }) {
   el('photofix-modal').addEventListener('keydown', (e) => {
     e.stopPropagation(); // snarveiene til tegningen skal ikke virke her
     if (e.key === 'Escape') close();
+    const typing = e.target instanceof HTMLInputElement && e.target.type === 'text';
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !typing && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoLast();
+    }
   });
   window.addEventListener('resize', refresh);
 
-  function start(image, saved, mode = 'quad', clean = null) {
+  function showPhoto(image) {
     source = image;
     small = shrink(image, 640);
     photo = toCanvas(small);
+    tidy = null;
+    spotAt = [0.5, 0.5];
+  }
+  function start(image, saved, mode = 'quad', clean = null, steps = []) {
+    showPhoto(image);
     fix = saved ? copy(saved) : defaultFix(mode, image.width, image.height);
     // «Rens bildet» foreslår hva slags bilde det er
     if (!saved && mode === 'flat') fix.clean = clean ?? suggestClean(image);
     if (!saved) Object.assign(fix, CLEAN_PRESETS[fix.clean]);
-    tidy = null;
-    spotAt = [0.5, 0.5];
     el('photofix-found').hidden = true;
     el('photofix-spot').hidden = true;
-    undo = [];
+    undo = steps;
+    showUndo();
     picked = -1;
     el('photofix-modal').hidden = false;
     buildFields();
@@ -371,7 +402,7 @@ export function createPhotoDialog({ control, isEasy, apply }) {
 
   return {
     /** Åpner vinduet med et bilde. saved: oppsettet som ble brukt sist på samme bilde, eller null. mode: 'flat' for bare rensing. */
-    open: start,
+    open: (image, saved, mode) => start(image, saved, mode),
     close,
   };
 }

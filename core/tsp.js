@@ -132,8 +132,9 @@ export function greedyTour(pts) {
 /**
  * Forbedrer en lukket rute på stedet: 2-opt og Or-opt til ingenting blir bedre, deretter `kicks` små
  * omstokkinger som bare beholdes når ruten blir kortere. rng: { random() }.
+ * extra(ax, ay, bx, by): tillegg i mm for strekninger lengre enn extraFrom (for eksempel over hvitt).
  */
-export function optimizeTour(pts, tour, { kicks = 0, rng = null, onProgress = null } = {}) {
+export function optimizeTour(pts, tour, { kicks = 0, rng = null, onProgress = null, extra = null, extraFrom = 0 } = {}) {
   const n = tour.length;
   if (n < 5) return tour;
   const K = Math.min(8, n - 1);
@@ -143,7 +144,12 @@ export function optimizeTour(pts, tour, { kicks = 0, rng = null, onProgress = nu
   const T = Int32Array.from(tour);
   const pos = new Int32Array(n);
   for (let i = 0; i < n; i++) pos[T[i]] = i;
-  const d = (a, b) => Math.sqrt((X[a] - X[b]) ** 2 + (Y[a] - Y[b]) ** 2);
+  const plain = (a, b) => Math.sqrt((X[a] - X[b]) ** 2 + (Y[a] - Y[b]) ** 2);
+  const more = (a, b, L) => (extra && L > extraFrom ? extra(X[a], Y[a], X[b], Y[b]) : 0);
+  const d = (a, b) => {
+    const L = plain(a, b);
+    return L + more(a, b, L);
+  };
   const next = (i) => (i + 1 === n ? 0 : i + 1);
   const prev = (i) => (i === 0 ? n - 1 : i - 1);
 
@@ -188,11 +194,14 @@ export function optimizeTour(pts, tour, { kicks = 0, rng = null, onProgress = nu
       const dab = d(a, b);
       for (let s = 0; s < K; s++) {
         const c = nb[a * K + s];
-        const dac = d(a, c);
+        const dac = plain(a, c);
         if (dac >= dab) break;
         const j = pos[c];
         const e = T[dir === 0 ? next(j) : prev(j)];
-        const gain = dab + d(c, e) - dac - d(b, e);
+        // Tillegget regnes bare ut når byttet lønner seg uten det
+        const be = plain(b, e);
+        let gain = dab + d(c, e) - dac - be;
+        if (gain > 1e-9 && extra) gain -= more(b, e, be) + more(a, c, dac);
         if (gain > 1e-9) {
           if (dir === 0) reverse(next(i), j);
           else reverse(j, prev(i));
@@ -216,7 +225,7 @@ export function optimizeTour(pts, tour, { kicks = 0, rng = null, onProgress = nu
         if (freed <= 1e-9) continue;
         for (let s = 0; s < K; s++) {
           const c = nb[a * K + s];
-          const dac = d(a, c);
+          const dac = plain(a, c);
           if (dac >= freed) break;
           const j = pos[c];
           let off = dir === 0 ? j - pos[a] : pos[a] - j;
@@ -227,7 +236,9 @@ export function optimizeTour(pts, tour, { kicks = 0, rng = null, onProgress = nu
             let fo = dir === 0 ? pos[f] - pos[a] : pos[a] - pos[f];
             if (fo < 0) fo += n;
             if (fo < len) continue;
-            const gain = freed + d(c, f) - dac - d(z, f);
+            const zf = plain(z, f);
+            let gain = freed + d(c, f) - dac - zf;
+            if (gain > 1e-9 && extra) gain -= more(z, f, zf) + more(a, c, dac);
             if (gain > 1e-9) {
               moveSegment(before, a, z, after, c, f, side === dir);
               push(a); push(z); push(before); push(after); push(c); push(f);
