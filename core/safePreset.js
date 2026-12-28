@@ -68,7 +68,7 @@ export function numberLimits(def) {
 export function cleanValue(def, v) {
   if (def.type === 'range' || def.type === 'number') return number(v, ...numberLimits(def));
   if (def.type === 'checkbox') return typeof v === 'boolean' ? v : v === 1 || v === 0 ? !!v : undefined;
-  if (def.type === 'select') return typeof v === 'string' || typeof v === 'number' ? def.options.find((o) => String(o) === String(v)) : undefined;
+  if (def.type === 'select') return typeof v === 'string' || typeof v === 'number' ? [...def.options, ...(def.legacy ?? [])].find((o) => String(o) === String(v)) : undefined;
   if (def.type === 'text') return text(v, MAX_TEXT);
   return undefined;
 }
@@ -173,7 +173,7 @@ export function cleanSetup(preset, getGenerator) {
     const v = Object.hasOwn(g, key) ? clean(g[key]) : undefined;
     if (v !== undefined) globals[key] = v;
   }
-  const out = { app: 'penplotter-generator', generatorId: at.generatorId, params: cleanParams(getGenerator(at.generatorId), at.params), globals };
+  const out = { app: 'UrticaOpenPlot', generatorId: at.generatorId, params: cleanParams(getGenerator(at.generatorId), at.params), globals };
   if (Array.isArray(preset.stack)) {
     const stack = preset.stack.slice(0, MAX_LAYERS).map(movedDesign).filter((e) => known(e?.generatorId));
     if (stack.length > 1) {

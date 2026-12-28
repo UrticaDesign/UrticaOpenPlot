@@ -53,7 +53,7 @@ try {
   if (v === version && d) built = d;
 } catch {}
 const versionJs = `// Laget av tools/build-sw.mjs. Ikke rediger for hånd.
-// Utgaven av Urtica OpenPlot: vises i panelet og brukes til å se etter nye utgaver.
+// Utgaven av UrticaOpenPlot: vises i panelet og brukes til å se etter nye utgaver.
 export const APP_VERSION = '${version}';
 export const APP_BUILT = '${built}';
 `;
@@ -61,7 +61,7 @@ const versionJson = JSON.stringify({ version, built }) + '\n';
 if (!files.includes(VERSION_JS)) files.push(VERSION_JS);
 
 const sw = `// Laget av tools/build-sw.mjs. Ikke rediger for hånd.
-// Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
+// Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
 const VERSION = '${version}';
 const CACHE = 'urtica-openplot-' + VERSION;

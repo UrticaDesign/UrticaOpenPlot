@@ -7,7 +7,7 @@
 
 import { rankFilter } from './lineInk.js';
 import { WIDER_RANGES, widen } from './ranges.js';
-import { toLuminance, toChannel, gaussianBlur, sharpen, adjustTone, sobel, differenceOfGaussians, clamp01 } from './imageFilters.js';
+import { toLuminance, toChannel, gaussianBlur, sharpen, adjustTone, localContrast, sobel, differenceOfGaussians, clamp01 } from './imageFilters.js';
 
 /** Globale bildeinnstillinger, vises i panelet når en bildegenerator er valgt. */
 export const IMAGE_SECTION = {
@@ -35,6 +35,7 @@ export const IMAGE_SECTION = {
     { key: 'blackClip', label: 'Sortgrense', type: 'range', min: 0, max: 0.2, step: 0.005, default: 0.02 },
     { key: 'blurRadiusPx', label: 'Blur (px)', type: 'range', min: 0, max: 25, step: 0.1, default: 0.8 },
     { key: 'sharpenAmount', label: 'Skarphet', type: 'range', min: 0, max: 2, step: 0.01, default: 0.3 },
+    { key: 'localContrast', label: 'Lokal kontrast', type: 'range', min: 0, max: 1, step: 0.05, default: 0, help: 'Henter fram folder, ribber og omriss både der bildet er lyst og der det er mørkt. 0 er bildet som det er.' },
     { key: 'showImageUnderlay', label: 'Vis bildet under (kun skjerm)', type: 'checkbox', default: false, previewOnly: true },
   ],
 };
@@ -138,7 +139,8 @@ export function createImageSampler(sourceImage, boundsMm, settings = {}, ready =
     if (s.backgroundRemoval > 0) lum = removeBackground(lum, W, H, s.backgroundRemoval);
     if (s.blurRadiusPx > 0) lum = gaussianBlur(lum, W, H, s.blurRadiusPx);
     if (s.sharpenAmount > 0) lum = sharpen(lum, W, H, s.sharpenAmount);
-    return adjustTone(lum, toneOpts);
+    lum = adjustTone(lum, toneOpts);
+    return s.localContrast > 0 ? localContrast(lum, W, H, s.localContrast) : lum;
   };
   const toneOpts = {
     brightness: s.brightness,
