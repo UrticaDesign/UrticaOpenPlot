@@ -9338,4 +9338,8 @@ export const SV = [
 "Tjäder (Tetrao urogallus)",
 "H. M. Ducrotay de Blainville: «Ostéographie» (#), släktet Felis, plansch # (lodjur), fri för all användning. Skannad av Library of Congress, hos Internet Archive. Spårad streck för streck.",
 "T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (tjäder), tecknad av J. Erxleben, fri för all användning. Skannad av Smithsonian Libraries, hos Internet Archive. Spårad streck för streck.",
+"Hällen vid Tegneby i Tanum, kalkerad efter Montelius avritning (#)",
+"Hällen vid Tegneby är kalkerad kant för kant efter en gammal avritning av den riktiga hällen. De andra figurerna är ritade för programmet utifrån beskrivningar, och inte efter bestämda hällar. Hjul med ekrar är vanliga under bronsåldern, men liknande tecken har missbrukats i modern tid. Ringar eller spiral är ett säkert byte.",
+"Tegneby i Tanum, kalkerad",
+"Oscar Montelius: ”Kulturgeschichte Schwedens” (#), fig. #, hällristningarna vid Tegneby i Tanum, Bohuslän. Fri att använda. Skannad hos Internet Archive. Kalkerad kant för kant.",
 ];

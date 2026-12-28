@@ -9339,4 +9339,8 @@ export const KEYS = [
 "Storfugl (Tetrao urogallus)",
 "H. M. Ducrotay de Blainville: «Ostéographie» (#), slekten Felis, plansje # (gaupe), fri til all bruk. Skannet av Library of Congress, hos Internet Archive. Sporet strek for strek.",
 "T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (storfugl), tegnet av J. Erxleben, fri til all bruk. Skannet av Smithsonian Libraries, hos Internet Archive. Sporet strek for strek.",
+"Feltet på Tegneby i Tanum, sporet etter Montelius’ avtegning (#)",
+"Feltet på Tegneby er sporet kant for kant etter en gammel avtegning av det ekte berget. De andre figurene er tegnet for programmet ut fra beskrivelser, og ikke etter bestemte felt. Hjul med eiker er vanlige i bronsealderen, men lignende tegn har vært misbrukt i nyere tid. Ringer eller spiral er et trygt bytte.",
+"Tegneby i Tanum, sporet",
+"Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, helleristningene på Tegneby i Tanum, Bohuslän. Fri til all bruk. Skannet hos Internet Archive. Sporet kant for kant.",
 ];

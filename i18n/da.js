@@ -9338,4 +9338,8 @@ export const DA = [
 "Tjur (Tetrao urogallus)",
 "H. M. Ducrotay de Blainville: «Ostéographie» (#), slægten Felis, planche # (los), fri til al brug. Skannet af Library of Congress, hos Internet Archive. Sporet streg for streg.",
 "T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (tjur), tegnet af J. Erxleben, fri til al brug. Skannet af Smithsonian Libraries, hos Internet Archive. Sporet streg for streg.",
+"Feltet på Tegneby i Tanum, sporet efter Montelius’ aftegning (#)",
+"Feltet på Tegneby er sporet kant for kant efter en gammel aftegning af den ægte klippe. De andre figurer er tegnet til programmet ud fra beskrivelser, og ikke efter bestemte felter. Hjul med eger er almindelige i bronzealderen, men lignende tegn er blevet misbrugt i nyere tid. Ringe eller spiral er et sikkert bytte.",
+"Tegneby i Tanum, sporet",
+"Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, helleristningerne på Tegneby i Tanum, Bohuslän. Fri til al brug. Skannet hos Internet Archive. Sporet kant for kant.",
 ];

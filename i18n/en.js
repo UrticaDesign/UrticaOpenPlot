@@ -9338,4 +9338,8 @@ export const EN = [
 "Western capercaillie (Tetrao urogallus)",
 "H. M. Ducrotay de Blainville: «Ostéographie» (#), genus Felis, plate # (lynx), public domain. Scanned by the Library of Congress, at the Internet Archive. Traced line by line.",
 "T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (capercaillie), drawn by J. Erxleben, public domain. Scanned by Smithsonian Libraries, at the Internet Archive. Traced line by line.",
+"The rock at Tegneby in Tanum, traced from Montelius’ drawing (#)",
+"The rock at Tegneby is traced edge by edge from an old drawing of the real rock. The other figures are drawn for the program from descriptions, not from particular sites. Spoked wheels are common in the Bronze Age, but similar signs have been misused in modern times. Rings or a spiral are a safe swap.",
+"Tegneby in Tanum, traced",
+"Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, the rock carvings at Tegneby in Tanum, Bohuslän. Public domain. Scanned at the Internet Archive. Traced edge by edge.",
 ];

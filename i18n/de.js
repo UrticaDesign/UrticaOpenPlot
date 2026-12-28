@@ -9338,4 +9338,8 @@ export const DE = [
 "Auerhuhn (Tetrao urogallus)",
 "H. M. Ducrotay de Blainville: «Ostéographie» (#), Gattung Felis, Tafel # (Luchs), gemeinfrei. Gescannt von der Library of Congress, im Internet Archive. Strich für Strich nachgezeichnet.",
 "T. C. Eyton: «Osteologia avium» (#), Tetrao urogallus (Auerhuhn), gezeichnet von J. Erxleben, gemeinfrei. Gescannt von Smithsonian Libraries, im Internet Archive. Strich für Strich nachgezeichnet.",
+"Die Felsfläche von Tegneby in Tanum, nachgezeichnet nach Montelius’ Abbildung (#)",
+"Die Felsfläche von Tegneby ist Kante für Kante nach einer alten Abbildung des echten Felsens nachgezeichnet. Die anderen Figuren sind nach Beschreibungen für das Programm gezeichnet, nicht nach bestimmten Fundstellen. Räder mit Speichen sind in der Bronzezeit häufig, aber ähnliche Zeichen wurden in neuerer Zeit missbraucht. Ringe oder eine Spirale sind ein sicherer Tausch.",
+"Tegneby in Tanum, nachgezeichnet",
+"Oscar Montelius: „Kulturgeschichte Schwedens“ (#), Abb. #, die Felszeichnungen von Tegneby in Tanum, Bohuslän. Gemeinfrei. Gescannt beim Internet Archive. Kante für Kante nachgezeichnet.",
 ];

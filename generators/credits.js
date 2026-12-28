@@ -224,6 +224,7 @@ export const ALGO_CREDITS = {
     ['Naturalis: Marine Species Identification Portal, øyekorall (Lophelia pertusa). Fakta: greiner som gror sammen, og kopper på opptil 12 mm.', 'https://ns-anthozoa.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=117409'],
   ],
   rockArt: [
+    ['Oscar Montelius: «Kulturgeschichte Schwedens» (1906), fig. 220, helleristningene på Tegneby i Tanum, Bohuslän. Fri til all bruk. Skannet hos Internet Archive. Sporet kant for kant.', 'https://archive.org/details/kulturgeschichte00mont/page/n136/mode/1up'],
     ['Store norske leksikon: helleristninger, av Anders Hagen. Fakta: motiver, de to gruppene, tid og steder.', 'https://snl.no/helleristninger'],
     ['Sola historielag: Helleristninger, bronsealderens signatur, av Tor Erik Hansen. Fakta: skipene før og etter omtrent 500 f.Kr., skålgroper, fotsåler, prikkhogging og rester av rød maling.', 'https://www.solahistorielag.no/helleristninger-bronsealderens-signatur/'],
     ['Miljølære: Arkeologiske kulturminner. Fakta: fredning og sikringssonen på fem meter.', 'https://www.miljolare.no/fagstoff/felles/perm/pdf/arkeologiske-kulturminner.pdf'],
