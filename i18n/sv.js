@@ -9453,4 +9453,9 @@ export const SV = [
   "Flera tillsammans",
   "Visa alla i gruppen",
   "Visa alla i teckningen",
+  "Ställer tillbaka allt till början: form, ram, symmetri, effekter, lager och inställningarna för teckningen. Teckningen du har valt, bilden, papperet och pennan behålls. Kan ångras.",
+  "Tar bort formen så att hela teckningen visas. Ångra hämtar tillbaka den.",
+  "Allt är återställt till början. Ångra hämtar tillbaka det.",
+  "Formen är borttagen. Ångra hämtar tillbaka den.",
+  "Form:",
 ];

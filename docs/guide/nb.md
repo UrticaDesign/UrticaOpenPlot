@@ -112,7 +112,8 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 - Trykk på tallet for å skrive inn en verdi. Den kan også ligge utenfor området til glidebryteren.
 - ⚠ under en innstilling betyr at verdien gjør beregningen tung.
 - ☆ ved en innstilling samler den under [[★ Favoritter]].
-- [[↶ Angre]] går ett steg tilbake, ↷ går fram igjen, og [[⟲ Nullstill]] setter alt tilbake til start. Også nullstilling kan angres.
+- [[↶ Angre]] går ett steg tilbake, ↷ går fram igjen.
+- [[⟲ Nullstill]] øverst setter alt tilbake til start med ett trykk: form, ramme, symmetri, effekter, lag og innstillingene for tegningen. Tegningen du har valgt, bildet, papiret, stedet på kartet og pennen beholdes. [[↶ Angre]] henter alt tilbake.
 - [[⤢ Pass inn i margene]] under tegningen gjør hele designet så stort det kan være uten at noe kuttes ved margen. Er bildet forstørret eller flyttet, legges hele bildet på plass igjen. [[↶ Angre]] henter det gamle tilbake.
 
 ### Terningen og seed {#seed}
@@ -636,6 +637,8 @@ Under [[Harmoniske proporsjoner]] kan du plassere og forme tegningen etter det g
 4. Juster størrelse, rotasjon og plassering.
 
 Du kan bruke en egen form fra en SVG-fil eller et bilde. En svart form på hvit bakgrunn virker best. [[Mange former på arket]] gir et rutenett eller en spredning av former.
+
+Formen blir stående når du velger en annen tegning. Derfor står den øverst ved tegningen, for eksempel som «Form: Sirkel ✕». Trykk på den for å ta formen bort.
 
 ### Få det til å se håndtegnet ut {#handtegnet}
 

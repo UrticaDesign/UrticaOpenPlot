@@ -9453,4 +9453,9 @@ export const DA = [
   "Flere sammen",
   "Vis alle i gruppen",
   "Vis alle i tegningen",
+  "Sætter alt tilbage til start: form, ramme, symmetri, effekter, lag og indstillingerne for tegningen. Tegningen, du har valgt, billedet, papiret og pennen beholdes. Kan fortrydes.",
+  "Fjerner formen, så hele tegningen vises. Fortryd henter den tilbage.",
+  "Alt er sat tilbage til start. Fortryd henter det tilbage.",
+  "Formen er fjernet. Fortryd henter den tilbage.",
+  "Form:",
 ];

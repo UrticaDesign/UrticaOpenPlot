@@ -9453,4 +9453,9 @@ export const EN = [
   "Several together",
   "Show all in the group",
   "Show all in the drawing",
+  "Sets everything back to the start: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper and the pen are kept. Can be undone.",
+  "Removes the shape so the whole drawing is shown. Undo brings it back.",
+  "Everything is back to the start. Undo brings it back.",
+  "The shape has been removed. Undo brings it back.",
+  "Shape:",
 ];

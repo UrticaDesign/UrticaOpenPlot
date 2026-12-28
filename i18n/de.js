@@ -9453,4 +9453,9 @@ export const DE = [
   "Mehrere zusammen",
   "Alle in der Gruppe zeigen",
   "Alle in der Zeichnung zeigen",
+  "Setzt alles auf den Anfang zurück: Form, Rahmen, Symmetrie, Effekte, Ebenen und die Einstellungen der Zeichnung. Die gewählte Zeichnung, das Bild, das Papier und der Stift bleiben erhalten. Lässt sich rückgängig machen.",
+  "Entfernt die Form, damit die ganze Zeichnung zu sehen ist. Rückgängig holt sie zurück.",
+  "Alles steht wieder auf Anfang. Rückgängig holt es zurück.",
+  "Die Form ist entfernt. Rückgängig holt sie zurück.",
+  "Form:",
 ];

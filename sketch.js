@@ -93,6 +93,7 @@ import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor 
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
+import { activeShape, resetGlobals } from './core/resetAll.js';
 import { cleanSetup, isHexColor, layerLook, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
@@ -236,6 +237,7 @@ function knownPlacesInState(s) {
 let skipSave = false; // settes når brukeren har bedt om å glemme lagrede data
 function saveState() {
   recordHistory();
+  updateShapeChip();
   if (skipSave) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -7868,7 +7870,7 @@ function currentPreset() {
 
 // ---------------------------------------------------------------- angre / gjør om / nullstill alt
 // Hver endring tas vare på (samlet når man drar i en glidebryter), så man kan gå tilbake når man
-// har forvillet seg ut i en retning man ikke ville. «Nullstill alt» kan også angres.
+// har forvillet seg ut i en retning man ikke ville. «Nullstill» kan også angres.
 const history = { past: [], future: [], last: null, timer: null, restoring: false };
 const snapState = () =>
   JSON.stringify({ generatorId: state.generatorId, paramsByGenerator: state.paramsByGenerator, globals: state.globals, stack: state.stack, activeLayer: state.activeLayer });
@@ -7897,6 +7899,11 @@ function restoreSnapshot(snap) {
   state.globals = s.globals;
   state.stack = s.stack;
   state.activeLayer = s.activeLayer;
+  if (history.beforeReset?.snap === snap) {
+    // Låser og egne endringer ligger utenfor historikken, men «Nullstill» tok dem også
+    state.locks = history.beforeReset.locks;
+    state.userSet = history.beforeReset.userSet;
+  }
   history.last = snap;
   refreshAllFromState();
   history.restoring = false;
@@ -8030,32 +8037,49 @@ function refreshAllFromState() {
   saveState();
 }
 
-let resetArmed = null;
-function resetAll(btn) {
-  if (!resetArmed) {
-    btn.textContent = 'Trykk igjen';
-    btn.classList.add('armed');
-    resetArmed = setTimeout(() => {
-      resetArmed = null;
-      btn.textContent = '⟲ Nullstill';
-      btn.classList.remove('armed');
-    }, 3500);
-    return;
-  }
-  clearTimeout(resetArmed);
-  resetArmed = null;
-  btn.textContent = '⟲ Nullstill';
-  btn.classList.remove('armed');
+/** «Nullstill» øverst: ett trykk, og «Angre» henter alt tilbake. Valgt tegning, bilde, papir og utstyr beholdes. */
+function resetAll() {
+  syncActiveLayer();
   if (history.last !== snapState()) recordNow();
-  const keepGen = state.generatorId;
-  for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = defaultParams(g);
-  state.globals = { ...freshGlobals(), seed: state.globals.seed };
-  state.generatorId = keepGen;
-  state.stack = [{ generatorId: keepGen, params: { ...state.paramsByGenerator[keepGen] }, enabled: true }];
+  history.beforeReset = { snap: history.last, locks: state.locks, userSet: state.userSet };
+  const id = state.generatorId;
+  for (const g of GENERATORS) state.paramsByGenerator[g.meta.id] = startParams(g);
+  state.globals = resetGlobals(state.globals, freshGlobals());
+  state.stack = [{ generatorId: id, params: { ...state.paramsByGenerator[id] }, enabled: true }];
   state.activeLayer = 0;
   state.locks = {};
   state.userSet = {};
+  fillSub = null;
   refreshAllFromState();
+  recordNow();
+  updateHistoryButtons();
+  flashStage('Alt er satt tilbake til start. Angre henter det tilbake.');
+}
+
+/** Merket over tegningen når en form klipper den, så den kan tas bort uten å lete i panelet. */
+function updateShapeChip() {
+  const btn = document.getElementById('btn-shape-off');
+  const shape = activeShape(state.globals, state.stack, stackUsesMap());
+  btn.hidden = !shape;
+  if (shape) btn.querySelector('span').textContent = `Form: ${shape.label}`;
+}
+
+function removeActiveShape() {
+  const shape = activeShape(state.globals, state.stack, stackUsesMap());
+  if (!shape) return;
+  if (shape.from === 'layer') {
+    for (const e of state.stack) if (/^shape(out)?:/.test(e.shapeArea || '')) delete e.shapeArea;
+    renderStack();
+    updateImagePanelVisibility();
+    scheduleRecompute();
+  } else {
+    const key = shape.from === 'map' ? 'maskShape' : 'shapeType';
+    const value = shape.from === 'map' ? 'rectangle' : 'none';
+    setGlobal(key, value);
+    onGlobalChange(key, value);
+  }
+  saveState();
+  flashStage('Formen er tatt bort. Angre henter den tilbake.');
 }
 
 function recordNow() {
@@ -8069,8 +8093,8 @@ function recordNow() {
 function bindHistoryControls() {
   document.getElementById('btn-undo').addEventListener('click', undoHistory);
   document.getElementById('btn-redo').addEventListener('click', redoHistory);
-  const reset = document.getElementById('btn-reset-all');
-  reset.addEventListener('click', () => resetAll(reset));
+  document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+  document.getElementById('btn-shape-off').addEventListener('click', removeActiveShape);
   history.last = snapState();
   updateHistoryButtons();
   window.addEventListener('keydown', (e) => {
