@@ -21,6 +21,7 @@ Urtica OpenPlot er et gratis program i nettleseren som lager tegninger til penpl
 | Bruke flere penner og farger | [Bruk flere farger](#farger) |
 | Plotte filen | [Plott med iDraw og Inkscape](#plott) |
 | Bruke programmet uten nett | [Installer og bruk uten nett](#installer) |
+| Se hvor store filer programmet tåler | [Filer og grenser](#grenser) |
 | Løse et problem | [Feilsøking](#feil) |
 
 ## Alle sidene

@@ -5,6 +5,8 @@
 // Frekvens oppgis i bølger per cm. Amplituden begrenses av linjeavstanden
 // (linjefyll), slik at nabolinjer ikke kolliderer med mindre man vil det.
 
+import { drawInks, printParams } from '../core/printColors.js';
+
 export const meta = {
   id: 'squiggleCam',
   name: 'Bølgelinjer (etter SquiggleCam)',
@@ -28,6 +30,8 @@ export const meta = {
     { key: 'whiteThreshold', label: 'Hvitt under (mørkhet)', type: 'range', min: 0, max: 0.3, step: 0.005, default: 0.05 },
     { key: 'minSegmentMm', label: 'Min. segment (mm)', type: 'range', min: 0.5, max: 3, step: 0.05, default: 1 },
     { key: 'alternateDirection', label: 'Annenhver linje motsatt vei', type: 'checkbox', default: true },
+    { type: 'heading', label: 'Trykkfarger' },
+    ...printParams(),
   ],
 };
 
@@ -71,11 +75,15 @@ function smoothArray(arr, radius) {
   return out;
 }
 
-export function generate({ boundsMm, params: p, imageSampler: img, progress }) {
+export function generate(ctx) {
+  return drawInks(ctx, 'Bølger', (one, ink) => drawWaves(one, ink.angleDeg));
+}
+
+function drawWaves({ boundsMm, params: p, imageSampler: img, progress }, turnDeg) {
   const { x: bx, y: by, w: bw, h: bh } = boundsMm;
   const cx = bx + bw / 2;
   const cy = by + bh / 2;
-  const a = (p.lineAngleDeg * Math.PI) / 180;
+  const a = ((p.lineAngleDeg + turnDeg) * Math.PI) / 180;
   const dir = [Math.cos(a), Math.sin(a)];
   const nrm = [-Math.sin(a), Math.cos(a)];
   const halfLen = Math.abs(bw * dir[0]) / 2 + Math.abs(bh * dir[1]) / 2;
@@ -159,5 +167,5 @@ export function generate({ boundsMm, params: p, imageSampler: img, progress }) {
     for (let i = 1; i < pl.length; i++) len += Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]);
     return len >= p.minSegmentMm;
   });
-  return [{ layerIndex: 0, color: '#000000', name: 'Bølger', polylines: kept }];
+  return kept;
 }
