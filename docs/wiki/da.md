@@ -10,6 +10,24 @@ UrticaOpenPlot er et gratis program i browseren, som laver tegninger til penplot
 
 [Vejledningen som PDF](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/vejledning-da.pdf) · [Sådan installerer du](#installer)
 
+## Hvad programmet gør
+
+En penplotter er en maskine, der tegner med en rigtig pen på papir. Den har brug for en fil, der fortæller, hvor pennen skal gå, og det er den fil, UrticaOpenPlot laver. Et almindeligt billede består af små punkter i farver, men en plotter kan kun tegne streger. Derfor er alt i programmet bygget op af linjer, også skygger og fyldte flader.
+
+Du kan blandt andet lave:
+
+- **Mønstre:** geometriske mønstre, matematiske kurver, keltiske knuder, optiske effekter og spor efter tegnemaskiner.
+- **Natur og kultur:** blade, bregner, skaller, dyremønstre, helleristninger og gamle håndværksmønstre.
+- **Tegninger ud fra egne billeder:** et foto bliver til konturer, skravering, punkter eller én lang linje. Programmet foreslår indstillinger, der passer til billedet.
+- **Kort og stjernehimmel:** kort ud fra rigtige kortdata, ture, du har gået, og stjernerne, som de stod på et bestemt sted og tidspunkt.
+- **Tekst og lyd:** breve, kort, plakater og kalendere, og lyd tegnet som linjer.
+
+Du vælger, hvad du vil tegne, og ser tegningen på arket, mens du ændrer den. Papir, margener, penne og farver indstilles i millimeter og lag, så filen passer til dit ark og dine penne. Før du plotter, kan du simulere tegningen og se omtrent, hvor lang tid den tager. Programmet ordner også stregerne, så pennen løftes færre gange og går en kortere vej.
+
+Når du er tilfreds, downloader du tegningen som SVG, PDF eller PNG. SVG-filen åbnes i Inkscape og sendes derfra til plotteren. Der findes også filer til blandt andet vinylskærer, laserskærer og broderimaskine, men den del er eksperimentel.
+
+Du behøver ingen konto. Dine billeder bliver i browseren, og programmet kan installeres og bruges uden net. Du behøver heller ikke en plotter for at prøve det.
+
 ## Find det, du har brug for
 
 | Du vil | Læs |
