@@ -207,7 +207,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 
 1. Vælg området [[Foto til tegning]] og en algoritme.
 2. Tryk på feltet under [[Bilde]], og vælg et billede, eller træk billedet derhen. Det seneste billede huskes på din enhed.
-3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer.
+3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer. Er billedet en stregtegning, bliver kun stregerne tegnet, uden skravering over dem. Er billedet et gammelt tryk med korn, jævnes kornene ud til toner først. Indstillinger, du har låst, bliver ikke ændret.
 4. Finjustér med skyderne.
 5. Zoom ind, og se på stregerne, og tjek plottetiden øverst.
 6. Download SVG.
@@ -243,6 +243,8 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 | Farve, der ligger lidt ved siden af stregen | [[Forskyv fargen sidelengs (mm)]] |
 
 Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver først og stregen til sidst.
+
+Er billedet en tegning med streger på papir, bliver det læst som en tegning: [[gen:preciseLines]] følger midten af hver streg, så der bliver én linje pr. streg, og [[gen:colorLayer]] fylder kun stregerne og de sorte partier. Papiret inde i figuren står åbent. Under [[Hva linjene følger]] vælger du selv mellem midten af stregerne, omridset af stregerne og kanterne i et foto.
 
 ### Tegn et foto med fire trykfarver {#trykkfarger}
 
@@ -337,6 +339,8 @@ Algoritmen tegner området på ny i samme stil som resten. Indstil [[Størrelse]
 - Vælg skravering eller krydsskravering under [[Skravering]].
 - [[Mengde skravering]] og [[Tonekontrast]] bestemmer, hvor mørkt det bliver.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] og [[Bue i strøkene]] gør skraveringen mere håndtegnet. Med værdien 0 bliver den jævn og mekanisk.
+
+Korte streger, der hører til et mønster, kommer med, selv om de er kortere end [[Min. linjelengde (mm)|short]]. Prikker og støv, der ligger alene, bliver fjernet. Fjern hakket ved [[Behold korte streker nær andre (fjern bare de løse)]] for at fjerne alt, der er kortere end grænsen.
 
 ### Kultegning på skift med plotteren {#kulltegning}
 

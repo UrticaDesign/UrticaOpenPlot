@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '99d1e8ced54e';
+const VERSION = 'b9d89259197a';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-84c887a1a1cb';
+const GUIDE = 'urtica-openplot-guide-314fb201baf0';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -78,6 +78,8 @@ const FILES = ["./",
   "core/fold.js",
   "core/followDesign.js",
   "core/fontOutline.js",
+  "core/formField.js",
+  "core/formHatching.js",
   "core/frame.js",
   "core/geoProjection.js",
   "core/gills.js",
@@ -110,6 +112,7 @@ const FILES = ["./",
   "core/imageShading.js",
   "core/imageStore.js",
   "core/inkBlot.js",
+  "core/inkLines.js",
   "core/keyProfiles.js",
   "core/knockout.js",
   "core/knotFill.js",
@@ -122,6 +125,7 @@ const FILES = ["./",
   "core/leafVeins.js",
   "core/lichens.js",
   "core/light.js",
+  "core/lineArtCheck.js",
   "core/lineEraser.js",
   "core/lineInk.js",
   "core/localData.js",
@@ -833,7 +837,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=84c887a1a1cb', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=314fb201baf0', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

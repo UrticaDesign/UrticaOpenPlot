@@ -590,13 +590,17 @@ async function buildImageLayers() {
   if (!currentImage) await ensureImage();
   if (!currentImage) return;
   if (document.getElementById('recipe-crop').checked) cropToMotif(true);
-  const colors = paletteOfImage(effectiveImage(), Number(document.getElementById('recipe-colors').value));
+  // En tegning har én farge, blekket: da fylles de svarte partiene, og streklaget tegner strekene
+  const drawing = analyzeImage(effectiveImage(), state.globals).drawing;
+  const kind = drawing.dense ? null : drawing.type;
+  const inked = !!kind && kind !== 'painted';
+  const colors = paletteOfImage(effectiveImage(), inked ? 1 : Number(document.getElementById('recipe-colors').value));
   const colorGen = getGenerator('colorLayer');
   const lines = getGenerator('preciseLines');
   const angles = [-52, -40, -60, -46];
   state.stack = colors.map((c, i) => ({
     generatorId: 'colorLayer',
-    params: { ...defaultParams(colorGen), colorCount: colors.length, colorIndex: i + 1, angleDeg: angles[i % angles.length], ...(c.lab[0] < 25 ? { spacingMm: 1.6, shade: 0.2 } : {}) },
+    params: { ...defaultParams(colorGen), colorCount: colors.length, colorIndex: i + 1, angleDeg: angles[i % angles.length], ...(c.lab[0] < 25 ? { spacingMm: 1.6, shade: 0.2 } : {}), ...(inked ? { spacingMm: 0.5, looseness: 0.15, spillMm: 0, shade: 0, highlights: 0, minPatchMm2: 1, thinStrokes: 'off' } : {}) },
     enabled: true,
   }));
   state.stack.push({ generatorId: 'preciseLines', params: defaultParams(lines), enabled: true });
@@ -3083,11 +3087,26 @@ async function suggestFromImage() {
   const b = result?.paper?.boundsMm || { w: 170, h: 257 };
   const s = suggestSettings(gen, st, b);
   const params = currentParams();
-  const undo = { params: { ...params }, globals: Object.fromEntries(Object.keys(s.globals).map((k) => [k, state.globals[k]])) };
+  // Låste innstillinger er brukerens eget valg. Er samme verktøy lagt i flere lag, skal lagene fortsatt dele bildet likt
+  const locked = keySet(state.locks, gen.meta.id);
+  const shared = new Set(state.stack.length > 1 ? gen.meta.params.filter((d) => d.stackShared || d.key === 'colorIndex').map((d) => d.key) : []);
+  let kept = 0;
+  for (const k of Object.keys(s.params)) {
+    if (locked.has(k)) {
+      if (params[k] !== s.params[k]) kept++;
+      delete s.params[k];
+    } else if (shared.has(k)) delete s.params[k];
+  }
+  // Et forslag snudde forrige bilde (lyse streker på mørk bunn): neste bilde skal ikke arve det
+  if (state.autoInvert && !s.globals.invert) s.globals.invert = false;
+  const undo = { params: { ...params }, autoInvert: state.autoInvert, globals: Object.fromEntries(Object.keys(s.globals).map((k) => [k, state.globals[k]])) };
+  if (s.globals.invert && !state.globals.invert) state.autoInvert = true;
+  else if (!s.globals.invert) state.autoInvert = false;
   Object.assign(params, s.params);
   for (const [k, v] of Object.entries(s.globals)) setGlobal(k, v);
   // Hver bit og hver setning får sin egen tekstnode, så oversettelsen finner dem (Fase 12)
   const parts = ['Bildet:', describeImageBits(st).join(' · '), ...s.notes];
+  if (kept) parts.push('Låste innstillinger er ikke endret.');
   // De andre bildealgoritmene: hvilke passer dette bildet best? (Urtica 25. des.)
   const ranked = rankAlgorithms(st);
   const mine = ranked.find((r) => r.id === gen.meta.id);
@@ -3106,6 +3125,7 @@ function undoSuggestion() {
     Object.assign(params, suggestion.undo.params);
   }
   for (const [k, v] of Object.entries(suggestion.undo.globals)) setGlobal(k, v);
+  state.autoInvert = suggestion.undo.autoInvert;
   suggestion = null;
   buildGeneratorPanel();
   scheduleRecompute();

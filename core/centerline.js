@@ -10,7 +10,7 @@
 //   7. Små glipper mellom strekender lukkes
 // DOM-fri.
 
-import { hysteresisThreshold } from './lineInk.js';
+import { hysteresisThreshold, rankFilter } from './lineInk.js';
 import { thin } from './edgeTrace.js';
 import { simplify, chaikin } from './polyline.js';
 
@@ -47,9 +47,13 @@ export function otsu(data) {
   return bestT;
 }
 
-/** Fjerner sammenhengende komponenter med `value` som er mindre enn minCells. */
-function removeSmallComponents(bin, W, H, value, minCells) {
+/**
+ * Fjerner sammenhengende komponenter med `value` som er mindre enn minCells.
+ * Med nearCells > 0 beholdes de minste (ned til en tredjedel av grensen) når de ligger så nær en større strek.
+ */
+function removeSmallComponents(bin, W, H, value, minCells, nearCells = 0) {
   if (minCells <= 0) return;
+  const small = [];
   const seen = new Uint8Array(W * H);
   const stack = [];
   const comp = [];
@@ -79,8 +83,56 @@ function removeSmallComponents(bin, W, H, value, minCells) {
       }
     }
     // Bakgrunn som berører kanten er ikke et hull
-    if (comp.length < minCells && !(value === 0 && touchesBorder)) for (const c of comp) bin[c] = 1 - value;
+    if (comp.length < minCells && !(value === 0 && touchesBorder)) {
+      for (const c of comp) bin[c] = 1 - value;
+      if (nearCells > 0 && comp.length >= minCells / 3) small.push(comp.slice());
+    }
   }
+  if (!small.length) return;
+  const near = rankFilter(bin, W, H, nearCells, true);
+  for (const cells of small) if (cells.some((c) => near[c])) for (const c of cells) bin[c] = value;
+}
+
+/**
+ * Hvilke korte linjer som ligger alene. Linjer som er nærmere hverandre enn `reach`, regnes som én gruppe, og
+ * gruppen beholdes når linjene i den til sammen er lange nok til å være en del av motivet.
+ */
+function lonelyLines(lines, minLen, reach) {
+  const parent = lines.map((_, i) => i);
+  const root = (i) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  const len = lines.map((l) => edgeLen(l.pts));
+  // Punkter langs linjene i et rutenett med reach / 2 mellom punktene
+  const cells = new Map();
+  const step = reach / 2;
+  lines.forEach((l, li) => {
+    const put = (x, y) => {
+      const i = Math.floor(x / reach);
+      const j = Math.floor(y / reach);
+      for (let di = -1; di <= 1; di++)
+        for (let dj = -1; dj <= 1; dj++)
+          for (const q of cells.get(`${i + di},${j + dj}`) || []) {
+            if (Math.hypot(q[0] - x, q[1] - y) > reach) continue;
+            const a = root(q[2]);
+            const b = root(li);
+            if (a !== b) parent[a] = b;
+          }
+      const k = `${i},${j}`;
+      if (cells.has(k)) cells.get(k).push([x, y, li]);
+      else cells.set(k, [[x, y, li]]);
+    };
+    const pts = l.pts;
+    put(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      const n = Math.max(1, Math.ceil(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / step));
+      for (let k = 1; k <= n; k++) put(pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * k) / n, pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * k) / n);
+    }
+  });
+  const total = new Map();
+  lines.forEach((_, i) => total.set(root(i), (total.get(root(i)) || 0) + len[i]));
+  return lines.map((_, i) => len[i] < minLen && total.get(root(i)) < minLen * 4);
 }
 
 /** Chamfer-avstandstransform (3-4): avstand i celler fra hver strekcelle til nærmeste bakgrunn. */
@@ -330,6 +382,23 @@ function approachLine(poly, fromStart, r) {
   return { p, d: [dx / l, dy / l], idx: iFar };
 }
 
+/** Lukket kurve: start midt på det lengste rette stykket, så også hjørnet der kurven begynte, kan gjøres skarpt. */
+function startOnStraight(pl) {
+  const n = pl.length - 1;
+  if (n < 3 || Math.hypot(pl[0][0] - pl[n][0], pl[0][1] - pl[n][1]) > 1e-6) return pl;
+  let at = 0;
+  let best = 0;
+  for (let i = 0; i < n; i++) {
+    const l = Math.hypot(pl[i + 1][0] - pl[i][0], pl[i + 1][1] - pl[i][1]);
+    if (l > best) {
+      best = l;
+      at = i;
+    }
+  }
+  const mid = [(pl[at][0] + pl[at + 1][0]) / 2, (pl[at][1] + pl[at + 1][1]) / 2];
+  return [mid, ...pl.slice(at + 1, n), ...pl.slice(0, at + 1), mid.slice()];
+}
+
 /** Gjenoppretter skarpe hjørner: korte avfasinger mellom to knekker erstattes av skjæringspunktet. */
 function sharpenCorners(pl, maxChamfer, minTurnDeg) {
   if (pl.length < 4) return pl;
@@ -348,28 +417,33 @@ function sharpenCorners(pl, maxChamfer, minTurnDeg) {
   while (changed && guard++ < 3) {
     changed = false;
     for (let i = 1; i < pts.length - 2; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
-      const c = pts[i + 1];
-      const d = pts[i + 2];
-      const seg = Math.hypot(c[0] - b[0], c[1] - b[1]);
-      if (seg > maxChamfer) continue;
-      // Ekte hjørner har rette armer som er lengre enn avfasingen. På en sirkel er alle
-      // segmentene like korte, og da skal ingenting gjøres om til hjørner.
-      const armA = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const armD = Math.hypot(d[0] - c[0], d[1] - c[1]);
-      if (Math.min(armA, armD) < Math.max(seg * 1.6, maxChamfer * 0.8)) continue;
-      const t1 = turn(a, b, c);
-      const t2 = turn(b, c, d);
-      // Begge knekker samme vei, og sammen utgjør de et tydelig hjørne
-      if (Math.sign(t1) !== Math.sign(t2) || Math.abs(t1 + t2) < minTurn) continue;
-      const ip = intersectLines([
-        { p: b, d: norm([b[0] - a[0], b[1] - a[1]]) },
-        { p: c, d: norm([d[0] - c[0], d[1] - c[1]]) },
-      ]);
-      if (!ip || Math.hypot(ip[0] - b[0], ip[1] - b[1]) > maxChamfer * 2) continue;
-      pts.splice(i, 2, ip);
-      changed = true;
+      // Avfasingen kan bestå av flere korte biter, for uttynningen runder hjørnene litt
+      for (let m = 1; m <= 4 && i + m < pts.length - 1; m++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const c = pts[i + m];
+        const d = pts[i + m + 1];
+        const seg = Math.hypot(c[0] - b[0], c[1] - b[1]);
+        if (seg > maxChamfer) break;
+        // Ekte hjørner har rette armer som er lengre enn avfasingen. På en sirkel er alle
+        // segmentene like korte, og da skal ingenting gjøres om til hjørner.
+        const armA = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const armD = Math.hypot(d[0] - c[0], d[1] - c[1]);
+        if (Math.min(armA, armD) < Math.max(seg * 1.6, maxChamfer * 0.8)) continue;
+        // Alle knekkene går samme vei, og sammen utgjør de et tydelig hjørne
+        const turns = [];
+        for (let k = i; k <= i + m; k++) turns.push(turn(pts[k - 1], pts[k], pts[k + 1]));
+        const sum = turns.reduce((x, y) => x + y, 0);
+        if (turns.some((x) => Math.sign(x) !== Math.sign(sum)) || Math.abs(sum) < minTurn) continue;
+        const ip = intersectLines([
+          { p: b, d: norm([b[0] - a[0], b[1] - a[1]]) },
+          { p: c, d: norm([d[0] - c[0], d[1] - c[1]]) },
+        ]);
+        if (!ip || Math.hypot(ip[0] - b[0], ip[1] - b[1]) > maxChamfer * 2) continue;
+        pts.splice(i, m + 1, ip);
+        changed = true;
+        break;
+      }
     }
   }
   return pts;
@@ -471,7 +545,9 @@ export function traceCenterlines(grid, o) {
   for (let y = 0; y < H; y++) bin[y * W] = bin[y * W + W - 1] = 0;
 
   const cellArea = cellMm * cellMm;
-  removeSmallComponents(bin, W, H, 1, Math.round(o.minSpeckMm2 / cellArea));
+  // Nær nok til å høre til mønsteret rundt
+  const reach = Math.min(3, Math.max(1.2, o.minLengthMm * 1.2));
+  removeSmallComponents(bin, W, H, 1, Math.round(o.minSpeckMm2 / cellArea), o.keepShort ? Math.round(reach / cellMm) : 0);
   removeSmallComponents(bin, W, H, 0, Math.round(o.fillHolesMm2 / cellArea));
 
   const dist = distanceTransform(bin, W, H);
@@ -585,6 +661,7 @@ export function traceCenterlines(grid, o) {
   let lines = polys.map((pl) => {
     let pts = relaxStairs(pl.pts.map(toMm), pl.a >= 0 && pl.a === pl.b ? false : true);
     pts = simplify(pts, Math.max(o.simplifyToleranceMm, cellMm * 0.4));
+    if (o.cornerRecovery) pts = startOnStraight(pts);
     if (o.cornerRecovery) pts = sharpenCorners(pts, Math.max(cellMm * 2, halfW * cellMm * 2.2), o.cornerAngleDeg);
     pts = smoothBetweenCorners(pts, o.smoothCurves, o.cornerAngleDeg);
     return { pts, a: pl.a, b: pl.b, width: halfW * 2 * cellMm };
@@ -662,8 +739,11 @@ export function traceCenterlines(grid, o) {
 
   // --- Tykke streker
   const out = [];
-  for (const l of lines) {
-    if (l.pts.length < 2 || edgeLen(l.pts) < o.minLengthMm) continue;
+  lines = lines.filter((l) => l.pts.length >= 2);
+  // Korte streker inne i et mønster hører til motivet: da fjernes bare de som ligger alene
+  const drop = o.keepShort ? lonelyLines(lines, o.minLengthMm, reach) : lines.map((l) => edgeLen(l.pts) < o.minLengthMm);
+  for (const [li, l] of lines.entries()) {
+    if (drop[li]) continue;
     if (o.thickLines === 'fill' && l.width > o.penSpacingMm * 1.5) {
       const n = Math.floor(l.width / 2 / o.penSpacingMm);
       out.push(l.pts);

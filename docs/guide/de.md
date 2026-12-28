@@ -207,7 +207,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 
 1. Wähle den Bereich [[Foto til tegning]] und einen Algorithmus.
 2. Drücke auf das Feld unter [[Bilde]] und wähle ein Bild, oder ziehe das Bild dorthin. Das letzte Bild wird auf deinem Gerät gemerkt.
-3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen.
+3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen. Ist das Bild eine Strichzeichnung, werden nur die Striche gezeichnet, ohne Schraffur darüber. Ist das Bild ein alter, körniger Druck, wird das Korn zuerst zu Tonwerten geglättet. Einstellungen, die du gesperrt hast, werden nicht geändert.
 4. Verfeinere das Ergebnis mit den Reglern.
 5. Zoome hinein und sieh dir die Striche an, und prüfe oben die Plotzeit.
 6. Lade die SVG herunter.
@@ -243,6 +243,8 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+Ist das Bild eine Zeichnung mit Strichen auf Papier, wird es als Zeichnung gelesen: [[gen:preciseLines]] folgt der Mitte jedes Strichs, sodass es eine Linie pro Strich gibt, und [[gen:colorLayer]] füllt nur die Striche und die schwarzen Partien. Das Papier innerhalb der Figur bleibt frei. Unter [[Hva linjene følger]] wählst du selbst zwischen der Mitte der Striche, dem Umriss der Striche und den Kanten in einem Foto.
 
 ### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
 
@@ -337,6 +339,8 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 - Wähle Schraffur oder Kreuzschraffur unter [[Skravering]].
 - [[Mengde skravering]] und [[Tonekontrast]] bestimmen, wie dunkel es wird.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] und [[Bue i strøkene]] lassen die Schraffur handgezeichneter wirken. Mit dem Wert 0 wird sie gleichmäßig und mechanisch.
+
+Kurze Striche, die zu einem Muster gehören, bleiben erhalten, auch wenn sie kürzer sind als [[Min. linjelengde (mm)|short]]. Einzelne Punkte und Staub werden entfernt. Entferne das Häkchen bei [[Behold korte streker nær andre (fjern bare de løse)]], um alles zu entfernen, was kürzer als die Grenze ist.
 
 ### Kohlezeichnung im Wechsel mit dem Plotter {#kulltegning}
 
