@@ -201,7 +201,9 @@ function loadState() {
   // TSP-kunst styres nå av linjeavstanden (Urtica 25. des.: «for groft»). Det gamle antallet punkter
   // brukes bare når et lagret oppsett eller en delt lenke hentes fram igjen.
   for (const p of [base.paramsByGenerator.tspArt, ...(base.stack || []).filter((e) => e.generatorId === 'tspArt').map((e) => e.params)]) {
-    if (p) delete p.pointCount;
+    if (!p) continue;
+    delete p.pointCount;
+    Object.assign(p, getGenerator('tspArt').upgradeParams(p)); // linjen ble delt i biter som standard (28. des.)
   }
   // Korssting fikk farger og avstand (Urtica 26. des.): de gamle målene brukes bare i lagrede oppsett og lenker
   for (const p of [base.paramsByGenerator.crossStitch, ...(base.stack || []).filter((e) => e.generatorId === 'crossStitch').map((e) => e.params)]) {

@@ -104,3 +104,69 @@ test('gamle oppsett med antall punkter beholder antallet, og forslaget setter fi
   assert.equal(s.params.densityMode, 'spacing');
   assert.ok(s.params.lineSpacingMm >= 0.45 && s.params.lineSpacingMm <= 0.8);
 });
+
+/** Mørke felt på hvitt: en U med to lange armer, og en løs firkant et stykke unna. */
+function makeParts(W = 200, H = 140) {
+  const data = new Uint8ClampedArray(W * H * 4);
+  const dark = (x, y) => (x > 20 && x < 100 && y > 90 && y < 120) || (((x > 20 && x < 40) || (x > 80 && x < 100)) && y > 20 && y < 120) || (x > 130 && x < 175 && y > 40 && y < 90);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = dark(x, y) ? 40 : 255;
+    data.set([v, v, v, 255], (y * W + x) * 4);
+  }
+  return { id: 'parts', data, width: W, height: H };
+}
+const all = (params = {}, globals = {}) => {
+  const r = runPipeline({ generator: gen, params: { ...defaultParams(gen), lineSpacingMm: 1, ...params }, globals: { ...defaultGlobals(), paperFormat: 'A5', orientation: 'landscape', seed: 5, ...globals }, inputs: { image: makeParts() } });
+  return { b: r.paper.boundsMm, lines: r.layers.flatMap((l) => l.polylines) };
+};
+/** Hvor mange steder strekene krysser hverandre på ordentlig (samme strek fram og tilbake teller ikke). */
+function crossingsIn(lines) {
+  const seg = lines.flatMap((pl) => pl.slice(1).map((q, i) => [pl[i], q]));
+  const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  let n = 0;
+  for (let i = 0; i < seg.length; i++) for (let j = i + 2; j < seg.length; j++) {
+    const [a, b] = seg[i], [c, d] = seg[j];
+    if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) || Math.max(c[0], d[0]) < Math.min(a[0], b[0]) || Math.max(a[1], b[1]) < Math.min(c[1], d[1]) || Math.max(c[1], d[1]) < Math.min(a[1], b[1])) continue;
+    if (s(a, b, c) * s(a, b, d) < -1e-9 && s(c, d, a) * s(c, d, b) < -1e-9) n++;
+  }
+  return n;
+}
+
+test('TSP-kunst er én hel linje fra start, også når motivet har hvite partier og løse deler (Urtica 28. des.)', () => {
+  assert.equal(defaultParams(gen).lineMode, 'one');
+  for (const smoothing of [0, 2, 10]) {
+    const { lines } = all({ smoothing });
+    assert.equal(lines.length, 1, `utjevning ${smoothing}`);
+    assert.equal(crossingsIn(lines), 0, `utjevning ${smoothing}: ingen kryssinger`);
+  }
+  assert.equal(all({ closedLoop: true }).lines.length, 1);
+  assert.equal(all({ lineMode: 'several', lineCount: 3 }).lines.length, 3);
+  assert.ok(all({ lineMode: 'lift' }).lines.length >= 2, 'den løse firkanten får sin egen linje');
+  // Lagret eller delt med den gamle standarden: også én linje
+  assert.equal(gen.upgradeParams({ lineMode: 'avoid-background' }).lineMode, 'one');
+  assert.equal(all({ lineMode: 'avoid-background' }).lines.length, 1);
+});
+
+test('linjen går rundt det hvite mellom armene, ikke tvers over', () => {
+  const { b, lines } = all();
+  const at = (x, y) => [((x - b.x) / b.w) * 200, ((y - b.y) / b.h) * 140];
+  let over = 0;
+  for (const pl of lines) for (let i = 1; i < pl.length; i++) {
+    const [x0, y0] = at(...pl[i - 1]), [x1, y1] = at(...pl[i]);
+    for (let k = 0; k <= 20; k++) {
+      const x = x0 + ((x1 - x0) * k) / 20, y = y0 + ((y1 - y0) * k) / 20;
+      if (x > 45 && x < 75 && y > 10 && y < 84) { over++; break; }
+    }
+  }
+  assert.equal(over, 0);
+});
+
+test('«Form» bøyer linjen langs kanten i stedet for å klippe den i biter', () => {
+  const { lines } = all({}, { shapeType: 'circle', shapeOutline: 'none' });
+  assert.equal(lines.length, 1);
+});
+
+test('utjevningen synes hele veien: linjen blir stadig kortere og roligere', () => {
+  const mm = [0, 1, 2, 4, 7, 10].map((smoothing) => all({ smoothing }).lines[0].reduce((a, p, i, l) => a + (i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), 0));
+  for (let i = 1; i < mm.length; i++) assert.ok(mm[i] < mm[i - 1] * 0.97, mm.map(Math.round).join(' '));
+});
