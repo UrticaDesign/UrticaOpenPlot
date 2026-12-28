@@ -37,7 +37,6 @@ test('det latinske navnet gjør ikke filnavnet lengre', () => {
 // språk står med det latinske navnet, og bare de som er ført opp her. Finn ikke på et navn for å få testen grønn:
 // se etter i de nasjonale artslistene (DATA_CREDITS, «Navn på arter»).
 const LATIN_ONLY = {
-  'gills.agaric': ['en'], // slekten heter det samme på engelsk
   'lichen.rings': ['da', 'de'],
   'seaUrchins.pencil': ['da'],
   'seaUrchins.diadema': ['nb', 'da', 'sv'],
@@ -72,7 +71,7 @@ test('hver art har et navn på alle fem språk, eller står med latin der det er
     assert.ok(known.has(label) || known.has(splitLatin(label)?.text), `${where} mangler i språkfilene`);
     for (const l of LANGS) {
       const text = t(label, l);
-      const latinOnly = text.startsWith(latin);
+      const latinOnly = latin.includes(' ') && text.startsWith(latin); // en slekt kan hete det samme i dagligtale (python)
       assert.equal(latinOnly, (LATIN_ONLY[where] || []).includes(l), `${l} ${where}: ${text}`);
       if (!latinOnly) assert.match(text.split(` (${latin})`)[0], /^\p{L}.*\p{L}$/u, `${l} ${where}: ${text}`);
     }
