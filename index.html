@@ -599,6 +599,7 @@
       <div id="layer-legend"></div>
       <div id="phone-bar" class="phone-bar">
         <span id="phone-zoom" class="phone-zoom"></span>
+        <span id="phone-lang" class="phone-lang"></span>
         <button id="btn-phone-done" type="button" class="done" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
         <button id="btn-phone-layers" type="button" aria-expanded="false" title="Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen." hidden>Lag</button>
         <button id="btn-phone-tools" type="button" aria-expanded="false" title="Vis alle verktøyene for tegningen">🛠 Verktøy</button>
@@ -613,7 +614,7 @@
     </main>
 
     <dialog id="check-dialog" class="check-dialog" aria-labelledby="check-dialog-title">
-      <h2 id="check-dialog-title">Kontroll før nedlasting</h2>
+      <div class="check-head"><h2 id="check-dialog-title">Kontroll før nedlasting</h2></div>
       <p id="check-verdict" class="check-verdict"></p>
       <ul id="check-list" class="check-list"></ul>
       <details class="explain"><summary>Hva kontrollen ser etter</summary><p class="muted">Linjer utenfor arket og i margen, steder der pennen hakker eller går mange ganger over samme flekk, svært korte streker, og om tiden og antall penneløft går over grensene dine. Grensene stilles i panelet, under «Plotting og eksport». Rødt er bare for det som kan skade papiret eller plotteren. Tegningen endres først når du trykker på en av knappene, og alt kan angres. Kontrollen er et anslag: et prøveplott sier alltid mest.</p></details>
@@ -624,7 +625,7 @@
     </dialog>
 
     <dialog id="fix-dialog" class="check-dialog" aria-labelledby="fix-title">
-      <h2 id="fix-title"></h2>
+      <div class="check-head"><h2 id="fix-title"></h2></div>
       <p id="fix-result" class="check-verdict" role="status"></p>
       <div class="fix-views">
         <figure><canvas id="fix-before"></canvas><figcaption>Før</figcaption></figure>
