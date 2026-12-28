@@ -48,7 +48,7 @@ body {
 }
 
 .brand { font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
-.brand span { color: var(--accent); margin-left: 0.3em; }
+.brand span { color: var(--accent); }
 
 .stats {
   display: flex;
@@ -313,6 +313,8 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 #stage-tools #btn-zoom-lock.hint { outline: 3px solid var(--head-blue); outline-offset: 1px; }
 #stage-tools .image-tools { display: none; }
 #stage-tools.has-image .image-tools { display: flex; }
+#stage-tools .cut-tools { display: none; }
+#stage-tools.has-image.has-cut .cut-tools { display: flex; }
 #stage-tools .brush-tools { display: none; }
 #stage-tools .tone-tools { display: none; }
 #stage-tools.has-image[data-tool^='tone-'] .tone-tools { display: flex; }
@@ -1200,7 +1202,10 @@ body.stacked.stage-l { --stage-h: calc(75svh - var(--top-h)); }
 
 body.compact #topbar { position: relative; z-index: 30; flex-wrap: nowrap; gap: 6px; padding: 5px 8px; }
 body.compact #topbar .brand { flex: 1 1 0; min-width: 0; flex-wrap: wrap; height: 32px; overflow: hidden; align-content: flex-start; line-height: 32px; } /* logoen går ut på en skjult linje når den ikke får plass */
-body.stacked #topbar .brand::before { content: ''; width: 1px; height: 32px; } /* er det ikke plass til hele «Urtica», går det ut på den skjulte linjen */
+/* stående mobil: hele navnet står over to linjer, «Urtica» og «OpenPlot», og logoen går ut på en skjult tredje linje */
+body.stacked #topbar .brand { container: brand / inline-size; font-size: 12px; letter-spacing: 0; line-height: 16px; }
+body.stacked #topbar .brand span { flex: 0 0 100%; }
+@container brand (max-width: 54px) { body.stacked #topbar .brand::before { content: ''; flex: 0 0 100%; height: 32px; } } /* er det ikke plass til hele navnet, skjules det, så det ikke blir kuttet */
 body.stacked #topbar { position: sticky; top: 0; height: var(--top-h); }
 body.compact .brand-logo { height: 32px; margin: 0 0 0 10px; }
 body.compact #topbar button { min-height: 38px; padding: 6px 11px; }
@@ -1262,6 +1267,7 @@ body.compact:not(.sheet-tools) #stage-tools[data-tool='knot'] .knot-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='threads'] .thread-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='light'] .light-tools,
 body.compact:not(.sheet-tools) #stage-tools:is([data-tool='pith'], [data-tool='bark']) .wood-tools,
+body.compact:not(.sheet-tools) #stage-tools.has-image.has-cut[data-tool='view'] .cut-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-coal[data-tool='view'] .coal-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-fill-layer[data-tool='view'] .fill-layer-tools { display: flex; }
 body.compact #fill-layer-name { flex: 1; max-width: none; }

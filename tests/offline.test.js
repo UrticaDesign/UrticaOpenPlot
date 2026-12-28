@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { inflateRaw } from '../tools/offline-unpack.js';
 
-const file = fileURLToPath(new URL('../offline/urtica-openplot.html', import.meta.url));
+const file = fileURLToPath(new URL('../offline/UrticaOpenPlot.html', import.meta.url));
 let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* ikke installert */ }
 

@@ -41,7 +41,7 @@ import { brushStore, paperStore } from './core/keyProfiles.js';
 import { SHAPE_LABELS } from './core/shapes.js';
 import { imageColors } from './core/imageColors.js';
 import { PROFILE_KEYS, listProfiles, getProfile, saveProfile, deleteProfile, makeProfile, parseProfileText, analyzeDrawing, evaluateProfile } from './core/penProfile.js';
-import { listPresets, getPreset, savePreset, deletePreset, makePreset, parsePresetText } from './core/presetManager.js';
+import { listPresets, getPreset, savePreset, deletePreset, makePreset, parsePresetText, allPresetsText, parseAllPresets, freeName } from './core/presetManager.js';
 import { compactPreset, expandPreset, encodeCode, decodeCode, chunkCode } from './core/shareCode.js';
 import { createPhotoDialog } from './core/photoDialog.js';
 import { TEXT_DEMOS, textDemo } from './core/textDemo.js';
@@ -1791,7 +1791,7 @@ async function handleMapFiles(files) {
     }
     // Ligger filen inne i det valgte faste området (for eksempel verneområder), beholdes området
     // med høydedataene, og filen legges oppå. Ellers flyttes kartet til filen.
-    // Har filen en kartramme fra Urtica OpenPlot, havner kartet på nøyaktig samme sted som før.
+    // Har filen en kartramme fra UrticaOpenPlot, havner kartet på nøyaktig samme sted som før.
     const pre = getMapPreset(state.globals.mapPreset);
     const inside = nearLive || (!f.frame && pre && haversineM(pre.lat, pre.lon, f.lat, f.lon) / 1000 < pre.radiusKm * 1.5);
     if (!inside) {
@@ -2356,20 +2356,26 @@ function buildControl(def, getValue, onChange) {
     paint(value);
   } else if (def.type === 'select') {
     input = document.createElement('select');
-    for (const opt of def.options) {
+    const choice = (opt) => {
       const o = document.createElement('option');
       o.value = String(opt);
       o.textContent = def.labels?.[opt] ?? String(opt);
       input.append(o);
-    }
-    input.value = String(value);
+    };
+    def.options.forEach(choice);
+    // Et valg som er tatt ut av menyen, vises bare når et eldre oppsett bruker det
+    const show = (v) => {
+      if (def.legacy?.includes(v) && ![...input.options].some((o) => o.value === String(v))) choice(v);
+      input.value = String(v);
+    };
+    show(value);
     input.addEventListener('change', () => {
       const raw = input.value;
       const v = typeof def.options[0] === 'number' ? parseFloat(raw) : raw;
       onChange(v);
     });
     wrap.append(title, input);
-    wrap._set = (v) => (input.value = String(v));
+    wrap._set = show;
   } else if (def.type === 'text') {
     if (def.singleLine) {
       input = document.createElement('input');
@@ -5349,7 +5355,7 @@ const INSTALL_HOW = {
   chrome: 'Trykk installasjonsikonet til høyre i adressefeltet, eller menyen ⋮ › «Cast, lagre og del» › «Installer siden som app».',
   edge: 'Trykk installasjonsikonet i adressefeltet, eller menyen … › «Apper» › «Installer dette nettstedet som en app».',
   'safari-mac': 'Velg menyen Arkiv › «Legg til i Dock» (macOS 14 Sonoma og nyere).',
-  'firefox-win': 'Trykk knappen «Legg til fane på oppgavelinjen» til høyre i adressefeltet. Appen får Urtica OpenPlot-ikonet på oppgavelinjen og i Start-menyen. Vises ikke knappen, oppdater Firefox.',
+  'firefox-win': 'Trykk knappen «Legg til fane på oppgavelinjen» til høyre i adressefeltet. Appen får UrticaOpenPlot-ikonet på oppgavelinjen og i Start-menyen. Vises ikke knappen, oppdater Firefox.',
   'firefox-other': 'Firefox på Mac og Linux kan ikke installere nett-apper. Last ned zip-filen under, som gir eget ikon, eller bruk Chrome, Edge eller Safari.',
   other: 'Se etter et installasjonsikon i adressefeltet eller i menyen. Finnes det ikke, last ned zip-filen under, som gir eget ikon.',
 };
@@ -5456,7 +5462,7 @@ function bindGuide() {
         if (location.protocol === 'file:') throw new Error('file');
         const res = await fetch(rel);
         if (!res.ok) throw new Error(String(res.status));
-        await saveFile(`urtica-openplot-${file}`, await res.blob(), 'application/pdf');
+        await saveFile(`UrticaOpenPlot-${file}`, await res.blob(), 'application/pdf');
         if (status) status.textContent = tr('Veiledningen er lastet ned.');
       } catch {
         // Offline-filen på egen datamaskin: PDF-ene ligger i mappen «veiledning» i zip-filen, ellers hentes de fra nettadressen
@@ -5471,7 +5477,7 @@ function bindGuide() {
   }
   markGuideLang();
   showInstallHere();
-  // Ikonfilene, til å gi en snarvei på skrivebordet Urtica OpenPlot-ikonet
+  // Ikonfilene, til å gi en snarvei på skrivebordet UrticaOpenPlot-ikonet
   const iconStatus = document.getElementById('icon-status');
   for (const b of document.querySelectorAll('[data-iconfile]')) {
     b.addEventListener('click', async () => {
@@ -5507,7 +5513,7 @@ function bindInstall() {
     const choice = await installPrompt.userChoice.catch(() => null);
     installPrompt = null;
     if (btn) btn.hidden = true;
-    if (choice?.outcome === 'accepted') setInstallStatus('Appen installeres. Se etter ikonet Urtica OpenPlot.');
+    if (choice?.outcome === 'accepted') setInstallStatus('Appen installeres. Se etter ikonet UrticaOpenPlot.');
   };
   top?.addEventListener('click', ask);
   btn?.addEventListener('click', ask);
@@ -5633,12 +5639,12 @@ function showUpdateToast(kind = 'web', built = '') {
   go.type = 'button';
   go.className = 'primary';
   if (kind === 'offline') {
-    txt.textContent = tr('En nyere utgave av Urtica OpenPlot finnes på nett. Last ned offline-versjonen på nytt for å få den.');
+    txt.textContent = tr('En nyere utgave av UrticaOpenPlot finnes på nett. Last ned offline-versjonen på nytt for å få den.');
     go.textContent = tr('Åpne nettsiden');
     go.addEventListener('click', () => window.open(PUBLIC_URL, '_blank', 'noopener'));
     if (built) txt.title = formatBuilt(built);
   } else {
-    txt.textContent = tr('En ny utgave av Urtica OpenPlot er klar. Innstillingene dine beholdes.');
+    txt.textContent = tr('En ny utgave av UrticaOpenPlot er klar. Innstillingene dine beholdes.');
     go.textContent = tr('Last inn på nytt');
     go.addEventListener('click', () => location.reload());
   }
@@ -6329,7 +6335,7 @@ function showFocusCross(def, v, all) {
 function exportMeta() {
   const g = state.globals;
   // Personvern: uten metadata får filen bare tittel og appnavn (ingen steder, tekster eller innstillinger).
-  if (g.exportMetadata === false) return { title: 'penplotter', app: 'penplotter-generator' };
+  if (g.exportMetadata === false) return { title: 'UrticaOpenPlot', app: 'UrticaOpenPlot' };
   return {
     title: `${state.generatorId} ${g.paperFormat} seed ${g.seed}`,
     generator: state.generatorId,
@@ -6338,7 +6344,7 @@ function exportMeta() {
     stack: state.stack.length > 1 ? state.stack.map((e) => ({ generatorId: e.generatorId, params: e.params, enabled: e.enabled !== false, shapeArea: e.shapeArea, color: e.color, hand: e.hand, haloMm: haloOf(e.haloMm) || undefined })) : undefined,
     globals: g,
     created: new Date().toISOString(),
-    app: 'penplotter-generator',
+    app: 'UrticaOpenPlot',
   };
 }
 
@@ -7315,7 +7321,7 @@ function buildFontPanel() {
   document.getElementById('btn-hand-close').addEventListener('click', () => (document.getElementById('hand-modal').hidden = true));
   document.getElementById('btn-hand-export').addEventListener('click', () => {
     const { rev, ...data } = handFont;
-    saveFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'urtica-openplot-haandskrift.json');
+    saveFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'UrticaOpenPlot-haandskrift.json');
   });
   document.getElementById('hand-import').addEventListener('change', async (e) => {
     const f = e.target.files[0];
@@ -7334,7 +7340,7 @@ function buildFontPanel() {
       handFont = { name: String(data.name || 'Min håndskrift').slice(0, 60), kind: 'strokes', glyphs, rev: handFont.rev };
       saveHandFont();
     } catch {
-      document.getElementById('hand-status').textContent = 'Filen ser ikke ut som en håndskrift fra Urtica OpenPlot.';
+      document.getElementById('hand-status').textContent = 'Filen ser ikke ut som en håndskrift fra UrticaOpenPlot.';
     }
   });
   buildHandPad();
@@ -7721,7 +7727,7 @@ async function downloadPDF() {
     paper: result.paper,
     penWidthMm: g.penWidthMm,
     title: `${tr(gen.meta.name)} – seed ${g.seed}`,
-    subtitle: `${tr('Laget med Urtica OpenPlot.')} ${tr('Side 2 er vektortegningen.')} ${new Date().toLocaleString(LANG_LOCALES[getLang()])}`,
+    subtitle: `${tr('Laget med UrticaOpenPlot.')} ${tr('Side 2 er vektortegningen.')} ${new Date().toLocaleString(LANG_LOCALES[getLang()])}`,
     sections,
     image,
     coverLabel: tr('PDF med innstillinger'),
@@ -7879,7 +7885,7 @@ function bindShareDialog() {
   document.getElementById('btn-share-file').addEventListener('click', () => document.getElementById('btn-preset-export').click());
   document.getElementById('btn-share-send').addEventListener('click', async () => {
     try {
-      await navigator.share({ title: 'Urtica OpenPlot', url: share.link });
+      await navigator.share({ title: 'UrticaOpenPlot', url: share.link });
       shareStatus('Lenken er delt.');
     } catch (err) {
       if (err?.name !== 'AbortError') shareStatus('Delemenyen kunne ikke åpnes. Bruk «Kopier lenken».');
@@ -8522,13 +8528,31 @@ function bindPresetControls() {
     const data = JSON.stringify({ ...currentPreset(), name }, null, 2);
     saveFile(`${name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([data], { type: 'application/json' }), 'application/json');
   });
+  document.getElementById('btn-preset-export-all').addEventListener('click', () => {
+    if (!listPresets().length) return presetStatus('Ingen lagrede oppsett å eksportere.');
+    saveFile('UrticaOpenPlot-oppsett.json', new Blob([allPresetsText()], { type: 'application/json' }), 'application/json');
+  });
   const imp = document.getElementById('preset-import');
   imp.addEventListener('change', async () => {
     const file = imp.files[0];
     imp.value = '';
     if (!file) return;
     try {
-      const read = parsePresetText(await file.text());
+      const text = await file.text();
+      const all = parseAllPresets(text);
+      if (all) {
+        const taken = new Set(listPresets());
+        let count = 0;
+        for (const { name, preset, thumb } of all) {
+          const free = freeName(name, taken);
+          if (!savePreset(free, { ...cleanSetup(preset, getGenerator), thumb })) break;
+          taken.add(free);
+          count++;
+        }
+        refreshPresetList();
+        return presetStatus(count === all.length ? `Importerte ${count} oppsett.` : `Det ble fullt i nettleseren. Importerte ${count} av ${all.length} oppsett.`);
+      }
+      const read = parsePresetText(text);
       const preset = cleanSetup(read, getGenerator);
       const name = String(read.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 120);
       savePreset(name, preset);
@@ -9946,7 +9970,7 @@ function resetEraser() {
   eraser.canvas = document.createElement('canvas');
   eraser.canvas.width = currentImage.width;
   eraser.canvas.height = currentImage.height;
-  eraser.last = { mask: packMask(eraser.mask.data), cut: null, prev: null };
+  eraser.last = { mask: packMask(eraser.mask.data), cut: null, keep: cut.keep, prev: null };
   eraser.version++;
   eraser.cache = null;
   updateEraserButtons();
@@ -10181,7 +10205,7 @@ function lineEraseClear() {
  * «✂ Fjern bakgrunn» (Urtica 27. des.): motivet finnes av seg selv, og alt rundt viskes bort med viskelærets maske.
  * cut.added er pikslene knappen selv visket bort, så et nytt trykk gir akkurat dem tilbake.
  */
-const cut = { added: null };
+const cut = { added: null, keep: 0.5 }; // keep: «Behold lyse partier», 0–1
 function cutBackgroundOn() {
   if (!cut.added || !eraser.mask || cut.added.length !== eraser.mask.data.length) return false;
   const m = eraser.mask.data;
@@ -10189,18 +10213,49 @@ function cutBackgroundOn() {
   cut.added = null; // angret eller nullstilt
   return false;
 }
+function backgroundToCut() {
+  const found = findBackground(currentImage, cut.keep);
+  if (found.ok) return found.data;
+  flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
+  return null;
+}
+function showCutKeep(value = cut.keep) {
+  const el = document.getElementById('cut-keep');
+  const percent = Math.round(value * 100);
+  el.value = percent;
+  el.style.setProperty('--fill', `${percent}%`);
+  document.getElementById('cut-keep-out').textContent = `${percent} %`;
+}
+/** «Behold lyse partier»: bare det som blir annerledes, endres, så det som er rettet for hånd, står. */
+function changeCutKeep(keep) {
+  cut.keep = keep;
+  if (!currentImage || !eraser.mask || !cutBackgroundOn()) return;
+  const next = backgroundToCut();
+  if (!next) return;
+  const m = eraser.mask.data;
+  const was = cut.added;
+  const added = was.slice();
+  for (let i = 0; i < m.length; i++) {
+    if (was[i] && !next[i]) m[i] = added[i] = 0;
+    else if (!was[i] && next[i] && !m[i]) m[i] = added[i] = 1;
+  }
+  cut.added = added;
+  recount(eraser.mask);
+  rebuildEraserCanvas();
+  eraser.version++;
+  keepEraserStroke();
+  requestRedraw();
+  scheduleRecompute();
+  saveState();
+}
 function toggleCutBackground() {
   if (!currentImage || !eraser.mask) return;
   const m = eraser.mask.data;
   const wasOn = cutBackgroundOn();
   let added = null;
   if (!wasOn) {
-    const found = findBackground(currentImage);
-    if (!found.ok) {
-      flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
-      return;
-    }
-    added = found.data;
+    added = backgroundToCut();
+    if (!added) return;
     for (let i = 0; i < m.length; i++) if (m[i]) added[i] = 0;
   }
   if (wasOn) {
@@ -10222,13 +10277,15 @@ function toggleCutBackground() {
 
 /** Masken er endret: tas vare på, så den kan angres både her og øverst. */
 function keepEraserStroke() {
-  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added });
+  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added, keep: cut.keep });
   updateEraserButtons();
   updateHistoryButtons();
 }
 function showEraserStroke(stroke) {
   eraser.last = stroke;
   cut.added = stroke.cut;
+  cut.keep = stroke.keep;
+  showCutKeep();
   unpackMask(stroke.mask, eraser.mask.data);
   recount(eraser.mask);
   rebuildEraserCanvas();
@@ -10291,6 +10348,7 @@ function updateEraserButtons() {
     const on = cutBackgroundOn();
     cutBtn.setAttribute('aria-pressed', String(on));
     cutBtn.classList.toggle('on', on);
+    document.getElementById('stage-tools').classList.toggle('has-cut', on);
   }
   const u = document.getElementById('btn-erase-undo');
   const c = document.getElementById('btn-erase-clear');
@@ -11354,6 +11412,10 @@ function bindStageTools() {
   }
   document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
   document.getElementById('btn-cut-background')?.addEventListener('click', toggleCutBackground);
+  const keep = document.getElementById('cut-keep');
+  showCutKeep();
+  keep.addEventListener('input', () => showCutKeep(keep.value / 100));
+  keep.addEventListener('change', () => changeCutKeep(keep.value / 100));
   // Når designet er ferdig (Urtica 27. des.): én lang linje av alt som berører hverandre, og én farge
   document.getElementById('btn-one-line')?.addEventListener('click', () => {
     const on = oneLineOn(state.globals);

@@ -1,12 +1,12 @@
 # Bruksanvisning
 
-Urtica OpenPlot gör teckningar som en pennplotter kan rita. Du väljer en algoritm, justerar den tills du gillar resultatet och laddar ner en fil i rätt storlek. Allt sker i din webbläsare.
+UrticaOpenPlot gör teckningar som en pennplotter kan rita. Du väljer en algoritm, justerar den tills du gillar resultatet och laddar ner en fil i rätt storlek. Allt sker i din webbläsare.
 
 Om du är ny kan du läsa kapitel 1 och göra den första teckningen. Resten av kapitlen kan du läsa när du behöver dem. Namn på knappar och inställningar står med **fet stil** och är desamma som i programmet.
 
 ## Gör din första teckning {#start}
 
-1. Öppna [urticadesign.github.io/Urtica_OpenPlot](https://urticadesign.github.io/Urtica_OpenPlot/).
+1. Öppna [urticadesign.github.io/UrticaOpenPlot](https://urticadesign.github.io/UrticaOpenPlot/).
 2. Välj språk i menyn 🌐 högst upp.
 3. Första gången frågar programmet vad du vill rita. Tryck på ett område, till exempel [[Geometriske mønstre]], och sedan på en bild. Senare kommer du dit med den gröna knappen [[Velg hva du vil tegne]]. [[gen:mathCurves]] är en bra början.
 4. Tryck på [[🎲 Tilfeldig design]] några gånger tills du ser något du gillar.
@@ -179,7 +179,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:shibori]]:** Välj [[Måte]]: vikt, lindat runt en stång, bundet eller sytt. [[Størrelse på mønsteret (mm)]] är bredden på vecken eller avståndet mellan ringarna, och [[Hvor langt fargen trekker inn (%)]] bestämmer hur mycket som blir vitt. Vid vikning kan tyget klämmas med en kloss under [[Klemt med]], och [[Tegn brettene]] visar var det ska vikas. Under [[Mønsteret kommer fra]] kan mönstret läsas från ett foto av färgat tyg, eller ett eget foto styra var färgen kommer in.
 - **[[gen:inkBlot]]:** Välj [[Slags klatt]], till exempel droppe, rinnande bläck eller vikt papper. [[Fyll i klatten]] kan följa bläckets djup, med flest streck där det är mörkt. [[Ringer rundt klatten]] och [[Mønster i bakgrunnen]] gör resten av bilden, även runt en helt vit plump. Under [[Klatten kommer fra]] läses en egen form från Krita, Procreate, papper eller foto, och [[Grense mellom blekk og papir]] bestämmer hur mycket som tas med. [[Bruk klatten som form for et annet mønster]] gör plumpen till ram för vad som helst annat.
 - **[[gen:feathers]]:** Välj [[Art]], från nötskrika och kattuggla till påfågel och Microraptor. [[Tegnemåte]] väljer mellan en naturtrogen fjäder, med fanet i små tofsar och mjukt dun, och en enkel med hel kontur. [[Plassering]] lägger flera fjädrar på rad, i solfjäder, i krans eller utspridda. [[Slitasje og glipper i fanen (%)]] gör fjädern mer använd. Under [[Slags fantasi]] kan ändarna rulla sig till spiraler, eller fanet få påfågelögon.
-- **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. Triceratops, Stegosaurus, Archaeopteryx, lodjur och tjäder är spårade streck för streck från gamla planscher. Under [[Tegnemåte for skjelettet]] kan de tre första också byggas upp, och då fungerar valen för ställning, spridning och fantasi. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar. [[Avtrykk av fjærene]] visar urfågeln Archaeopteryx som i det kända fossilet från Berlin, med utbredda vingar och fjädrar längs stjärten.
+- **[[gen:skeletons]]:** Välj [[Art]], och hela skelettet eller en del under [[Vis]]. Alla arter är spårade streck för streck från gamla planscher: åtta dinosaurier, urfågeln Archaeopteryx, en fisködla, klippduva, katt, glasögonorm, Draco volans och två fiskar. [[Detaljnivå]] bestämmer om bara kanterna är med, eller även skuggstrecken och de kortaste strecken. [[Ytterkanten av skjelettet]] kan ritas som en sammanhängande linje. Välj olika arter på samma ark för ett ark med skallar. Skuggan är strecken från planschen, men under [[Skyggen på knoklene]] kan den också följa ljuset, som flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan skelettet läggas i en stenplatta, som ett fynd. [[Avtrykk av fjærene]] visar Archaeopteryx som i det kända fossilet från Berlin, med utbredda vingar och fjädrar längs stjärten. Ritningar som sparats med de äldre, uppbyggda skeletten öppnas som förut.
 - **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Från början är skalet utan taggar. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
 - **[[gen:wings]]:** Välj [[Art]], och under [[Vis]] om du vill ha hela djuret eller bara en vinge. De stora ribborna är fasta för arten, medan de små cellerna blir nya för varje [[Variant av vingene]], som de är i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gör nätet finare eller grövre.
 - **[[gen:coats]]:** Välj [[Dyr]]. Mönstret ritas med små hår som följer pälsen, eller som kontur under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] styr fläckarna och ränderna, och [[Avstand mellom hårene (mm)]] hur tätt det blir. Många hår tar lång tid att plotta.
@@ -211,7 +211,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 
 1. Välj området [[Foto til tegning]] och en algoritm.
 2. Tryck på fältet under [[Bilde]] och välj en bild, eller dra dit bilden. Den senaste bilden sparas på din enhet.
-3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Inställningar som du har låst ändras inte.
+3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Är motivet nästan lika ljust som papperet tas ribbor, veck och konturer fram med [[Lokal kontrast]]. Inställningar som du har låst ändras inte.
 4. Finjustera med reglagen.
 5. Zooma in och titta på strecken, och kontrollera plottiden högst upp.
 6. Ladda ner SVG.
@@ -287,6 +287,7 @@ Bilden blir till kors som i broderi, med ett lager per färg. Varje färg kan ha
 - **Beskär** till motivet så att det fyller arket.
 - **Bakgrund:** [[Fjern bakgrunn (papirtone, skygger)]] hjälper när bakgrunden är ljus och jämn.
 - **Ton:** Mörka områden får många streck. Är teckningen för mörk, öka [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. Är den för blek, öka [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Detaljer:** [[Lokal kontrast]] tar fram veck, ribbor och konturer i ljusa och mörka delar. Använd den när ljusa delar av motivet försvinner eller när mörka delar blir en jämn yta.
 - **Kontroll:** Knappen [[🖼 Vis bildet]] vid teckningen slår på och av fotot bakom strecken. Det gör även [[Vis bildet under (kun skjerm)]] i inställningarna. Teckningen ändras inte, och fotot kommer inte med i SVG-filen.
 - **Invertering** ger vita streck på svart papper. Använd då en vit gelpenna eller någon annan täckande penna.
 - **Ta bort:** [[✕ Fjern bildet]] tar bort bilden från arket och från lagringen på enheten. Din bildfil rörs inte.
@@ -324,7 +325,7 @@ Under bilderna visas ett utsnitt i full storlek, före och efter. Tryck på foto
 
 Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gjenopprett]] målar tillbaka det. [[⤡ Krymp til det som er igjen]] beskär bilden till motivet. Tryck på [[✓ Ferdig]] när du är klar. Teckningen beräknas på nytt från den suddade bilden.
 
-[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
+[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Har något ljust i motivet försvunnit drar du [[Behold lyse partier]] åt höger. Är för mycket av bakgrunden kvar drar du åt vänster. Bilden stannar på enheten.
 
 Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
@@ -454,7 +455,7 @@ De färdiga områdena har redan gatudata. För andra platser, när [[Hent kartda
 1. Gå till [openstreetmap.org](https://www.openstreetmap.org/) och hitta platsen.
 2. Välj export i menyn högst upp, och välj området manuellt om det behövs.
 3. Ladda ner filen `map.osm`. Är området för stort (över 50 000 punkter), välj ett mindre eller använd [overpass-turbo.eu](https://overpass-turbo.eu/).
-4. Välj det färdiga område som täcker platsen i Urtica OpenPlot, så får du höjddata också.
+4. Välj det färdiga område som täcker platsen i UrticaOpenPlot, så får du höjddata också.
 5. Tryck på [[Last opp kartfil (QGIS, GPX, OSM)]] och välj filen.
 
 I overpass-turbo klistrar du in den här frågan, kör den och exporterar resultatet som GeoJSON eller rå OSM-data. Ta bort raden med `building` om området är större än några kilometer.
@@ -488,7 +489,7 @@ Välj [[gen:mapFromImage]] och ladda upp bilden under [[Bilde]]. Varje färg bli
 
 ### Egna data och QGIS {#qgis}
 
-Kartor och egna data kan gå åt båda hållen mellan QGIS och Urtica OpenPlot.
+Kartor och egna data kan gå åt båda hållen mellan QGIS och UrticaOpenPlot.
 
 **Från QGIS**
 
@@ -819,7 +820,7 @@ Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit nä
 | Tangent | Knapp | Använd den till |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plottning från Inkscape. Rätt mått i millimeter och ett lager per penna. |
-| 2 | [[PDF med innstillinger]] | Arkiv. Framsidan har namnet Urtica OpenPlot, logotypen och ”PDF” på ett orange fält, så filen är lätt att hitta bland de små bilderna i mappen. Teckningen finns på sidan 2, och sedan kommer alla inställningar och en inställningskod. |
+| 2 | [[PDF med innstillinger]] | Arkiv. Framsidan har namnet UrticaOpenPlot, logotypen och ”PDF” på ett orange fält, så filen är lätt att hitta bland de små bilderna i mappen. Teckningen finns på sidan 2, och sedan kommer alla inställningar och en inställningskod. |
 | 3 | [[PNG]] | Att visa upp eller dela. |
 
 [[Mer ▾]] har fler format: PDF med bara teckningen, en SVG per lager, G-code, HPGL, DXF och flera filer samlade i en zip. Inställningarna för dem finns under [[Eksport til andre formater]].
@@ -845,7 +846,7 @@ Stegen passar också för AxiDraw, NextDraw och andra plottrar som styrs från I
 
 ### Plotta en teckning {#plottsteg}
 
-1. Välj samma pappersformat i Urtica OpenPlot som arket du lägger i plottern.
+1. Välj samma pappersformat i UrticaOpenPlot som arket du lägger i plottern.
 2. Ladda ner SVG och öppna filen i Inkscape. Kontrollera att dokumentet har rätt storlek.
 3. Tejpa fast arket i alla hörn. På A3 bör du också tejpa längs kanterna.
 4. Sätt pennan i hemläget, vanligen högst upp till vänster.
@@ -882,7 +883,8 @@ Lagren heter till exempel `1 Lag 1`. Använder du paus eller fart per lager får
 ## Spara och dela {#lagre}
 
 - **Spara på enheten:** Skriv ett namn under [[Lagrede oppsett]] och tryck på [[Lagre]]. Välj inställningen och tryck på [[Bruk]] för att hämta den.
-- **Flytta till en annan dator:** Tryck på [[Eksporter som fil]], och importera filen på den andra datorn. En SVG från Urtica OpenPlot kan också importeras.
+- **Flytta till en annan dator:** Tryck på [[Eksporter som fil]], och importera filen på den andra datorn. En SVG från UrticaOpenPlot kan också importeras.
+- **Flytta alla uppsättningar:** Tryck på [[Eksporter alle]], och importera filen på den andra enheten eller i en ny installation. Uppsättningar med samma namn som en du redan har får en siffra efter namnet.
 - **Dela med andra:** Tryck på [[🔗 Del]] högst upp. [[Kopier lenken]] ger en länk som öppnar programmet med samma inställningar. På mobil och surfplatta öppnar [[Del lenken …]] enhetens egen delningsmeny. [[Last ned QR-kode]] ger samma sak som bild.
 - **Se vad som följer med:** Fönstret visar platser, datum och text som den som får länken kan se. Avmarkera det som inte ska följa med. Det säger också till när en bild eller något annat du har laddat upp inte följer med.
 - **Använd en kod:** Klistra in inställningskoden från en PDF och tryck på [[Bruk koden]].
@@ -1059,7 +1061,7 @@ Programmet har {{count}} algoritmer i {{groups}} grupper. Bilderna visar standar
 
 ## Källor och licens {#kilder}
 
-Algoritmerna är skrivna från grunden, men bygger på idéer, forskning och konst från många. Tack till alla nedan. Själva programmet har licensen GPL-3.0 (© 2026 Urtica design). Logotypen för Urtica design och ikonen för Urtica OpenPlot ingår inte i licensen.
+Algoritmerna är skrivna från grunden, men bygger på idéer, forskning och konst från många. Tack till alla nedan. Själva programmet har licensen GPL-3.0 (© 2026 Urtica design). Logotypen för Urtica design och ikonen för UrticaOpenPlot ingår inte i licensen.
 
 ### Data och kod från andra {#datakilder}
 
