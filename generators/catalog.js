@@ -16,12 +16,15 @@ export const GROUPS = [
   ['Greiner, koraller og krystaller', ['differentialGrowth', 'spaceColonization', 'lSystem', 'reactionDiffusion', 'phyllotaxis', 'substrate', 'physarum', 'dla']],
   ['Krefter og bevegelse', ['attractors', 'fieldLines', 'boids']],
   ['Lyd, sand og væsker', ['chladni', 'eidophone', 'faraday', 'sandTable', 'heleShaw', 'ferrofluid']],
-  ['Trær og planter', ['wood', 'bark', 'treeCrown', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'succulents']],
-  ['Bregner', ['ferns']],
+  ['Trær', ['treeCrown', 'cones', 'bark', 'wood']],
+  ['Blader og bregner', ['leafVeins', 'ferns']],
+  ['Blomster, kaktus og løk', ['seedHeads', 'succulents', 'bulbCut']],
   ['Sopp og lav', ['gills', 'lichen']],
   ['Stein, leire og vann', ['stone', 'cobbles', 'cracks', 'water', 'seismograph']],
-  ['Dyr og fossiler', ['shells', 'seaUrchins', 'feathers', 'skeletons', 'spiderWeb', 'beetleTracks']],
-  ['Dyremønstre', ['wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals']],
+  ['Dyr i havet', ['shells', 'seaUrchins', 'corals']],
+  ['Skjeletter og fjær', ['skeletons', 'feathers']],
+  ['Insekter og edderkopper', ['wings', 'spiderWeb', 'beetleTracks', 'combs']],
+  ['Pels, skinn og skall', ['coats', 'scales', 'turtleShell']],
   ['Kulturmønstre', ['rockArt', 'coins', 'woodCarving']],
   ['Håndverksmønstre', ['suminagashi', 'marbling', 'graining', 'paintedMarble', 'crazing', 'pastePaper', 'shibori']],
   ['3D-former', ['wireframe3d', 'meshModel', 'isometric']],
@@ -43,12 +46,15 @@ export const GROUPS = [
   ['Filer fra andre maskiner (eksperimentelt)', ['vectorImport']],
 ];
 
-/** Områder (nivå 1) over gruppene (nivå 2), for velgeren i core/algoPicker.js. Hver gruppe må stå i ett område. */
+/**
+ * Områder over gruppene, for velgeren i core/algoPicker.js. Hver gruppe må stå i ett område.
+ * [navn, [grupper]] inne i et område er et ekstra nivå: en samlegruppe med egne grupper under seg, som «Planter».
+ */
 export const THEMES = [
   ['Spiraler, kurver og 3D', ['Kurver og spiraler', 'Tegnemaskiner og pendler', 'Dreiebenk og gravering', 'Tegneinstrumenter og regnemaskiner', 'Optiske illusjoner', '3D-former']],
   ['Geometriske mønstre', ['Fliser og rutenett', 'Knuter og labyrinter', 'Celler og sirkler']],
   ['Organiske mønstre', ['Bølger, strømmer og åser', 'Greiner, koraller og krystaller', 'Krefter og bevegelse', 'Lyd, sand og væsker']],
-  ['Natur', ['Trær og planter', 'Bregner', 'Sopp og lav', 'Stein, leire og vann', 'Dyr og fossiler', 'Dyremønstre']],
+  ['Natur', [['Planter', ['Trær', 'Blader og bregner', 'Blomster, kaktus og løk']], ['Dyr', ['Dyr i havet', 'Skjeletter og fjær', 'Insekter og edderkopper', 'Pels, skinn og skall']], 'Sopp og lav', 'Stein, leire og vann']],
   ['Kultur og håndverk', ['Kulturmønstre', 'Håndverksmønstre']],
   ['Foto til tegning', ['Foto: farge og strek i lag', 'Foto: konturer og skisser', 'Foto: skravering og korte streker', 'Foto: prikker, raster og korssting', 'Foto: sammenhengende linjer']],
   ['Kart og landskap', ['Terreng og høyder', 'Kyst, hav og elver', 'Gater, turer og steder', 'Verden og stjernehimmel', 'Fantasiland og byer']],
