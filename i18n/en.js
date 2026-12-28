@@ -8960,6 +8960,4 @@ export const EN = [
 "Connections across gaps",
 "Shadows",
 "Continuous lines: whole outline and whole rings",
-"Shadow as dots",
-"The dots lie where the original is dark, denser the darker it is, the way stippling with a pen is done. They are in a layer of their own. Use a thin pen.",
 ];

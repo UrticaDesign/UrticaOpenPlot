@@ -8960,6 +8960,4 @@ export const DA = [
 "Forbindelser over huller",
 "Skygger",
 "Sammenhængende linjer: helt omrids og hele ringe",
-"Skygge som prikker",
-"Prikkerne ligger, hvor originalen er mørk, tættere jo mørkere, sådan som prikketegning med pen laves. De ligger i deres eget lag. Brug en tynd pen.",
 ];

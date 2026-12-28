@@ -8960,6 +8960,4 @@ export const SV = [
 "Förbindelser över glapp",
 "Skuggor",
 "Sammanhängande linjer: hel kontur och hela ringar",
-"Skugga som prickar",
-"Prickarna ligger där originalet är mörkt, tätare ju mörkare, så som prickteckning med penna görs. De ligger i ett eget lager. Använd en tunn penna.",
 ];

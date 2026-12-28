@@ -8961,6 +8961,4 @@ export const KEYS = [
 "Forbindelser over hull",
 "Skygger",
 "Sammenhengende linjer: helt omriss og hele ringer",
-"Skygge som prikker",
-"Prikkene ligger der originalen er mørk, tettere jo mørkere, slik prikketegning med penn gjøres. De ligger i sitt eget lag. Bruk en tynn penn.",
 ];

@@ -8960,6 +8960,4 @@ export const DE = [
 "Verbindungen über Lücken",
 "Schatten",
 "Zusammenhängende Linien: ganzer Umriss und ganze Ringe",
-"Schatten als Punkte",
-"Die Punkte liegen dort, wo das Original dunkel ist, dichter je dunkler, so wie mit der Feder gepunktet wird. Sie liegen in einer eigenen Ebene. Verwende einen dünnen Stift.",
 ];
