@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '892775a007e8';
+const VERSION = '769b6a0f7ad0';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-f450c603f1c5';
+const GUIDE = 'urtica-openplot-guide-27bf98e674a8';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -153,12 +153,15 @@ const FILES = ["./",
   "core/naturalDemo.js",
   "core/naturePattern.js",
   "core/nestCombs.js",
+  "core/nettles.js",
   "core/noise.js",
   "core/oneLine.js",
   "core/optimizer.js",
   "core/osmData.js",
   "core/overlap.js",
   "core/ownFill.js",
+  "core/paintKeyBox.js",
+  "core/paintKeys.js",
   "core/paintSegment.js",
   "core/paintedMarble.js",
   "core/paper.js",
@@ -183,6 +186,16 @@ const FILES = ["./",
   "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
+  "core/plantPlates/dioicaFuchs.js",
+  "core/plantPlates/flowerFemale.js",
+  "core/plantPlates/flowerMale.js",
+  "core/plantPlates/fruit.js",
+  "core/plantPlates/hairTip.js",
+  "core/plantPlates/hairs.js",
+  "core/plantPlates/raceme.js",
+  "core/plantPlates/urensFitch.js",
+  "core/plantPlates/urensFuchs.js",
+  "core/plantPlates/urensLemaout.js",
   "core/plotCheck.js",
   "core/plotExtras.js",
   "core/plotFix.js",
@@ -274,6 +287,7 @@ const FILES = ["./",
   "core/toneControls.js",
   "core/toneShading.js",
   "core/toolHelp.js",
+  "core/tracedDrawing.js",
   "core/treeDemo.js",
   "core/treeFiction.js",
   "core/treeGrow.js",
@@ -394,6 +408,7 @@ const FILES = ["./",
   "generators/moire.js",
   "generators/mondrian.js",
   "generators/morseCode.js",
+  "generators/nettles.js",
   "generators/noiseTopo.js",
   "generators/noodles.js",
   "generators/opArt.js",
@@ -570,6 +585,7 @@ const FILES = ["./",
   "docs/guide/thumbs/moire.jpg",
   "docs/guide/thumbs/mondrian.jpg",
   "docs/guide/thumbs/morseCode.jpg",
+  "docs/guide/thumbs/nettles.jpg",
   "docs/guide/thumbs/noiseTopo.jpg",
   "docs/guide/thumbs/noodles.jpg",
   "docs/guide/thumbs/opArt.jpg",
@@ -704,6 +720,7 @@ const FILES = ["./",
   "assets/variants/meshModel.webp",
   "assets/variants/modularCircle.webp",
   "assets/variants/moire.webp",
+  "assets/variants/nettles.webp",
   "assets/variants/noiseTopo.webp",
   "assets/variants/noodles.webp",
   "assets/variants/opArt.webp",
@@ -838,7 +855,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=f450c603f1c5', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=27bf98e674a8', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
