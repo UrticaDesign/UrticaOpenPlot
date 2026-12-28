@@ -56,22 +56,24 @@ test('de sporede akantusrankene tegnes strek for strek, også speilet og som kal
   const carving = GENERATORS.find((g) => g.meta.id === 'woodCarving');
   for (const [id, plate] of Object.entries(CARVING_PLATES)) {
     const all = plateLines(plate, b);
-    assert.ok(all.length > 400, id);
+    const small = id.startsWith('salin'); // enkeltfigurer med få streker
+    assert.ok(all.length > (small ? 60 : 400), id);
     for (const l of all) for (const [x, y] of l) assert.ok(x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h, id);
     assert.ok(plateLines(plate, b, { shortest: 0.03 }).length < all.length);
     for (const over of [{}, { mirrored: true }, { fantasy: 100 }, { detail: '1' }, { frame: false }]) {
       const r = runPipeline({ generator: carving, params: { ...defaultParams(carving), carving: id, ...over }, globals: single });
-      assert.ok(r.stats.total.polylines > (over.detail ? 30 : 100), `${id} ${JSON.stringify(over)} ${r.stats.total.polylines}`);
+      assert.ok(r.stats.total.polylines > (small ? 10 : over.detail ? 30 : 100), `${id} ${JSON.stringify(over)} ${r.stats.total.polylines}`);
     }
   }
   // Gamle oppsett: de bygde mønstrene finnes fortsatt, og standarden er den samme
   assert.equal(defaultParams(carving).carving, 'chip');
-  for (const old of ['acanthus', 'vine']) assert.ok(carving.meta.params.find((d) => d.key === 'carving').options.includes(old));
+  for (const old of ['acanthus', 'vine']) assert.ok(carving.meta.params.find((d) => d.key === 'carving').legacy.includes(old));
 });
 
-test('kornbunten er sporet, holder seg på arket, og standardarten er den samme som før', () => {
+test('kornbunten er sporet, holder seg på arket, og er standard (lenker fra før får hundekjeks)', () => {
   const seeds = GENERATORS.find((g) => g.meta.id === 'seedHeads');
-  assert.equal(defaultParams(seeds).species, 'umbel');
+  assert.equal(defaultParams(seeds).species, 'sheaf');
+  assert.equal(expandPreset({ g: 'seedHeads', p: {}, G: {} }, () => defaultParams(seeds), {}).params.species, 'umbel');
   for (const over of [{}, { detail: '1' }, { heightPct: 50 }, { dew: 'tips' }]) {
     const r = runPipeline({ generator: seeds, params: { ...defaultParams(seeds), species: 'sheaf', ...over }, globals: single });
     assert.ok(r.stats.total.polylines > 150, JSON.stringify(over));
@@ -104,4 +106,68 @@ test('endrede standardverdier: gamle lenker får de gamle verdiene, nye lenker d
     const code = compactPreset({ generatorId: id, params: now, globals: {} }, defaults, {});
     assert.deepEqual(expandPreset(JSON.parse(JSON.stringify(code)), defaults, {}).params, now, id);
   }
+});
+
+test('vingeribbene hos Dione er sporet: speilbilde for hele dyret, og bare streker som finnes i tegningen', () => {
+  const gen = GENERATORS.find((g) => g.meta.id === 'wings');
+  const run = (extra) => runPipeline({ generator: gen, params: { ...defaultParams(gen), species: 'dione', ...extra }, globals: single });
+  const n = (r) => r.layers.reduce((m, l) => m + l.polylines.length, 0);
+  const whole = n(run({})), side = n(run({ part: 'side' }));
+  assert.ok(side > 20, `én side har ${side} streker`);
+  assert.ok(whole > side * 1.6 && whole <= side * 2, `hele dyret har ${whole} streker, én side ${side}`); // streker som møtes i midten, kan bli slått sammen
+  assert.equal(n(run({ part: 'side', wingVariation: 50, fantasy: 80 })), side, 'ingenting regnes ut');
+});
+
+test('bygde ranker og dyr er tatt ut av valgene, men gamle oppsett og lenker tegnes fortsatt', () => {
+  const carving = GENERATORS.find((g) => g.meta.id === 'woodCarving');
+  const def = carving.meta.params.find((d) => d.key === 'carving');
+  for (const old of def.legacy) {
+    assert.ok(!def.options.includes(old), old);
+    const r = runPipeline({ generator: carving, params: { ...defaultParams(carving), carving: old }, globals: single });
+    assert.ok(r.stats.total.polylines > 20, old);
+    const defaults = () => defaultParams(carving);
+    const code = compactPreset({ generatorId: 'woodCarving', params: { ...defaults(), carving: old }, globals: {} }, defaults, {});
+    assert.equal(expandPreset(JSON.parse(JSON.stringify(code)), defaults, {}).params.carving, old);
+  }
+  // Ingen start og ikke standardvalget peker på et valg som er tatt ut
+  assert.ok(!def.legacy.includes(def.default));
+  for (const s of carving.meta.starts) assert.ok(!def.legacy.includes(s.params.carving), s.name);
+});
+
+test('valg som er tatt ut, er ikke standard, ikke i startvalgene og ikke i oppskriftene, men tegnes fortsatt', async () => {
+  const { DICE_RECIPES } = await import('../core/diceRecipes.js');
+  let n = 0;
+  for (const gen of GENERATORS) {
+    for (const def of gen.meta.params.filter((d) => d.legacy)) {
+      n++;
+      assert.ok(def.legacy.every((o) => !def.options.includes(o)), gen.meta.id);
+      assert.ok(def.options.length > 0, gen.meta.id);
+      assert.ok(!def.legacy.includes(def.default), `${gen.meta.id}: standardvalget er tatt ut`);
+      for (const s of gen.meta.starts ?? []) assert.ok(!def.legacy.includes(s.params[def.key]), `${gen.meta.id}: ${s.name}`);
+      assert.ok(!def.legacy.some((o) => JSON.stringify(DICE_RECIPES[gen.meta.id] ?? {}).includes(`"${o}"`)), `${gen.meta.id}: en oppskrift bruker et valg som er tatt ut`);
+    }
+  }
+  assert.ok(n >= 4);
+});
+
+test('einstapen er sporet etter Newman, holder seg på arket, og den bygde er tatt ut av valgene', () => {
+  const ferns = GENERATORS.find((g) => g.meta.id === 'ferns');
+  const def = ferns.meta.params.find((d) => d.key === 'species');
+  assert.ok(def.legacy.includes('bracken') && def.legacy.includes('maleFern'));
+  assert.equal(def.default, 'tracedMaleFern');
+  for (const id of def.options.filter((o) => o.startsWith('traced'))) {
+    const r = runPipeline({ generator: ferns, params: { ...defaultParams(ferns), species: id }, globals: single });
+    assert.ok(r.stats.total.polylines > 500, `${id}: ${r.stats.total.polylines}`);
+  }
+  const run = (over) => runPipeline({ generator: ferns, params: { ...defaultParams(ferns), species: 'tracedBracken', ...over }, globals: single });
+  const full = run({});
+  assert.ok(full.stats.total.polylines > 1500, String(full.stats.total.polylines));
+  assert.ok(run({ tracedCoarsePct: 100 }).stats.total.polylines < full.stats.total.polylines);
+  // Feltene for de bygde bladene styrer ikke den sporede tegningen
+  assert.equal(run({ detail: '1', count: 9, fantasy: 80, unfold: 30 }).stats.total.polylines, full.stats.total.polylines);
+  // Dreid og speilet holder tegningen seg på arket
+  const turned = run({ tracedTurnDeg: 40, tracedMirror: true });
+  const box = turned.paper.boundsMm;
+  for (const l of turned.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);
+  assert.ok(runPipeline({ generator: ferns, params: { ...defaultParams(ferns), species: 'bracken' }, globals: single }).stats.total.polylines > 50);
 });

@@ -24,6 +24,8 @@ const MAX_CODE_LAYERS = 60;
 // Endres en standard senere, føres den gamle verdien opp her.
 export const OLD_DEFAULTS = {
   rockArt: { figure: 'farmers', count: 19 },
+  seedHeads: { species: 'umbel' },
+  ferns: { species: 'maleFern' },
   boids: { count: 140, trailSteps: 260 },
   guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
   rhythm: { repeatRows: 1, echo: 1 },

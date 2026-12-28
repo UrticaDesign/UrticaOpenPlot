@@ -17,11 +17,14 @@ import { divide } from '../core/woodFiction.js';
 
 export const CARVINGS = ['chip', ...Object.keys(CARVING_PLATES), 'acanthus', 'vine', 'beast', 'plait'];
 export const CARVING_FANTASIES = ['mirror', 'swirl', 'bend'];
-const LABELS = { meyer26a: 'Akantusranke, sporet etter Meyers ornamentbok (1888)', meyer26b: 'Akantusranke med rosett, sporet etter Meyers ornamentbok (1888)', chip: 'Karveskurd med rosetter og trekanter', acanthus: 'Akantus med bladranker', vine: 'Ranke med spiraler, som på stavkirkeportaler', beast: 'Dyr i slyng, i Urnes-stil', plait: 'Flettede bånd' };
+const LABELS = { salin607: 'Dyr i slyng fra Gotland, sporet etter Salin (1904)', salin567: 'Seks dyr flettet i hverandre, sporet etter Salin (1904)', meyer26a: 'Akantusranke, sporet etter Meyers ornamentbok (1888)', meyer26b: 'Akantusranke med rosett, sporet etter Meyers ornamentbok (1888)', chip: 'Karveskurd med rosetter og trekanter', acanthus: 'Akantus med bladranker', vine: 'Ranke med spiraler, som på stavkirkeportaler', beast: 'Dyr i slyng, i Urnes-stil', plait: 'Flettede bånd' };
 const FORMS = { mirror: 'Speilet som i et kaleidoskop', swirl: 'Mønsteret virvler', bend: 'Treet bølger' };
 const is = (...k) => (p) => isShaped(p) && k.includes(p.carving);
 const traced = (p) => p.carving in CARVING_PLATES;
 const built = (p) => isShaped(p) && !traced(p);
+
+// Bygde mønstre som er tatt ut av valgene fordi verktøyet har sporede. Gamle oppsett og lenker tegner dem fortsatt.
+const BUILT_OUT = ['acanthus', 'vine', 'beast'];
 
 export const meta = {
   id: 'woodCarving',
@@ -37,14 +40,14 @@ export const meta = {
     { name: 'Karveskurd på en fjøl', params: {} },
     { name: 'Rundt lokk med rosett', params: { shape: 'round' } },
     { name: 'Akantusranke, sporet', params: { carving: 'meyer26a' } },
-    { name: 'Dyr i slyng', params: { carving: 'beast' } },
-    { name: 'Relieff med lys fra siden', params: { carving: 'vine', shade: 'form' } },
+    { name: 'Dyr i slyng, sporet', params: { carving: 'salin607' } },
+    { name: 'Relieff med lys fra siden', params: { carving: 'meyer26b', shade: 'form' } },
     { name: 'Fantasi: kaleidoskop', params: { carving: 'meyer26b', fantasy: 100 } },
     { name: 'Eget foto av en utskjæring', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Utskjæringen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Ta bildet rett forfra, med mykt lys fra siden. En utskjæring av en kunstner som lever, eller som døde for under 70 år siden, kan være vernet av opphavsrett.' },
-    { key: 'carving', label: 'Slags skjæring', type: 'select', options: CARVINGS, labels: LABELS, default: 'chip', showIf: isShaped, help: 'De to sporede akantusrankene følger en gammel ornamenttegning strek for strek. De andre mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.' },
+    { key: 'carving', label: 'Slags skjæring', type: 'select', options: CARVINGS.filter((c) => !BUILT_OUT.includes(c)), legacy: BUILT_OUT, labels: LABELS, default: 'chip', showIf: isShaped, help: 'De to sporede akantusrankene følger en gammel ornamenttegning strek for strek. De andre mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.' },
     { key: 'shape', label: 'Form på treet', type: 'select', options: ['panel', 'long', 'round'], labels: { panel: 'Fjøl eller eske', long: 'Langt og smalt, som et mangletre', round: 'Rundt lokk' }, default: 'panel', showIf: is('chip') },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

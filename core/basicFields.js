@@ -92,7 +92,7 @@ export const BASIC_FIELDS = {
   wildPlants: F('species detail wildSizePct wildTurnDeg wildJoin wildJoinMm'),
   succulents: F('source species detail arrange count bedMm tiltDeg flowerPct fiction photoPct sensitivity succulentFill'),
   gills: F('source species detail densePct arrange count capMm tiltDeg fiction photoPct sensitivity gillFill'),
-  ferns: F('source species detail count layout leafVariation unfold sori fiction photoPct sensitivity leafFill'),
+  ferns: F('source species detail tracedCoarsePct tracedSizePct tracedTurnDeg count layout leafVariation unfold sori fiction photoPct sensitivity leafFill'),
   seedHeads: F('source species detail count seedVariation fantasy fiction photoPct threshold thickMm seedFill dew'),
   spiderWeb: F('source species detail count webVariation damage fantasy fantasyForm sensitivity fiction dew'),
   treeCrown: F('source species style detail count treeVariation fantasy fantasyForm addOn threshold fiction leafMm'),

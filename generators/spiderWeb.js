@@ -44,7 +44,8 @@ export const meta = {
       key: 'species',
       label: 'Art',
       type: 'select',
-      options: ['cross', 'square', 'sector', 'autumn', 'wasp', 'dome', 'sheet', 'funnel', 'mixed'],
+      options: ['cross', 'square', 'sector', 'autumn', 'wasp', 'dome', 'mixed'],
+      legacy: ['sheet', 'funnel'],
       labels: withLatin('spiderWeb', {
         cross: 'Korsedderkopp: tett hjulnett',
         square: 'Kvadratedderkopp: stort hjulnett',
