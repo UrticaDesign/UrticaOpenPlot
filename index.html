@@ -483,10 +483,14 @@
         <button id="btn-home" type="button" class="home-btn" aria-haspopup="dialog" title="Til hovedsiden, der du velger hva du vil tegne">🏠 Hovedside</button>
         <div id="stage-title" class="stage-title" aria-live="polite"></div>
         <button id="btn-shape-off" type="button" class="shape-chip" title="Tar bort formen, så hele tegningen vises. Angre henter den tilbake." hidden><span></span> <b class="no-i18n" aria-hidden="true">✕</b></button>
-        <button id="btn-plot-check" type="button" class="check-btn" aria-haspopup="dialog" title="Kontroll før nedlasting: ser etter linjer utenfor arket, hakking, slitasje, tid og penneløft" hidden><span class="mark no-i18n" aria-hidden="true">✓</span> <span class="word">Kontroll</span> <span class="n no-i18n"></span></button>
+        <button id="btn-plot-check" type="button" class="check-btn" aria-haspopup="dialog" title="Kontroll før nedlasting: sier om noe bør rettes, og kan rette det" hidden><span class="mark no-i18n" aria-hidden="true">✓</span> <span class="word">Kontroll</span> <span class="n no-i18n"></span></button>
         <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       </div>
       <div id="stage-notice" class="stage-notice" role="status" hidden><span></span></div>
+        <div id="check-bar" class="check-bar" role="region" aria-label="Kontroll før nedlasting" hidden>
+          <p></p>
+          <div class="row"></div>
+        </div>
       <div id="busy" class="busy" hidden>
         <span>Beregner <b id="busy-pct"></b></span>
         <div class="bar"><div id="busy-bar"></div></div>
@@ -609,11 +613,26 @@
 
     <dialog id="check-dialog" class="check-dialog" aria-labelledby="check-dialog-title">
       <h2 id="check-dialog-title">Kontroll før nedlasting</h2>
+      <p id="check-verdict" class="check-verdict"></p>
       <ul id="check-list" class="check-list"></ul>
-      <details class="explain"><summary>Hva kontrollen ser etter</summary><p class="muted">Linjer utenfor arket og i margen, steder der pennen hakker eller går mange ganger over samme flekk, svært korte streker, og om tiden og antall penneløft går over grensene dine. Grensene stilles i panelet, under «Plotting og eksport». Kontrollen endrer aldri tegningen, og den er et anslag: et prøveplott sier alltid mest.</p></details>
+      <details class="explain"><summary>Hva kontrollen ser etter</summary><p class="muted">Linjer utenfor arket og i margen, steder der pennen hakker eller går mange ganger over samme flekk, svært korte streker, og om tiden og antall penneløft går over grensene dine. Grensene stilles i panelet, under «Plotting og eksport». Rødt er bare for det som kan skade papiret eller plotteren. Tegningen endres først når du trykker på en av knappene, og alt kan angres. Kontrollen er et anslag: et prøveplott sier alltid mest.</p></details>
       <div class="check-actions">
         <button id="btn-check-close" type="button">Lukk</button>
         <button id="btn-check-go" type="button" class="primary" hidden>Last ned likevel</button>
+      </div>
+    </dialog>
+
+    <dialog id="fix-dialog" class="check-dialog" aria-labelledby="fix-title">
+      <h2 id="fix-title"></h2>
+      <p id="fix-result" class="check-verdict" role="status"></p>
+      <div class="fix-views">
+        <figure><canvas id="fix-before"></canvas><figcaption>Før</figcaption></figure>
+        <figure><canvas id="fix-after"></canvas><figcaption>Etter</figcaption></figure>
+      </div>
+      <p id="fix-zoom" class="muted" hidden>Bildene er forstørret og viser stedet der det var mest å rette.</p>
+      <div class="check-actions">
+        <button id="btn-fix-undo" type="button">Angre</button>
+        <button id="btn-fix-keep" type="button" class="primary">Behold</button>
       </div>
     </dialog>
 

@@ -567,14 +567,20 @@ GLOBAL_SECTIONS.push({
   ],
 });
 
-// Kontroll før nedlasting (core/plotCheck.js). Endrer aldri tegningen.
+// Kontroll før nedlasting (core/plotCheck.js), og rettelsene den tilbyr (core/plotFix.js).
 GLOBAL_SECTIONS.push({
   title: 'Kontroll før nedlasting',
-  about: 'Ser etter linjer utenfor arket, hakking, slitasje, tid og penneløft. Tegningen endres ikke.',
+  about: 'Sier hva som er greit å vite før du plotter, og kan rette det. Ingen streker fjernes før du slår på en rettelse.',
   params: [
     { key: 'checkAsk', label: 'Spør før nedlasting når noe bør sjekkes', type: 'checkbox', default: false, previewOnly: true, help: 'Gjelder filer til plotteren: SVG, G-code, HPGL og DXF. Knappen «Kontroll» over tegningen viser funnene uansett.' },
     { key: 'checkMaxMinutes', label: 'Si fra når plottet tar lengre tid enn (minutter, 0 = av)', type: 'range', min: 0, max: 600, step: 10, default: 180, previewOnly: true },
     { key: 'checkMaxLifts', label: 'Si fra når det blir flere penneløft enn (0 = av)', type: 'range', min: 0, max: 30000, step: 250, default: 6000, previewOnly: true },
+    { type: 'heading', label: 'Rettelser' },
+    { key: 'fixSpecks', label: 'Fjern streker som er kortere enn en tredels millimeter', type: 'checkbox', default: false, help: 'De blir bare prikker på papiret. Rettelsene slås av når du bytter algoritme.' },
+    { key: 'fixThin', label: 'Fjern streker som ligger tettere enn pennen er bred', type: 'checkbox', default: false, help: 'Den lengste av to streker blir stående, så omrisset er med. Bare streker med samme penn og omtrent samme retning regnes med.' },
+    { key: 'fixHacks', label: 'Rett ut steder der pennen går fram og tilbake', type: 'checkbox', default: false },
+    { key: 'fixWorn', label: 'Fjern strek der det blir mer enn tre lag blekk', type: 'checkbox', default: false },
+    { key: 'fixClip', label: 'Klipp alle streker ved', type: 'select', options: ['none', 'sheet', 'margin'], labels: { none: 'Ingen klipping', sheet: 'Kanten av arket', margin: 'Margen' }, default: 'none' },
   ],
 });
 
