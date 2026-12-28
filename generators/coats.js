@@ -4,6 +4,7 @@
 import { COATS, COAT_KINDS, coat, coatShapes, fur } from '../core/coats.js';
 import { clipPolyline } from '../core/clipper.js';
 import { valueAt } from '../core/heightField.js';
+import { withLatin } from '../core/latinNames.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
 import { createRng } from '../core/prng.js';
@@ -31,7 +32,7 @@ export const meta = {
     { name: 'Fantasipels', params: { species: 'grevy', fantasy: 75, sizeMm: 24 } },
   ],
   params: [
-    { key: 'species', label: 'Dyr', type: 'select', options: COAT_KINDS, labels: LABELS, default: 'plains', help: 'Mønsteret følger beskrivelser av dyret. Hvert dyr i naturen har sitt eget mønster, og det har hver variant her også.' },
+    { key: 'species', label: 'Dyr', type: 'select', options: COAT_KINDS, labels: withLatin('coats', LABELS), default: 'plains', help: 'Mønsteret følger beskrivelser av dyret. Hvert dyr i naturen har sitt eget mønster, og det har hver variant her også.' },
     { key: 'look', label: 'Mønsteret tegnes med', type: 'select', options: ['fur', 'both', 'outline'], labels: { fur: 'Hår, uten omriss', both: 'Hår og omriss', outline: 'Bare omriss' }, default: 'fur' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

@@ -1,6 +1,7 @@
 // generators/scales.js
 // Skjell hos navngitte slanger, øgler og fisker: som hud over hele arket, eller en hel kropp som bukter eller kveiler seg.
 
+import { withLatin } from '../core/latinNames.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { isLit, lightFields } from '../core/light.js';
 import { createNoise } from '../core/noise.js';
@@ -32,7 +33,7 @@ export const meta = {
     { name: 'Fantasiskjell', params: { species: 'carp', sizeMm: 16, fantasy: 80 } },
   ],
   params: [
-    { key: 'species', label: 'Art', type: 'select', options: SCALE_KINDS, labels: LABELS, default: 'adder', help: 'Formen på skjellene og mønsteret følger beskrivelser av arten. Målene er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: SCALE_KINDS, labels: withLatin('scales', LABELS), default: 'adder', help: 'Formen på skjellene og mønsteret følger beskrivelser av arten. Målene er anslag.' },
     { key: 'form', label: 'Vis', type: 'select', options: ['coil', 'winding', 'skin'], labels: { coil: 'Hele dyret, kveilet sammen', winding: 'Hele dyret, buktende', skin: 'Skinnet over hele arket' }, default: 'coil', showIf: longBodied },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
