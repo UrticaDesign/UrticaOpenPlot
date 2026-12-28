@@ -73,6 +73,7 @@ import { surfaceDemo } from './core/surfaceDemo.js';
 import { seedDemo } from './core/seedDemo.js';
 import { parsePoints, formatPoints } from './generators/woodPhoto.js';
 import { refreshRelevance, isRelevant } from './core/relevance.js';
+import { hatchPicture, PICTURE_BOX } from './core/hatchPicture.js';
 import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel.js';
 import { applyEraseMarks } from './core/lineEraser.js';
 import { computeStats } from './core/optimizer.js';
@@ -2074,6 +2075,69 @@ function numberInput() {
   return el;
 }
 
+/** Overskrift som åpner og lukker feltene under seg (se fold i core/relevance.js). Åpen eller lukket huskes til siden lastes på nytt. */
+const openFolds = new Set();
+function foldHeading(h) {
+  const key = `${state.generatorId} ${h._def.label}`;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'fold-btn';
+  btn.textContent = h._def.label;
+  const paint = () => {
+    h._open = openFolds.has(key);
+    btn.setAttribute('aria-expanded', String(h._open));
+  };
+  btn.addEventListener('click', () => {
+    if (!openFolds.delete(key)) openFolds.add(key);
+    paint();
+    refreshGenRelevance();
+  });
+  h.replaceChildren(btn);
+  paint();
+  return h;
+}
+
+/** Valg med et lite bilde på hver knapp. */
+function pictureSelect(def, value, onChange) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field picture-field';
+  wrap.dataset.key = def.key;
+  wrap._def = def;
+  const title = document.createElement('span');
+  title.textContent = def.label;
+  const grid = document.createElement('div');
+  grid.className = 'picture-grid';
+  grid.setAttribute('role', 'group');
+  const { w, h } = PICTURE_BOX;
+  for (const opt of def.options) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.value = opt;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', hatchPicture(opt));
+    svg.append(path);
+    b.append(svg);
+    const name = document.createElement('small');
+    name.textContent = def.labels?.[opt] ?? opt;
+    b.append(name);
+    b.addEventListener('click', () => {
+      wrap._set(opt);
+      onChange(opt);
+    });
+    grid.append(b);
+  }
+  wrap._set = (v) => {
+    for (const b of grid.children) b.setAttribute('aria-pressed', String(b.dataset.value === String(v)));
+  };
+  wrap._set(value);
+  wrap.append(title, grid);
+  if (def.help) attachHelp(wrap, title, def, value);
+  return wrap;
+}
+
 function buildControl(def, getValue, onChange) {
   const wrap = document.createElement('label');
   wrap.className = 'field';
@@ -2087,8 +2151,9 @@ function buildControl(def, getValue, onChange) {
     h.className = 'param-heading';
     h.textContent = def.label;
     h._def = def;
-    return h;
+    return def.fold ? foldHeading(h) : h;
   }
+  if (def.pictures) return pictureSelect(def, getValue(), onChange);
   const value = getValue();
   let input;
   if (def.type === 'range') {

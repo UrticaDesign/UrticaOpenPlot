@@ -524,6 +524,17 @@ details.explain > p { margin: 4px 0 0; line-height: 1.4; }
 
 /* Felt og seksjoner som enkel visning skjuler. Søket i innstillingene viser dem likevel. */
 body:not(.searching) .level-hidden { display: none !important; }
+body:not(.searching) .folded { display: none !important; }
+.fold-btn { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 28px; line-height: 28px; cursor: pointer; }
+.fold-btn::before { content: '▸ '; }
+.fold-btn[aria-expanded="true"]::before { content: '▾ '; }
+.fold-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.picture-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.picture-grid button { display: flex; flex-direction: column; gap: 3px; padding: 4px; min-height: 44px; text-align: center; white-space: normal; }
+.picture-grid svg { width: 100%; background: #fff; border-radius: 3px; }
+.picture-grid path { fill: none; stroke: #222; stroke-width: 0.35; stroke-linecap: round; }
+.picture-grid small { font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.picture-grid button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .level-more { display: block; margin: 8px 0 2px; text-align: left; }
 body.searching .level-more { display: none; }
 

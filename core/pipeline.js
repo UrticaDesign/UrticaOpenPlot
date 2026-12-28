@@ -912,6 +912,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (!byIndex.has(idx)) byIndex.set(idx, { ...target0, polylines: [] });
       const target = byIndex.get(idx);
       if (layer.shade) target.shade = true;
+      if (layer.handMade) target.handMade = true; // ekte pennestrøk, håndtegnet fra før
       if (layer.fillGapMm) target.fillGapMm = Math.max(target.fillGapMm || 0, layer.fillGapMm);
       if (layer.shapeFree) target.shapeFree = true; // klippes ikke mot formen (tall til baksiden)
       if (layer.paintKey) target.paintKey = layer.paintKey;
