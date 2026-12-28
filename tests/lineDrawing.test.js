@@ -107,3 +107,30 @@ test('midtlinje: en rund, svart prikk blir en liten ring og ikke en stump (pupil
     assert.ok(ring.length > 50 && off[Math.floor(off.length * 0.9)] < HALF, 'ringen har én linje midt i streken');
   }
 });
+
+test('fargelag: også på grått papir (foto av en bokside) er det bare blekket som fylles', () => {
+  // Samme tegning på grått papir, slik en avfotografert bokside ser ut
+  const grey = { id: 'grey-page', width: W, height: H, data: new Uint8ClampedArray(image.data) };
+  // Papiret er mørkere mot den ene kanten (skygge fra bokryggen), og strekene har myke kanter
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const r = Math.hypot(x - CX, y - CY);
+      const near = Math.min(Math.abs(Math.abs(r - R) - HALF), Math.abs(r - DOT));
+      const paper = 205 - 75 * (x / W);
+      const v = image.data[(y * W + x) * 4] > 100 ? (near < 2.5 ? paper - (paper - 40) * (1 - near / 2.5) * 0.7 : paper) : 40;
+      grey.data.set([v, v * 0.97, v * 0.92, 255], (y * W + x) * 4);
+    }
+  const generator = getGenerator('colorLayer');
+  const suggested = suggestSettings(generator, analyzeImage(grey), { w: 277, h: 190 }).params;
+  const params = { ...defaultParams(generator), ...suggested };
+  const r = runPipeline({ generator, params, globals: { ...defaultGlobals(), orientation: 'landscape' }, inputs: { image: grey }, stack: [{ generator, params, label: 'colorLayer', shapeArea: 'global' }] });
+  const pts = r.layers[0].polylines.flat();
+  const b = r.paper.boundsMm, mm = Math.min(b.w / W, b.h / H);
+  assert.ok(pts.some((q) => radius(r, q) < DOT), 'prikken er fylt');
+  assert.ok(pts.some((q) => Math.abs(radius(r, q) - R) < HALF + 2), 'ringen er tegnet');
+  const stray = pts.filter((q) => {
+    const v = radius(r, q), dy = (q[1] - (b.y + b.h / 2)) / mm;
+    return (v > DOT + 8 && v < R - HALF - 8 && Math.abs(dy - 60) > 8) || v > R + HALF + 8;
+  });
+  assert.ok(stray.length < pts.length * 0.01, `${stray.length} av ${pts.length} punkter ligger på papiret`);
+});
