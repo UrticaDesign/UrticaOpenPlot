@@ -9598,4 +9598,10 @@ export const SV = [
 "kornigt tryck eller teckning med toner",
 "Bilden är kornig, så kornen jämnas ut till toner innan den ritas.",
 "Skrafferingen i bilden är så tät att den läses som toner, inte som enskilda streck.",
+"📷 Ladda upp en bild",
+"Byt bild",
+"Har du en bild? Ladda upp den här, så visas de verktyg som passar den bäst.",
+"Passar din bild bäst",
+"Välj ett verktyg och se din bild ritad. Bilden följer med när du går tillbaka hit och provar ett annat.",
+"kontur av ytorna och en linje i tunna streck",
 ];

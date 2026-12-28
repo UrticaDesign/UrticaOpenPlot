@@ -9599,4 +9599,10 @@ export const KEYS = [
 "kornete trykk eller tegning med toner",
 "Bildet er kornet, så kornet jevnes ut til toner før det tegnes.",
 "Skraveringen i bildet er så tett at den leses som toner, ikke som enkeltstreker.",
+"📷 Last opp et bilde",
+"Bytt bilde",
+"Har du et bilde? Last det opp her, så vises verktøyene som passer best til det.",
+"Passer best til bildet ditt",
+"Velg et verktøy og se bildet ditt tegnet. Bildet blir med når du går tilbake hit og prøver et annet.",
+"omriss av flatene og én linje i tynne streker",
 ];

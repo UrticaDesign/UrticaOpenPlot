@@ -226,6 +226,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
 | One distinct subject with clear colours | [[gen:crossStitch]] | Highly detailed photos |
 
+You can also let the program choose for you: press “📷 Upload a picture” at the top of the overview “What do you want to draw?”. The tools that suit the picture best are then shown, with a short reason under each. Choose one and see the picture drawn. The picture stays with you when you go back to the overview and try another.
+
 ### Colour a photo in several layers {#fargelag}
 
 A photo can become a precise line drawing with loose colours underneath, one layer per colour.

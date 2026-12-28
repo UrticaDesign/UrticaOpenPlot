@@ -9598,4 +9598,10 @@ export const DE = [
 "körniger Druck oder Zeichnung mit Tonwerten",
 "Das Bild ist körnig, deshalb wird das Korn vor dem Zeichnen zu Tonwerten geglättet.",
 "Die Schraffur im Bild ist so dicht, dass sie als Tonwerte gelesen wird, nicht als einzelne Striche.",
+"📷 Bild hochladen",
+"Bild wechseln",
+"Hast du ein Bild? Lade es hier hoch, dann siehst du die Werkzeuge, die am besten dazu passen.",
+"Passt am besten zu deinem Bild",
+"Wähle ein Werkzeug und sieh dein Bild gezeichnet. Das Bild bleibt dabei, wenn du hierher zurückkommst und ein anderes ausprobierst.",
+"Umriss der Flächen und eine Linie in dünnen Strichen",
 ];

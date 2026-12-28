@@ -9598,4 +9598,10 @@ export const DA = [
 "kornet tryk eller tegning med toner",
 "Billedet er kornet, så kornene jævnes ud til toner, før det tegnes.",
 "Skraveringen i billedet er så tæt, at den læses som toner, ikke som enkelte streger.",
+"📷 Upload et billede",
+"Skift billede",
+"Har du et billede? Upload det her, så vises de værktøjer, der passer bedst til det.",
+"Passer bedst til dit billede",
+"Vælg et værktøj og se dit billede tegnet. Billedet følger med, når du går tilbage hertil og prøver et andet.",
+"omrids af fladerne og én linje i tynde streger",
 ];

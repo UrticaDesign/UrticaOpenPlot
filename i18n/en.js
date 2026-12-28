@@ -9598,4 +9598,10 @@ export const EN = [
 "grainy print or drawing with tones",
 "The image is grainy, so the grain is smoothed into tones before it is drawn.",
 "The hatching in the image is so dense that it is read as tones, not as single strokes.",
+"📷 Upload a picture",
+"Change picture",
+"Do you have a picture? Upload it here to see the tools that suit it best.",
+"Suits your picture best",
+"Choose a tool and see your picture drawn. The picture stays with you when you come back here and try another.",
+"outline of the solid areas and one line in thin strokes",
 ];
