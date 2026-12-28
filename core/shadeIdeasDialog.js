@@ -1,6 +1,7 @@
 // core/shadeIdeasDialog.js
 // Vinduet «Skygge til dette designet»: tegner forslagene fra core/shadeIdeas.js på det valgte designet, og bruker det som trykkes på.
 
+import { addLangPicks } from './langPick.js';
 import { inkOf, judgeIdea, measureDesign, shadeIdeas, withShade } from './shadeIdeas.js';
 import { PlotWorkerClient } from './workerClient.js';
 
@@ -30,6 +31,7 @@ export function createShadeIdeas({ request, metaOf, draw, apply }) {
   box.setAttribute('aria-labelledby', 'shade-ideas-title');
   const modal = el('div', { id: 'shade-ideas-modal', className: 'compare-modal', hidden: true }, box);
   document.body.append(modal);
+  addLangPicks(modal);
 
   const stop = () => {
     run++;

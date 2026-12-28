@@ -2,7 +2,9 @@
 // Hovedkontroller: p5.js i instansmodus, dynamisk parameter-UI, seed-kontroll og eksport.
 // p5 brukes kun til forhåndsvisning (og PNG). SVG bygges direkte fra polylinjene.
 
-import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './core/i18n.js';
+import { setLang, getLang, LANGS, LANG_LOCALES, tr } from './core/i18n.js';
+import { bindLangPicks, markLang } from './core/langPick.js';
+import { drawingUsesLang } from './core/langUse.js';
 import { HALO_MM, haloOf } from './core/halo.js';
 import { translateDocument } from './core/i18nDom.js';
 import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
@@ -87,7 +89,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf, splitName } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, variantName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
@@ -1090,6 +1092,18 @@ async function handleImageFile(file) {
   } catch (err) {
     document.getElementById('image-name').textContent = err.message;
   }
+  algoPicker?.refresh();
+}
+
+/** Bildet i verktøymenyen: de verktøyene som passer bildet best, med en kort grunn. Demobildet teller ikke. */
+let pickerImage = null;
+function imageForPicker() {
+  if (!currentImage || currentImage.name === 'demo') return null;
+  if (pickerImage?.id !== currentImage.id) {
+    const ranked = rankAlgorithms(analyzeImage(currentImage, {})).filter((r) => GENERATORS.some((g) => g.meta.id === r.id)).slice(0, 8);
+    pickerImage = { id: currentImage.id, thumb: currentImage.thumbnail, ranked };
+  }
+  return pickerImage;
 }
 
 function buildImagePanel() {
@@ -1740,6 +1754,7 @@ async function searchMap() {
     b.type = 'button';
     b.className = 'link';
     b.textContent = r.name;
+    if (!r.preset) b.classList.add('no-i18n');
     b.addEventListener('click', () => goToPlace(r));
     box.append(b);
   }
@@ -3548,23 +3563,29 @@ function paintHowTo(gen = currentGenerator()) {
 }
 
 /** «?» på tegningen: hva knappene som vises nå, gjør. Teksten er knappens egen title, som ikke kan leses på en berøringsskjerm. */
+let helpButtons = []; // knappene forklaringen viser; på mobil skjules de når vinduet åpnes
+function fillStageHelp() {
+  const list = document.getElementById('stage-help-list');
+  list.replaceChildren();
+  const seen = new Set();
+  for (const b of helpButtons) {
+    const text = b.dataset.tip || b.title;
+    const name = b.textContent.trim();
+    if (!text || seen.has(name)) continue;
+    seen.add(name);
+    const dt = document.createElement('dt');
+    dt.textContent = name;
+    const dd = document.createElement('dd');
+    dd.textContent = text;
+    list.append(dt, dd);
+  }
+}
+
 function bindStageHelp() {
   const dlg = document.getElementById('stage-help');
-  const list = document.getElementById('stage-help-list');
   document.getElementById('btn-stage-help')?.addEventListener('click', () => {
-    list.replaceChildren();
-    const seen = new Set();
-    for (const b of document.querySelectorAll('#stage-tools button')) {
-      const text = b.dataset.tip || b.title;
-      const name = b.textContent.trim();
-      if (b.id === 'btn-stage-help' || !text || !b.getClientRects().length || seen.has(name)) continue;
-      seen.add(name);
-      const dt = document.createElement('dt');
-      dt.textContent = name;
-      const dd = document.createElement('dd');
-      dd.textContent = text;
-      list.append(dt, dd);
-    }
+    helpButtons = [...document.querySelectorAll('#stage-tools button')].filter((b) => b.id !== 'btn-stage-help' && b.getClientRects().length);
+    fillStageHelp();
     dlg.showModal();
   });
   document.getElementById('btn-stage-help-close')?.addEventListener('click', () => dlg.close());
@@ -4375,12 +4396,15 @@ function paintAlgoCard() {
   document.getElementById('algo-current-name').textContent = meta.name;
   paintAlgoPlace();
 }
+const algoTree = buildTree(GENERATORS.map((g) => g.meta));
 /** «Område › Gruppe › Variant» på kortet. Settes sammen av oversatte navn, så den må tegnes på nytt når språket byttes. */
 function paintAlgoPlace() {
   const { meta } = currentGenerator();
-  const place = placeOf(buildAreas([meta]), meta.id);
   const variant = currentVariant(meta, currentParams());
-  document.getElementById('algo-current-place').textContent = place ? [tr(place[0].name), groupLabel(place[1], tr), variant && splitName(tr(variant.name))[0]].filter(Boolean).join(' › ') : '';
+  document.getElementById('algo-current-place').textContent = nodePath(nodeOf(algoTree, meta.id)?.up)
+    .map((n) => groupLabel(n.name, tr))
+    .concat(variant ? variantName(tr(variant.name))[0] : [])
+    .join(' › ');
 }
 function paintGenFav() {
   const btn = document.getElementById('btn-gen-fav');
@@ -4422,6 +4446,8 @@ function buildGeneratorSelect() {
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
+    image: imageForPicker,
+    pickImage: () => document.getElementById('image-input').click(),
     chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
     choose: (id, variant) => {
       sel.value = id;
@@ -4742,7 +4768,7 @@ function exportLayers() {
     }
   }
   // Lagnavnene i filen skrives på valgt språk
-  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], baseName: layers[i].name, name: tr(layers[i].name) };
+  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], baseName: layers[i].name, name: isOwnLayerName(layers[i].name) ? layers[i].name : tr(layers[i].name) };
   if (!isDarkPaper()) return layers;
   return layers.map((l) => ({ ...l, color: l.color === '#111111' || l.color === '#000000' ? '#ffffff' : l.color }));
 }
@@ -5784,6 +5810,7 @@ function refreshPenSetList(selectName) {
     const o = document.createElement('option');
     o.value = set.name;
     o.textContent = `${set.name} (${set.pens.length})`;
+    o.className = 'no-i18n';
     sel.append(o);
   }
   sel.value = listPenSets().some((x) => x.name === keep) ? keep : '';
@@ -5797,7 +5824,7 @@ function renderPenSetSwatches() {
   if (!set) return;
   for (const pen of set.pens) {
     const sw = document.createElement('span');
-    sw.className = 'penset-swatch';
+    sw.className = 'penset-swatch no-i18n';
     sw.title = `${pen.name}, ${numText(pen.widthMm)} mm`;
     const dot = document.createElement('i');
     dot.style.background = pen.color;
@@ -5943,7 +5970,7 @@ function buildPenSetBox() {
     } else penSetStatus('Kunne ikke lagre i nettleseren. Bruk «Last ned sett».');
   });
   down.addEventListener('click', () => {
-    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || 'Mine penner', currentPenColors(), currentPenWidths(), names.value);
+    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || tr('Mine penner'), currentPenColors(), currentPenWidths(), names.value);
     saveFile(`pennesett-${set.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([penSetJson(set)], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
@@ -6166,6 +6193,9 @@ function buildMarksOffRow() {
 
 /** Lag som er skjult på skjermen (Urtica 25. des.). Gjelder bare visningen i denne økten; filen får alle lag. */
 const hiddenLayers = new Set();
+/** Lagnavn fra en fil brukeren har lastet opp, oversettes ikke. */
+const isOwnLayerName = (name) => !!name && stackUsesVector() && !!currentVector && (name === currentVector.name || currentVector.layers.some((l) => l.name === name));
+
 function updateLegend() {
   buildPenColorRows();
   updateColorAdvice();
@@ -6205,6 +6235,7 @@ function updateLegend() {
     swatch.style.background = layerColor(layer.layerIndex);
     const label = document.createElement('span');
     label.textContent = layer.name || 'Lag ' + (layer.layerIndex + 1);
+    if (isOwnLayerName(layer.name)) label.className = 'no-i18n';
     s.append(eye, swatch, `${layer.layerIndex + 1} `, label, ` · ${layer.polylines.length}`);
     s.addEventListener('click', () => {
       if (hiddenLayers.has(layer.layerIndex)) hiddenLayers.delete(layer.layerIndex);
@@ -7461,9 +7492,9 @@ function draftTools(input, onChange) {
   for (const v of VARIABLES) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip no-i18n';
-    b.textContent = v;
-    b.title = tr('Sett inn flettefeltet');
+    b.className = 'chip';
+    b.append(Object.assign(document.createElement('span'), { className: 'no-i18n', textContent: v }));
+    b.title = 'Sett inn flettefeltet';
     b.addEventListener('click', () => {
       const s = input.selectionStart ?? input.value.length;
       const e2 = input.selectionEnd ?? s;
@@ -7872,7 +7903,6 @@ function renderPresetGallery() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'gallery-item';
-    b.title = name;
     if (p?.thumb) {
       const img = document.createElement('img');
       img.src = p.thumb;
@@ -8482,6 +8512,7 @@ function refreshProfileList(selected = '') {
     const o = document.createElement('option');
     o.value = p.name;
     o.textContent = p.builtin ? `${p.name} (ferdig)` : p.name;
+    if (!p.builtin) o.className = 'no-i18n';
     sel.append(o);
   }
   sel.value = selected;
@@ -8603,7 +8634,7 @@ function buildProfileSection() {
   });
   down.addEventListener('click', () => {
     const chosen = sel.value && getProfile(sel.value);
-    const p = chosen || makeProfile(name.value.trim() || 'Min profil', state.globals);
+    const p = chosen || makeProfile(name.value.trim() || tr('Min profil'), state.globals);
     const data = JSON.stringify({ type: 'penplotter-profile', version: 1, name: p.name, values: p.values }, null, 2);
     saveFile(`profil-${p.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([data], { type: 'application/json' }), 'application/json');
   });
@@ -9194,7 +9225,8 @@ async function useCheckFix(it, fix) {
   const dialog = document.getElementById('fix-dialog');
   dialog.classList.add('busy');
   document.getElementById('fix-title').textContent = tr(fix.label);
-  document.getElementById('fix-result').textContent = tr('Retter tegningen …');
+  plotCheck.result = ['Retter tegningen …'];
+  showFixResult();
   for (const id of ['fix-before', 'fix-after']) document.getElementById(id).width = 0;
   plotCheck.back = go;
   dialog.showModal();
@@ -9206,11 +9238,17 @@ async function useCheckFix(it, fix) {
   const lines = [left ? `Etter rettelsen: ${left.text}` : 'Dette er rettet.'];
   const time = (r) => Math.max(1, Math.round((r.stats?.total?.seconds || 0) / 60));
   if (time(before) !== time(result)) lines.push(`Plottet tar omtrent ${time(result)} minutter. Før: ${time(before)}.`);
-  document.getElementById('fix-result').textContent = lines.map((l) => tr(l)).join(' ');
+  plotCheck.result = lines;
+  showFixResult();
   const at = fix.whole ? null : busiestSpot(it.spots, before.paper);
   document.getElementById('fix-zoom').hidden = !at;
   drawFixView(document.getElementById('fix-before'), before, width, at);
   drawFixView(document.getElementById('fix-after'), result, state.globals.penWidthMm, at);
+}
+
+/** Setningene om rettelsen settes sammen, så de skrives på nytt når språket byttes. */
+function showFixResult() {
+  document.getElementById('fix-result').textContent = plotCheck.result.map((l) => tr(l)).join(' ');
 }
 
 const FIX_VIEW_MM = 36;
@@ -11423,26 +11461,29 @@ function bindLanguage() {
   } catch {}
   if (lang === 'no' || lang === 'nn') lang = 'nb';
   if (!LANGS.includes(lang)) lang = 'nb';
-  const sel = document.getElementById('lang-select');
-  if (sel) {
-    sel.innerHTML = '';
-    for (const l of LANGS) {
-      const o = document.createElement('option');
-      o.value = l;
-      o.textContent = LANG_NAMES[l];
-      sel.append(o);
-    }
-    sel.value = lang;
-    sel.addEventListener('change', () => {
-      try {
-        localStorage.setItem('penplotter-lang', sel.value);
-      } catch {}
-      applyLanguage(sel.value);
-      // Signaturens dato følger språket
-      if (state.globals.showSignature) scheduleRecompute();
-    });
-  }
+  setLang(lang);
+  bindLangPicks();
+  window.addEventListener('pick-language', (e) => switchLanguage(e.detail));
   applyLanguage(lang);
+}
+
+/** Bytter språk midt i arbeidet. Tegningen, innstillingene, åpne vinduer og stedet i panelet blir stående. */
+function switchLanguage(lang) {
+  if (lang === getLang()) return;
+  try {
+    localStorage.setItem('penplotter-lang', lang);
+  } catch {}
+  // Tekstene har ulik lengde: det som står øverst i panelet nå, skal stå der etterpå også
+  const panel = document.getElementById('panel');
+  const own = getComputedStyle(panel).overflowY !== 'visible' && panel.scrollHeight > panel.clientHeight + 4;
+  const edge = document.body.classList.contains('stacked') ? document.getElementById('stage').getBoundingClientRect().bottom : panel.getBoundingClientRect().top;
+  const scroller = own ? panel : document.scrollingElement;
+  const mark = scroller.scrollTop > 0 && [...panel.querySelectorAll('summary, .param, .theme-head, button')].find((el) => el.getClientRects().length && el.getBoundingClientRect().top >= edge);
+  const was = mark && mark.getBoundingClientRect().top;
+  applyLanguage(lang);
+  if (mark?.isConnected) scroller.scrollTop += mark.getBoundingClientRect().top - was;
+  // Måneder, bildetekster og dato i signaturen er en del av tegningen
+  if (drawingUsesLang(state.globals, [currentGenerator(), ...enabledStack().map((e) => getGenerator(e.generatorId))].map((g) => g.meta))) scheduleRecompute();
 }
 
 function applyLanguage(lang) {
@@ -11460,8 +11501,21 @@ function applyLanguage(lang) {
   // Tallene skrives med komma eller punktum etter språket
   for (const [key, ctrl] of globalControls) if (ctrl._def?.type === 'number') ctrl._set(state.globals[key]);
   buildPenColorRows();
+  markLang();
+  // Lister og vinduer der teksten er satt sammen av flere deler, lages på nytt
+  renderStack();
+  renderFillLayers();
+  updateDesignVersionInfo();
+  algoPicker?.relabel();
+  if (!document.getElementById('share-modal').hidden) refreshShare();
+  if (document.getElementById('stage-help').open) fillStageHelp();
+  if (document.getElementById('check-dialog').open) openPlotCheck(plotCheck.go);
+  if (document.getElementById('fix-dialog').open) showFixResult();
   if (result) {
+    updateFilenamePreview();
     updateStats();
+    updateLegend();
+    updateCheckButton();
     updatePaintKey();
   }
 }
