@@ -54,7 +54,7 @@ const LATIN = { pine: 'Pinus sylvestris', spruce: 'Picea abies', oak: 'Quercus r
 const PRESET_LABELS = {
   pine: 'Furu (Pinus sylvestris)',
   spruce: 'Gran (Picea abies)',
-  oak: 'Eik (Quercus robur)',
+  oak: 'Sommereik (Quercus robur)',
   birch: 'Bjørk (Betula)',
   juniper: 'Einer (Juniperus communis)',
   ash: 'Ask (Fraxinus excelsior)',

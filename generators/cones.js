@@ -24,7 +24,7 @@ const photo = (p) => p.source === 'photo';
 const drawn = (p) => p.source !== 'photo';
 const grows = (p) => photo(p) && (p.fiction ?? 'none') !== 'none';
 const shaped = (p) => drawn(p) || p.fiction === 'split'; // det tegnes en kongle
-const LABELS = { pine: 'Furu: skjell med skjold og navle', corsican: 'Korsikansk furu: stor og skjev kongle', lodgepole: 'Vrifuru: skjell med pigg', spruce: 'Gran: lang kongle med tynne skjell', sitka: 'Sitkagran: kortere, med krøllete kant', larch: 'Lerk: liten kongle med runde skjell', japlarch: 'Japansk lerk: kanten bøyer seg utover', douglas: 'Douglasgran: tretungede dekkblad', noblefir: 'Nobeledelgran: store dekkblad som bøyer seg ned', hemlock: 'Hemlokk: liten kongle med få skjell', cedar: 'Seder: tønneformet med brede skjell', mixed: 'Ulike kongler på samme ark' };
+const LABELS = { pine: 'Furu: skjell med skjold og navle', corsican: 'Korsikansk furu: stor og skjev kongle', lodgepole: 'Vrifuru: skjell med pigg', spruce: 'Gran: lang kongle med tynne skjell', sitka: 'Sitkagran: kortere, med krøllete kant', larch: 'Europalerk: liten kongle med runde skjell', japlarch: 'Japansk lerk: kanten bøyer seg utover', douglas: 'Douglasgran: tretungede dekkblad', noblefir: 'Nobeledelgran: store dekkblad som bøyer seg ned', hemlock: 'Hemlokk: liten kongle med få skjell', cedar: 'Seder: tønneformet med brede skjell', mixed: 'Ulike kongler på samme ark' };
 const PAIRS = { auto: null, '3:5': [3, 5], '5:8': [5, 8], '8:13': [8, 13], '13:21': [13, 21] };
 
 export const meta = {

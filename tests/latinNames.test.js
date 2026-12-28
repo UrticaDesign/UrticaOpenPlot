@@ -5,6 +5,7 @@ import { GENERATORS } from '../generators/index.js';
 import { addLatin, LATIN_NAMES, splitLatin } from '../core/latinNames.js';
 import { variantSlug } from '../core/moduleName.js';
 import { LANGS, t } from '../core/i18n.js';
+import { KEYS } from '../i18n/keys.js';
 
 const choice = (id) => GENERATORS.find((g) => g.meta.id === id).meta.params.find((d) => ['species', 'kind'].includes(d.key) && d.labels);
 
@@ -30,4 +31,63 @@ test('valgene uten navn er de som er for vide, og blandingene', () => {
 test('det latinske navnet gjør ikke filnavnet lengre', () => {
   const { meta } = GENERATORS.find((g) => g.meta.id === 'leafVeins');
   assert.equal(variantSlug(meta, { species: 'birch' }), 'hengebjork');
+});
+
+// Regelen fra Urtica (28. des.): hver art har dagens navn på alle fem språk. Arter uten et innarbeidet navn på et
+// språk står med det latinske navnet, og bare de som er ført opp her. Finn ikke på et navn for å få testen grønn:
+// se etter i de nasjonale artslistene (DATA_CREDITS, «Navn på arter»).
+const LATIN_ONLY = {
+  'gills.agaric': ['en'], // slekten heter det samme på engelsk
+  'lichen.rings': ['da', 'de'],
+  'seaUrchins.pencil': ['da'],
+  'seaUrchins.diadema': ['nb', 'da', 'sv'],
+  'seaUrchins.slate': ['nb', 'da', 'sv'],
+};
+const OWN_LABELS = ['wood', 'shells', 'feathers', 'skeletons', 'seaUrchins'];
+const LATIN_IN_LABEL = /\(([A-Z][a-z]+(?: (?:× )?[a-z]+)*)\)/;
+
+/** Alle artsvalgene som har et latinsk navn: { where, label, latin } */
+function speciesChoices() {
+  const out = [];
+  for (const [id, names] of Object.entries(LATIN_NAMES)) {
+    const def = choice(id);
+    for (const [key, latin] of Object.entries(names)) out.push({ where: `${id}.${key}`, label: def.labels[key], latin });
+  }
+  for (const id of OWN_LABELS) {
+    const def = choice(id);
+    for (const key of def.options) {
+      const label = def.labels[key];
+      const latin = LANGS.map((l) => LATIN_IN_LABEL.exec(t(label, l))?.[1]).find(Boolean);
+      if (latin) out.push({ where: `${id}.${key}`, label, latin });
+    }
+  }
+  return out;
+}
+
+test('hver art har et navn på alle fem språk, eller står med latin der det er ført opp', () => {
+  const all = speciesChoices();
+  assert.ok(all.length > 170, `bare ${all.length} arter`);
+  const known = new Set(KEYS);
+  for (const { where, label, latin } of all) {
+    assert.ok(known.has(label) || known.has(splitLatin(label)?.text), `${where} mangler i språkfilene`);
+    for (const l of LANGS) {
+      const text = t(label, l);
+      const latinOnly = text.startsWith(latin);
+      assert.equal(latinOnly, (LATIN_ONLY[where] || []).includes(l), `${l} ${where}: ${text}`);
+      if (!latinOnly) assert.match(text.split(` (${latin})`)[0], /^\p{L}.*\p{L}$/u, `${l} ${where}: ${text}`);
+    }
+  }
+});
+
+test('samme art heter det samme i alle verktøyene', () => {
+  const seen = new Map();
+  for (const { where, label, latin } of speciesChoices().filter((s) => s.latin.includes(' '))) {
+    if (/^(bulbCut|combs|coats)\.|weepingSpruce/.test(where)) continue; // valgene er deler eller former av én art
+    for (const l of LANGS) {
+      const name = t(label, l).split(` (${latin})`)[0].split(/[:,]/)[0];
+      const before = seen.get(`${l} ${latin}`);
+      if (before) assert.equal(name, before.name, `${l} ${latin}: ${before.where} og ${where}`);
+      else seen.set(`${l} ${latin}`, { name, where });
+    }
+  }
 });

@@ -42,9 +42,9 @@ export const meta = {
       options: ['cross', 'square', 'sector', 'autumn', 'wasp', 'sheet', 'funnel', 'mixed'],
       labels: withLatin('spiderWeb', {
         cross: 'Korsedderkopp: tett hjulnett',
-        square: 'Kvadratedderkopp: stort hjulnett',
-        sector: 'Sektoredderkopp: hjulnett med åpen sektor og signaltråd',
-        autumn: 'Høstedderkopp: glissent hjulnett med åpent nav',
+        square: 'Kvadratvever: stort hjulnett',
+        sector: 'Vindusektorvever: hjulnett med åpen sektor og signaltråd',
+        autumn: 'Høstkrattvever: glissent hjulnett med åpent nav',
         wasp: 'Vepseedderkopp: hjulnett med sikksakkbånd',
         sheet: 'Mattevever: kuppel med sperretråder',
         funnel: 'Traktedderkopp: matte med trakt',

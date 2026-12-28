@@ -24,7 +24,7 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Kartlav', params: {} },
-    { name: 'Ringlav', params: { kind: 'rings', patchMm: 55 } },
+    { name: 'Gulkrinslav', params: { kind: 'rings', patchMm: 55 } },
     { name: 'Bladlav med skåler', params: { kind: 'leafy', patchMm: 50 } },
     { name: 'Tre slags lav', params: { kind: 'mixed', coverPct: 100 } },
     { name: 'Svart kart', params: { detail: '1', edgeMm: 0, lichenFill: 'parallel' } },
@@ -33,7 +33,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Laven kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'kind', label: 'Slags lav', type: 'select', options: ['map', 'rings', 'leafy', 'mixed'], labels: withLatin('lichen', { map: 'Kartlav: små ruter med svart kant rundt', rings: 'Ringlav: fliker i ringer', leafy: 'Bladlav: runde fliker med skåler i midten', mixed: 'Alle tre på samme stein' }), default: 'map', showIf: isShaped, help: 'Når flekker med kartlav møtes, ligner de et kart med svarte grenser. Størrelser og antall er anslag.' },
+    { key: 'kind', label: 'Slags lav', type: 'select', options: ['map', 'rings', 'leafy', 'mixed'], labels: withLatin('lichen', { map: 'Kartlav: små ruter med svart kant rundt', rings: 'Stor gulkrinslav: fliker i ringer', leafy: 'Bladlav: runde fliker med skåler i midten', mixed: 'Alle tre på samme stein' }), default: 'map', showIf: isShaped, help: 'Når flekker med kartlav møtes, ligner de et kart med svarte grenser. Størrelser og antall er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare omrisset', 2: 'Nivå 2: store ruter og fliker', 3: 'Nivå 3: også små ruter og midtlinjer', 4: 'Nivå 4: også prikker på overflaten' }, default: '3', noRandom: true,
