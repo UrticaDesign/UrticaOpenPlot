@@ -230,6 +230,8 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
 | Ein deutliches Motiv mit klaren Farben | [[gen:crossStitch]] | Detailreiche Fotos |
 
+Du kannst auch das Programm wählen lassen: Drücke oben in der Übersicht „Was willst du zeichnen?“ auf „📷 Bild hochladen“. Dann werden die Werkzeuge gezeigt, die am besten zum Bild passen, mit einem kurzen Grund unter jedem. Wähle eines und sieh das Bild gezeichnet. Das Bild bleibt dabei, wenn du zur Übersicht zurückgehst und ein anderes ausprobierst.
+
 ### Ein Foto in mehreren Ebenen ausmalen {#fargelag}
 
 Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter werden, eine Ebene pro Farbe.

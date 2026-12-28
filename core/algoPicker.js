@@ -223,7 +223,7 @@ export function variantThumb(id, variantId) {
  * current(), favorites() og recent() gir id-er, toggleFavorite(id) endrer en favoritt.
  * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, chosen = () => '', findNamed = () => new Set() }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, chosen = () => '', findNamed = () => new Set(), image = () => null, pickImage = null }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -240,7 +240,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   let shown = false; // er innholdet laget?
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
-  function card(meta, showGroup) {
+  function card(meta, showGroup, note = '') {
     const [name, more] = splitName(tr(meta.name));
     const box = el('div', 'algo-card no-i18n');
     const pick = el('button', 'algo-pick-btn');
@@ -248,7 +248,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     pick.dataset.algo = meta.id;
     pick.title = tr(DESCRIPTIONS[meta.id] || '');
     if (meta.id === current()) pick.setAttribute('aria-current', 'true');
-    const sub = showGroup ? tr(groupOf(meta)) : more;
+    const sub = note || (showGroup ? tr(groupOf(meta)) : more);
     pick.append(algoThumb(meta.id), el('strong', '', name));
     if (sub) pick.append(el('small', '', sub));
     const n = variantCount(meta);
@@ -392,7 +392,39 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     );
   }
 
+  /**
+   * Øverst på hovedsiden (Urtica 28. des.: «laste opp et bilde her og så rote rundt og finne det som passer»):
+   * last opp et bilde, og verktøyene som passer bildet best vises med en kort grunn. Bildet blir med
+   * fra verktøy til verktøy, så det er bare å prøve seg fram og gå tilbake hit.
+   */
+  function showImage() {
+    if (!pickImage) return;
+    const now = image();
+    const box = el('section', 'algo-image');
+    const upload = el('button', 'algo-image-btn', now ? 'Bytt bilde' : '📷 Last opp et bilde');
+    upload.type = 'button';
+    upload.dataset.act = 'pick-image';
+    upload.addEventListener('click', pickImage);
+    if (!now) {
+      box.append(el('p', '', 'Har du et bilde? Last det opp her, så vises verktøyene som passer best til det.'), upload);
+      view.append(box);
+      return;
+    }
+    const head = el('div', 'algo-image-head');
+    const pic = el('img', 'algo-image-thumb');
+    pic.src = now.thumb;
+    pic.alt = '';
+    const text = el('div');
+    text.append(el('h3', '', 'Passer best til bildet ditt'), el('p', '', 'Velg et verktøy og se bildet ditt tegnet. Bildet blir med når du går tilbake hit og prøver et annet.'));
+    head.append(pic, text, upload);
+    const grid = el('div', 'algo-grid');
+    grid.append(...now.ranked.filter((r) => byId.has(r.id)).map((r) => card(byId.get(r.id), false, tr(r.why))));
+    box.append(head, grid);
+    view.append(box);
+  }
+
   function showHome() {
+    showImage();
     view.append(tiles(tree));
     const known = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
     const favs = known(favorites());
@@ -510,6 +542,10 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
       const tops = [view.scrollTop, view.parentElement.scrollTop];
       render();
       [view.scrollTop, view.parentElement.scrollTop] = tops;
+    },
+    /** Tegner velgeren på nytt når den er åpen, for eksempel når et bilde er lastet opp. */
+    refresh() {
+      if (dialog.open) render();
     },
     /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til der det valgte ligger. */
     open({ withSearch = false, start = false, atCurrent = false } = {}) {
