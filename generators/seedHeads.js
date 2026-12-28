@@ -36,7 +36,7 @@ export const meta = {
     { name: 'Hundekjeks om vinteren', params: {} },
     { name: 'Én løvetann', params: { species: 'dandelion', count: 1 } },
     { name: 'Vintereng', params: { species: 'mixed', count: 13 } },
-    { name: 'Valmuekapsler med fyll', params: { species: 'poppy', count: 5, seedFill: 'parallel' } },
+    { name: 'Valmuekapsler med fyll', params: { species: 'poppy', count: 5, seedFill: 'hand' } },
     { name: 'Valmuekapsler i skrått lys', params: { species: 'poppy', count: 3, headPct: 170, shade: 'form' } },
     { name: 'Rim på havren', params: { species: 'oat', count: 5, dew: 'tips' } },
     { name: 'Eget foto av en vinterstander', params: { source: 'photo' } },

@@ -200,13 +200,41 @@ export async function fetchOsm(lat, lon, radiusKm, opts) {
 
 /** Stedssøk i Norge, Sverige og Danmark. */
 export async function searchPlace(query) {
+  const found = await askNominatim(query);
+  if (found.length) return found;
+  // Ålborg og Aalborg er samme by: prøv den andre skrivemåten når den første ikke gir treff
+  const other = /å/i.test(query) ? query.replace(/å/g, 'aa').replace(/Å/g, 'Aa') : query.replace(/aa/g, 'å').replace(/A[aA]/g, 'Å');
+  return other === query ? found : askNominatim(other);
+}
+
+/**
+ * Hvor stort utsnitt (radius i km) et tettsted får. Treffet dekker ofte hele kommunen, og da blir gatene for små.
+ * Bygningene hentes bare når radiusen er høyst 4 km, så en by får ikke mer enn det.
+ */
+const TOWN_KM = { city: 4, town: 3, village: 1.5, suburb: 2, hamlet: 1 };
+
+/** Ett treff fra Nominatim slik panelet bruker det: navn, midtpunkt og en radius som passer til stedet. */
+export function placeFromNominatim(r) {
+  const lat = +r.lat;
+  const lon = +r.lon;
+  const out = { name: r.display_name.split(',').slice(0, 2).join(','), lat, lon };
+  if (r.boundingbox) {
+    const [s, n, w, e] = r.boundingbox.map(Number);
+    const km = Math.max(((n - s) * 110.54) / 2, ((e - w) * 111.32 * Math.cos((lat * Math.PI) / 180)) / 2);
+    out.radiusKm = Math.round(Math.max(1, Math.min(TOWN_KM[r.addresstype || r.type] || 30, km)) * 10) / 10;
+  }
+  return out;
+}
+
+async function askNominatim(query) {
   const url = `${NOMINATIM}?format=json&limit=5&countrycodes=no,se,dk&q=${encodeURIComponent(query)}`;
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error(`Søket svarte ${res.status}`);
   const list = await res.json();
+  const near = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.1;
   return list
-    .map((r) => ({ name: r.display_name.split(',').slice(0, 2).join(','), lat: +r.lat, lon: +r.lon, bbox: r.boundingbox?.map(Number) }))
-    .filter((r) => inScandinavia(r.lat, r.lon));
+    .map(placeFromNominatim)
+    .filter((r, i, all) => inScandinavia(r.lat, r.lon) && !all.slice(0, i).some((x) => near(x, r)));
 }
 
 /** Leser kartfiler (GPX, OSM og alt fra QGIS) og finner midtpunkt og radius fra innholdet. */

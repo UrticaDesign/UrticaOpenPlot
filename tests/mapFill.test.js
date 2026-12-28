@@ -8,8 +8,11 @@ import { buildMapAreas, groupRings, FILL_AREAS, AREAS, PLACE_AREAS, mapPlaceOf }
 import { SASHIKO, sashikoLines, stitchLine } from '../core/sashiko.js';
 import { MIXED_FILLS, FILL_PATTERNS } from '../core/fillEngine.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { getGenerator, defaultParams } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const read = (id, part) => parseOverpassJson(JSON.parse(fs.readFileSync(new URL(`../assets/maps/${id}.${part}.json`, import.meta.url), 'utf8')));
 const load = (id) => {

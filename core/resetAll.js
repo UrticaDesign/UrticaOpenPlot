@@ -18,7 +18,7 @@ export const KEPT_ON_RESET = new Set([
   // Stedet på kartet er valgt på samme måte som et bilde
   'mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'mapScaleMode', 'scaleDenominator', 'mapPlaceName',
   // Pennen og plotteren
-  'penType', 'penWidthMm', 'penMinStrokeMm', 'penPasses', 'penStrokeDirection', 'penInkMeters', 'profileCheck',
+  'penType', 'penWidthMm', 'penMinStrokeMm', 'drawTimes', 'penStrokeDirection', 'penInkMeters', 'profileCheck',
   'dipEnabled', 'dipEveryMm', 'dipSequence', 'dipWater', 'dipPaintPerLayer', 'dipMotion', 'dipRepeats', 'dipWipe',
   'dipWellPlacement', 'dipWellXmm', 'dipWellYmm', 'dipWellRow', 'dipWellSizeMm', 'dipWellGapMm',
   'plotMachine', 'plotReachXMm', 'plotReachYMm', 'plotSpeedMmPerSec', 'layerCodes',

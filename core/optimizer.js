@@ -4,7 +4,7 @@
 
 import { SpatialHash } from './spatialHash.js';
 import { routeNetwork, improveOrder, bridgeGaps } from './penRoute.js';
-import { oneLineOn, routeOneLine } from './oneLine.js';
+import { evenOn, evenRouter, oneLineOn, routeOneLine } from './oneLine.js';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -173,6 +173,7 @@ function estimateExtent(polylines) {
 export function optimizeLayers(layers, opts = {}) {
   let pos = [0, 0];
   const allowReverse = opts.allowReverse !== false;
+  if (allowReverse && evenOn(opts)) return evenLayers(layers, opts);
   const mode = opts.penLiftMode || 'ends';
   return layers.map((layer) => {
     let pls = cleanPolylines(layer.polylines);
@@ -205,15 +206,82 @@ export function optimizeLayers(layers, opts = {}) {
       pls = sortPolylines(pls, pos, allowReverse);
       if (allowReverse && opts.sortQuality === 'better') pls = improveOrder(pls, { start: pos });
     }
-    // Færre noder: 'exact' fjerner bare punkter som ikke endrer formen synlig (0,01 mm), 'simplify' forenkler
-    const nr = opts.nodeReduce ?? 'exact';
-    if (nr === 'exact') pls = pls.map((pl) => reduceNodes(pl, 0.01));
-    else if (nr === 'percent') pls = pls.map((pl) => reduceNodesPct(pl, opts.nodeReducePct ?? 30));
-    else if (nr === 'simplify') pls = pls.map((pl) => reduceNodes(pl, Math.max(0.01, opts.nodeSimplifyMm ?? 0.5)));
+    pls = fewerNodes(pls, opts);
     if ((opts.penDownGapMm ?? 0) > 0) pls = bridgeGaps(pls, opts.penDownGapMm);
     if (pls.length) pos = pls[pls.length - 1][pls[pls.length - 1].length - 1];
     return oneLine ? { ...layer, polylines: pls, oneLine } : { ...layer, polylines: pls };
   });
+}
+
+/** Færre noder: 'exact' fjerner bare punkter som ikke endrer formen synlig (0,01 mm), 'simplify' forenkler. */
+function fewerNodes(pls, opts) {
+  const nr = opts.nodeReduce ?? 'exact';
+  if (nr === 'exact') return pls.map((pl) => reduceNodes(pl, 0.01));
+  if (nr === 'percent') return pls.map((pl) => reduceNodesPct(pl, opts.nodeReducePct ?? 30));
+  if (nr === 'simplify') return pls.map((pl) => reduceNodes(pl, Math.max(0.01, opts.nodeSimplifyMm ?? 0.5)));
+  return pls;
+}
+
+/**
+ * Alle strekene like mange ganger, med færrest løft (penLiftMode 'even'). opts.drawTimes er antallet, eller 'auto':
+ * to ganger når det ikke tar lengre tid enn én, fordi løftene som forsvinner, tar mer tid enn de ekstra strekene.
+ * Hele tegningen får samme antall. opts.before(layers, passes) kan rette på strekene før ruten lages.
+ */
+function evenLayers(layers, opts) {
+  const tol = opts.joinToleranceMm ?? 0.1;
+  // Nodene fjernes før ruten lages. Da er hver runde over en strek helt lik, punkt for punkt (se singleLines)
+  const clean = layers.map((layer) => {
+    let pls = cleanPolylines(layer.polylines);
+    if (opts.enableDeduplication && !layer.keepRetrace) pls = dedupePolylines(pls, opts.dedupeToleranceMm ?? 0.05);
+    return { ...layer, polylines: fewerNodes(joinPolylines(pls, tol), opts) };
+  });
+  const routers = new Map();
+  const draw = (passes) => {
+    let pos = [0, 0];
+    return (opts.before ? opts.before(clean, passes) : clean).map((layer) => {
+      if (layer.screenOnly) return layer;
+      if (!routers.has(layer.polylines)) routers.set(layer.polylines, evenRouter(layer.polylines, { toleranceMm: tol }));
+      let pls = routers.get(layer.polylines)(passes);
+      if (opts.enablePathSorting) {
+        pls = sortPolylines(pls, pos, true);
+        if (opts.sortQuality === 'better') pls = improveOrder(pls, { start: pos });
+        pls = turnRings(pls, pos);
+      }
+      if ((opts.penDownGapMm ?? 0) > 0) pls = bridgeGaps(pls, opts.penDownGapMm);
+      if (pls.length) pos = pls[pls.length - 1][pls[pls.length - 1].length - 1];
+      return { ...layer, polylines: pls, passes, joinedLines: layer.polylines.length };
+    });
+  };
+  const wanted = Number(opts.drawTimes);
+  if (wanted >= 1) return draw(wanted);
+  const seconds = (ls) => computeStats(ls.filter((l) => !l.screenOnly), opts.plotSpeedMmPerSec ?? 50).total.seconds;
+  const once = draw(1);
+  const twice = draw(2);
+  return seconds(twice) <= seconds(once) ? twice : once;
+}
+
+/** Lukkede ruter kan begynne hvor som helst: hver av dem begynner der den er nærmest det pennen kommer fra. */
+function turnRings(pls, start) {
+  let pos = start;
+  return pls.map((pl) => {
+    const n = pl.length - 1;
+    let line = pl;
+    if (n > 2 && pl[0][0] === pl[n][0] && pl[0][1] === pl[n][1]) {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < n; i++) {
+        const d = (pl[i][0] - pos[0]) ** 2 + (pl[i][1] - pos[1]) ** 2;
+        if (d < bd) { bd = d; best = i; }
+      }
+      if (best) line = pl.slice(best, n).concat(pl.slice(0, best + 1));
+    }
+    pos = line[line.length - 1];
+    return line;
+  });
+}
+
+/** Lagene slik de er tegnet én gang, til maskiner som ikke skal gå flere ganger (kutting, fresing og broderi). */
+export function singleLines(layers) {
+  return layers.map((l) => (l.passes > 1 && !l.screenOnly ? { ...l, passes: 1, polylines: joinPolylines(dedupePolylines(l.polylines, 0.001), 0.001) } : l));
 }
 
 /**

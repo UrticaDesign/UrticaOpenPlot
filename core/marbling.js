@@ -31,11 +31,11 @@ function push(q, d) {
  * share: 1 = kanten av dråpen, mindre tall = en linje inne i blekket som avgrenser denne andelen av arealet.
  * flow(q): bevegelsen i vannet til slutt. fine: største avvik fra den riktige kurven (mm).
  */
-export function dropRing(list, i, { share = 1, flow = null, fine = 0.04 } = {}) {
+export function dropRing(list, i, { share = 1, flow = null, wave = null, fine = 0.04 } = {}) {
   const d = list[i];
   const k = Math.sqrt(share);
   const at = (a) => {
-    const r = reach(d, a) * k;
+    const r = reach(d, a) * (wave ? k + wave(a) : k);
     const q = [d.x + r * Math.cos(a), d.y + r * Math.sin(a)];
     for (let j = i + 1; j < list.length; j++) push(q, list[j]);
     return flow ? flow(q) : q;

@@ -10,6 +10,7 @@
 // panelet når bare ett lag har fyllet. Er det flere, legges avviket for laget oppå.
 
 import { GLOBAL_SECTIONS } from './settings.js';
+import { OLD_GLOBAL_FILL } from './oldFill.js';
 import { isKnotSource } from './knotFill.js';
 import { autoSizes, ownFillExtended, ownFillLinked, ownFillOf } from './ownFill.js';
 
@@ -52,6 +53,9 @@ export function withLayerFill(params, sub, fill) {
   return Object.keys(all).length ? all : undefined;
 }
 
+/** Oppsett fra før «Håndtegnet» ble standard, har ikke lagret fyllet når det var parallelle linjer. */
+const oldPattern = (o) => (o.fillSource === 'own' || o.fillPattern ? o : { ...o, ...OLD_GLOBAL_FILL });
+
 /** Fyllet laget får, som et sett av de felles innstillingene. own: hva som avviker fra mønsterets eget fyll. */
 function resolve(o, id, params, globals) {
   const base = { ...DEFAULTS };
@@ -68,7 +72,7 @@ function resolve(o, id, params, globals) {
     };
     Object.assign(base, autoSizes(o.fillSpacingMm ?? base.fillSpacingMm, o.fillPattern ?? base.fillPattern));
   }
-  return { ...globals, ...base, ...o, fillLayers: 'all', ownLayer: own };
+  return { ...globals, ...base, ...oldPattern(o), fillLayers: 'all', ownLayer: own };
 }
 
 /** Fyllet laget har nå, enten det er sitt eget eller det felles. own: mønsteret tegner fyll i dette laget. */
@@ -86,7 +90,7 @@ export function layerFillValues({ generatorId: id, params }, sub, globals, own =
   return shared ? { ...globals, fillLayer: 'same' } : { ...globals, ...DEFAULTS };
 }
 
-const prune = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => k === 'fillShow' || k === 'fillSource' || !same(v, DEFAULTS[k])));
+const prune = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => k === 'fillShow' || k === 'fillSource' || k === 'fillPattern' || !same(v, DEFAULTS[k])));
 
 /**
  * Et valg er endret for ett lag. single: bare dette laget har mønsterets eget fyll. solo: mønsteret har
@@ -105,7 +109,7 @@ export function changeLayerFill(entry, sub, key, value, globals, { own = false, 
   else {
     fill = prune(Object.fromEntries(DEFS.map((d) => [d.key, cur[d.key]])));
     if (cur.fillSource === 'own') for (const k of [...BASE_KEYS, ...SIZE_KEYS]) delete fill[k];
-    else if (!active(cur)) fill = {};
+    else if (!active(cur)) fill = { fillPattern: DEFAULTS.fillPattern };
   }
   const extra = {};
   // Fyllet kan ligge i et annet lag enn strekene: da er det slått på herfra, og slås av herfra
@@ -120,7 +124,7 @@ export function changeLayerFill(entry, sub, key, value, globals, { own = false, 
       for (const k of [...BASE_KEYS, ...SIZE_KEYS]) delete fill[k];
       turn(true);
     } else if (cur.fillSource === 'own') {
-      Object.assign(fill, { fillPattern: cur.fillPattern === 'own' ? 'parallel' : cur.fillPattern, fillSpacingMm: cur.fillSpacingMm, fillAngleDeg: cur.fillAngleDeg });
+      Object.assign(fill, { fillPattern: cur.fillPattern === 'own' ? 'hand' : cur.fillPattern, fillSpacingMm: cur.fillSpacingMm, fillAngleDeg: cur.fillAngleDeg });
       turn(false);
     }
   } else if (cur.fillSource === 'own' && spec && BASE_KEYS.includes(key)) {

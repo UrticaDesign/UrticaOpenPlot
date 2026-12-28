@@ -78,3 +78,49 @@ test('nudler: største og minste verdier gir gyldige tall', () => {
     for (const o of [{ cellMm: 3, thicknessPct: 10 }, { cellMm: 40, thicknessPct: 92, gapMm: 4 }, { thicknessVaryPct: 80, minCells: 40, maxCells: 2, crossing: 1, corners: 'square' }])
       for (const [x, y] of points(make({ pattern, ends: 'mixed', patternMm: 0.4, maxNoodles: 40, ...o }))) assert.ok(Number.isFinite(x) && Number.isFinite(y));
 });
+
+const plain = { crossing: 0, cellMm: 14, minCells: 6, corners: 'square', ends: 'flat' };
+const toEdge = (q, ring) => Math.min(...ring.slice(1).map((c, i) => {
+  const a = ring[i], [dx, dy] = [c[0] - a[0], c[1] - a[1]];
+  const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+}));
+
+test('nudler: antall linjer gir like mange linjer i hvert bånd, og avstanden til kanten holdes', () => {
+  const bare = make(plain)[0].polylines;
+  const [l] = make({ ...plain, lineCount: 4, insideGapMm: 1.5 });
+  const [rings, inner] = [l.polylines.filter(closed), l.polylines.filter((pl) => !closed(pl))];
+  assert.equal(rings.length, bare.length, 'båndene er de samme');
+  assert.equal(inner.length, rings.length * 4);
+  const near = inner.flatMap((pl) => pl.map((q) => Math.min(...rings.map((r) => toEdge(q, r)))));
+  assert.ok(Math.min(...near) > 1.49, `${Math.min(...near)}`);
+});
+
+test('nudler: fyll og mønster holder den samme avstanden til kanten', () => {
+  for (const extra of [{ noodleFill: 'parallel' }, { pattern: 'zigzag', patternLayer: true }]) {
+    const rings = make(plain)[0].polylines;
+    const inner = make({ ...plain, insideGapMm: 1.2, ...extra }).flatMap((l) => l.polylines).filter((pl) => !rings.some((r) => r.length === pl.length && r[0][0] === pl[0][0] && r[0][1] === pl[0][1]));
+    assert.ok(inner.length > 5);
+    const near = inner.slice(0, 400).flatMap((pl) => pl.map((q) => Math.min(...rings.map((r) => toEdge(q, r)))));
+    assert.ok(Math.min(...near) > 1.1, `${Object.keys(extra)[0]}: ${Math.min(...near)}`);
+  }
+});
+
+test('nudler: støy flytter kantene, men båndene holder seg i rutene sine og linjene inni båndet', () => {
+  const calm = make({ ...plain, corners: 'round' })[0].polylines;
+  const l = make({ ...plain, corners: 'round', edgeNoisePct: 100, lineCount: 5, lineNoisePct: 100 })[0].polylines;
+  const rings = l.filter(closed);
+  assert.equal(rings.length, calm.length);
+  assert.notDeepEqual(rings, calm);
+  for (let i = 0; i < rings.length; i++) for (let j = i + 1; j < rings.length; j++) assert.ok(!rings[i].some((q) => insideRing(q, rings[j])), 'bånd over hverandre');
+  for (const pl of l.filter((x) => !closed(x))) assert.ok(pl.every((q) => rings.some((r) => insideRing(q, r))), 'linje utenfor båndet');
+});
+
+function insideRing([x, y], ring) {
+  let odd = false;
+  for (let i = 1; i < ring.length; i++) {
+    const [a, b] = [ring[i - 1], ring[i]];
+    if (a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) odd = !odd;
+  }
+  return odd;
+}

@@ -24,6 +24,7 @@ export const MAP_SECTION = {
     { key: 'mapNameScale', group: 'text', label: 'Størrelse på stedsnavnene', type: 'range', min: 0.4, max: 3, step: 0.05, default: 1, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapNamesClear', group: 'text', label: 'Fri plass bak stedsnavnene', type: 'checkbox', default: true, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapLabels', label: 'Egne endringer av stedsnavnene', type: 'text', default: '', hidden: true },
+    { key: 'mapTextAuto', label: 'Teksten under kartet er slått av fordi verktøyet skriver den selv', type: 'checkbox', default: false, hidden: true },
     { key: 'mapPlaceName', label: 'Navnet på stedet', type: 'text', default: '', hidden: true },
     { key: 'mapLat', label: 'Breddegrad (° N)', type: 'range', min: SCANDINAVIA.south, max: SCANDINAVIA.north, step: 0.0001, default: 59.005 },
     { key: 'mapLon', label: 'Lengdegrad (° Ø)', type: 'range', min: SCANDINAVIA.west, max: SCANDINAVIA.east, step: 0.0001, default: 6.22 },
@@ -64,6 +65,21 @@ export function georeferenced(entries, globals, copies = 1) {
   if (globals.mapLocked) return true; // et låst kart ligger alltid på sin plass
   if ((globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
   return !entries.some(({ params: p = {} }) => p.designRotateDeg || p.designOffsetXPct || p.designOffsetYPct || (p.designScalePct ?? 100) !== 100);
+}
+
+/**
+ * Noen verktøy skriver selv stedsnavnet og koordinatene (meta.writesPlace, som «By i sirkel»). Da slås den samme
+ * teksten under kartet av når verktøyet velges, så den ikke står to ganger, og på igjen når et annet kart velges.
+ * Har brukeren endret valgene eller skrevet egen tekst, røres de ikke. Gir bare det som skal endres.
+ */
+export function mapTextFor(meta, g) {
+  if (!meta.usesMap) return {};
+  if (meta.writesPlace) {
+    if (g.mapTextAuto || !g.showTitle || !g.showCoordinates || g.mapTitleText || g.mapSubtitleText) return {};
+    return { showTitle: false, showCoordinates: false, mapTextAuto: true };
+  }
+  if (!g.mapTextAuto) return {};
+  return { mapTextAuto: false, ...(g.showTitle || g.showCoordinates ? {} : { showTitle: true, showCoordinates: true }) };
 }
 
 /** Overskriften på kartet: brukerens egen, ellers stedets navn. */
