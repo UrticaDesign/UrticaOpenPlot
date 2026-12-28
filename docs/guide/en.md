@@ -1,12 +1,12 @@
 # User guide
 
-Urtica OpenPlot makes drawings that a pen plotter can draw. You choose an algorithm, adjust it until you like the result, and download a file in the right size. Everything happens in your browser.
+UrticaOpenPlot makes drawings that a pen plotter can draw. You choose an algorithm, adjust it until you like the result, and download a file in the right size. Everything happens in your browser.
 
 If you are new, read chapter 1 and make your first drawing. The other chapters can be read when you need them. Names of buttons and settings are in **bold** and are the same as in the program.
 
 ## Make your first drawing {#start}
 
-1. Open [urticadesign.github.io/Urtica_OpenPlot](https://urticadesign.github.io/Urtica_OpenPlot/).
+1. Open [urticadesign.github.io/UrticaOpenPlot](https://urticadesign.github.io/UrticaOpenPlot/).
 2. Choose your language in the 🌐 menu at the top.
 3. The first time, the program asks what you want to draw. Tap an area, for example [[Geometriske mønstre]], and then a picture. Later you get there with the green button [[Velg hva du vil tegne]]. [[gen:mathCurves]] is a good place to start.
 4. Press [[🎲 Tilfeldig design]] a few times until you see something you like.
@@ -30,7 +30,9 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Figures about the plot, saved setups and help are under [[Mer]]. Change the language with 🌐 below the drawing. On a tablet the same tabs are in the panel beside the drawing.
+
+You can change the language at any time with 🌐, also inside the windows and in the menu where you choose a drawing. The drawing, the settings and your place are kept. What you have written yourself is not translated.
 
 ### Simple or all settings {#niva}
 
@@ -48,7 +50,7 @@ The [[Om algoritmen]] box also tells you how to use the algorithm and which sett
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. The row at the top shows the four levels [[Område]], [[Gruppe]], [[Tegning]] and [[Variant]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, and variants by name. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. Where there is a lot to choose from, there are more levels on the way, for example [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], and then the species. The row at the top shows where you are, and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, groups by name, and variants and species by their name in your language, in Norwegian or in Latin. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -64,6 +66,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | A tree by species, or a tree photographed against the sky | [[gen:treeCrown]] |
 | A spider web, with or without dew | [[gen:spiderWeb]] |
 | A leaf with all its veins | [[gen:leafVeins]] |
+| A stinging nettle from an old woodcut | [[gen:nettles]] |
 | A fern frond | [[gen:ferns]] |
 | Bark of a tree | [[gen:bark]] |
 | A succulent or cactus | [[gen:succulents]] |
@@ -153,6 +156,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:treeCrown]]:** Choose [[Art]], and a tree grows with the crown shape and branches of that species. [[Variant av trærne]] gives a new tree of the same species, and [[Fra virkelighet til fantasi (%)]] gives curls, angles or a twisting trunk. With [[Legg til]] the tree gets leaves, roots or rings in their own layer. Choose [[Leses fra et foto]] under [[Treet kommer fra]] to use your own picture of a tree against a bright sky. With [[Tegn treet som]], branches give one line per branch and an outline for the trunk, which suits trees without leaves. A silhouette gives a closed outline with openings for the light, which suits trees with leaves and cutting machines. Fill the silhouette with [[Fyll i treet]]. [[Detaljnivå]] goes from only the main shape to every twig. Under [[Tegningen viser]] the twigs can keep growing, or the tree can get leaves, roots or rings in their own layers.
 - **[[gen:spiderWeb]]:** Choose [[Art]], and the web is drawn the way that spider builds it. [[Duggdråper]] puts dew on the threads in its own layer, and [[Vind og slitasje]] makes holes. [[Fra virkelighet til fantasi (%)]] turns the web into arcs, a flower, a star or a swirl. With [[Nettet kommer fra]] set to a photo, spokes, capture thread and drops are read from your own picture. Take it straight from the front against a dark background.
 - **[[gen:leafVeins]]:** [[Detaljnivå]] decides whether only the main vein is drawn, or also the side veins, the cross veins and the fine net. Several leaves can lie in rows, scattered, in a wreath or on a twig. With [[Bladet kommer fra]] set to a photo, the veins are read from your own leaf. Hold the leaf against the light when you take the picture. [[Ulikhet mellom de to halvdelene (% av det vanlige for arten)]] controls how symmetrical the leaf is: 0 gives two equal halves. [[Lokale skjevheter (% av det vanlige for arten)]] adds small flaws here and there, and [[Bølger i bladet (%)]] lifts the edge. [[Naturlige ulikheter (%)]] makes each leaf an individual, and [[Gnag og hull (%)]] gives worn leaves. With [[Fra virkelighet til fantasi (%)]] you also choose [[Fantasien går mot]]: curls, spikes, frills or deep lobes. Ginkgo, horse chestnut, monstera and white water lily are included too: the veins of ginkgo fork in two, and monstera gets slits and holes.
+- **[[gen:nettles]]:** Each drawing is traced line by line from an old woodcut or wood engraving, and nothing is computed. Choose [[Brennesle]]: common nettle or small nettle as a whole plant with root (Leonhart Fuchs, 1542), shoots with flowers, male flower, female flower, flower cluster, fruit or stinging hairs seen in a microscope. [[Detaljnivå]] removes small, loose groups of lines, and level 3 needs a thin pen. Place the drawing with [[Størrelse (% av arket)]] and [[Drei tegningen (°)]]. Under [[Hull mellom streker]] you choose whether small breaks from the print stay as they are, are closed where the scan shows ink, or whether the lines are made continuous. The joins are in a layer of their own. A link to each original is under “About the algorithm”.
 - **[[gen:ferns]]:** Ferns divided into pinnae and pinnules, in nine species. [[Hvor utrullet bregna er (%)]] curls the tip like a young fern, and [[Vis undersiden med sporehoper]] draws the spores in their own layer.
 - **[[gen:bark]]:** Choose a tree under [[Slags tre]]. Oak and ash get lengthwise ridges, pine and spruce get plates and scales, plane gets flakes, and birch, cherry and beech get horizontal marks. [[Hvor mye barken har sprukket eller skallet av (%)]] makes the tree older.
 - **[[gen:succulents]]:** Rosettes and ball-shaped cacti are seen straight from above. [[Se planten på skrå (0° = rett ovenfra)]] tilts them. [[Tett i et bed, i ulike størrelser]] fills the whole sheet. [[Blomster (%)]] puts flowers in their own layer.
@@ -177,7 +181,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:shibori]]:** Choose [[Måte]]: folded, wrapped around a pole, bound or stitched. [[Størrelse på mønsteret (mm)]] is the width of the folds or the distance between the circles, and [[Hvor langt fargen trekker inn (%)]] decides how much stays white. When folding, the cloth can be clamped with a block under [[Klemt med]], and [[Tegn brettene]] shows where to fold. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of dyed cloth, or your own photo can control where the dye gets in.
 - **[[gen:inkBlot]]:** Choose [[Slags klatt]], such as a drop, running ink or folded paper. [[Fyll i klatten]] can follow the depth of the ink, with most lines where it is dark. [[Ringer rundt klatten]] and [[Mønster i bakgrunnen]] make the rest of the picture, also around a completely white blot. Under [[Klatten kommer fra]] your own shape is read from Krita, Procreate, paper or a photo, and [[Grense mellom blekk og papir]] decides how much is included. [[Bruk klatten som form for et annet mønster]] turns the blot into a frame for anything else.
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
-- **[[gen:skeletons]]:** Choose [[Art]], from cod and cat to Tyrannosaurus, and the whole skeleton or a part under [[Vis]]. [[Myk kroppsholdning (%)]] bends the neck, back, tail and legs, and [[Avrundede knokler (%)]] makes the shapes rounder. Triceratops, Stegosaurus, Archaeopteryx, lynx and capercaillie are traced line by line from old plates. Under [[Tegnemåte for skjelettet]] the first three can also be built up, and then the choices for posture, scattering and fantasy work. [[Skyggelegging]] adds shadow, and the light is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the bones can be scattered and set in a stone slab, like a find. With [[Slags fantasi]] the animal gets wings, several heads or spikes. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail.
+- **[[gen:skeletons]]:** Choose [[Art]], and the whole skeleton or a part under [[Vis]]. All the species are traced line by line from old plates: eight dinosaurs, the early bird Archaeopteryx, an ichthyosaur, rock dove, cat, cobra, common flying dragon and two fish. [[Detaljnivå]] decides whether only the edges are drawn, or the shading strokes and the shortest strokes too. [[Ytterkanten av skjelettet]] can be drawn as one continuous line. Choose different species on the same sheet for a sheet of skulls. The shadow is the strokes from the plate, but under [[Skyggen på knoklene]] it can also follow the light, which is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the skeleton can be set in a stone slab, like a find. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail. Drawings saved with the older, built-up skeletons open as before.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
 - **[[gen:birds]]:** Birds from the wood engravings in William Yarrell’s 19th century bird book, traced stroke by stroke from the scan of the original. Choose [[Art]], for example tufted duck, Eurasian eagle-owl or northern lapwing. Turn off [[Omgivelsene i bildet]] to draw the bird alone. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] and [[Mørke partier (som originalen ← → lysere)]] are faithful to the original at the far left. The drawings are made for a thin pen, about 0.3 mm on A4. With a wider pen, move [[Mørke partier (som originalen ← → lysere)]] to the right. The source and a link to the page in the book are under [[Om algoritmen]].
 - **[[gen:oldPlates]]:** Drawings from old natural history plates that are out of copyright: fish from Bloch, twelve fish from Cornwall in John Ray and a bird skeleton from Eyton. The lines are traced from the scan of the original, stroke by stroke, and nothing is redrawn. Choose [[Motiv fra plansjen]]. The motif carries today's name and today's Latin name. The name printed on the plate is in the list of sources. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. Three sliders decide how close to the original the drawing stays, and at the far left all three are faithful to it. [[Sammenheng (som originalen ← → mest sammenhengende)]] closes small gaps, fastens loose ends and evens the strokes. [[Detaljer (alle strekene ← → bare de store linjene)]] removes the smallest strokes first. [[Mørke partier (som originalen ← → lysere)]] thins out where the strokes lie closest. [[Ferdig valg]] sets all three at once. The connections across gaps are in a layer of their own, so they can be drawn with their own pen or removed. For a freer look, choose a hand under [[Håndtegnet uttrykk]]. The source and a link to the whole plate are under [[Om algoritmen]].
@@ -211,7 +215,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 
 1. Choose the area [[Foto til tegning]] and an algorithm.
 2. Press the field under [[Bilde]] and choose an image, or drag the image there. The latest image is remembered on your device.
-3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit. If the image is a line drawing, only the lines are drawn, with no hatching over them. If the image is an old, grainy print, the grain is smoothed into tones first. Settings you have locked are not changed.
+3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit. If the image is a line drawing, only the lines are drawn, with no hatching over them. If the image is an old, grainy print, the grain is smoothed into tones first. If the subject is almost as light as the paper, ribs, folds and outlines are brought out with [[Lokal kontrast]]. Settings you have locked are not changed.
 4. Fine-tune with the sliders.
 5. Zoom in and look at the lines, and check the plot time at the top.
 6. Download the SVG.
@@ -229,6 +233,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Clear areas of colour or a logo | [[gen:vectorize]], [[gen:connectedSketch]] | Many almost identical colours |
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
 | One distinct subject with clear colours | [[gen:crossStitch]] | Highly detailed photos |
+
+You can also let the program choose for you: press “📷 Upload a picture” at the top of the overview “What do you want to draw?”. The tools that suit the picture best are then shown, with a short reason under each. Choose one and see the picture drawn. The picture stays with you when you go back to the overview and try another.
 
 ### Colour a photo in several layers {#fargelag}
 
@@ -285,6 +291,7 @@ Open [[Bildejustering (beskjæring, bakgrunn, tone …)]] below the image.
 - **Crop** to the subject, so it fills the sheet.
 - **Background:** [[Fjern bakgrunn (papirtone, skygger)]] helps when the background is light and even.
 - **Tone:** Dark areas get many lines. If the drawing is too dark, increase [[Hvitpunkt: så mye av det lyseste blir helt hvitt|short]]. If it is too pale, increase [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]].
+- **Details:** [[Lokal kontrast]] brings out folds, ribs and outlines in light and dark parts. Use it when light parts of the subject disappear, or when dark parts become one even area.
 - **Check:** The [[🖼 Vis bildet]] button by the drawing turns the photo behind the lines on and off. So does [[Vis bildet under (kun skjerm)]] in the settings. The drawing does not change, and the photo is not included in the SVG file.
 - **Inverting** gives white lines on black paper. Use a white gel pen or another opaque pen.
 - **Remove:** [[✕ Fjern bildet]] takes the image off the sheet and out of the storage on the device. Your image file is not touched.
@@ -322,7 +329,7 @@ A detail at full size, before and after, is shown below the images. Click the ph
 
 Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenopprett]] paints it back. [[⤡ Krymp til det som er igjen]] crops the image to the subject. Press [[✓ Ferdig]] when you are done. The drawing is calculated again from the erased image.
 
-[[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
+[[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. If a light part of the subject is missing, drag [[Behold lyse partier]] to the right. If too much of the background remains, drag it to the left. The image stays on the device.
 
 To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
@@ -452,7 +459,7 @@ The ready-made areas already have street data. For other places, when [[Hent kar
 1. Go to [openstreetmap.org](https://www.openstreetmap.org/) and find the place.
 2. Choose export in the menu at the top, and select the area manually if you need to.
 3. Download the file `map.osm`. If the area is too large (more than 50,000 points), choose a smaller one or use [overpass-turbo.eu](https://overpass-turbo.eu/).
-4. In Urtica OpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
+4. In UrticaOpenPlot, choose the ready-made area that covers the place, so you get elevation data too.
 5. Press [[Last opp kartfil (QGIS, GPX, OSM)]] and choose the file.
 
 In overpass-turbo, paste this query, run it and export the result as GeoJSON or raw OSM data. Remove the line with `building` if the area is larger than a few kilometres.
@@ -486,7 +493,7 @@ Choose [[gen:mapFromImage]] and upload the image under [[Bilde]]. Each colour be
 
 ### Your own data and QGIS {#qgis}
 
-Maps and your own data can go both ways between QGIS and Urtica OpenPlot.
+Maps and your own data can go both ways between QGIS and UrticaOpenPlot.
 
 **From QGIS**
 
@@ -735,6 +742,8 @@ Nature patterns such as cobblestones, shells and skeletons have their own shadin
 
 In [[gen:meshModel]], the shading is drawn with real pen strokes, traced from two drawing books from 1900 and 1903. Under [[Strøkene]], choose between thirteen ways of drawing, including [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] and [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] is the fastest on the plotter, and dots take the longest. [[Variant av strøkene]] gives you the same shading with other strokes. Under [[Kombiner med et slag til]], two kinds of strokes can be drawn together: one in the light areas and one in the dark, on top of each other, or on every other face. Length, unevenness, pressure, density and angle are set for each kind. If you want the edges to look hand-drawn too, choose a hand in [[Håndtegnet uttrykk]].
 
+You can also draw your own 3D model. Choose [[Opplastet STL eller OBJ]] under [[Modell]], and tap [[⬆ Last opp din egen 3D-fil]] right below.
+
 To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
 
 | You want | Choose | Adjust |
@@ -815,7 +824,7 @@ Press [[▶ Simuler]]. The dot shows the pen: red when it is drawing and white w
 | Key | Button | Use it for |
 |---|---|---|
 | 1 | [[Eksporter SVG]] | Plotting from Inkscape. Correct size in millimetres and one layer per pen. |
-| 2 | [[PDF med innstillinger]] | Archive. The cover has the name Urtica OpenPlot, the logo and «PDF» on an orange field, so the file is easy to find among the small pictures in the folder. The drawing is on page 2, followed by all the settings and a settings code. |
+| 2 | [[PDF med innstillinger]] | Archive. The cover has the name UrticaOpenPlot, the logo and «PDF» on an orange field, so the file is easy to find among the small pictures in the folder. The drawing is on page 2, followed by all the settings and a settings code. |
 | 3 | [[PNG]] | Showing or sharing. |
 
 [[Mer ▾]] has more formats: PDF with only the drawing, one SVG per layer, G-code, HPGL, DXF and several files together in a zip. The settings for these are under [[Eksport til andre formater]].
@@ -841,7 +850,7 @@ The steps also work for AxiDraw, NextDraw and other plotters that are controlled
 
 ### Plot a drawing {#plottsteg}
 
-1. Choose the same paper format in Urtica OpenPlot as the sheet you put in the plotter.
+1. Choose the same paper format in UrticaOpenPlot as the sheet you put in the plotter.
 2. Download the SVG and open the file in Inkscape. Check that the document has the right size.
 3. Tape the sheet down at all corners. For A3 you should also tape along the edges.
 4. Put the pen in the home position, usually at the top left.
@@ -878,7 +887,8 @@ The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, 
 ## Save and share {#lagre}
 
 - **Save on the device:** Type a name under [[Lagrede oppsett]] and press [[Lagre]]. Choose the setup and press [[Bruk]] to load it.
-- **Move to another computer:** Press [[Eksporter som fil]], and import the file on the other computer. An SVG from Urtica OpenPlot can also be imported.
+- **Move to another computer:** Press [[Eksporter som fil]], and import the file on the other computer. An SVG from UrticaOpenPlot can also be imported.
+- **Move all setups:** Press [[Eksporter alle]], and import the file on the other device or in a new installation. Setups with the same name as one you already have get a number after the name.
 - **Share with others:** Press [[🔗 Del]] at the top. [[Kopier lenken]] gives a link that opens the program with the same settings. On phones and tablets, [[Del lenken …]] opens the device's own share menu. [[Last ned QR-kode]] gives the same as an image.
 - **See what is included:** The window shows places, dates and text that whoever gets the link can see. Untick anything you want to leave out. It also tells you when an image or something else you have uploaded is not included.
 - **Use a code:** Paste the settings code from a PDF and press [[Bruk koden]].
@@ -1055,7 +1065,7 @@ The program has {{count}} algorithms in {{groups}} groups. The pictures show the
 
 ## Sources and licence {#kilder}
 
-The algorithms are written from scratch, but build on ideas, research and art from many people. Thanks to everyone below. The program itself has the licence GPL-3.0 (© 2026 Urtica design). The Urtica design logo and the Urtica OpenPlot icon are not part of the licence.
+The algorithms are written from scratch, but build on ideas, research and art from many people. Thanks to everyone below. The program itself has the licence GPL-3.0 (© 2026 Urtica design). The Urtica design logo and the UrticaOpenPlot icon are not part of the licence.
 
 ### Data and code from others {#datakilder}
 

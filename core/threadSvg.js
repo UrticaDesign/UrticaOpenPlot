@@ -256,7 +256,7 @@ export function threadShapes(layers, { minAreaMm2 = 3, withLines = true, gapMm =
 }
 
 /** Skriver filen: flater har bare fyll, linjer har bare strek. */
-export function threadSVG(groups, paper, { title = 'Urtica OpenPlot', lineMm = 0.4 } = {}) {
+export function threadSVG(groups, paper, { title = 'UrticaOpenPlot', lineMm = 0.4 } = {}) {
   const n = (v) => String(+v.toFixed(2));
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const path = (pl) => {

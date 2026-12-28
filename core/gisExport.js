@@ -1,7 +1,7 @@
 // core/gisExport.js
 // Kartet som QGIS-prosjekt: en zip med ett GeoJSON-lag per penn, kartdataene bak tegningen, høydemodellen og en
 // prosjektfil (.qgs) som viser alt med riktige farger på riktig sted. Den samme zip-filen, eller lagene etter at de
-// er endret i QGIS, kan lastes opp igjen i Urtica OpenPlot og havner på samme sted på arket. DOM-fri.
+// er endret i QGIS, kan lastes opp igjen i UrticaOpenPlot og havner på samme sted på arket. DOM-fri.
 
 import { widthOf } from './penInfo.js';
 import { makeMapView } from './geoProjection.js';
@@ -102,7 +102,7 @@ const DEM_SOURCES = [
  * mapFrame: { view, boundsMm } fra beregningen (se core/pipeline.js). own: linjene fra brukerens egen fil, som ikke
  * legges ved en gang til. Gir [{ name, data }] til en zip.
  */
-export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5, baseName = 'urtica-openplot', title = '', tr = (s) => s, own = new Set() }) {
+export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5, baseName = 'UrticaOpenPlot', title = '', tr = (s) => s, own = new Set() }) {
   const view = makeMapView({ ...mapFrame.view, boundsMm: mapFrame.boundsMm });
   const b = mapFrame.boundsMm;
   const lonLat = ([x, y]) => {
@@ -117,7 +117,7 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
     for (let i = 2; used.has(file); i++) file = `lag/${o.file}_${i}.geojson`;
     used.add(file);
     files.push({ name: file, data: collection(features) });
-    return { geometry: 'Line', widthMm: penWidthMm, ...o, id: `urtica_openplot_lag_${++n}`, file };
+    return { geometry: 'Line', widthMm: penWidthMm, ...o, id: `UrticaOpenPlot_lag_${++n}`, file };
   };
 
   const drawing = [];
@@ -172,7 +172,7 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
     const asc = demToAsc(mapData.dem, bbox);
     if (asc) {
       files.push({ name: 'lag/hoydemodell.asc', data: asc }, { name: 'lag/hoydemodell.prj', data: WEB_MERCATOR_WKT });
-      data.push({ raster: true, id: `urtica_openplot_lag_${++n}`, title: tr('Høydemodell (meter over havet)'), file: 'lag/hoydemodell.asc' });
+      data.push({ raster: true, id: `UrticaOpenPlot_lag_${++n}`, title: tr('Høydemodell (meter over havet)'), file: 'lag/hoydemodell.asc' });
       const from = mapData.dem.sources || ['tilezen'];
       for (const [id, text] of DEM_SOURCES) if (from.includes(id)) sources.push(text);
       if (from.some((id) => id !== 'dk' && id !== 'no' && id !== 'se' && id !== 'tilezen')) sources.push('Mapterhorn: https://mapterhorn.com/attribution');
@@ -194,11 +194,11 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
   ];
   files.unshift({ name: `${baseName}.qgs`, data: projectXml({ title: title || baseName, epsg, groups, extent }) });
   const readme = [
-    'Urtica OpenPlot → QGIS',
+    'UrticaOpenPlot → QGIS',
     '',
     tr('Pakk ut hele zip-filen, og åpne filen som slutter på .qgs i QGIS 3.'),
     tr('Hver penn er et eget lag. Kartdataene bak tegningen og høydemodellen ligger i en gruppe som er slått av.'),
-    tr('Tilbake til Urtica OpenPlot: last opp zip-filen, eller lagene du har endret, under «Kart». Ta med kartramme.geojson, så havner alt på samme sted på arket.'),
+    tr('Tilbake til UrticaOpenPlot: last opp zip-filen, eller lagene du har endret, under «Kart». Ta med kartramme.geojson, så havner alt på samme sted på arket.'),
     '',
     ...(sources.length ? [tr('Kilder som må krediteres når kartet brukes:'), ...sources] : []),
   ];
