@@ -9411,4 +9411,9 @@ export const DA = [
 "Kornbundtet følger en gammel tegning streg for streg. I de andre følger opbygningen beskrivelser af blomsterstandene, og antallet af stråler og frø er skøn.",
 "Kornbundt, sporet",
 "Franz Sales Meyer: «Handbook of Ornament» (engelsk udgave #, først udgivet #), planche #, kornaks og agersnerle. Fri til al brug. Skannet hos Internet Archive. Sporet streg for streg.",
+"Basilikaedderkop: kuppelspind, sporet efter McCook (#)",
+"Kuppelspindet følger en gammel tegning streg for streg (Mecynogea lemniscata, hos McCook kaldt Epeira basilica). Antal eger, og hvor de sidder, er målt for korsedderkoppen. For de andre arter er tallene skøn ud fra beskrivelser af spindet. Latinske navne i samme rækkefølge: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.",
+"Kuppelspind, sporet",
+"Henry C. McCook: «American Spiders and their Spinningwork», bind # (#), fig. #, basilikaedderkoppens kuppelspind. Fri til al brug. Skannet hos Internet Archive. Sporet streg for streg.",
+"GBIF: Mecynogea lemniscata, nutidens navn på den art, McCook kaldte Epeira basilica.",
 ];

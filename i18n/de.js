@@ -9411,4 +9411,9 @@ export const DE = [
 "Die Garbe folgt einer alten Zeichnung Strich für Strich. Bei den anderen folgt der Aufbau Beschreibungen der Blütenstände, und die Zahl der Strahlen und Samen ist geschätzt.",
 "Garbe, nachgezeichnet",
 "Franz Sales Meyer: „Handbook of Ornament“ (englische Ausgabe #, zuerst erschienen #), Tafel #, Getreideähren und Ackerwinde. Gemeinfrei. Gescannt beim Internet Archive. Strich für Strich nachgezeichnet.",
+"Basilikaspinne: Kuppelnetz, nachgezeichnet nach McCook (#)",
+"Das Kuppelnetz folgt einer alten Zeichnung Strich für Strich (Mecynogea lemniscata, bei McCook Epeira basilica genannt). Anzahl und Lage der Speichen sind für die Gartenkreuzspinne gemessen. Bei den anderen Arten sind die Zahlen Schätzungen nach Beschreibungen des Netzes. Lateinische Namen in derselben Reihenfolge: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.",
+"Kuppelnetz, nachgezeichnet",
+"Henry C. McCook: „American Spiders and their Spinningwork“, Band # (#), Abb. #, das Kuppelnetz der Basilikaspinne. Gemeinfrei. Gescannt beim Internet Archive. Strich für Strich nachgezeichnet.",
+"GBIF: Mecynogea lemniscata, heutiger Name der Art, die McCook Epeira basilica nannte.",
 ];

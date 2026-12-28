@@ -4,6 +4,8 @@
 
 import { WEBS, cutDiscs, dewDrops, funnelWeb, orbWeb, sheetWeb, tear, thinOut } from '../core/spiderWeb.js';
 import { readWeb } from '../core/webPhoto.js';
+import { plateLines } from '../core/carvingPlates.js';
+import mccook154 from '../core/carvingPlates/mccook154.js';
 import { divide } from '../core/woodFiction.js';
 import { createRng } from '../core/prng.js';
 import { createNoise } from '../core/noise.js';
@@ -11,6 +13,9 @@ import { length, simplify } from '../core/polyline.js';
 
 const drawn = (p) => p.source !== 'photo';
 const orb = (p) => drawn(p) && (p.species === 'mixed' || WEBS[p.species]?.kind === 'orb');
+// Kuppelnettet er sporet strek for strek etter en gammel tegning, og bygges ikke opp av programmet
+const traced = (p) => drawn(p) && p.species === 'dome';
+const built = (p) => drawn(p) && p.species !== 'dome';
 const photo = (p) => p.source === 'photo';
 const grows = (p) => photo(p) && p.fiction === 'grow';
 const dewy = (p) => p.dew !== 'none' && !(photo(p) && p.dew === 'photo');
@@ -27,7 +32,7 @@ export const meta = {
   starts: [
     { name: 'Nett med dugg', params: { dew: 'spiral' } },
     { name: 'Nett med åpen sektor', params: { species: 'sector' } },
-    { name: 'Herjet av vinden', params: { species: 'autumn', damage: 0.6 } },
+    { name: 'Kuppelnett, sporet', params: { species: 'dome' } },
     { name: 'Tre nett i en vinduskarm', params: { species: 'mixed', count: 3, surround: 'corner' } },
     { name: 'Blomsternett', params: { fantasy: 100, fantasyForm: 'flower' } },
     { name: 'Eget foto av et nett', params: { source: 'photo', dew: 'photo' } },
@@ -38,13 +43,14 @@ export const meta = {
       key: 'species',
       label: 'Art',
       type: 'select',
-      options: ['cross', 'square', 'sector', 'autumn', 'wasp', 'sheet', 'funnel', 'mixed'],
+      options: ['cross', 'square', 'sector', 'autumn', 'wasp', 'dome', 'sheet', 'funnel', 'mixed'],
       labels: {
         cross: 'Korsedderkopp: tett hjulnett',
         square: 'Kvadratedderkopp: stort hjulnett',
         sector: 'Sektoredderkopp: hjulnett med åpen sektor og signaltråd',
         autumn: 'Høstedderkopp: glissent hjulnett med åpent nav',
         wasp: 'Vepseedderkopp: hjulnett med sikksakkbånd',
+        dome: 'Basilikaedderkopp: kuppelnett, sporet etter McCook (1889)',
         sheet: 'Mattevever: kuppel med sperretråder',
         funnel: 'Traktedderkopp: matte med trakt',
         mixed: 'Ulike hjulnett på samme ark',
@@ -52,7 +58,7 @@ export const meta = {
       default: 'cross',
       onPick: { mixed: { count: { min: 5 } } },
       showIf: drawn,
-      help: 'Antall eiker og hvor de sitter, er målt for korsedderkoppen. For de andre artene er tallene anslag ut fra beskrivelser av nettet. Latinske navn i samme rekkefølge: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.',
+      help: 'Kuppelnettet følger en gammel tegning strek for strek (Mecynogea lemniscata, hos McCook kalt Epeira basilica). Antall eiker og hvor de sitter, er målt for korsedderkoppen. For de andre artene er tallene anslag ut fra beskrivelser av nettet. Latinske navn i samme rekkefølge: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.',
     },
     {
       key: 'detail',
@@ -64,17 +70,17 @@ export const meta = {
       showIf: drawn,
     },
     { key: 'count', label: 'Antall nett', type: 'range', min: 1, max: 12, step: 1, default: 1, showIf: drawn },
-    { key: 'webVariation', label: 'Variant av nettet', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: (p) => drawn(p) || grows(p) },
+    { key: 'webVariation', label: 'Variant av nettet', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: (p) => built(p) || grows(p) },
 
     { type: 'heading', label: 'Trådene', showIf: drawn },
     { key: 'spokePct', label: 'Antall eiker (% av det vanlige)', type: 'range', min: 20, max: 200, step: 1, default: 100, showIf: orb },
     { key: 'meshPct', label: 'Avstand mellom fangtrådene (%)', type: 'range', min: 40, max: 400, step: 1, default: 100, showIf: orb },
     { key: 'minMeshMm', label: 'Minste avstand mellom trådene (mm)', type: 'range', min: 0.3, max: 6, step: 0.05, default: 0.8, showIf: orb, help: 'Små nett får færre runder, så linjene ikke flyter sammen på papiret.' },
-    { key: 'hang', label: 'Trådene henger', type: 'range', min: 0, max: 1, step: 0.01, default: 0.15, showIf: drawn, help: 'Tung dugg får trådene til å henge.' },
+    { key: 'hang', label: 'Trådene henger', type: 'range', min: 0, max: 1, step: 0.01, default: 0.15, showIf: built, help: 'Tung dugg får trådene til å henge.' },
     { key: 'damage', label: 'Vind og slitasje', type: 'range', min: 0, max: 1, step: 0.01, default: 0, showIf: orb, help: 'Lager hull i nettet, med løse tråder som henger.' },
 
-    { type: 'heading', label: 'Fra virkelighet til fantasi', showIf: drawn },
-    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: drawn },
+    { type: 'heading', label: 'Fra virkelighet til fantasi', showIf: built },
+    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: built },
     { key: 'fantasyForm', label: 'Fantasien går mot', type: 'select', options: ['scallop', 'flower', 'star', 'swirl'], labels: { scallop: 'Buer inn mot navet', flower: 'Blomst', star: 'Stjerne', swirl: 'Virvel' }, default: 'scallop', showIf: (p) => orb(p) && p.fantasy > 0 },
 
     { type: 'heading', label: 'Lesing av bildet', showIf: photo },
@@ -173,7 +179,7 @@ function generateDrawn(ctx, p) {
     const rng = createRng(Math.round(p.webVariation) * 101 + i * 7 + own);
     const noise = createNoise(Math.round(p.webVariation) * 101 + i * 7);
     const species = p.species === 'mixed' ? mixed[i % mixed.length] : p.species;
-    const web = WEBS[species];
+    const web = WEBS[species] ?? { kind: 'traced' };
     const s = count > 1 ? rng.range(0.82, 1) : 1;
     let box = { x: c.x + (c.w * (1 - s + gap)) / 2, y: c.y + (c.h * (1 - s + gap)) / 2, w: c.w * (s - gap), h: c.h * (s - gap) };
     let ring = null;
@@ -185,7 +191,10 @@ function generateDrawn(ctx, p) {
       for (const q of [r * 0.97, r]) around.push(Array.from({ length: 145 }, (_, k) => [cx + Math.cos((k / 72) * Math.PI) * q, cy + Math.sin((k / 72) * Math.PI) * q]));
     }
     let w;
-    if (web.kind === 'orb') {
+    if (web.kind === 'traced') {
+      // Nivå 1 og 2 tar bare med de lengste trådene
+      w = { frame: plateLines(mccook154, box, { shortest: [0.012, 0.006, 0, 0][level - 1] }), spokes: [], hub: [], spiral: [], loose: [], band: [] };
+    } else if (web.kind === 'orb') {
       const R = Math.min(box.w, box.h) / 2;
       const [fewer, wider] = [[0.5, 3.2], [0.72, 1.9], [1, 1], [1, 1]][level - 1];
       w = orbWeb({ box, web, level, radii: web.radii * fewer * (p.spokePct / 100), mesh: Math.max(p.minMeshMm, R * web.mesh * wider * (p.meshPct / 100)), hang: p.hang, form: p.fantasyForm, fantasy, rng });

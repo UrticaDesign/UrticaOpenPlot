@@ -9411,4 +9411,9 @@ export const EN = [
 "The sheaf follows an old drawing stroke for stroke. In the others the structure follows descriptions of the flower heads, and the numbers of rays and seeds are estimates.",
 "Sheaf of corn, traced",
 "Franz Sales Meyer: «Handbook of Ornament» (English edition #, first published #), plate #, ears of corn and field bindweed. Public domain. Scanned at the Internet Archive. Traced stroke for stroke.",
+"Basilica spider: dome web, traced from McCook (#)",
+"The dome web follows an old drawing stroke for stroke (Mecynogea lemniscata, called Epeira basilica by McCook). The number of spokes and where they sit are measured for the garden cross spider. For the other species the numbers are estimates based on descriptions of the web. Latin names in the same order: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.",
+"Dome web, traced",
+"Henry C. McCook: «American Spiders and their Spinningwork», volume # (#), fig. #, the dome web of the basilica spider. Public domain. Scanned at the Internet Archive. Traced stroke for stroke.",
+"GBIF: Mecynogea lemniscata, today's name for the species McCook called Epeira basilica.",
 ];

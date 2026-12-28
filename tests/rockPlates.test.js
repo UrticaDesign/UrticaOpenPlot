@@ -77,3 +77,14 @@ test('kornbunten er sporet, holder seg på arket, og standardarten er den samme 
     for (const l of r.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);
   }
 });
+
+test('kuppelnettet er sporet, holder seg på arket, og standardarten er den samme som før', () => {
+  const web = GENERATORS.find((g) => g.meta.id === 'spiderWeb');
+  assert.equal(defaultParams(web).species, 'cross');
+  for (const over of [{}, { detail: '1' }, { count: 3 }, { dew: 'all' }, { surround: 'corner' }]) {
+    const r = runPipeline({ generator: web, params: { ...defaultParams(web), species: 'dome', ...over }, globals: defaultGlobals() });
+    assert.ok(r.stats.total.polylines > 150, JSON.stringify(over));
+    const box = r.paper.boundsMm;
+    for (const l of r.layers) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x >= box.x - 0.01 && x <= box.x + box.w + 0.01 && y >= box.y - 0.01 && y <= box.y + box.h + 0.01);
+  }
+});

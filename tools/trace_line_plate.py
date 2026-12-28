@@ -1,6 +1,6 @@
 """Sporer en ren strektegning strek for strek (midtlinjen i hver strek) og skriver core/carvingPlates/<id>.js.
 Passer til tegninger uten tett skravering. Ingenting regnes ut: hver linje ligger der blekket ligger i skanningen.
-Bruk: python3 -I tools/trace_line_plate.py side.jpg x0 y0 x1 y1 id [blekkgrense 0.14] [korteste løse strek px 12] [R=9] [H=150] [T=1.5] [x0,y0,x1,y1 som hoppes over ...]
+Bruk: python3 -I tools/trace_line_plate.py side.jpg x0 y0 x1 y1 id [blekkgrense 0.14] [korteste løse strek px 12] [R=9] [H=150] [T=1.5] [INV] [x0,y0,x1,y1 som hoppes over ...]
 Trenger numpy, scipy, scikit-image og Pillow."""
 import sys, json
 import numpy as np
@@ -15,11 +15,12 @@ rest = sys.argv[9:]
 R = next((int(a[2:]) for a in rest if a.startswith('R=')), 0)  # R=8: svarte flater bredere enn dette får kanten sporet
 HOLE = next((int(a[2:]) for a in rest if a.startswith('H=')), 12)
 T = next((float(a[2:]) for a in rest if a.startswith('T=')), 0.8)  # T=1.5: grovere forenkling, mindre fil
-skips = [tuple(map(int, a.split(','))) for a in rest if '=' not in a]
+skips = [tuple(map(int, a.split(','))) for a in rest if ',' in a]
 Z = 3
 im = Image.open(src).convert('L').crop((x0, y0, x1, y1))
 im = im.resize((im.width * Z, im.height * Z), Image.BICUBIC)
 g = filters.gaussian(np.asarray(im, dtype=np.float32) / 255, 0.6)
+if 'INV' in rest: g = 1 - g  # hvite streker på svart bunn
 # Blekk måles mot papiret rundt (lokal median), så tynne, grå streker også kommer med
 small = g[::6, ::6]
 bg = ndi.zoom(ndi.median_filter(small, 25), 6, order=1)[:g.shape[0], :g.shape[1]]

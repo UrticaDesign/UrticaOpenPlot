@@ -844,6 +844,8 @@ export const DICE_RECIPES = {
     { species: of('cross', 'wasp', 'sector'), count: 1, dew: 'spiral', meshPct: [180, 240], dewSpacingMm: [3.5, 5], dewSizeMm: [1, 1.4] },
     { species: 'cross', count: 1, fantasy: [80, 100], fantasyForm: of('scallop', 'flower', 'star'), meshPct: [150, 200] },
     { species: 'mixed', count: 3, surround: 'corner', meshPct: [130, 170] },
+    { species: 'dome', count: 1 },
+    { species: 'dome', count: 1, dew: 'all', dewSpacingMm: [4, 6], dewSizeMm: [0.8, 1.1] },
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
   ] },

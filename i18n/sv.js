@@ -9411,4 +9411,9 @@ export const SV = [
 "Sädeskärven följer en gammal teckning streck för streck. I de andra följer uppbyggnaden beskrivningar av blomställningarna, och antalet strålar och frön är uppskattningar.",
 "Sädeskärve, kalkerad",
 "Franz Sales Meyer: ”Handbook of Ornament” (engelsk utgåva #, först utgiven #), plansch #, sädesax och åkervinda. Fri att använda. Skannad hos Internet Archive. Kalkerad streck för streck.",
+"Basilikaspindel: kupolnät, kalkerat efter McCook (#)",
+"Kupolnätet följer en gammal teckning streck för streck (Mecynogea lemniscata, hos McCook kallad Epeira basilica). Antalet ekrar och var de sitter är uppmätt för korsspindeln. För de andra arterna är siffrorna uppskattningar utifrån beskrivningar av nätet. Latinska namn i samma ordning: Araneus diadematus, Araneus quadratus, Zygiella x-notata, Metellina segmentata, Argiope bruennichi, Linyphiidae, Agelenidae.",
+"Kupolnät, kalkerat",
+"Henry C. McCook: ”American Spiders and their Spinningwork”, band # (#), fig. #, basilikaspindelns kupolnät. Fri att använda. Skannad hos Internet Archive. Kalkerad streck för streck.",
+"GBIF: Mecynogea lemniscata, dagens namn på arten som McCook kallade Epeira basilica.",
 ];
