@@ -291,7 +291,8 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
     for (const q of fine) {
       const [s, w] = q;
       // Hver stråle har sin egen farge, så kanten av et felt følger strålene og er aldri helt skarp
-      const wob = s + own + (0.004 + 0.008 * natural) * noise.simplex2(s * 9 + lift, w * 14 * side) + gm * 0.02;
+      const wob = s + own + (0.004 + 0.008 * natural) * noise.simplex2(s * 9 + lift, w * 14 * side) + gm * 0.02
+        + (lifelike ? 0.014 * noise.simplex2((w / L) * 9 * side + lift * 3, 4.2) : 0); // feltkanten bukter seg svakt på tvers av fanen
       const limit = Math.max(1e-6, width(s, side));
       let m = o.mark(wob, clamp(w / limit, 0, 1), side, w);
       if (eyes) for (const e of spots) {
@@ -346,7 +347,7 @@ export function feather(kind, { size: L, level = 3, barbMm = 1, natural = 0, wor
         } else if (base && level > 1) push('barbs', place(pts, s0, side));
         for (const [m, key] of [[1, 'dark'], [2, 'gleam']]) {
           if (base && level > 1) continue;
-          for (const part of byMark(pts, side, m, lifelike ? loosen * (0.009 * noise.simplex2(i * 1.9, side + lift) + 0.006 * noise.simplex2(i * 0.17, side * 7 + lift)) : 0)) push(key, place(part, s0, side));
+          for (const part of byMark(pts, side, m, lifelike ? loosen * (0.022 * noise.simplex2(i * 1.9, side + lift) + 0.012 * noise.simplex2(i * 0.17, side * 7 + lift)) : 0)) push(key, place(part, s0, side));
         }
         // Frynser langs kanten, og kammen på forkanten av ugler sine svingfjær
         if (o.fringe && level > 1 && base) {

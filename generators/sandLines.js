@@ -11,9 +11,9 @@ const PRESETS = {
   zen: { mode: 'zen', stoneCount: 3, ringCount: 7, waveAmpMm: 0, lineSpacingMm: 2.5 },
   zenWaves: { mode: 'zen', stoneCount: 4, ringCount: 6, waveAmpMm: 2.5, lineSpacingMm: 2.5 },
   zenOne: { mode: 'zen', stoneCount: 1, ringCount: 14, waveAmpMm: 0, lineSpacingMm: 2 },
-  silk: { mode: 'spline', bands: 1, passes: 70, drift: 3, controlPoints: 9 },
-  bands: { mode: 'spline', bands: 6, passes: 40, drift: 1.6, controlPoints: 7 },
-  ring: { mode: 'spline', bands: 1, passes: 70, drift: 2.4, controlPoints: 12, splineShape: 'circle' },
+  silk: { mode: 'spline', bands: 1, passes: 24, drift: 8, controlPoints: 12 },
+  bands: { mode: 'spline', bands: 5, passes: 10, drift: 6, controlPoints: 7 },
+  ring: { mode: 'spline', bands: 1, passes: 16, drift: 8, controlPoints: 12, splineShape: 'circle' },
 };
 const PRESET_LABELS = {
   zen: 'Zen-hage',

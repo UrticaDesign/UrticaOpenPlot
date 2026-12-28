@@ -1,22 +1,25 @@
 // tools/build-guide-images.mjs
 // Bildene i brukerveiledningen: et eksempel av hver algoritme (docs/guide/thumbs) og skjermbilder på hvert
 // språk med nummererte merker (docs/guide/shots). Kjøres når utseendet eller algoritmene endres.
-//   node tools/build-guide-images.mjs [thumbs [only=id,id]] [shots] [språk …]
+//   node tools/build-guide-images.mjs [thumbs [only=id,id]] [variants [missing] [only=id,id]] [shots] [språk …]
 // Krever playwright, og python3 med Pillow for å gjøre eksempelbildene små.
 
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GROUPS } from '../generators/catalog.js';
+import { GENERATORS } from '../generators/index.js';
+import { VARIANTS, variantLists } from '../core/variants.js';
 import { LANGS } from '../core/i18n.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
-const all = !args.includes('thumbs') && !args.includes('shots');
+const all = !args.includes('thumbs') && !args.includes('shots') && !args.includes('variants');
 const langs = args.filter((a) => LANGS.includes(a));
 const types = { js: 'text/javascript', mjs: 'text/javascript', html: 'text/html', css: 'text/css', png: 'image/png', jpg: 'image/jpeg', json: 'application/json' };
 const server = http.createServer((q, r) => {
@@ -76,6 +79,64 @@ async function thumbs() {
   if (r.status !== 0) throw new Error(r.stderr);
 }
 
+// Varianter (nivå fire i velgeren): ett ark med små bilder per tegning, og rekkefølgen i core/variantThumbs.js
+const CELL = [112, 140];
+const VARIANT_FILE = path.join(root, 'core/variantThumbs.js');
+
+async function variantSheets() {
+  const dir = path.join(root, 'assets/variants');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'varianter-'));
+  fs.mkdirSync(dir, { recursive: true });
+  const missing = args.includes('missing');
+  const sheets = only || missing ? { ...(await import(pathToFileURL(VARIANT_FILE).href)).VARIANT_THUMBS } : {};
+  const lacks = ({ meta }) => variantLists(meta).some((l) => l.items.some((v) => !sheets[meta.id]?.items.includes(v.id)));
+  const wanted = GENERATORS.filter((g) => VARIANTS[g.meta.id] && (!only || only.includes(g.meta.id)) && (!missing || lacks(g))).map((g) => g.meta.id);
+  const queue = [...wanted];
+  const work = async () => {
+    const page = await open('nb', 1);
+    const view = await browser.newPage({ viewport: { width: CELL[0], height: CELL[1] }, deviceScaleFactor: 3 });
+    while (queue.length) {
+      const id = queue.shift();
+      await page.selectOption('#generator-select', id, { force: true });
+      await settled(page);
+      const items = await page.evaluate(() => penplotter.variants().map((v) => v.id));
+      const first = await page.evaluate(() => JSON.stringify(penplotter.state.paramsByGenerator[penplotter.state.generatorId]));
+      for (let i = 0; i < items.length; i++) {
+        await page.evaluate(([n, start]) => {
+          // Hver variant tegnes fra standardinnstillingene, ikke fra det varianten før satte
+          Object.assign(penplotter.state.paramsByGenerator[penplotter.state.generatorId], JSON.parse(start));
+          penplotter.pickVariant(penplotter.variants()[n]);
+        }, [i, first]);
+        await settled(page);
+        const svg = await page.evaluate(() => penplotter.buildSVG());
+        await view.setContent(`<style>body{margin:0;background:#fff}svg{display:block;width:100vw;height:100vh}</style>${svg.slice(svg.indexOf('<svg'))}`);
+        // Utsnittet følger tegningen, så små motiver blir store nok til å kjennes igjen
+        await view.evaluate(() => {
+          const svg = document.querySelector('svg');
+          const b = [1e9, 1e9, -1e9, -1e9];
+          for (const e of svg.querySelectorAll('path,polyline,polygon,line,circle,ellipse')) {
+            const r = e.getBBox();
+            if (r.width || r.height) (b[0] = Math.min(b[0], r.x)), (b[1] = Math.min(b[1], r.y)), (b[2] = Math.max(b[2], r.x + r.width)), (b[3] = Math.max(b[3], r.y + r.height));
+          }
+          const w = Math.max(20, b[2] - b[0]) * 1.06;
+          const h = Math.max(20, b[3] - b[1]) * 1.06;
+          if (b[2] > b[0]) svg.setAttribute('viewBox', [(b[0] + b[2] - w) / 2, (b[1] + b[3] - h) / 2, w, h].join(' '));
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        });
+        await view.screenshot({ path: path.join(tmp, `${id}-${String(i).padStart(3, '0')}.png`) });
+      }
+      sheets[id] = { cols: Math.min(6, items.length), items };
+      console.log(id, items.length);
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  const r = spawnSync('python3', ['-c', 'import sys,glob,json\nfrom PIL import Image\ntmp,out,w,h=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])\nfor id,cols in json.loads(sys.argv[5]).items():\n  f=sorted(glob.glob(f"{tmp}/{id}-*.png"))\n  s=Image.new("RGB",(cols*w,-(-len(f)//cols)*h),"white")\n  for i,p in enumerate(f): s.paste(Image.open(p).convert("RGB").resize((w,h),Image.LANCZOS).point(lambda v:int(255*(v/255)**1.5)),(i%cols*w,i//cols*h))\n  s.save(f"{out}/{id}.webp",quality=30,method=6)', tmp, dir, ...CELL.map(String), JSON.stringify(Object.fromEntries(wanted.map((id) => [id, sheets[id].cols])))], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(r.stderr);
+  fs.rmSync(tmp, { recursive: true });
+  const rows = Object.keys(sheets).filter((id) => VARIANTS[id]).sort().map((id) => `  ${id}: ${JSON.stringify(sheets[id])},`);
+  fs.writeFileSync(VARIANT_FILE, `// Laget av tools/build-guide-images.mjs variants. Ikke rediger for hånd.\n// Hvor hver variant står i bildet assets/variants/<id>.webp.\nexport const VARIANT_THUMBS = {\n${rows.join('\n')}\n};\n`);
+}
+
 /** Setter nummererte merker ved elementene [velger, x-andel, y-andel]. */
 const mark = (page, list) =>
   page.evaluate((items) => {
@@ -113,6 +174,7 @@ async function shots(lang) {
 }
 
 if (all || args.includes('thumbs')) await thumbs();
+if (all || args.includes('variants')) await variantSheets();
 if (all || args.includes('shots')) {
   fs.mkdirSync(path.join(root, 'docs/guide/shots'), { recursive: true });
   for (const l of langs.length ? langs : LANGS) await shots(l);

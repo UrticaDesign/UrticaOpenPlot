@@ -43,7 +43,7 @@ test('PDF: forsiden har navnet, logoen og «PDF», tegningen lagres én gang, og
   const logo = { alpha: new Uint8Array([0, 255, 255, 0]), width: 2, height: 2, deflated: false };
   const s = latin(exportPDF({ layers, paper, title: 'Tittel', coverLabel: 'PDF med innstillinger', logo, sections: [{ title: 'A', rows: [] }] }));
   assert.match(s, /\(PDF\) Tj/);
-  assert.match(s, /\(Urtica OpenPlot\) Tj/);
+  assert.match(s, /\(UrticaOpenPlot\) Tj/);
   assert.match(s, /\/Lg1 Do/);
   assert.match(s, /\/SMask \d+ 0 R/);
   assert.match(s, /\(PDF med innstillinger\) Tj/);

@@ -17,7 +17,6 @@ export const PANEL_TABS = {
 const MOVES = [
   ['.stats', 'phone-more'],
   ['.lang-pick', 'phone-more'],
-  ['#btn-reset-all', 'phone-more'],
   ['#btn-install-top', 'phone-more'],
   ['#btn-zoom-out', 'phone-zoom'],
   ['#zoom-level', 'phone-zoom'],
@@ -36,7 +35,7 @@ export function setupMobileLayout() {
   const compact = () => body.classList.contains('compact');
 
   for (const [tab, ids] of Object.entries(PANEL_TABS)) for (const id of ids) $(id).dataset.tab = tab;
-  // Språk, nullstilling og tall om plottet står på PC i toppfeltet; her samles de der «Mer» begynner
+  // Språk og tall om plottet står på PC i toppfeltet; her samles de der «Mer» begynner
   $('theme-plot').before($('phone-more'));
 
   function openSheet(name) {

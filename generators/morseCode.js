@@ -1,12 +1,14 @@
 // generators/morseCode.js
-// Morsekode: en tekst (skrevet eller snakket inn) som prikker og streker. Kodene følger den
+// Morsekode: en tekst (skrevet eller snakket inn) eller en lydfil som prikker og streker. Kodene følger den
 // internasjonale standarden (ITU-R M.1677-1) med Æ, Ø og Å. Tidsenheter: prikk 1, strek 3,
-// luke i et tegn 1, mellom bokstaver 3, mellom ord 7. Plasseres i rader, i ringer eller i en spiral,
+// luke i et tegn 1, mellom bokstaver 3, mellom ord 7. Lukene og streken kan endres. Plasseres i rader, i ringer eller i en spiral,
 // som streker, fylte prikker og streker, omriss eller søyler (strekkode).
 
+import { soundToMorse } from '../core/morseAudio.js';
 import { textPolylines, textWidth } from '../core/strokeFont.js';
 
 const TAU = Math.PI * 2;
+const heard = (p) => p.source === 'audio';
 
 /** Morsetabell (ITU) med nordiske bokstaver. */
 export const MORSE = {
@@ -35,18 +37,37 @@ export const meta = {
   name: 'Morsekode',
   category: 'Mønster og ornament',
   seedless: true,
+  sharedHand: true,
+  usesAudio: heard,
   params: [
-    { key: 'text', label: 'Tekst', type: 'text', default: 'Hei verden', speech: true, help: 'Skriv teksten, eller trykk «🎤 Snakk inn». Bokstaver uten morsekode hoppes over. Æ, Ø og Å har egne koder.' },
+    { key: 'source', label: 'Koden kommer fra', type: 'select', options: ['text', 'audio'], labels: { text: 'Tekst som skrives eller snakkes inn', audio: 'En lydfil eller et opptak' }, default: 'text', noRandom: true, help: 'Morsepip i en lydfil leses som tekst. Tale og musikk blir en rytme: korte lyder er prikker, lange lyder er streker.' },
+    { key: 'text', label: 'Tekst', type: 'text', default: 'Hei verden', speech: true, soundFile: { source: 'audio' }, showIf: (p) => !heard(p), help: 'Skriv teksten, eller trykk «🎤 Snakk inn». Bokstaver uten morsekode hoppes over. Æ, Ø og Å har egne koder.' },
     { key: 'layout', label: 'Plassering', type: 'select', options: ['rows', 'rings', 'spiral'], labels: { rows: 'Rader (som et telegram)', rings: 'Ringer', spiral: 'Spiral' }, default: 'rows' },
     { key: 'markStyle', label: 'Tegn', type: 'select', options: ['lines', 'filled', 'outline', 'bars'], labels: { lines: 'Streker (prikk = kort strek)', filled: 'Fylte prikker og streker', outline: 'Omriss av prikker og streker', bars: 'Søyler på tvers (som en strekkode)' }, default: 'filled' },
+    { key: 'markGap', label: 'Avstand mellom prikker og streker (× prikk)', type: 'range', min: 0.4, max: 6, step: 0.1, default: 1, help: 'Avstanden mellom bokstaver og ord vokser i takt, så koden fortsatt kan leses. I vanlig morse er den 1.' },
     { key: 'autoSize', label: 'Tilpass størrelsen så teksten fyller arket', type: 'checkbox', default: true, showIf: { repeat: false } },
     { key: 'unitMm', label: 'Størrelse på én prikk (mm)', type: 'range', min: 0.5, max: 20, step: 0.1, default: 3, showIf: (p) => !p.autoSize || p.repeat },
-    { key: 'markHeight', label: 'Tykkelse på prikker og streker (× prikk)', type: 'range', min: 0.3, max: 1.5, step: 0.05, default: 0.9, showIf: { markStyle: ['filled', 'outline'] } },
+    { key: 'repeat', label: 'Gjenta teksten til arket er fullt', type: 'checkbox', default: false },
+
+    { type: 'heading', fold: true, label: 'Lese lyden' },
+    { key: 'soundAs', label: 'Les lyden som', type: 'select', options: ['auto', 'code', 'rhythm'], labels: { auto: 'Finn ut av det selv', code: 'Morsepip', rhythm: 'Rytme' }, default: 'auto', showIf: heard, noRandom: true },
+    { key: 'startTimeSec', label: 'Start (sekunder)', type: 'range', min: 0, max: 120, step: 0.1, default: 0, showIf: heard, noRandom: true },
+    { key: 'durationSec', label: 'Lengde (sekunder)', type: 'range', min: 1, max: 120, step: 0.1, default: 120, showIf: heard, noRandom: true },
+    { key: 'soundLimit', label: 'Svake lyder (alle ← → bare de sterke)', type: 'range', min: 0.05, max: 0.9, step: 0.01, default: 0.3, showIf: heard, noRandom: true },
+
+    { type: 'heading', fold: true, label: 'Flere avstander' },
+    { key: 'letterGap', label: 'Avstand mellom bokstaver (× avstanden mellom prikkene)', type: 'range', min: 1.5, max: 10, step: 0.1, default: 3 },
+    { key: 'wordGap', label: 'Avstand mellom ord (× avstanden mellom prikkene)', type: 'range', min: 2, max: 25, step: 0.5, default: 7 },
     { key: 'rowSpacing', label: 'Avstand mellom rader (× prikk)', type: 'range', min: 1.5, max: 10, step: 0.1, default: 3 },
+
+    { type: 'heading', fold: true, label: 'Prikkene og strekene' },
+    { key: 'dashLength', label: 'Lengde på strekene (× prikk)', type: 'range', min: 1.5, max: 10, step: 0.1, default: 3 },
+    { key: 'markHeight', label: 'Tykkelse på prikker og streker (× prikk)', type: 'range', min: 0.3, max: 1.5, step: 0.05, default: 0.9, showIf: { markStyle: ['filled', 'outline'] } },
     { key: 'barHeight', label: 'Søylehøyde (× radavstand)', type: 'range', min: 0.2, max: 1, step: 0.05, default: 0.75, showIf: { markStyle: 'bars' } },
     { key: 'fillSpacingMm', label: 'Avstand mellom fyllstreker (mm)', type: 'range', min: 0.2, max: 2, step: 0.05, default: 0.4, showIf: { markStyle: ['filled', 'bars'] } },
-    { key: 'repeat', label: 'Gjenta teksten til arket er fullt', type: 'checkbox', default: false },
     { key: 'showLetters', label: 'Skriv bokstavene under kodene', type: 'checkbox', default: false, showIf: { layout: 'rows' } },
+
+    { type: 'heading', fold: true, label: 'Midten og starten' },
     { key: 'centerRows', label: 'Midtstill (sideveis og i høyden)', type: 'checkbox', default: true, showIf: { layout: 'rows' } },
     { key: 'spiralFrom', label: 'Spiralen starter', type: 'select', options: ['outside', 'inside'], labels: { outside: 'Ytterst', inside: 'I midten' }, default: 'outside', showIf: { layout: 'spiral' } },
     { key: 'innerRadiusPct', label: 'Hull i midten (%)', type: 'range', min: 0, max: 80, step: 1, default: 15, showIf: { layout: ['rings', 'spiral'] } },
@@ -63,31 +84,31 @@ export const meta = {
 
 // ------------------------------------------------------------------ tape (tidsenheter)
 
+/** Lukene og strekene i prikklengder. Avstanden mellom bokstaver og ord følger avstanden mellom prikkene. */
+const measures = (p) => ({ dash: p.dashLength, gap: p.markGap, letterGap: p.letterGap * p.markGap, wordGap: Math.max(p.letterGap, p.wordGap) * p.markGap });
+
+/** Teksten som ord av { letter, code }. Tegn uten morsekode hoppes over. */
+const textWords = (text) => String(text ?? '').toUpperCase().split(/\s+/).map((w) => [...w].filter((c) => MORSE[c]).map((c) => ({ letter: c, code: MORSE[c] }))).filter((w) => w.length);
+
 /**
  * Ord som lister av tegn: { letter, marks: [{s, len}] } der s og len er i tidsenheter fra ordets start.
  */
-function words(text) {
-  const out = [];
-  for (const w of String(text ?? '').toUpperCase().split(/\s+/)) {
+function tape(words, { dash, gap, letterGap }) {
+  return words.map((w) => {
     let s = 0;
-    const letters = [];
-    for (const c of w) {
-      const code = MORSE[c];
-      if (!code) continue;
-      if (letters.length) s += 2; // 1 + 2 = 3 enheter mellom bokstaver
-      const marks = [];
+    const letters = w.map(({ letter, code }, k) => {
+      if (k) s += letterGap;
       const s0 = s;
-      [...code].forEach((m, i) => {
-        if (i) s += 1;
-        const len = m === '-' ? 3 : 1;
-        marks.push({ s, len, dash: m === '-' });
-        s += len;
+      const marks = [...code].map((m, i) => {
+        if (i) s += gap;
+        const mark = { s, len: m === '-' ? dash : 1, dash: m === '-' };
+        s += mark.len;
+        return mark;
       });
-      letters.push({ letter: c, s0, s1: s, marks });
-    }
-    if (letters.length) out.push({ letters, len: s });
-  }
-  return out;
+      return { letter, s0, s1: s, marks };
+    });
+    return { letters, len: s };
+  });
 }
 
 // ------------------------------------------------------------------ baner
@@ -226,13 +247,14 @@ function endCap(path, s, r, dir) {
  * Fordeler ordene på banene (rader/ringer/spiral). Returnerer plasserte ord eller null hvis
  * teksten ikke får plass (og `repeat` er av).
  */
-function place(paths, ws, unit, repeat, allowSplit = true) {
+function place(paths, ws, unit, wordGap, repeat, allowSplit = true) {
   const placed = [];
   if (!ws.length) return placed;
   let wi = 0;
   let rounds = 0;
   for (let pi = 0; pi < paths.length; pi++) {
-    const L = paths[pi].L;
+    // En ring biter seg selv i halen: det må være en ordluke mellom det siste ordet og det første
+    const L = paths[pi].L - (paths[pi].closed ? wordGap * unit : 0);
     let s = 0;
     let any = false;
     while (true) {
@@ -243,7 +265,7 @@ function place(paths, ws, unit, repeat, allowSplit = true) {
         if (rounds > 2000) return placed;
       }
       const w = ws[wi];
-      const gap = any ? 7 * unit : 0;
+      const gap = any ? wordGap * unit : 0;
       if (s + gap + w.len * unit <= L + 1e-6) {
         s += gap;
         placed.push({ path: paths[pi], pi, s, w });
@@ -294,7 +316,7 @@ function buildPaths(b, p, unit) {
   if (R <= r0) return { paths: [], letterH };
   if (p.layout === 'rings') {
     const paths = [];
-    for (let r = R; r >= r0; r -= gap) paths.push(makePath(circlePts(cx, cy, r, Math.max(0.3, unit / 4))));
+    for (let r = R; r >= r0; r -= gap) paths.push(Object.assign(makePath(circlePts(cx, cy, r, Math.max(0.3, unit / 4))), { closed: true }));
     return { paths, letterH };
   }
   // Arkimedisk spiral med radavstanden som stigning
@@ -312,9 +334,13 @@ function buildPaths(b, p, unit) {
   return { paths: pts.length > 1 ? [makePath(pts)] : [], letterH };
 }
 
-export function generate({ boundsMm: b, params: p }) {
-  const ws = words(p.text);
-  if (!ws.length) return [];
+export function generate({ boundsMm: b, params: p, audioData }) {
+  const sound = heard(p) ? soundToMorse(audioData, p, MORSE) : null;
+  // Hva som ble lest, vises ved lydfilen i panelet
+  const read = sound && { kind: sound.kind, text: sound.text };
+  const m = measures(p);
+  const ws = tape(sound ? sound.words : textWords(p.text), m);
+  if (!ws.length) return read ? [{ layerIndex: 0, name: 'Morse', polylines: [], soundRead: read }] : [];
   // Størrelse: fast, eller den største som får plass (binærsøk)
   let unit = p.unitMm;
   let placed = null;
@@ -322,7 +348,7 @@ export function generate({ boundsMm: b, params: p }) {
   const tryUnit = (u, split) => {
     const bp = buildPaths(b, p, u);
     if (!bp.paths.length) return null;
-    const pl = place(bp.paths, ws, u, false, split);
+    const pl = place(bp.paths, ws, u, m.wordGap, false, split);
     return pl ? { bp, pl } : null;
   };
   if (p.autoSize && !p.repeat) {
@@ -345,7 +371,7 @@ export function generate({ boundsMm: b, params: p }) {
     if (best) built = best.bp;
   }
   if (!built) built = buildPaths(b, p, unit);
-  placed = place(built.paths, ws, unit, !!p.repeat) || place(built.paths, ws, unit, true) || [];
+  placed = place(built.paths, ws, unit, m.wordGap, !!p.repeat) || place(built.paths, ws, unit, m.wordGap, true) || [];
   const o = {
     style: p.markStyle,
     unit,
@@ -368,7 +394,7 @@ export function generate({ boundsMm: b, params: p }) {
         const s0 = dx + it.s + m.s * unit;
         drawMark(it.path, s0, s0 + m.len * unit, m.dash, o, marks);
       }
-      if (built.letterH > 0) {
+      if (built.letterH > 0 && l.letter) {
         const size = built.letterH * 0.7;
         const xm = it.path.at(dx + it.s + ((l.s0 + l.s1) / 2) * unit)[0];
         const y = it.path.y + (p.markStyle === 'bars' ? o.barH / 2 : Math.max(o.h / 2, unit / 2)) + size * 0.25 + size;
@@ -385,7 +411,7 @@ export function generate({ boundsMm: b, params: p }) {
     const dy = b.y + b.h / 2 - (y0 + y1) / 2;
     if (Number.isFinite(dy) && dy > 0) for (const pl of [...marks, ...letters]) for (const q of pl) q[1] += dy;
   }
-  const layers = [{ layerIndex: 0, name: 'Morse', polylines: marks }];
+  const layers = [{ layerIndex: 0, name: 'Morse', polylines: marks, ...(read && { soundRead: read }) }];
   if (letters.length) layers.push({ layerIndex: 1, name: 'Bokstaver', polylines: letters });
   return layers;
 }

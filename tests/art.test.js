@@ -58,12 +58,10 @@ test('fantasien endrer tegningen, og holder den på arket', () => {
 });
 
 test('statuene er ekte skulpturer: speilvending flytter strekene, og gamle valg tegnes fortsatt', () => {
-  const middle = (r) => {
-    const all = lines(r);
-    return all.reduce((sum, pl) => sum + long(pl) * (pl[0][0] + pl.at(-1)[0]) / 2, 0) / total(all);
-  };
-  // Hesten ser mot venstre, så tyngden av strekene bytter side når den speilvendes
-  assert.ok(Math.abs(middle(draw('statues', { statue: 'horse' })) - middle(draw('statues', { statue: 'horse', mirror: true }))) > 1);
+  // Speilvendt er det de samme strekene, like lange, men på andre steder
+  const [as, turned] = [draw('statues', { statue: 'horse' }), draw('statues', { statue: 'horse', mirror: true })].map((r) => named(r, 'Trekk'));
+  assert.notEqual(JSON.stringify(as), JSON.stringify(turned));
+  assert.ok(Math.abs(total(as) - total(turned)) < total(as) * 0.02);
   for (const statue of ['woman', 'figure', 'cat', 'owl', 'urn', 'knot']) onSheet(draw('statues', { statue }), statue);
 });
 

@@ -10,6 +10,7 @@ import { openPmtiles, inTurn } from './pmtiles.js';
 import { tilesToMapData, decodeTheme, LAYERS } from './vectorTiles.js';
 import { overpassQuery, parseOverpassJson } from './osmData.js';
 import { readGisFiles } from './gisImport.js';
+import { MAP_FILES } from './mapFiles.js';
 import { SCANDINAVIA, inScandinavia, lonLatToPixel } from './geoProjection.js';
 
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -35,13 +36,26 @@ async function decodePng(blob) {
   return ctx.getImageData(0, 0, c.width, c.height);
 }
 
+/**
+ * Adressen til en fil i assets/maps. Koden av innholdet er med, så en ny utgave av filen aldri blandes med
+ * en gammel som nettleseren har lagret.
+ */
+export const mapFileUrl = (name) => new URL(`../assets/maps/${name}?v=${MAP_FILES[name] || ''}`, import.meta.url);
+
 /** Høydemodell for et ferdig område (PNG i assets/maps). */
 export function loadPresetDem(preset) {
   return cached(`dem:${preset.id}`, async () => {
-    const res = await fetch(new URL(`../assets/maps/${preset.id}.dem.png`, import.meta.url));
-    if (!res.ok) throw new Error(`Fant ikke høydedata for ${preset.name}`);
-    const img = await decodePng(await res.blob());
-    return { ...preset.dem, w: img.width, h: img.height, data: decodeTerrarium(img.data, img.width, img.height) };
+    const load = async (init) => {
+      const res = await fetch(mapFileUrl(`${preset.id}.dem.png`), init);
+      if (!res.ok) throw new Error(`Fant ikke høydedata for ${preset.name}`);
+      return decodePng(await res.blob());
+    };
+    // Plasseringen gjelder bare for et bilde i riktig størrelse. En annen størrelse er en annen utgave av filen
+    const fits = (i) => i.width === preset.dem.w && i.height === preset.dem.h;
+    let img = await load();
+    if (!fits(img)) img = await load({ cache: 'reload' });
+    if (!fits(img)) throw new Error(`Høydedata for ${preset.name} er fra en annen utgave`);
+    return { ...preset.dem, data: decodeTerrarium(img.data, img.width, img.height) };
   });
 }
 
@@ -49,7 +63,7 @@ export function loadPresetDem(preset) {
 export async function loadPresetOsm(preset, { buildings = false } = {}) {
   const read = (part) =>
     cached(`${part}:${preset.id}`, async () => {
-      const res = await fetch(new URL(`../assets/maps/${preset.id}.${part}.json`, import.meta.url));
+      const res = await fetch(mapFileUrl(`${preset.id}.${part}.json`));
       if (!res.ok) throw new Error(`Fant ikke kartdata for ${preset.name}`);
       return parseOverpassJson(await res.json());
     });
@@ -186,13 +200,41 @@ export async function fetchOsm(lat, lon, radiusKm, opts) {
 
 /** Stedssøk i Norge, Sverige og Danmark. */
 export async function searchPlace(query) {
+  const found = await askNominatim(query);
+  if (found.length) return found;
+  // Ålborg og Aalborg er samme by: prøv den andre skrivemåten når den første ikke gir treff
+  const other = /å/i.test(query) ? query.replace(/å/g, 'aa').replace(/Å/g, 'Aa') : query.replace(/aa/g, 'å').replace(/A[aA]/g, 'Å');
+  return other === query ? found : askNominatim(other);
+}
+
+/**
+ * Hvor stort utsnitt (radius i km) et tettsted får. Treffet dekker ofte hele kommunen, og da blir gatene for små.
+ * Bygningene hentes bare når radiusen er høyst 4 km, så en by får ikke mer enn det.
+ */
+const TOWN_KM = { city: 4, town: 3, village: 1.5, suburb: 2, hamlet: 1 };
+
+/** Ett treff fra Nominatim slik panelet bruker det: navn, midtpunkt og en radius som passer til stedet. */
+export function placeFromNominatim(r) {
+  const lat = +r.lat;
+  const lon = +r.lon;
+  const out = { name: r.display_name.split(',').slice(0, 2).join(','), lat, lon };
+  if (r.boundingbox) {
+    const [s, n, w, e] = r.boundingbox.map(Number);
+    const km = Math.max(((n - s) * 110.54) / 2, ((e - w) * 111.32 * Math.cos((lat * Math.PI) / 180)) / 2);
+    out.radiusKm = Math.round(Math.max(1, Math.min(TOWN_KM[r.addresstype || r.type] || 30, km)) * 10) / 10;
+  }
+  return out;
+}
+
+async function askNominatim(query) {
   const url = `${NOMINATIM}?format=json&limit=5&countrycodes=no,se,dk&q=${encodeURIComponent(query)}`;
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error(`Søket svarte ${res.status}`);
   const list = await res.json();
+  const near = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.1;
   return list
-    .map((r) => ({ name: r.display_name.split(',').slice(0, 2).join(','), lat: +r.lat, lon: +r.lon, bbox: r.boundingbox?.map(Number) }))
-    .filter((r) => inScandinavia(r.lat, r.lon));
+    .map(placeFromNominatim)
+    .filter((r, i, all) => inScandinavia(r.lat, r.lon) && !all.slice(0, i).some((x) => near(x, r)));
 }
 
 /** Leser kartfiler (GPX, OSM og alt fra QGIS) og finner midtpunkt og radius fra innholdet. */

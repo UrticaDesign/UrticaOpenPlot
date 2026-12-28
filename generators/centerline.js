@@ -4,7 +4,8 @@
 
 import { sampleGrid } from '../core/edgeTrace.js';
 import { gaussianBlur } from '../core/imageFilters.js';
-import { traceCenterlines } from '../core/centerline.js';
+import { otsu, traceCenterlines } from '../core/centerline.js';
+import { roundDots } from '../core/inkLines.js';
 import { buildLineInk, saturationOf } from '../core/lineInk.js';
 import { isolines } from '../core/marchingSquares.js';
 import { simplify } from '../core/polyline.js';
@@ -51,6 +52,7 @@ export const meta = {
     { key: 'colorSuppression', label: 'Demp fargede flater', type: 'range', min: 0, max: 1, step: 0.01, default: 0, showIf: { source: 'line-art' } },
     { key: 'fillHandling', label: 'Mørke flater', type: 'select', options: ['keep', 'ignore', 'outline'], labels: { keep: 'Behandle som strek', ignore: 'Ignorer (bare tynne streker)', outline: 'Tegn omrisset' }, default: 'keep', showIf: { source: 'line-art' } },
     { key: 'maxLineWidthMm', label: 'Bredeste strek (mm), bredere = flate', type: 'range', min: 0.2, max: 6, step: 0.05, default: 1.5, showIf: { source: 'line-art', fillHandling: '!keep' } },
+    { key: 'dotOutlines', label: 'Runde, svarte prikker får omriss', type: 'checkbox', default: true, showIf: { source: 'line-art', fillHandling: 'keep' }, help: 'Midtlinjen av en prikk er bare en stump. Med omriss blir en pupill eller et punktum stående som en liten ring.' },
 
     { type: 'heading', label: 'Strekene' },
     { key: 'autoThreshold', label: 'Automatisk terskel (Otsu)', type: 'checkbox', default: true, showIf: { source: 'line-art' } },
@@ -73,6 +75,7 @@ export const meta = {
     { key: 'simplifyToleranceMm', label: 'Forenkling (mm)', type: 'range', min: 0.02, max: 0.5, step: 0.01, default: 0.06 },
     { key: 'smoothCurves', label: 'Glatt kurver (hjørner beholdes)', type: 'range', min: 0, max: 3, step: 1, default: 1 },
     { key: 'minLengthMm', label: 'Min. linjelengde (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 0.8 },
+    { key: 'keepShort', label: 'Behold korte streker nær andre (fjern bare de løse)', type: 'checkbox', default: true, help: 'Korte streker i et mønster blir med, mens prikker og støv som ligger alene, blir borte. Slå av for å fjerne alt som er kortere enn grensen.' },
 
     { type: 'heading', label: 'Tykke streker' },
     { key: 'thickLines', label: 'Tykke streker', type: 'select', options: ['single', 'fill', 'outline'], labels: { single: 'Bare midtlinje', fill: 'Fyll med parallelle strøk', outline: 'Omriss av streken' }, default: 'single' },
@@ -113,7 +116,12 @@ export function generate({ boundsMm, params: p, imageSampler: img, progress, rng
   // fargene byttes. Derfor oppheves inverteringen her (bruk «Lyse streker på mørk bakgrunn» for
   // bilder som faktisk har lyse streker).
   const imgInverted = !!img.settings?.invert;
-  let grid = sampleGrid(boundsMm, res, (x, y) => (imgInverted ? 1 - img.sampleDarkness(x, y) : img.sampleDarkness(x, y)));
+  // Siste rute kan stikke utenfor bildet. Den leser kanten av bildet, ellers blir kanten en strek
+  const eps = res * 0.01;
+  const inX = (x) => Math.min(x, boundsMm.x + boundsMm.w - eps);
+  const inY = (y) => Math.min(y, boundsMm.y + boundsMm.h - eps);
+  const darkAt = p.source === 'photo' || imgInverted || p.invertLines ? (x, y) => img.sampleDarkness(inX(x), inY(y)) : (x, y) => img.sampleDarkness(x, y);
+  let grid = sampleGrid(boundsMm, res, (x, y) => (imgInverted ? 1 - darkAt(x, y) : darkAt(x, y)));
   const opts = { ...p };
   let fillOutlines = [];
   const rawDark = grid.data;
@@ -154,6 +162,19 @@ export function generate({ boundsMm, params: p, imageSampler: img, progress, rng
     densitySrc = ink;
     opts.invertLines = false;
     if (fillMask) fillOutlines = outlinesOf(fillMask, grid, p);
+    // Runde prikker tas ut av strekene og tegnes med omriss
+    if (p.dotOutlines !== false && p.fillHandling === 'keep') {
+      const thr = p.autoThreshold ? otsu(ink) : p.threshold;
+      const dots = roundDots(grid, thr, 0.5);
+      if (dots.rings.length) {
+        for (let i = 0; i < ink.length; i++) if (dots.mask[i]) ink[i] = 0;
+        fillOutlines = fillOutlines.concat(dots.rings);
+        if (p.autoThreshold) {
+          opts.autoThreshold = false;
+          opts.threshold = thr;
+        }
+      }
+    }
   }
   progress?.(0.3);
 
