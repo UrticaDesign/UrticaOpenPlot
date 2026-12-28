@@ -50,7 +50,7 @@ function patternsFor(l) {
       if (letters < 6) continue;
       const longest = parts.reduce((a, b) => (b.length > a.length ? b : a), '');
       const re = new RegExp('^' + parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$', 's');
-      patterns[l].push({ re, v, letters, longest });
+      patterns[l].push({ re, v, letters, longest, own: OWN_NAME.test(k) });
     }
     patterns[l].sort((a, b) => b.letters - a.letters);
   }
@@ -58,6 +58,9 @@ function patternsFor(l) {
 }
 const compositeCache = new Map();
 /** Tekst satt sammen av kjente deler: «Etikett: verdi», flere setninger, eller en mal med navn i. */
+// «#» i disse er navn brukeren selv har gitt noe, og det skal stå som det er skrevet
+const OWN_NAME = /^(?:Bruker|Lagret|Slettet|Lastet opp(?: og bruker)?|Importerte og bruker|Fant ingen steder for|Lagre over) «#»/;
+const AND = { da: ' og ', en: ' and ', sv: ' och ', de: ' und ' };
 function composite(s, l) {
   if (s.length > 1200 || !/\p{L}{3}/u.test(s)) return null;
   const id = l + '\n' + s;
@@ -80,7 +83,7 @@ function composite(s, l) {
     if (hit) {
       const g = hit.re.exec(s).slice(1);
       let i = 0;
-      out = hit.v.replace(/#/g, () => t(g[i++] ?? '#', l));
+      out = hit.v.replace(/#/g, () => (hit.own && i === 0 ? g[i++] : t(g[i++] ?? '#', l)));
     }
   }
   if (out == null) {
@@ -95,6 +98,11 @@ function composite(s, l) {
     const dot = /[.]$/.test(s) ? '.' : '';
     const items = s.slice(0, s.length - dot.length).split(', ');
     if (items.every((x) => m.has(x.replace(NUM, '#')))) out = items.map((x) => t(x, l)).join(', ') + dot;
+  }
+  if (out == null && s.includes(' og ')) {
+    // Lagnavn satt sammen av kjente ord: «Gater og stier»
+    const parts = s.split(' og ').map((x) => [x, x.charAt(0).toUpperCase() + x.slice(1)].find((y) => m.has(y)));
+    if (parts.every(Boolean)) out = parts.map((x) => t(x, l)).join(AND[l]);
   }
   if (out == null && s.includes(' – ')) {
     // Lagnavn fra lagstabelen: «Foto til skisse – Kontur»
@@ -171,3 +179,17 @@ export function formatDate(date, fmt = 'auto', l = lang) {
   if (ln === 'sv') return `${y}-${p2(mo + 1)}-${p2(d)}`;
   return `${d}.${mo + 1}.${y}`;
 }
+
+// Tekst som koden selv har oversatt og satt inn, må kunne byttes når språket byttes: her huskes den norske teksten bak.
+const origins = new Map();
+/** Som t(), til bruk der koden setter inn ferdig oversatt tekst på skjermen. */
+export function tr(s, l = lang) {
+  const out = t(s, l);
+  if (out !== s && typeof s === 'string') {
+    if (origins.size > 20000) origins.clear();
+    origins.set(out, s);
+  }
+  return out;
+}
+/** Den norske teksten bak en tekst fra tr(), eller teksten selv. */
+export const originOf = (s) => origins.get(s) ?? s;

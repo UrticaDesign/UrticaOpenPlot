@@ -59,6 +59,13 @@ def prune(line, n):
     return morphology.skeletonize(line & ~twig[lab])
 
 
+def uncovered(d, line, zoom, faint=0.09):
+    """Blekk som ingen strek dekker. En strek dekker blekket ut til kanten av streken den ligger midt i."""
+    ink = morphology.remove_small_objects(ndi.gaussian_filter(d, 0.4 * zoom) > faint, max_size=4 * zoom * zoom)
+    half = ndi.maximum_filter(ndi.distance_transform_edt(ink), size=5 * zoom)
+    return ink, ink & (ndi.distance_transform_edt(~line) > np.minimum(half, 4 * zoom) + zoom)
+
+
 def centre_lines(rgb, zoom=3, wide=0.8, long=2.2, low=0.025, high=0.06, rel=0.3, near=1.7, cross=0.7, dark=0.05, keep=None, d=None):
     """Midtlinjene som en maske, og hvor tydelig hver av dem er. Målene er i bildepunkter i skannet."""
     # `d` kan gis ferdig (0 = bunn, 1 = svart, i skannets størrelse): på fargelagte trykk måles blekket mot bunnen like ved,
@@ -81,4 +88,21 @@ def centre_lines(rgb, zoom=3, wide=0.8, long=2.2, low=0.025, high=0.06, rel=0.3,
     ok = ndi.binary_dilation(ok, BLOCK)
     line = filters.apply_hysteresis_threshold(np.where(ok, r, 0), low, high) & ok
     line = prune(morphology.skeletonize(line), int(2 * zoom))
-    return morphology.remove_small_objects(line, max_size=int(2.5 * zoom), connectivity=2), r
+    line = morphology.remove_small_objects(line, max_size=int(2.5 * zoom), connectivity=2)
+    # Korte prikkstreker, og flekker som er bredere enn filtrene, får midtlinjen av det blekket som står igjen
+    for _ in range(2):
+        _, left = uncovered(d, line, zoom)
+        if keep is not None:
+            left &= keep
+        left = morphology.remove_small_objects(left, max_size=zoom * zoom, connectivity=2)
+        more = morphology.skeletonize(ndi.binary_dilation(left, BLOCK))
+        line |= morphology.remove_small_objects(prune(more, zoom), max_size=zoom - 1, connectivity=2)
+    # En bred, svart strek kan få to kanter med tverrstykker mellom, som perler på en snor. Er det svart inni, er det én strek
+    lab, n = ndi.label(~line)
+    if n > 1:
+        size = np.bincount(lab.ravel(), minlength=n + 1) / zoom ** 2
+        tone = np.bincount(lab.ravel(), weights=d.ravel(), minlength=n + 1) / np.maximum(1, np.bincount(lab.ravel(), minlength=n + 1))
+        bead = (size < 5) | ((size < 45) & (tone > 0.42))
+        bead[0] = False
+        line = prune(morphology.skeletonize(line | bead[lab]), zoom)
+    return line, r
