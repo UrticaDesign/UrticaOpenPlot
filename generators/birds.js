@@ -11,18 +11,33 @@ import { tracedParams, tracedStrokes } from '../core/tracedPlate.js';
 /** Bildet av originalen, slik det ligger i programmet. */
 export const birdImage = (species) => `assets/plates/bird-${species}.jpg`;
 
+// Vannfugler og vadere først, så ugle, spett, kråkefugler, duer og småfugler
 const LABELS = {
   tufted: 'Toppand',
-  eagleowl: 'Hubro',
-  robin: 'Rødstrupe',
-  bluetit: 'Blåmeis',
-  greattit: 'Kjøttmeis',
+  mallard: 'Stokkand',
   muteswan: 'Knoppsvane: hode og hals',
-  wren: 'Gjerdesmett',
-  raven: 'Ravn',
+  heron: 'Gråhegre',
+  gull: 'Fiskemåke',
+  oystercatcher: 'Tjeld',
   lapwing: 'Vipe',
+  eagleowl: 'Hubro',
+  woodpecker: 'Flaggspett',
+  magpie: 'Skjære',
+  crow: 'Kråke',
+  raven: 'Ravn',
   woodpigeon: 'Ringdue',
   stockdove: 'Skogdue',
+  blackbird: 'Svarttrost',
+  starling: 'Stær',
+  robin: 'Rødstrupe',
+  wren: 'Gjerdesmett',
+  bluetit: 'Blåmeis',
+  greattit: 'Kjøttmeis',
+  wagtail: 'Linerle',
+  swallow: 'Låvesvale',
+  sparrow: 'Gråspurv',
+  chaffinch: 'Bokfink',
+  bullfinch: 'Dompap',
 };
 
 export const meta = {

@@ -9,8 +9,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import convolve, gaussian_filter1d
 
+# Sider der baksidens tekst skinner så sterkt gjennom at den gir prikker i de tomme feltene
+SHOW_THROUGH = {'sparrow', 'chaffinch', 'bullfinch', 'starling', 'swallow', 'woodpecker', 'crow', 'magpie'}
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from build_plates import pack  # noqa: E402
@@ -22,16 +24,39 @@ def flat(line):
     return np.round(np.asarray(line)).astype(int).ravel().tolist()
 
 
+def pick(part, ok, dark):
+    """Bare strekene der ok er sann, og forbindelsene mellom dem."""
+    new = np.cumsum(ok) - 1
+    keep = lambda values: [v for v, o in zip(values, ok) if o]
+    return dict(lines=keep(part['lines']), groups=keep(part['groups']), dark=[[q for q in r if dark(q)] for r in part['dark']],
+                joins=[(*j[:4], int(new[j[4]]), int(new[j[5]])) for j in part['joins'] if ok[j[4]] and ok[j[5]]])
+
+
 def trim(part, w, h, rim=15):
     """Uten restene av nabostreker og skygge som ligger helt inne i den ytterste kanten av utsnittet."""
     def inside(q):
         x, y = np.asarray(q).T
         return x.max() >= rim and y.max() >= rim and x.min() <= w - rim and y.min() <= h - rim
-    ok = [inside(q) for q in part['lines']]
-    new = np.cumsum(ok) - 1
-    keep = lambda values: [v for v, o in zip(values, ok) if o]
-    return dict(lines=keep(part['lines']), groups=keep(part['groups']), dark=[[q for q in r if inside(q)] for r in part['dark']],
-                joins=[(*j[:4], int(new[j[4]]), int(new[j[5]])) for j in part['joins'] if ok[j[4]] and ok[j[5]]])
+    return pick(part, [inside(q) for q in part['lines']], inside)
+
+
+def specks(ground, bird, w, h, cell=180):
+    """Uten løse prikker der baksidens tekst skinner gjennom papiret: korte streker som ligger nesten alene."""
+    grid = np.zeros((h // cell + 3, w // cell + 3))
+    def cells(q):
+        return (np.asarray(q)[:, 1] // cell).astype(int) + 1, (np.asarray(q)[:, 0] // cell).astype(int) + 1
+    long = lambda q: np.hypot(*np.diff(np.asarray(q, float), axis=0).T).sum()
+    everything = [q for part in (ground, bird) for q in part['lines'] + [q for r in part['dark'] for q in r]]
+    for q in everything:
+        y, x = cells(q)
+        np.add.at(grid, (y, x), long(q) / len(y))
+    around = convolve(grid, np.ones((3, 3)))
+    def alone(q):
+        y, x = cells(q)
+        return around[y[0], x[0]] < 9 * cell * 1.1
+    total = np.bincount(ground['groups'], [long(q) for q in ground['lines']], minlength=len(ground['lines']) + 1)
+    ok = [total[g] > cell * 0.7 or not alone(q) for q, g in zip(ground['lines'], ground['groups'])]
+    return pick(ground, ok, lambda q: long(q) > cell * 0.7 or not alone(q))
 
 
 def region(part):
@@ -59,7 +84,10 @@ def edge(line, bird):
 
 def export(name, traces, scans):
     _, _, d = pickle.load(open(traces / f'{name}.pk3', 'rb'))
-    data = dict(w=d['w'], h=d['h'], penPx=d['penPx'], outline=[flat(edge(q, d['bird'])) for q in d['outline']], **region(trim(d['bird'], d['w'], d['h'])), ground=region(trim(d['ground'], d['w'], d['h'])))
+    bird, ground = (trim(d[part], d['w'], d['h']) for part in ('bird', 'ground'))
+    if name in SHOW_THROUGH:
+        ground = specks(ground, bird, d['w'], d['h'])
+    data = dict(w=d['w'], h=d['h'], penPx=d['penPx'], outline=[flat(edge(q, d['bird'])) for q in d['outline']], **region(bird), ground=region(ground))
     out = ROOT / 'core/birds' / f'{name}.js'
     out.parent.mkdir(exist_ok=True)
     out.write_text(f'// Laget av tools/birds/export.py\nexport default {json.dumps(data, separators=(",", ":"))};\n')

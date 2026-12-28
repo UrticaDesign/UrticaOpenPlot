@@ -1072,8 +1072,8 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
   birds: { sets: [
-    { species: of('tufted', 'eagleowl', 'robin', 'greattit', 'lapwing', 'woodpigeon'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
-    { species: of('tufted', 'eagleowl', 'robin', 'bluetit', 'wren', 'raven', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'mallard', 'heron', 'eagleowl', 'robin', 'starling', 'magpie', 'lapwing'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'heron', 'eagleowl', 'crow', 'blackbird', 'bullfinch', 'wren', 'swallow', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('tufted', 'eagleowl', 'woodpigeon', 'stockdove', 'muteswan'), birdGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
   ] },
   oldPlates: { sets: [

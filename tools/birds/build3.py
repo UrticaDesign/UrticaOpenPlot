@@ -18,7 +18,7 @@ def edges(k,s,g,Z):
         if o.sum()<9:continue
         D=np.interp(np.arange(len(p)),np.nonzero(o)[0],D[o]);D=ndi.gaussian_filter1d(ndi.percentile_filter(D,35,size=25),7);out.append(measure.approximate_polygon(p+nn*D[:,None],.3*Z)/Z)
     return out
-FLOOR=dict(raven=.24,woodpigeon=.16,stockdove=.16,lapwing=.15)
+FLOOR=dict(sparrow=.2,chaffinch=.2,bullfinch=.2,starling=.17,swallow=.2,woodpecker=.2,crow=.2,magpie=.2,raven=.24,woodpigeon=.16,stockdove=.16,lapwing=.15)
 def part(m,g,Z,w,near_=True):
     a,rs=paths(morphology.remove_small_objects(m,max_size=int(3*Z*Z)),Z,w=w,tol=.24,rounds=True)
     a=[np.asarray(q,float) for q in a]
