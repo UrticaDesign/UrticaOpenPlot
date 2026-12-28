@@ -5,9 +5,9 @@ set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
 APP="$HOME/Applications/UrticaOpenPlot.app"
 rm -rf "$APP"
-# Programmet het før «Urtica OpenPlot». Den gamle utgaven laget av denne filen ryddes bort
-rm -rf "$HOME/Applications/Urtica OpenPlot.app"
-[ -L "$HOME/Desktop/Urtica OpenPlot" ] && rm -f "$HOME/Desktop/Urtica OpenPlot"
+# Programmet het før «UrticaOpenPlot». Den gamle utgaven laget av denne filen ryddes bort
+rm -rf "$HOME/Applications/UrticaOpenPlot.app"
+[ -L "$HOME/Desktop/UrticaOpenPlot" ] && rm -f "$HOME/Desktop/UrticaOpenPlot"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$SRC/UrticaOpenPlot.html" "$SRC/UrticaOpenPlot.icns" "$APP/Contents/Resources/"
 cat > "$APP/Contents/MacOS/UrticaOpenPlot" <<'LAUNCH'

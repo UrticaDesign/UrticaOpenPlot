@@ -242,13 +242,16 @@ function suggestGlobals(st, id) {
   }
   // Lyse deler av motivet ligger ofte nær papiret, og mørke deler blir lett en jevn flate. Lokal kontrast
   // viser ribber, folder og omriss i begge (ammonitten der de lyse ribbene ble borte, 28. des.)
-  if (!st.lineArt && d.type !== 'solid' && !colour) {
-    g.localContrast = st.plainBackground ? 1 : 0.5;
+  // «Formfølgende skravering» finner selv mye av formen, og leser en tett gravering strek for strek
+  const form = id === 'flowHatching';
+  if (!st.lineArt && d.type !== 'solid' && !colour && !(form && d.dense)) {
+    g.localContrast = form ? 0.4 : st.plainBackground ? 1 : 0.5;
     if (st.plainBackground && !d.type) g.whiteCutoff = 1;
   }
   if (d.inverted) g.invert = true;
-  const crisp = st.drawing.type !== null;
-  if (d.grain) {
+  const crisp = st.drawing.type !== null || d.dense === true;
+  // «Formfølgende skravering» følger selv prikker og streker i en tett gravering, så den skal ikke gjøres uskarp
+  if (d.grain && !(d.dense && form)) {
     // Kornet i trykket jevnes ut til toner
     g.blurRadiusPx = round(clamp(Math.max(st.width, st.height) / 500, 1, 6), 0.1);
     g.sharpenAmount = 0;
@@ -499,6 +502,7 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
     case 'greedyLines':
       p.toneLevels = clamp(toneLevels + (st.highKey ? 1 : 0), 2, 8);
       if (id !== 'greedyLines') p.hatchSpacingMaxMm = round(2.6 * fine, 0.1);
+      if (id === 'flowHatching') p.hatchSpacingMaxMm = round(1.8 * fine, 0.1);
       if (id === 'scribbleSketch') {
         // Små kruseduller, så smale former og mørke flekker blir med
         p.toneLevels = 7;
@@ -606,7 +610,7 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
   if (st.drawing.shaded && COLOUR_TOOLS.has(id) && id !== 'crossStitch') notes.push('Det ligger skygge over arket, og dette verktøyet leser fargene slik de er. Et foto i jevnere lys gir et bedre resultat.');
   if (st.drawing.inverted) notes.push('Bildet har lyse streker på mørk bunn. Strekene tegnes, ikke bunnen.');
   if (st.drawing.framed) notes.push('Det er mørke kanter rundt arket. Beskjær dem bort under «Bildejustering», så blir de ikke tegnet.');
-  if (globals.localContrast === 1) notes.push('Lokal kontrast henter fram detaljene i både lyse og mørke deler av motivet.');
+  if (globals.localContrast > 0 && st.plainBackground) notes.push('Lokal kontrast henter fram detaljene i både lyse og mørke deler av motivet.');
   if (globals.gamma !== 1) notes.push(globals.gamma < 1 ? 'Mellomtonene gjøres mørkere fordi bildet er lyst.' : 'Mellomtonene lysnes fordi bildet er mørkt.');
   if (globals.contrast > 1.2) notes.push(st.lineArt ? 'Kontrasten økes så strekene blir tydelige.' : 'Kontrasten økes fordi toneomfanget er lite.');
 

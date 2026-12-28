@@ -219,6 +219,7 @@ test('tett kobberstikk: midtlinjen følger strekene, de andre verktøyene leser 
   const raster = suggestSettings(getGenerator('halftone'), st, B).globals;
   assert.ok(raster.blurRadiusPx >= 1 && raster.sharpenAmount === 0, 'skraveringen jevnes ut, så rasteret ikke får striper');
   assert.ok(suggestSettings(getGenerator('centerline'), st, B).globals.blurRadiusPx < 1);
+  assert.ok(suggestSettings(getGenerator('flowHatching'), st, B).globals.blurRadiusPx < 1, 'små prikker og graveringslinjer skal ikke viskes ut');
 });
 
 test('lyst motiv på farget papir: omrisset, de lyse ribbene og midten kjennes igjen', () => {
@@ -228,7 +229,7 @@ test('lyst motiv på farget papir: omrisset, de lyse ribbene og midten kjennes i
   for (const id of ['tspArt', 'stippling', 'crossHatching', 'flowHatching']) {
     const g = getGenerator(id);
     const s = suggestSettings(g, st, B);
-    assert.equal(s.globals.localContrast, 1);
+    assert.ok(s.globals.localContrast > 0);
     const params = { ...Object.fromEntries(g.meta.params.filter((d) => d.key).map((d) => [d.key, d.default])), ...s.params };
     const res = runPipeline({ generator: g, params, globals: { ...defaultGlobals(), ...s.globals }, inputs: { image: shell } });
     const b = res.paper.boundsMm;

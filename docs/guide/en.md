@@ -30,7 +30,9 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 | 5 | Plot figures | Number of lines and pen lifts, metres drawn and estimated plot time. |
 | 6 | Download | SVG, PDF and PNG. [[Mer ▾]] shows all the formats. |
 
-Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Language, figures about the plot, saved setups and help are under [[Mer]]. On a tablet the same tabs are in the panel beside the drawing.
+Pinch with two fingers or use the mouse wheel to zoom. The + and − keys zoom towards the mouse pointer. When the view is the way you want it, press [[🔓 Lås zoom]]. The zoom then cannot change by accident, but you can still move the sheet. Press the button again to unlock. [[Hele arket]] shows the whole sheet again. Drag the divider between the panel and the sheet to change the width of the panel, and double-click it to get the normal width back. On a phone the drawing is at the top, and the ⇕ button changes its height. All the settings are below each other, as on a computer. The five tabs below the drawing are shortcuts: [[Velg]], [[Juster]], [[Papir]], [[Form]] and [[Mer]] each jump to their own part, and the highlighted tab shows where you are. The tools on the sheet are behind [[🛠 Verktøy]], and [[Lag]] shows the layers when the drawing has several. All the file formats are under [[⬇ Last ned]]. Figures about the plot, saved setups and help are under [[Mer]]. Change the language with 🌐 below the drawing. On a tablet the same tabs are in the panel beside the drawing.
+
+You can change the language at any time with 🌐, also inside the windows and in the menu where you choose a drawing. The drawing, the settings and your place are kept. What you have written yourself is not translated.
 
 ### Simple or all settings {#niva}
 
@@ -48,7 +50,7 @@ The [[Om algoritmen]] box also tells you how to use the algorithm and which sett
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. The row at the top shows the four levels [[Område]], [[Gruppe]], [[Tegning]] and [[Variant]], and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, and variants by name. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. Where there is a lot to choose from, there are more levels on the way, for example [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], and then the species. The row at the top shows where you are, and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, groups by name, and variants and species by their name in your language, in Norwegian or in Latin. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -228,6 +230,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
 | One distinct subject with clear colours | [[gen:crossStitch]] | Highly detailed photos |
 
+You can also let the program choose for you: press “📷 Upload a picture” at the top of the overview “What do you want to draw?”. The tools that suit the picture best are then shown, with a short reason under each. Choose one and see the picture drawn. The picture stays with you when you go back to the overview and try another.
+
 ### Colour a photo in several layers {#fargelag}
 
 A photo can become a precise line drawing with loose colours underneath, one layer per colour.
@@ -321,7 +325,7 @@ A detail at full size, before and after, is shown below the images. Click the ph
 
 Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenopprett]] paints it back. [[⤡ Krymp til det som er igjen]] crops the image to the subject. Press [[✓ Ferdig]] when you are done. The drawing is calculated again from the erased image.
 
-[[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
+[[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. If a light part of the subject is missing, drag [[Behold lyse partier]] to the right. If too much of the background remains, drag it to the left. The image stays on the device.
 
 To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
@@ -733,6 +737,8 @@ If you would rather not choose everything yourself, press [[✨ Foreslå skygge 
 Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
 
 In [[gen:meshModel]], the shading is drawn with real pen strokes, traced from two drawing books from 1900 and 1903. Under [[Strøkene]], choose between thirteen ways of drawing, including [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] and [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] is the fastest on the plotter, and dots take the longest. [[Variant av strøkene]] gives you the same shading with other strokes. Under [[Kombiner med et slag til]], two kinds of strokes can be drawn together: one in the light areas and one in the dark, on top of each other, or on every other face. Length, unevenness, pressure, density and angle are set for each kind. If you want the edges to look hand-drawn too, choose a hand in [[Håndtegnet uttrykk]].
+
+You can also draw your own 3D model. Choose [[Opplastet STL eller OBJ]] under [[Modell]], and tap [[⬆ Last opp din egen 3D-fil]] right below.
 
 To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
 

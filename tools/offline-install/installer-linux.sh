@@ -6,17 +6,17 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 # Ikke en skjult mappe: Firefox og Chromium fra Snap eller Flatpak får ikke åpne filer i skjulte mapper
 DEST="$HOME/UrticaOpenPlot"
 PAGE="UrticaOpenPlot.html"
-# Programmet het før «Urtica OpenPlot». Firefox knytter lagrede oppsett til stedet filen ligger, så en
+# Programmet het før «UrticaOpenPlot». Firefox knytter lagrede oppsett til stedet filen ligger, så en
 # eldre installasjon oppdateres der den er. Ikonene får det nye navnet.
-if [ -f "$HOME/Urtica OpenPlot/urtica-openplot.html" ]; then
-  DEST="$HOME/Urtica OpenPlot"
-  PAGE="urtica-openplot.html"
+if [ -f "$HOME/UrticaOpenPlot/UrticaOpenPlot.html" ]; then
+  DEST="$HOME/UrticaOpenPlot"
+  PAGE="UrticaOpenPlot.html"
 fi
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$DEST" "$APPS"
 cp "$SRC/UrticaOpenPlot.html" "$DEST/$PAGE"
 cp "$SRC/UrticaOpenPlot-256.png" "$SRC/UrticaOpenPlot-512.png" "$DEST/"
-rm -f "$APPS/urtica-openplot.desktop"
+rm -f "$APPS/UrticaOpenPlot.desktop"
 LAUNCHER="$APPS/UrticaOpenPlot.desktop"
 cat > "$LAUNCHER" <<DESKTOP
 [Desktop Entry]
@@ -33,7 +33,7 @@ chmod +x "$LAUNCHER"
 DESK="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
 [ -n "$DESK" ] || DESK="$HOME/Desktop"
 if [ -d "$DESK" ]; then
-  rm -f "$DESK/urtica-openplot.desktop"
+  rm -f "$DESK/UrticaOpenPlot.desktop"
   cp "$LAUNCHER" "$DESK/UrticaOpenPlot.desktop"
   chmod +x "$DESK/UrticaOpenPlot.desktop"
   # GNOME: merk snarveien som klarert, så den kan startes med dobbeltklikk
