@@ -898,6 +898,10 @@ button.algo-step { border-style: solid; }
 .variant-thumb { background-color: #fff; background-repeat: no-repeat; }
 .algo-pick-btn .variant-thumb { aspect-ratio: 4 / 5; }
 .algo-star { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; font-size: 17px; line-height: 1; color: #6d6d6f; background: rgba(255, 255, 255, 0.85); }
+.algo-drop { right: auto; left: 8px; font-size: 14px; }
+.recent-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 13px; }
+.recent-row button { min-height: 36px; }
+.recent-clear { margin-left: auto; }
 .algo-star.on { color: #b98a00; }
 @media (min-width: 761px) {
   .algo-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
