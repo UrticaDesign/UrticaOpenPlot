@@ -12,6 +12,7 @@ fortsatt streker som ikke blir med, men som burde bli med»). Trenger numpy, sci
 """
 import json, os, sys, urllib.request
 import numpy as np
+from skimage import morphology
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,14 +28,17 @@ KERNER = 'naturalhistoryof01kernrich'  # Kerner von Marilaun: The Natural Histor
 # only: rektangler i utsnittet som hører til figuren (alt annet tas bort) · thick: bredeste strek som spores langs midten,
 # bredere flekker får omriss · reach: halve bredden av de bredeste strekene i skannet, brukt når dekningen måles
 # lonely: (lengde, avstand) korte streker som ligger lenger enn avstanden fra alle andre, er flekker i papiret
+# Små trestikk: lave terskler og smal rygg så den fine skraveringen kommer med, og to ekstra pennestrøk i tykke streker
+FINE = dict(ridge=0.5, ridgeSize=2.5, low=15, high=32, passes=2, pen=2.0, shortest=3)
+
 PLATES = {
     # Stornesle og smånesle: hele planten med rot, tresnitt hos Fuchs
     'dioicaFuchs': dict(scan=(FUCHS, 141), crop=(560, 240, 2060, 4430), up=2, reach=5, lonely=(30, 25), skip=[(0, 3640, 150, 3860), (1200, 3640, 1500, 3800)]),
     'urensFuchs': dict(scan=(FUCHS, 142), crop=(780, 100, 2800, 4480), up=2, reach=5, lonely=(30, 25), skip=[(1250, 3500, 1680, 3660)]),
     # Skudd med blomster: trestikk etter W. H. Fitch
-    'urensFitch': dict(scan=(FITCH, 233), crop=(1155, 1875, 1890, 3000)),
+    'urensFitch': dict(scan=(FITCH, 233), crop=(1155, 1875, 1890, 3000), skip=[(630, 470, 665, 530), (590, 1105, 620, 1125), (675, 1050, 700, 1070), (715, 995, 735, 1020)], **FINE),
     # Skudd av smånesle og forstørrede blomster og frukt: trestikk hos Le Maout og Decaisne
-    'urensLemaout': dict(scan=(LEMAOUT, 683), crop=(120, 1560, 880, 2820)),
+    'urensLemaout': dict(scan=(LEMAOUT, 683), crop=(120, 1560, 880, 2820), skip=[(745, 180, 760, 230)], **FINE),
     'flowerMale': dict(scan=(LEMAOUT, 683), crop=(870, 1510, 1320, 1810), low=22, high=45),
     'flowerFemale': dict(scan=(LEMAOUT, 683), crop=(1430, 1630, 1670, 2010), low=22, high=45),
     'fruit': dict(scan=(LEMAOUT, 683), crop=(970, 2470, 1380, 2750), low=22, high=45),
@@ -84,11 +88,37 @@ def build(pid, cfg, scans, root, check=None):
             keep[y0 * up:y1 * up, x0 * up:x1 * up] = True
     for x0, y0, x1, y1 in cfg.get('skip', []):
         keep[y0 * up:y1 * up, x0 * up:x1 * up] = False
-    hat = ink(small, up, cfg.get('median', 31))
-    lines, groups, joins, near = trace(rgb, False, low, high, 0, keep, far=30 * up, shortest=cfg.get('shortest', 5) * up, tol=0.3 * up,
-                                       speck=cfg.get('speck', 10) * up * up, thick=cfg.get('thick', 14) * up, snap=2 * up, gap=7 * up,
-                                       cone=0.6, proof=0.6, groups=True, hat=hat, lonely=tuple(v * up for v in cfg.get('lonely', (14, 8))))
-    share, missed = coverage(np.where(keep, hat, 0), lines, high, cfg.get('reach', 2.5) * up)
+    full = ink(small, up, cfg.get('median', 31))
+    hat = full
+    if cfg.get('ridge'):  # tette, parallelle streker: bare ryggen av hver strek regnes som blekk, ikke dalen mellom to
+        hat = np.where(full > cfg['ridge'] * ndi.maximum_filter(full, size=int(cfg.get('ridgeSize', 4) * up) | 1), full, 0).astype(np.float32)
+    run = lambda h, shortest=cfg.get('shortest', 5), speck=cfg.get('speck', 10): trace(rgb, False, low, high, 0, keep, far=30 * up, shortest=shortest * up, tol=0.3 * up,
+                          speck=speck * up * up, thick=cfg.get('thick', 14) * up, snap=2 * up, gap=7 * up,
+                          cone=0.6, proof=0.6, groups=True, hat=h, lonely=tuple(v * up for v in cfg.get('lonely', (14, 8))) if shortest > 2 else None)
+    lines, groups, joins, near = run(hat)
+    # Tykke, svarte streker: pennen dekker bare en smal stripe. Det blekket pennen ikke har dekket, spores på nytt,
+    # så en tykk strek i originalen blir flere streker side om side og beholder tyngden sin (små trestikk).
+    pen = cfg.get('pen', 2.5) * up
+    for _ in range(cfg.get('passes', 0)):
+        canvas = Image.new('L', (rgb.width, rgb.height), 0)
+        draw = ImageDraw.Draw(canvas)
+        for st in lines:
+            draw.line([tuple(q) for q in st.tolist()], fill=255, width=int(round(pen)))
+        rest = (full >= high) & keep & ~(np.asarray(canvas) > 0)
+        rest = ndi.binary_opening(rest, structure=morphology.disk(max(1, int(round(pen * 0.3)))))
+        rest = morphology.remove_small_objects(rest, max_size=int(pen * pen * 1.5))
+        if not rest.any():
+            break
+        try:
+            more, g2, j2, n2 = run(np.where(ndi.binary_dilation(rest, iterations=1), np.maximum(full, high + 1), 0).astype(np.float32), 1.5, 2)
+        except ValueError:  # ingen streker igjen
+            break
+        n0, g0 = len(lines), (max(groups) + 1 if groups else 0)
+        lines += more
+        groups += [g + g0 for g in g2]
+        joins += [list(r[:4]) + [r[4] + n0, r[5] + n0] + list(r[6:]) for r in j2]
+        near += [list(r[:4]) + [r[4] + n0, r[5] + n0] + list(r[6:]) for r in n2]
+    share, missed = coverage(np.where(keep, full, 0), lines, high, cfg.get('reach', 2.5) * up)
     # Rammen settes tett rundt strekene, så motivet fyller arket likt uansett utsnitt
     pts = np.vstack(lines)
     x0, y0 = pts.min(axis=0) - 2 * up
