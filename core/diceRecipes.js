@@ -848,6 +848,13 @@ export const DICE_RECIPES = {
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
   ] },
+  wildPlants: { sets: [
+    { species: of('nigrumFuchs', 'nigrumFitch', 'dulcamaraFitch'), detail: '3' },
+    { species: of('tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs'), detail: '3' },
+    { species: of('sambucusFuchs', 'callunaFuchs', 'fragariaFuchs'), detail: '3' },
+    { species: of('taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs'), detail: '3' },
+    { species: of('papaverFuchs', 'cyanusFuchs'), detail: '3' },
+  ] },
   nettles: { sets: [
     { species: 'dioicaFuchs', detail: '3' },
     { species: of('urensFuchs', 'urensFitch', 'urensLemaout'), detail: '3' },

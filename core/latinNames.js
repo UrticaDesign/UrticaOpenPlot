@@ -16,6 +16,14 @@ export const LATIN_NAMES = {
     dioicaFuchs: 'Urtica dioica', urensFuchs: 'Urtica urens', urensFitch: 'Urtica urens', urensLemaout: 'Urtica urens',
     flowerMale: 'Urtica', flowerFemale: 'Urtica', raceme: 'Urtica', fruit: 'Urtica', hairs: 'Urtica dioica', hairTip: 'Urtica',
   },
+  // «Solanum hortense» og «Verbascum candidum mas» hos Fuchs regnes i dag som Solanum nigrum og Verbascum thapsus
+  wildPlants: {
+    nigrumFuchs: 'Solanum nigrum', nigrumFitch: 'Solanum nigrum', dulcamaraFitch: 'Solanum dulcamara', tussilagoFuchs: 'Tussilago farfara',
+    thapsusFuchs: 'Verbascum thapsus', verbascumNigrumFuchs: 'Verbascum nigrum', sambucusFuchs: 'Sambucus nigra',
+    // Løvetann er en stor gruppe småarter: slekten
+    taraxacumFuchs: 'Taraxacum', plantagoMajorFuchs: 'Plantago major', plantagoLanceolataFuchs: 'Plantago lanceolata', bellisFuchs: 'Bellis perennis',
+    callunaFuchs: 'Calluna vulgaris', fragariaFuchs: 'Fragaria vesca', papaverFuchs: 'Papaver rhoeas', cyanusFuchs: 'Centaurea cyanus',
+  },
   ferns: {
     bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',
     polypody: 'Polypodium vulgare', hardFern: 'Struthiopteris spicant', spleenwort: 'Asplenium trichomanes', hartsTongue: 'Asplenium scolopendrium',

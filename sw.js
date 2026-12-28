@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'bd926219ebd2';
+const VERSION = '7c683e895cb9';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-5c50cf93cede';
+const GUIDE = 'urtica-openplot-guide-e2d9be3d4bae';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -189,16 +189,31 @@ const FILES = ["./",
   "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
+  "core/plantPlates/bellisFuchs.js",
+  "core/plantPlates/callunaFuchs.js",
+  "core/plantPlates/cyanusFuchs.js",
   "core/plantPlates/dioicaFuchs.js",
+  "core/plantPlates/dulcamaraFitch.js",
   "core/plantPlates/flowerFemale.js",
   "core/plantPlates/flowerMale.js",
+  "core/plantPlates/fragariaFuchs.js",
   "core/plantPlates/fruit.js",
   "core/plantPlates/hairTip.js",
   "core/plantPlates/hairs.js",
+  "core/plantPlates/nigrumFitch.js",
+  "core/plantPlates/nigrumFuchs.js",
+  "core/plantPlates/papaverFuchs.js",
+  "core/plantPlates/plantagoLanceolataFuchs.js",
+  "core/plantPlates/plantagoMajorFuchs.js",
   "core/plantPlates/raceme.js",
+  "core/plantPlates/sambucusFuchs.js",
+  "core/plantPlates/taraxacumFuchs.js",
+  "core/plantPlates/thapsusFuchs.js",
+  "core/plantPlates/tussilagoFuchs.js",
   "core/plantPlates/urensFitch.js",
   "core/plantPlates/urensFuchs.js",
   "core/plantPlates/urensLemaout.js",
+  "core/plantPlates/verbascumNigrumFuchs.js",
   "core/plotCheck.js",
   "core/plotExtras.js",
   "core/plotFix.js",
@@ -324,6 +339,7 @@ const FILES = ["./",
   "core/weave.js",
   "core/webDemo.js",
   "core/webPhoto.js",
+  "core/wildPlants.js",
   "core/wings.js",
   "core/woodDetails.js",
   "core/woodFiction.js",
@@ -494,6 +510,7 @@ const FILES = ["./",
   "generators/voronoi.js",
   "generators/water.js",
   "generators/watercolorWash.js",
+  "generators/wildPlants.js",
   "generators/wings.js",
   "generators/wireframe3d.js",
   "generators/wood.js",
@@ -670,6 +687,7 @@ const FILES = ["./",
   "docs/guide/thumbs/voronoi.jpg",
   "docs/guide/thumbs/water.jpg",
   "docs/guide/thumbs/watercolorWash.jpg",
+  "docs/guide/thumbs/wildPlants.jpg",
   "docs/guide/thumbs/wings.jpg",
   "docs/guide/thumbs/wireframe3d.jpg",
   "docs/guide/thumbs/wood.jpg",
@@ -790,6 +808,7 @@ const FILES = ["./",
   "assets/variants/voronoi.webp",
   "assets/variants/water.webp",
   "assets/variants/watercolorWash.webp",
+  "assets/variants/wildPlants.webp",
   "assets/variants/wings.webp",
   "assets/variants/wireframe3d.webp",
   "assets/variants/wood.webp",
@@ -871,7 +890,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=5c50cf93cede', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=e2d9be3d4bae', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
