@@ -1090,6 +1090,18 @@ async function handleImageFile(file) {
   } catch (err) {
     document.getElementById('image-name').textContent = err.message;
   }
+  algoPicker?.refresh();
+}
+
+/** Bildet i verktøymenyen: de verktøyene som passer bildet best, med en kort grunn. Demobildet teller ikke. */
+let pickerImage = null;
+function imageForPicker() {
+  if (!currentImage || currentImage.name === 'demo') return null;
+  if (pickerImage?.id !== currentImage.id) {
+    const ranked = rankAlgorithms(analyzeImage(currentImage, {})).filter((r) => GENERATORS.some((g) => g.meta.id === r.id)).slice(0, 8);
+    pickerImage = { id: currentImage.id, thumb: currentImage.thumbnail, ranked };
+  }
+  return pickerImage;
 }
 
 function buildImagePanel() {
@@ -4416,6 +4428,8 @@ function buildGeneratorSelect() {
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
+    image: imageForPicker,
+    pickImage: () => document.getElementById('image-input').click(),
     chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
     choose: (id, variant) => {
       sel.value = id;

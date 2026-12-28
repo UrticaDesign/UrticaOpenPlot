@@ -9719,4 +9719,10 @@ export const DA = [
 "Store norske leksikon: stornesle og smånesle. Fakta: stor nælde er flerårig med han- og hunblomster på hver sin plante, liden nælde er etårig med begge på samme plante.",
 "GBIF: Urtica dioica og Urtica urens er gyldige navne i dag. Brugt til de danske, svenske, tyske og engelske navne (Danmarks artsliste, Dyntaxa, Rote Liste # og UK Species Inventory).",
 "Walter Hood Fitch (#–#) og Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), figur #: skud af liden nælde (Urtica urens) med blomster forstørret. Begge tegnere døde for over # år siden, så tegningerne er fri for ophavsret. Skanningen er fra New York Botanical Garden.",
+"📷 Upload et billede",
+"Skift billede",
+"Har du et billede? Upload det her, så vises de værktøjer, der passer bedst til det.",
+"Passer bedst til dit billede",
+"Vælg et værktøj og se dit billede tegnet. Billedet følger med, når du går tilbage hertil og prøver et andet.",
+"omrids af fladerne og én linje i tynde streger",
 ];
