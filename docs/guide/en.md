@@ -318,7 +318,7 @@ Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenoppre
 
 [[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
 
-To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image.
+To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
 ### Bring out or soften an area {#tone}
 
