@@ -224,7 +224,7 @@ export function variantThumb(id, variantId) {
  * dropRecent(id-er) tar bort fra «Sist brukt», og undo() henter det tilbake.
  * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, chosen = () => '', findNamed = () => new Set() }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, chosen = () => '', findNamed = () => new Set(), image = () => null, pickImage = null }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -242,7 +242,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   let restore = null; // henter det tilbake
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
-  function card(meta, showGroup, drop = false) {
+  function card(meta, showGroup, { note = '', drop = false } = {}) {
     const [name, more] = splitName(tr(meta.name));
     const box = el('div', 'algo-card no-i18n');
     const pick = el('button', 'algo-pick-btn');
@@ -250,7 +250,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     pick.dataset.algo = meta.id;
     pick.title = tr(DESCRIPTIONS[meta.id] || '');
     if (meta.id === current()) pick.setAttribute('aria-current', 'true');
-    const sub = showGroup ? tr(groupOf(meta)) : more;
+    const sub = note || (showGroup ? tr(groupOf(meta)) : more);
     pick.append(algoThumb(meta.id), el('strong', '', name));
     if (sub) pick.append(el('small', '', sub));
     const n = variantCount(meta);
@@ -318,7 +318,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   function section(name, list, showGroup = false, noI18n = '', drop = false) {
     const s = el('section', 'algo-section');
     const grid = el('div', 'algo-grid');
-    grid.append(...list.map((m) => card(m, showGroup, drop)));
+    grid.append(...list.map((m) => card(m, showGroup, { drop })));
     s.append(el('h3', noI18n, name), grid);
     return s;
   }
@@ -447,7 +447,39 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     );
   }
 
+  /**
+   * Øverst på hovedsiden (Urtica 28. des.: «laste opp et bilde her og så rote rundt og finne det som passer»):
+   * last opp et bilde, og verktøyene som passer bildet best vises med en kort grunn. Bildet blir med
+   * fra verktøy til verktøy, så det er bare å prøve seg fram og gå tilbake hit.
+   */
+  function showImage() {
+    if (!pickImage) return;
+    const now = image();
+    const box = el('section', 'algo-image');
+    const upload = el('button', 'algo-image-btn', now ? 'Bytt bilde' : '📷 Last opp et bilde');
+    upload.type = 'button';
+    upload.dataset.act = 'pick-image';
+    upload.addEventListener('click', pickImage);
+    if (!now) {
+      box.append(el('p', '', 'Har du et bilde? Last det opp her, så vises verktøyene som passer best til det.'), upload);
+      view.append(box);
+      return;
+    }
+    const head = el('div', 'algo-image-head');
+    const pic = el('img', 'algo-image-thumb');
+    pic.src = now.thumb;
+    pic.alt = '';
+    const text = el('div');
+    text.append(el('h3', '', 'Passer best til bildet ditt'), el('p', '', 'Velg et verktøy og se bildet ditt tegnet. Bildet blir med når du går tilbake hit og prøver et annet.'));
+    head.append(pic, text, upload);
+    const grid = el('div', 'algo-grid');
+    grid.append(...now.ranked.filter((r) => byId.has(r.id)).map((r) => card(byId.get(r.id), false, { note: tr(r.why) })));
+    box.append(head, grid);
+    view.append(box);
+  }
+
   function showHome() {
+    showImage();
     view.append(tiles(tree));
     const known = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
     const favs = known(favorites());
@@ -558,6 +590,10 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   return {
+    /** Tegner velgeren på nytt når den er åpen, for eksempel når et bilde er lastet opp. */
+    refresh() {
+      if (dialog.open) render();
+    },
     /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til der det valgte ligger. */
     open({ withSearch = false, start = false, atCurrent = false } = {}) {
       starting = start;

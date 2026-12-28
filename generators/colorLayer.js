@@ -13,7 +13,8 @@ import { insideRings } from '../core/fillEngine.js';
 import { distanceInside } from '../core/paintSegment.js';
 import { length, resample, simplify } from '../core/polyline.js';
 import { backgroundMask, findBackground, findPalette, paletteIndex, toLab } from '../core/imagePalette.js';
-import { traceCenterlines } from '../core/centerline.js';
+import { otsu, traceCenterlines } from '../core/centerline.js';
+import { buildLineInk } from '../core/lineInk.js';
 import { drawingKind, splitByWidth } from '../core/inkLines.js';
 
 // Strøkene med håndpreg er laget her; resten av mønstrene kommer fra fyllmotoren
@@ -74,8 +75,18 @@ export function generate(ctx) {
   // Masken for fargen, og lyset inne i den
   const mask = new Float32Array(n);
   const light = [];
+  // Én farge i en tegning er blekket: papiret jevnes ut først, så grått papir, skygger og gulnet papir
+  // ikke blir med (Urtica 28. des.: et foto av en bokside ga brede, hakkete felt rundt strekene)
+  let inkAt = null;
+  if (drawn && p.colorCount <= 1) {
+    const dark = new Float32Array(n);
+    for (let i = 0; i < n; i++) dark[i] = 1 - lab[i * 3] / 100;
+    const { ink } = buildLineInk(dark, W, H, null, { cellMm: res, flattenPaper: true, paperRadiusMm: 6, fillHandling: 'keep' });
+    const thr = Math.max(0.2, Math.min(0.6, otsu(ink)));
+    inkAt = (i) => ink[i] > thr;
+  }
   for (let i = 0; i < n; i++) {
-    if (skip[i] || paletteIndex(lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2], palette) !== mine) continue;
+    if (inkAt ? !inkAt(i) : skip[i] || paletteIndex(lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2], palette) !== mine) continue;
     mask[i] = 1;
     light.push(lab[i * 3]);
   }

@@ -64,6 +64,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ein Baum nach Art, oder ein Baum, gegen den Himmel fotografiert | [[gen:treeCrown]] |
 | Ein Spinnennetz, mit oder ohne Tau | [[gen:spiderWeb]] |
 | Ein Blatt mit allen Adern | [[gen:leafVeins]] |
+| Eine Brennnessel von einem alten Holzschnitt | [[gen:nettles]] |
 | Ein Farnwedel | [[gen:ferns]] |
 | Rinde eines Baumes | [[gen:bark]] |
 | Eine Sukkulente oder ein Kaktus | [[gen:succulents]] |
@@ -151,6 +152,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:treeCrown]]:** Wähle [[Art]], und es wächst ein Baum mit der Kronenform und den Ästen dieser Art. [[Variant av trærne]] ergibt einen neuen Baum derselben Art, und [[Fra virkelighet til fantasi (%)]] ergibt Locken, Kanten oder einen sich drehenden Stamm. Mit [[Legg til]] bekommt der Baum Blätter, Wurzeln oder Ringe in einer eigenen Ebene. Wähle [[Leses fra et foto]] unter [[Treet kommer fra]], um dein eigenes Bild eines Baums vor hellem Himmel zu verwenden. Bei [[Tegn treet som]] ergibt Astwerk eine Linie pro Ast und eine Kontur für den Stamm, passend für Bäume ohne Blätter. Silhouette ergibt einen geschlossenen Umriss mit Lichtöffnungen, passend für Bäume mit Blättern und für Schneidemaschinen. Fülle die Silhouette mit [[Fyll i treet]]. [[Detaljnivå]] reicht von der Hauptform bis zu allen Zweigen. Unter [[Tegningen viser]] können die Zweige weiterwachsen, oder der Baum bekommt Blätter, Wurzeln oder Ringe in eigenen Ebenen.
 - **[[gen:spiderWeb]]:** Wähle [[Art]], dann wird das Netz so gezeichnet, wie diese Spinne es baut. [[Duggdråper]] setzt Tau in einer eigenen Ebene auf die Fäden, und [[Vind og slitasje]] macht Löcher. [[Fra virkelighet til fantasi (%)]] macht aus dem Netz Bögen, eine Blume, einen Stern oder einen Wirbel. Steht [[Nettet kommer fra]] auf Foto, werden Speichen, Fangfaden und Tropfen aus deinem eigenen Bild gelesen. Fotografiere direkt von vorn vor dunklem Hintergrund.
 - **[[gen:leafVeins]]:** [[Detaljnivå]] bestimmt, ob nur die Hauptader gezeichnet wird oder auch die Seitenadern, die Queradern und das feine Netz. Mehrere Blätter können in Reihen, verstreut, in einem Kranz oder an einem Zweig liegen. Steht [[Bladet kommer fra]] auf Foto, werden die Adern deines eigenen Blattes gelesen. Halte das Blatt beim Fotografieren gegen das Licht. [[Ulikhet mellom de to halvdelene (% av det vanlige for arten)]] steuert, wie symmetrisch das Blatt ist: 0 ergibt zwei gleiche Hälften. [[Lokale skjevheter (% av det vanlige for arten)]] ergibt kleine Fehler hier und da, und [[Bølger i bladet (%)]] hebt den Rand. [[Naturlige ulikheter (%)]] macht jedes Blatt zu einem eigenen Exemplar, und [[Gnag og hull (%)]] ergibt abgenutzte Blätter. Mit [[Fra virkelighet til fantasi (%)]] wählst du auch [[Fantasien går mot]]: Rollen, Stacheln, Krausen oder tiefe Lappen. Auch Ginkgo, Rosskastanie, Monstera und Weiße Seerose sind dabei: Die Adern des Ginkgos gabeln sich, und die Monstera bekommt Schlitze und Löcher.
+- **[[gen:nettles]]:** Jede Zeichnung ist Strich für Strich von einem alten Holzschnitt oder Holzstich nachgezogen, und nichts ist berechnet. Wähle [[Brennesle]]: Große oder Kleine Brennnessel als ganze Pflanze mit Wurzel (Leonhart Fuchs, 1542), Sprosse mit Blüten, männliche Blüte, weibliche Blüte, Blütenstand, Frucht oder Brennhaare im Mikroskop. [[Detaljnivå]] entfernt kleine, lose Gruppen von Strichen, und Stufe 3 braucht einen dünnen Stift. Mit [[Størrelse (% av arket)]] und [[Drei tegningen (°)]] platzierst du die Zeichnung. Unter [[Hull mellom streker]] wählst du, ob kleine Unterbrechungen aus dem Druck bleiben, geschlossen werden, wo der Scan Tinte zeigt, oder ob die Linien durchgehend gemacht werden. Die Verbindungen liegen in einer eigenen Ebene. Ein Link zu jedem Original steht unter «Über den Algorithmus».
 - **[[gen:ferns]]:** Farne, geteilt in Fiedern und Fiederchen, in neun Arten. [[Hvor utrullet bregna er (%)]] rollt die Spitze ein wie bei einem jungen Farn, und [[Vis undersiden med sporehoper]] zeichnet die Sporen in einer eigenen Ebene.
 - **[[gen:bark]]:** Den Baum wählst du unter [[Slags tre]]. Eiche und Esche bekommen Längsrippen, Kiefer und Fichte Platten und Schuppen, die Platane große Flecken, und Birke, Kirsche und Buche Quermale. [[Hvor mye barken har sprukket eller skallet av (%)]] macht den Baum älter.
 - **[[gen:succulents]]:** Rosetten und kugelförmige Kakteen sieht man gerade von oben. [[Se planten på skrå (0° = rett ovenfra)]] neigt sie. [[Tett i et bed, i ulike størrelser]] füllt das ganze Blatt. [[Blomster (%)]] legt Blüten in eine eigene Ebene.
@@ -225,6 +227,8 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
 | Ein deutliches Motiv mit klaren Farben | [[gen:crossStitch]] | Detailreiche Fotos |
+
+Du kannst auch das Programm wählen lassen: Drücke oben in der Übersicht „Was willst du zeichnen?“ auf „📷 Bild hochladen“. Dann werden die Werkzeuge gezeigt, die am besten zum Bild passen, mit einem kurzen Grund unter jedem. Wähle eines und sieh das Bild gezeichnet. Das Bild bleibt dabei, wenn du zur Übersicht zurückgehst und ein anderes ausprobierst.
 
 ### Ein Foto in mehreren Ebenen ausmalen {#fargelag}
 
@@ -769,6 +773,8 @@ Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart un
 Helle Farben werden zuerst gemalt. Du kannst vor jeder Ebene eine Pause verlangen, damit die Farbe trocknen kann. Pause und Geschwindigkeit werden als Codes in den Ebenennamen geschrieben, siehe [Codes in den Ebenennamen](#koder).
 
 **[[gen:paintFromImage]]** teilt ein Bild in wenige Malfarben auf, eine pro Ebene, mit Strichen, die der Form folgen. **[[gen:paintByNumber]]** zeichnet Umrisse und Zahlen, die du selbst ausmalst, oder lässt den Plotter die Flächen malen. Beide liefern einen Farbschlüssel mit Mischhinweisen.
+
+In [[gen:paintByNumber]] kannst du den Farbschlüssel anhand kleiner Bilder der Zeichnung wählen: harmonische Farben wie [[Nabofarger]] und [[Motfarger]], [[Jordfarger]] oder [[Mine farger]], bei denen du selbst wählst. Tippe auf eine Farbe in der Liste, um nur diese Zahl zu ändern. Unter [[Malingene mine]] kreuzt du die Malfarben an, die du hast, dann verwenden die Mischhinweise nur diese. [[Hvorfor passer fargene sammen?]] zeigt den Schlüssel im Farbkreis.
 
 ## Den Plot vorbereiten und simulieren {#klargjor}
 
