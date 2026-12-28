@@ -37,7 +37,7 @@ test('enkel visning: 5–8 felt fra start, og stilvalget er alltid synlig', () =
     // Panelet, med overskrifter: ingen gruppe skal forsvinne fordi overskriften har en nøkkel
     const els = g.meta.params.filter((d) => !d.hidden).map((d) => fakeField(d));
     refreshRelevance({ children: els }, p, (d) => isAdvanced(d, id));
-    const inPanel = els.filter((e) => e._def.type !== 'heading' && !placement.has(e._def.key) && !e.hidden && !e.cls.has('level-hidden'));
+    const inPanel = els.filter((e) => e._def.type !== 'heading' && !placement.has(e._def.key) && !e.hidden && !e.cls.has('level-hidden') && !e.cls.has('folded'));
     assert.equal(inPanel.length, shown.length, `${id}: felt er skjult av en overskrift`);
     for (const d of g.meta.params) if (d.preset) assert.equal(isAdvanced(d, id), false, `${id}.${d.key}`);
   }
@@ -64,6 +64,16 @@ test('skjulte felt telles, og skilles fra felt som ikke gjelder', () => {
   assert.deepEqual([a, b, c].map((e) => e.cls.has('level-hidden')), [false, true, false]);
   assert.equal(refreshRelevance(root, { a: 1 }, null), 0);
   assert.equal(b.cls.has('level-hidden'), false);
+});
+
+test('feltene under en foldet overskrift er lukket fra start, og kan åpnes i enkel visning', () => {
+  const [head, a, end, b] = [{ type: 'heading', fold: true }, { key: 'a', advanced: true }, { type: 'heading' }, { key: 'b' }].map((d) => fakeField(d));
+  const root = { children: [head, a, end, b] };
+  assert.equal(refreshRelevance(root, {}, (d) => !!d.advanced), 0);
+  assert.deepEqual([head.hidden, a.cls.has('folded'), b.cls.has('folded')], [false, true, false]);
+  head._open = true;
+  refreshRelevance(root, {}, (d) => !!d.advanced);
+  assert.deepEqual([a.cls.has('folded'), a.cls.has('level-hidden')], [false, false]);
 });
 
 test('terningen lar det brukeren selv har endret stå, også når feltet er skjult', () => {
