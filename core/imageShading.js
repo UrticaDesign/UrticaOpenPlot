@@ -57,7 +57,7 @@ export function runShading(technique, { boundsMm: b, params, rng, noise, imageSa
   };
   let strokes;
   if (technique === 'cross-hatch') strokes = crossHatch(b, dark, o, rng, noise);
-  else if (technique === 'scribble') strokes = scribbleStrokes(b, img.createInkBuffer(0.5, dark), o, rng, noise, progress);
+  else if (technique === 'scribble') strokes = scribbleStrokes(b, img.createInkBuffer(0.5, dark), o, rng, noise, progress, dark);
   else strokes = greedyLongLines(b, img.createInkBuffer(0.5, dark), o, rng, progress).map((s) => handStroke(s, o, rng, noise));
   return strokes.map((s) => simplify(s, 0.05)).filter((s) => s.length >= 2 && length(s) >= 0.6);
 }

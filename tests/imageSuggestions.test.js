@@ -6,6 +6,7 @@ import { traceCenterlines } from '../core/centerline.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
 import { GENERATORS, getGenerator } from '../generators/index.js';
+import { formField } from '../core/formField.js';
 import { t } from '../core/i18n.js';
 import { KEYS } from '../i18n/keys.js';
 
@@ -53,7 +54,17 @@ const scene = picture('landskap', (x, y) => {
   return sky.map((v) => v + wave + grain(x, y));
 });
 const shape = picture('form', (x, y) => (Math.hypot(x - 180, y - 220) < 110 + 25 * Math.sin(Math.atan2(y - 220, x - 180) * 5) ? [15, 15, 15] : [250, 250, 250]));
-const ALL = { ...DRAWINGS, kule: ball, landskap: scene, form: shape };
+// Kornet trykk på gulnet papir (litografi): en stående oval form, mørk til venstre og lys til høyre
+const dot = (x, y) => {
+  const v = Math.sin((x >> 1) * 127.1 + (y >> 1) * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const oval = (x, y) => Math.hypot((x - 180) / 70, (y - 220) / 170) < 1;
+const print = picture('kornet', (x, y) => {
+  const tone = oval(x, y) ? 0.75 - 0.5 * ((x - 110) / 140) : 0;
+  return dot(x, y) < tone ? [60, 55, 50] : [226, 222, 212];
+});
+const ALL = { ...DRAWINGS, kornet: print, kule: ball, landskap: scene, form: shape };
 const TOOLS = GENERATORS.filter((g) => g.meta.usesImage);
 const B = { w: 190, h: 232 };
 const len = (l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
@@ -148,4 +159,34 @@ test('korte streker i et mønster beholdes, og den som ligger alene fjernes', ()
   const kept = run(true);
   assert.equal(kept.length, 36);
   assert.ok(kept.every((l) => l.every(([x]) => x < 40)));
+});
+
+test('kornet trykk leses som toner: verktøyene tegner ikke rundt hvert korn (Urtica 28. des.)', () => {
+  const st = analyzeImage(print);
+  assert.equal(st.drawing.type, null);
+  assert.equal(st.kind, 'grain');
+  for (const [id, atLeast] of [['flowHatching', 1.3], ['shortStrokes', 1.3], ['imageFlow', 1.2], ['scribbleSketch', 1.3], ['photoSketch', 1.3], ['crossHatching', 1.5]]) {
+    const g = getGenerator(id);
+    const s = suggestSettings(g, st, B);
+    const params = { ...Object.fromEntries(g.meta.params.filter((d) => d.key).map((d) => [d.key, d.default])), ...s.params };
+    const r = runPipeline({ generator: g, params, globals: { ...defaultGlobals(), ...s.globals }, inputs: { image: print } });
+    const lines = r.layers.flatMap((l) => l.polylines);
+    const xs = lines.flat().map((q) => q[0]);
+    const mid = (xs.reduce((a, v) => Math.max(a, v), -Infinity) + xs.reduce((a, v) => Math.min(a, v), Infinity)) / 2;
+    let left = 0, right = 0;
+    for (const l of lines) {
+      const cx = l.reduce((a, q) => a + q[0], 0) / l.length;
+      if (cx < mid) left += len(l);
+      else right += len(l);
+    }
+    assert.ok(left > right * atLeast, `${id}: mørk side ${left.toFixed(0)} mm, lys side ${right.toFixed(0)} mm`);
+  }
+});
+
+test('retningen følger formen selv om bildet er kornet', () => {
+  // Loddrette striper med sterkt korn: strøkene skal gå loddrett
+  const f = formField({ x: 0, y: 0, w: 80, h: 80 }, (x, y) => 0.5 + 0.3 * Math.sin(x / 2) + 0.3 * (dot(Math.round(x * 5), Math.round(y * 5)) - 0.5));
+  let along = 0, n = 0;
+  for (let y = 10; y < 70; y += 2.3) for (let x = 10; x < 70; x += 2.3) (along += Math.abs(Math.sin(f.dir(x, y).angle))), n++;
+  assert.ok(along / n > 0.97, `${along / n}`);
 });

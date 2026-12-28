@@ -9478,4 +9478,6 @@ export const DA = [
 "Vinkel på krydsende strøg (°)",
 "Tegn omrids omkring motivet",
 "Tegn omrids omkring små, mørke felter",
+"kornet tryk eller tegning med toner",
+"Billedet er kornet, så kornene jævnes ud til toner, før det tegnes.",
 ];
