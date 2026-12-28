@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'a0d224e78467';
+const VERSION = 'cf69cf4ca5fd';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -50,6 +50,7 @@ const FILES = ["./",
   "core/corals.js",
   "core/crackNet.js",
   "core/crazing.js",
+  "core/crowding.js",
   "core/crs.js",
   "core/cultureDemo.js",
   "core/culturePhoto.js",
@@ -172,6 +173,7 @@ const FILES = ["./",
   "core/plankDemo.js",
   "core/plotCheck.js",
   "core/plotExtras.js",
+  "core/plotFix.js",
   "core/plotSim.js",
   "core/plotters.js",
   "core/pmtiles.js",
