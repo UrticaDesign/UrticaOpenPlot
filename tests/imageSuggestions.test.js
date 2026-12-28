@@ -1,0 +1,147 @@
+// «Foreslå innstillinger ut fra bildet» skal passe bildet i alle bildeverktøy (Urtica 27. des.)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeImage, suggestSettings, rankAlgorithms, describeBits } from '../core/imageAnalysis.js';
+import { traceCenterlines } from '../core/centerline.js';
+import { runPipeline } from '../core/pipeline.js';
+import { defaultGlobals } from '../core/settings.js';
+import { GENERATORS, getGenerator } from '../generators/index.js';
+import { t } from '../core/i18n.js';
+import { KEYS } from '../i18n/keys.js';
+
+const W = 360;
+const H = 440;
+
+/** Bilde der colour(x, y) gir [r, g, b] 0–255. */
+function picture(id, colour) {
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) data.set([...colour(x, y), 255], (y * W + x) * 4);
+  return { id, data, width: W, height: H };
+}
+const grain = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 13 - 6;
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+/** Ramme, to buer og et felt med korte streker, som krona i tegningen Urtica prøvde. 1 = strek. */
+function ink(x, y) {
+  const near = (d) => Math.max(0, Math.min(1, 1.9 - Math.abs(d)));
+  const box = x > 58 && x < 302 && y > 58 && y < 382 ? Math.max(near(x - 60), near(x - 300), near(y - 60), near(y - 380)) : 0;
+  const arcs = Math.max(near(Math.hypot(x - 180, y - 290) - 60), near(Math.hypot(x - 180, y - 290) - 45));
+  let strokes = 0;
+  if (x > 90 && x < 270 && y > 90 && y < 200) {
+    const i = Math.floor(x / 12), j = Math.floor(y / 14);
+    const u = (x % 12) - 6, v = (y % 14) - 7;
+    if (Math.abs(v) < 5) strokes = near(u - ((i + j) % 2 ? v : -v) * 0.5);
+  }
+  return Math.max(box, arcs, strokes);
+}
+const lineArt = (id, paper, pen, light = () => 0) => picture(id, (x, y) => mix(paper, pen, ink(x, y)).map((v) => v + grain(x, y) * 0.7 + light(x, y)));
+const DRAWINGS = {
+  hvitt: lineArt('hvitt', [252, 252, 252], [20, 20, 20]),
+  gulnet: lineArt('gulnet', [226, 208, 176], [70, 52, 40]),
+  blyant: lineArt('blyant', [236, 234, 230], [140, 138, 136]),
+  skygge: lineArt('skygge', [225, 222, 214], [45, 45, 45], (x) => -90 * (x / W)),
+  tavle: lineArt('tavle', [34, 40, 38], [235, 235, 230]),
+};
+// Myk kule foran jevn bakgrunn: lys bakgrunn er ikke nok til å være en strektegning
+const ball = picture('kule', (x, y) => {
+  const d = Math.hypot(x - 180, y - 220) / 130;
+  const v = d < 1 ? 60 + 150 * Math.max(0, 1 - Math.hypot(x - 140, y - 170) / 220) : 240;
+  return [v, v, v].map((q) => q + grain(x, y));
+});
+const scene = picture('landskap', (x, y) => {
+  const wave = Math.sin(x / 23) * 30 + Math.sin(x / 7 + y / 11) * 22 + Math.cos(y / 17) * 26;
+  const sky = y < 180 ? [120, 160, 215] : [70, 120, 50];
+  return sky.map((v) => v + wave + grain(x, y));
+});
+const shape = picture('form', (x, y) => (Math.hypot(x - 180, y - 220) < 110 + 25 * Math.sin(Math.atan2(y - 220, x - 180) * 5) ? [15, 15, 15] : [250, 250, 250]));
+const ALL = { ...DRAWINGS, kule: ball, landskap: scene, form: shape };
+const TOOLS = GENERATORS.filter((g) => g.meta.usesImage);
+const B = { w: 190, h: 232 };
+const len = (l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
+
+test('strektegninger kjennes igjen på hvitt, gulnet, skyggelagt og mørkt ark', () => {
+  for (const [name, img] of Object.entries(DRAWINGS)) {
+    const st = analyzeImage(img);
+    assert.equal(st.kind, 'line-art', name);
+    assert.equal(!!st.drawing.inverted, name === 'tavle', name);
+    assert.equal(rankAlgorithms(st)[0].id, 'centerline', name);
+  }
+});
+
+test('foto og svarte former blir ikke tatt for strektegninger', () => {
+  for (const img of [ball, scene]) {
+    const st = analyzeImage(img);
+    assert.equal(st.drawing.type, null, img.id);
+    assert.notEqual(rankAlgorithms(st)[0].id, 'centerline', img.id);
+  }
+  const st = analyzeImage(shape);
+  assert.equal(st.kind, 'silhouette');
+  assert.equal(rankAlgorithms(st)[0].id, 'vectorize');
+});
+
+test('forslaget legger ikke skravering over en strektegning', () => {
+  for (const [name, img] of Object.entries(DRAWINGS)) {
+    const st = analyzeImage(img);
+    assert.equal(suggestSettings(getGenerator('centerline'), st, B).params.shadingMode, 'none', name);
+    assert.equal(suggestSettings(getGenerator('photoSketch'), st, B).params.enableShadingPass, false, name);
+    assert.equal(suggestSettings(getGenerator('vectorize'), st, B).params.fillMode, 'none', name);
+  }
+});
+
+test('forslagene er gyldige i alle bildeverktøy, og hver melding er oversatt', () => {
+  const known = new Set(KEYS);
+  const missing = new Set();
+  const see = (s) => {
+    if (!known.has(s.replace(/\d+(?:[.,]\d+)?/g, '#')) && t(s, 'de') === s) missing.add(s);
+  };
+  for (const [name, img] of Object.entries(ALL)) {
+    const st = analyzeImage(img);
+    describeBits(st).forEach(see);
+    for (const r of rankAlgorithms(st)) {
+      assert.ok(TOOLS.some((g) => g.meta.id === r.id), r.id);
+      see(r.why);
+    }
+    for (const g of TOOLS) {
+      const s = suggestSettings(g, st, B);
+      s.notes.forEach(see);
+      for (const [k, v] of [...Object.entries(s.params), ...Object.entries(s.globals)]) {
+        assert.ok(v !== undefined && !Number.isNaN(v), `${name} ${g.meta.id}.${k}: ${v}`);
+      }
+      for (const d of g.meta.params.filter((q) => q.key in s.params)) {
+        const v = s.params[d.key];
+        if (d.type === 'range') assert.ok(v >= d.min && v <= d.max, `${g.meta.id}.${d.key}: ${v}`);
+        if (d.type === 'select') assert.ok(d.options.includes(v), `${g.meta.id}.${d.key}: ${v}`);
+      }
+    }
+  }
+  assert.deepEqual([...missing], []);
+});
+
+test('midtlinje med forslaget: strekene kommer med, arket blir tomt', () => {
+  const g = getGenerator('centerline');
+  const lengths = Object.entries(DRAWINGS).map(([name, img]) => {
+    const s = suggestSettings(g, analyzeImage(img), B);
+    const params = { ...Object.fromEntries(g.meta.params.filter((d) => d.key).map((d) => [d.key, d.default])), ...s.params };
+    const res = runPipeline({ generator: g, params, globals: { ...defaultGlobals(), ...s.globals, optimize: false }, inputs: { image: img } });
+    return [name, res.layers.flatMap((l) => l.polylines).reduce((sum, l) => sum + len(l), 0)];
+  });
+  const base = lengths[0][1];
+  assert.ok(base > 1200, `${base} mm`); // rammen, buene og de korte strekene er omtrent 1400 mm
+  for (const [name, mm] of lengths) assert.ok(Math.abs(mm / base - 1) < 0.2, `${name}: ${mm} mm mot ${base} mm på hvitt ark`);
+});
+
+test('korte streker i et mønster beholdes, og den som ligger alene fjernes', () => {
+  const cell = 0.2;
+  const n = 300;
+  const data = new Float32Array(n * n);
+  const bar = (x, y, l) => {
+    for (let j = 0; j < 3; j++) for (let i = 0; i < l / cell; i++) data[(Math.round(y / cell) + j) * n + Math.round(x / cell) + i] = 1;
+  };
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) bar(5 + c * 3.4, 5 + r * 2, 2.2); // mønster
+  bar(45, 45, 2.2); // alene
+  const o = { threshold: 0.5, minSpeckMm2: 0.2, minLengthMm: 3 };
+  const run = (keepShort) => traceCenterlines({ cols: n, rows: n, data, cellMm: cell, x0: 0, y0: 0 }, { ...o, keepShort }).lines;
+  assert.equal(run(false).length, 0);
+  const kept = run(true);
+  assert.equal(kept.length, 36);
+  assert.ok(kept.every((l) => l.every(([x]) => x < 40)));
+});
