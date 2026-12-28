@@ -1,0 +1,9 @@
+python3 beast.py hare 96,560,1856,1776 2.2
+python3 beast.py hedgehog 252,604,2064,1840 2.2
+python3 beast.py squirrel 200,568,1912,1872 2.2
+python3 beast.py seal 200,580,1948,1880 2.2
+python3 beast.py badger 184,700,1940,1960 2.2
+python3 beast.py otter 136,560,1912,1850 2.2
+python3 beast.py mhare 248,500,2008,1660 2.2
+python3 beast.py reddeer 164,600,2004,2196 2.2
+python3 beast.py roedeer 200,540,2044,2056 2.2
