@@ -119,6 +119,11 @@ export function fillOptions(g, extra = {}) {
     tileMm: g.fillTileMm ?? 6,
     stitchMm: g.fillStitchMm ?? 1.5,
     contourMax: g.fillContourMax ?? 0,
+    handStyle: g.fillHandStyle ?? 'hand',
+    handVariant: g.fillHandVariant ?? 1,
+    handLengthPct: g.fillHandLengthPct ?? 100,
+    handUneven: g.fillHandUneven ?? 1,
+    handTwicePct: g.fillHandTwicePct ?? 0,
     ...extra,
   };
 }

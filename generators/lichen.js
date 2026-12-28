@@ -27,7 +27,7 @@ export const meta = {
     { name: 'Ringlav', params: { kind: 'rings', patchMm: 55 } },
     { name: 'Bladlav med skåler', params: { kind: 'leafy', patchMm: 50 } },
     { name: 'Tre slags lav', params: { kind: 'mixed', coverPct: 100 } },
-    { name: 'Svart kart', params: { detail: '1', edgeMm: 0, lichenFill: 'parallel' } },
+    { name: 'Svart kart', params: { detail: '1', edgeMm: 0, lichenFill: 'hand' } },
     { name: 'Lav i virvler', params: { kind: 'rings', patchMm: 80, fantasy: 90 } },
     { name: 'Eget foto av lav', params: { source: 'photo' } },
   ],

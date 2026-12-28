@@ -59,7 +59,7 @@ test('tid og penneløft følger brukerens grenser, og 0 slår dem av', () => {
   const stats = { penLifts: 7000, seconds: 4 * 3600 };
   const r = check(lines, { stats });
   assert.deepEqual(ids(r), ['lifts', 'time']);
-  assert.deepEqual(fix(r, 'lifts').set, { penLiftMode: 'network' });
+  assert.deepEqual(fix(check(lines, { stats, penLiftMode: 'ends' }), 'lifts').set, { penLiftMode: 'even' });
   assert.deepEqual(fix(r, 'time').set, { splitPlotMinutes: 60 });
   // Lang tid skader ikke, så det er ikke rødt, men brukerens egen grense skal være med når programmet spør
   assert.equal(r.level, 'ok');

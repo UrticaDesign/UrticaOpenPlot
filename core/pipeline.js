@@ -2,6 +2,7 @@
 // Hele kjeden fra generator til plotteklare lag: generer -> klipp -> optimaliser -> statistikk.
 // DOM-fri, slik at den samme koden kan kjøres i core/worker.js senere.
 
+import { needsAudio } from './audioSampler.js';
 import { append } from './polyline.js';
 import { createRng, hashSeed } from './prng.js';
 import { distanceGrid } from './fillEngine.js';
@@ -30,7 +31,7 @@ import { proportionBounds, proportionGuides } from './proportions.js';
 import { applyHandDrawn, handOn } from './handDrawn.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
 import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
-import { applyPenBefore, applyPenAfter, penPassesOf, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
+import { applyPenBefore, applyPenAfter, penPassesOf, drawTimesOf, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
 import { createImageSampler, IMAGE_PARAM_KEYS, fitBoundsToImage, cropRect } from './imageSampler.js';
 import { buildMapContext, mapName, mapSources, demSources, mapViewOptions, georeferenced } from './mapContext.js';
 import { harmonize, harmonyOf } from './harmonize.js';
@@ -466,10 +467,14 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   // Penntype: korte strøk og retning før optimaliseringen, flere strøk og dypping etterpå
   layers = applyPenBefore(layers, globals);
   const nodesBefore = countPoints(layers);
-  layers = optimizeLayers(layers, { ...globals, allowReverse: penAllowsReverse(globals), strokeDir: strokeDirectionOf(globals) });
-  // Rettelsene brukeren har valgt i «Kontroll før nedlasting»
-  const fixed = {};
-  layers = applyPlotFixes(layers, globals, paper, fixed, penPassesOf(globals));
+  // Rettelsene brukeren har valgt i «Kontroll før nedlasting». Skal alle strekene tegnes like mange ganger, rettes
+  // de før ruten lages, ellers kunne bare én av rundene over en strek blitt borte
+  const fixes = {};
+  const before = (ls, passes) => applyPlotFixes(ls, globals, paper, (fixes[passes] = {}), passes);
+  layers = optimizeLayers(layers, { ...globals, drawTimes: drawTimesOf(globals), before, allowReverse: penAllowsReverse(globals), strokeDir: strokeDirectionOf(globals) });
+  const even = layers.find((l) => l.passes);
+  if (!even) layers = before(layers, penPassesOf(globals));
+  const fixed = fixes[even ? even.passes : penPassesOf(globals)] || {};
   const nodesAfter = countPoints(layers);
   const lineCount = layers.reduce((n, l) => n + (l.screenOnly ? 0 : l.polylines.length), 0);
   // Prøvestrek før hvert lag, akvarell-rekkefølge og gjenoppta fra en prosent (før dypping, så første dypp kommer med)
@@ -486,6 +491,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   stats.total.nodesAfter = nodesAfter;
   stats.total.dips = pen.dips;
   stats.total.fixed = fixed;
+  if (even) stats.even = { passes: even.passes, before: layers.reduce((n, l) => n + (l.joinedLines || 0), 0) };
   if (oneLineOn(globals)) {
     const done = layers.filter((l) => l.oneLine);
     stats.oneLine = { blocked: !penAllowsReverse(globals), before: 0, after: lineCount, retraceMm: 0 };
@@ -843,7 +849,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       imageSampler: photo,
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
-      audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
+      audioData: needsAudio(entry.generator.meta, entry.params) ? inputs.audioData ?? null : null,
       seismicData: entry.generator.meta.usesSeismic ? inputs.seismicData ?? null : null,
       modelData: entry.generator.meta.usesModel ? inputs.modelData ?? null : null,
       vectorData: entry.generator.meta.usesVector ? inputs.vectorData ?? null : null,
@@ -926,6 +932,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (layer.pauseBefore) target.pauseBefore = true;
       if (layer.threads) target.threads = layer.threads;
       if (layer.patches) target.patches = layer.patches;
+      if (layer.soundRead) target.soundRead = layer.soundRead; // «Morsekode»: hva som ble lest av lyden
       if (layer.photo) target.photo = layer.photo; // «Årringer fra foto»: avlesningen, bare til skjermen
       if (layer.blot) target.blot = layer.blot; // «Blekk-klatt»: omrisset, så klatten kan bli form for andre mønstre
       if (layer.droppedPatches) target.droppedPatches = layer.droppedPatches;

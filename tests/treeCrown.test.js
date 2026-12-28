@@ -7,8 +7,11 @@ import { toChannel, toLuminance } from '../core/imageFilters.js';
 import { isClosed, length } from '../core/polyline.js';
 import { polygonArea } from '../core/marchingSquares.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const gen = getGenerator('treeCrown');
 const [W, H] = [480, 600];

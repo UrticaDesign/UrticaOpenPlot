@@ -121,8 +121,17 @@
 
       <section class="group image-first" id="map-section" hidden>
         <h2>Kart</h2>
-        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, så følger veier, vann, natur og stedsnavn med. Under «Andre steder» kan du søke etter et sted, hente kartdata eller laste opp din egen kartfil.</p></details>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg et ferdig område, så følger veier, vann, natur og stedsnavn med. Et annet sted finner du med søkefeltet under «Område». Under «Andre steder» kan du laste opp din egen kartfil.</p></details>
         <div id="map-place"></div>
+        <div id="map-search-box" class="map-search-box">
+          <label for="map-search">Søk etter et annet sted</label>
+          <div class="preset-row">
+            <input id="map-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="By, øy, fjell eller adresse" />
+            <button id="btn-map-search" type="button">Søk</button>
+          </div>
+          <div id="map-results" class="map-results" aria-live="polite"></div>
+          <p class="muted privacy-note">🔒 Søket dekker Norge, Sverige og Danmark. Søkeordet sendes til OpenStreetMap.</p>
+        </div>
         <p id="map-status" class="muted status"></p>
         <div id="map-zoom" class="preset-row map-zoom">
           <button id="btn-map-fill" type="button">🔍 Fyll arket med stedet</button>
@@ -136,14 +145,9 @@
           <div id="map-names" class="map-names" hidden></div>
         </details>
         <details class="sub" id="map-more-places">
-          <summary>Andre steder: søk, hent eller last opp</summary>
-        <div class="preset-row">
-          <input id="map-search" type="search" placeholder="Søk etter sted (Norge, Sverige, Danmark)" aria-label="Søk etter sted" />
-          <button id="btn-map-search" type="button">Søk</button>
-        </div>
-        <div id="map-results" class="map-results"></div>
+          <summary>Andre steder: hent eller last opp</summary>
         <details class="explain"><summary>Slik lager du kart over et annet sted</summary>
-          <p class="muted">1. Skriv navnet på stedet, trykk Søk og velg et treff. 2. Vent noen sekunder, mens høydedata, veier, vann, natur og navn hentes av seg selv. 3. Juster radiusen. Ingen konto trengs, men maskinen må være på nett.</p>
+          <p class="muted">1. Skriv navnet på stedet i søkefeltet under «Område», trykk Søk og velg et treff. 2. Vent noen sekunder, mens høydedata, veier, vann, natur og navn hentes av seg selv. 3. Juster radiusen. Ingen konto trengs, men maskinen må være på nett.</p>
           <p class="muted">Søket dekker Norge, Sverige og Danmark. Flytter du kartet med koordinatene, hentes nye data av seg selv. Går det ikke, prøv «Hent kartdata» om litt, eller last opp en kartfil.</p>
         </details>
         <div class="preset-row">
@@ -412,7 +416,7 @@
         <p class="muted">Hele programmet i én fil som kan lagres på din egen datamaskin, med Windows, macOS eller Linux. Åpne filen med et dobbeltklikk (Chrome, Edge, Firefox, Safari eller Chromium). Den virker uten internett, og ingenting sendes noe sted.</p>
         <p class="muted">Linux: lagre filen i hjemmemappen (for eksempel Nedlastinger), fordi Firefox og Chromium installert som Snap eller Flatpak bare åpner filer der. Fra terminalen: xdg-open UrticaOpenPlot.html</p>
         <p class="muted">Uten nett virker ikke kartdata, steder på kart og demobildet, men alt annet virker, også egne bilder.</p>
-        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 6 MB)</a></p>
+        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 10 MB)</a></p>
         <p class="offline-online"><a id="offline-zip-link" class="btn-link" href="offline/UrticaOpenPlot-offline.zip" download="UrticaOpenPlot-offline.zip">⬇ Med ikon på skrivebordet (zip for Windows, macOS og Linux)</a></p>
         <p class="muted offline-online">Zip-filen har programmet, ikonet og en liten installasjonsfil for hver maskin. Pakk ut og les LES-MEG.txt. Installasjonen kopierer bare filer til din egen brukermappe og krever ikke administrator.</p>
         <details class="sub" id="icon-help"><summary>Ikonet på skrivebordet viser nettleserens logo</summary>
