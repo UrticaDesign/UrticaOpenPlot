@@ -180,7 +180,7 @@ export const DICE_RECIPES = {
     { shape: 'vase', uLines: [36, 48], vLines: [32, 44], yawDeg: 0, elevationDeg: [15, 25], twist: [0, 0.6] },
     { shape: 'klein', uLines: [44, 60], vLines: [18, 26], yawDeg: [10, 40], elevationDeg: [10, 30] },
   ] },
-  meshModel: { base: { sizePct: [88, 96], hatchSpacingMm: [1.3, 1.8], layerMode: 'single' }, sets: [
+  meshModel: { base: { hatchStyle: of('hand', 'calm', 'tremble', 'rough', 'short', 'cross', 'patches', 'zigzag'), hatchVariant: [1, 40], hatchMix: of('none', 'none', 'dark'), hatch2Style: of('cross', 'rough', 'press', 'patches'), sizePct: [88, 96], hatchSpacingMm: [1.3, 1.8], layerMode: 'single' }, sets: [
     { model: of('truncatedIcosahedron', 'icosidodecahedron', 'rhombicuboctahedron', 'dodecahedron'), yawDeg: [15, 40], elevationDeg: [15, 35], hatchLevels: 3 },
     { model: of('stellaOctangula', 'icosahedron', 'octahedron', 'cuboctahedron'), yawDeg: [15, 35], elevationDeg: [15, 30], hatchLevels: 3 },
     { model: 'geodesic', detail: 2, yawDeg: [0, 40], elevationDeg: [10, 30], hatchLevels: of(2, 3) },
@@ -221,8 +221,8 @@ export const DICE_RECIPES = {
     { style: 'hex-arcs', tileSizeMm: [12, 18], concentricCount: of(2, 3) },
     { style: 'multi-scale', tileSizeMm: [20, 28], multiScaleLevels: of(2, 3) },
     { style: 'arcs-crosses', tileSizeMm: [10, 14], crossShare: [0.2, 0.4], weaveGapMm: [1.2, 1.8] },
-    { style: 'quarter-arcs', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: 'parallel', fillSpacingMm: [1.2, 1.6], fillAngleDeg: of(0, 45, 90) },
-    { style: 'diagonals', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: of('parallel', 'concentric'), fillSpacingMm: [1.3, 1.7], fillAngleDeg: of(0, 45, 90) },
+    { style: 'quarter-arcs', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: 'hand', fillSpacingMm: [1.2, 1.6], fillAngleDeg: of(0, 45, 90) },
+    { style: 'diagonals', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: of('hand', 'concentric'), fillSpacingMm: [1.3, 1.7], fillAngleDeg: of(0, 45, 90) },
   ] },
   tenPrint: { sets: [
     { patternSet: 'slash-backslash', cellSizeMm: [6, 9], probability: [0.45, 0.55] },
@@ -234,7 +234,7 @@ export const DICE_RECIPES = {
   voronoi: { base: { layerMode: 'single' }, sets: [
     { mode: 'dual-nested', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.5], nestedRings: of(3, 4), ringSpacingMm: [1.4, 1.8], cornerRounding: 2 },
     { mode: 'voronoi', pointCount: [90, 140], relaxationSteps: [1, 3], insetMm: [0.8, 1.2], cornerRounding: of(2, 3) },
-    { mode: 'voronoi', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.4], cellHatching: true, cellFillPattern: 'parallel', hatchAngleMode: 'random-per-cell', hatchSpacingMm: [1.5, 2], hatchProbability: [0.55, 0.8] },
+    { mode: 'voronoi', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.4], cellHatching: true, cellFillPattern: 'hand', hatchAngleMode: 'random-per-cell', hatchSpacingMm: [1.5, 2], hatchProbability: [0.55, 0.8] },
     { mode: 'voronoi', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.4], cornerRounding: 2, cellHatching: true, cellFillPattern: 'concentric', hatchSpacingMm: [1.5, 2], hatchProbability: [0.4, 0.6] },
     { mode: 'voronoi', distribution: 'radial', pointCount: [130, 180], relaxationSteps: 1, insetMm: [0.6, 1], cornerRounding: 1 },
     { mode: 'delaunay', pointCount: [90, 130], relaxationSteps: [2, 4] },
@@ -285,7 +285,10 @@ export const DICE_RECIPES = {
     { style: 'snakes', cellMm: [13, 17], patternMm: [1.8, 2.6], pens: of(1, 2) },
     { style: 'pipes', cellMm: [13, 18] },
     { style: 'ropes', cellMm: [13, 17], patternMm: [1.8, 2.6] },
-    { style: 'tracks', cellMm: [14, 20] },
+    { style: 'tracks', cellMm: [14, 20], lineCount: [3, 6] },
+    { style: 'noodles', cellMm: [14, 20], thicknessPct: [66, 78], lineCount: [5, 9], insideGapMm: [1, 1.8], pens: of(1, 2) },
+    { style: 'noodles', cellMm: [13, 18], lineCount: [4, 7], edgeNoisePct: [50, 90], noiseLengthMm: [14, 26] },
+    { style: 'noodles', cellMm: [16, 22], thicknessPct: [66, 78], lineCount: [6, 9], lineNoisePct: [50, 90], lineRandomPct: [30, 60] },
   ] },
   celticKnot: { base: { layerMode: 'single' }, sets: [
     { style: of('panel', 'quatrefoil', 'plait'), cols: of(6, 7, 8) },
@@ -516,9 +519,9 @@ export const DICE_RECIPES = {
   ] },
   tspArt: { sets: [
     { lineSpacingMm: [0.6, 0.75] },
-    { lineSpacingMm: [0.8, 1], smoothing: 2 },
+    { lineSpacingMm: [0.8, 1], smoothing: [3, 4.5] },
     { lineSpacingMm: [0.7, 0.9], toneCurve: [1.9, 2.2], edgeDetail: [0.4, 0.6] },
-    { lineSpacingMm: [1, 1.25], smoothing: 2, toneCurve: [1.6, 1.9] },
+    { lineSpacingMm: [1, 1.25], smoothing: [2, 3], toneCurve: [1.6, 1.9] },
   ] },
   imageFlow: { sets: [
     { direction: 'contour', minSpacingMm: [0.7, 0.9], maxSpacingMm: [4, 5], fieldBlurMm: [2.5, 4], noiseMix: [0.05, 0.12] },
@@ -532,9 +535,9 @@ export const DICE_RECIPES = {
     { shape: 'rectangle', pinCount: [260, 320], lineCount: [600, 800], lineWeight: [0.2, 0.26] },
   ] },
   lowPoly: { base: { drawEdges: true }, sets: [
-    { pointCount: [500, 700], fillStyle: 'hatch', spacingMinMm: [0.8, 1], spacingMaxMm: [3.5, 4.5] },
-    { pointCount: [380, 480], fillStyle: 'hatch', hatchAngle: 'fixed', spacingMinMm: [1, 1.3], spacingMaxMm: [4, 5] },
-    { pointCount: [700, 1000], fillStyle: 'hatch', drawEdges: false, spacingMinMm: [0.7, 0.9], spacingMaxMm: [3, 4] },
+    { pointCount: [500, 700], fillStyle: 'hand', spacingMinMm: [0.8, 1], spacingMaxMm: [3.5, 4.5] },
+    { pointCount: [380, 480], fillStyle: 'hand', hatchAngle: 'fixed', spacingMinMm: [1, 1.3], spacingMaxMm: [4, 5] },
+    { pointCount: [700, 1000], fillStyle: 'hand', drawEdges: false, spacingMinMm: [0.7, 0.9], spacingMaxMm: [3, 4] },
     { pointCount: [700, 1000], fillStyle: 'none' },
   ] },
   crossHatching: { sets: [
@@ -543,9 +546,10 @@ export const DICE_RECIPES = {
     { hatchSpacingMinMm: [0.6, 0.75], primaryAngleDeg: of(30, 45), strokeLengthMinMm: 8, strokeLengthMaxMm: [30, 45], handJitterMm: 0.15, angleJitterDeg: [2, 4] },
   ] },
   flowHatching: { sets: [
-    { hatchSpacingMinMm: [0.6, 0.75], followImageContours: [0.8, 0.95] },
-    { hatchSpacingMinMm: [0.55, 0.7], followImageContours: [0.85, 1], strokeLengthMinMm: 7, strokeLengthMaxMm: [40, 60], toneLevels: 5 },
-    { hatchSpacingMinMm: [0.65, 0.8], followImageContours: [0.65, 0.8], strokeLengthMaxMm: [20, 28] },
+    { hatchSpacingMinMm: [0.45, 0.6], hatchSpacingMaxMm: [1.6, 2.1], followImageContours: [0.85, 1] },
+    { hatchSpacingMinMm: [0.45, 0.55], hatchSpacingMaxMm: [1.4, 1.8], followImageContours: [0.9, 1], strokeLengthMaxMm: [80, 140], crossAngleDeg: of(35, 45, 60) },
+    { hatchSpacingMinMm: [0.8, 1], hatchSpacingMaxMm: [2.6, 3.3], strokeLengthMaxMm: [25, 40], crossDark: false, handJitterMm: [0.15, 0.3], wobbleAmplitudeMm: [0.1, 0.2] },
+    { hatchSpacingMinMm: [0.55, 0.7], followImageContours: [0.85, 1], crossFrom: [0.45, 0.55], crossAngleDeg: 90 },
   ] },
   // Her gir lav linjeavstand færre streker: hver strek dekker da mer av mørket i bildet
   greedyLines: { sets: [
@@ -763,12 +767,12 @@ export const DICE_RECIPES = {
   ] },
   textImage: { base: { sizePct: 100 }, sets: [
     { look: 'outline', layout: 'page' },
-    { look: 'fill', layout: 'page', letterFill: of('parallel', 'cross', 'wavy'), letterFillSpacingMm: [0.5, 0.8], letterFillAngleDeg: of(-45, 20, 45) },
+    { look: 'fill', layout: 'page', letterFill: of('hand', 'cross', 'wavy'), letterFillSpacingMm: [0.5, 0.8], letterFillAngleDeg: of(-45, 20, 45) },
     { look: 'strokes', layout: of('spiral', 'rings', 'lines'), penMm: [0.35, 0.5] },
     { look: 'single', layout: of('page', 'spiral', 'lines') },
     { look: 'outline', layout: 'page', shadowMm: [2, 5], shadowDeg: of(45, 135), shadowGapMm: [0.5, 0.8] },
     { look: 'none', layout: 'page', groundFill: 'parallel', groundMm: [0.5, 0.7], groundDeg: of(-35, 0, 35), groundAirMm: 0.3 },
-    { look: 'fill', layout: 'arch', archPct: [30, 60], letterFill: 'parallel', letterFillSpacingMm: [0.5, 0.8] },
+    { look: 'fill', layout: 'arch', archPct: [30, 60], letterFill: 'hand', letterFillSpacingMm: [0.5, 0.8] },
   ] },
   wordPattern: { base: { shape: 'sheet', side: 'inside', handPct: 0 }, sets: [
     { pattern: 'cloud', maxMm: [26, 36], minMm: [3.5, 4.5], angles: of('level', 'cross'), turnedPct: [20, 40], fontStyle: of('simplex', 'duplex') },
@@ -782,7 +786,7 @@ export const DICE_RECIPES = {
   morseCode: { base: { autoSize: true, repeat: true, centerX: 0.5, centerY: 0.5 }, sets: [
     { layout: 'spiral', markStyle: 'filled', rowSpacing: [2.4, 3], unitMm: [1.8, 2.4], fillSpacingMm: 0.5, autoSize: false },
     { layout: 'rings', markStyle: of('outline', 'filled'), rowSpacing: [2.4, 3], unitMm: [2, 2.6], fillSpacingMm: 0.5, autoSize: false },
-    { layout: 'rows', markStyle: 'filled', rowSpacing: [2.8, 3.4], fillSpacingMm: 0.5 },
+    { layout: 'rows', markStyle: 'filled', rowSpacing: [2.8, 3.4], fillSpacingMm: 0.5, markGap: of(1, 1, 1.5) },
   ] },
   audioWave: { base: { bandCount: 1, centerX: 0.5, centerY: 0.5 }, sets: [
     { audioMode: 'waveform', waveformStyle: 'bars', rows: of(3, 4, 5), barCount: [90, 120], barWidthMm: 0 },
@@ -793,9 +797,9 @@ export const DICE_RECIPES = {
     { audioMode: 'freqRings', ringCount: [18, 24] },
   ] },
   poster: { base: { titleScale: 1, textScale: 1, titleSpacingPct: [3, 8], borderPadMm: [6, 9] }, sets: [
-    { layout: 'below', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('parallel', 'wavy', 'cross'), titleFillSpacingMm: [0.8, 1.2], motif: of('sun', 'hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
-    { layout: 'above', align: 'center', titleWidth: 'natural', titleThickPct: [12, 16], titleFill: 'parallel', titleFillSpacingMm: [0.8, 1.1], motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4], border: of('none', 'double', 'inner-round') },
-    { layout: 'side', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('parallel', 'zigzag'), titleFillSpacingMm: [0.9, 1.2], motif: of('hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
+    { layout: 'below', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('hand', 'wavy', 'cross'), titleFillSpacingMm: [0.8, 1.2], motif: of('sun', 'hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
+    { layout: 'above', align: 'center', titleWidth: 'natural', titleThickPct: [12, 16], titleFill: 'hand', titleFillSpacingMm: [0.8, 1.1], motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4], border: of('none', 'double', 'inner-round') },
+    { layout: 'side', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('hand', 'zigzag'), titleFillSpacingMm: [0.9, 1.2], motif: of('hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
     { layout: 'below', align: 'center', titleWidth: 'natural', artShape: of('arch', 'circle'), artBorder: 'single', titleThickPct: [12, 16], titleFill: 'parallel', motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4] },
     { layout: 'below', align: 'center', titleWidth: 'natural', fontStyle: 'script', titleThickPct: 0, artShape: 'arch', artBorder: 'single', motif: 'sun', motifSpacingMm: [1.8, 2.4] },
     { layout: 'behind', textPlace: 'center', textBack: 'frame', align: 'center', titleThickPct: [14, 18], titleFill: 'parallel', titleFillSpacingMm: [0.8, 1.1], motif: of('hills', 'rays'), motifSpacingMm: [2, 3] },
@@ -849,7 +853,23 @@ export const DICE_RECIPES = {
     { species: of('cross', 'autumn'), count: 1, surround: 'ring', meshPct: [150, 200] },
     ...PHOTO,
   ] },
+  wildPlants: { sets: [
+    { species: of('nigrumFuchs', 'nigrumFitch', 'dulcamaraFitch'), detail: '3' },
+    { species: of('tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs'), detail: '3' },
+    { species: of('sambucusFuchs', 'callunaFuchs', 'fragariaFuchs'), detail: '3' },
+    { species: of('taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs'), detail: '3' },
+    { species: of('papaverFuchs', 'cyanusFuchs'), detail: '3' },
+  ] },
+  nettles: { sets: [
+    { species: 'dioicaFuchs', detail: '3' },
+    { species: of('urensFuchs', 'urensFitch', 'urensLemaout'), detail: '3' },
+    { species: of('flowerMale', 'flowerFemale', 'raceme', 'fruit'), detail: '3' },
+    { species: of('hairs', 'hairTip'), detail: '3' },
+  ] },
   leafVeins: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
+    { species: of('tracedBirch', 'tracedDownyBirch', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm'), tracedCoarsePct: [15, 60], tracedTurnDeg: [-15, 15] },
+    { species: of('tracedOak', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut'), tracedCoarsePct: [15, 60], tracedTurnDeg: [-12, 12] },
+    { species: of('tracedBirch', 'tracedOak', 'tracedMaple', 'tracedAspen'), tracedCoarsePct: 0 },
     { species: of('birch', 'beech', 'hazel', 'alder', 'lime', 'elm'), count: 1, turnDeg: [-15, 15] },
     { species: of('maple', 'oak', 'aspen'), count: 1, turnDeg: [-12, 12] },
     { species: of('oak', 'lime', 'elm'), count: 1, skewPct: [130, 180], localPct: [120, 170], turnDeg: [-12, 12] },
@@ -993,9 +1013,9 @@ export const DICE_RECIPES = {
     ...PHOTO,
   ] },
   skeletons: { base: { skeletonVariation: [1, 99] }, sets: [
-    { species: of('trex', 'triceratops', 'stegosaurus', 'diplodocus'), part: 'whole', count: 1 },
-    { species: of('cod', 'herring', 'ichthyosaur'), part: 'whole', count: 1 },
-    { species: of('pigeon', 'archaeopteryx', 'cat', 'frog', 'adder'), part: 'whole', count: 1 },
+    { species: of('trex', 'triceratops', 'stegosaurus', 'brontosaurus'), part: 'whole', count: 1 },
+    { species: of('barbel', 'moonfish', 'ichthyosaur'), part: 'whole', count: 1 },
+    { species: of('pigeon', 'archaeopteryx', 'cat', 'cobra', 'draco'), part: 'whole', count: 1 },
     { species: 'archaeopteryx', part: 'whole', count: 1, plumes: true, stone: of(true, false) },
     { species: 'mixed', part: 'skull', count: of(9, 12) },
     { species: 'mixed', part: 'whole', count: of(6, 8) },
@@ -1077,6 +1097,17 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
+  birds: { sets: [
+    { species: of('tufted', 'mallard', 'heron', 'eagleowl', 'robin', 'starling', 'magpie', 'lapwing'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'heron', 'eagleowl', 'crow', 'blackbird', 'bullfinch', 'wren', 'swallow', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'eagleowl', 'woodpigeon', 'stockdove', 'muteswan'), birdGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
+  ] },
+  oldPlates: { sets: [
+    { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: of('rayGoldsinny', 'rayComber', 'rayPoorCod', 'rayShanny', 'rayTadpoleFish'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: 'limosa', traceDetail: of(0, 40) },
+    { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
+  ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
     { species: 'edible', spines: 'bare', count: 1, shade: 'form', ...LIGHT },
@@ -1105,9 +1136,11 @@ export const DICE_RECIPES = {
     { when: { source: 'drawn' }, pattern: 'nonpareil', dropMm: [15, 20], combMm: [10, 14], handPct: [20, 40] },
     { when: { source: 'drawn' }, pattern: of('gelgit', 'arches'), dropMm: [18, 24], combMm: [14, 20], handPct: [20, 40] },
     { when: { source: 'drawn' }, pattern: 'stone', dropMm: [22, 30], strokes: 2, colors: of(2, 3) },
+    { when: { source: 'drawn' }, pattern: 'stone', dropMm: [32, 44], strokes: [7, 12], strokesVaryPct: [0, 60], colors: of(2, 3) },
+    { when: { source: 'drawn' }, pattern: 'stone', dropMm: [32, 44], strokes: [6, 9], strokesNoisePct: [40, 80], edgeGapPct: [0, 30], colors: of(2, 3) },
     { when: { source: 'drawn' }, pattern: of('bouquet', 'peacock'), dropMm: [18, 24], combMm: [14, 20] },
     { when: { source: 'drawn' }, pattern: of('curl', 'serpentine'), dropMm: [18, 24], combMm: [12, 18] },
-    { when: { source: 'drawn' }, pattern: 'hatip', dropMm: [26, 32] },
+    { when: { source: 'drawn' }, pattern: 'hatip', dropMm: [26, 32], strokes: of(1, 3), petals: of(0, 5, 6, 8) },
     { when: { source: 'photo' }, sensitivity: [0.42, 0.52], finePx: [2.2, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.5, 0.6], finePx: [1.8, 2.4] },
     { when: { source: 'motif' }, dropMm: [11, 13], combMm: [6, 8], strokes: 3, minGapMm: 0.5 },

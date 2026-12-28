@@ -3,6 +3,7 @@
 // Stenglene er enkeltstreker. Frø og kapsler er lukkede former, klare for fyll.
 
 import { FILL_LABELS, FILL_PATTERNS, fillRings, insideRings } from '../core/fillEngine.js';
+import { withLatin } from '../core/latinNames.js';
 import { isClosed, length } from '../core/polyline.js';
 import { createNoise } from '../core/noise.js';
 import { ownFiller } from '../core/ownFill.js';
@@ -40,7 +41,7 @@ export const meta = {
     { name: 'Hundekjeks om vinteren', params: {} },
     { name: 'Én løvetann', params: { species: 'dandelion', count: 1 } },
     { name: 'Kornbunt, sporet', params: { species: 'sheaf' } },
-    { name: 'Valmuekapsler med fyll', params: { species: 'poppy', count: 5, seedFill: 'parallel' } },
+    { name: 'Valmuekapsler med fyll', params: { species: 'poppy', count: 5, seedFill: 'hand' } },
     { name: 'Valmuekapsler i skrått lys', params: { species: 'poppy', count: 3, headPct: 170, shade: 'form' } },
     { name: 'Rim på havren', params: { species: 'oat', count: 5, dew: 'tips' } },
     { name: 'Eget foto av en vinterstander', params: { source: 'photo' } },
@@ -49,7 +50,7 @@ export const meta = {
     { key: 'source', label: 'Plantene kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Regnes ut etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
     {
       key: 'species', label: 'Art', type: 'select', options: ['sheaf', ...HEADS, 'mixed'],
-      labels: { sheaf: 'Kornbunt med havre, rug, hvete og bygg, sporet etter Meyers ornamentbok (1888)', umbel: 'Hundekjeks: skjermer med småskjermer', dandelion: 'Løvetann: kule med fnokk', poppy: 'Valmue: kapsel med lokk', oat: 'Havre: hengende småaks', wheat: 'Hvete: aks med snerp', tansy: 'Reinfann: flat klynge med knapper', honesty: 'Judaspenger: flate, runde skulper', thistle: 'Tistel: taggete kurver', mixed: 'En eng med alle slagene' },
+      labels: withLatin('seedHeads', { sheaf: 'Kornbunt med havre, rug, hvete og bygg, sporet etter Meyers ornamentbok (1888)', umbel: 'Hundekjeks: skjermer med småskjermer', dandelion: 'Løvetann: kule med fnokk', poppy: 'Valmue: kapsel med lokk', oat: 'Havre: hengende småaks', wheat: 'Hvete: aks med snerp', tansy: 'Reinfann: flat klynge med knapper', honesty: 'Judaspenger: flate, runde skulper', thistle: 'Tistel: taggete kurver', mixed: 'En eng med alle slagene' }),
       default: 'umbel', onPick: { mixed: { count: { min: 8 } } }, showIf: drawn, help: 'Kornbunten følger en gammel tegning strek for strek. Latinske navn på kornslagene: Avena sativa, Secale cereale, Triticum aestivum, Hordeum vulgare. I de andre følger oppbygningen beskrivelser av blomsterstandene, og antall stråler og frø er anslag.',
     },
     {

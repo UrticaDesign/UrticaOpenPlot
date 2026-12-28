@@ -24,10 +24,11 @@ export const MAP_SECTION = {
     { key: 'mapNameScale', group: 'text', label: 'Størrelse på stedsnavnene', type: 'range', min: 0.4, max: 3, step: 0.05, default: 1, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapNamesClear', group: 'text', label: 'Fri plass bak stedsnavnene', type: 'checkbox', default: true, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapLabels', label: 'Egne endringer av stedsnavnene', type: 'text', default: '', hidden: true },
+    { key: 'mapTextAuto', label: 'Teksten under kartet er slått av fordi verktøyet skriver den selv', type: 'checkbox', default: false, hidden: true },
     { key: 'mapPlaceName', label: 'Navnet på stedet', type: 'text', default: '', hidden: true },
     { key: 'mapLat', label: 'Breddegrad (° N)', type: 'range', min: SCANDINAVIA.south, max: SCANDINAVIA.north, step: 0.0001, default: 59.005 },
     { key: 'mapLon', label: 'Lengdegrad (° Ø)', type: 'range', min: SCANDINAVIA.west, max: SCANDINAVIA.east, step: 0.0001, default: 6.22 },
-    { key: 'scaleMode', label: 'Størrelse', type: 'select', options: ['radius', 'scale'], labels: { radius: 'Radius (km)', scale: 'Målestokk (1:…)' }, default: 'radius' },
+    { key: 'mapScaleMode', label: 'Størrelse', type: 'select', options: ['radius', 'scale'], labels: { radius: 'Radius (km)', scale: 'Målestokk (1:…)' }, default: 'radius' },
     { key: 'scaleDenominator', label: 'Målestokk 1:', type: 'select', options: [5000, 10000, 25000, 50000, 100000, 250000], default: 50000 },
     { key: 'rotationDeg', label: 'Rotasjon (°)', type: 'range', min: 0, max: 360, step: 1, default: 0 },
     { type: 'heading', label: 'Maske og pynt' },
@@ -42,8 +43,21 @@ export const MAP_SECTION = {
   ],
 };
 
+/**
+ * Kartets «Størrelse» og bildets «Utsnitt» delte lenge nøkkelen scaleMode, så det ene valget nullstilte
+ * det andre. Oppsett, koder og lagret arbeid fra den tiden flyttes hit: kartet har sin egen nøkkel.
+ * Endrer og returnerer g.
+ */
+export function splitScaleMode(g) {
+  if (g && (g.scaleMode === 'radius' || g.scaleMode === 'scale')) {
+    g.mapScaleMode = g.scaleMode;
+    g.scaleMode = 'cover'; // det bildet ble tegnet med så lenge kartets valg sto der
+  }
+  return g;
+}
+
 /** Utsnittet fra de globale innstillingene, slik makeMapView vil ha det. */
-export const mapViewOptions = (g) => ({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg });
+export const mapViewOptions = (g) => ({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.mapScaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg });
 
 /** Er tegningen flyttet, dreid eller kopiert etter at kartet ble tegnet, passer den ikke lenger på koordinatene. */
 export function georeferenced(entries, globals, copies = 1) {
@@ -51,6 +65,21 @@ export function georeferenced(entries, globals, copies = 1) {
   if (globals.mapLocked) return true; // et låst kart ligger alltid på sin plass
   if ((globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
   return !entries.some(({ params: p = {} }) => p.designRotateDeg || p.designOffsetXPct || p.designOffsetYPct || (p.designScalePct ?? 100) !== 100);
+}
+
+/**
+ * Noen verktøy skriver selv stedsnavnet og koordinatene (meta.writesPlace, som «By i sirkel»). Da slås den samme
+ * teksten under kartet av når verktøyet velges, så den ikke står to ganger, og på igjen når et annet kart velges.
+ * Har brukeren endret valgene eller skrevet egen tekst, røres de ikke. Gir bare det som skal endres.
+ */
+export function mapTextFor(meta, g) {
+  if (!meta.usesMap) return {};
+  if (meta.writesPlace) {
+    if (g.mapTextAuto || !g.showTitle || !g.showCoordinates || g.mapTitleText || g.mapSubtitleText) return {};
+    return { showTitle: false, showCoordinates: false, mapTextAuto: true };
+  }
+  if (!g.mapTextAuto) return {};
+  return { mapTextAuto: false, ...(g.showTitle || g.showCoordinates ? {} : { showTitle: true, showCoordinates: true }) };
 }
 
 /** Overskriften på kartet: brukerens egen, ellers stedets navn. */

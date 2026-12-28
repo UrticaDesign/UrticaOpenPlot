@@ -43,6 +43,7 @@ test('alle tegnemåter og oppsett gir linjer på arket, likt hver gang', () => {
     const p = { look, layout, groundFill: look === 'none' ? 'parallel' : 'none' };
     const r = draw('script', p);
     assert.ok(lines(r).length > 30, `${look} ${layout}`);
+    structuredClone(r); // resultatet sendes fra arbeidstråden, så det kan ikke ha funksjoner i seg
     for (const [x, y] of lines(r).flat()) assert.ok(x > -0.1 && y > -0.1 && x < 210.1 && y < 297.1, `${look} ${layout}`);
     if (layout === 'page') assert.deepEqual(lines(draw('script', p)), lines(r));
   }

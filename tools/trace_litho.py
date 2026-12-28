@@ -1,8 +1,9 @@
 """Sporer skjeletter fra litografier med toner: gaupe (Blainville 1839) og storfugl (Eyton 1867), begge fri for opphavsrett.
 
-Omrisset er kanten mellom knokkel og papir, linjene inni er der tonen skifter brått, og skyggen er skrå streker som står
-tettere jo mørkere plansjen er. Skannene: https://archive.org/details/osteographieoude02blai_0 (side 0160) og
-https://archive.org/details/OsteologiaaviumIIEyto (side 0091).
+Omrisset er kanten mellom knokkel og papir, og linjene inni er der tonen skifter brått.
+Et litografi har korn og ikke streker i skyggen, så skyggen spores ikke. Skannene: https://archive.org/details/osteographieoude02blai_0 (side 0160) og
+https://archive.org/details/OsteologiaaviumIIEyto (side 0091),
+og Diplodocus (Hatcher 1901): https://archive.org/details/diplodocusmarshi11hatc (side 0094).
 Bruk: python3 tools/trace_litho.py side.jpg lynx core/skeletonPlates/lynx.js   (trenger numpy, scipy, scikit-image og Pillow)
 """
 import sys,json
@@ -36,19 +37,6 @@ def bones(im,lo=3.2,hi=8,bg=121,close=4,hole=60,edge=1.7,canny=(9,22),skip=(),on
         lines.append(measure.approximate_polygon(q,.9))
     met,_=T.meet(lines+[r.astype(float) for r in rings],np.full(g.shape,99.),1,snap=5,gap=16,cone=.6)
     return m,d,rings,met[:len(lines)]
-def hatch(d,m,levels=((34,45,13),(62,45,13),(92,-45,13))):
-    """Skrå streker der plansjen er mørk: tettere jo mørkere."""
-    f=ndi.gaussian_filter(d,3.5);h,w=d.shape;out=[]
-    for k,(lev,deg,gap) in enumerate(levels):
-        ok=(f>lev)&ndi.binary_erosion(m,iterations=3);a=np.radians(deg);u=np.array([np.cos(a),-np.sin(a)]);n=np.array([np.sin(a),np.cos(a)])
-        R=int(np.hypot(w,h));off=gap/2 if k==1 else 0
-        for c in np.arange(-R+off,R,gap):
-            t=np.arange(-R,R,1.5);p=n*c+u*t[:,None];g=(p[:,0]>=0)&(p[:,1]>=0)&(p[:,0]<w)&(p[:,1]<h);p=p[g]
-            if len(p)<5:continue
-            v=np.r_[False,ok[p[:,1].astype(int),p[:,0].astype(int)],False];i=np.flatnonzero(np.diff(v.astype(int)))
-            for x,y in zip(i[::2],i[1::2]):
-                if (y-x)*1.5>=9:out.append(p[[x,y-1]])
-    return out
 
 L=lambda k,q:[(x*k,y*k) for x,y in q]
 FEET=[[(x+700,y+2500) for x,y in q] for q in(
@@ -63,10 +51,13 @@ PLATES={
   tail=[(20,130),(196,122),(196,141),(110,150),(40,208),(20,208)]).items()}),
 'capercaillie':dict(head='Storfugl (Tetrao urogallus), tegnet av J. Erxleben, i T. C. Eyton: «Osteologia avium» (1867, fri for opphavsrett).',turn=0,box=(60,450,2800,3730),
  opts=dict(lo=11,hi=30,close=3,size=4000,canny=(12,28),only=(2750,FEET),skip=[L(2.74,q) for q in([(592,1062),(1000,1062),(1000,1197),(495,1197),(500,1160),(590,1152)],[(0,1147),(375,1147),(410,1167),(465,1192),(465,1197),(0,1197)])]),
- parts={a:L(2.74,q) for a,q in dict(skull=[(663,15),(960,15),(960,165),(700,160),(663,112)]).items()})}
+ parts={a:L(2.74,q) for a,q in dict(skull=[(663,15),(960,15),(960,165),(700,160),(663,112)]).items()}),
+'diplodocus':dict(head='Diplodocus carnegii, plansje XIII i J. B. Hatcher: «Diplodocus (Marsh)» (1901, fri for opphavsrett).',turn=0,box=(0,440,4600,1520),
+ opts=dict(lo=9,hi=22,close=2,size=700,canny=(12,28),skip=[[(3195,890),(3300,890),(3300,975),(3195,975)],[(4560,0),(4600,0),(4600,700),(4560,700)]]),parts={}),
+}
 def run(f,k,out):
     P=PLATES[k];im=Image.open(f).convert('RGB').rotate(P['turn'],expand=True).crop(P['box']);w,h=im.size
-    m,d,rings,inner=bones(im,**P['opts']);shade=hatch(d,m);size=lambda q:-np.hypot(*np.diff(np.asarray(q,float),axis=0).T).sum()
+    m,d,rings,inner=bones(im,**P['opts']);size=lambda q:-np.hypot(*np.diff(np.asarray(q,float),axis=0).T).sum()
     def ring(q):
         q=np.round(np.asarray(q,float)).astype(int);q=q[np.r_[True,np.any(np.diff(q,axis=0)!=0,axis=1)]].tolist()
         return q if q[0]==q[-1] else q+[q[0]]
@@ -79,6 +70,6 @@ def run(f,k,out):
     lists=lambda v:json.dumps([fl(q) for q in sorted(v,key=size)],separators=(',',':'))
     js=[f'// core/skeletonPlates/{k}.js','// '+P['head'],'// Laget av tools/trace_litho.py. Mål i bildepunkter i skannet. Hver linje er [x, y, x, y, …].','','export default {',f'  w: {w},',f'  h: {h},',
         '  parts: '+json.dumps({a:fl(q) for a,q in P['parts'].items()},separators=(',',':'))+',','  cut: {'+','.join(f'{a}:{lists(v)}' for a,v in cut.items())+'},',
-        '  bones: '+lists([ring(q) for q in rings])+',','  inner: '+lists(inner)+',','  shade: '+lists(shade)+',','};']
-    open(out,'w').write('\n'.join(js)+'\n');print(k,len(rings),len(inner),len(shade))
+        '  bones: '+lists([ring(q) for q in rings])+',','  inner: '+lists(inner)+',','};']
+    open(out,'w').write('\n'.join(js)+'\n');print(k,len(rings),len(inner))
 if __name__=='__main__':run(*sys.argv[1:4])

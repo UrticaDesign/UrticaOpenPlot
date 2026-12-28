@@ -1,6 +1,7 @@
 // generators/combs.js
 // Bikake, vepsekake, vepsebol (utenpå og i snitt) og humlebol.
 
+import { withLatin } from '../core/latinNames.js';
 import { COMB_KINDS, combs } from '../core/nestCombs.js';
 import { fillFields, naturePattern } from '../core/naturePattern.js';
 import { isLit, lightFields } from '../core/light.js';
@@ -30,7 +31,7 @@ export const meta = {
     { name: 'Fantasikake', params: { form: 'sheet', filledPct: 20, cellMm: 16, fantasy: 80 } },
   ],
   params: [
-    { key: 'kind', label: 'Slags bol', type: 'select', options: COMB_KINDS, labels: LABELS, default: 'bee', help: 'I en bikake ligger yngelen i midten, så et bånd med pollen, og honningen øverst og ytterst.' },
+    { key: 'kind', label: 'Slags bol', type: 'select', options: COMB_KINDS, labels: withLatin('combs', LABELS), default: 'bee', help: 'I en bikake ligger yngelen i midten, så et bånd med pollen, og honningen øverst og ytterst.' },
     { key: 'form', label: 'Vis', type: 'select', options: ['whole', 'sheet'], labels: { whole: 'Hele bolet eller kaken', sheet: 'Et utsnitt over hele arket' }, default: 'whole', showIf: (p) => p.kind !== 'waspcut' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

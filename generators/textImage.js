@@ -66,7 +66,7 @@ export const meta = {
     { key: 'cutEdges', label: 'Ta bort mørke kanter rundt siden', type: 'checkbox', default: true, noRandom: true },
 
     { type: 'heading', label: 'Bokstavene' },
-    { key: 'letterFill', label: 'Fyll i bokstavene', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'parallel', showIf: filled },
+    { key: 'letterFill', label: 'Fyll i bokstavene', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'hand', showIf: filled },
     { key: 'letterFillSpacingMm', label: 'Avstand i fyllet (mm)', type: 'range', min: 0.2, max: 10, step: 0.05, default: 0.6, showIf: filled },
     { key: 'letterFillAngleDeg', label: 'Vinkel på fyllet (°)', type: 'range', min: -90, max: 90, step: 1, default: 45, showIf: filled },
     { key: 'penMm', label: 'Avstand mellom strøkene (mm)', type: 'range', min: 0.2, max: 2, step: 0.05, default: 0.4, showIf: { look: 'strokes' } },
@@ -118,7 +118,8 @@ export function generate(ctx) {
   });
   const { w, h, words, tall } = got;
   progress?.(0.3);
-  const info = { text: true, clarity: got.clarity, words: words.length, lines: got.lines, columns: got.columns, whole: true, place: photoPlace(img, b) };
+  const place = photoPlace(img, b);
+  const info = { text: true, clarity: got.clarity, words: words.length, lines: got.lines, columns: got.columns, whole: true, place: { x: place.x, y: place.y, w: place.w, h: place.h, flip: place.flip } };
   if (!words.length) return [{ layerIndex: 0, name: 'Bokstaver', color: '#1f2a37', polylines: [], photo: info }];
 
   // ---- Omrissene, i bildets egne ruter
@@ -209,8 +210,9 @@ export function generate(ctx) {
   const shake = p.handPct / 100;
   const hand = ([x, y]) => (shake ? [x + shake * 0.055 * tall * s * noise.simplex2(x * 0.35, y * 0.35), y + shake * 0.055 * tall * s * noise.simplex2(x * 0.35 + 50, y * 0.35)] : [x, y]);
   const onSheet = (pl, map) => {
-    let pts = simplify(pl, 0.06 / Math.max(0.05, s));
-    if (soft) pts = chaikin(pts, soft);
+    // Fint nok til at små bokstaver får runde buer også når arket forstørres
+    let pts = simplify(pl, Math.min(0.15, 0.06 / Math.max(0.05, s)));
+    pts = chaikin(pts, Math.max(1, soft));
     if (bent || shake) pts = resample(pts, Math.max(0.5, 0.5 / s));
     return simplify(pts.map((q) => hand(map(...q))), 0.02);
   };
