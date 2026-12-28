@@ -34,6 +34,9 @@ const safe = (js) => js.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/urtica-design-logo.png')).toString('base64');
 // Eksempelbildene i velgeren for algoritmer (core/algoPicker.js)
+// Originalbildene til «Gamle naturplansjer» (vises bak tegningen), lagt inn så de virker fra file://
+const plateDir = path.join(root, 'assets/plates');
+const plates = Object.fromEntries(fs.readdirSync(plateDir).sort().map((f) => ['assets/plates/' + f, 'data:image/jpeg;base64,' + fs.readFileSync(path.join(plateDir, f)).toString('base64')]));
 const thumbDir = path.join(root, 'docs/guide/thumbs');
 const thumbs = Object.fromEntries(fs.readdirSync(thumbDir).sort().map((f) => [f.replace(/\.jpg$/, ''), 'data:image/jpeg;base64,' + fs.readFileSync(path.join(thumbDir, f)).toString('base64')]));
 const sheetDir = path.join(root, 'assets/variants');
@@ -56,7 +59,7 @@ swap('src="assets/urtica-design-logo.png"', `src="${logo}"`);
 const P5_TAG = '<script src="vendor/p5.min.js"></script>';
 const APP_TAG = '<script type="module" src="sketch.js"></script>';
 const p5code = `\n/* p5.js 1.11.13, LGPL-2.1, https://p5js.org */\n${safe(p5src)}\n`;
-const extras = `globalThis.__PP_OFFLINE__ = ${JSON.stringify(version)};\nglobalThis.__PP_THUMBS__ = ${JSON.stringify(thumbs)};\nglobalThis.__PP_VARIANTS__ = ${JSON.stringify(sheets)};`;
+const extras = `globalThis.__PP_OFFLINE__ = ${JSON.stringify(version)};\nglobalThis.__PP_THUMBS__ = ${JSON.stringify(thumbs)};\nglobalThis.__PP_VARIANTS__ = ${JSON.stringify(sheets)};\nglobalThis.__PP_PLATES__ = ${JSON.stringify(plates)};`;
 if (FULL) {
   const app = await bundle({ entryPoints: [path.join(root, 'sketch.js')] });
   const worker = await bundle({ entryPoints: [path.join(root, 'core/worker.js')] });

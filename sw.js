@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '5ca2fd7edc54';
+const VERSION = '154e93166e53';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-ef1f4d9f3fca';
+const GUIDE = 'urtica-openplot-guide-429f5b2d627a';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -201,6 +201,32 @@ const FILES = ["./",
   "core/plantPlates/urensFitch.js",
   "core/plantPlates/urensFuchs.js",
   "core/plantPlates/urensLemaout.js",
+  "core/plates/anarhichas.js",
+  "core/plates/bagre.js",
+  "core/plates/caranx.js",
+  "core/plates/clupea.js",
+  "core/plates/cyclopterus.js",
+  "core/plates/esox.js",
+  "core/plates/exocoetus.js",
+  "core/plates/gadus.js",
+  "core/plates/limosa.js",
+  "core/plates/lophius.js",
+  "core/plates/megalops.js",
+  "core/plates/mugil.js",
+  "core/plates/rayComber.js",
+  "core/plates/rayCook.js",
+  "core/plates/rayForkbeard.js",
+  "core/plates/rayGoldsinny.js",
+  "core/plates/rayGurnard.js",
+  "core/plates/rayKitt.js",
+  "core/plates/rayPoorCod.js",
+  "core/plates/rayRockling.js",
+  "core/plates/raySandeel.js",
+  "core/plates/rayShanny.js",
+  "core/plates/rayTadpoleFish.js",
+  "core/plates/rayWhiff.js",
+  "core/plates/sphyraena.js",
+  "core/plates/trigla.js",
   "core/plotCheck.js",
   "core/plotExtras.js",
   "core/plotFix.js",
@@ -307,6 +333,7 @@ const FILES = ["./",
   "core/toneShading.js",
   "core/toolHelp.js",
   "core/tracedDrawing.js",
+  "core/tracedPlate.js",
   "core/treeDemo.js",
   "core/treeFiction.js",
   "core/treeGrow.js",
@@ -430,6 +457,7 @@ const FILES = ["./",
   "generators/nettles.js",
   "generators/noiseTopo.js",
   "generators/noodles.js",
+  "generators/oldPlates.js",
   "generators/opArt.js",
   "generators/orienteeringMap.js",
   "generators/paintByNumber.js",
@@ -607,6 +635,7 @@ const FILES = ["./",
   "docs/guide/thumbs/nettles.jpg",
   "docs/guide/thumbs/noiseTopo.jpg",
   "docs/guide/thumbs/noodles.jpg",
+  "docs/guide/thumbs/oldPlates.jpg",
   "docs/guide/thumbs/opArt.jpg",
   "docs/guide/thumbs/orienteeringMap.jpg",
   "docs/guide/thumbs/paintByNumber.jpg",
@@ -742,6 +771,7 @@ const FILES = ["./",
   "assets/variants/nettles.webp",
   "assets/variants/noiseTopo.webp",
   "assets/variants/noodles.webp",
+  "assets/variants/oldPlates.webp",
   "assets/variants/opArt.webp",
   "assets/variants/paintFromImage.webp",
   "assets/variants/paintedMarble.webp",
@@ -874,7 +904,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=ef1f4d9f3fca', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=429f5b2d627a', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

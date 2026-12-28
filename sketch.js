@@ -9092,6 +9092,8 @@ function createSketch(holder) {
         }
         ctx.restore();
       }
+      // Originalen bak en tegning fra «Gamle naturplansjer» (kun skjerm): samme knapp, «🖼 Vis bildet»
+      if (photo) for (const l of result?.layers || []) if (l.plate) drawPlateBehind(ctx, l.plate, paper);
 
       // Stiplet marg-guide (kun på skjerm, eksporteres aldri)
       if (g.showMarginGuide) {
@@ -10056,6 +10058,33 @@ function fitOnce(first) {
 function updateZoomLabel() {
   const el = document.getElementById('zoom-level');
   if (el) el.textContent = `${Math.round(view.zoom * 100)} %`;
+}
+
+// Originalbildene til «Gamle naturplansjer», hentet første gang de skal vises
+const plateImages = new Map();
+function plateImageFor(src) {
+  if (!plateImages.has(src)) {
+    const img = new Image();
+    img.onload = () => requestRedraw();
+    img.src = globalThis.__PP_PLATES__?.[src] || src;
+    plateImages.set(src, img);
+  }
+  const img = plateImages.get(src);
+  return img.complete && img.naturalWidth ? img : null;
+}
+/** Tegner originalen der strekene ligger. `corners` er bildets hjørner på arket: oppe til venstre, oppe til høyre, nede til venstre. */
+function drawPlateBehind(ctx, plate, paper) {
+  const img = plateImageFor(plate.src);
+  if (!img) return;
+  const [[ax, ay], [bx, by], [cx, cy]] = plate.corners;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, paper.widthMm, paper.heightMm);
+  ctx.clip();
+  ctx.globalAlpha = 0.45;
+  ctx.transform((bx - ax) / img.naturalWidth, (by - ay) / img.naturalWidth, (cx - ax) / img.naturalHeight, (cy - ay) / img.naturalHeight, ax, ay);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
 }
 
 const imageToolActive = () => tool !== 'view' && !!currentImage && stackUsesImage();
@@ -11127,6 +11156,8 @@ function updateStageToolsVisibility() {
   const el = document.getElementById('stage-tools');
   const img = stackUsesImage() && !imageRemoved;
   el.classList.toggle('has-image', img);
+  // «Gamle naturplansjer» har originalen med seg: da vises bare knappen «🖼 Vis bildet» fra bilderaden
+  el.classList.toggle('has-plate', !img && (!!currentGenerator().meta.plateBehind || enabledStack().some((e) => getGenerator(e.generatorId)?.meta.plateBehind)));
   const knot = knotEditable();
   el.classList.toggle('has-knot', knot);
   const kc = document.getElementById('knot-edit-count');

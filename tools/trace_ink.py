@@ -66,9 +66,11 @@ def uncovered(d, line, zoom, faint=0.09):
     return ink, ink & (ndi.distance_transform_edt(~line) > np.minimum(half, 4 * zoom) + zoom)
 
 
-def centre_lines(rgb, zoom=3, wide=0.8, long=2.2, low=0.025, high=0.06, rel=0.3, near=1.7, cross=0.7, dark=0.05, keep=None):
+def centre_lines(rgb, zoom=3, wide=0.8, long=2.2, low=0.025, high=0.06, rel=0.3, near=1.7, cross=0.7, dark=0.05, keep=None, d=None):
     """Midtlinjene som en maske, og hvor tydelig hver av dem er. Målene er i bildepunkter i skannet."""
-    d = darkness(rgb, zoom)
+    # `d` kan gis ferdig (0 = bunn, 1 = svart, i skannets størrelse): på fargelagte trykk måles blekket mot bunnen like ved,
+    # ellers forsvinner strekene der fargen er mørk (se trace_fine() i trace_plate.py)
+    d = darkness(rgb, zoom) if d is None else np.asarray(Image.fromarray(d.astype(np.float32)).resize((rgb.width * zoom, rgb.height * zoom), Image.BICUBIC))
     r, way = bars(d, wide * zoom, long * zoom)
     t = way * np.pi / WAYS
     nx, ny = -np.sin(t).astype(np.float32), np.cos(t).astype(np.float32)

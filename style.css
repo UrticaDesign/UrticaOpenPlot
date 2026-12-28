@@ -313,6 +313,8 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 #stage-tools #btn-zoom-lock.hint { outline: 3px solid var(--head-blue); outline-offset: 1px; }
 #stage-tools .image-tools { display: none; }
 #stage-tools.has-image .image-tools { display: flex; }
+#stage-tools.has-plate .image-tools { display: flex; }
+#stage-tools.has-plate .image-tools > :not(#btn-show-image) { display: none; }
 #stage-tools .cut-tools { display: none; }
 #stage-tools.has-image.has-cut .cut-tools { display: flex; }
 #stage-tools .brush-tools { display: none; }

@@ -873,10 +873,18 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
     const probe = frames ? frameOf(entry, raw || [], eb, mapCtx, photo) : null;
     if (probe) frames.push({ key: `raw:${k}:${entry.generator.meta.id}`, raw: true, place: probe.place, box: probe.exact ? probe.box : probe.place, exact: true });
     const drawn = probe ? [...(raw || []), { guide: 'own', probe: true, polylines: [probe.place, probe.box] }] : raw || [];
+    // «Gamle naturplansjer»: hjørnene av originalbildet følger designet gjennom dreiing og plassering, uten å klippes
+    const framed = drawn.some((l) => l.plate) ? [...drawn, ...drawn.filter((l) => l.plate).map((l) => ({ guide: 'own', plateFrame: l.plate.src, layerIndex: l.layerIndex, polylines: [l.plate.corners] }))] : drawn;
     const turned = recompute
-      ? clipDesign(rotateDesign(drawn, eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
-      : placeDesign(rotateDesign(drawn, boundsMm, entry.params.designRotateDeg, entry.params.designRotateFit !== false), boundsMm, entry.params);
+      ? clipDesign(rotateDesign(framed, eb, ep.designRotateDeg, ep.designRotateFit !== false), boundsMm)
+      : placeDesign(rotateDesign(framed, boundsMm, entry.params.designRotateDeg, entry.params.designRotateFit !== false), boundsMm, entry.params);
     for (const layer of turned) {
+      if (layer.plateFrame) {
+        // Rammen står sist, så laget den hører til finnes allerede. Bare til skjermen.
+        const owner = byIndex.get(Math.min(MAX_LAYERS - 1, base + Math.max(0, layer.layerIndex | 0)));
+        if (owner) owner.plate = { src: layer.plateFrame, corners: layer.polylines[0] };
+        continue;
+      }
       if (layer.probe) {
         frames.push({ key: `${k}:${entry.generator.meta.id}${probe.of}`, place: layer.polylines[0], box: layer.polylines[1], ...(probe.exact && { exact: true }) });
         continue;

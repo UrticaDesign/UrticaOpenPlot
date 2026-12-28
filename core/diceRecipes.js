@@ -1081,6 +1081,12 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
+  oldPlates: { sets: [
+    { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: of('rayGoldsinny', 'rayComber', 'rayPoorCod', 'rayShanny', 'rayTadpoleFish'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: 'limosa', traceDetail: of(0, 40) },
+    { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
+  ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
     { species: 'edible', spines: 'bare', count: 1, shade: 'form', ...LIGHT },
