@@ -256,7 +256,7 @@ function shadeOne(p, { box, facing }, { light, power, sp, rng, put }) {
  * split: del linjene etter tone.
  * @returns {Array} tre lister: linjene som kommer først når det blir mørkere, de neste, og de siste. Uten split ligger alle i den første
  */
-function hatch(g, facing, { angle, bulge, sp, low, tone, soft = null, split = false }) {
+export function hatch(g, facing, { angle, bulge, sp, low, tone, soft = null, split = false }) {
   const [c, s] = [-Math.sin(angle), Math.cos(angle)];
   const { cols, rows, cellMm, x0, y0, at } = g;
   // Utenfor legemet brukes høyden i kanten, så linjene ikke knekker der

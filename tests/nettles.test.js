@@ -5,6 +5,7 @@ import { NETTLES, NETTLE_KINDS, nettle } from '../core/nettles.js';
 import { LATIN_NAMES } from '../core/latinNames.js';
 import { createPaper } from '../core/paper.js';
 import * as gen from '../generators/nettles.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
 const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
 const base = Object.fromEntries(gen.meta.params.filter((d) => d.key).map((d) => [d.key, d.default]));

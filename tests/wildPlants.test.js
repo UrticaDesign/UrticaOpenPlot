@@ -5,6 +5,7 @@ import { WILD_PLANTS, WILD_PLANT_KINDS, wildPlant } from '../core/wildPlants.js'
 import { LATIN_NAMES } from '../core/latinNames.js';
 import { createPaper } from '../core/paper.js';
 import * as gen from '../generators/wildPlants.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
 const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
 const base = Object.fromEntries(gen.meta.params.filter((d) => d.key).map((d) => [d.key, d.default]));

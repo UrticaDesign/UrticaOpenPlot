@@ -5,6 +5,7 @@
 import { withLatin } from '../core/latinNames.js';
 import { leafMeta, leafSheet, isDrawn, isPhoto } from '../core/leafSheet.js';
 import { LEAVES } from '../core/leafVeins.js';
+import { LEAF_FILES } from '../core/tracedLeaves.js';
 
 const LABELS = {
   // Sporet fra avtrykk av ekte blader (core/tracedLeaves.js)
@@ -67,5 +68,8 @@ export const meta = leafMeta({
   fieldLabel: 'Annethvert felt mellom sidenervene',
   net: true,
 });
+
+// De sporede bladene hentes når de velges (core/tracedData.js)
+meta.traced = { folder: 'leafPlates', key: 'species', files: LEAF_FILES, when: (p) => !isPhoto(p) };
 
 export const generate = leafSheet(Object.keys(LEAVES));

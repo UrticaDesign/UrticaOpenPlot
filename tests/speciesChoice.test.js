@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createPaper } from '../core/paper.js';
 import { createRng } from '../core/prng.js';
 import { createNoise } from '../core/noise.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
 const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
 for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'nettles', 'wildPlants', 'birds', 'seedHeads', 'bulbCut', 'cones', 'beetleTracks', 'lichen', 'shells', 'treeCrown', 'feathers', 'skeletons', 'seaUrchins', 'wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals', 'bark', 'succulents', 'gills'])

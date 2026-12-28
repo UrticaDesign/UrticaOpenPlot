@@ -1,6 +1,7 @@
 // Mønstre med eget fyll og «Fyll og skravering» er samme fyll (core/ownFill.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals as newGlobals } from '../core/settings.js';
@@ -44,8 +45,8 @@ for (const id of DRAWN) test(`eget fyll i ${id}: tegningen er uendret til noe i 
   assert.ok(inset.every((l) => !l.guide));
   const only = run(id, p, { ...linked, fillShow: 'fill' });
   assert.ok(ink(only) > 0 && ink(only) < all * 1.1, 'bare fyll');
-  // Trekronen er bare ett felt
-  if (!['spaceColonization', 'treeCrown', 'leafVeins', 'seedHeads'].includes(id)) assert.ok(ink(run(id, p, { ...linked, fillWhich: 'smallest', fillSharePct: 1 })) < all * 0.95, 'noen få felt');
+  // Trekronen og statuen er bare ett felt
+  if (!['spaceColonization', 'treeCrown', 'leafVeins', 'seedHeads', 'statues'].includes(id)) assert.ok(ink(run(id, p, { ...linked, fillWhich: 'smallest', fillSharePct: 1 })) < all * 0.95, 'noen få felt');
   for (const l of inset) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x > 19.9 && x < 190.1 && y > 19.9 && y < 277.1);
 });
 
