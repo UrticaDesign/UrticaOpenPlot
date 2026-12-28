@@ -4,9 +4,12 @@
 //   - et objekt { nøkkel: verdi | [verdier] | (v) => boolean }, der alle må stemme.
 //     En verdi som begynner med '!' betyr «ikke lik».
 
-export function isRelevant(def, params) {
+import { wholeLevel } from './gradualDetail.js';
+
+export function isRelevant(def, values) {
   const cond = def?.showIf;
   if (!cond) return true;
+  const params = wholeLevel(values);
   if (typeof cond === 'function') {
     try {
       return !!cond(params || {});

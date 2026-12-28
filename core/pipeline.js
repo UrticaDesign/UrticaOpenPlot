@@ -3,6 +3,7 @@
 // DOM-fri, slik at den samme koden kan kjøres i core/worker.js senere.
 
 import { needsAudio } from './audioSampler.js';
+import { generateLevels } from './gradualDetail.js';
 import { append } from './polyline.js';
 import { createRng, hashSeed } from './prng.js';
 import { distanceGrid } from './fillEngine.js';
@@ -818,7 +819,6 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
 
 /** Kjører alle generatorene i stabelen i ett tegneområde og slår sammen lagene. */
 function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCount, colors, imageSampler, inputs, mapCtx, progress, shapeWall = null, shapeOutline = null, uiLang = 'nb', fillGuides = false, collectOwnFill = false, ownFillLayers = null, mapLocked = false, tile = false, shadeMore = null, extents = null, frames = null, renderSetup = null }) {
-  const rng = createRng(seed);
   const noise = createNoise(hashSeed(seed, 99));
   const byIndex = new Map();
   let base = 0;
@@ -838,13 +838,14 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
     const eb = recompute ? designBounds(boundsMm, ep) : boundsMm;
     // Bildet krympes med designet. Ellers ville bare midten av det blitt med (Urtica 28. des.)
     const photo = needsImage(entry) ? (recompute ? imageSampler?.within(eb) ?? null : imageSampler) : null;
-    const raw = entry.generator.generate({
+    // Et detaljnivå mellom to hele nivåer tegnes to ganger, så tilfeldige tall må begynne på nytt hver gang
+    const raw = generateLevels(entry.generator, entry.params, (params, first) => ({
       widthMm: paper.widthMm,
       heightMm: paper.heightMm,
       margins: paper.margins,
       boundsMm: eb,
-      params: { ...entry.params, layerCount, ...(shadeMore && { shadeMore }) },
-      rng: k === 0 ? rng : createRng(hashSeed(seed, 1000 + k)),
+      params: { ...params, layerCount, ...(shadeMore && { shadeMore }) },
+      rng: createRng(k === 0 ? seed : hashSeed(seed, 1000 + k)),
       noise,
       imageSampler: photo,
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
@@ -859,14 +860,14 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       uiLang,
       fillGuides,
       collectOwnFill: typeof collectOwnFill === 'function' ? (layer) => collectOwnFill(k, layer) : collectOwnFill,
-      ownFillLayers: ownFillLayers?.[k],
+      ownFillLayers: first && ownFillLayers?.[k] ? new Map() : ownFillLayers?.[k],
       tile,
       // Lag med egen formregel (lagstabelen) får ikke veggen
       shapeWall: exactWalls[k] ? exactWalls[k] : entry.shapeArea && entry.shapeArea !== 'global' ? null : entry.generator.meta.shapeAware ? shapeOutline : shapeWall,
-    });
+    }));
     // Lag med bare fyll har ingen egne streker å finne rom mellom
     const mine = ownFillLayers?.[k];
-    if (mine) for (const l of raw || []) if (!l.guide && mine.has(l.layerIndex) && l.polylines.length > mine.get(l.layerIndex)) mine.set(l.layerIndex, -1);
+    if (mine) for (const l of raw || []) if (!l.guide && mine.has(l.layerIndex) && (l.drawnCount ?? l.polylines.length) > mine.get(l.layerIndex)) mine.set(l.layerIndex, -1);
     extents?.push(placedExtent(entry, raw || [], eb, boundsMm, recompute));
     let maxIdx = -1;
     // Rammen rundt motivet følger med gjennom dreiing og flytting, som en hjelpelinje uten betydning for tegningen

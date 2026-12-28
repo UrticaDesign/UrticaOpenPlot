@@ -1,6 +1,7 @@
 // Skjeletter (core/skeletons.js, core/boneShade.js og generators/skeletons.js): antall knokler, deler, overlapp, lys, funn og foto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js';
 import { boneSolid } from '../core/boneShade.js';
 import { insideRings } from '../core/fillEngine.js';
 import { naturalDemo } from '../core/naturalDemo.js';
@@ -46,7 +47,7 @@ test('oppbygde skjeletter kan ikke velges, men oppsett fra før åpnes med dem',
   const field = (key) => G.meta.params.find((d) => d.key === key);
   assert.ok(!field('look').options.includes('built'));
   assert.equal(cleanValue(field('look'), 'built'), 'built');
-  for (const kind of ['cod', 'herring', 'adder', 'frog', 'diplodocus', 'lynx', 'capercaillie']) {
+  for (const kind of ['cod', 'herring', 'diplodocus', 'lynx', 'capercaillie']) {
     assert.ok(!field('species').options.includes(kind), kind);
     assert.equal(cleanValue(field('species'), kind), kind);
     onSheet(draw({ species: kind, look: 'built' }), kind);

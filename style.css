@@ -526,6 +526,7 @@ details.explain > .gen-desc { font-size: 13.5px; line-height: 1.45; }
 
 /* Hjelpetekst under et felt */
 .field-help[hidden], .help-btn[hidden] { display: none; }
+.level-note { grid-column: 1 / -1; color: var(--text-2); font-size: 0.82em; line-height: 1.35; }
 .field-help { grid-column: 1 / -1; color: var(--text-2); font-size: 0.82em; line-height: 1.35; opacity: 0.9; }
 .help-btn { position: relative; display: inline-block; width: 16px; height: 16px; margin-left: 4px; border: 1px solid var(--head-blue); border-radius: 50%; color: var(--head-blue); font-size: 11px; font-weight: 700; line-height: 15px; text-align: center; cursor: pointer; user-select: none; }
 .help-btn::after { content: ''; position: absolute; inset: -8px; } /* større trykkflate for finger */

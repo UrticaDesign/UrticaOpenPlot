@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '087b438e7a3b';
+const VERSION = '09c260d79e04';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-08cef22a7c39';
+const GUIDE = 'urtica-openplot-guide-25975ff1180a';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -106,6 +106,7 @@ const FILES = ["./",
   "core/globalFill.js",
   "core/glyphText.js",
   "core/gradualCopies.js",
+  "core/gradualDetail.js",
   "core/graining.js",
   "core/gridSpots.js",
   "core/halo.js",
@@ -264,24 +265,6 @@ const FILES = ["./",
   "core/shibori.js",
   "core/signature.js",
   "core/skeletonBones.js",
-  "core/skeletonPlates/archaeopteryx.js",
-  "core/skeletonPlates/barbel.js",
-  "core/skeletonPlates/brontosaurus.js",
-  "core/skeletonPlates/capercaillie.js",
-  "core/skeletonPlates/cat.js",
-  "core/skeletonPlates/cobra.js",
-  "core/skeletonPlates/compsognathus.js",
-  "core/skeletonPlates/draco.js",
-  "core/skeletonPlates/hypsilophodon.js",
-  "core/skeletonPlates/ichthyosaur.js",
-  "core/skeletonPlates/iguanodon.js",
-  "core/skeletonPlates/lynx.js",
-  "core/skeletonPlates/moonfish.js",
-  "core/skeletonPlates/pigeon.js",
-  "core/skeletonPlates/scelidosaurus.js",
-  "core/skeletonPlates/stegosaurus.js",
-  "core/skeletonPlates/trex.js",
-  "core/skeletonPlates/triceratops.js",
   "core/skeletonPlates.js",
   "core/skeletons.js",
   "core/skewDemo.js",
@@ -966,7 +949,28 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/plates/rayTadpoleFish.js":"c243c7be5bac",
   "core/plates/rayWhiff.js":"c5605389c553",
   "core/plates/sphyraena.js":"49ac27e3c604",
-  "core/plates/trigla.js":"3871542ae067"};
+  "core/plates/trigla.js":"3871542ae067",
+  "core/skeletonPlates/adder.js":"3d34008c3ca7",
+  "core/skeletonPlates/archaeopteryx.js":"217415828840",
+  "core/skeletonPlates/barbel.js":"fd460779566b",
+  "core/skeletonPlates/brontosaurus.js":"5da7e495ce50",
+  "core/skeletonPlates/capercaillie.js":"ceb355719b2e",
+  "core/skeletonPlates/cat.js":"8446e433b2bf",
+  "core/skeletonPlates/cobra.js":"b5782ee442c4",
+  "core/skeletonPlates/compsognathus.js":"074894b78602",
+  "core/skeletonPlates/draco.js":"196bd32c99f0",
+  "core/skeletonPlates/frog.js":"9bc16a517096",
+  "core/skeletonPlates/haddock.js":"5c4c5ba86419",
+  "core/skeletonPlates/hypsilophodon.js":"d268c080babb",
+  "core/skeletonPlates/ichthyosaur.js":"00c2aabd7c55",
+  "core/skeletonPlates/iguanodon.js":"e953b76cc34d",
+  "core/skeletonPlates/lynx.js":"50f78ebeee1c",
+  "core/skeletonPlates/moonfish.js":"91a3310a9098",
+  "core/skeletonPlates/pigeon.js":"d57479051a71",
+  "core/skeletonPlates/scelidosaurus.js":"7da7f76c748d",
+  "core/skeletonPlates/stegosaurus.js":"2b3de59cf138",
+  "core/skeletonPlates/trex.js":"d2c29799c8c8",
+  "core/skeletonPlates/triceratops.js":"b7dc8df799a8"};
 const tracedName = (url) => {
   const f = new URL(url).href.slice(self.registration.scope.length).split('?')[0];
   return new URL(url).href.startsWith(self.registration.scope) && Object.hasOwn(TRACED, f) ? f : null;
@@ -1036,7 +1040,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=08cef22a7c39', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=25975ff1180a', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

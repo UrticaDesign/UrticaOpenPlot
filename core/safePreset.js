@@ -13,6 +13,7 @@ import { oldStrokes } from './penTypes.js';
 import { HAND_STYLES } from './handDrawn.js';
 import { withOldFill } from './oldFill.js';
 import { haloOf } from './halo.js';
+import { hasLevels, storedLevel } from './gradualDetail.js';
 import { mapPlaceOf } from './mapAreas.js';
 
 export const isHexColor = (c) => typeof c === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
@@ -70,6 +71,7 @@ export function numberLimits(def) {
 export function cleanValue(def, v) {
   if (def.type === 'range' || def.type === 'number') return number(v, ...numberLimits(def));
   if (def.type === 'checkbox') return typeof v === 'boolean' ? v : v === 1 || v === 0 ? !!v : undefined;
+  if (hasLevels(def)) return storedLevel(def, v);
   if (def.type === 'select') return typeof v === 'string' || typeof v === 'number' ? [...def.options, ...(def.legacy ?? [])].find((o) => String(o) === String(v)) : undefined;
   if (def.type === 'text') return text(v, MAX_TEXT);
   return undefined;

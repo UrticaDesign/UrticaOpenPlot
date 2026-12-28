@@ -8,6 +8,7 @@ import { drawingUsesLang } from './core/langUse.js';
 import { HALO_MM, haloOf } from './core/halo.js';
 import { translateDocument } from './core/i18nDom.js';
 import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
+import { hasLevels, levelSlider, storedLevel } from './core/gradualDetail.js';
 import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './generators/index.js';
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
@@ -2250,6 +2251,33 @@ function pictureSelect(def, value, onChange) {
   return wrap;
 }
 
+/** Detaljnivået som trinnløs glidebryter, med navnet på nivået under. Se core/gradualDetail.js. */
+function levelControl(def, getValue, onChange) {
+  const note = document.createElement('small');
+  note.className = 'level-note';
+  const towards = document.createElement('span');
+  towards.textContent = 'På vei mot:';
+  const name = document.createElement('span');
+  const paint = (v) => {
+    towards.hidden = Number.isInteger(Number(v));
+    name.textContent = def.labels?.[Math.ceil(Number(v))] ?? '';
+  };
+  const wrap = buildControl(levelSlider(def), () => Number(getValue()), (v) => {
+    paint(v);
+    onChange(storedLevel(def, v));
+  });
+  wrap._def = def;
+  const set = wrap._set;
+  wrap._set = (v) => {
+    set(Number(v));
+    paint(v);
+  };
+  note.append(towards, ' ', name);
+  wrap.querySelector('input[type=range]').after(note);
+  paint(getValue());
+  return wrap;
+}
+
 function buildControl(def, getValue, onChange) {
   const wrap = document.createElement('label');
   wrap.className = 'field';
@@ -2266,6 +2294,7 @@ function buildControl(def, getValue, onChange) {
     return def.fold ? foldHeading(h) : h;
   }
   if (def.pictures) return pictureSelect(def, getValue(), onChange);
+  if (hasLevels(def)) return levelControl(def, getValue, onChange);
   const value = getValue();
   let input;
   if (def.type === 'range') {
@@ -7758,6 +7787,7 @@ function draftTools(input, onChange) {
 
 function formatParam(def, value) {
   if (def.type === 'checkbox') return tr(value ? 'Ja' : 'Nei');
+  if (hasLevels(def) && !def.options.includes(String(value))) return `${tr('Nivå')} ${numText(Number(value))}`;
   if (def.type === 'select') return tr(String(def.labels?.[value] ?? value));
   if (def.type === 'number') return numText(value);
   if (typeof value === 'number') return formatShown(def, value);

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { defaultParams, GENERATORS, getGenerator } from '../generators/index.js';
 import { defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';
+import { hasWhole, platePartsOf } from '../core/skeletonPlates.js';
 import { loadTraced, MissingTraced, tracedData, tracedFile, withTraced } from '../core/tracedData.js';
 
 const birds = getGenerator('birds'), plates = getGenerator('oldPlates'), poster = getGenerator('poster');
@@ -52,8 +53,10 @@ test('hvert motiv har sin fil, og filene lagres for bruk uten nett, utenom dem s
   const wanted = new Map(); // to verktøy kan dele mappe
   for (const { meta } of GENERATORS.filter((g) => g.meta.traced)) {
     const { folder, key } = meta.traced;
-    const ids = meta.params.find((d) => d.key === key).options.map((id) => tracedFile(meta.traced, id)).filter(Boolean);
-    wanted.set(folder, [...(wanted.get(folder) ?? []), ...ids]);
+    const d = meta.params.find((q) => q.key === key);
+    // Valg som bare finnes i eldre oppsett (legacy), har også en fil
+    const ids = [...d.options, ...(d.legacy ?? [])].map((id) => tracedFile(meta.traced, id)).filter(Boolean);
+    wanted.set(folder, [...new Set([...(wanted.get(folder) ?? []), ...ids])]);
   }
   assert.ok(wanted.size >= 4);
   for (const [folder, ids] of wanted) {
@@ -75,6 +78,21 @@ test('planter og blader hentes på samme måte, og et utregnet blad eller et fot
   missing('leafPlates', 'oak');
   assert.ok(count(await run(nettles, defaultParams(nettles))) > 100);
   missing('plantPlates', 'hairs');
+});
+
+test('skjeletter: en art og «ulike arter» henter bare plansjene de tegner, og delene som står i koden stemmer med dataene', async () => {
+  const g = getGenerator('skeletons');
+  missing('skeletonPlates', 'frog');
+  assert.ok(count(await run(g, { ...defaultParams(g), species: 'frog' })) > 20);
+  assert.ok(tracedData('skeletonPlates', 'frog'));
+  missing('skeletonPlates', 'cobra');
+  assert.ok(count(await run(g, { ...defaultParams(g), species: 'mixed', count: 4 })) > 40);
+  for (const f of fs.readdirSync('core/skeletonPlates')) {
+    const kind = f.replace('.js', '');
+    const plate = await loadTraced('skeletonPlates', kind);
+    assert.deepEqual([...platePartsOf(kind)].sort(), Object.keys(plate.cut ?? plate.parts).sort(), kind);
+    assert.equal(hasWhole(kind), !!plate.whole, kind);
+  }
 });
 
 test('ingen kode laster motivene ved start med en vanlig import', () => {
