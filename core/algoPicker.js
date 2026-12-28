@@ -1,16 +1,18 @@
 // core/algoPicker.js
-// Velgeren for algoritmer i fire lag: område → gruppe → tegning → variant (core/variants.js). Hvert lag viser bare noen få valg.
+// Velgeren for algoritmer: område → gruppe → tegning → variant, for eksempel en art (core/variants.js).
+// Der det er mye å velge mellom, kommer det egne nivåer imellom: Natur → Planter → Trær → Trekroner → Løvtrær → Eik.
+// Der det er lite, faller nivåer bort. Hvert nivå viser bare noen få valg, alle med bilde.
 // Selve valget går fortsatt gjennom #generator-select (skjult), så resten av programmet er uendret.
 // Områder og grupper står i generators/catalog.js. Nye algoritmer dukker opp av seg selv.
 
-import { variantLists, variantCount } from './variants.js';
+import { variantLists, variantCount, variantGroups } from './variants.js';
 import { VARIANT_THUMBS } from './variantThumbs.js';
 import { THEMES, THEME_INFO, GROUPS, DESCRIPTIONS, groupOf } from '../generators/catalog.js';
 
 /** Små bokstaver uten aksenter, så «Moire» finner «Moiré» og «a» finner «å». */
 export const fold = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss');
 
-/** Områder med grupper og algoritmer i fast rekkefølge: [{ name, count, groups: [{ name, items: [meta] }] }]. */
+/** Områder med grupper og algoritmer i fast rekkefølge: [{ name, count, groups: [{ name, parent, items: [meta] }] }]. parent er samlegruppen, eller ''. */
 export function buildAreas(metas) {
   const order = new Map(GROUPS.flatMap(([, ids]) => ids).map((id, i) => [id, i]));
   const byGroup = new Map();
@@ -19,12 +21,67 @@ export function buildAreas(metas) {
     if (!byGroup.has(g)) byGroup.set(g, []);
     byGroup.get(g).push(m);
   }
-  const areas = THEMES.map(([name, groups]) => ({ name, groups: groups.filter((g) => byGroup.has(g)).map((g) => ({ name: g, items: byGroup.get(g) })) }));
+  const areas = THEMES.map(([name, entries]) => ({
+    name,
+    groups: entries
+      .flatMap((e) => (Array.isArray(e) ? e[1].map((g) => [g, e[0]]) : [[e, '']]))
+      .filter(([g]) => byGroup.has(g))
+      .map(([g, parent]) => ({ name: g, parent, items: byGroup.get(g) })),
+  }));
   // En gruppe som er glemt i THEMES, skal likevel kunne nås
-  const placed = new Set(THEMES.flatMap(([, g]) => g));
-  const rest = [...byGroup].filter(([g]) => !placed.has(g)).map(([name, items]) => ({ name, items }));
+  const placed = new Set(THEMES.flatMap(([, g]) => g.flat(2)));
+  const rest = [...byGroup].filter(([g]) => !placed.has(g)).map(([name, items]) => ({ name, parent: '', items }));
   if (rest.length) areas.push({ name: 'Annet', groups: rest });
   return areas.filter((a) => a.groups.length).map((a) => ({ ...a, count: a.groups.reduce((n, g) => n + g.items.length, 0) }));
+}
+
+/**
+ * Alle stedene i velgeren som et tre. En node er { kind, name, up, kids, metas } der kind er
+ *   'area' og 'group'  med grupper eller tegninger i kids
+ *   'drawing'          med meta, og kids når artene er delt i grupper (VARIANT_GROUPS)
+ *   'pick'             en gruppe med arter i en tegning, med variants
+ * En gruppe med bare én tegning er unødvendig å åpne, så tegningen står rett i nivået over.
+ */
+export function buildTree(metas) {
+  const node = (up, kind, name, more) => ({ kind, name, up, kids: [], ...more });
+  const drawing = (up, meta) => {
+    const d = node(up, 'drawing', meta.name, { meta, metas: [meta] });
+    const split = variantGroups(meta);
+    if (split) d.kids = split.groups.map((g) => node(d, 'pick', g.name, { meta, metas: [meta], variants: g.items }));
+    d.variants = split ? split.rest : variantLists(meta).flatMap((l) => l.items);
+    return d;
+  };
+  const fill = (up, g) => {
+    if (g.items.length === 1) return drawing(up, g.items[0]);
+    const n = node(up, 'group', g.name, { metas: g.items });
+    n.kids = g.items.map((m) => drawing(n, m));
+    return n;
+  };
+  return buildAreas(metas).map((a) => {
+    const area = node(null, 'area', a.name, { metas: a.groups.flatMap((g) => g.items) });
+    for (const parent of new Set(a.groups.map((g) => g.parent || g.name))) {
+      const own = a.groups.filter((g) => (g.parent || g.name) === parent);
+      if (!own[0].parent) area.kids.push(fill(area, own[0]));
+      else {
+        const n = node(area, 'group', parent, { metas: own.flatMap((g) => g.items) });
+        n.kids = own.map((g) => fill(n, g));
+        area.kids.push(n);
+      }
+    }
+    return area;
+  });
+}
+
+/** Alle nodene i treet, ovenfra og ned. */
+export const allNodes = (nodes) => nodes.flatMap((n) => [n, ...allNodes(n.kids)]);
+
+/** Nodene fra området og ned til denne. */
+export const nodePath = (n) => (n ? [...nodePath(n.up), n] : []);
+
+/** Stedet i treet der varianten til tegningen velges, eller tegningen selv når ingen variant er oppgitt. */
+export function nodeOf(tree, id, variantId = '') {
+  const d = allNodes(tree).find((n) => n.kind === 'drawing' && n.meta.id === id);
+  return d?.kids.find((k) => k.variants.some((v) => v.id === variantId)) || d || null;
 }
 
 /** Hvor en algoritme ligger: [område, gruppenavn], eller null. */
@@ -53,8 +110,8 @@ export function searchAlgos(metas, query, tr, named = new Set()) {
 }
 
 /**
- * Variantene (nivå fire) som passer til søket: [{ meta, v }]. Minst ett av ordene må stå i navnet på varianten,
- * de andre kan stå i navnet på tegningen («skjelett due»).
+ * Variantene (nivå fire) som passer til søket: [{ meta, v }]. Minst ett av ordene må stå i navnet på varianten
+ * eller gruppen den hører til («dinosaurer»), de andre kan stå i navnet på tegningen («skjelett due»).
  */
 export function searchVariants(metas, query, tr) {
   const words = fold(query).split(/\s+/).filter((w) => w.length > 1);
@@ -62,9 +119,10 @@ export function searchVariants(metas, query, tr) {
   const hits = [];
   for (const meta of metas) {
     const own = fold(`${meta.name} ${tr(meta.name)}`);
+    const kin = new Map((variantGroups(meta)?.groups || []).flatMap((g) => g.items.map((v) => [v, `${g.name} ${tr(g.name)}`])));
     for (const { items } of variantLists(meta))
       for (const v of items) {
-        const name = fold(`${v.name} ${tr(v.name)}`);
+        const name = fold(`${v.name} ${tr(v.name)} ${kin.get(v) || ''}`);
         if (words.some((w) => name.includes(w)) && words.every((w) => name.includes(w) || own.includes(w))) hits.push({ meta, v });
       }
   }
@@ -75,6 +133,12 @@ export function searchVariants(metas, query, tr) {
 export function splitName(name) {
   const m = /^(.+?)\s*\((.+)\)$/.exec(name);
   return m ? [m[1], m[2]] : [name, ''];
+}
+
+/** «Eik (Quercus): bred krone» → ['Eik', 'Quercus', 'bred krone'], så arten står for seg på kortet. */
+export function variantName(name) {
+  const m = /^([^(:]+?)\s*\(([^)]*)\)(?:[:,]\s+(.+))?$/.exec(name) || /^([^(:]+?)():\s+(.+)$/.exec(name);
+  return m ? [m[1], m[2], m[3] || ''] : [name, '', ''];
 }
 
 // Disse trenger egne kartdata og har ikke noe eksempelbilde, bare et enkelt symbol
@@ -128,8 +192,6 @@ const ns = 'http://www.w3.org/2000/svg';
   return box;
 }
 
-const ALL = '*'; // alle gruppene i et område under hverandre
-
 // Bildene av variantene ligger samlet i ett bilde per tegning (assets/variants), laget av tools/build-guide-images.mjs
 const sheets = new Map();
 function sheetUrl(id) {
@@ -168,14 +230,14 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   const up = document.getElementById('btn-algo-up');
   const search = document.getElementById('generator-search');
   const view = document.getElementById('algo-view');
-  const areas = buildAreas(metas);
+  const tree = buildTree(metas);
   const byId = new Map(metas.map((m) => [m.id, m]));
-  let area = null; // valgt område, eller null for oversikten
-  let group = ''; // valgt gruppe i området, ALL for alle, eller '' når gruppen ikke er valgt ennå
+  let at = null; // stedet i treet, eller null for oversikten
+  let all = false; // alle tegningene i området under hverandre
   const steps = document.getElementById('algo-steps');
   const path = document.getElementById('algo-path');
-  let drawing = null; // valgt tegning når den har varianter, ellers null
   let cameFrom = ''; // søket tegningen ble funnet med, så «Tilbake» går dit
+  let shown = false; // er innholdet laget?
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
   function card(meta, showGroup, note = '') {
@@ -194,7 +256,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     pick.addEventListener('click', () => {
       if (!n) return done(meta);
       const q = search.value.trim();
-      go(...placeOf(areas, meta.id), meta);
+      go(nodeOf(tree, meta.id));
       cameFrom = q;
     });
     const star = el('button', 'algo-star');
@@ -226,9 +288,9 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     b.dataset.variant = v.id;
     b.dataset.of = meta.id;
     if (meta.id === current() && v.id === chosen()) b.setAttribute('aria-current', 'true');
-    const [name, more] = splitName(tr(v.name));
+    const [name, ...more] = variantName(tr(v.name));
     b.append(variantThumb(meta.id, v.id), el('strong', '', name));
-    if (more) b.append(el('small', '', more));
+    for (const text of more) if (text) b.append(el('small', '', text));
     if (showDrawing) b.append(el('small', '', splitName(tr(meta.name))[0]));
     b.addEventListener('click', () => done(meta, v));
     return b;
@@ -250,65 +312,80 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     return s;
   }
 
-  /** En flis med tre små bilder, navn og en kort linje. Brukes for både områder og grupper. */
-  function tile({ name, info, samples, items, noI18n = '' }, open) {
+  /** Navnet på et sted, på valgt språk. */
+  const label = (n) => (n.kind === 'group' ? groupLabel(n.name, tr) : splitName(tr(n.name))[0]);
+  /** Det som kan velges i et sted, i få ord. */
+  const listed = (n) => (n.kids.length ? n.kids.map(label) : (n.variants || []).map((v) => variantName(tr(v.name))[0])).join(', ');
+
+  /** Tre små bilder som viser hva stedet inneholder: ett fra hvert sted under det, så lenge det rekker. */
+  function pictures(n) {
+    if (n.kind === 'pick') return n.variants.slice(0, 3).map((v) => variantThumb(n.meta.id, v.id));
+    const rows = n.kids.map((k) => k.metas);
+    const picks = [];
+    for (let i = 0; picks.length < 3 && rows.some((r) => r[i]); i++) picks.push(...rows.map((r) => r[i]).filter(Boolean));
+    return picks.slice(0, 3).map((m) => algoThumb(m.id));
+  }
+
+  /** Er det som er valgt nå, et sted her inne? */
+  const holdsCurrent = (n) => (n.kind === 'pick' ? n.meta.id === current() && n.variants.some((v) => v.id === chosen()) : n.metas.some((m) => m.id === current()));
+
+  /** En flis med tre små bilder, navn og en kort linje. Brukes for områder, grupper og grupper med arter. */
+  function tile(n, info = listed(n)) {
     const b = el('button', 'area-tile');
     b.type = 'button';
-    if (items.some((m) => m.id === current())) b.classList.add('current');
+    b.dataset[n.kind] = n.name;
+    if (holdsCurrent(n)) b.classList.add('current');
     const pics = el('span', 'area-pics');
-    pics.append(...samples.slice(0, 3).map((m) => algoThumb(m.id)));
-    b.append(pics, el('strong', noI18n, name), el('small', noI18n, info));
-    b.addEventListener('click', open);
+    const own = pictures(n);
+    pics.append(...own);
+    pics.dataset.count = own.length;
+    const noI18n = n.kind === 'area' ? '' : 'no-i18n';
+    b.append(pics, el('strong', noI18n, n.kind === 'area' ? n.name : label(n)), el('small', noI18n, info));
+    b.addEventListener('click', () => go(n));
     return b;
   }
 
-  function areaTile(a) {
-    const items = a.groups.flatMap((g) => g.items);
-    // Ett bilde fra hver av de første gruppene, fylt opp fra den første hvis området har få grupper
-    const samples = [...new Set([...a.groups.map((g) => g.items[0]), ...a.groups[0].items])];
-    const b = tile({ name: a.name, info: THEME_INFO[a.name] || '', samples, items }, () => go(a));
-    b.dataset.area = a.name;
-    return b;
+  function tiles(nodes) {
+    const box = el('div', 'area-grid');
+    box.append(...nodes.map((n) => tile(n, n.kind === 'area' ? THEME_INFO[n.name] || '' : undefined)));
+    return box;
   }
 
-  function groupTile(g) {
-    const info = g.items.map((m) => splitName(tr(m.name))[0]).join(', ');
-    const b = tile({ name: groupLabel(g.name, tr), info, samples: g.items, items: g.items, noI18n: 'no-i18n' }, () => go(area, g.name));
-    b.dataset.group = g.name;
-    return b;
-  }
-
-  /** Bytter lag: ingen argumenter er områdene, ett er gruppene, to er tegningene i en gruppe, tre er variantene av en tegning. */
-  function go(a = null, g = '', d = null) {
-    area = a;
-    group = g;
-    drawing = d;
+  /** Går til et sted i treet, eller til oversikten. */
+  function go(n = null, showAll = false) {
+    at = n;
+    all = showAll;
     cameFrom = '';
     search.value = '';
     render();
     title.focus({ preventScroll: true });
   }
 
-  /** Raden som viser de fire lagene: det som er valgt (kan byttes), der du er nå, og det som gjenstår. */
+  const KIND = { area: 'Område', group: 'Gruppe', drawing: 'Tegning', pick: 'Utvalg' };
+  /** Hva som velges i dette nivået. */
+  function nextKind() {
+    if (!at) return 'Område';
+    if (at.kind === 'pick' || (at.kind === 'drawing' && (all || !at.kids.length))) return 'Variant';
+    if (at.kind === 'drawing') return 'Utvalg';
+    return at.kids.some((k) => k.kind === 'group') && !all ? 'Gruppe' : 'Tegning';
+  }
+
+  /** Raden som viser veien hit. Hvert steg kan trykkes for å bytte, og det siste er der du er nå. */
   function showPath() {
-    const level = !area ? 0 : !group ? 1 : !drawing ? 2 : 3;
-    const chosen = [area && tr(area.name), group === ALL ? tr('Alle') : group && groupLabel(group, tr), drawing && splitName(tr(drawing.name))[0]];
-    const back = [() => go(), () => go(area), () => go(area, group)];
+    const steps = nodePath(at).map((n) => {
+      const step = el('button', 'algo-step');
+      step.type = 'button';
+      step.dataset.level = n.kind;
+      step.append(el('small', '', KIND[n.kind]), el('strong', 'no-i18n', label(n)), el('em', '', 'Bytt'));
+      step.addEventListener('click', () => go(n.up));
+      return step;
+    });
+    const now = el('span', 'algo-step now');
+    now.setAttribute('aria-current', 'step');
+    now.append(el('small', '', nextKind()), el('strong', '', 'Velg her'));
     path.replaceChildren(
-      ...['Område', 'Gruppe', 'Tegning', 'Variant'].map((name, i) => {
+      ...[...steps, now].map((step) => {
         const li = el('li');
-        const step = el(i < level ? 'button' : 'span', 'algo-step');
-        step.append(el('small', '', name));
-        if (i < level) {
-          step.type = 'button';
-          step.dataset.level = i;
-          step.append(el('strong', 'no-i18n', chosen[i]), el('em', '', 'Bytt'));
-          step.addEventListener('click', back[i]);
-        } else if (i === level) {
-          step.classList.add('now');
-          step.setAttribute('aria-current', 'step');
-          step.append(el('strong', '', 'Velg her'));
-        }
         li.append(step);
         return li;
       }),
@@ -348,9 +425,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
 
   function showHome() {
     showImage();
-    const tiles = el('div', 'area-grid');
-    tiles.append(...areas.map(areaTile));
-    view.append(tiles);
+    view.append(tiles(tree));
     const known = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
     const favs = known(favorites());
     const last = known(recent());
@@ -358,72 +433,99 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     if (last.length) view.append(section('Sist brukt', last));
   }
 
-  function showGroups() {
-    const tiles = el('div', 'area-grid');
-    tiles.append(...area.groups.map(groupTile));
-    view.append(tiles);
-    if (area.groups.length < 2) return;
-    const all = el('button', 'algo-all', 'Vis alle i området');
-    all.type = 'button';
-    all.addEventListener('click', () => go(area, ALL));
-    view.append(all);
+  function wideButton(text, open, hint = '') {
+    const b = el('button', 'algo-all', text);
+    b.type = 'button';
+    if (hint) b.title = tr(hint);
+    b.addEventListener('click', open);
+    return b;
   }
 
-  function showDrawings() {
-    for (const g of area.groups) if (group === ALL || g.name === group) view.append(section(groupLabel(g.name, tr), g.items, false, 'no-i18n'));
+  /** Grupper som fliser, og tegninger som kort. Står det begge deler i et nivå, kommer gruppene først. */
+  function showKids() {
+    const groups = at.kids.filter((k) => k.kind === 'group');
+    const single = at.kids.filter((k) => k.kind === 'drawing').map((k) => k.meta);
+    if (groups.length) view.append(tiles(groups));
+    if (single.length) view.append(section(groups.length ? tr('Tegninger') : label(at), single, false, 'no-i18n'));
+    if (groups.length > 1) view.append(wideButton(at.kind === 'area' ? 'Vis alle i området' : 'Vis alle i gruppen', () => go(at, true)));
+  }
+
+  /** Alle tegningene under et sted, gruppe for gruppe. */
+  function showAllKids() {
+    const loose = at.kids.filter((k) => k.kind === 'drawing').map((k) => k.meta);
+    for (const n of allNodes(at.kids).filter((k) => k.kind === 'group')) {
+      const own = n.kids.filter((k) => k.kind === 'drawing').map((k) => k.meta);
+      if (own.length) view.append(section(label(n), own, false, 'no-i18n'));
+    }
+    if (loose.length) view.append(section(tr('Tegninger'), loose, false, 'no-i18n'));
   }
 
   function showVariants() {
-    const as = el('button', 'algo-all', 'Åpne uten å velge');
-    as.type = 'button';
-    as.title = tr('Åpner tegningen med innstillingene den hadde sist');
-    as.addEventListener('click', () => done(drawing));
-    view.append(...variantLists(drawing).map((l) => variantSection(l.label, l.items.map((v) => variantCard(drawing, v)))), as);
+    const { meta } = at;
+    const cards = (list) => list.map((v) => variantCard(meta, v));
+    if (at.kind === 'pick') return view.append(variantSection(at.name, cards(at.variants)));
+    if (at.kids.length && !all) {
+      view.append(tiles(at.kids));
+      if (at.variants.length) view.append(variantSection('Flere sammen', cards(at.variants)));
+      view.append(wideButton('Vis alle i tegningen', () => go(at, true)));
+    } else if (at.kids.length) {
+      view.append(...at.kids.map((k) => variantSection(k.name, cards(k.variants))));
+      if (at.variants.length) view.append(variantSection('Flere sammen', cards(at.variants)));
+    } else view.append(...variantLists(meta).map((l) => variantSection(l.label, cards(l.items))));
+    view.append(' ', wideButton('Åpne uten å velge', () => done(meta), 'Åpner tegningen med innstillingene den hadde sist'));
   }
 
   function showSearch(q) {
     const hits = searchAlgos(metas, q, tr, findNamed(q));
     const variants = searchVariants(metas, q, tr);
-    search.classList.toggle('no-match', !hits.length && !variants.length);
+    const words = fold(q).split(/\s+/).filter((w) => w.length > 1);
+    const places = allNodes(tree).filter((n) => n.kind !== 'drawing' && words.length && words.every((w) => fold(`${n.name} ${tr(n.name)}`).includes(w)));
+    const none = !hits.length && !variants.length && !places.length;
+    search.classList.toggle('no-match', none);
+    if (places.length) {
+      const s = el('section', 'algo-section');
+      s.append(el('h3', '', 'Grupper'), tiles(places));
+      view.append(s);
+    }
     if (hits.length) view.append(section('Treff', hits, true));
     if (variants.length) view.append(variantSection('Varianter', variants.map(({ meta, v }) => variantCard(meta, v, true))));
-    if (!hits.length && !variants.length) view.append(el('p', 'muted', 'Ingen treff. Prøv et kortere ord, eller velg et område.'));
+    if (none) view.append(el('p', 'muted', 'Ingen treff. Prøv et kortere ord, eller velg et område.'));
   }
 
   function render() {
+    shown = true;
     const q = search.value.trim();
     view.innerHTML = '';
     search.classList.remove('no-match');
-    back.hidden = !area && !q;
-    up.hidden = starting && !area && !q; // aller første gang er det ingen tegning å gå tilbake til
-    up.title = tr(area || q ? 'Ett steg tilbake' : 'Tilbake til tegningen');
-    steps.hidden = !starting || !!area || !!q;
-    title.textContent = q || !area ? 'Hva vil du tegne?' : drawing ? 'Velg en variant' : group ? 'Velg en tegning' : 'Velg en gruppe';
+    back.hidden = !at && !q;
+    up.hidden = starting && !at && !q; // aller første gang er det ingen tegning å gå tilbake til
+    up.title = tr(at || q ? 'Ett steg tilbake' : 'Tilbake til tegningen');
+    steps.hidden = !starting || !!at || !!q;
+    title.textContent = q || !at ? 'Hva vil du tegne?' : { Gruppe: 'Velg en gruppe', Tegning: 'Velg en tegning', Utvalg: 'Velg et utvalg', Variant: 'Velg en variant' }[nextKind()];
     path.hidden = !!q || !steps.hidden;
     showPath();
     if (q) showSearch(q);
-    else if (drawing) showVariants();
-    else if (area && group) showDrawings();
-    else if (area) showGroups();
-    else showHome();
+    else if (!at) showHome();
+    else if (at.meta) showVariants();
+    else if (all) showAllKids();
+    else showKids();
     view.scrollTop = 0;
     view.parentElement.scrollTop = 0;
   }
 
   back.addEventListener('click', () => go());
-  // Ett steg tilbake: fra et søk dit søket startet, ellers ett lag opp, og fra områdene til tegningen
+  // Ett steg tilbake: fra et søk dit søket startet, ellers ett nivå opp, og fra områdene til tegningen
   up.addEventListener('click', () => {
     const q = cameFrom;
-    if (search.value.trim()) go(area, group, drawing);
-    else if (drawing) {
-      go(area, group);
+    if (search.value.trim()) go(at, all);
+    else if (all) go(at);
+    else if (at) {
+      go(at.up);
       if (q) {
         search.value = q;
         render();
       }
-    } else if (group) go(area);
-    else if (area) go();
-    else dialog.close();
+    } else dialog.close();
   });
   search.addEventListener('input', render);
   document.getElementById('btn-algo-close').addEventListener('click', () => dialog.close());
@@ -434,22 +536,29 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   return {
+    /** Etter bytte av språk: samme sted i menyen, med ny tekst. */
+    relabel() {
+      if (!shown) return;
+      const tops = [view.scrollTop, view.parentElement.scrollTop];
+      render();
+      [view.scrollTop, view.parentElement.scrollTop] = tops;
+    },
     /** Tegner velgeren på nytt når den er åpen, for eksempel når et bilde er lastet opp. */
     refresh() {
       if (dialog.open) render();
     },
-    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til variantene av den valgte tegningen, eller gruppen den ligger i. */
+    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til der det valgte ligger. */
     open({ withSearch = false, start = false, atCurrent = false } = {}) {
       starting = start;
-      [area, group] = (atCurrent && placeOf(areas, current())) || [null, ''];
-      const now = byId.get(current());
-      drawing = atCurrent && now && variantCount(now) ? now : null;
+      at = atCurrent ? nodeOf(tree, current(), chosen()) : null;
+      if (at && !variantCount(at.meta)) at = at.up; // ingen varianter å vise
+      all = false;
       cameFrom = '';
       search.value = '';
       render();
       dialog.showModal();
       view.scrollTop = 0;
-      if (drawing) view.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+      if (at) view.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
       // På berøringsskjerm dekker tastaturet bildene, så feltet får fokus bare når søk er valgt
       if (withSearch || (!start && !atCurrent && matchMedia('(pointer: fine)').matches)) search.focus();
       else title.focus({ preventScroll: true });

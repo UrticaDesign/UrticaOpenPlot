@@ -4,7 +4,11 @@
 //   'species'                         én innstilling
 //   [{ key, with: { … } }, …]         flere lister under hverandre; «with» settes samtidig
 //   'starts'                          utgangspunktene i «Kom i gang» (meta.starts)
-//   null                              ingen naturlige varianter: tegningen velges rett fra nivå tre
+//   null                              ingen naturlige varianter: tegningen velges rett fra gruppen
+// Slik legges en ny art til, med bilde i velgeren:
+//   1. valget og navnet i innstillingen i generators/<id>.js (norsk og latinsk navn, se core/latinNames.js)
+//   2. verdien i riktig gruppe i VARIANT_GROUPS, hvis tegningen står der
+//   3. node tools/build-guide-images.mjs variants missing
 // Nye algoritmer må stå her (tests/variants.test.js), og bildene lages med
 //   node tools/build-guide-images.mjs variants missing     (alle som mangler bilde)
 //   node tools/build-guide-images.mjs variants only=id     (når tegningen har endret seg)
@@ -43,6 +47,63 @@ export const VARIANTS = {
   textFrame: 'template', poster: 'layout', wordPattern: 'pattern', calendar: 'layout', morseCode: null, audioWave: 'audioMode', penTest: 'testType', jigsaw: 'kind', vectorImport: null,
 };
 
+/**
+ * Et nivå mellom tegningen og arten, for tegninger med mange arter: { id: [[navn, [verdier]], …] }.
+ * Hver verdi av innstillingen må stå i én gruppe. Unntaket er blandingene i MIXED, som vises for seg.
+ * Rekkefølgen her er rekkefølgen i velgeren. Nye arter må inn her, ellers sier tests/variants.test.js fra.
+ */
+export const VARIANT_GROUPS = {
+  treeCrown: [
+    ['Løvtrær', ['oak', 'beech', 'birch', 'ash', 'elm', 'lime', 'maple', 'aspen', 'rowan', 'poplar', 'weepingWillow']],
+    ['Bartrær', ['spruce', 'weepingSpruce', 'pine', 'larch']],
+  ],
+  wood: [
+    ['Løvtrær', ['oak', 'birch', 'ash', 'beech', 'elm', 'alder', 'maple', 'lime', 'aspen', 'rowan', 'willow', 'cherry', 'hazel']],
+    ['Bartrær', ['pine', 'spruce', 'juniper', 'yew']],
+    ['Tre med eget mønster', ['curlyBirch', 'flameBirch']],
+  ],
+  cones: [
+    ['Furu', ['pine', 'corsican', 'lodgepole']],
+    ['Gran og edelgran', ['spruce', 'sitka', 'douglas', 'noblefir', 'hemlock']],
+    ['Lerk og seder', ['larch', 'japlarch', 'cedar']],
+  ],
+  leafVeins: [
+    ['Hele og tannede blader', ['birch', 'beech', 'hazel', 'alder', 'lime', 'willow', 'aspen', 'elm']],
+    ['Blader med fliker', ['oak', 'maple', 'ginkgo', 'monstera']],
+    ['Blader delt i småblader', ['rowan', 'ash', 'chestnut']],
+    ['Blader fra urter og vann', ['waterlily', 'lily']],
+  ],
+  shells: [
+    ['Muslinger', ['scallop', 'cockle', 'mussel', 'oyster', 'cyprine', 'razor']],
+    ['Snegler', ['limpet', 'whelk', 'periwinkle', 'dogwhelk', 'tower', 'wentletrap', 'pelican', 'topshell', 'snail']],
+    ['Blekkspruter', ['nautilus']],
+  ],
+  seaUrchins: [
+    ['Kråkeboller', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
+    ['Sjøstjerner og fjærstjerner', ['asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'stars']],
+    ['Fossiler', ['tylocidaris', 'micraster', 'echinocorys', 'encrinus', 'pentacrinites', 'fossils']],
+  ],
+  skeletons: [
+    ['Dinosaurer og urtidsdyr', ['trex', 'triceratops', 'stegosaurus', 'diplodocus', 'archaeopteryx', 'ichthyosaur']],
+    ['Fugler', ['pigeon', 'capercaillie']],
+    ['Fisk', ['cod', 'herring']],
+    ['Pattedyr', ['cat', 'lynx']],
+    ['Krypdyr og frosker', ['adder', 'frog']],
+  ],
+  feathers: [
+    ['Skogsfugler', ['jay', 'magpie', 'woodpigeon', 'woodpecker', 'greenwoodpecker', 'goldfinch', 'pheasant']],
+    ['Ugler og rovfugler', ['tawnyowl', 'eagleowl', 'buzzard']],
+    ['Ender, påfugl og struts', ['mallard', 'down', 'peacock', 'ostrich']],
+    ['Dinosaurer med fjær', ['microraptor', 'caudipteryx']],
+  ],
+  wings: [
+    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor']],
+    ['Øyenstikkere', ['bluehawker', 'fourspot', 'demoiselle', 'banded', 'bluet']],
+  ],
+};
+/** «Ulike arter på samme ark» hører ikke til noen gruppe. */
+export const MIXED = new Set(['mixed']);
+
 const cache = new Map();
 
 /** Listene med valg i en tegning: [{ label, items: [{ id, name, key, value, with } | { id, name, start }] }]. Tom når den ikke har noen. */
@@ -58,6 +119,17 @@ export function variantLists(meta) {
     });
   cache.set(meta.id, lists);
   return lists;
+}
+
+/** Gruppene med arter i en tegning: { groups: [{ name, items }], rest: [variant] }, eller null når alle artene vises rett under tegningen. */
+export function variantGroups(meta) {
+  const spec = VARIANT_GROUPS[meta.id];
+  if (!spec) return null;
+  const all = variantLists(meta).flatMap((l) => l.items);
+  const groups = spec.map(([name, values]) => ({ name, items: values.map((x) => all.find((v) => v.value === x)).filter(Boolean) })).filter((g) => g.items.length);
+  const placed = new Set(groups.flatMap((g) => g.items));
+  // En art som er glemt i VARIANT_GROUPS, skal likevel kunne velges
+  return { groups, rest: all.filter((v) => !placed.has(v)) };
 }
 
 export const variantCount = (meta) => variantLists(meta).reduce((n, l) => n + l.items.length, 0);
