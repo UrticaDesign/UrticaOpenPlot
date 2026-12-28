@@ -9480,4 +9480,5 @@ export const DA = [
 "Tegn omrids omkring små, mørke felter",
 "kornet tryk eller tegning med toner",
 "Billedet er kornet, så kornene jævnes ud til toner, før det tegnes.",
+"Tag små prikker med i lyse flader",
 ];

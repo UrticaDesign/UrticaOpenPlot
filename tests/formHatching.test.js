@@ -74,3 +74,46 @@ test('Formfølgende skravering: omrisset henger sammen rundt motivet', () => {
   assert.ok(longest({ outline: true }) > 350);
   assert.ok(longest({ outline: false }) < 100);
 });
+
+/** En lys plate med store, mørke felt på rekke, små prikker, og fine graveringslinjer på skrå. */
+function engraved() {
+  const data = new Uint8ClampedArray(W * H * 4).fill(255);
+  const set = (x, y, v) => data.fill(v, (y * W + x) * 4, (y * W + x) * 4 + 3);
+  for (let y = 60; y < H - 60; y++)
+    for (let x = 60; x < W - 60; x++) {
+      let v = 232;
+      // Øverst: linjer i 30 graders vinkel, 5 piksler mellom dem
+      if (y < 280) v = (((x * 0.5 + y * 0.866) % 5) + 5) % 5 < 2 ? 90 : 225;
+      else if ([110, 170, 230, 290].some((c) => Math.hypot(x - c, y - 340) < 9)) v = 40;
+      else if (y > 400 && (x - 70) % 28 < 3 && (y - 410) % 28 < 3) v = 40;
+      set(x, y, v);
+    }
+  return { id: 'engraved', data, width: W, height: H };
+}
+
+test('Formfølgende skravering: mørke felt, prikker og graveringslinjer i et stikk', async () => {
+  const { formDetails, hatchSpot } = await import('../core/formDetails.js');
+  const img = engraved();
+  const k = 0.2; // mm per piksel
+  const dark = (x, y) => 1 - img.data[(Math.min(H - 1, Math.floor(y / k)) * W + Math.min(W - 1, Math.floor(x / k))) * 4] / 255;
+  const d = formDetails({ x: 0, y: 0, w: W * k, h: H * k }, dark);
+  assert.equal(d.spots.length, 4);
+  assert.ok(d.dots.length > 60, `${d.dots.length} prikker`);
+  // Feltene er borte i mørkheten som gir retning til linjene rundt
+  assert.ok(d.dark(110 * k, 340 * k) < 0.2);
+  // Linjene går langs x * 0,5 + y * 0,866 = konstant, altså -30 grader
+  const [c, s, w] = d.drawn(200 * k, 170 * k);
+  const deg = (Math.atan2(s, c) / 2) * (180 / Math.PI);
+  assert.ok(w > 0.6 && Math.abs(deg + 30) < 4, `${deg.toFixed(1)} grader, vekt ${w.toFixed(2)}`);
+  // Strøkene i et felt begynner og slutter i omrisset
+  const ring = Array.from({ length: 60 }, (_, i) => [Math.cos((i * Math.PI) / 30) * 3, Math.sin((i * Math.PI) / 30) * 3]);
+  const inside = hatchSpot(ring, 0.5, 0.5);
+  assert.ok(inside.length >= 10);
+  for (const l of inside) for (const [x, y] of l) assert.ok(Math.abs(Math.hypot(x, y) - 3) < 0.03);
+});
+
+test('Formfølgende skravering: ingen ring rundt et lyst, prikkete felt inne i motivet', () => {
+  const longest = Math.max(...draw(engraved()).lines.map(len));
+  const count = draw(engraved()).lines.filter((l) => len(l) > 100).length;
+  assert.ok(longest > 300 && count <= 2, `${count} lange omriss`);
+});

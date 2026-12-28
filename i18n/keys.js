@@ -9481,4 +9481,5 @@ export const KEYS = [
 "Tegn omriss rundt små, mørke felt",
 "kornete trykk eller tegning med toner",
 "Bildet er kornet, så kornet jevnes ut til toner før det tegnes.",
+"Ta med små prikker i lyse flater",
 ];

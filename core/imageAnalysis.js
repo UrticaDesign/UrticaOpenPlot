@@ -478,6 +478,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
     case 'greedyLines':
       p.toneLevels = clamp(toneLevels + (st.highKey ? 1 : 0), 2, 8);
       if (id !== 'greedyLines') p.hatchSpacingMaxMm = round(2.6 * fine, 0.1);
+      if (id === 'flowHatching') p.hatchSpacingMaxMm = round(1.8 * fine, 0.1);
       if (id === 'scribbleSketch') {
         // Små kruseduller, så smale former og mørke flekker blir med
         p.toneLevels = 7;

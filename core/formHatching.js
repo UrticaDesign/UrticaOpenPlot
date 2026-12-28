@@ -6,9 +6,14 @@ import { gaussianBlur } from './imageFilters.js';
 import { SpatialHash } from './spatialHash.js';
 import { isolines } from './marchingSquares.js';
 import { handStroke } from './hatching.js';
+import { hatchSpot } from './formDetails.js';
+import { shapeTester } from './shapes.js';
 import { chaikin, length, simplify } from './polyline.js';
 
 const STEP = 0.4;
+
+/** Linjeavstand som gir riktig tone: dobbelt så mørkt betyr dobbelt så mange linjer. */
+const spacingFor = (t, minS, maxS) => 1 / (1 / maxS + (1 / minS - 1 / maxS) * Math.max(0, Math.min(1, t)));
 
 
 /**
@@ -104,7 +109,7 @@ function layer(b, tone, dirAt, o, rng, progress) {
  * Roligere utgave av feltet: retningen i hvert punkt støtter seg på de tydelige formene rundt, så korn og prikker i
  * et trykk ikke får strøkene til å slingre. Tonen er jevnet ut til de kryssende strøkene, som skal ligge i samlede flater.
  */
-function calmField(field, reachMm) {
+function calmField(field, reachMm, drawn) {
   const { cols: W, rows: H, cellMm, x0, y0, data } = field.grid;
   const c = new Float32Array(W * H);
   const s = new Float32Array(W * H);
@@ -120,6 +125,16 @@ function calmField(field, reachMm) {
   for (let i = 0; i < W * H; i++) {
     c[i] = cn[i] + 1.2 * cw[i];
     s[i] = sn[i] + 1.2 * sw[i];
+    if (!drawn) continue;
+    // I et stikk viser strekene selv hvilken vei formen går
+    const [dc, ds, w] = drawn(x0 + ((i % W) + 0.5) * cellMm, y0 + (Math.floor(i / W) + 0.5) * cellMm);
+    const l = Math.max(1, Math.hypot(c[i], s[i]));
+    c[i] = (c[i] / l) * (1 - w) + dc * w;
+    s[i] = (s[i] / l) * (1 - w) + ds * w;
+  }
+  if (drawn) {
+    c.set(gaussianBlur(c, W, H, 0.7 / cellMm));
+    s.set(gaussianBlur(s, W, H, 0.7 / cellMm));
   }
   const soft = gaussianBlur(data, W, H, 0.9 / cellMm);
   const at = (a, x, y) => {
@@ -132,8 +147,7 @@ function calmField(field, reachMm) {
     const k = j * W + i;
     return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + W] * (1 - u) + a[k + W + 1] * u) * v;
   };
-  const near = gaussianBlur(data, W, H, 2.2 / cellMm);
-  return { near, dir: (x, y) => [at(c, x, y), at(s, x, y)], tone: (x, y) => at(soft, x, y) };
+  return { soft, dir: (x, y) => [at(c, x, y), at(s, x, y)], tone: (x, y) => at(soft, x, y) };
 }
 
 /** Deler lange linjer i strøk med et lite løft imellom. Det siste strøket blir aldri en kort stump. */
@@ -155,7 +169,7 @@ function lifts(pl, minMm, maxMm, rng) {
  * Finner motivet: alt som ikke er lys bakgrunn. Bakgrunnen er det lyse som når bildekanten, så lyse felt inne i
  * motivet hører til motivet. Flekker i papiret er små og ligger alene, og blir ikke med.
  */
-function motif(grid, level, minAreaMm2) {
+function motif(grid, level, minAreaMm2, soft) {
   const { cols: W, rows: H, data, cellMm } = grid;
   const outside = new Uint8Array(W * H);
   const flood = (start, free, mark) => {
@@ -191,13 +205,13 @@ function motif(grid, level, minAreaMm2) {
     if (hole.length * cellMm * cellMm < 40) continue;
     let sharp = 0;
     let n = 0;
-    const far = Math.max(1, Math.round(0.8 / cellMm));
+    const far = Math.max(1, Math.round(1.2 / cellMm));
     for (const j of hole)
       for (const step of [1, -1, W, -W]) {
         const k = j + step;
         const q = j + step * far;
         if (k < 0 || q < 0 || k >= W * H || q >= W * H || data[k] < level) continue;
-        sharp += data[q];
+        sharp += soft[q];
         n++;
       }
     if (n && sharp / n > level + 0.14) hole.forEach(out);
@@ -229,34 +243,6 @@ function rimLevel(grid, floor) {
   ring.sort((p, q) => p - q);
   const paper = ring[Math.floor(ring.length * 0.85)];
   return Math.min(floor, Math.max(floor * 0.45, paper * 1.4 + 0.02));
-}
-
-/** Små, mørke felt som skiller seg tydelig fra det rundt (øyne, flekker, sugekopper), som lukkede omriss. */
-function spots(grid, near) {
-  const lines = [];
-  for (const l of isolines({ ...grid, data: grid.data.map((v, i) => v - near[i]) }, 0.1)) {
-    const [p, q] = [l[0], l[l.length - 1]];
-    if (l.length < 6 || Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.5) continue;
-    let area = 0;
-    let cx = 0;
-    let cy = 0;
-    for (const pt of l) {
-      cx += pt[0] / l.length;
-      cy += pt[1] / l.length;
-    }
-    const at = Math.min(grid.rows - 1, Math.max(0, Math.floor((cy - grid.y0) / grid.cellMm))) * grid.cols + Math.min(grid.cols - 1, Math.max(0, Math.floor((cx - grid.x0) / grid.cellMm)));
-    // Bare felt som er mørke i seg selv: korn og prikker i lyse flater får ikke ring rundt seg
-    if (grid.data[at] < 0.45 || grid.data[at] - near[at] < 0.21) continue;
-    for (let i = 0; i < l.length; i++) {
-      const [x0, y0] = l[i];
-      const [x1, y1] = l[(i + 1) % l.length];
-      area += (x0 * y1 - x1 * y0) / 2;
-    }
-    const round = (4 * Math.PI * Math.abs(area)) / length(l) ** 2;
-    if (Math.abs(area) < 2.4 || Math.abs(area) > 60 || round < 0.55) continue;
-    lines.push(chaikin(simplify(l, 0.08), 2));
-  }
-  return lines;
 }
 
 /** Omrisset som hinder og mål: strøk skal ikke ligge oppå det, men gjerne ende i det. */
@@ -296,21 +282,27 @@ function rimOf(lines) {
 /**
  * @param b      tegneområdet i mm
  * @param field  fra core/formField.js
- * @param o      parametrene i generators/flowHatching.js, med minDarkness
+ * @param o      parametrene i generators/flowHatching.js, med minDarkness, og gjerne details fra core/formDetails.js
  */
 export function formHatching(b, field, o, rng, noise, progress) {
   const base = (o.primaryAngleDeg * Math.PI) / 180;
   const follow = o.followImageContours;
   const floor = o.minDarkness;
   const { grid } = field;
+  const details = o.details;
+  const calm = calmField(field, 3 * (o.formSmoothMm || 1.6) ** 0.5, details?.drawn);
   const edgeTone = rimLevel(grid, floor);
-  const { filled, speck } = motif(grid, edgeTone, 8);
-  const isSpeck = (x, y) => {
+  const { filled, speck, outside } = motif(grid, edgeTone, 8, calm.soft);
+  const marked = (mask, x, y) => {
     const i = Math.floor((x - grid.x0) / grid.cellMm);
     const j = Math.floor((y - grid.y0) / grid.cellMm);
-    return i >= 0 && j >= 0 && i < grid.cols && j < grid.rows && speck[j * grid.cols + i] === 1;
+    return i >= 0 && j >= 0 && i < grid.cols && j < grid.rows && mask[j * grid.cols + i] === 1;
   };
-  const calm = calmField(field, 3 * (o.formSmoothMm || 1.6) ** 0.5);
+  // Mørke felt tegnes for seg, så linjene rundt stopper i omrisset deres
+  const spots = (details?.spots || []).filter((p) => !marked(outside, p.x, p.y));
+  const spotHash = new SpatialHash(4);
+  for (const p of spots) spotHash.insert(p.x, p.y, shapeTester([p.line]));
+  const inSpot = (x, y) => spots.length > 0 && spotHash.forEachNear(x, y, 6, (e) => e.item(x, y));
   const dirAt = (x, y) => {
     const [c, s2] = calm.dir(x, y);
     const sure = Math.min(1, Math.hypot(c, s2) * 1.5);
@@ -321,7 +313,7 @@ export function formHatching(b, field, o, rng, noise, progress) {
   };
   const above = (from, toneAt = field.tone) => (x, y) => {
     const d = toneAt(x, y);
-    return d <= from || isSpeck(x, y) ? 0 : (d - from) / (1 - from);
+    return d <= from || marked(speck, x, y) || inSpot(x, y) ? 0 : (d - from) / (1 - from);
   };
 
   const rims = [];
@@ -341,7 +333,7 @@ export function formHatching(b, field, o, rng, noise, progress) {
       }
     }
   }
-  if (o.outlineSpots) rims.push(...spots(grid, calm.near));
+  rims.push(...spots.map((p) => p.line));
   const rim = rims.length ? rimOf(rims) : null;
 
   const minS = o.hatchSpacingMinMm;
@@ -361,5 +353,15 @@ export function formHatching(b, field, o, rng, noise, progress) {
       const h = handStroke(s, { ...hand, angleJitterDeg: hand.angleJitterDeg * k, curvatureAmount: hand.curvatureAmount * k }, rng, noise);
       out.push(rim ? rim.reach(h) : h);
     }
+  for (const p of spots) {
+    const angle = dirAt(p.x, p.y) + 0.6;
+    const s = Math.max(0.35, spacingFor(p.tone, minS, common.maxS) * 0.8);
+    for (const l of hatchSpot(p.line, angle, s)) out.push(l);
+  }
+  for (const d of details?.dots || []) {
+    if (marked(outside, d.x, d.y) || marked(speck, d.x, d.y)) continue;
+    const [ux, uy] = [(Math.cos(d.angle) * d.len) / 2, (Math.sin(d.angle) * d.len) / 2];
+    out.push([[d.x - ux, d.y - uy], [d.x + ux, d.y + uy]]);
+  }
   return out.concat(rims);
 }

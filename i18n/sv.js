@@ -9480,4 +9480,5 @@ export const SV = [
 "Rita kontur runt små, mörka fält",
 "kornigt tryck eller teckning med toner",
 "Bilden är kornig, så kornen jämnas ut till toner innan den ritas.",
+"Ta med små prickar i ljusa ytor",
 ];

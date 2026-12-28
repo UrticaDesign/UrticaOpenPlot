@@ -9480,4 +9480,5 @@ export const DE = [
 "Umriss um kleine, dunkle Felder zeichnen",
 "körniger Druck oder Zeichnung mit Tonwerten",
 "Das Bild ist körnig, deshalb wird das Korn vor dem Zeichnen zu Tonwerten geglättet.",
+"Kleine Punkte in hellen Flächen mitnehmen",
 ];
