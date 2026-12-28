@@ -112,7 +112,7 @@ import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
 import { lonLatToPixel, haversineM, makeMapView } from './core/geoProjection.js';
 import { fitObject, mainObject, objectAt } from './core/mapZoom.js';
 import { designProblem } from './core/designCheck.js';
-import { createDemoAudio } from './core/audioSampler.js';
+import { createDemoAudio, needsAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { createSpeech } from './core/speech.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
@@ -271,7 +271,7 @@ const enabledStack = () => state.stack.filter((e) => e.enabled !== false);
 function stackUsesAudio() {
   // Også når forstyrrelsen «Lyd» er valgt under Streker
   const fxAudio = [1, 2, 3].some((k) => state.globals[`fx${k}Type`] === 'audio');
-  return fxAudio || currentGenerator().meta.usesAudio || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesAudio);
+  return fxAudio || needsAudio(currentGenerator().meta, currentParams()) || enabledStack().some((e) => needsAudio(getGenerator(e.generatorId).meta, e.params));
 }
 
 /** Innstillingene til seismografene som tegner en egen dato. */
@@ -696,8 +696,8 @@ async function recompute() {
   await matchDemoImage();
   const needsMap = stackUsesMap();
   if (needsMap) await ensureMapData();
-  const needsAudio = stackUsesAudio();
-  if (needsAudio && !currentAudio) {
+  const withAudio = stackUsesAudio();
+  if (withAudio && !currentAudio) {
     setAudio(createDemoAudio());
     settleHistory('audio');
   }
@@ -715,7 +715,7 @@ async function recompute() {
     globals: { ...state.globals, uiLang: getLang() },
     image: needsImage && currentImage ? effectiveImage() : null,
     mapData: needsMap ? mapData : null,
-    audioData: needsAudio ? currentAudio : null,
+    audioData: withAudio ? currentAudio : null,
     seismicData: seismicInput(),
     modelData: stackUsesModel() ? currentModel : null,
     vectorData: stackUsesVector() ? currentVector : null,
@@ -1167,15 +1167,28 @@ function setAudio(a) {
 }
 
 async function handleAudioFile(file) {
-  if (!file) return;
+  if (!file) return false;
   const status = document.getElementById('audio-status');
   status.textContent = 'Leser lydfilen …';
   try {
     setAudio(await loadAudioFile(file));
     scheduleRecompute();
+    return true;
   } catch (err) {
     status.textContent = err.message;
+    return false;
   }
+}
+
+/** «Morsekode» fra lyd: hva som ble lest, står ved lydfilen. */
+function showSoundRead() {
+  const read = (result?.layers || []).find((l) => l.soundRead)?.soundRead;
+  if (!read) return;
+  document.getElementById('audio-status').textContent = {
+    code: `Lest av lyden: ${read.text}`,
+    rhythm: 'Lyden er tegnet som en rytme, for det ble ikke funnet morsepip i den.',
+    none: 'Lyden er for svak til å leses. Prøv et annet utsnitt eller en annen fil.',
+  }[read.kind];
 }
 
 async function toggleRecording() {
@@ -2365,7 +2378,7 @@ function buildControl(def, getValue, onChange) {
       onChange(input.value);
     });
     wrap.append(title, input);
-    if (def.speech) wrap.append(speechButton(input, (txt) => onChange(txt)));
+    if (def.speech) wrap.append(speechButton(input, (txt) => onChange(txt), def.soundFile));
     if (def.drafts) wrap.append(draftTools(input, (txt) => onChange(txt)));
     wrap._set = (v) => (input.value = String(v ?? ''));
   } else if (def.type === 'checkbox') {
@@ -3610,6 +3623,7 @@ function buildGeneratorPanel() {
   const userSet = keySet(state.userSet, id);
   for (const def of gen.meta.params) {
     if (gen.meta.sharedFill && gen.meta.sharedFill.before === def.key) root.append(...buildSharedFill(gen.meta.sharedFill));
+    if (gen.meta.sharedHand && def === PLACEMENT_PARAMS[0]) root.append(...buildSharedHand());
     if (def.hidden) continue;
     const ctrl = buildControl(def, () => params[def.key], (v) => {
       const filled = ownFillOn(id, params);
@@ -3638,6 +3652,11 @@ function buildGeneratorPanel() {
         ownShadeChanged(def.key, v);
         refreshGenRelevance();
         if (def.type === 'select') paintAlgoPlace();
+        // Lyden er et valg i noen verktøy: da kommer og går lydpanelet
+        if (typeof gen.meta.usesAudio === 'function') {
+          syncActiveLayer();
+          updateImagePanelVisibility();
+        }
       }
       scheduleRecompute();
     });
@@ -3757,12 +3776,12 @@ function updatePaintKey() {
 }
 
 /** Skjuler innstillinger som ikke gjelder for det som er valgt. Antall lag (globalt) tas med. */
-// Fyllvalgene i knutens panel: samme innstillinger som i «Fyll og skravering», vist to steder
+// Felles innstillinger som også vises i algoritmens panel: fyllet i knuten og hånden det tegnes med
 const sharedFillControls = new Map();
 let sharedFillQueued = false;
 /** En felles innstilling er endret: er den også vist i algoritmens panel, følger den med. */
 function syncSharedFill(key) {
-  if (!sharedFillControls.size || !SHARED_FILL_KEYS.includes(key)) return;
+  if (!sharedFillControls.has(key) && !(sharedFillControls.size && SHARED_FILL_KEYS.includes(key))) return;
   sharedFillControls.get(key)?._set(state.globals[key]);
   sharedFillControls.get('knotFillArea')?._set(knotAreaOf(state.globals));
   if (sharedFillQueued) return;
@@ -3790,6 +3809,21 @@ function buildSharedFill(shared) {
     out.push(ctrl);
   }
   out.push(moreFillButton({ key: 'knotFillMore', basic: true, showIf: shared.showIf }));
+  return out;
+}
+
+/** «Håndtegnet» rett i algoritmens panel: de samme valgene som under «Håndtegnet uttrykk». */
+const SHARED_HAND = GLOBAL_SECTIONS.flatMap((s) => s.params).filter((d) => ['handStyle', 'handAmountPct', 'handVariant'].includes(d.key));
+function buildSharedHand() {
+  const out = [buildControl({ type: 'heading', fold: true, label: 'Håndtegnet' })];
+  for (const def of SHARED_HAND) {
+    const ctrl = buildControl({ ...def, basic: true, showIf: () => isRelevant(def, state.globals) }, () => state.globals[def.key], (v) => {
+      onGlobalChange(def.key, v);
+      setGlobal(def.key, v);
+    });
+    sharedFillControls.set(def.key, ctrl);
+    out.push(ctrl);
+  }
   return out;
 }
 
@@ -6164,6 +6198,7 @@ function updateLegend() {
   buildPenColorRows();
   updateColorAdvice();
   updatePaintKey();
+  showSoundRead();
   updateThreadBox();
   updateCoalBox();
   updateWoodBox();
@@ -6872,7 +6907,7 @@ function setupForField(preset) {
     const own = defaultParams(gen);
     const params = { ...own, ...safeColors(upgradeParams(gen, e.params), own) };
     const u = gen.meta.usesImage;
-    if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
+    if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || needsAudio(gen.meta, params) || gen.meta.usesModel || gen.meta.usesVector) {
       throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
     }
     return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), ...layerLook(e) };
@@ -11462,8 +11497,8 @@ function applyLanguage(lang) {
 
 init();
 
-/** «🎤 Snakk inn» under et tekstfelt. Selve inntalingen, og hva som skjer på iPad, står i core/speech.js. */
-function speechButton(input, onText) {
+/** «🎤 Snakk inn» under et tekstfelt, og «🎵 Last inn lydfil» i verktøy som kan tegne lyd. Selve inntalingen, og hva som skjer på iPad, står i core/speech.js. */
+function speechButton(input, onText, soundFile = null) {
   const box = document.createElement('div');
   box.className = 'speech-row';
   const btn = document.createElement('button');
@@ -11487,6 +11522,39 @@ function speechButton(input, onText) {
   const privacy = document.createElement('div');
   privacy.className = 'speech-note';
   privacy.textContent = 'Personvern: talegjenkjenningen sender lyden til nettleserens leverandør (Google, Microsoft eller Apple). Ingen lyd lagres i appen.';
-  box.append(btn, note, privacy);
+  box.append(btn, note, ...(soundFile ? [soundFileButton(soundFile)] : []), privacy);
+  return box;
+}
+
+/** «🎵 Last inn lydfil» ved et tekstfelt: velger en fil og går over til å tegne den. `values`: innstillingene som gjør det. */
+function soundFileButton(values) {
+  const box = document.createElement('div');
+  box.className = 'speech-row';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'speech-btn sound-file-btn';
+  btn.textContent = '🎵 Last inn lydfil';
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = document.getElementById('audio-input').accept;
+  input.hidden = true;
+  const note = document.createElement('div');
+  note.className = 'speech-note';
+  note.setAttribute('role', 'status');
+  btn.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const [file, id] = [input.files[0], state.generatorId];
+    input.value = '';
+    if (!file) return;
+    note.textContent = 'Leser lydfilen …';
+    const ok = await handleAudioFile(file);
+    note.textContent = ok ? '' : document.getElementById('audio-status').textContent;
+    if (!ok || state.generatorId !== id) return;
+    Object.assign(currentParams(), values);
+    buildGeneratorPanel();
+    updateImagePanelVisibility();
+    scheduleRecompute();
+  });
+  box.append(btn, input, note);
   return box;
 }

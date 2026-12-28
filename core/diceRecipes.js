@@ -285,7 +285,10 @@ export const DICE_RECIPES = {
     { style: 'snakes', cellMm: [13, 17], patternMm: [1.8, 2.6], pens: of(1, 2) },
     { style: 'pipes', cellMm: [13, 18] },
     { style: 'ropes', cellMm: [13, 17], patternMm: [1.8, 2.6] },
-    { style: 'tracks', cellMm: [14, 20] },
+    { style: 'tracks', cellMm: [14, 20], lineCount: [3, 6] },
+    { style: 'noodles', cellMm: [14, 20], thicknessPct: [66, 78], lineCount: [5, 9], insideGapMm: [1, 1.8], pens: of(1, 2) },
+    { style: 'noodles', cellMm: [13, 18], lineCount: [4, 7], edgeNoisePct: [50, 90], noiseLengthMm: [14, 26] },
+    { style: 'noodles', cellMm: [16, 22], thicknessPct: [66, 78], lineCount: [6, 9], lineNoisePct: [50, 90], lineRandomPct: [30, 60] },
   ] },
   celticKnot: { base: { layerMode: 'single' }, sets: [
     { style: of('panel', 'quatrefoil', 'plait'), cols: of(6, 7, 8) },
@@ -782,7 +785,7 @@ export const DICE_RECIPES = {
   morseCode: { base: { autoSize: true, repeat: true, centerX: 0.5, centerY: 0.5 }, sets: [
     { layout: 'spiral', markStyle: 'filled', rowSpacing: [2.4, 3], unitMm: [1.8, 2.4], fillSpacingMm: 0.5, autoSize: false },
     { layout: 'rings', markStyle: of('outline', 'filled'), rowSpacing: [2.4, 3], unitMm: [2, 2.6], fillSpacingMm: 0.5, autoSize: false },
-    { layout: 'rows', markStyle: 'filled', rowSpacing: [2.8, 3.4], fillSpacingMm: 0.5 },
+    { layout: 'rows', markStyle: 'filled', rowSpacing: [2.8, 3.4], fillSpacingMm: 0.5, markGap: of(1, 1, 1.5) },
   ] },
   audioWave: { base: { bandCount: 1, centerX: 0.5, centerY: 0.5 }, sets: [
     { audioMode: 'waveform', waveformStyle: 'bars', rows: of(3, 4, 5), barCount: [90, 120], barWidthMm: 0 },
@@ -1099,9 +1102,11 @@ export const DICE_RECIPES = {
     { when: { source: 'drawn' }, pattern: 'nonpareil', dropMm: [15, 20], combMm: [10, 14], handPct: [20, 40] },
     { when: { source: 'drawn' }, pattern: of('gelgit', 'arches'), dropMm: [18, 24], combMm: [14, 20], handPct: [20, 40] },
     { when: { source: 'drawn' }, pattern: 'stone', dropMm: [22, 30], strokes: 2, colors: of(2, 3) },
+    { when: { source: 'drawn' }, pattern: 'stone', dropMm: [32, 44], strokes: [7, 12], strokesVaryPct: [0, 60], colors: of(2, 3) },
+    { when: { source: 'drawn' }, pattern: 'stone', dropMm: [32, 44], strokes: [6, 9], strokesNoisePct: [40, 80], edgeGapPct: [0, 30], colors: of(2, 3) },
     { when: { source: 'drawn' }, pattern: of('bouquet', 'peacock'), dropMm: [18, 24], combMm: [14, 20] },
     { when: { source: 'drawn' }, pattern: of('curl', 'serpentine'), dropMm: [18, 24], combMm: [12, 18] },
-    { when: { source: 'drawn' }, pattern: 'hatip', dropMm: [26, 32] },
+    { when: { source: 'drawn' }, pattern: 'hatip', dropMm: [26, 32], strokes: of(1, 3), petals: of(0, 5, 6, 8) },
     { when: { source: 'photo' }, sensitivity: [0.42, 0.52], finePx: [2.2, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.5, 0.6], finePx: [1.8, 2.4] },
     { when: { source: 'motif' }, dropMm: [11, 13], combMm: [6, 8], strokes: 3, minGapMm: 0.5 },
