@@ -115,7 +115,7 @@ export const BASIC_FIELDS = {
 
   // Tredimensjonalt
   wireframe3d: F('shape uLines vLines lineMode hiddenLines yawDeg elevationDeg twist'),
-  meshModel: F('source model detail yawDeg elevationDeg sizePct edges hatchOn hatchSpacingMm'),
+  meshModel: F('source model detail yawDeg elevationDeg edges hatchOn hatchStyle hatchSpacingMm'),
   isometric: F('mode cols rows maxHeight emptyChance rounding shadeRightMm shadeLeftMm'),
 
   // Bilde
@@ -141,7 +141,7 @@ export const BASIC_FIELDS = {
   imageTopography: F('levels gamma smoothingCells curveSmoothing indexEvery skipLightest'),
   shortStrokes: F('strokeCount strokeLenMinMm strokeLenMaxMm direction angleDeg angleJitterDeg curve toneCurve whiteThreshold'),
   connectedSketch: F('colorCount skipPaper detailMm fineLines toneFollow minSpacingMm maxSpacingMm threadMode'),
-  preciseLines: F('sensitivity detailMm shadowLift colorEdges evenOut minLengthMm smooth'),
+  preciseLines: F('lineSource maxStrokeMm sensitivity detailMm shadowLift colorEdges minLengthMm smooth'),
   colorLayer: F('colorCount colorIndex skipBackground strokeStyle spacingMm looseness shiftXMm shiftYMm'),
   crossStitch: F('colorMode colorCount skipBackground stitchMm gapMm colorStitch levels threshold backstitch backstitchLevel'),
   mapFromImage: F('imageType colorCount ignorePaper flattenPaper drawOutlines fillDefault fillSpacingMm minAreaMm2'),

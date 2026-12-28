@@ -112,7 +112,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 - Tryk på tallet for at skrive en værdi. Den må gerne ligge uden for skyderens område.
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].
-- [[↶ Angre]] går ét trin tilbage, ↷ går frem igen.
+- [[↶ Angre]] går ét trin tilbage, ↷ går frem igen. Fortryd gælder alt, du gør med tegningen, også billedet, rensning, viskelæder, pensel, uploadede filer og skrift.
 - [[⟲ Nullstill]] øverst sætter alt tilbage til start med ét tryk: form, ramme, symmetri, effekter, lag og indstillingerne for tegningen. Tegningen, du har valgt, billedet, papiret, stedet på kortet og pennen beholdes. [[↶ Angre]] henter alt tilbage.
 - [[⤢ Pass inn i margene]] under tegningen gør hele designet så stort, det kan være, uden at noget skæres af ved margenen. Er billedet forstørret eller flyttet, lægges hele billedet på plads igen. [[↶ Angre]] henter det gamle tilbage.
 
@@ -207,7 +207,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 
 1. Vælg området [[Foto til tegning]] og en algoritme.
 2. Tryk på feltet under [[Bilde]], og vælg et billede, eller træk billedet derhen. Det seneste billede huskes på din enhed.
-3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer.
+3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer. Er billedet en stregtegning, bliver kun stregerne tegnet, uden skravering over dem. Er billedet et gammelt tryk med korn, jævnes kornene ud til toner først. Indstillinger, du har låst, bliver ikke ændret.
 4. Finjustér med skyderne.
 5. Zoom ind, og se på stregerne, og tjek plottetiden øverst.
 6. Download SVG.
@@ -243,6 +243,8 @@ Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. fa
 | Farve, der ligger lidt ved siden af stregen | [[Forskyv fargen sidelengs (mm)]] |
 
 Et skarpt foto med ensartet baggrund giver det bedste resultat. Plot lyse farver først og stregen til sidst.
+
+Er billedet en tegning med streger på papir, bliver det læst som en tegning: [[gen:preciseLines]] følger midten af hver streg, så der bliver én linje pr. streg, og [[gen:colorLayer]] fylder kun stregerne og de sorte partier. Papiret inde i figuren står åbent. Under [[Hva linjene følger]] vælger du selv mellem midten af stregerne, omridset af stregerne og kanterne i et foto.
 
 ### Tegn et foto med fire trykfarver {#trykkfarger}
 
@@ -318,7 +320,7 @@ Tryk på [[Viskelær]] under tegningen, og mal over det, der skal væk. [[Gjenop
 
 [[✂ Fjern bakgrunn]] finder selv motivet og visker alt omkring det væk, også ramme og tekst. Det virker bedst, når baggrunden er rolig og jævn, som papir, en væg eller en dug. Tryk en gang til for at få baggrunden tilbage, eller ret resultatet med [[Viskelær]] og [[Gjenopprett]]. Billedet bliver på enheden.
 
-Vil du fjerne streger i selve tegningen, så brug [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uden billede.
+Vil du fjerne streger i selve tegningen, så brug [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uden billede. Det, du har visket væk, følger motivet, når du skifter papirformat, vender arket eller flytter, skalerer og drejer designet.
 
 ### Fremhæv eller dæmp et område {#tone}
 
@@ -337,6 +339,8 @@ Algoritmen tegner området på ny i samme stil som resten. Indstil [[Størrelse]
 - Vælg skravering eller krydsskravering under [[Skravering]].
 - [[Mengde skravering]] og [[Tonekontrast]] bestemmer, hvor mørkt det bliver.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] og [[Bue i strøkene]] gør skraveringen mere håndtegnet. Med værdien 0 bliver den jævn og mekanisk.
+
+Korte streger, der hører til et mønster, kommer med, selv om de er kortere end [[Min. linjelengde (mm)|short]]. Prikker og støv, der ligger alene, bliver fjernet. Fjern hakket ved [[Behold korte streker nær andre (fjern bare de løse)]] for at fjerne alt, der er kortere end grænsen.
 
 ### Kultegning på skift med plotteren {#kulltegning}
 
@@ -530,7 +534,7 @@ Lyd kan også lave bølger i stregerne i andre algoritmer. Vælg typen lyd under
 
 ### Skriv med morse {#morse}
 
-Vælg [[gen:morseCode]], og skriv teksten. Den kan stå i rækker, ringe eller en spiral. Med [[🎤 Snakk inn]] kan du sige teksten i stedet, i browsere der understøtter det. Så sendes lyden til browserens leverandør for at blive tolket.
+Vælg [[gen:morseCode]], og skriv teksten. Den kan stå i rækker, ringe eller en spiral. Med [[🎤 Snakk inn]] kan du sige teksten i stedet, i browsere der understøtter det. Så sendes lyden til browserens leverandør for at blive tolket. På iPad og iPhone åbner knappen tastaturet: tryk på mikrofonen dér, og tal.
 
 ## Tekst, håndskrift og breve {#tekst}
 
@@ -724,6 +728,8 @@ Vil du slippe for selv at vælge, trykker du på [[✨ Foreslå skygge til desig
 | Bruge tre penne til skyggen | [[Tre lag: lys, mellom og mørk tone]] |
 
 Naturmønstre som brosten, skaller og skeletter har deres egen skygge. Så er det den samme skygge begge steder: Ændrer du den ene, følger den anden med.
+
+I [[gen:meshModel]] er skyggen tegnet med ægte pennestrøg, sporet fra to tegnebøger fra 1900 og 1903. Under [[Strøkene]] vælger du mellem tretten måder at tegne på, blandt andet [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] og [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går hurtigst på plotteren, og prikker tager længst tid. Med [[Variant av strøkene]] får du samme skygge med andre strøg. Under [[Kombiner med et slag til]] kan to slags strøg tegnes sammen: en i det lyse og en i det mørke, oven på hinanden, eller på hver anden flade. Længde, ujævnhed, tryk, tæthed og vinkel indstilles for hver slags. Vil du have, at kanterne også skal se håndtegnede ud, vælger du en hånd i [[Håndtegnet uttrykk]].
 
 Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen under [[Skyggelegging]]. Felterne under [[Strøkene]] skifter efter, hvad du vælger:
 
@@ -998,7 +1004,7 @@ Tiderne er målt med enkle testfiler i Chrome på en kraftig maskine. iPhone og 
 | Egne navne på kortet | 200 navne på højst 80 tegn | Brug korte navne, så de får plads. |
 | JEF-fil til broderi | 200 × 200 mm | Vælg PES eller DST til større rammer. |
 | [[QR-kode (PNG)]] | Omkring 2300 tegn i linket | Brug [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. |
+| [[↶ Angre]] | 80 trin | Gem en opsætning, før du prøver noget helt nyt. Store billeder kan give færre trin. |
 | [[Versjoner]] | 60 for hvert design. Derefter slettes den ældste. | Eksportér vigtige versioner som fil. |
 | Lagerplads | Omkring 5 MB i alt til opsætninger, versioner, skrifter og håndskrift. Safari kan slette alt efter syv dage uden brug. | Bliver det fyldt, så slet gamle opsætninger og versioner, eller brug [[Eksporter som fil]]. |
 
