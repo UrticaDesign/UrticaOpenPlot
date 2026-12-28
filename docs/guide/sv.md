@@ -598,7 +598,14 @@ Vet du hur långt pennan räcker skriver du det i [[Så langt rekker en ny penn 
 
 [[Profil for penn og papir]] sparar papper och penna tillsammans. Välj en färdig profil eller spara en egen. När kontrollen är på säger programmet till om strecken ligger för tätt för pennan eller papperet.
 
-Knappen [[Kontroll]] ovanför teckningen samlar det som bör ses över innan du plottar: linjer utanför arket, ställen där pennan hackar eller sliter på papperet, många pennlyft och lång tid. Röda ringar visar var. Under [[Kontroll før nedlasting]] ställer du in gränserna och kan låta programmet fråga innan en fil laddas ner. Kontrollen ändrar aldrig teckningen.
+Knappen [[Kontroll]] ovanför teckningen säger om något bör rättas till innan du plottar. Ett rött tecken betyder att något kan skada papperet eller plottern. Allt annat är bara bra att veta, och teckningen kan plottas som den är. Varje punkt säger vad som händer på papperet om du inte gör något, och har en knapp som rättar till det. [[Vis på tegningen]] visar var med röda ringar, och samma knappar finns under teckningen:
+
+- **Korta streck:** [[Fjern de korte strekene]] tar bort det som bara skulle bli prickar.
+- **För täta streck:** [[Fjern strekene som ligger for tett]] glesar ut skuggorna. Du kan också välja en tunnare penna eller ett större ark.
+- **För mycket bläck:** [[Fjern strekene som blir for mye]] skonar papperet där många streck korsar varandra.
+- **Pennan går fram och tillbaka på stället:** [[Rett ut stedene]].
+
+Efter varje rättning ser du bilder av före och efter, och väljer [[Behold]] eller [[Angre]]. Rättningen kan också tas tillbaka senare i samma ruta. Inga streck tas bort förrän du trycker, och ett nytt motiv börjar utan rättningar. Under [[Kontroll før nedlasting]] ställer du in gränserna för tid och pennlyft, och kan låta programmet fråga innan en fil laddas ner.
 
 ### Använd flera färger {#farger}
 
