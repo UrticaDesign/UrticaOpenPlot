@@ -126,6 +126,8 @@ export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [] 
   const out = layers.map((l, i) => {
     if (!styles[i]) return l;
     const t = toolsFor(styles[i], l);
+    // Ekte pennestrøk (core/handHatch.js) er håndtegnet fra før. De følger bare med når resten av tegningen forskyves
+    if (l.handMade) return { ...l, polylines: l.polylines.map((pl) => pl.map(drifted(t))) };
     return { ...l, polylines: l.polylines.flatMap((pl) => (pl.length < 2 ? [pl] : byHand(pl, t))) };
   });
   if (guides.length) out.push({ layerIndex: Math.min(11, Math.max(...layers.map((l) => l.layerIndex)) + 1), name: 'Hjelpestreker', color: '#9a9a9a', polylines: guides });

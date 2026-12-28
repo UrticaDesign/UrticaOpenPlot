@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '7b7c6cca0366';
+const VERSION = '71679befc8f4';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-fedd21482a50';
+const GUIDE = 'urtica-openplot-guide-f450c603f1c5';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -76,7 +76,10 @@ const FILES = ["./",
   "core/fillEngine.js",
   "core/fitMargins.js",
   "core/fold.js",
+  "core/followDesign.js",
   "core/fontOutline.js",
+  "core/formField.js",
+  "core/formHatching.js",
   "core/frame.js",
   "core/geoProjection.js",
   "core/gills.js",
@@ -89,8 +92,12 @@ const FILES = ["./",
   "core/gridSpots.js",
   "core/halo.js",
   "core/handDrawn.js",
+  "core/handHatch.js",
+  "core/handShade.js",
+  "core/handStrokes.js",
   "core/harmonize.js",
   "core/harmony.js",
+  "core/hatchPicture.js",
   "core/hatching.js",
   "core/heightField.js",
   "core/i18n.js",
@@ -105,6 +112,7 @@ const FILES = ["./",
   "core/imageShading.js",
   "core/imageStore.js",
   "core/inkBlot.js",
+  "core/inkLines.js",
   "core/keyProfiles.js",
   "core/knockout.js",
   "core/knotFill.js",
@@ -117,8 +125,10 @@ const FILES = ["./",
   "core/leafVeins.js",
   "core/lichens.js",
   "core/light.js",
+  "core/lineArtCheck.js",
   "core/lineEraser.js",
   "core/lineInk.js",
+  "core/lineRoute.js",
   "core/localData.js",
   "core/longGrain.js",
   "core/looseStrokes.js",
@@ -274,6 +284,7 @@ const FILES = ["./",
   "core/tube.js",
   "core/turtleShell.js",
   "core/uiLevel.js",
+  "core/undoKeeper.js",
   "core/variantThumbs.js",
   "core/variants.js",
   "core/vectorImport.js",
@@ -829,7 +840,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=fedd21482a50', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=f450c603f1c5', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

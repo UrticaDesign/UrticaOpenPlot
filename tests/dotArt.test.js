@@ -71,8 +71,9 @@ test('mindre design regnes ut på nytt: samme strektetthet, men innenfor det min
 
 test('forslag: rangering av bildealgoritmer og vektorisering med mørkhet (ikke lyshet)', async () => {
   const { rankAlgorithms, suggestSettings } = await import('../core/imageAnalysis.js');
-  const base = { lineArt: false, colorful: false, kind: 'photo', plainBackground: true, paperTone: false, borderMean: 0.95, p02: 0.2, p50: 0.7, p98: 0.95, edgeDensity: 0.08, straightness: 0.1, flat: false, std: 0.22, cx: 0.5, cy: 0.5, mean: 0.7, whiteFrac: 0.3, highKey: false, lowKey: false, inkCoverage: 0.3, subjectMean: 0.5 };
-  const lineArt = rankAlgorithms({ ...base, lineArt: true, kind: 'line-art' });
+  const base = { lineArt: false, colorful: false, kind: 'photo', plainBackground: true, paperTone: false, borderMean: 0.95, p02: 0.2, p50: 0.7, p98: 0.95, edgeDensity: 0.08, straightness: 0.1, flat: false, std: 0.22, cx: 0.5, cy: 0.5, mean: 0.7, whiteFrac: 0.3, highKey: false, lowKey: false, inkCoverage: 0.3, subjectMean: 0.5, drawing: { type: null } };
+  const lines = { type: 'lines', paper: 0.04, paperEven: 0.95, inkFrac: 0.08, inkDepth: 0.55 };
+  const lineArt = rankAlgorithms({ ...base, lineArt: true, kind: 'line-art', drawing: lines });
   assert.equal(lineArt[0].id, 'centerline');
   const colour = rankAlgorithms({ ...base, colorful: true, kind: 'illustration' });
   assert.equal(colour[0].id, 'vectorize');
@@ -80,12 +81,14 @@ test('forslag: rangering av bildealgoritmer og vektorisering med mørkhet (ikke 
   // lyseste nivå rett over papiret (mørkhet ≈ 0,05), mørkeste under blekket (mørkhet ≈ 0,8)
   assert.ok(v.params.minLevel < 0.2, `minLevel ${v.params.minLevel}`);
   assert.ok(v.params.maxLevel > 0.6, `maxLevel ${v.params.maxLevel}`);
-  const t = suggestSettings(gen('vectorize'), { ...base, lineArt: true, kind: 'line-art', p50: 0.97, p02: 0.4 }, { w: 180, h: 120 });
+  const t = suggestSettings(gen('vectorize'), { ...base, lineArt: true, kind: 'line-art', drawing: lines, p50: 0.97, p02: 0.4 }, { w: 180, h: 120 });
   assert.ok(t.params.thresholdLevel < 0.45, `threshold ${t.params.thresholdLevel}`);
   // vanlige bilder med papirtone: ikke «Fjern bakgrunn» (visker ut lyse motiver)
   const pt = suggestSettings(gen('stippling'), { ...base, paperTone: true, borderMean: 0.85 }, { w: 180, h: 120 });
   assert.equal(pt.globals.backgroundRemoval, 0);
-  assert.ok(pt.params.whiteThreshold >= 0.15);
+  // Kontrast og lysstyrke gjør papiret hvitt, og resten av papirtonen ligger under grensen for strek
+  const left = 1 - ((0.85 - 0.5) * pt.globals.contrast + 0.5 + pt.globals.brightness / 100);
+  assert.ok(left <= pt.params.whiteThreshold, `papir ${left}, grense ${pt.params.whiteThreshold}`);
 });
 
 test('vektorisering: fyllet følger ryddede omriss (få korte stumper)', () => {

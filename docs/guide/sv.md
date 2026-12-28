@@ -112,7 +112,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
-- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen.
+- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen. Ångra gäller allt du gör med teckningen, även bilden, rengöring, suddgummi, pensel, uppladdade filer och typsnitt.
 - [[⟲ Nullstill]] högst upp ställer tillbaka allt till början med ett tryck: form, ram, symmetri, effekter, lager och inställningarna för teckningen. Teckningen du har valt, bilden, papperet, platsen på kartan och pennan behålls. [[↶ Angre]] hämtar tillbaka allt.
 - [[⤢ Pass inn i margene]] under teckningen gör hela designen så stor den kan vara utan att något kapas vid marginalen. Är bilden förstorad eller flyttad läggs hela bilden på plats igen. [[↶ Angre]] hämtar tillbaka den gamla.
 
@@ -207,7 +207,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 
 1. Välj området [[Foto til tegning]] och en algoritm.
 2. Tryck på fältet under [[Bilde]] och välj en bild, eller dra dit bilden. Den senaste bilden sparas på din enhet.
-3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar.
+3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Inställningar som du har låst ändras inte.
 4. Finjustera med reglagen.
 5. Zooma in och titta på strecken, och kontrollera plottiden högst upp.
 6. Ladda ner SVG.
@@ -243,6 +243,8 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
 
 Ett skarpt foto med jämn bakgrund ger bäst resultat. Plotta ljusa färger först och strecket sist.
+
+Är bilden en teckning med streck på papper, läses den som en teckning: [[gen:preciseLines]] följer mitten av varje streck, så att det blir en linje per streck, och [[gen:colorLayer]] fyller bara strecken och de svarta partierna. Papperet inne i figuren lämnas öppet. Under [[Hva linjene følger]] väljer du själv mellan mitten av strecken, konturen av strecken och kanterna i ett foto.
 
 ### Rita ett foto med fyra tryckfärger {#trykkfarger}
 
@@ -318,7 +320,7 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 
 [[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
 
-Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild.
+Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
 ### Lyft fram eller dämpa ett område {#tone}
 
@@ -337,6 +339,8 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 - Välj skuggning eller korsskuggning under [[Skravering]].
 - [[Mengde skravering]] och [[Tonekontrast]] bestämmer hur mörkt det blir.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] och [[Bue i strøkene]] gör skuggningen mer handritad. Med värdet 0 blir den jämn och mekanisk.
+
+Korta streck som hör till ett mönster kommer med även om de är kortare än [[Min. linjelengde (mm)|short]]. Prickar och damm som ligger ensamma tas bort. Ta bort bocken vid [[Behold korte streker nær andre (fjern bare de løse)]] för att ta bort allt som är kortare än gränsen.
 
 ### Kolteckning turvis med plottern {#kulltegning}
 
@@ -362,7 +366,7 @@ Kolet visas bara på skärmen. Filen har bara blyertsstrecken. [[Pause før hver
 
 Panelen visar om varje lager är en sammanhängande linje. Resultatet laddas ner som SVG. Vill du ha hela bilden som en linje utan korsningar, använd [[gen:tspArt]].
 
-I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
+I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet. Bilden blir en hel linje som går runt de vita partierna. Helt lösa delar binds ihop där det vita är smalast. [[Utjevning (kantete ← → myk)|short]] gör linjen kantig eller mjuk. Vill du hellre ha flera linjer eller lyfta pennan över det vita väljer du det i [[Antall linjer]].
 
 ## Kartor och turer {#kart}
 
@@ -725,6 +729,8 @@ Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]
 
 Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
 
+I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från två teckningsböcker från 1900 och 1903. Under [[Strøkene]] väljer du mellan tretton sätt att teckna, bland annat [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] och [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går snabbast på plottern, och prickar tar längst tid. Med [[Variant av strøkene]] får du samma skugga med andra streck. Under [[Kombiner med et slag til]] kan två slags streck ritas tillsammans: ett i det ljusa och ett i det mörka, ovanpå varandra, eller på varannan yta. Längd, ojämnhet, tryck, täthet och vinkel ställs in för varje slag. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
+
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 
 | Du vill ha | Välj | Justera |
@@ -1000,7 +1006,7 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | Egna namn på kartan | 200 namn på högst 80 tecken | Använd korta namn så att de får plats. |
 | JEF-fil för broderi | 200 × 200 mm | Välj PES eller DST för större ramar. |
 | [[QR-kode (PNG)]] | Omkring 2300 tecken i länken | Använd [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. |
+| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. Stora bilder kan ge färre steg. |
 | [[Versjoner]] | 60 för varje design. Därefter tas den äldsta bort. | Exportera viktiga versioner som fil. |
 | Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil. Safari kan ta bort allt efter sju dagar utan användning. | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
 

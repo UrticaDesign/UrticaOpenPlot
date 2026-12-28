@@ -68,3 +68,21 @@ test('midtlinje-generator: strektegning og foto-modus kjører gjennom pipelinen'
     assert.ok(r.layers[0].polylines.length >= 4, source);
   }
 });
+
+test('skrå streker tett sammen faller ikke sammen til ett punkt, uansett hvordan rutenettet treffer', () => {
+  const cell = 0.12;
+  const n = 250;
+  for (const shift of [0, 0.03, 0.06, 0.09]) {
+    const segs = Array.from({ length: 8 }, (_, i) => [[3 + i * 2 + shift, 5], [15 + i * 2 + shift, 17]]);
+    const data = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const p = [(i + 0.5) * cell, (j + 0.5) * cell];
+      const d = Math.min(...segs.map(([a, b]) => segDist(p, a, b)));
+      data[j * n + i] = Math.max(0, Math.min(1, 1.3 - d / 0.17));
+    }
+    const { lines, junctions } = traceCenterlines({ cols: n, rows: n, data, cellMm: cell, x0: 0, y0: 0 }, { ...defaults, minLengthMm: 0.8 });
+    assert.equal(junctions.length, 0, `kryss ved ${shift}`);
+    assert.equal(lines.length, 8, `linjer ved ${shift}`);
+    for (const l of lines) for (const p of l) assert.ok(Math.min(...segs.map(([a, b]) => segDist(p, a, b))) < 0.15);
+  }
+});

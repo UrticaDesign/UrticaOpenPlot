@@ -112,7 +112,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
-- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor.
+- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor. Rückgängig gilt für alles, was du mit der Zeichnung machst, auch für Bild, Reinigung, Radierer, Pinsel, hochgeladene Dateien und Schriften.
 - [[⟲ Nullstill]] ganz oben setzt alles mit einem Druck auf den Anfang zurück: Form, Rahmen, Symmetrie, Effekte, Ebenen und die Einstellungen der Zeichnung. Die gewählte Zeichnung, das Bild, das Papier, der Ort auf der Karte und der Stift bleiben erhalten. [[↶ Angre]] holt alles zurück.
 - [[⤢ Pass inn i margene]] unter der Zeichnung macht das ganze Design so groß wie möglich, ohne dass am Rand etwas abgeschnitten wird. Ist das Bild vergrößert oder verschoben, wird das ganze Bild wieder an seinen Platz gesetzt. [[↶ Angre]] holt den alten Stand zurück.
 
@@ -207,7 +207,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 
 1. Wähle den Bereich [[Foto til tegning]] und einen Algorithmus.
 2. Drücke auf das Feld unter [[Bilde]] und wähle ein Bild, oder ziehe das Bild dorthin. Das letzte Bild wird auf deinem Gerät gemerkt.
-3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen.
+3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen. Ist das Bild eine Strichzeichnung, werden nur die Striche gezeichnet, ohne Schraffur darüber. Ist das Bild ein alter, körniger Druck, wird das Korn zuerst zu Tonwerten geglättet. Einstellungen, die du gesperrt hast, werden nicht geändert.
 4. Verfeinere das Ergebnis mit den Reglern.
 5. Zoome hinein und sieh dir die Striche an, und prüfe oben die Plotzeit.
 6. Lade die SVG herunter.
@@ -243,6 +243,8 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+Ist das Bild eine Zeichnung mit Strichen auf Papier, wird es als Zeichnung gelesen: [[gen:preciseLines]] folgt der Mitte jedes Strichs, sodass es eine Linie pro Strich gibt, und [[gen:colorLayer]] füllt nur die Striche und die schwarzen Partien. Das Papier innerhalb der Figur bleibt frei. Unter [[Hva linjene følger]] wählst du selbst zwischen der Mitte der Striche, dem Umriss der Striche und den Kanten in einem Foto.
 
 ### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
 
@@ -318,7 +320,7 @@ Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gje
 
 [[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Das Bild bleibt auf dem Gerät.
 
-Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild.
+Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild. Was du wegradiert hast, folgt dem Motiv, wenn du das Papierformat wechselst, das Blatt drehst oder das Design verschiebst, skalierst und drehst.
 
 ### Einen Bereich hervorheben oder abschwächen {#tone}
 
@@ -337,6 +339,8 @@ Der Algorithmus zeichnet den Bereich im gleichen Stil wie den Rest neu. Stelle u
 - Wähle Schraffur oder Kreuzschraffur unter [[Skravering]].
 - [[Mengde skravering]] und [[Tonekontrast]] bestimmen, wie dunkel es wird.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] und [[Bue i strøkene]] lassen die Schraffur handgezeichneter wirken. Mit dem Wert 0 wird sie gleichmäßig und mechanisch.
+
+Kurze Striche, die zu einem Muster gehören, bleiben erhalten, auch wenn sie kürzer sind als [[Min. linjelengde (mm)|short]]. Einzelne Punkte und Staub werden entfernt. Entferne das Häkchen bei [[Behold korte streker nær andre (fjern bare de løse)]], um alles zu entfernen, was kürzer als die Grenze ist.
 
 ### Kohlezeichnung im Wechsel mit dem Plotter {#kulltegning}
 
@@ -362,7 +366,7 @@ Die Kohle erscheint nur auf dem Bildschirm. Die Datei enthält nur die Bleistift
 
 Das Panel zeigt, ob jede Ebene eine zusammenhängende Linie ist. Das Ergebnis wird als SVG heruntergeladen. Möchtest du das ganze Bild als eine Linie ohne Kreuzungen, nimm [[gen:tspArt]].
 
-In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte.
+In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]], wie dicht die Linie liegt. Etwa die 1,5-fache Stiftbreite passt oft gut. [[Kanter og detaljer (tydelige ← → som ellers)|short]] hebt Augen und Konturen hervor. Mit [[✚ Forsterk]] und [[− Demp]] oben in den Einstellungen malst du Teile der Zeichnung kräftiger oder schwächer. Der Rest behält seine Dichte. Das Bild wird zu einer durchgehenden Linie, die um die weißen Bereiche herumläuft. Ganz lose Teile werden dort verbunden, wo das Weiß am schmalsten ist. [[Utjevning (kantete ← → myk)|short]] macht die Linie kantig oder weich. Möchtest du lieber mehrere Linien oder den Stift über dem Weiß anheben, wählst du das unter [[Antall linjer]].
 
 ## Karten und Touren {#kart}
 
@@ -725,6 +729,8 @@ Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til des
 
 Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
 
+In [[gen:meshModel]] ist der Schatten mit echten Federstrichen gezeichnet, nachgezeichnet aus zwei Zeichenbüchern von 1900 und 1903. Unter [[Strøkene]] wählst du zwischen dreizehn Arten zu zeichnen, darunter [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] und [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] geht auf dem Plotter am schnellsten, und Punkte dauern am längsten. Mit [[Variant av strøkene]] bekommst du denselben Schatten mit anderen Strichen. Unter [[Kombiner med et slag til]] lassen sich zwei Arten von Strichen zusammen zeichnen: eine im Hellen und eine im Dunklen, übereinander oder auf jeder zweiten Fläche. Länge, Ungleichmäßigkeit, Druck, Dichte und Winkel werden für jede Art eingestellt. Sollen auch die Kanten handgezeichnet aussehen, wählst du eine Hand in [[Håndtegnet uttrykk]].
+
 Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
 
 | Du möchtest | Wähle | Passe an |
@@ -1000,7 +1006,7 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | Eigene Namen auf der Karte | 200 Namen mit höchstens 80 Zeichen | Nimm kurze Namen, damit sie Platz haben. |
 | JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
 | [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. Große Bilder können weniger Schritte ergeben. |
 | [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
 | Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
 
