@@ -37,7 +37,7 @@ test('sikksakk har langt færre pennløft enn løse strøk', () => {
 
 test('«Blandet» trekker fortsatt mellom de samme mønstrene som før', () => {
   assert.equal(MIXED_FILLS.length, 15);
-  assert.deepEqual(FILL_PATTERNS.slice(0, 15), MIXED_FILLS);
+  assert.deepEqual(FILL_PATTERNS.slice(1, 16), MIXED_FILLS); // «Håndtegnet» står først og er ikke med
 });
 
 test('løs skygge ligger på skyggesiden og holder seg på legemet', () => {

@@ -50,7 +50,7 @@ Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstil
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. Under [[Sist brukt]] tar ✕ bort én tegning og [[Fjern alle]] tømmer listen. [[Angre]] henter den tilbake. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
@@ -93,6 +93,8 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Fjær fra fugler og fjærkledde dinosaurer | [[gen:feathers]] |
 | Skjeletter, hodeskaller og fossiler | [[gen:skeletons]] |
 | Kråkeboller, sanddollar og sjøstjerner | [[gen:seaUrchins]] |
+| Fugler sporet fra gamle tresnitt | [[gen:birds]] |
+| Gamle naturplansjer sporet fra originalen | [[gen:oldPlates]] |
 | Vinger fra øyenstikkere og sommerfugler | [[gen:wings]] |
 | Pels fra sebra, sjiraff, tiger og leopard | [[gen:coats]] |
 | Skinn og skjell fra slanger, øgler og fisk | [[gen:scales]] |
@@ -182,6 +184,8 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 - **[[gen:feathers]]:** Velg [[Art]], fra nøtteskrike og kattugle til påfugl og Microraptor. [[Tegnemåte]] velger mellom en naturtro fjær, med fane i små knipper og myke dun, og en enkel med helt omriss. [[Plassering]] legger flere fjær på rekke, i vifte, i krans eller strødd utover. [[Slitasje og glipper i fanen (%)]] gjør fjæren mer brukt. Under [[Slags fantasi]] kan endene rulle seg til spiraler, eller fanen få påfugløyne.
 - **[[gen:skeletons]]:** Velg [[Art]], og hele skjelettet eller en del under [[Vis]]. Alle artene er sporet strek for strek fra gamle plansjer: åtte dinosaurer, urfuglen Archaeopteryx, en fiskeøgle, klippedue, katt, brilleslange, flygeagame og to fisker. [[Detaljnivå]] bestemmer om bare kantene er med, eller også skyggestrekene og de korteste strekene. [[Ytterkanten av skjelettet]] kan tegnes som en sammenhengende linje. Velg «Ulike arter på samme ark» for et ark med hodeskaller. Skyggen er strekene fra plansjen, men under [[Skyggen på knoklene]] kan den også følge lyset, som flyttes med «☀ Lys» på tegningen. Under [[🛠 Alle innstillinger]] kan skjelettet legges i en steinplate, som et funn. [[Avtrykk av fjærene]] viser Archaeopteryx som i det kjente fossilet fra Berlin, med spredte vinger og fjær langs halen. Tegninger som ble lagret med de eldre, oppbygde skjelettene, åpnes som før.
 - **[[gen:seaUrchins]]:** Velg [[Art]]. Listen har kråkeboller, sjømus, sanddollar, sjøstjerner, slangestjerner og sjøliljer, både nålevende og fossile. [[Pigger på skallet]] viser dyret med pigger eller som et tomt skall. Fra start er skallet uten pigger. Med [[Skyggelegging]] kan du flytte lyset. Under [[🛠 Alle innstillinger]] kan du velge hvordan [[Skallet sees]], og legge fossiler i en steinplate. Med [[Slags fantasi]] får dyrene andre antall stråler, kvister eller spiraler.
+- **[[gen:birds]]:** Fugler fra tresnittene i William Yarrells fuglebok fra 1800-tallet, sporet strek for strek fra skannet av originalen. Velg [[Art]], for eksempel toppand, hubro eller vipe. Slå av [[Omgivelsene i bildet]] for å tegne fuglen alene. Trykk [[🖼 Vis bildet]] over arket for å se originalen bak tegningen. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] og [[Mørke partier (som originalen ← → lysere)]] er tro mot originalen helt til venstre. Tegningene er laget for en tynn penn, omtrent 0,3 mm på A4. Med en bredere penn trekkes [[Mørke partier (som originalen ← → lysere)]] mot høyre. Kilde og lenke til siden i boken står under [[Om algoritmen]].
+- **[[gen:oldPlates]]:** Tegninger fra gamle naturhistoriske plansjer som er fri for opphavsrett: fisk fra Bloch, tolv fisker fra Cornwall hos John Ray og et fugleskjelett fra Eyton. Strekene er sporet fra skannet av originalen, strek for strek, og ingenting er tegnet om. Velg [[Motiv fra plansjen]]. Motivet har dagens navn og dagens latinske navn. Navnet som står på plansjen, finnes i kildelisten. Trykk [[🖼 Vis bildet]] over arket for å se originalen bak tegningen. Tre glidebrytere bestemmer hvor nær originalen tegningen holder seg, og helt til venstre er alle tre tro mot den. [[Sammenheng (som originalen ← → mest sammenhengende)]] lukker små hull, fester løse ender og jevner strekene. [[Detaljer (alle strekene ← → bare de store linjene)]] tar bort de minste strekene først. [[Mørke partier (som originalen ← → lysere)]] tynner ut der strekene ligger tettest. [[Ferdig valg]] stiller alle tre på én gang. Forbindelsene over hull ligger i et eget lag, så de kan tegnes med egen penn eller tas bort. Vil du ha et friere preg, velger du en hånd under [[Håndtegnet uttrykk]]. Kilde og lenke til hele plansjen står under [[Om algoritmen]].
 - **[[gen:wings]]:** Velg [[Art]] og om du vil [[Vis]] hele dyret eller bare én vinge. De store ribbene er faste for arten, mens de små cellene blir nye for hver [[Variant av vingene]], slik de er i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gjør nettet finere eller grovere.
 - **[[gen:coats]]:** Velg [[Dyr]]. Mønsteret tegnes med små hår som følger pelsen, eller som omriss under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] styrer flekkene og stripene, og [[Avstand mellom hårene (mm)]] hvor tett det blir. Mange hår tar lang tid å plotte.
 - **[[gen:scales]]:** Velg [[Art]]. Slangene kan ligge kveilet eller bukte seg hele under [[Vis]], eller vises som skinn over arket. Fisk og øgler vises som skinn. Med [[Skyggelegging]] får skjellene dybde.
@@ -410,7 +414,7 @@ Skogen vises med små trær. Vil du ha den hvit, slik den er på vanlige oriente
 Du kan lage kart over hvilket som helst sted i Norge, Sverige og Danmark. Du trenger ingen konto, men maskinen må være på nett. Slik gjør du det med Råbjerg Mile, den store vandreklitten i Nordjylland:
 
 1. Velg området [[Kart og landskap]] og tegningen [[gen:topoContours]].
-2. Åpne [[Andre steder: søk, hent eller last opp]] i seksjonen [[Kart]].
+2. Finn søkefeltet [[Søk etter et annet sted]] i seksjonen [[Kart]], rett under [[Område]].
 3. Skriv `Råbjerg Mile` i søkefeltet, trykk [[Søk]] og velg treffet i listen.
 4. Vent noen sekunder. Høydedata, veier, vann, bygninger, natur og stedsnavn hentes av seg selv.
 5. Juster [[Radius (km)]] til stedet fyller arket. Går du mye utenfor det som er hentet, hentes nye data av seg selv.
@@ -714,6 +718,8 @@ Opptil tre forstyrrelser kan legges oppå hverandre. De kan begrenses til en del
 
 Fyllet får sitt eget lag. Går det tregt, øk [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] er standardfyllet. Strøkene er sporet fra gamle tegnebøker, og rett under fyllet velger du mellom tolv slag [[Strøkene]]. Under [[Endre strøkene]] bestemmer du lengde, trykk og hvor ujevn hånden er, og [[Variant av strøkene]] tegner det samme fyllet med andre strøk. Vil du ha rette linjer, velg [[Parallelle linjer]]. Oppsett og lenker du har fra før, beholder fyllet sitt.
+
 I [[gen:celticKnot]] kan du velge [[Inni båndet]], [[Rommene mellom båndene]] eller begge. De viktigste valgene står også i panelet for knuten. Det er samme fyll begge steder, så en endring det ene stedet vises det andre.
 
 Mønstre med eget fyll virker på samme måte, for eksempel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] og [[gen:lowPoly]]. Slå på fyllet i panelet for mønsteret, og trykk [[Flere valg for fyllet]] for å gi det luft mot kanten, varierende tetthet eller fylle bare noen av feltene. Da står [[Hva fylles]] på [[Mønsterets egne felt (fliser, ruter, celler …)]].
@@ -793,11 +799,28 @@ Du kan velge fargenøkkel i [[gen:paintByNumber]] ut fra små bilder av tegninge
 Under [[Plotter-optimalisering]] er det viktigste slått på fra start: doble linjer fjernes, linjer som møtes slås sammen, og rekkefølgen blir kortest mulig. La det stå på. Tar plottet fortsatt lang tid, prøv dette:
 
 - Velg færre linjer eller større avstand i algoritmen.
-- Sett [[Linjer som henger sammen]] til ett strøk, så pennen løftes sjeldnere.
+- La [[Linjer som henger sammen]] stå på [[Lange linjer med færrest løft]], så pennen løftes sjeldnere. Se [Lange linjer og flere ganger](#langelinjer).
 - Velg den grundige utgaven av [[Sortering]].
 - Del et langt plott i flere filer med [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] påvirker bare den beregnede tiden, ikke farten på plotteren. Sett den likt det du bruker, så stemmer tiden bedre.
+
+### Lange linjer og flere ganger {#langelinjer}
+
+Strekene i designet beholdes slik de er, men de som berører hverandre, tegnes som lange linjer. For å slippe løft kan pennen gå over strekene flere ganger. Da tegnes alle strekene i designet like mange ganger, så ingen blir mørkere enn de andre.
+
+Velg antallet i [[Hvor mange ganger hver strek tegnes]] under [[Penner og lag]]:
+
+| Valg | Slik blir det |
+|---|---|
+| [[Automatisk]] | To ganger når det ikke tar lengre tid, ellers én gang |
+| [[Én gang]] | Lysest strek og minst blekk |
+| [[To ganger]] | Ingen løft inne i det som henger sammen, og mørkere strek |
+| [[Fire ganger]] | Som to ganger, og enda mørkere. Et sted å begynne med [[Evighetsblyant (metallspiss)]] |
+
+Med tre eller fem ganger må pennen løftes der strekene ender, like ofte som med én gang. Under [[Plotter-optimalisering]] står det hvor mange ganger strekene tegnes nå, og hvor mange løft det blir.
+
+> Flere ganger gir mer blekk. Velg [[Én gang]] når papiret er tynt eller tegningen er svært tett.
 
 ### Tegn alt som én lang linje {#enlinje}
 

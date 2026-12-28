@@ -26,7 +26,7 @@ export const PROFILE_KEYS = [
   'penWidths',
   'penTypeAffects',
   'penMinStrokeMm',
-  'penPasses',
+  'drawTimes',
   'penStrokeDirection',
   'penStartFlourishMm',
 ];
@@ -36,12 +36,12 @@ const STORE = 'penplotter-generator:profiles:v1';
 
 /** Ferdige profiler. A4 med kulepenn først (det som brukes mest). */
 export const BUILTIN_PROFILES = [
-  { name: 'A4 tegnepapir + kulepenn', builtin: true, values: { paperFormat: 'A4', paperType: 'drawing', paperBackground: 'white', penType: 'ballpoint', penWidthMm: 0.35, penTypeAffects: true, penMinStrokeMm: 0.3, penPasses: 1 } },
-  { name: 'A4 kopipapir + kulepenn', builtin: true, values: { paperFormat: 'A4', paperType: 'copy', paperBackground: 'white', penType: 'ballpoint', penWidthMm: 0.35, penTypeAffects: true, penMinStrokeMm: 0.3, penPasses: 1 } },
-  { name: 'A4 bristol + fineliner 0,3', builtin: true, values: { paperFormat: 'A4', paperType: 'bristol', paperBackground: 'white', penType: 'fineliner', penWidthMm: 0.3, penTypeAffects: true, penMinStrokeMm: 0.2, penPasses: 1 } },
-  { name: 'A3 tegnepapir + fineliner 0,5', builtin: true, values: { paperFormat: 'A3', paperType: 'drawing', paperBackground: 'white', penType: 'fineliner', penWidthMm: 0.5, penTypeAffects: true, penMinStrokeMm: 0.3, penPasses: 1 } },
-  { name: 'Sort kartong + hvit gelpenn', builtin: true, values: { paperFormat: 'A4', paperType: 'black', paperBackground: 'black', penType: 'gel', penWidthMm: 0.5, penTypeAffects: true, penMinStrokeMm: 0.4, penPasses: 1 } },
-  { name: 'A4 akvarellpapir + pensel', builtin: true, values: { paperFormat: 'A4', paperType: 'watercolorCold', paperBackground: 'white', penType: 'brush', penWidthMm: 3, penTypeAffects: true, penMinStrokeMm: 2, penPasses: 1, penStrokeDirection: 'down' } },
+  { name: 'A4 tegnepapir + kulepenn', builtin: true, values: { paperFormat: 'A4', paperType: 'drawing', paperBackground: 'white', penType: 'ballpoint', penWidthMm: 0.35, penTypeAffects: true, penMinStrokeMm: 0.3 } },
+  { name: 'A4 kopipapir + kulepenn', builtin: true, values: { paperFormat: 'A4', paperType: 'copy', paperBackground: 'white', penType: 'ballpoint', penWidthMm: 0.35, penTypeAffects: true, penMinStrokeMm: 0.3 } },
+  { name: 'A4 bristol + fineliner 0,3', builtin: true, values: { paperFormat: 'A4', paperType: 'bristol', paperBackground: 'white', penType: 'fineliner', penWidthMm: 0.3, penTypeAffects: true, penMinStrokeMm: 0.2 } },
+  { name: 'A3 tegnepapir + fineliner 0,5', builtin: true, values: { paperFormat: 'A3', paperType: 'drawing', paperBackground: 'white', penType: 'fineliner', penWidthMm: 0.5, penTypeAffects: true, penMinStrokeMm: 0.3 } },
+  { name: 'Sort kartong + hvit gelpenn', builtin: true, values: { paperFormat: 'A4', paperType: 'black', paperBackground: 'black', penType: 'gel', penWidthMm: 0.5, penTypeAffects: true, penMinStrokeMm: 0.4 } },
+  { name: 'A4 akvarellpapir + pensel', builtin: true, values: { paperFormat: 'A4', paperType: 'watercolorCold', paperBackground: 'white', penType: 'brush', penWidthMm: 3, penTypeAffects: true, penMinStrokeMm: 2, penStrokeDirection: 'down' } },
 ];
 
 export function makeProfile(name, globals) {
@@ -49,6 +49,9 @@ export function makeProfile(name, globals) {
   for (const k of PROFILE_KEYS) if (globals[k] !== undefined) values[k] = globals[k];
   return { type: 'penplotter-profile', version: PROFILE_VERSION, name, values };
 }
+
+/** Profiler lagret før «Hvor mange ganger hver strek tegnes»: flere enn én gang var valgt med vilje, og beholdes. */
+export const profileValues = (v) => ('drawTimes' in v || !(v.penPasses > 1) ? v : { ...v, drawTimes: String(Math.min(5, Math.round(v.penPasses))) });
 
 /** Leser en profil fra tekst (JSON-fil). Kaster en feil med norsk tekst hvis filen ikke passer. */
 export function parseProfileText(text) {
@@ -60,7 +63,8 @@ export function parseProfileText(text) {
   }
   if (!data || typeof data !== 'object' || !data.values || typeof data.values !== 'object') throw new Error('Filen mangler innstillinger for penn og papir.');
   const values = {};
-  for (const k of PROFILE_KEYS) if (k in data.values) values[k] = data.values[k];
+  const given = profileValues(data.values);
+  for (const k of PROFILE_KEYS) if (k in given) values[k] = given[k];
   if (!Object.keys(values).length) throw new Error('Filen mangler innstillinger for penn og papir.');
   return { type: 'penplotter-profile', version: PROFILE_VERSION, name: String(data.name || 'Profil').slice(0, 80), values };
 }

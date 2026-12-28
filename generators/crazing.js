@@ -31,7 +31,7 @@ export const meta = {
     { name: 'Fat med fine sprekker', params: { kind: 'fine', object: 'plate', sizeMm: 9 } },
     { name: 'Skål i raku', params: { kind: 'raku', object: 'bowl', sizeMm: 24 } },
     { name: 'Snøflak i glasuren', params: { kind: 'snow', object: 'sheet', sizeMm: 26 } },
-    { name: 'Batikk med blomster', params: { kind: 'batik', motif: 'flowers', sizeMm: 15, dyeFill: 'parallel' } },
+    { name: 'Batikk med blomster', params: { kind: 'batik', motif: 'flowers', sizeMm: 15, dyeFill: 'hand' } },
     { name: 'Krøllet batikk', params: { kind: 'batik', motif: 'none', pullPct: 80, pullDeg: 25 } },
     { name: 'Eget foto av sprekker', params: { source: 'photo' } },
   ],

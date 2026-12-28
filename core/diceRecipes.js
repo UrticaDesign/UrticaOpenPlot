@@ -221,8 +221,8 @@ export const DICE_RECIPES = {
     { style: 'hex-arcs', tileSizeMm: [12, 18], concentricCount: of(2, 3) },
     { style: 'multi-scale', tileSizeMm: [20, 28], multiScaleLevels: of(2, 3) },
     { style: 'arcs-crosses', tileSizeMm: [10, 14], crossShare: [0.2, 0.4], weaveGapMm: [1.2, 1.8] },
-    { style: 'quarter-arcs', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: 'parallel', fillSpacingMm: [1.2, 1.6], fillAngleDeg: of(0, 45, 90) },
-    { style: 'diagonals', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: of('parallel', 'concentric'), fillSpacingMm: [1.3, 1.7], fillAngleDeg: of(0, 45, 90) },
+    { style: 'quarter-arcs', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: 'hand', fillSpacingMm: [1.2, 1.6], fillAngleDeg: of(0, 45, 90) },
+    { style: 'diagonals', tileSizeMm: [12, 17], fillMode: 'two-color', fillPattern: of('hand', 'concentric'), fillSpacingMm: [1.3, 1.7], fillAngleDeg: of(0, 45, 90) },
   ] },
   tenPrint: { sets: [
     { patternSet: 'slash-backslash', cellSizeMm: [6, 9], probability: [0.45, 0.55] },
@@ -234,7 +234,7 @@ export const DICE_RECIPES = {
   voronoi: { base: { layerMode: 'single' }, sets: [
     { mode: 'dual-nested', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.5], nestedRings: of(3, 4), ringSpacingMm: [1.4, 1.8], cornerRounding: 2 },
     { mode: 'voronoi', pointCount: [90, 140], relaxationSteps: [1, 3], insetMm: [0.8, 1.2], cornerRounding: of(2, 3) },
-    { mode: 'voronoi', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.4], cellHatching: true, cellFillPattern: 'parallel', hatchAngleMode: 'random-per-cell', hatchSpacingMm: [1.5, 2], hatchProbability: [0.55, 0.8] },
+    { mode: 'voronoi', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.4], cellHatching: true, cellFillPattern: 'hand', hatchAngleMode: 'random-per-cell', hatchSpacingMm: [1.5, 2], hatchProbability: [0.55, 0.8] },
     { mode: 'voronoi', pointCount: [60, 90], relaxationSteps: [2, 4], insetMm: [1, 1.4], cornerRounding: 2, cellHatching: true, cellFillPattern: 'concentric', hatchSpacingMm: [1.5, 2], hatchProbability: [0.4, 0.6] },
     { mode: 'voronoi', distribution: 'radial', pointCount: [130, 180], relaxationSteps: 1, insetMm: [0.6, 1], cornerRounding: 1 },
     { mode: 'delaunay', pointCount: [90, 130], relaxationSteps: [2, 4] },
@@ -535,9 +535,9 @@ export const DICE_RECIPES = {
     { shape: 'rectangle', pinCount: [260, 320], lineCount: [600, 800], lineWeight: [0.2, 0.26] },
   ] },
   lowPoly: { base: { drawEdges: true }, sets: [
-    { pointCount: [500, 700], fillStyle: 'hatch', spacingMinMm: [0.8, 1], spacingMaxMm: [3.5, 4.5] },
-    { pointCount: [380, 480], fillStyle: 'hatch', hatchAngle: 'fixed', spacingMinMm: [1, 1.3], spacingMaxMm: [4, 5] },
-    { pointCount: [700, 1000], fillStyle: 'hatch', drawEdges: false, spacingMinMm: [0.7, 0.9], spacingMaxMm: [3, 4] },
+    { pointCount: [500, 700], fillStyle: 'hand', spacingMinMm: [0.8, 1], spacingMaxMm: [3.5, 4.5] },
+    { pointCount: [380, 480], fillStyle: 'hand', hatchAngle: 'fixed', spacingMinMm: [1, 1.3], spacingMaxMm: [4, 5] },
+    { pointCount: [700, 1000], fillStyle: 'hand', drawEdges: false, spacingMinMm: [0.7, 0.9], spacingMaxMm: [3, 4] },
     { pointCount: [700, 1000], fillStyle: 'none' },
   ] },
   crossHatching: { sets: [
@@ -767,12 +767,12 @@ export const DICE_RECIPES = {
   ] },
   textImage: { base: { sizePct: 100 }, sets: [
     { look: 'outline', layout: 'page' },
-    { look: 'fill', layout: 'page', letterFill: of('parallel', 'cross', 'wavy'), letterFillSpacingMm: [0.5, 0.8], letterFillAngleDeg: of(-45, 20, 45) },
+    { look: 'fill', layout: 'page', letterFill: of('hand', 'cross', 'wavy'), letterFillSpacingMm: [0.5, 0.8], letterFillAngleDeg: of(-45, 20, 45) },
     { look: 'strokes', layout: of('spiral', 'rings', 'lines'), penMm: [0.35, 0.5] },
     { look: 'single', layout: of('page', 'spiral', 'lines') },
     { look: 'outline', layout: 'page', shadowMm: [2, 5], shadowDeg: of(45, 135), shadowGapMm: [0.5, 0.8] },
     { look: 'none', layout: 'page', groundFill: 'parallel', groundMm: [0.5, 0.7], groundDeg: of(-35, 0, 35), groundAirMm: 0.3 },
-    { look: 'fill', layout: 'arch', archPct: [30, 60], letterFill: 'parallel', letterFillSpacingMm: [0.5, 0.8] },
+    { look: 'fill', layout: 'arch', archPct: [30, 60], letterFill: 'hand', letterFillSpacingMm: [0.5, 0.8] },
   ] },
   wordPattern: { base: { shape: 'sheet', side: 'inside', handPct: 0 }, sets: [
     { pattern: 'cloud', maxMm: [26, 36], minMm: [3.5, 4.5], angles: of('level', 'cross'), turnedPct: [20, 40], fontStyle: of('simplex', 'duplex') },
@@ -797,9 +797,9 @@ export const DICE_RECIPES = {
     { audioMode: 'freqRings', ringCount: [18, 24] },
   ] },
   poster: { base: { titleScale: 1, textScale: 1, titleSpacingPct: [3, 8], borderPadMm: [6, 9] }, sets: [
-    { layout: 'below', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('parallel', 'wavy', 'cross'), titleFillSpacingMm: [0.8, 1.2], motif: of('sun', 'hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
-    { layout: 'above', align: 'center', titleWidth: 'natural', titleThickPct: [12, 16], titleFill: 'parallel', titleFillSpacingMm: [0.8, 1.1], motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4], border: of('none', 'double', 'inner-round') },
-    { layout: 'side', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('parallel', 'zigzag'), titleFillSpacingMm: [0.9, 1.2], motif: of('hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
+    { layout: 'below', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('hand', 'wavy', 'cross'), titleFillSpacingMm: [0.8, 1.2], motif: of('sun', 'hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
+    { layout: 'above', align: 'center', titleWidth: 'natural', titleThickPct: [12, 16], titleFill: 'hand', titleFillSpacingMm: [0.8, 1.1], motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4], border: of('none', 'double', 'inner-round') },
+    { layout: 'side', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('hand', 'zigzag'), titleFillSpacingMm: [0.9, 1.2], motif: of('hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
     { layout: 'below', align: 'center', titleWidth: 'natural', artShape: of('arch', 'circle'), artBorder: 'single', titleThickPct: [12, 16], titleFill: 'parallel', motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4] },
     { layout: 'below', align: 'center', titleWidth: 'natural', fontStyle: 'script', titleThickPct: 0, artShape: 'arch', artBorder: 'single', motif: 'sun', motifSpacingMm: [1.8, 2.4] },
     { layout: 'behind', textPlace: 'center', textBack: 'frame', align: 'center', titleThickPct: [14, 18], titleFill: 'parallel', titleFillSpacingMm: [0.8, 1.1], motif: of('hills', 'rays'), motifSpacingMm: [2, 3] },
@@ -1080,6 +1080,17 @@ export const DICE_RECIPES = {
     { carving: 'vine', shape: 'panel', shade: 'form', ...LIGHT },
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
+  ] },
+  birds: { sets: [
+    { species: of('tufted', 'mallard', 'heron', 'eagleowl', 'robin', 'starling', 'magpie', 'lapwing'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'heron', 'eagleowl', 'crow', 'blackbird', 'bullfinch', 'wren', 'swallow', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'eagleowl', 'woodpigeon', 'stockdove', 'muteswan'), birdGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
+  ] },
+  oldPlates: { sets: [
+    { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: of('rayGoldsinny', 'rayComber', 'rayPoorCod', 'rayShanny', 'rayTadpoleFish'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: 'limosa', traceDetail: of(0, 40) },
+    { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
   ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
