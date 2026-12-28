@@ -1,0 +1,409 @@
+// core/oneLine.js
+// Én lang linje (Urtica 27. des.): alt som berører hverandre i et lag, tegnes i ett strøk.
+//
+// Linjene gjøres om til et nett der endene, T-møtene, kryssene og nesten-berøringene er knutepunkter.
+// Et nett kan tegnes uten løft når høyst to knutepunkter har et oddetall linjer (Euler). Der det ikke
+// stemmer, går pennen tilbake over linjer som allerede er tegnet, langs en kort vei (postbudproblemet:
+// Kwan Mei-Ko 1962, https://en.wikipedia.org/wiki/Chinese_postman_problem). Veiene velges i et
+// spenntre mellom de odde knutepunktene, så det blir raskt også for store tegninger.
+// Tegningen ser lik ut; bare rekkefølgen, retningen og de dobbelte strekene er nye.
+
+import { hierholzer, closestOnSegment, intersect } from './penRoute.js';
+
+const EPS = 0.01; // punkter nærmere enn dette (mm) er samme knutepunkt
+const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** Pennen må kunne snu linjer for å tegne alt i ett strøk. */
+export const oneLineOn = (g) => g.penLiftMode === 'one-line' && g.enableLineJoining !== false;
+
+/** Skal lag med samme farge samles til ett lag? */
+export function mergesColors(g, allowReverse = true) {
+  if (g.singleColor || g.mergeSameColor === 'on') return true;
+  return (g.mergeSameColor ?? 'auto') === 'auto' && oneLineOn(g) && allowReverse;
+}
+
+/**
+ * Samler lag med samme farge i det første av dem. Pennefargene brukeren har valgt (penColors) går foran
+ * fargene fra algoritmen, og penner med ulik bredde (penWidths) holdes fra hverandre. Med «Ensfarget design» samles alt i ett lag. Lag som bare vises på skjermen, røres ikke.
+ */
+export function mergeLayersByColor(layers, g) {
+  const pens = Array.isArray(g.penColors) ? g.penColors : [];
+  const widths = Array.isArray(g.penWidths) ? g.penWidths : [];
+  const byColor = new Map();
+  const out = [];
+  // Hvilke lag linjene kom fra, så panelet fortsatt kan vise penn og farge for hvert av dem
+  const source = (l) => ({ layerIndex: l.layerIndex, stackIndex: l.stackIndex, name: l.name });
+  for (const l of layers) {
+    if (l.screenOnly || !l.polylines.length) {
+      if (!g.singleColor || l.screenOnly) out.push(l);
+      continue;
+    }
+    const key = g.singleColor ? 'one' : `${String(pens[l.layerIndex] || l.color || '').toLowerCase()}|${widths[l.layerIndex] || g.penWidthMm || ''}`;
+    const to = byColor.get(key);
+    if (!to) {
+      const first = { ...l, mergedFrom: [source(l)] };
+      if (g.singleColor) Object.assign(first, { layerIndex: 0, name: 'Ensfarget design', color: g.singleColorHex || '#111111' });
+      byColor.set(key, first);
+      out.push(first);
+      continue;
+    }
+    to.polylines = to.polylines.concat(l.polylines);
+    to.mergedFrom.push(source(l));
+    if (l.keepRetrace) to.keepRetrace = true;
+    for (const k of ['threads', 'patches', 'droppedPatches']) if (l[k]) to[k] = (to[k] || []).concat(l[k]);
+  }
+  return out;
+}
+
+/**
+ * Tegner alt som berører hverandre i ett strøk. Gir én linje for hver sammenhengende del.
+ * @returns {{ polylines: Array, retraceMm: number }} retraceMm: hvor mye som tegnes to ganger
+ */
+export function routeOneLine(polylines, { toleranceMm = 0.15, maxCrossings = 300000 } = {}) {
+  const lines = polylines.filter((pl) => pl && pl.length >= 2);
+  if (lines.length < 2) return { polylines: lines, retraceMm: 0 };
+  const tol = Math.max(EPS, toleranceMm);
+
+  // 1. Hvor linjene berører hverandre. union: hvilke linjer som henger sammen så langt
+  const group = lines.map((_, i) => i);
+  const find = (i) => {
+    while (group[i] !== i) i = group[i] = group[group[i]];
+    return i;
+  };
+  let groups = lines.length;
+  const union = (i, j) => {
+    const a = find(i), b = find(j);
+    if (a === b) return false;
+    group[a] = b;
+    groups--;
+    return true;
+  };
+  const cuts = lines.map(() => []); // [segment, t, punkt]
+  const links = []; // [punkt, punkt] som skal henge sammen
+  /** Knutepunkt på linje l ved segment k, andel t. Gir punktet, som er et hjørne når t er 0 eller 1. */
+  const cutAt = (l, k, t, x, y) => {
+    const pl = lines[l];
+    const len = D(pl[k], pl[k + 1]);
+    if ((1 - t) * len < 1e-6) { k++; t = 0; }
+    if (t * len < 1e-6) {
+      const p = pl[k];
+      if (k > 0 && k < pl.length - 1) cuts[l].push([k, 0, p]);
+      return p;
+    }
+    const p = [x, y];
+    cuts[l].push([k, t, p]);
+    return p;
+  };
+
+  const segLine = [], segK = [];
+  lines.forEach((pl, li) => {
+    for (let k = 0; k < pl.length - 1; k++) { segLine.push(li); segK.push(k); }
+  });
+  const grid = segmentGrid(lines, segLine, segK, tol);
+
+  // Kryss. Er det svært mange, deles linjene bare der krysset binder noe nytt sammen.
+  const stamp = new Int32Array(segLine.length).fill(-1);
+  let crossings = 0;
+  for (let si = 0; si < segLine.length; si++) {
+    const li = segLine[si], k = segK[si];
+    const a = lines[li][k], b = lines[li][k + 1];
+    for (const cell of grid.cellsOf(si)) {
+      for (const sj of cell) {
+        if (sj <= si || stamp[sj] === si) continue;
+        stamp[sj] = si;
+        const lj = segLine[sj], m = segK[sj];
+        if (lj === li && m - k <= 1) continue;
+        const x = intersect(a, b, lines[lj][m], lines[lj][m + 1]);
+        if (!x) continue;
+        const fresh = lj !== li && union(li, lj);
+        if (!fresh && crossings >= maxCrossings) continue;
+        crossings++;
+        links.push([cutAt(li, k, x.t, x.x, x.y), cutAt(lj, m, x.u, x.x, x.y)]);
+      }
+    }
+  }
+
+  // Ender som treffer en annen linje (eller linjen selv et annet sted)
+  const nearest = (p, skip) => {
+    const best = new Map(); // linje -> nærmeste treff
+    for (const s of grid.at(p)) {
+      const lj = segLine[s], k = segK[s];
+      const hit = closestOnSegment(p, lines[lj][k], lines[lj][k + 1]);
+      if (hit.d > tol || (best.has(lj) && best.get(lj).d <= hit.d) || skip(lj, k, hit)) continue;
+      best.set(lj, { ...hit, k });
+    }
+    return best;
+  };
+  lines.forEach((pl, li) => {
+    const cum = [0];
+    for (let i = 1; i < pl.length; i++) cum.push(cum[i - 1] + D(pl[i - 1], pl[i]));
+    const total = cum[pl.length - 1];
+    for (const [p, at] of [[pl[0], 0], [pl[pl.length - 1], total]]) {
+      // På samme linje: ikke biten som enden selv ligger på
+      const own = (lj, k, hit) => lj === li && Math.abs(cum[k] + hit.t * (cum[k + 1] - cum[k]) - at) <= tol * 3;
+      for (const [lj, h] of nearest(p, own)) {
+        union(li, lj);
+        links.push([p, cutAt(lj, h.k, h.t, h.x, h.y)]);
+      }
+    }
+  });
+
+  // Hjørner og kurver som så vidt berører en linje de ellers ikke henger sammen med
+  for (let li = 0; li < lines.length && groups > 1; li++) {
+    const pl = lines[li];
+    for (let k = 1; k < pl.length - 1; k++) {
+      for (const [lj, h] of nearest(pl[k], (o) => find(o) === find(li))) {
+        if (!union(li, lj)) continue;
+        links.push([cutAt(li, k, 0, 0, 0), cutAt(lj, h.k, h.t, h.x, h.y)]);
+      }
+    }
+  }
+
+  // 2. Nettet: biter mellom knutepunktene, og korte bindestreker (høyst toleransen) der det er et lite mellomrom
+  const nodes = [];
+  const nodeAt = nodeIndex(nodes);
+  const edges = [];
+  const addEdge = (pts) => {
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += D(pts[i - 1], pts[i]);
+    edges.push({ pts, len, a: nodeAt(pts[0]), b: nodeAt(pts[pts.length - 1]), virtual: false });
+  };
+  lines.forEach((pl, li) => {
+    const cs = cuts[li].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    let cur = [pl[0]];
+    let c = 0;
+    for (let k = 0; k < pl.length; k++) {
+      if (k > 0) cur.push(pl[k]);
+      for (; c < cs.length && cs[c][0] === k; c++) {
+        const p = cs[c][2];
+        if (p !== pl[k]) {
+          if (D(p, cur[cur.length - 1]) < 1e-9 && cur.length === 1) continue;
+          cur.push(p);
+        }
+        if (cur.length < 2) continue; // samme hjørne en gang til
+        addEdge(cur);
+        cur = [p];
+      }
+    }
+    if (cur.length >= 2) addEdge(cur);
+  });
+  const linked = new Set();
+  for (const [p, q] of links) {
+    const a = nodeAt(p), b = nodeAt(q);
+    const key = a < b ? `${a},${b}` : `${b},${a}`;
+    if (a === b || linked.has(key)) continue;
+    linked.add(key);
+    edges.push({ pts: [p, q], len: D(p, q), a, b, virtual: false });
+  }
+
+  // 3. Linjene som må tegnes to ganger, og så én rute for hver sammenhengende del
+  const adj = nodes.map(() => []);
+  const attach = (i) => { adj[edges[i].a].push(i); adj[edges[i].b].push(i); };
+  edges.forEach((_, i) => attach(i));
+  let retraceMm = 0;
+  for (const i of retraced(edges, adj)) {
+    retraceMm += edges[i].len;
+    edges.push(edges[i]);
+    attach(edges.length - 1);
+  }
+  const used = new Uint8Array(edges.length);
+  const seen = new Uint8Array(nodes.length);
+  const out = [];
+  for (let s = 0; s < nodes.length; s++) {
+    if (seen[s] || !adj[s].length) continue;
+    seen[s] = 1;
+    const members = [s];
+    for (let i = 0; i < members.length; i++)
+      for (const e of adj[members[i]])
+        for (const w of [edges[e].a, edges[e].b]) if (!seen[w]) { seen[w] = 1; members.push(w); }
+    const start = members.find((v) => adj[v].length % 2 === 1) ?? s;
+    const line = [];
+    for (const step of hierholzer(start, edges, adj, used, nodes, true)) {
+      const pts = edges[step.e].pts, n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const p = pts[step.forward ? i : n - 1 - i];
+        if (i === 0 && line.length && D(line[line.length - 1], p) <= EPS) continue;
+        line.push(p);
+      }
+    }
+    if (line.length >= 2) out.push(line);
+  }
+  return { polylines: out, retraceMm };
+}
+
+/**
+ * Hvilke kanter som må gås to ganger for at hver del skal ha høyst to odde knutepunkter.
+ * Korteste vei fra alle odde knutepunkter samtidig (Dijkstra) deler nettet i områder; de korteste
+ * overgangene mellom områdene (Kruskal) gir et spenntre, og i et tre finnes det bare én løsning.
+ * Den lengste veien slippes, for en åpen linje kan begynne og slutte i hvert sitt odde punkt.
+ */
+function retraced(edges, adj) {
+  const n = adj.length;
+  const odd = adj.map((l) => l.length % 2 === 1);
+  const dist = new Float64Array(n).fill(Infinity);
+  const from = new Int32Array(n).fill(-1);
+  const src = new Int32Array(n).fill(-1);
+  const heap = new Heap();
+  for (let v = 0; v < n; v++) if (odd[v]) { dist[v] = 0; src[v] = v; heap.push(0, v); }
+  const other = (e, v) => (edges[e].a === v ? edges[e].b : edges[e].a);
+  while (heap.size) {
+    const [d, v] = heap.pop();
+    if (d > dist[v]) continue;
+    for (const e of adj[v]) {
+      const w = other(e, v), nd = d + edges[e].len;
+      if (nd < dist[w]) { dist[w] = nd; src[w] = src[v]; from[w] = e; heap.push(nd, w); }
+    }
+  }
+  const bridges = [];
+  edges.forEach((e, i) => { if (src[e.a] !== src[e.b]) bridges.push([dist[e.a] + e.len + dist[e.b], i]); });
+  bridges.sort((p, q) => p[0] - q[0]);
+  const root = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (i) => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
+  const tree = Array.from({ length: n }, () => []);
+  const join = (e) => { tree[edges[e].a].push(e); tree[edges[e].b].push(e); };
+  for (let v = 0; v < n; v++) if (from[v] >= 0) join(from[v]);
+  for (const [, e] of bridges) {
+    const a = find(src[edges[e].a]), b = find(src[edges[e].b]);
+    if (a !== b) { root[a] = b; join(e); }
+  }
+
+  /** Nodene i treet fra v, foreldre først. */
+  const walk = (v, links) => {
+    const order = [[v, -1, 0]];
+    for (let i = 0; i < order.length; i++) {
+      const [u, up, d] = order[i];
+      for (const e of links[u]) if (e !== up) order.push([other(e, u), e, d + edges[e].len]);
+    }
+    return order;
+  };
+  const chosen = new Set();
+  const picked = Array.from({ length: n }, () => []);
+  const done = new Uint8Array(n);
+  for (let s = 0; s < n; s++) {
+    if (done[s] || !odd[s]) continue;
+    const order = walk(s, tree);
+    const parity = new Map();
+    const mine = [];
+    for (let i = order.length - 1; i >= 0; i--) {
+      const [v, up] = order[i];
+      done[v] = 1;
+      const odds = (parity.get(v) || 0) + (odd[v] ? 1 : 0);
+      if (up < 0) continue;
+      const w = other(up, v);
+      if (odds % 2) { mine.push(up); picked[v].push(up); picked[w].push(up); }
+      parity.set(w, (parity.get(w) || 0) + odds);
+    }
+    for (const e of mine) chosen.add(e);
+    // Lengste vei i det som er valgt: finn punktet lengst unna, og så punktet lengst unna det
+    let best = null;
+    const visited = new Set();
+    for (const [v] of order) {
+      if (visited.has(v) || !picked[v].length) continue;
+      const first = walk(v, picked);
+      for (const [u] of first) visited.add(u);
+      const far = first.reduce((p, q) => (q[2] > p[2] ? q : p));
+      const second = walk(far[0], picked);
+      const end = second.reduce((p, q) => (q[2] > p[2] ? q : p));
+      if (!best || end[2] > best.end[2]) best = { end, second };
+    }
+    if (best) {
+      const up = new Map(best.second.map(([v, e]) => [v, e]));
+      for (let v = best.end[0]; up.get(v) >= 0; ) {
+        const e = up.get(v);
+        chosen.delete(e);
+        v = other(e, v);
+      }
+    }
+  }
+  return chosen;
+}
+
+/** Knutepunktet for et punkt; punkter innenfor EPS er det samme. Samme koordinater gir alltid samme svar. */
+function nodeIndex(nodes) {
+  const cells = new Map();
+  const exact = new Map();
+  const size = EPS * 2;
+  return (p) => {
+    const same = `${p[0]},${p[1]}`;
+    if (exact.has(same)) return exact.get(same);
+    const gx = Math.floor(p[0] / size), gy = Math.floor(p[1] / size);
+    let id = -1;
+    for (let i = gx - 1; i <= gx + 1 && id < 0; i++)
+      for (let j = gy - 1; j <= gy + 1 && id < 0; j++) for (const c of cells.get(`${i},${j}`) || []) if (D(nodes[c], p) <= EPS) { id = c; break; }
+    if (id < 0) {
+      id = nodes.push([p[0], p[1]]) - 1;
+      const key = `${gx},${gy}`;
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(id);
+    }
+    exact.set(same, id);
+    return id;
+  };
+}
+
+/** Rutenett over linjebitene. Hver bit ligger i rutene den går gjennom, med tol til hver side. */
+function segmentGrid(lines, segLine, segK, tol) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const pl of lines) for (const [x, y] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0 -= tol; y0 -= tol; x1 += tol; y1 += tol;
+  const side = Math.max(1, Math.min(1024, Math.ceil(Math.sqrt(segLine.length))));
+  const size = Math.max(tol * 2, 0.25, Math.max(x1 - x0, y1 - y0) / side);
+  const W = Math.floor((x1 - x0) / size) + 1, H = Math.floor((y1 - y0) / size) + 1;
+  const cells = new Array(W * H);
+  const none = [];
+  const col = (x) => Math.max(0, Math.min(W - 1, Math.floor((x - x0) / size)));
+  const row = (y) => Math.max(0, Math.min(H - 1, Math.floor((y - y0) / size)));
+  const visit = (s, fn) => {
+    let a = lines[segLine[s]][segK[s]], b = lines[segLine[s]][segK[s] + 1];
+    if (a[0] > b[0]) [a, b] = [b, a];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    for (let i = col(a[0] - tol), i1 = col(b[0] + tol); i <= i1; i++) {
+      // Delen av biten som ligger i denne kolonnen
+      const l = x0 + i * size - tol, r = l + size + 2 * tol;
+      const t0 = dx > 1e-9 ? Math.max(0, Math.min(1, (l - a[0]) / dx)) : 0;
+      const t1 = dx > 1e-9 ? Math.max(0, Math.min(1, (r - a[0]) / dx)) : 1;
+      const ya = a[1] + dy * t0, yb = a[1] + dy * t1;
+      for (let j = row(Math.min(ya, yb) - tol), j1 = row(Math.max(ya, yb) + tol); j <= j1; j++) fn(i * H + j);
+    }
+  };
+  for (let s = 0; s < segLine.length; s++) visit(s, (c) => (cells[c] ||= []).push(s));
+  return {
+    at: ([x, y]) => cells[col(x) * H + row(y)] || none,
+    cellsOf(s) {
+      const out = [];
+      visit(s, (c) => out.push(cells[c]));
+      return out;
+    },
+  };
+}
+
+/** Liten prioritetskø: [vekt, verdi], minste vekt først. */
+class Heap {
+  constructor() { this.a = []; }
+  get size() { return this.a.length; }
+  push(w, v) {
+    const a = this.a;
+    let i = a.push([w, v]) - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p][0] <= a[i][0]) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      for (let i = 0; ; ) {
+        let c = 2 * i + 1;
+        if (c >= a.length) break;
+        if (c + 1 < a.length && a[c + 1][0] < a[c][0]) c++;
+        if (a[i][0] <= a[c][0]) break;
+        [a[c], a[i]] = [a[i], a[c]];
+        i = c;
+      }
+    }
+    return top;
+  }
+}

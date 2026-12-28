@@ -16,7 +16,7 @@ const INKS = [['Svart blekk', '#20242b'], ['Blått blekk', '#2f5d8c'], ['Rødt b
 export const meta = {
   id: 'suminagashi',
   name: 'Suminagashi (blekk på vann)',
-  category: 'Natur og kultur',
+  category: 'Kultur og håndverk',
   seedless: true, // «Variant av mønsteret» bestemmer i stedet
   usesImage: tone,
   // «Kom i gang»-knappene (core/starts.js)

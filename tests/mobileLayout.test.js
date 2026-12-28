@@ -27,3 +27,11 @@ test('mobil: hver fane har en knapp', () => {
 test('mobil: knappene som er skjult i topplinjen, finnes i menyen «Last ned»', () => {
   for (const k of ['svg', 'pdfSettings', 'png']) assert.match(html, new RegExp(`data-export="${k}"`));
 });
+
+test('mobil og nettbrett: ingen del av panelet skjules av fanene, som er snarveier i panelets rekkefølge', () => {
+  assert.doesNotMatch(read('style.css'), /data-ptab|\[data-tab/);
+  const order = [...sketch.slice(sketch.indexOf('const PANEL_THEMES'), sketch.indexOf('function arrangeThemes')).matchAll(/\{ id: '(\w+)'/g)].map((m) => `theme-${m[1]}`);
+  const tabOf = (id) => Object.values(PANEL_TABS).findIndex((ids) => ids.includes(id));
+  const seen = order.map(tabOf);
+  assert.deepEqual(seen, [...seen].sort((a, b) => a - b));
+});

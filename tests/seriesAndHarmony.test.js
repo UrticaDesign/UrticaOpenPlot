@@ -48,7 +48,7 @@ test('serier virker også for algoritmer uten egne trinn, og på et lite ark', (
   assert.ok(inside(res));
 });
 
-test('alle algoritmene i «Natur og kultur» har trinn i serien', () => {
+test('alle algoritmene i «Natur» og «Kultur og håndverk» har trinn i serien', () => {
   for (const generator of GENERATORS.filter((g) => g.meta.starts)) {
     const entries = [{ generator, params: defaultParams(generator) }];
     for (const mode of ['variation', 'detail', 'fantasy']) {

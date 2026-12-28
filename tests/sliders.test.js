@@ -44,13 +44,23 @@ const levels = (id, extra) => {
 
 for (const [id, key, kinds] of [
   ['cones', 'species', ['spruce', 'cedar']],
-  ['leafVeins', 'species', ['birch', 'rowan', 'ash', 'bracken']],
+  ['leafVeins', 'species', ['birch', 'rowan', 'ash', 'maple', 'lily', 'ginkgo', 'chestnut', 'monstera', 'waterlily']],
+  ['bark', 'species', ['oak', 'plane', 'cherry', 'beech']],
+  ['succulents', 'species', ['echeveria', 'agave', 'barrel', 'pear']],
+  ['gills', 'species', ['field', 'bolete', 'hedgehog', 'chanterelle']],
+  ['ferns', 'species', ['bracken', 'maleFern', 'ostrichFern', 'hartsTongue']],
   ['shells', 'species', ['wentletrap', 'pelican', 'snail', 'nautilus']],
   ['seaUrchins', 'species', ['echinocorys', 'asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'encrinus', 'pentacrinites']],
   ['skeletons', 'part', ['whole', 'chest', 'fore', 'tail']],
   ['bulbCut', 'kind', ['cabbage', 'onion', 'leek']],
   ['stone', 'kind', ['granite']],
   ['seedHeads', 'species', ['poppy']],
+  ['wings', 'species', ['bluehawker', 'banded', 'nettle', 'emperor']],
+  ['coats', 'species', ['plains', 'tiger', 'reticulated', 'leopard', 'cheetah']],
+  ['scales', 'species', ['adder', 'viviparous', 'chameleon', 'carp', 'salmon']],
+  ['turtleShell', 'species', ['hermann', 'radiated', 'slider', 'green', 'loggerhead', 'leatherback']],
+  ['combs', 'kind', ['bee', 'waspcomb', 'waspnest', 'waspcut', 'bumble']],
+  ['corals', 'kind', ['brain', 'star', 'mushroom', 'staghorn', 'seafan', 'lophelia']],
 ])
   test(`${id}: hvert detaljnivå gir en egen tegning`, () => {
     for (const kind of kinds) {

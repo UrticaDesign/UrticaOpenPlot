@@ -25,7 +25,7 @@ const grows = (p) => photo(p) && (p.fiction ?? 'none') !== 'none';
 export const meta = {
   id: 'seedHeads',
   name: 'Vinterstander',
-  category: 'Natur og kultur',
+  category: 'Natur',
   seedless: true, // «Variant av plantene» bestemmer i stedet
   usesImage: photo,
   wholeSheet: grows,

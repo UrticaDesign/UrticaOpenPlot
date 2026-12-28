@@ -14,7 +14,7 @@ const is = (...kinds) => (p) => isShaped(p) && kinds.includes(p.kind);
 export const meta = {
   id: 'lichen',
   name: 'Lav på stein',
-  category: 'Natur og kultur',
+  category: 'Natur',
   maxLayers: 7, // også «Lys og skygge»
   seedless: true, // «Variant av laven» bestemmer i stedet
   usesImage: isPhoto,

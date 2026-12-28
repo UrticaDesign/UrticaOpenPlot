@@ -25,7 +25,7 @@ function sheetIsArranged(g) {
 export function paperTurn(result, globals) {
   const { fit, paper } = result || {};
   const boxes = (fit?.designExtents || []).filter(Boolean);
-  if (!paper || !boxes.length || sheetIsArranged(globals)) return null;
+  if (!paper || !boxes.length || fit.keepsSheet || sheetIsArranged(globals)) return null;
   const w = Math.max(1, Math.max(...boxes.map((e) => e.x1)) - Math.min(...boxes.map((e) => e.x0)));
   const h = Math.max(1, Math.max(...boxes.map((e) => e.y1)) - Math.min(...boxes.map((e) => e.y0)));
   const { w: W, h: H } = fit.bounds;

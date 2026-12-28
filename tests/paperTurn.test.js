@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paperTurn, turnSettingsOf } from '../core/paperTurn.js';
 import { runPipeline } from '../core/pipeline.js';
+import { cleanSetup } from '../core/safePreset.js';
 import { compactPreset, expandPreset } from '../core/shareCode.js';
 import { defaultGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
@@ -52,8 +53,14 @@ test('valget følger med i lenker, også når retningen er valgt for hånd', () 
   const defs = (id) => defaultParams(getGenerator(id));
   const through = (g) => {
     const p = { generatorId: 'skeletons', params: defs('skeletons'), globals: { ...defaultGlobals(), ...g } };
-    return turnSettingsOf(expandPreset(JSON.parse(JSON.stringify(compactPreset(p, defs, defaultGlobals()))), defs, defaultGlobals()).globals);
+    return turnSettingsOf(cleanSetup(expandPreset(JSON.parse(JSON.stringify(compactPreset(p, defs, defaultGlobals()))), defs, defaultGlobals()), getGenerator).globals);
   };
   assert.deepEqual(through({ autoPaper: true, orientation: 'landscape' }), { autoPaper: true, paperTurnWait: false });
   assert.deepEqual(through({ autoPaper: false, paperTurnWait: false }), { autoPaper: false, paperTurnWait: false });
+});
+
+test('plakaten og høye motiver blir stående', () => {
+  for (const layout of ['below', 'text']) assert.equal(turn('poster', { layout }), null);
+  assert.equal(turn('calendar'), null);
+  assert.equal(turn('feathers', { count: 1 }), null);
 });
