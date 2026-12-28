@@ -30,7 +30,7 @@ export const meta = {
   params: [
     { key: 'layout', label: 'Oppsett', type: 'select', options: ['below', 'above', 'side', 'behind', 'text'], labels: { below: 'Motivet øverst, teksten under', above: 'Overskriften øverst, motivet under', side: 'Overskriften på høykant langs siden', behind: 'Motivet på hele arket, teksten oppå', text: 'Bare tekst' }, default: 'below' },
     { type: 'heading', label: 'Tekst på plakaten' },
-    { key: 'title', label: 'Overskrift (flere linjer går fint)', type: 'text', default: 'URTICA\nOPENPLOT', speech: true, drafts: true },
+    { key: 'title', label: 'Overskrift (flere linjer går fint)', type: 'text', default: 'URTICAOPENPLOT', speech: true, drafts: true },
     { key: 'subtitle', label: 'Undertittel', type: 'text', default: '', singleLine: true },
     { key: 'details', label: 'Tekst (for eksempel dato, tid og sted)', type: 'text', default: '', speech: true, drafts: true },
     { key: 'small', label: 'Liten skrift nederst', type: 'text', default: '', singleLine: true },

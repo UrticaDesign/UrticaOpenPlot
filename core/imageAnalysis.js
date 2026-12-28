@@ -94,12 +94,15 @@ export function analyzeImage(image, globals = {}) {
   const straightness = edges ? hv / edges : 0;
 
   // Bakgrunn: kanten av bildet
-  let bSum = 0, bSq = 0, bN = 0;
-  const addB = (i) => ((bSum += L[i]), (bSq += L[i] * L[i]), bN++);
-  for (let x = 0; x < W; x++) addB(x), addB((H - 1) * W + x);
-  for (let y = 1; y < H - 1; y++) addB(y * W), addB(y * W + W - 1);
-  const borderMean = bSum / bN;
-  const borderStd = Math.sqrt(Math.max(0, bSq / bN - borderMean ** 2));
+  let rim = [];
+  for (let x = 0; x < W; x++) rim.push(L[x], L[(H - 1) * W + x]);
+  for (let y = 1; y < H - 1; y++) rim.push(L[y * W], L[y * W + W - 1]);
+  // Stikker en bit av noe annet inn i et hjørne, er arket rundt like jevnt for det
+  const middle = Float32Array.from(rim).sort()[rim.length >> 1];
+  const even = rim.filter((v) => Math.abs(v - middle) < 0.1);
+  if (even.length > rim.length * 0.8) rim = even;
+  const borderMean = rim.reduce((a, v) => a + v, 0) / rim.length;
+  const borderStd = Math.sqrt(rim.reduce((a, v) => a + (v - borderMean) ** 2, 0) / rim.length);
   const plainBackground = borderStd < 0.08 && borderMean > 0.7;
   const paperTone = plainBackground && borderMean < 0.9;
 
@@ -237,10 +240,18 @@ function suggestGlobals(st, id) {
     if (mid < 0.4) g.gamma = round(clamp(Math.log(mid) / Math.log(0.42), 1, 1.5), 0.05);
     else if (mid > 0.72) g.gamma = round(clamp(Math.log(mid) / Math.log(0.68), 0.6, 1), 0.05);
   }
+  // Lyse deler av motivet ligger ofte nær papiret, og mørke deler blir lett en jevn flate. Lokal kontrast
+  // viser ribber, folder og omriss i begge (ammonitten der de lyse ribbene ble borte, 28. des.)
+  // «Formfølgende skravering» finner selv mye av formen, og leser en tett gravering strek for strek
+  const form = id === 'flowHatching';
+  if (!st.lineArt && d.type !== 'solid' && !colour && !(form && d.dense)) {
+    g.localContrast = form ? 0.4 : st.plainBackground ? 1 : 0.5;
+    if (st.plainBackground && !d.type) g.whiteCutoff = 1;
+  }
   if (d.inverted) g.invert = true;
   const crisp = st.drawing.type !== null || d.dense === true;
   // «Formfølgende skravering» følger selv prikker og streker i en tett gravering, så den skal ikke gjøres uskarp
-  if (d.grain && !(d.dense && id === 'flowHatching')) {
+  if (d.grain && !(d.dense && form)) {
     // Kornet i trykket jevnes ut til toner
     g.blurRadiusPx = round(clamp(Math.max(st.width, st.height) / 500, 1, 6), 0.1);
     g.sharpenAmount = 0;
@@ -431,9 +442,10 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
       if (id === 'tspArt') {
         // Linjeavstanden bestemmer antallet punkter; små ark trenger tettere linjer for å vise detaljene
         p.densityMode = 'spacing';
-        p.lineSpacingMm = round(clamp(short / 300, 0.45, 0.8), 0.05);
-        p.toneCurve = type ? 1.2 : 1.8;
-        p.whiteThreshold = whiteThr;
+        p.lineSpacingMm = round(clamp(short / 345, 0.45, 0.8), 0.05);
+        // På et jevnt ark skal også de lyseste ribbene og det svakeste omrisset få linje
+        p.toneCurve = type ? 1.2 : st.plainBackground ? 1.5 : 1.8;
+        p.whiteThreshold = !type && st.paperTone ? 0.05 : whiteThr;
         notes.push(`${num(p.lineSpacingMm)} mm mellom linjene der bildet er mørkest.`);
         break;
       }
@@ -598,6 +610,7 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
   if (st.drawing.shaded && COLOUR_TOOLS.has(id) && id !== 'crossStitch') notes.push('Det ligger skygge over arket, og dette verktøyet leser fargene slik de er. Et foto i jevnere lys gir et bedre resultat.');
   if (st.drawing.inverted) notes.push('Bildet har lyse streker på mørk bunn. Strekene tegnes, ikke bunnen.');
   if (st.drawing.framed) notes.push('Det er mørke kanter rundt arket. Beskjær dem bort under «Bildejustering», så blir de ikke tegnet.');
+  if (globals.localContrast > 0 && st.plainBackground) notes.push('Lokal kontrast henter fram detaljene i både lyse og mørke deler av motivet.');
   if (globals.gamma !== 1) notes.push(globals.gamma < 1 ? 'Mellomtonene gjøres mørkere fordi bildet er lyst.' : 'Mellomtonene lysnes fordi bildet er mørkt.');
   if (globals.contrast > 1.2) notes.push(st.lineArt ? 'Kontrasten økes så strekene blir tydelige.' : 'Kontrasten økes fordi toneomfanget er lite.');
 

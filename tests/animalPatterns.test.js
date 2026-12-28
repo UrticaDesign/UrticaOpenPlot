@@ -11,10 +11,13 @@ import { createNoise } from '../core/noise.js';
 import { runPipeline } from '../core/pipeline.js';
 import { createRng } from '../core/prng.js';
 import { SCALE_KINDS } from '../core/scales.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { TURTLES, TURTLE_KINDS, turtleShell } from '../core/turtleShell.js';
 import { BUTTERFLIES, DRAGONFLIES, WING_SPECIES, wings } from '../core/wings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const draw = (id, params = {}) => runPipeline({ generator: getGenerator(id), params: { ...defaultParams(getGenerator(id)), ...params }, globals: defaultGlobals() });
 const lines = (r) => r.layers.flatMap((l) => l.polylines);

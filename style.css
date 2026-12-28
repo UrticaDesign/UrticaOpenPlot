@@ -48,7 +48,7 @@ body {
 }
 
 .brand { font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
-.brand span { color: var(--accent); margin-left: 0.3em; }
+.brand span { color: var(--accent); }
 
 .stats {
   display: flex;
@@ -386,7 +386,12 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 #map-section .preset-row input[type='search'] { width: 100%; min-width: 0; }
 #map-section .preset-row .link { align-self: center; }
 .map-results { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
-.map-results button { text-align: left; }
+.map-results button { text-align: left; width: 100%; }
+.map-results p { margin: 0; }
+.map-search-box { margin-bottom: 10px; }
+.map-search-box > label { display: block; margin-bottom: 4px; }
+.map-search-box .preset-row { margin-bottom: 4px; }
+.map-search-box .privacy-note { margin: 0; }
 #map-status.warn { color: var(--accent); }
 #map-text .field:has(input[type="text"]) { display: block; }
 #map-text .field input[type="text"] { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
@@ -1202,7 +1207,10 @@ body.stacked.stage-l { --stage-h: calc(75svh - var(--top-h)); }
 
 body.compact #topbar { position: relative; z-index: 30; flex-wrap: nowrap; gap: 6px; padding: 5px 8px; }
 body.compact #topbar .brand { flex: 1 1 0; min-width: 0; flex-wrap: wrap; height: 32px; overflow: hidden; align-content: flex-start; line-height: 32px; } /* logoen går ut på en skjult linje når den ikke får plass */
-body.stacked #topbar .brand::before { content: ''; width: 1px; height: 32px; } /* er det ikke plass til hele «Urtica», går det ut på den skjulte linjen */
+/* stående mobil: hele navnet står over to linjer, «Urtica» og «OpenPlot», og logoen går ut på en skjult tredje linje */
+body.stacked #topbar .brand { container: brand / inline-size; font-size: 12px; letter-spacing: 0; line-height: 16px; }
+body.stacked #topbar .brand span { flex: 0 0 100%; }
+@container brand (max-width: 54px) { body.stacked #topbar .brand::before { content: ''; flex: 0 0 100%; height: 32px; } } /* er det ikke plass til hele navnet, skjules det, så det ikke blir kuttet */
 body.stacked #topbar { position: sticky; top: 0; height: var(--top-h); }
 body.compact .brand-logo { height: 32px; margin: 0 0 0 10px; }
 body.compact #topbar button { min-height: 38px; padding: 6px 11px; }

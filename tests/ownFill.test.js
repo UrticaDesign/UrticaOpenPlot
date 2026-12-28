@@ -3,15 +3,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { FILL_PATTERNS } from '../core/fillEngine.js';
 import { OWN_FILLS, FILL_DEFAULTS, ownFillOf, ownFillOn, ownFillLinked, ownFillExtended, linkOwnFill, ownFillFromShared, ownFiller } from '../core/ownFill.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const W = 60, H = 80;
 const data = new Uint8ClampedArray(W * H * 4);
 for (let i = 0; i < W * H; i++) data.set([...(Math.hypot((i % W) - 30, Math.floor(i / W) - 40) < 20 ? [40, 36, 30] : i % W < 20 ? [120, 108, 84] : [230, 207, 160]), 255], i * 4);
 const inputs = { image: { id: 'own', data, width: W, height: H } };
-const small = { colorLayer: { strokeStyle: 'hatch' }, truchet: { tileSizeMm: 20 }, schotter: { cols: 6, rows: 8 }, voronoi: { pointCount: 60 }, circlePacking: { maxCircles: 80 }, lowPoly: { pointCount: 80 }, wood: { fillArea: 'bands' }, seaUrchins: { spines: 'full' }, inkBlot: { blotFill: 'parallel' }, textImage: { look: 'fill' }, crazing: { kind: 'batik' }, pastePaper: { stamp: 'rosette' }, shibori: { kind: 'arashi', indigoFill: 'parallel' } };
+const small = { poster: { title: 'STORE\nBOKSTAVER' }, colorLayer: { strokeStyle: 'hatch' }, truchet: { tileSizeMm: 20 }, schotter: { cols: 6, rows: 8 }, voronoi: { pointCount: 60 }, circlePacking: { maxCircles: 80 }, lowPoly: { pointCount: 80 }, wood: { fillArea: 'bands' }, seaUrchins: { spines: 'full' }, inkBlot: { blotFill: 'parallel' }, textImage: { look: 'fill' }, crazing: { kind: 'batik' }, pastePaper: { stamp: 'rosette' }, shibori: { kind: 'arashi', indigoFill: 'parallel' } };
 const DRAWN = Object.keys(OWN_FILLS).filter((id) => id !== 'figureGround' && id !== 'textFrame'); // de to trenger kart eller skrift
 const setup = (id, more = {}) => {
   const p = { ...defaultParams(getGenerator(id)), ...(small[id] || {}), ...more };
