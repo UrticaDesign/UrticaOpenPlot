@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '1c15a0276271';
+const VERSION = '9493fd322f99';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-530faaac1b67';
+const GUIDE = 'urtica-openplot-guide-2a7e6ae9541e';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -50,6 +50,7 @@ const FILES = ["./",
   "core/corals.js",
   "core/crackNet.js",
   "core/crazing.js",
+  "core/crowding.js",
   "core/crs.js",
   "core/cultureDemo.js",
   "core/culturePhoto.js",
@@ -75,7 +76,10 @@ const FILES = ["./",
   "core/fillEngine.js",
   "core/fitMargins.js",
   "core/fold.js",
+  "core/followDesign.js",
   "core/fontOutline.js",
+  "core/formField.js",
+  "core/formHatching.js",
   "core/frame.js",
   "core/geoProjection.js",
   "core/gills.js",
@@ -88,8 +92,12 @@ const FILES = ["./",
   "core/gridSpots.js",
   "core/halo.js",
   "core/handDrawn.js",
+  "core/handHatch.js",
+  "core/handShade.js",
+  "core/handStrokes.js",
   "core/harmonize.js",
   "core/harmony.js",
+  "core/hatchPicture.js",
   "core/hatching.js",
   "core/heightField.js",
   "core/i18n.js",
@@ -104,6 +112,7 @@ const FILES = ["./",
   "core/imageShading.js",
   "core/imageStore.js",
   "core/inkBlot.js",
+  "core/inkLines.js",
   "core/keyProfiles.js",
   "core/knockout.js",
   "core/knotFill.js",
@@ -116,8 +125,10 @@ const FILES = ["./",
   "core/leafVeins.js",
   "core/lichens.js",
   "core/light.js",
+  "core/lineArtCheck.js",
   "core/lineEraser.js",
   "core/lineInk.js",
+  "core/lineRoute.js",
   "core/localData.js",
   "core/longGrain.js",
   "core/looseStrokes.js",
@@ -127,6 +138,7 @@ const FILES = ["./",
   "core/mapAreas.js",
   "core/mapContext.js",
   "core/mapFetcher.js",
+  "core/mapFiles.js",
   "core/mapGeometry.js",
   "core/mapLabels.js",
   "core/mapPresets.js",
@@ -147,6 +159,8 @@ const FILES = ["./",
   "core/osmData.js",
   "core/overlap.js",
   "core/ownFill.js",
+  "core/paintKeyBox.js",
+  "core/paintKeys.js",
   "core/paintSegment.js",
   "core/paintedMarble.js",
   "core/paper.js",
@@ -171,8 +185,23 @@ const FILES = ["./",
   "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
+  "core/plates/anarhichas.js",
+  "core/plates/bagre.js",
+  "core/plates/caranx.js",
+  "core/plates/clupea.js",
+  "core/plates/cyclopterus.js",
+  "core/plates/esox.js",
+  "core/plates/exocoetus.js",
+  "core/plates/gadus.js",
+  "core/plates/limosa.js",
+  "core/plates/lophius.js",
+  "core/plates/megalops.js",
+  "core/plates/mugil.js",
+  "core/plates/sphyraena.js",
+  "core/plates/trigla.js",
   "core/plotCheck.js",
   "core/plotExtras.js",
+  "core/plotFix.js",
   "core/plotSim.js",
   "core/plotters.js",
   "core/pmtiles.js",
@@ -187,6 +216,7 @@ const FILES = ["./",
   "core/raster.js",
   "core/relevance.js",
   "core/relief.js",
+  "core/resetAll.js",
   "core/ringTrace.js",
   "core/rock.js",
   "core/rockArt.js",
@@ -227,6 +257,7 @@ const FILES = ["./",
   "core/skewDemo.js",
   "core/sliderScale.js",
   "core/spatialHash.js",
+  "core/speech.js",
   "core/spiderWeb.js",
   "core/splitPhoto.js",
   "core/splitPlot.js",
@@ -259,6 +290,7 @@ const FILES = ["./",
   "core/toneControls.js",
   "core/toneShading.js",
   "core/toolHelp.js",
+  "core/tracedPlate.js",
   "core/treeDemo.js",
   "core/treeFiction.js",
   "core/treeGrow.js",
@@ -267,6 +299,7 @@ const FILES = ["./",
   "core/tube.js",
   "core/turtleShell.js",
   "core/uiLevel.js",
+  "core/undoKeeper.js",
   "core/variantThumbs.js",
   "core/variants.js",
   "core/vectorImport.js",
@@ -380,6 +413,7 @@ const FILES = ["./",
   "generators/morseCode.js",
   "generators/noiseTopo.js",
   "generators/noodles.js",
+  "generators/oldPlates.js",
   "generators/opArt.js",
   "generators/orienteeringMap.js",
   "generators/paintByNumber.js",
@@ -556,6 +590,7 @@ const FILES = ["./",
   "docs/guide/thumbs/morseCode.jpg",
   "docs/guide/thumbs/noiseTopo.jpg",
   "docs/guide/thumbs/noodles.jpg",
+  "docs/guide/thumbs/oldPlates.jpg",
   "docs/guide/thumbs/opArt.jpg",
   "docs/guide/thumbs/orienteeringMap.jpg",
   "docs/guide/thumbs/paintByNumber.jpg",
@@ -690,6 +725,7 @@ const FILES = ["./",
   "assets/variants/moire.webp",
   "assets/variants/noiseTopo.webp",
   "assets/variants/noodles.webp",
+  "assets/variants/oldPlates.webp",
   "assets/variants/opArt.webp",
   "assets/variants/paintFromImage.webp",
   "assets/variants/paintedMarble.webp",
@@ -749,6 +785,59 @@ const FILES = ["./",
   "assets/variants/worldMap.webp",
   "assets/urtica-design-logo.png",
   "assets/demo-ammonite.jpg"];
+// Kartfilene med kode av innholdet: de lagres når et område brukes, og bare så lenge innholdet er det samme
+const MAPS = {"anholt.byg.json":"9777cfcc154e",
+  "anholt.dem.png":"3675cb87fdc5",
+  "anholt.osm.json":"fcb4f2c5589e",
+  "bergen.byg.json":"0fe5dbcc3105",
+  "bergen.dem.png":"8ced9200e664",
+  "bergen.osm.json":"2949ee202e26",
+  "jotunheimen.byg.json":"822e7909563a",
+  "jotunheimen.dem.png":"a40adc709835",
+  "jotunheimen.osm.json":"50fd09d49a69",
+  "kobenhavn.byg.json":"b2f292be5de8",
+  "kobenhavn.dem.png":"6cce57eb71f3",
+  "kobenhavn.osm.json":"58c29dd50faa",
+  "laeso.byg.json":"53fc64ed50eb",
+  "laeso.dem.png":"9110b9a084ad",
+  "laeso.osm.json":"3da9dc340ab6",
+  "livo.byg.json":"6255933e4a3d",
+  "livo.dem.png":"76a3240254bb",
+  "livo.osm.json":"464f6cf7940b",
+  "lofoten.byg.json":"b7e45c032a29",
+  "lofoten.dem.png":"05195247e8a8",
+  "lofoten.osm.json":"89dd3806d143",
+  "lysefjorden.byg.json":"e298ff61b9a8",
+  "lysefjorden.dem.png":"cb0ee850ec02",
+  "lysefjorden.osm.json":"a5a5bd6b5110",
+  "oslo.byg.json":"7b369b5a0b7a",
+  "oslo.dem.png":"b31e4eca76e5",
+  "oslo.osm.json":"6cbbad2c3cba",
+  "samso.byg.json":"df57473c7047",
+  "samso.dem.png":"db34d41ad60b",
+  "samso.osm.json":"38b2376f19de"};
+const mapName = (url) => /\/assets\/maps\/([^/]+)$/.exec(new URL(url).pathname)?.[1];
+async function codeOf(res) {
+  const sum = await crypto.subtle.digest('SHA-256', await res.arrayBuffer());
+  return [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+}
+
+// Rydder i lagrede data etter en oppdatering: kartfiler som er endret siden sist, slettes, og de andre beholdes
+async function tidyData() {
+  const c = await caches.open(RUNTIME);
+  for (const req of await c.keys()) {
+    const name = mapName(req.url);
+    if (!name) {
+      if (new URL(req.url).pathname.includes('/offline/')) await c.delete(req);
+      continue;
+    }
+    const url = new URL('assets/maps/' + name + '?v=' + MAPS[name], self.registration.scope).href;
+    if (req.url === url) continue;
+    const res = await c.match(req);
+    if (MAPS[name] && res && !(await c.match(url)) && (await codeOf(res.clone())) === MAPS[name]) await c.put(url, res);
+    await c.delete(req);
+  }
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -769,7 +858,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=530faaac1b67', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=2a7e6ae9541e', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
@@ -785,6 +874,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
       for (const k of await caches.keys()) if (k.startsWith('urtica-openplot-') && k !== CACHE && k !== RUNTIME && k !== GUIDE) await caches.delete(k);
+      await tidyData().catch(() => {});
       await self.clients.claim();
     })()
   );
@@ -806,14 +896,25 @@ self.addEventListener('fetch', (e) => {
     (async () => {
       // Programfilene fra denne utgavens lager først, så eventuelle data hentet underveis
       const opts = { ignoreSearch: same && (req.mode === 'navigate' || url.searchParams.has('v')) };
-      const hit = (await (await caches.open(CACHE)).match(req, opts)) || (await (await caches.open(GUIDE)).match(req)) || (await (await caches.open(RUNTIME)).match(req));
+      const data = await caches.open(RUNTIME);
+      const map = mapName(req.url);
+      const hit = (await (await caches.open(CACHE)).match(req, opts)) || (await (await caches.open(GUIDE)).match(req)) || (map && (await data.match(req)));
       if (hit) return hit;
       try {
         const res = await fetch(req);
-        // Kartdata og andre filer som hentes ved bruk, lagres også, så de virker uten nett neste gang
-        if (res.ok && same) (await caches.open(url.pathname.includes('/assets/guide/') ? GUIDE : RUNTIME)).put(req, res.clone());
+        // Kartdata og andre filer som hentes ved bruk, lagres også, så de virker uten nett neste gang.
+        // En kartfil lagres bare når innholdet er det adressen sier. Offline-filene er store og lagres ikke
+        if (!res.ok || res.status !== 200) return res;
+        if (map) {
+          const v = url.searchParams.get('v');
+          if (v && v === MAPS[map] && (await codeOf(res.clone())) === v) await data.put(req, res.clone());
+        } else if (url.pathname.includes('/assets/guide/')) (await caches.open(GUIDE)).put(req, res.clone());
+        else if (!url.pathname.includes('/offline/')) data.put(req, res.clone());
         return res;
       } catch (err) {
+        // Uten nett: det som ble lagret sist
+        const old = await data.match(req);
+        if (old) return old;
         if (req.mode === 'navigate') return (await caches.match('./')) || Response.error();
         throw err;
       }

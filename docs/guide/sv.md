@@ -90,6 +90,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Fjädrar från fåglar och befjädrade dinosaurier | [[gen:feathers]] |
 | Skelett, skallar och fossil | [[gen:skeletons]] |
 | Sjöborrar, sanddollar och sjöstjärnor | [[gen:seaUrchins]] |
+| Gamla naturplanscher kalkerade från originalet | [[gen:oldPlates]] |
 | Vingar från trollsländor och fjärilar | [[gen:wings]] |
 | Päls från zebra, giraff, tiger och leopard | [[gen:coats]] |
 | Skinn och fjäll från ormar, ödlor och fiskar | [[gen:scales]] |
@@ -112,7 +113,8 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
-- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen, och [[⟲ Nullstill]] ställer tillbaka allt till början. Även en återställning kan ångras.
+- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen. Ångra gäller allt du gör med teckningen, även bilden, rengöring, suddgummi, pensel, uppladdade filer och typsnitt.
+- [[⟲ Nullstill]] högst upp ställer tillbaka allt till början med ett tryck: form, ram, symmetri, effekter, lager och inställningarna för teckningen. Teckningen du har valt, bilden, papperet, platsen på kartan och pennan behålls. [[↶ Angre]] hämtar tillbaka allt.
 - [[⤢ Pass inn i margene]] under teckningen gör hela designen så stor den kan vara utan att något kapas vid marginalen. Är bilden förstorad eller flyttad läggs hela bilden på plats igen. [[↶ Angre]] hämtar tillbaka den gamla.
 
 ### Tärningen och seed {#seed}
@@ -176,6 +178,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:feathers]]:** Välj [[Art]], från nötskrika och kattuggla till påfågel och Microraptor. [[Tegnemåte]] väljer mellan en naturtrogen fjäder, med fanet i små tofsar och mjukt dun, och en enkel med hel kontur. [[Plassering]] lägger flera fjädrar på rad, i solfjäder, i krans eller utspridda. [[Slitasje og glipper i fanen (%)]] gör fjädern mer använd. Under [[Slags fantasi]] kan ändarna rulla sig till spiraler, eller fanet få påfågelögon.
 - **[[gen:skeletons]]:** Välj [[Art]], från torsk och katt till Tyrannosaurus, och hela skelettet eller en del under [[Vis]]. [[Myk kroppsholdning (%)]] böjer nacke, rygg, svans och ben, och [[Avrundede knokler (%)]] gör formerna rundare. Triceratops, Stegosaurus, Archaeopteryx, lodjur och tjäder är spårade streck för streck från gamla planscher. Under [[Tegnemåte for skjelettet]] kan de tre första också byggas upp, och då fungerar valen för ställning, spridning och fantasi. [[Skyggelegging]] ger skugga, och ljuset flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan benen spridas och läggas i en stenplatta, som ett fynd. Med [[Slags fantasi]] får djuret vingar, flera huvuden eller taggar. [[Avtrykk av fjærene]] visar urfågeln Archaeopteryx som i det kända fossilet från Berlin, med utbredda vingar och fjädrar längs stjärten.
 - **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Från början är skalet utan taggar. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
+- **[[gen:oldPlates]]:** Teckningar från gamla naturhistoriska planscher som är fria från upphovsrätt: fiskar från Bloch och ett fågelskelett från Eyton. Strecken är kalkerade från skanningen av originalet, streck för streck, och ingenting är omritat. Välj [[Motiv fra plansjen]]. Motivet har dagens namn och dagens latinska namn. Namnet som står på planschen finns i källförteckningen. Tryck på [[🖼 Vis bildet]] ovanför arket för att se originalet bakom teckningen. Tre reglage bestämmer hur nära originalet teckningen håller sig, och längst till vänster är alla tre trogna mot det. [[Sammenheng (som originalen ← → mest sammenhengende)]] sluter små hål, fäster lösa ändar och jämnar strecken. [[Detaljer (alle strekene ← → bare de store linjene)]] tar bort de minsta strecken först. [[Mørke partier (som originalen ← → lysere)]] tunnar ut där strecken ligger tätast. [[Ferdig valg]] ställer in alla tre på en gång. Förbindelserna över hål ligger i ett eget lager, så de kan ritas med egen penna eller tas bort. Vill du ha en friare prägel väljer du en hand under [[Håndtegnet uttrykk]]. Källa och länk till hela planschen står under [[Om algoritmen]].
 - **[[gen:wings]]:** Välj [[Art]], och under [[Vis]] om du vill ha hela djuret eller bara en vinge. De stora ribborna är fasta för arten, medan de små cellerna blir nya för varje [[Variant av vingene]], som de är i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gör nätet finare eller grövre.
 - **[[gen:coats]]:** Välj [[Dyr]]. Mönstret ritas med små hår som följer pälsen, eller som kontur under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] styr fläckarna och ränderna, och [[Avstand mellom hårene (mm)]] hur tätt det blir. Många hår tar lång tid att plotta.
 - **[[gen:scales]]:** Välj [[Art]]. Under [[Vis]] kan ormarna ligga hoprullade eller slingra sig hela, eller visas som skinn över arket. Fiskar och ödlor visas som skinn. Med [[Skyggelegging]] får fjällen djup.
@@ -206,7 +209,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 
 1. Välj området [[Foto til tegning]] och en algoritm.
 2. Tryck på fältet under [[Bilde]] och välj en bild, eller dra dit bilden. Den senaste bilden sparas på din enhet.
-3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar.
+3. Tryck på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet läser bilden och ställer in lämpliga startvärden. Under knappen står det varför, och vilka andra algoritmer som också passar. Är bilden en linjeteckning ritas bara strecken, utan skraffering över dem. Är bilden ett gammalt tryck med korn, jämnas kornen ut till toner först. Inställningar som du har låst ändras inte.
 4. Finjustera med reglagen.
 5. Zooma in och titta på strecken, och kontrollera plottiden högst upp.
 6. Ladda ner SVG.
@@ -242,6 +245,8 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 | Färg som ligger lite bredvid strecket | [[Forskyv fargen sidelengs (mm)]] |
 
 Ett skarpt foto med jämn bakgrund ger bäst resultat. Plotta ljusa färger först och strecket sist.
+
+Är bilden en teckning med streck på papper, läses den som en teckning: [[gen:preciseLines]] följer mitten av varje streck, så att det blir en linje per streck, och [[gen:colorLayer]] fyller bara strecken och de svarta partierna. Papperet inne i figuren lämnas öppet. Under [[Hva linjene følger]] väljer du själv mellan mitten av strecken, konturen av strecken och kanterna i ett foto.
 
 ### Rita ett foto med fyra tryckfärger {#trykkfarger}
 
@@ -317,7 +322,7 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 
 [[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
 
-Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild.
+Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
 ### Lyft fram eller dämpa ett område {#tone}
 
@@ -336,6 +341,8 @@ Algoritmen ritar området på nytt i samma stil som resten. Ställ in [[Størrel
 - Välj skuggning eller korsskuggning under [[Skravering]].
 - [[Mengde skravering]] och [[Tonekontrast]] bestämmer hur mörkt det blir.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] och [[Bue i strøkene]] gör skuggningen mer handritad. Med värdet 0 blir den jämn och mekanisk.
+
+Korta streck som hör till ett mönster kommer med även om de är kortare än [[Min. linjelengde (mm)|short]]. Prickar och damm som ligger ensamma tas bort. Ta bort bocken vid [[Behold korte streker nær andre (fjern bare de løse)]] för att ta bort allt som är kortare än gränsen.
 
 ### Kolteckning turvis med plottern {#kulltegning}
 
@@ -361,7 +368,7 @@ Kolet visas bara på skärmen. Filen har bara blyertsstrecken. [[Pause før hver
 
 Panelen visar om varje lager är en sammanhängande linje. Resultatet laddas ner som SVG. Vill du ha hela bilden som en linje utan korsningar, använd [[gen:tspArt]].
 
-I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet.
+I [[gen:tspArt]] bestämmer [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] hur tätt linjen ligger. Omkring 1,5 gånger pennans bredd passar ofta. [[Kanter og detaljer (tydelige ← → som ellers)|short]] lyfter fram ögon och konturer. Med [[✚ Forsterk]] och [[− Demp]] överst i inställningarna målar du delar av teckningen starkare eller svagare. Resten behåller sin täthet. Bilden blir en hel linje som går runt de vita partierna. Helt lösa delar binds ihop där det vita är smalast. [[Utjevning (kantete ← → myk)|short]] gör linjen kantig eller mjuk. Vill du hellre ha flera linjer eller lyfta pennan över det vita väljer du det i [[Antall linjer]].
 
 ## Kartor och turer {#kart}
 
@@ -529,7 +536,7 @@ Ljud kan också göra vågor i strecken i andra algoritmer. Välj typen ljud und
 
 ### Skriv med morse {#morse}
 
-Välj [[gen:morseCode]] och skriv texten. Den kan stå i rader, ringar eller en spiral. Med [[🎤 Snakk inn]] kan du säga texten i stället, i webbläsare som stöder det. Då skickas ljudet till webbläsarens leverantör för att tolkas.
+Välj [[gen:morseCode]] och skriv texten. Den kan stå i rader, ringar eller en spiral. Med [[🎤 Snakk inn]] kan du säga texten i stället, i webbläsare som stöder det. Då skickas ljudet till webbläsarens leverantör för att tolkas. På iPad och iPhone öppnar knappen tangentbordet: tryck på mikrofonen där och tala.
 
 ## Text, handstil och brev {#tekst}
 
@@ -597,7 +604,14 @@ Vet du hur långt pennan räcker skriver du det i [[Så langt rekker en ny penn 
 
 [[Profil for penn og papir]] sparar papper och penna tillsammans. Välj en färdig profil eller spara en egen. När kontrollen är på säger programmet till om strecken ligger för tätt för pennan eller papperet.
 
-Knappen [[Kontroll]] ovanför teckningen samlar det som bör ses över innan du plottar: linjer utanför arket, ställen där pennan hackar eller sliter på papperet, många pennlyft och lång tid. Röda ringar visar var. Under [[Kontroll før nedlasting]] ställer du in gränserna och kan låta programmet fråga innan en fil laddas ner. Kontrollen ändrar aldrig teckningen.
+Knappen [[Kontroll]] ovanför teckningen säger om något bör rättas till innan du plottar. Ett rött tecken betyder att något kan skada papperet eller plottern. Allt annat är bara bra att veta, och teckningen kan plottas som den är. Varje punkt säger vad som händer på papperet om du inte gör något, och har en knapp som rättar till det. [[Vis på tegningen]] visar var med röda ringar, och samma knappar finns under teckningen:
+
+- **Korta streck:** [[Fjern de korte strekene]] tar bort det som bara skulle bli prickar.
+- **För täta streck:** [[Fjern strekene som ligger for tett]] glesar ut skuggorna. Du kan också välja en tunnare penna eller ett större ark.
+- **För mycket bläck:** [[Fjern strekene som blir for mye]] skonar papperet där många streck korsar varandra.
+- **Pennan går fram och tillbaka på stället:** [[Rett ut stedene]].
+
+Efter varje rättning ser du bilder av före och efter, och väljer [[Behold]] eller [[Angre]]. Rättningen kan också tas tillbaka senare i samma ruta. Inga streck tas bort förrän du trycker, och ett nytt motiv börjar utan rättningar. Under [[Kontroll før nedlasting]] ställer du in gränserna för tid och pennlyft, och kan låta programmet fråga innan en fil laddas ner.
 
 ### Använd flera färger {#farger}
 
@@ -636,6 +650,8 @@ Under [[Harmoniske proporsjoner]] kan du placera och forma teckningen efter gyll
 4. Justera storlek, rotation och placering.
 
 Du kan använda en egen form från en SVG-fil eller en bild. En svart form på vit bakgrund fungerar bäst. [[Mange former på arket]] ger ett rutnät eller en spridning av former.
+
+Formen finns kvar när du väljer en annan teckning. Därför står den högst upp vid teckningen, till exempel som ”Form: Cirkel ✕”. Tryck på den för att ta bort formen.
 
 ### Få det att se handritat ut {#handtegnet}
 
@@ -715,6 +731,8 @@ Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]
 
 Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
 
+I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från två teckningsböcker från 1900 och 1903. Under [[Strøkene]] väljer du mellan tretton sätt att teckna, bland annat [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] och [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går snabbast på plottern, och prickar tar längst tid. Med [[Variant av strøkene]] får du samma skugga med andra streck. Under [[Kombiner med et slag til]] kan två slags streck ritas tillsammans: ett i det ljusa och ett i det mörka, ovanpå varandra, eller på varannan yta. Längd, ojämnhet, tryck, täthet och vinkel ställs in för varje slag. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
+
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 
 | Du vill ha | Välj | Justera |
@@ -753,6 +771,8 @@ Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp unde
 Ljusa färger målas först. Du kan be om paus före varje lager så att färgen hinner torka. Pausen och farten skrivs som koder i lagernamnet, se [Koder i lagernamnen](#koder).
 
 **[[gen:paintFromImage]]** delar in en bild i några få målarfärger, en per lager, med drag som följer formen. **[[gen:paintByNumber]]** ritar konturer och siffror som du målar själv, eller låter plottern måla ytorna. Båda ger en färgnyckel med blandningsråd.
+
+I [[gen:paintByNumber]] kan du välja färgnyckel utifrån små bilder av teckningen: harmoniska färger som [[Nabofarger]] och [[Motfarger]], [[Jordfarger]] eller [[Mine farger]], där du väljer själv. Tryck på en färg i listan för att byta bara den siffran. Under [[Malingene mine]] kryssar du för målarfärgerna du har, så använder blandningsråden bara dem. [[Hvorfor passer fargene sammen?]] visar nyckeln på färgcirkeln.
 
 ## Förbered och simulera plotten {#klargjor}
 
@@ -988,7 +1008,7 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | Egna namn på kartan | 200 namn på högst 80 tecken | Använd korta namn så att de får plats. |
 | JEF-fil för broderi | 200 × 200 mm | Välj PES eller DST för större ramar. |
 | [[QR-kode (PNG)]] | Omkring 2300 tecken i länken | Använd [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. |
+| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. Stora bilder kan ge färre steg. |
 | [[Versjoner]] | 60 för varje design. Därefter tas den äldsta bort. | Exportera viktiga versioner som fil. |
 | Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil. Safari kan ta bort allt efter sju dagar utan användning. | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
 

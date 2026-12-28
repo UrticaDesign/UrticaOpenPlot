@@ -4,6 +4,7 @@
 // kanter (knekk, silhuett, alle), skyggeskravering som følger flaten (lys og vinkel), og snitt
 // (parallelle plan, som lagene i en 3D-printer). DOM-fri; brukes i workeren.
 
+import { handShade } from './handShade.js';
 import { createDepthBuffer, fillTriangle, visibleRuns } from './raster.js';
 
 const DEG = Math.PI / 180;
@@ -499,6 +500,9 @@ export function renderMesh(mesh, bounds, o = {}) {
     light = [-Math.sin(cy) * Math.cos(ce), -Math.cos(cy) * Math.cos(ce), Math.sin(ce)];
     buf.shade = new Float32Array(buf.W * buf.H).fill(1);
   }
+  const byHand = !!h && !!h.style && h.style !== 'ruled';
+  const faces = byHand ? faceGroups(mesh, N, nt, nv, Math.cos((o.featureDeg ?? 30) * DEG)) : null;
+  if (faces) buf.id = new Int32Array(buf.W * buf.H).fill(-1);
   let wMin = Infinity;
   let wMax = -Infinity;
   for (let i = 0; i < nv; i++) (wMin = Math.min(wMin, S[i * 3 + 2])), (wMax = Math.max(wMax, S[i * 3 + 2]));
@@ -533,10 +537,10 @@ export function renderMesh(mesh, bounds, o = {}) {
       const s = front[t] ? 1 : -1; // baksider sett fra kameraet (åpne nett) lyses som forsider
       shade = VN ? [0, 1, 2].map((e) => lit(s, VN[t * 9 + e * 3], VN[t * 9 + e * 3 + 1], VN[t * 9 + e * 3 + 2])) : lit(s, N[t * 3], N[t * 3 + 1], N[t * 3 + 2]);
     }
-    fillTriangle(buf, sp(T[t * 3]), sp(T[t * 3 + 1]), sp(T[t * 3 + 2]), shade);
+    fillTriangle(buf, sp(T[t * 3]), sp(T[t * 3 + 1]), sp(T[t * 3 + 2]), shade, faces ? faces.of[t] : 0);
   }
   const tol = (o.depthTol ?? 0.012) * (wMax - wMin || 1);
-  const out = { edges: [], hatch: [], slices: [] };
+  const out = { edges: [], hatch: [], hatch2: [], slices: [] };
 
   // Kanter
   if (o.edges && o.edges !== 'none') {
@@ -610,8 +614,55 @@ export function renderMesh(mesh, bounds, o = {}) {
   }
 
   // Skyggeskravering fra lysbufferen
-  if (h) out.hatch = hatchFromShade(buf, bounds, h);
+  if (byHand) {
+    const both = handShade(buf, h, (id, deg) => faceAngle(faces, id, { W, T, N, front, toMm }, deg * DEG));
+    out.hatch = both.first;
+    out.hatch2 = both.second;
+  } else if (h) out.hatch = hatchFromShade(buf, bounds, h);
   return out;
+}
+
+/** Flatene i nettet slik øyet ser dem: trekanter som henger sammen uten en knekk imellom, hører til samme flate. */
+function faceGroups({ T, inner }, N, nt, nv, cosF) {
+  const up = Int32Array.from({ length: nt }, (_, t) => t);
+  const root = (t) => {
+    while (up[t] !== t) t = up[t] = up[up[t]];
+    return t;
+  };
+  const first = new Map();
+  for (let t = 0; t < nt; t++)
+    for (let e = 0; e < 3; e++) {
+      const k = edgeKey(T[t * 3 + e], T[t * 3 + ((e + 1) % 3)], nv);
+      const f = first.get(k);
+      if (f === undefined) first.set(k, t);
+      else if (inner?.has(k) || N[t * 3] * N[f * 3] + N[t * 3 + 1] * N[f * 3 + 1] + N[t * 3 + 2] * N[f * 3 + 2] >= cosF) up[root(t)] = root(f);
+    }
+  const of = new Int32Array(nt);
+  const members = new Map();
+  for (let t = 0; t < nt; t++) {
+    of[t] = root(t);
+    if (!members.has(of[t])) members.set(of[t], []);
+    members.get(of[t]).push(t);
+  }
+  return { of, members };
+}
+
+/** Retningen på strøkene i en flate. En plan flate får strøk som ligger i planet, så hver side av en terning får sin egen. */
+function faceAngle({ members }, id, { W, T, N, front, toMm }, angle) {
+  const list = members.get(id);
+  const n = [0, 1, 2].map((k) => N[list[0] * 3 + k]);
+  if (list.some((t) => N[t * 3] * n[0] + N[t * 3 + 1] * n[1] + N[t * 3 + 2] * n[2] < 0.98)) return angle;
+  const s = front[list[0]] ? 1 : -1;
+  const up = Math.abs(n[2]) < 0.97 ? [0, 0, 1] : [0, 1, 0];
+  const dot = n[0] * up[0] + n[1] * up[1] + n[2] * up[2];
+  const a = up.map((v, k) => v - n[k] * dot);
+  const la = Math.hypot(...a);
+  const b = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]];
+  const d = a.map((v, k) => (v * Math.sin(angle) + s * b[k] * Math.cos(angle)) / la);
+  const c = [0, 1, 2].map((k) => list.reduce((m, t) => m + W[T[t * 3] * 3 + k] + W[T[t * 3 + 1] * 3 + k] + W[T[t * 3 + 2] * 3 + k], 0) / (3 * list.length));
+  const [p, q] = [toMm(...c), toMm(...c.map((v, k) => v + d[k] * 0.01))];
+  const turn = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  return Math.sin(turn) < 0 ? turn + Math.PI : turn; // hånden drar strøkene nedover
 }
 
 /** Kjeder kanter (par av noder) til lengst mulige polylinjer av noder. */

@@ -76,6 +76,7 @@ export const BASIC_FIELDS = {
   rockArt: F('source figure look detail count rockVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   coins: F('source coin legend detail count coinVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
   woodCarving: F('source carving shape detail sizeMm carvingVariation fantasy fantasyForm shade photoIs photoForm photoPaint fiction photoPct sensitivity'),
+  oldPlates: F('motif tracePreset traceJoin traceDetail traceDark plateSizePct'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
   wings: F('species part detail count cellPct wingVariation fantasy wingFill'),
   coats: F('species look detail sizeMm coatVariation fantasy hairMm coatFill'),
@@ -115,7 +116,7 @@ export const BASIC_FIELDS = {
 
   // Tredimensjonalt
   wireframe3d: F('shape uLines vLines lineMode hiddenLines yawDeg elevationDeg twist'),
-  meshModel: F('source model detail yawDeg elevationDeg sizePct edges hatchOn hatchSpacingMm'),
+  meshModel: F('source model detail yawDeg elevationDeg edges hatchOn hatchStyle hatchSpacingMm'),
   isometric: F('mode cols rows maxHeight emptyChance rounding shadeRightMm shadeLeftMm'),
 
   // Bilde
@@ -141,7 +142,7 @@ export const BASIC_FIELDS = {
   imageTopography: F('levels gamma smoothingCells curveSmoothing indexEvery skipLightest'),
   shortStrokes: F('strokeCount strokeLenMinMm strokeLenMaxMm direction angleDeg angleJitterDeg curve toneCurve whiteThreshold'),
   connectedSketch: F('colorCount skipPaper detailMm fineLines toneFollow minSpacingMm maxSpacingMm threadMode'),
-  preciseLines: F('sensitivity detailMm shadowLift colorEdges evenOut minLengthMm smooth'),
+  preciseLines: F('lineSource maxStrokeMm sensitivity detailMm shadowLift colorEdges minLengthMm smooth'),
   colorLayer: F('colorCount colorIndex skipBackground strokeStyle spacingMm looseness shiftXMm shiftYMm'),
   crossStitch: F('colorMode colorCount skipBackground stitchMm gapMm colorStitch levels threshold backstitch backstitchLevel'),
   mapFromImage: F('imageType colorCount ignorePaper flattenPaper drawOutlines fillDefault fillSpacingMm minAreaMm2'),
