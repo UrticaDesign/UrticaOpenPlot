@@ -228,6 +228,8 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 | Enkelt motiv med mörka konturer | [[gen:stringArt]], [[gen:greedyLines]] | Många små detaljer |
 | Ett tydligt motiv med klara färger | [[gen:crossStitch]] | Detaljrika foton |
 
+Du kan också låta programmet välja åt dig: tryck på ”📷 Ladda upp en bild” överst i översikten ”Vad vill du rita?”. Då visas de verktyg som passar bilden bäst, med ett kort skäl under varje. Välj ett och se bilden ritad. Bilden följer med när du går tillbaka till översikten och provar ett annat.
+
 ### Färglägg ett foto i flera lager {#fargelag}
 
 Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per färg.
