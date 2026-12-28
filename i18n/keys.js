@@ -9499,4 +9499,6 @@ export const KEYS = [
 "Ringene viser stedene.",
 "Skjul ringene",
 "Alle valg",
+"Trykk på mikrofonen på tastaturet og snakk. Teksten kommer i feltet. Mangler mikrofonen, slår du på diktering i Innstillinger på enheten, under Generelt og Tastatur.",
+"Ingen tale ble oppfattet. Prøv en gang til, eller skriv teksten.",
 ];
