@@ -30,7 +30,9 @@ Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne ka
 | 5 | Tal om plottet | Antal linjer og penløft, meter streg og beregnet plottetid. |
 | 6 | Download | SVG, PDF og PNG. [[Mer ▾]] viser alle formaterne. |
 
-Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer mod det sted, hvor musemarkøren er. Når udsnittet er, som du vil have det, trykker du på [[🔓 Lås zoom]]. Så ændres zoomen ikke ved et uheld, men arket kan stadig flyttes. Tryk på knappen igen for at låse op. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde. Alle indstillingerne ligger under hinanden, som på PC. De fem faner under tegningen er genveje: [[Velg]], [[Juster]], [[Papir]], [[Form]] og [[Mer]] hopper til hver sin del, og den markerede fane viser, hvor du er. Værktøjerne på arket ligger bag [[🛠 Verktøy]], og [[Lag]] viser lagene, når tegningen har flere. Alle filformater ligger under [[⬇ Last ned]]. Sprog, tal om plottet, gemte opsætninger og hjælp står under [[Mer]]. På tablet står de samme faner i panelet ved siden af tegningen.
+Knib med to fingre, eller brug musehjulet for at zoome. Tasterne + og − zoomer mod det sted, hvor musemarkøren er. Når udsnittet er, som du vil have det, trykker du på [[🔓 Lås zoom]]. Så ændres zoomen ikke ved et uheld, men arket kan stadig flyttes. Tryk på knappen igen for at låse op. [[Hele arket]] viser hele papiret igen. Træk i skillelinjen mellem panelet og arket for at ændre panelets bredde, og dobbeltklik på den for at få den normale bredde tilbage. På mobilen står tegningen øverst, og knappen ⇕ ændrer dens højde. Alle indstillingerne ligger under hinanden, som på PC. De fem faner under tegningen er genveje: [[Velg]], [[Juster]], [[Papir]], [[Form]] og [[Mer]] hopper til hver sin del, og den markerede fane viser, hvor du er. Værktøjerne på arket ligger bag [[🛠 Verktøy]], og [[Lag]] viser lagene, når tegningen har flere. Alle filformater ligger under [[⬇ Last ned]]. Tal om plottet, gemte opsætninger og hjælp står under [[Mer]]. Sproget skiftes med 🌐 under tegningen. På tablet står de samme faner i panelet ved siden af tegningen.
+
+Sproget kan skiftes når som helst med 🌐, også inde i vinduerne og i menuen, hvor du vælger tegning. Tegningen, indstillingerne og stedet, du er på, bliver stående. Det, du selv har skrevet, oversættes ikke.
 
 ### Enkel eller alle indstillinger {#niva}
 
@@ -322,7 +324,7 @@ Under billederne vises et udsnit i fuld størrelse, før og efter. Tryk på foto
 
 Tryk på [[Viskelær]] under tegningen, og mal over det, der skal væk. [[Gjenopprett]] maler det tilbage. [[⤡ Krymp til det som er igjen]] beskærer billedet til motivet. Tryk på [[✓ Ferdig]], når du er klar. Tegningen beregnes på ny ud fra det viskede billede.
 
-[[✂ Fjern bakgrunn]] finder selv motivet og visker alt omkring det væk, også ramme og tekst. Det virker bedst, når baggrunden er rolig og jævn, som papir, en væg eller en dug. Tryk en gang til for at få baggrunden tilbage, eller ret resultatet med [[Viskelær]] og [[Gjenopprett]]. Billedet bliver på enheden.
+[[✂ Fjern bakgrunn]] finder selv motivet og visker alt omkring det væk, også ramme og tekst. Det virker bedst, når baggrunden er rolig og jævn, som papir, en væg eller en dug. Tryk en gang til for at få baggrunden tilbage, eller ret resultatet med [[Viskelær]] og [[Gjenopprett]]. Er noget lyst i motivet forsvundet, så træk [[Behold lyse partier]] mod højre. Er der for meget baggrund tilbage, så træk mod venstre. Billedet bliver på enheden.
 
 Vil du fjerne streger i selve tegningen, så brug [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uden billede. Det, du har visket væk, følger motivet, når du skifter papirformat, vender arket eller flytter, skalerer og drejer designet.
 
@@ -736,6 +738,8 @@ Vil du slippe for selv at vælge, trykker du på [[✨ Foreslå skygge til desig
 Naturmønstre som brosten, skaller og skeletter har deres egen skygge. Så er det den samme skygge begge steder: Ændrer du den ene, følger den anden med.
 
 I [[gen:meshModel]] er skyggen tegnet med ægte pennestrøg, sporet fra to tegnebøger fra 1900 og 1903. Under [[Strøkene]] vælger du mellem tretten måder at tegne på, blandt andet [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] og [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går hurtigst på plotteren, og prikker tager længst tid. Med [[Variant av strøkene]] får du samme skygge med andre strøg. Under [[Kombiner med et slag til]] kan to slags strøg tegnes sammen: en i det lyse og en i det mørke, oven på hinanden, eller på hver anden flade. Længde, ujævnhed, tryk, tæthed og vinkel indstilles for hver slags. Vil du have, at kanterne også skal se håndtegnede ud, vælger du en hånd i [[Håndtegnet uttrykk]].
+
+Du kan også tegne din egen 3D-model. Vælg [[Opplastet STL eller OBJ]] under [[Modell]], og tryk på [[⬆ Last opp din egen 3D-fil]] lige nedenunder.
 
 Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen under [[Skyggelegging]]. Felterne under [[Strøkene]] skifter efter, hvad du vælger:
 

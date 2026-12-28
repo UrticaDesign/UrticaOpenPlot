@@ -30,7 +30,9 @@ Om du är ny kan du läsa kapitel 1 och göra den första teckningen. Resten av 
 | 5 | Siffror om plotten | Antal linjer och pennlyft, meter streck och beräknad plottid. |
 | 6 | Nedladdning | SVG, PDF och PNG. [[Mer ▾]] visar alla format. |
 
-Nyp med två fingrar eller använd mushjulet för att zooma. Tangenterna + och − zoomar mot platsen där muspekaren är. När utsnittet är som du vill ha det trycker du på [[🔓 Lås zoom]]. Då ändras inte zoomen av misstag, men arket kan fortfarande flyttas. Tryck på knappen igen för att låsa upp. [[Hele arket]] visar hela papperet igen. Dra i skiljelinjen mellan panelen och arket för att ändra panelens bredd, och dubbelklicka på den för att få tillbaka den vanliga bredden. På mobilen står teckningen högst upp, och knappen ⇕ ändrar höjden på den. Alla inställningar ligger under varandra, som på datorn. De fem flikarna under teckningen är genvägar: [[Velg]], [[Juster]], [[Papir]], [[Form]] och [[Mer]] hoppar till var sin del, och den markerade fliken visar var du är. Verktygen på arket ligger bakom [[🛠 Verktøy]], och [[Lag]] visar lagren när teckningen har flera. Alla filformat ligger under [[⬇ Last ned]]. Språk, siffror om plotten, sparade uppsättningar och hjälp finns under [[Mer]]. På surfplatta finns samma flikar i panelen bredvid teckningen.
+Nyp med två fingrar eller använd mushjulet för att zooma. Tangenterna + och − zoomar mot platsen där muspekaren är. När utsnittet är som du vill ha det trycker du på [[🔓 Lås zoom]]. Då ändras inte zoomen av misstag, men arket kan fortfarande flyttas. Tryck på knappen igen för att låsa upp. [[Hele arket]] visar hela papperet igen. Dra i skiljelinjen mellan panelen och arket för att ändra panelens bredd, och dubbelklicka på den för att få tillbaka den vanliga bredden. På mobilen står teckningen högst upp, och knappen ⇕ ändrar höjden på den. Alla inställningar ligger under varandra, som på datorn. De fem flikarna under teckningen är genvägar: [[Velg]], [[Juster]], [[Papir]], [[Form]] och [[Mer]] hoppar till var sin del, och den markerade fliken visar var du är. Verktygen på arket ligger bakom [[🛠 Verktøy]], och [[Lag]] visar lagren när teckningen har flera. Alla filformat ligger under [[⬇ Last ned]]. Siffror om plotten, sparade uppsättningar och hjälp finns under [[Mer]]. Språket byts med 🌐 under teckningen. På surfplatta finns samma flikar i panelen bredvid teckningen.
+
+Språket kan bytas när som helst med 🌐, även inne i fönstren och i menyn där du väljer teckning. Teckningen, inställningarna och platsen du är på finns kvar. Det du själv har skrivit översätts inte.
 
 ### Enkel eller alla inställningar {#niva}
 
@@ -322,7 +324,7 @@ Under bilderna visas ett utsnitt i full storlek, före och efter. Tryck på foto
 
 Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gjenopprett]] målar tillbaka det. [[⤡ Krymp til det som er igjen]] beskär bilden till motivet. Tryck på [[✓ Ferdig]] när du är klar. Teckningen beräknas på nytt från den suddade bilden.
 
-[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
+[[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Har något ljust i motivet försvunnit drar du [[Behold lyse partier]] åt höger. Är för mycket av bakgrunden kvar drar du åt vänster. Bilden stannar på enheten.
 
 Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
@@ -736,6 +738,8 @@ Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]
 Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
 
 I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från två teckningsböcker från 1900 och 1903. Under [[Strøkene]] väljer du mellan tretton sätt att teckna, bland annat [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] och [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går snabbast på plottern, och prickar tar längst tid. Med [[Variant av strøkene]] får du samma skugga med andra streck. Under [[Kombiner med et slag til]] kan två slags streck ritas tillsammans: ett i det ljusa och ett i det mörka, ovanpå varandra, eller på varannan yta. Längd, ojämnhet, tryck, täthet och vinkel ställs in för varje slag. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
+
+Du kan också rita din egen 3D-modell. Välj [[Opplastet STL eller OBJ]] under [[Modell]] och tryck på [[⬆ Last opp din egen 3D-fil]] direkt under.
 
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 

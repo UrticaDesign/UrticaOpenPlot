@@ -543,9 +543,10 @@ export const DICE_RECIPES = {
     { hatchSpacingMinMm: [0.6, 0.75], primaryAngleDeg: of(30, 45), strokeLengthMinMm: 8, strokeLengthMaxMm: [30, 45], handJitterMm: 0.15, angleJitterDeg: [2, 4] },
   ] },
   flowHatching: { sets: [
-    { hatchSpacingMinMm: [0.6, 0.75], followImageContours: [0.8, 0.95] },
-    { hatchSpacingMinMm: [0.55, 0.7], followImageContours: [0.85, 1], strokeLengthMinMm: 7, strokeLengthMaxMm: [40, 60], toneLevels: 5 },
-    { hatchSpacingMinMm: [0.65, 0.8], followImageContours: [0.65, 0.8], strokeLengthMaxMm: [20, 28] },
+    { hatchSpacingMinMm: [0.45, 0.6], hatchSpacingMaxMm: [1.6, 2.1], followImageContours: [0.85, 1] },
+    { hatchSpacingMinMm: [0.45, 0.55], hatchSpacingMaxMm: [1.4, 1.8], followImageContours: [0.9, 1], strokeLengthMaxMm: [80, 140], crossAngleDeg: of(35, 45, 60) },
+    { hatchSpacingMinMm: [0.8, 1], hatchSpacingMaxMm: [2.6, 3.3], strokeLengthMaxMm: [25, 40], crossDark: false, handJitterMm: [0.15, 0.3], wobbleAmplitudeMm: [0.1, 0.2] },
+    { hatchSpacingMinMm: [0.55, 0.7], followImageContours: [0.85, 1], crossFrom: [0.45, 0.55], crossAngleDeg: 90 },
   ] },
   // Her gir lav linjeavstand færre streker: hver strek dekker da mer av mørket i bildet
   greedyLines: { sets: [

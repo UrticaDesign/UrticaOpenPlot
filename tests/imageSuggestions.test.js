@@ -207,4 +207,5 @@ test('tett kobberstikk: midtlinjen følger strekene, de andre verktøyene leser 
   const raster = suggestSettings(getGenerator('halftone'), st, B).globals;
   assert.ok(raster.blurRadiusPx >= 1 && raster.sharpenAmount === 0, 'skraveringen jevnes ut, så rasteret ikke får striper');
   assert.ok(suggestSettings(getGenerator('centerline'), st, B).globals.blurRadiusPx < 1);
+  assert.ok(suggestSettings(getGenerator('flowHatching'), st, B).globals.blurRadiusPx < 1, 'små prikker og graveringslinjer skal ikke viskes ut');
 });

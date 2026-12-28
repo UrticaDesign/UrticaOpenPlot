@@ -243,7 +243,8 @@
       <section class="group" id="model-section" hidden>
         <h2>3D-modell</h2>
         <label class="drop" id="model-drop">
-          <span id="model-name">Ingen fil: innebygde legemer brukes</span>
+          <strong>⬆ Last opp din egen 3D-fil</strong>
+          <span id="model-name">Ingen fil er lastet opp</span>
           <span class="muted">Trykk for å velge en STL- eller OBJ-fil (fra 3D-printing), eller dra den hit</span>
           <input id="model-input" type="file" accept=".stl,.obj,model/stl,application/sla" />
         </label>
@@ -540,6 +541,9 @@
           <button type="button" data-tool="tone-erase" class="tone-btn" title="Mal over for å ta bort forsterking og demping">○ Fjern maling</button>
           <button id="btn-erase-done" type="button" class="done" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
         </div>
+        <div class="tool-row cut-tools">
+          <label title="Hvor mye av de lyse partiene i motivet som blir stående. Dra mot høyre hvis noe av motivet er borte, og mot venstre hvis for mye av bakgrunnen er igjen.">Behold lyse partier <input id="cut-keep" type="range" min="0" max="100" step="10" value="50" /> <output id="cut-keep-out">50 %</output></label>
+        </div>
         <div class="tool-row line-tools">
           <button type="button" data-tool="view" class="on line-view" title="Dra for å flytte visningen, knip for å zoome">✋ Visning</button>
           <button type="button" data-tool="erase-lines" title="Mal over linjer som skal bort (virker i alle algoritmer)">Visk linjer</button>
@@ -598,6 +602,7 @@
       <div id="layer-legend"></div>
       <div id="phone-bar" class="phone-bar">
         <span id="phone-zoom" class="phone-zoom"></span>
+        <span id="phone-lang" class="phone-lang"></span>
         <button id="btn-phone-done" type="button" class="done" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
         <button id="btn-phone-layers" type="button" aria-expanded="false" title="Vis lagene. Trykk på et lag for å skjule eller vise det på skjermen." hidden>Lag</button>
         <button id="btn-phone-tools" type="button" aria-expanded="false" title="Vis alle verktøyene for tegningen">🛠 Verktøy</button>
@@ -612,7 +617,7 @@
     </main>
 
     <dialog id="check-dialog" class="check-dialog" aria-labelledby="check-dialog-title">
-      <h2 id="check-dialog-title">Kontroll før nedlasting</h2>
+      <div class="check-head"><h2 id="check-dialog-title">Kontroll før nedlasting</h2></div>
       <p id="check-verdict" class="check-verdict"></p>
       <ul id="check-list" class="check-list"></ul>
       <details class="explain"><summary>Hva kontrollen ser etter</summary><p class="muted">Linjer utenfor arket og i margen, steder der pennen hakker eller går mange ganger over samme flekk, svært korte streker, og om tiden og antall penneløft går over grensene dine. Grensene stilles i panelet, under «Plotting og eksport». Rødt er bare for det som kan skade papiret eller plotteren. Tegningen endres først når du trykker på en av knappene, og alt kan angres. Kontrollen er et anslag: et prøveplott sier alltid mest.</p></details>
@@ -623,7 +628,7 @@
     </dialog>
 
     <dialog id="fix-dialog" class="check-dialog" aria-labelledby="fix-title">
-      <h2 id="fix-title"></h2>
+      <div class="check-head"><h2 id="fix-title"></h2></div>
       <p id="fix-result" class="check-verdict" role="status"></p>
       <div class="fix-views">
         <figure><canvas id="fix-before"></canvas><figcaption>Før</figcaption></figure>

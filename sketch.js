@@ -2,7 +2,9 @@
 // Hovedkontroller: p5.js i instansmodus, dynamisk parameter-UI, seed-kontroll og eksport.
 // p5 brukes kun til forhåndsvisning (og PNG). SVG bygges direkte fra polylinjene.
 
-import { setLang, getLang, LANGS, LANG_NAMES, LANG_LOCALES, t as tr } from './core/i18n.js';
+import { setLang, getLang, LANGS, LANG_LOCALES, tr } from './core/i18n.js';
+import { bindLangPicks, markLang } from './core/langPick.js';
+import { drawingUsesLang } from './core/langUse.js';
 import { HALO_MM, haloOf } from './core/halo.js';
 import { translateDocument } from './core/i18nDom.js';
 import { formatShown, fromShown, sliderScale } from './core/sliderScale.js';
@@ -1154,6 +1156,7 @@ function buildImagePanel() {
     if (stackUsesAudio() && f && /^audio\//.test(f.type)) handleAudioFile(f);
     else if (stackUsesMap() && f && (!/^image\//.test(f.type) || /\.tiff?$/i.test(f.name))) handleMapFiles([...e.dataTransfer.files]);
     else if (stackUsesDesign() && f && /\.(json|svg)$/i.test(f.name)) handleDesignFile(f);
+    else if (stackUsesModel() && f && /\.(stl|obj)$/i.test(f.name)) handleModelFile(f);
     else if (stackUsesImage()) handleImageFile(f);
   });
 }
@@ -1441,10 +1444,22 @@ async function handleModelFile(file) {
 
 function showModelName() {
   const n = currentModel && currentModel.triangles.length / 9;
-  document.getElementById('model-name').textContent = currentModel ? `${currentModel.name} · ${n.toLocaleString(LANG_LOCALES[getLang()])} trekanter` : 'Ingen fil: innebygde legemer brukes';
+  document.getElementById('model-name').textContent = currentModel ? `${currentModel.name} · ${n.toLocaleString(LANG_LOCALES[getLang()])} trekanter` : 'Ingen fil er lastet opp';
+  renderStageNotice();
+}
+
+const MODEL_MISSING = 'Ingen 3D-fil er lastet opp, så et innebygd legeme vises. Trykk «Last opp din egen 3D-fil» under «Modell» i panelet.';
+/** Et synlig lag skal tegne en opplastet 3D-fil, men det finnes ingen. */
+const modelMissing = () => !currentModel && [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].some((e) => getGenerator(e.generatorId).meta.usesModel && e.params?.source === 'upload');
+
+/** iPad og iPhone kan gjøre filer grå når typen er ukjent for systemet. Der vises alle filer, og innholdet kontrolleres når filen leses. */
+function openFilePickers() {
+  if (installPlatform() !== 'ios') return;
+  for (const id of ['model-input', 'vector-input', 'font-input', 'map-file', 'design-input']) document.getElementById(id).removeAttribute('accept');
 }
 
 function buildModelPanel() {
+  openFilePickers();
   const input = document.getElementById('model-input');
   input.addEventListener('change', () => {
     handleModelFile(input.files[0]);
@@ -1665,7 +1680,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -1761,6 +1776,7 @@ async function searchMap() {
     b.type = 'button';
     b.className = 'link';
     b.textContent = r.name;
+    if (!r.preset) b.classList.add('no-i18n');
     b.addEventListener('click', () => goToPlace(r));
     box.append(b);
   }
@@ -2931,7 +2947,7 @@ function bindSettingsSearch() {
       for (const f of g.querySelectorAll('[data-key].field')) {
         if (f.closest('#fav-section') && g.id !== 'fav-section') continue;
         // Navn, forklaring og valgene i nedtrekkslister, så «G-code» finner formatvalget
-        const text = [...f.querySelectorAll('span, .field-help, option')].map((el) => el.textContent).join(' ');
+        const text = [...f.querySelectorAll('span, .field-help, option, .picture-grid small')].map((el) => el.textContent).join(' ');
         const ok = text.toLowerCase().includes(q) && !f.hidden;
         f.classList.toggle('search-miss', !ok);
         if (ok) {
@@ -3563,23 +3579,29 @@ function paintHowTo(gen = currentGenerator()) {
 }
 
 /** «?» på tegningen: hva knappene som vises nå, gjør. Teksten er knappens egen title, som ikke kan leses på en berøringsskjerm. */
+let helpButtons = []; // knappene forklaringen viser; på mobil skjules de når vinduet åpnes
+function fillStageHelp() {
+  const list = document.getElementById('stage-help-list');
+  list.replaceChildren();
+  const seen = new Set();
+  for (const b of helpButtons) {
+    const text = b.dataset.tip || b.title;
+    const name = b.textContent.trim();
+    if (!text || seen.has(name)) continue;
+    seen.add(name);
+    const dt = document.createElement('dt');
+    dt.textContent = name;
+    const dd = document.createElement('dd');
+    dd.textContent = text;
+    list.append(dt, dd);
+  }
+}
+
 function bindStageHelp() {
   const dlg = document.getElementById('stage-help');
-  const list = document.getElementById('stage-help-list');
   document.getElementById('btn-stage-help')?.addEventListener('click', () => {
-    list.replaceChildren();
-    const seen = new Set();
-    for (const b of document.querySelectorAll('#stage-tools button')) {
-      const text = b.dataset.tip || b.title;
-      const name = b.textContent.trim();
-      if (b.id === 'btn-stage-help' || !text || !b.getClientRects().length || seen.has(name)) continue;
-      seen.add(name);
-      const dt = document.createElement('dt');
-      dt.textContent = name;
-      const dd = document.createElement('dd');
-      dd.textContent = text;
-      list.append(dt, dd);
-    }
+    helpButtons = [...document.querySelectorAll('#stage-tools button')].filter((b) => b.id !== 'btn-stage-help' && b.getClientRects().length);
+    fillStageHelp();
     dlg.showModal();
   });
   document.getElementById('btn-stage-help-close')?.addEventListener('click', () => dlg.close());
@@ -3619,6 +3641,7 @@ function buildGeneratorPanel() {
     }
   }
   const root = document.getElementById('gen-params');
+  parkUploads();
   root.innerHTML = '';
   sharedFillControls.clear();
   genControls.clear();
@@ -3659,6 +3682,14 @@ function buildGeneratorPanel() {
         ownShadeChanged(def.key, v);
         refreshGenRelevance();
         if (def.type === 'select') paintAlgoPlace();
+        if (gen.meta.usesFont && def.key === 'fontStyle') {
+          parkUploads();
+          placeUploads();
+        }
+        if (gen.meta.usesModel && def.key === 'source') {
+          renderStageNotice();
+          if (v === 'upload' && !currentModel) openUpload('model-section');
+        }
       }
       scheduleRecompute();
     });
@@ -3691,7 +3722,36 @@ function buildGeneratorPanel() {
   }
   if (id === 'inkBlot') root.append(buildBlotShapeRow());
   refreshGenRelevance();
+  placeUploads();
 }
+
+// Opplastingene som hører til verktøyet, står der filen velges, ikke nederst under alle innstillingene
+const UPLOAD_SECTIONS = ['model-section', 'vector-section', 'font-section', 'audio-section'];
+/** Setter opplastingene tilbake under verktøyet. Må gjøres før panelet tømmes. */
+function parkUploads() {
+  document.getElementById('gen-section').after(...UPLOAD_SECTIONS.map((s) => document.getElementById(s)));
+}
+/** Flytter opplastingene til det aktive verktøyet opp til valget de hører til, eller øverst når verktøyet bare tegner filen. */
+function placeUploads() {
+  const { meta } = currentGenerator();
+  const top = document.getElementById('gen-params').querySelector(':scope > .field, :scope > .param-heading');
+  const put = (section, before) => before?.parentElement.insertBefore(document.getElementById(section), before);
+  if (meta.usesModel) put('model-section', genControls.get('source').nextElementSibling);
+  if (meta.usesVector) put('vector-section', top);
+  if (meta.usesAudio) put('audio-section', top);
+  if (meta.usesFont && ['uploaded', 'hand'].includes(currentParams().fontStyle)) put('font-section', genControls.get('fontStyle').nextElementSibling);
+}
+/** Viser opplastingen, og åpner filvelgeren når nettleseren tillater det. */
+function openUpload(section) {
+  const box = document.getElementById(section);
+  const drop = box.querySelector('.drop');
+  box.scrollIntoView({ block: 'center' });
+  drop.classList.remove('point-out');
+  void drop.offsetWidth; // så animasjonen starter på nytt
+  drop.classList.add('point-out');
+  drop.querySelector('input[type="file"]').click();
+}
+
 
 /** «Blekk-klatt»: klatten på arket blir formen som andre mønstre tegnes inni («Form»). */
 function buildBlotShapeRow() {
@@ -4468,6 +4528,12 @@ function buildGeneratorSelect() {
       if (variant) pickVariant(variant);
       mobile?.nextStep(); // neste steg på mobil
     },
+    upload: (id) => {
+      sel.value = id;
+      switchGenerator(id);
+      mobile?.nextStep();
+      openUpload('model-section');
+    },
   });
   document.getElementById('btn-algo-open').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-change').addEventListener('click', () => algoPicker.open());
@@ -4781,7 +4847,7 @@ function exportLayers() {
     }
   }
   // Lagnavnene i filen skrives på valgt språk
-  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], baseName: layers[i].name, name: tr(layers[i].name) };
+  for (let i = 0; i < layers.length; i++) if (layers[i].name) layers[i] = { ...layers[i], baseName: layers[i].name, name: isOwnLayerName(layers[i].name) ? layers[i].name : tr(layers[i].name) };
   if (!isDarkPaper()) return layers;
   return layers.map((l) => ({ ...l, color: l.color === '#111111' || l.color === '#000000' ? '#ffffff' : l.color }));
 }
@@ -5823,6 +5889,7 @@ function refreshPenSetList(selectName) {
     const o = document.createElement('option');
     o.value = set.name;
     o.textContent = `${set.name} (${set.pens.length})`;
+    o.className = 'no-i18n';
     sel.append(o);
   }
   sel.value = listPenSets().some((x) => x.name === keep) ? keep : '';
@@ -5836,7 +5903,7 @@ function renderPenSetSwatches() {
   if (!set) return;
   for (const pen of set.pens) {
     const sw = document.createElement('span');
-    sw.className = 'penset-swatch';
+    sw.className = 'penset-swatch no-i18n';
     sw.title = `${pen.name}, ${numText(pen.widthMm)} mm`;
     const dot = document.createElement('i');
     dot.style.background = pen.color;
@@ -5982,7 +6049,7 @@ function buildPenSetBox() {
     } else penSetStatus('Kunne ikke lagre i nettleseren. Bruk «Last ned sett».');
   });
   down.addEventListener('click', () => {
-    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || 'Mine penner', currentPenColors(), currentPenWidths(), names.value);
+    const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || tr('Mine penner'), currentPenColors(), currentPenWidths(), names.value);
     saveFile(`pennesett-${set.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([penSetJson(set)], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
@@ -6205,6 +6272,9 @@ function buildMarksOffRow() {
 
 /** Lag som er skjult på skjermen (Urtica 25. des.). Gjelder bare visningen i denne økten; filen får alle lag. */
 const hiddenLayers = new Set();
+/** Lagnavn fra en fil brukeren har lastet opp, oversettes ikke. */
+const isOwnLayerName = (name) => !!name && stackUsesVector() && !!currentVector && (name === currentVector.name || currentVector.layers.some((l) => l.name === name));
+
 function updateLegend() {
   buildPenColorRows();
   updateColorAdvice();
@@ -6244,6 +6314,7 @@ function updateLegend() {
     swatch.style.background = layerColor(layer.layerIndex);
     const label = document.createElement('span');
     label.textContent = layer.name || 'Lag ' + (layer.layerIndex + 1);
+    if (isOwnLayerName(layer.name)) label.className = 'no-i18n';
     s.append(eye, swatch, `${layer.layerIndex + 1} `, label, ` · ${layer.polylines.length}`);
     s.addEventListener('click', () => {
       if (hiddenLayers.has(layer.layerIndex)) hiddenLayers.delete(layer.layerIndex);
@@ -7500,9 +7571,9 @@ function draftTools(input, onChange) {
   for (const v of VARIABLES) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip no-i18n';
-    b.textContent = v;
-    b.title = tr('Sett inn flettefeltet');
+    b.className = 'chip';
+    b.append(Object.assign(document.createElement('span'), { className: 'no-i18n', textContent: v }));
+    b.title = 'Sett inn flettefeltet';
     b.addEventListener('click', () => {
       const s = input.selectionStart ?? input.value.length;
       const e2 = input.selectionEnd ?? s;
@@ -7911,7 +7982,6 @@ function renderPresetGallery() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'gallery-item';
-    b.title = name;
     if (p?.thumb) {
       const img = document.createElement('img');
       img.src = p.thumb;
@@ -8524,6 +8594,7 @@ function refreshProfileList(selected = '') {
     const o = document.createElement('option');
     o.value = p.name;
     o.textContent = p.builtin ? `${p.name} (ferdig)` : p.name;
+    if (!p.builtin) o.className = 'no-i18n';
     sel.append(o);
   }
   sel.value = selected;
@@ -8645,7 +8716,7 @@ function buildProfileSection() {
   });
   down.addEventListener('click', () => {
     const chosen = sel.value && getProfile(sel.value);
-    const p = chosen || makeProfile(name.value.trim() || 'Min profil', state.globals);
+    const p = chosen || makeProfile(name.value.trim() || tr('Min profil'), state.globals);
     const data = JSON.stringify({ type: 'penplotter-profile', version: 1, name: p.name, values: p.values }, null, 2);
     saveFile(`profil-${p.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([data], { type: 'application/json' }), 'application/json');
   });
@@ -9236,7 +9307,8 @@ async function useCheckFix(it, fix) {
   const dialog = document.getElementById('fix-dialog');
   dialog.classList.add('busy');
   document.getElementById('fix-title').textContent = tr(fix.label);
-  document.getElementById('fix-result').textContent = tr('Retter tegningen …');
+  plotCheck.result = ['Retter tegningen …'];
+  showFixResult();
   for (const id of ['fix-before', 'fix-after']) document.getElementById(id).width = 0;
   plotCheck.back = go;
   dialog.showModal();
@@ -9248,11 +9320,17 @@ async function useCheckFix(it, fix) {
   const lines = [left ? `Etter rettelsen: ${left.text}` : 'Dette er rettet.'];
   const time = (r) => Math.max(1, Math.round((r.stats?.total?.seconds || 0) / 60));
   if (time(before) !== time(result)) lines.push(`Plottet tar omtrent ${time(result)} minutter. Før: ${time(before)}.`);
-  document.getElementById('fix-result').textContent = lines.map((l) => tr(l)).join(' ');
+  plotCheck.result = lines;
+  showFixResult();
   const at = fix.whole ? null : busiestSpot(it.spots, before.paper);
   document.getElementById('fix-zoom').hidden = !at;
   drawFixView(document.getElementById('fix-before'), before, width, at);
   drawFixView(document.getElementById('fix-after'), result, state.globals.penWidthMm, at);
+}
+
+/** Setningene om rettelsen settes sammen, så de skrives på nytt når språket byttes. */
+function showFixResult() {
+  document.getElementById('fix-result').textContent = plotCheck.result.map((l) => tr(l)).join(' ');
 }
 
 const FIX_VIEW_MM = 36;
@@ -9899,7 +9977,7 @@ function resetEraser() {
   eraser.canvas = document.createElement('canvas');
   eraser.canvas.width = currentImage.width;
   eraser.canvas.height = currentImage.height;
-  eraser.last = { mask: packMask(eraser.mask.data), cut: null, prev: null };
+  eraser.last = { mask: packMask(eraser.mask.data), cut: null, keep: cut.keep, prev: null };
   eraser.version++;
   eraser.cache = null;
   updateEraserButtons();
@@ -10134,7 +10212,7 @@ function lineEraseClear() {
  * «✂ Fjern bakgrunn» (Urtica 27. des.): motivet finnes av seg selv, og alt rundt viskes bort med viskelærets maske.
  * cut.added er pikslene knappen selv visket bort, så et nytt trykk gir akkurat dem tilbake.
  */
-const cut = { added: null };
+const cut = { added: null, keep: 0.5 }; // keep: «Behold lyse partier», 0–1
 function cutBackgroundOn() {
   if (!cut.added || !eraser.mask || cut.added.length !== eraser.mask.data.length) return false;
   const m = eraser.mask.data;
@@ -10142,18 +10220,49 @@ function cutBackgroundOn() {
   cut.added = null; // angret eller nullstilt
   return false;
 }
+function backgroundToCut() {
+  const found = findBackground(currentImage, cut.keep);
+  if (found.ok) return found.data;
+  flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
+  return null;
+}
+function showCutKeep(value = cut.keep) {
+  const el = document.getElementById('cut-keep');
+  const percent = Math.round(value * 100);
+  el.value = percent;
+  el.style.setProperty('--fill', `${percent}%`);
+  document.getElementById('cut-keep-out').textContent = `${percent} %`;
+}
+/** «Behold lyse partier»: bare det som blir annerledes, endres, så det som er rettet for hånd, står. */
+function changeCutKeep(keep) {
+  cut.keep = keep;
+  if (!currentImage || !eraser.mask || !cutBackgroundOn()) return;
+  const next = backgroundToCut();
+  if (!next) return;
+  const m = eraser.mask.data;
+  const was = cut.added;
+  const added = was.slice();
+  for (let i = 0; i < m.length; i++) {
+    if (was[i] && !next[i]) m[i] = added[i] = 0;
+    else if (!was[i] && next[i] && !m[i]) m[i] = added[i] = 1;
+  }
+  cut.added = added;
+  recount(eraser.mask);
+  rebuildEraserCanvas();
+  eraser.version++;
+  keepEraserStroke();
+  requestRedraw();
+  scheduleRecompute();
+  saveState();
+}
 function toggleCutBackground() {
   if (!currentImage || !eraser.mask) return;
   const m = eraser.mask.data;
   const wasOn = cutBackgroundOn();
   let added = null;
   if (!wasOn) {
-    const found = findBackground(currentImage);
-    if (!found.ok) {
-      flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
-      return;
-    }
-    added = found.data;
+    added = backgroundToCut();
+    if (!added) return;
     for (let i = 0; i < m.length; i++) if (m[i]) added[i] = 0;
   }
   if (wasOn) {
@@ -10175,13 +10284,15 @@ function toggleCutBackground() {
 
 /** Masken er endret: tas vare på, så den kan angres både her og øverst. */
 function keepEraserStroke() {
-  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added });
+  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added, keep: cut.keep });
   updateEraserButtons();
   updateHistoryButtons();
 }
 function showEraserStroke(stroke) {
   eraser.last = stroke;
   cut.added = stroke.cut;
+  cut.keep = stroke.keep;
+  showCutKeep();
   unpackMask(stroke.mask, eraser.mask.data);
   recount(eraser.mask);
   rebuildEraserCanvas();
@@ -10244,6 +10355,7 @@ function updateEraserButtons() {
     const on = cutBackgroundOn();
     cutBtn.setAttribute('aria-pressed', String(on));
     cutBtn.classList.toggle('on', on);
+    document.getElementById('stage-tools').classList.toggle('has-cut', on);
   }
   const u = document.getElementById('btn-erase-undo');
   const c = document.getElementById('btn-erase-clear');
@@ -11307,6 +11419,10 @@ function bindStageTools() {
   }
   document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
   document.getElementById('btn-cut-background')?.addEventListener('click', toggleCutBackground);
+  const keep = document.getElementById('cut-keep');
+  showCutKeep();
+  keep.addEventListener('input', () => showCutKeep(keep.value / 100));
+  keep.addEventListener('change', () => changeCutKeep(keep.value / 100));
   // Når designet er ferdig (Urtica 27. des.): én lang linje av alt som berører hverandre, og én farge
   document.getElementById('btn-one-line')?.addEventListener('click', () => {
     const on = oneLineOn(state.globals);
@@ -11465,26 +11581,29 @@ function bindLanguage() {
   } catch {}
   if (lang === 'no' || lang === 'nn') lang = 'nb';
   if (!LANGS.includes(lang)) lang = 'nb';
-  const sel = document.getElementById('lang-select');
-  if (sel) {
-    sel.innerHTML = '';
-    for (const l of LANGS) {
-      const o = document.createElement('option');
-      o.value = l;
-      o.textContent = LANG_NAMES[l];
-      sel.append(o);
-    }
-    sel.value = lang;
-    sel.addEventListener('change', () => {
-      try {
-        localStorage.setItem('penplotter-lang', sel.value);
-      } catch {}
-      applyLanguage(sel.value);
-      // Signaturens dato følger språket
-      if (state.globals.showSignature) scheduleRecompute();
-    });
-  }
+  setLang(lang);
+  bindLangPicks();
+  window.addEventListener('pick-language', (e) => switchLanguage(e.detail));
   applyLanguage(lang);
+}
+
+/** Bytter språk midt i arbeidet. Tegningen, innstillingene, åpne vinduer og stedet i panelet blir stående. */
+function switchLanguage(lang) {
+  if (lang === getLang()) return;
+  try {
+    localStorage.setItem('penplotter-lang', lang);
+  } catch {}
+  // Tekstene har ulik lengde: det som står øverst i panelet nå, skal stå der etterpå også
+  const panel = document.getElementById('panel');
+  const own = getComputedStyle(panel).overflowY !== 'visible' && panel.scrollHeight > panel.clientHeight + 4;
+  const edge = document.body.classList.contains('stacked') ? document.getElementById('stage').getBoundingClientRect().bottom : panel.getBoundingClientRect().top;
+  const scroller = own ? panel : document.scrollingElement;
+  const mark = scroller.scrollTop > 0 && [...panel.querySelectorAll('summary, .param, .theme-head, button')].find((el) => el.getClientRects().length && el.getBoundingClientRect().top >= edge);
+  const was = mark && mark.getBoundingClientRect().top;
+  applyLanguage(lang);
+  if (mark?.isConnected) scroller.scrollTop += mark.getBoundingClientRect().top - was;
+  // Måneder, bildetekster og dato i signaturen er en del av tegningen
+  if (drawingUsesLang(state.globals, [currentGenerator(), ...enabledStack().map((e) => getGenerator(e.generatorId))].map((g) => g.meta))) scheduleRecompute();
 }
 
 function applyLanguage(lang) {
@@ -11502,8 +11621,21 @@ function applyLanguage(lang) {
   // Tallene skrives med komma eller punktum etter språket
   for (const [key, ctrl] of globalControls) if (ctrl._def?.type === 'number') ctrl._set(state.globals[key]);
   buildPenColorRows();
+  markLang();
+  // Lister og vinduer der teksten er satt sammen av flere deler, lages på nytt
+  renderStack();
+  renderFillLayers();
+  updateDesignVersionInfo();
+  algoPicker?.relabel();
+  if (!document.getElementById('share-modal').hidden) refreshShare();
+  if (document.getElementById('stage-help').open) fillStageHelp();
+  if (document.getElementById('check-dialog').open) openPlotCheck(plotCheck.go);
+  if (document.getElementById('fix-dialog').open) showFixResult();
   if (result) {
+    updateFilenamePreview();
     updateStats();
+    updateLegend();
+    updateCheckButton();
     updatePaintKey();
   }
 }

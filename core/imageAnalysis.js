@@ -238,8 +238,9 @@ function suggestGlobals(st, id) {
     else if (mid > 0.72) g.gamma = round(clamp(Math.log(mid) / Math.log(0.68), 0.6, 1), 0.05);
   }
   if (d.inverted) g.invert = true;
-  const crisp = st.drawing.type !== null;
-  if (d.grain) {
+  const crisp = st.drawing.type !== null || d.dense === true;
+  // «Formfølgende skravering» følger selv prikker og streker i en tett gravering, så den skal ikke gjøres uskarp
+  if (d.grain && !(d.dense && id === 'flowHatching')) {
     // Kornet i trykket jevnes ut til toner
     g.blurRadiusPx = round(clamp(Math.max(st.width, st.height) / 500, 1, 6), 0.1);
     g.sharpenAmount = 0;
@@ -489,6 +490,7 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
     case 'greedyLines':
       p.toneLevels = clamp(toneLevels + (st.highKey ? 1 : 0), 2, 8);
       if (id !== 'greedyLines') p.hatchSpacingMaxMm = round(2.6 * fine, 0.1);
+      if (id === 'flowHatching') p.hatchSpacingMaxMm = round(1.8 * fine, 0.1);
       if (id === 'scribbleSketch') {
         // Små kruseduller, så smale former og mørke flekker blir med
         p.toneLevels = 7;
