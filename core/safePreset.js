@@ -112,6 +112,7 @@ const EXTRA_GLOBALS = {
   },
   designName: (v) => text(v, 200),
   profileCheck: (v) => (typeof v === 'boolean' ? v : undefined),
+  paperTurnWait: (v) => (typeof v === 'boolean' ? v : undefined),
   paperBeforeInvert: (v) => cleanValue(PAPER_BACKGROUND, v),
   toneSizeMm: (v) => number(v, 0.1, 500),
   toneStrength: (v) => number(v, 0, 1),

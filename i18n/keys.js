@@ -9398,4 +9398,8 @@ export const KEYS = [
 "Tegningen er lagt i plakaten.",
 "Overskriften",
 "Plakaten som form: Jules Chéret og fargelitografiene hans (fra #-årene). Oppsettene og motivene her er laget for dette programmet.",
+  "Snu papiret etter tegningen",
+  "Brede tegninger får liggende ark, og høye får stående. Velger du retningen selv, slås dette av. Papiret snur seg ikke når du bruker en sirkel, symmetri, flere kopier eller et utstillingsoppsett.",
+  "Papiret er snudd til liggende, så tegningen får bedre plass.",
+  "Papiret er snudd til stående, så tegningen får bedre plass.",
 ];

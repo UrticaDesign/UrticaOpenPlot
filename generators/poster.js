@@ -21,6 +21,7 @@ const filledTitle = (p) => blockTitle(p) && p.titleFill !== 'none';
 
 export const meta = {
   id: 'poster',
+  keepsSheet: true, // oppsettet er laget for arket, så papiret snur seg ikke etter det (core/paperTurn.js)
   name: 'Plakat',
   category: 'Tekst, lyd og verktøy',
   usesDesign: true,

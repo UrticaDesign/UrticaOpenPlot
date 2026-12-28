@@ -584,7 +584,7 @@ Bokstäverna är figurer. Programmet läser inte vad det står, och bilden skick
 
 ### Välj papper {#papirvalg}
 
-Under [[Papir & layout]] väljer du format, stående eller liggande, marginaler och papperstyp. Du kan också skriva in ett eget format i millimeter. Pappersfärgen visas på skärmen, så att du ser hur pennfärgerna fungerar. Programmet börjar alltid med ett vitt ark.
+Under [[Papir & layout]] väljer du format, stående eller liggande, marginaler och papperstyp. Du kan också skriva in ett eget format i millimeter. När [[Snu papiret etter tegningen]] är på får breda teckningar liggande ark och höga teckningar stående. Väljer du riktningen själv ligger papperet kvar så. Pappersfärgen visas på skärmen, så att du ser hur pennfärgerna fungerar. Programmet börjar alltid med ett vitt ark.
 
 ### Välj penna {#pennvalg}
 

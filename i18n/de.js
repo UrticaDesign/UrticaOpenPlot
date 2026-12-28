@@ -9397,4 +9397,8 @@ export const DE = [
 "Die Zeichnung wurde in das Plakat eingefügt.",
 "Die Überschrift",
 "Das Plakat als Form: Jules Chéret und seine Farblithografien (ab den #er-Jahren). Die Layouts und Motive hier wurden für dieses Programm gemacht.",
+  "Papier nach der Zeichnung drehen",
+  "Breite Zeichnungen bekommen ein Querformat, hohe ein Hochformat. Wählst du die Ausrichtung selbst, wird dies ausgeschaltet. Das Papier dreht sich nicht, wenn du einen Kreis, Symmetrie, mehrere Kopien oder ein Ausstellungslayout verwendest.",
+  "Das Papier wurde ins Querformat gedreht, damit die Zeichnung mehr Platz hat.",
+  "Das Papier wurde ins Hochformat gedreht, damit die Zeichnung mehr Platz hat.",
 ];

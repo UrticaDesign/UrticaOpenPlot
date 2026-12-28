@@ -584,7 +584,7 @@ Bokstavene er figurer. Programmet leser ikke hva som står der, og bildet sendes
 
 ### Velg papir {#papirvalg}
 
-Under [[Papir & layout]] velger du format, stående eller liggende, marger og papirtype. Du kan også skrive inn et eget format i millimeter. Papirfargen vises på skjermen, så du ser hvordan pennefargene virker. Programmet starter alltid med hvitt ark.
+Under [[Papir & layout]] velger du format, stående eller liggende, marger og papirtype. Du kan også skrive inn et eget format i millimeter. Når [[Snu papiret etter tegningen]] er på, får brede tegninger liggende ark og høye tegninger stående. Velger du retningen selv, blir papiret liggende slik. Papirfargen vises på skjermen, så du ser hvordan pennefargene virker. Programmet starter alltid med hvitt ark.
 
 ### Velg penn {#pennvalg}
 

@@ -9397,4 +9397,8 @@ export const DA = [
 "Tegningen er lagt i plakaten.",
 "Overskriften",
 "Plakaten som form: Jules Chéret og hans farvelitografier (fra #'erne). Opsætningerne og motiverne her er lavet til dette program.",
+  "Vend papiret efter tegningen",
+  "Brede tegninger får liggende ark, og høje får stående. Vælger du selv retningen, slås dette fra. Papiret vender sig ikke, når du bruger en cirkel, symmetri, flere kopier eller en udstillingsopsætning.",
+  "Papiret er vendt til liggende, så tegningen får bedre plads.",
+  "Papiret er vendt til stående, så tegningen får bedre plads.",
 ];

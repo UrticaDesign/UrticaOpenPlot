@@ -584,7 +584,7 @@ The letters are shapes. The program does not read what the text says, and the im
 
 ### Choose paper {#papirvalg}
 
-Under [[Papir & layout]] you choose the format, portrait or landscape, margins and paper type. You can also type your own format in millimetres. The paper colour is shown on screen, so you can see how the pen colours work. The program always starts with a white sheet.
+Under [[Papir & layout]] you choose the format, portrait or landscape, margins and paper type. You can also type your own format in millimetres. When [[Snu papiret etter tegningen]] is on, wide drawings get a landscape sheet and tall drawings a portrait sheet. If you choose the orientation yourself, the paper stays that way. The paper colour is shown on screen, so you can see how the pen colours work. The program always starts with a white sheet.
 
 ### Choose a pen {#pennvalg}
 

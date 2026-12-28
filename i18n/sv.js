@@ -9397,4 +9397,8 @@ export const SV = [
 "Teckningen är inlagd i affischen.",
 "Rubriken",
 "Affischen som form: Jules Chéret och hans färglitografier (från #-talet). Layouterna och motiven här är gjorda för det här programmet.",
+  "Vänd papperet efter teckningen",
+  "Breda teckningar får liggande ark, och höga får stående. Väljer du riktningen själv stängs detta av. Papperet vänds inte när du använder en cirkel, symmetri, flera kopior eller en utställningslayout.",
+  "Papperet har vänts till liggande, så att teckningen får bättre plats.",
+  "Papperet har vänts till stående, så att teckningen får bättre plats.",
 ];

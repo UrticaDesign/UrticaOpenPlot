@@ -584,7 +584,7 @@ Die Buchstaben sind Figuren. Das Programm liest nicht, was dort steht, und das B
 
 ### Papier wählen {#papirvalg}
 
-Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und Papierart. Du kannst auch ein eigenes Format in Millimetern eingeben. Die Papierfarbe wird auf dem Bildschirm gezeigt, damit du siehst, wie die Stiftfarben wirken. Das Programm beginnt immer mit einem weißen Blatt.
+Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und Papierart. Du kannst auch ein eigenes Format in Millimetern eingeben. Wenn [[Snu papiret etter tegningen]] eingeschaltet ist, bekommen breite Zeichnungen ein Querformat und hohe ein Hochformat. Wählst du die Ausrichtung selbst, bleibt das Papier so. Die Papierfarbe wird auf dem Bildschirm gezeigt, damit du siehst, wie die Stiftfarben wirken. Das Programm beginnt immer mit einem weißen Blatt.
 
 ### Stift wählen {#pennvalg}
 
