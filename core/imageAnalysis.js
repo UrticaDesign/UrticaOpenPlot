@@ -34,7 +34,7 @@ function chromaOf(rgb, white) {
 }
 
 /** Andel av motivet som har tydelig farge. */
-function colourShare({ rgb, dark, paper }) {
+export function colourShare({ rgb, dark, paper }) {
   const c = chromaOf(rgb, paperColour(rgb, dark, paper));
   let n = 0, col = 0;
   for (let i = 0; i < c.length; i++) {
@@ -289,10 +289,10 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
         p.mode = 'threshold';
         // Papiret er gjort hvitt og blekket mørkt, så grensen ligger litt under midten for å få med tynne streker
         p.thresholdLevel = st.lineArt ? 0.35 : 0.45;
-        p.fillMode = st.lineArt ? 'none' : 'hatch';
+        p.fillMode = 'hatch';
         p.resolutionMm = 0.2;
         p.presmoothing = 0.4;
-        if (st.lineArt) notes.push('Strektegning: én terskel gir rene flater. For selve strekene passer «Midtlinje-vektorisering (strektegning)» bedre (se forslagene under).');
+        if (st.lineArt) notes.push('Strektegning: strekene får et rent omriss og fylles med tett skravering. «Midtlinje-vektorisering (strektegning)» gir én linje per strek.');
         else notes.push('Svarte former: én terskel gir rent omriss og jevnt fyll.');
       } else if (st.colorful) {
         p.mode = 'color';
@@ -311,12 +311,21 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       // (tynne streker i strektegninger forsvinner hvis de jevnes ut, så der holdes det lavt)
       p.shapeSmoothMm = type ? 0.1 : round(clamp(0.3 + st.edgeDensity * 2, 0.3, 0.8), 0.05);
       p.minAreaMm2 = type ? 0.5 : round(clamp(2 + st.edgeDensity * 15, 2, 8), 0.5);
-      p.fillInsetMm = 0.3;
-      p.fillMinRunMm = type ? 0.5 : 1.5;
+      p.fillInsetMm = type ? 0.1 : 0.3;
+      p.fillMinRunMm = type ? 0.3 : 1.5;
+      // Svarte streker og former er smale: tett fyll uten luft, ellers blir de hullete
+      if (type && type !== 'painted') {
+        p.hatchSpacingMm = 0.5;
+        p.simplifyToleranceMm = 0.04;
+        p.minLengthMm = 1;
+      }
       notes.push(`Kantene jevnes ut ${num(p.shapeSmoothMm)} mm, og flekker under ${num(p.minAreaMm2)} mm² fjernes, så fyllet blir roligere.`);
       break;
     case 'centerline': {
-      const kind = type === 'painted' ? 'colored' : type === 'engraving' ? 'engraving' : st.lineArt && (st.drawing.shaded || st.drawing.paper > 0.05) ? 'book-photo' : 'clean';
+      // Et kobberstikk er tett med fine streker. En tegning med få, brede streker (Urtica 28. des.: et flettet
+      // dyreornament) mistet de brede strekene med det valget, så den regnes som en ren strektegning
+      const dense = type === 'engraving' && st.drawing.coverage > 0.3;
+      const kind = type === 'painted' ? 'colored' : dense ? 'engraving' : st.lineArt && (st.drawing.shaded || st.drawing.paper > 0.05) ? 'book-photo' : 'clean';
       Object.assign(p, gen.meta.presets?.[kind] || {}, { imageType: kind });
       p.shadingMode = 'none';
       p.invertLines = !!st.drawing.inverted;
@@ -326,7 +335,10 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
         p.maxLineWidthMm = 2;
         notes.push('Svarte former: de brede flatene får omriss, og tynne streker får én linje.');
       } else if (type) {
-        if (st.lineArt) {
+        if (st.lineArt || (type === 'engraving' && !dense)) {
+          // Brede streker er også streker: de skal ikke falle bort som flater
+          if (type !== 'painted') p.fillHandling = 'keep';
+          p.smoothCurves = 2;
           // Fint rutenett og lite utjevning, så to streker tett ved siden av hverandre ikke smelter sammen til én
           p.resolutionMm = 0.12;
           p.presmoothing = 0.25;
@@ -478,8 +490,13 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       // Finner kanter: på en strektegning blir det en linje på hver side av streken
       p.minLengthMm = type ? 1.2 : 1.8;
       p.sensitivity = round(st.edgeDensity > 0.18 && !type ? 0.5 : 0.6, 0.05);
-      if (st.lineArt || type === 'engraving') notes.push('Strektegning: her blir det en linje på hver side av strekene. «Midtlinje-vektorisering (strektegning)» gir én linje per strek.');
-      else notes.push('Linjene følger kantene i motivet.');
+      if (type && type !== 'painted') {
+        p.lineSource = 'ink';
+        notes.push('Tegning: linjene følger midten av strekene, én linje per strek. Brede, svarte partier får omriss.');
+      } else {
+        p.lineSource = 'edges';
+        notes.push('Linjene følger kantene i motivet.');
+      }
       break;
     case 'connectedSketch':
       Object.assign(p, gen.meta.starts?.find((x) => x.name === 'Fine detaljer')?.params || {});
@@ -492,6 +509,11 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       p.colorIndex = Math.max(1, p.colorCount - 1);
       p.skipBackground = st.plainBackground;
       p.minPatchMm2 = type ? 1 : 6;
+      if (type && type !== 'painted') {
+        // Én farge: blekket. Smale, svarte streker trenger tette og presise strøk
+        Object.assign(p, { spacingMm: 0.5, looseness: 0.15, spillMm: 0, shade: 0, highlights: 0, thinStrokes: 'on' });
+        notes.push('Tegning: bare strekene og de svarte partiene fargelegges. Papiret inne i figuren står åpent.');
+      }
       notes.push('Dette verktøyet tegner én farge om gangen. «Bygg bildet i lag» lager alle fargene.');
       break;
     case 'paintByNumber':

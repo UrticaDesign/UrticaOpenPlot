@@ -244,6 +244,8 @@ Ett foto kan bli en exakt streckteckning med lösa färger under, ett lager per 
 
 Ett skarpt foto med jämn bakgrund ger bäst resultat. Plotta ljusa färger först och strecket sist.
 
+Är bilden en teckning med streck på papper, läses den som en teckning: [[gen:preciseLines]] följer mitten av varje streck, så att det blir en linje per streck, och [[gen:colorLayer]] fyller bara strecken och de svarta partierna. Papperet inne i figuren lämnas öppet. Under [[Hva linjene følger]] väljer du själv mellan mitten av strecken, konturen av strecken och kanterna i ett foto.
+
 ### Rita ett foto med fyra tryckfärger {#trykkfarger}
 
 Fyra pennor kan blanda alla färger i bilden, som en tidning gör: cyan, magenta, gul och svart.

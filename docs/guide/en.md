@@ -244,6 +244,8 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
 
+If the picture is a drawing with strokes on paper, it is read as a drawing: [[gen:preciseLines]] follows the middle of each stroke, so there is one line per stroke, and [[gen:colorLayer]] fills only the strokes and the black parts. The paper inside the figure is left open. Under [[Hva linjene følger]] you choose between the middle of the strokes, the outline of the strokes and the edges in a photo.
+
 ### Draw a photo with four printing colours {#trykkfarger}
 
 Four pens can mix every colour in the picture, as a newspaper does: cyan, magenta, yellow and black.

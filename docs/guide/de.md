@@ -244,6 +244,8 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
 
+Ist das Bild eine Zeichnung mit Strichen auf Papier, wird es als Zeichnung gelesen: [[gen:preciseLines]] folgt der Mitte jedes Strichs, sodass es eine Linie pro Strich gibt, und [[gen:colorLayer]] füllt nur die Striche und die schwarzen Partien. Das Papier innerhalb der Figur bleibt frei. Unter [[Hva linjene følger]] wählst du selbst zwischen der Mitte der Striche, dem Umriss der Striche und den Kanten in einem Foto.
+
 ### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
 
 Vier Stifte können alle Farben im Bild mischen, wie es eine Zeitung macht: Cyan, Magenta, Gelb und Schwarz.

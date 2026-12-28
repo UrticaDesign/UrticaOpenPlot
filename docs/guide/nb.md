@@ -244,6 +244,8 @@ Et foto kan bli en presis strektegning med løse farger under, ett lag per farge
 
 Best resultat gir et skarpt foto med jevn bakgrunn. Plott lyse farger først og streken til slutt.
 
+Er bildet en tegning med streker på papir, blir det lest som en tegning: [[gen:preciseLines]] følger midten av hver strek, så det blir én linje per strek, og [[gen:colorLayer]] fyller bare strekene og de svarte partiene. Papiret inne i figuren står åpent. Under [[Hva linjene følger]] velger du selv mellom midten av strekene, omrisset av strekene og kantene i et foto.
+
 ### Tegn et foto med fire trykkfarger {#trykkfarger}
 
 Fire penner kan blande alle fargene i bildet, slik en avis gjør: cyan, magenta, gul og sort.

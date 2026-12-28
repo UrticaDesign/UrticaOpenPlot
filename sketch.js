@@ -585,13 +585,16 @@ async function buildImageLayers() {
   if (!currentImage) await ensureImage();
   if (!currentImage) return;
   if (document.getElementById('recipe-crop').checked) cropToMotif(true);
-  const colors = paletteOfImage(effectiveImage(), Number(document.getElementById('recipe-colors').value));
+  // En tegning har én farge, blekket: da fylles de svarte partiene, og streklaget tegner strekene
+  const kind = analyzeImage(effectiveImage(), state.globals).drawing.type;
+  const inked = !!kind && kind !== 'painted';
+  const colors = paletteOfImage(effectiveImage(), inked ? 1 : Number(document.getElementById('recipe-colors').value));
   const colorGen = getGenerator('colorLayer');
   const lines = getGenerator('preciseLines');
   const angles = [-52, -40, -60, -46];
   state.stack = colors.map((c, i) => ({
     generatorId: 'colorLayer',
-    params: { ...defaultParams(colorGen), colorCount: colors.length, colorIndex: i + 1, angleDeg: angles[i % angles.length], ...(c.lab[0] < 25 ? { spacingMm: 1.6, shade: 0.2 } : {}) },
+    params: { ...defaultParams(colorGen), colorCount: colors.length, colorIndex: i + 1, angleDeg: angles[i % angles.length], ...(c.lab[0] < 25 ? { spacingMm: 1.6, shade: 0.2 } : {}), ...(inked ? { spacingMm: 0.5, looseness: 0.15, spillMm: 0, shade: 0, highlights: 0, minPatchMm2: 1, thinStrokes: 'off' } : {}) },
     enabled: true,
   }));
   state.stack.push({ generatorId: 'preciseLines', params: defaultParams(lines), enabled: true });

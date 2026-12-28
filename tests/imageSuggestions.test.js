@@ -83,7 +83,11 @@ test('forslaget legger ikke skravering over en strektegning', () => {
     const st = analyzeImage(img);
     assert.equal(suggestSettings(getGenerator('centerline'), st, B).params.shadingMode, 'none', name);
     assert.equal(suggestSettings(getGenerator('photoSketch'), st, B).params.enableShadingPass, false, name);
-    assert.equal(suggestSettings(getGenerator('vectorize'), st, B).params.fillMode, 'none', name);
+    // Vektorisering fyller selve blekket (Urtica 28. des.: svarte streker skal fylles jevnt), aldri papiret:
+    // én terskel, tett fyll uten luft
+    const v = suggestSettings(getGenerator('vectorize'), st, B).params;
+    assert.equal(v.mode, 'threshold', name);
+    assert.ok(v.hatchSpacingMm <= 0.6 && v.fillInsetMm <= 0.1, name);
   }
 });
 
