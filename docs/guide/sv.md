@@ -102,6 +102,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Ett foto som teckning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | En karta över en plats du känner till | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, brev eller kort | [[gen:textFrame]] |
+| En affisch med rubrik och egna designer | [[gen:poster]] |
 | Ett ordmoln eller ett mönster av ord | [[gen:wordPattern]] |
 | Något att måla med pensel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
@@ -196,6 +197,7 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:jigsaw]] och [[gen:calendar]]:** Kan läggas som lager ovanpå en annan design.
 - **[[gen:jigsaw]]:** Välj en form under [[Form]] så följer bitarna formen: formens kant blir pusslets kant, och flera former ger flera pussel. Om du vrider, flyttar eller skalar själva designen klipps det rektangulära pusslet av formen i stället. Använd därför inställningarna för formen när du vill vrida och flytta den.
 - **[[gen:calendar]]:** Välj en [[Oppsett]], till exempel [[Rund årskalender]] eller [[Ukeplan]], och en [[Kant rundt kalenderen]]. En egen design läggs in i [[Design i kalenderen]] som SVG-fil eller som en sparad uppsättning (JSON). Under [[Plass til et design]] väljer du var den ska stå. Utan fil är fältet tomt, så att du kan rita i det för hand. Bygger designen på ett foto eller en karta måste den läsas in som SVG.
+- **[[gen:poster]]:** Välj en [[Oppsett]], och skriv [[Overskrift (flere linjer går fint)]] och texten under. Tryck på [[🖼 Lag plakat av tegningen]] för att sätta in teckningen du har på arket i affischen; det fungerar också när den bygger på ett foto eller en karta. I [[Design i plakaten]] lägger du till fler, som SVG-filer från andra projekt eller sparade uppsättningar (JSON), upp till sex totalt. Utan design får affischen ett färdigt motiv. Stora ark väljer du under [[Format]].
 
 ## Från bild till teckning {#bilde}
 

@@ -94,6 +94,7 @@
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
         <details class="explain" id="about-algo"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
+        <button id="btn-make-poster" type="button" title="Setter tegningen du har på arket inn i en plakat med overskrift og tekst. Angre henter tegningen tilbake.">🖼 Lag plakat av tegningen</button>
         <div class="design-name-box" id="design-name-box">
           <label class="design-name-label" for="design-name">Designnavn</label>
           <input id="design-name" type="text" maxlength="60" list="design-names" placeholder="For eksempel Fugl i skog" autocomplete="off" title="Navnet brukes i alle filnavn, med versjonsnummer (v01, v02 …)" />
@@ -199,7 +200,8 @@
       </section>
 
       <section class="group image-first" id="design-section" hidden>
-        <h2>Design i kalenderen</h2>
+        <h2 data-design-for="calendar">Design i kalenderen</h2>
+        <h2 data-design-for="poster" hidden>Design i plakaten</h2>
         <label class="drop" id="design-drop">
           <span id="design-file-name">Ingen fil: kalenderen vises uten design</span>
           <span class="muted">Trykk for å velge et lagret oppsett (JSON) eller en SVG-fil, eller dra filen hit</span>
@@ -208,9 +210,11 @@
         <label class="field" id="design-saved-row" for="design-saved" hidden><span>Eller velg et lagret oppsett</span>
           <select id="design-saved" class="no-i18n"></select>
         </label>
+        <ul id="design-list" class="design-list" hidden></ul>
         <button id="btn-design-remove" type="button" class="link" hidden>Fjern designet</button>
+        <button id="btn-poster-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
         <p id="design-file-status" class="muted status"></p>
-        <details class="explain"><summary>Forklaring</summary><p class="muted">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p></details>
+        <details class="explain"><summary>Forklaring</summary><p class="muted" data-design-for="calendar">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p><p class="muted" data-design-for="poster" hidden>Last inn opptil seks design: SVG-filer fra andre prosjekter, eller oppsett du har lagret. De står ved siden av hverandre på plakaten. Et oppsett (JSON) tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, åpner du det og trykker «Lag plakat av tegningen» øverst i panelet. Designene blir i nettleseren og sendes ikke noe sted. De følger ikke med når plakaten lagres som oppsett eller deles.</p></details>
       </section>
 
       <section class="theme" id="theme-algo">
