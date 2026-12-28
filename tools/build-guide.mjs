@@ -18,7 +18,7 @@ import { KEYS } from '../i18n/keys.js';
 import { t } from '../core/i18n.js';
 import { GROUPS, NAMES, DESCRIPTIONS } from '../generators/catalog.js';
 import { getGenerator } from '../generators/index.js';
-import { ALGO_CREDITS, DATA_CREDITS } from '../generators/credits.js';
+import { ALGO_CREDITS, DATA_CREDITS, EXAMPLES_INTRO, MOTIF_EXAMPLES } from '../generators/credits.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'docs/guide');
@@ -82,7 +82,7 @@ export function resolveGuide(lang, src = readGuide(lang)) {
     algorithms: () =>
       GROUPS.map(([name, ids]) => `### ${t(name, lang)}\n\n| {{thumb}} ${g.algo} | ${g.what} |\n|---|---|\n` + ids.map((id) => `| {{thumb:${id}}} **${t(algoName(id), lang)}** | ${t(DESCRIPTIONS[id], lang)} |`).join('\n')).join('\n\n'),
     datacredits: () => DATA_CREDITS.map((c) => `- ${credit(c)}`).join('\n'),
-    credits: () => GROUPS.flatMap((x) => x[1]).filter((id) => ALGO_CREDITS[id]?.length).map((id) => `- **${t(algoName(id), lang)}:** ${ALGO_CREDITS[id].map(credit).join(' · ')}`).join('\n'),
+    credits: () => GROUPS.flatMap((x) => x[1]).filter((id) => ALGO_CREDITS[id]?.length).map((id) => `- **${t(algoName(id), lang)}:** ${ALGO_CREDITS[id].map(credit).join(' · ')}${MOTIF_EXAMPLES[id] ? ` ${t(EXAMPLES_INTRO, lang)} ${MOTIF_EXAMPLES[id].map(credit).join(' · ')}` : ''}`).join('\n'),
     literature: () => fs.readFileSync(path.join(SRC, 'literature.md'), 'utf8').trim(),
   };
   return src

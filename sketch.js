@@ -71,6 +71,7 @@ import { treeDemo } from './core/treeDemo.js';
 import { webDemo } from './core/webDemo.js';
 import { leafDemo } from './core/leafDemo.js';
 import { coneDemo, cutDemo } from './core/cutDemo.js';
+import { artDemo } from './core/artDemo.js';
 import { cultureDemo } from './core/cultureDemo.js';
 import { naturalDemo } from './core/naturalDemo.js';
 import { thinDemo } from './core/thinDemo.js';
@@ -96,7 +97,7 @@ import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { allDesigns } from './core/placedDesign.js';
 import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
-import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
+import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, MOTIF_EXAMPLES, EXAMPLES_INTRO, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { dropRecent, swapGone, useRecent } from './core/recentTools.js';
@@ -995,7 +996,7 @@ function forgetLastImage() {
 // Årringer lest fra foto trenger et bilde av treverk. Er det bare demobildet (ammonitten) som ligger inne, byttes det
 // til et testbilde programmet har regnet ut, og tilbake igjen når en annen algoritme velges.
 // Arket snus etter bildet bare når brukeren bytter algoritme, ikke når siden lastes på nytt (da finnes ikke noe resultat ennå).
-const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'bark', 'succulents', 'gills', 'textImage', 'crazing', 'pastePaper', 'shibori']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
+const PHOTO_READERS = ['wood', 'treeCrown', 'spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'cracks', 'cobbles', 'stone', 'water', 'beetleTracks', 'lichen', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'rockArt', 'coins', 'woodCarving', 'marbling', 'graining', 'paintedMarble', 'inkBlot', 'bark', 'succulents', 'gills', 'textImage', 'crazing', 'pastePaper', 'shibori', 'statues', 'paintings', 'latticework']; // leser et foto av naturen eller en gjenstand, og viser hva som ble funnet
 const WOOD_TESTS = [
   { cut: 'end', name: 'Testbilde av furu', make: () => endgrainDemo('pine') },
   { cut: 'end', name: 'Testbilde av bjørk', make: () => endgrainDemo('birch') },
@@ -1068,11 +1069,14 @@ const WOOD_TESTS = [
   { cut: 'carving', name: 'Testbilde av malte figurer', make: () => cultureDemo('paintedElk'), photoIs: 'paint' },
   { cut: 'coin', name: 'Testbilde av en mynt', make: () => cultureDemo('shipCoin') },
   { cut: 'woodcut', name: 'Testbilde av en utskjæring', make: () => cultureDemo('carvedVine') },
+  { cut: 'statue', name: 'Testbilde av et hode i marmor', make: () => artDemo('stoneHead') },
+  { cut: 'painting', name: 'Testbilde av et malt stilleben', make: () => artDemo('paintedStill') },
+  { cut: 'lattice', name: 'Testbilde av et vindu i blyglass', make: () => artDemo('leadedWindow') },
 ];
 /** Leser algoritmen mønsteret i fotoet? (Et eget motiv i marmoreringen er et vanlig bilde.) */
 const readsPhoto = (g, params) => PHOTO_READERS.includes(g.meta.id) && needsImage(g, params) && params.source !== 'motif';
 /** Hva bildet skal vise i algoritmene med egne testbilder: endeved, planke, tre, edderkoppnett, blad, bregne, vinterstander, snitt, kongle, sprekker, brostein, stein, vann, barkbillespor, lav, skjell, fjær, skjelett, ristning, mynt eller utskjæring. */
-const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', bark: 'bark', succulents: 'succulent', gills: 'gills', textImage: 'text', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
+const PHOTO_KINDS = { treeCrown: 'tree', spiderWeb: 'web', leafVeins: 'leaf', ferns: 'fern', seedHeads: 'seeds', bulbCut: 'cut', cones: 'cone', cracks: 'cracks', cobbles: 'cobbles', stone: 'stone', water: 'water', beetleTracks: 'beetle', lichen: 'lichen', shells: 'shell', feathers: 'feather', skeletons: 'bones', seaUrchins: 'urchin', rockArt: 'carving', coins: 'coin', woodCarving: 'woodcut', statues: 'statue', paintings: 'painting', latticework: 'lattice', marbling: 'marbled', graining: 'grained', paintedMarble: 'marbleVeins', inkBlot: 'blot', bark: 'bark', succulents: 'succulent', gills: 'gills', textImage: 'text', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
 // Leses på samme måte som lav, kongler og skjell, men har egne testbilder
 const OWN_TESTS = { ferns: 'fern', bark: 'bark', succulents: 'succulent', gills: 'gills', crazing: 'glaze', pastePaper: 'paste', shibori: 'dyed' };
 const photoKind = (id, params) => (PHOTO_KINDS[id] ? PHOTO_KINDS[id] : params?.photoCut === 'plank' ? 'plank' : 'end');
@@ -3678,6 +3682,10 @@ function buildGeneratorPanel() {
       cred.append('Bygger på: ');
       list.forEach((c, i) => { if (i) cred.append(' · '); cred.append(creditLink(c)); });
     }
+    if (MOTIF_EXAMPLES[id]) {
+      cred.append(document.createElement('br'), document.createElement('br'), EXAMPLES_INTRO);
+      for (const c of MOTIF_EXAMPLES[id]) cred.append(document.createElement('br'), '• ', creditLink(c));
+    }
   }
   const root = document.getElementById('gen-params');
   parkUploads();
@@ -4667,7 +4675,7 @@ function buildCreditsSection() {
     const ul = document.createElement('ul');
     for (const it of items) {
       const li = document.createElement('li');
-      if (it.name) { const b = document.createElement('b'); b.textContent = it.name; li.append(b, ': '); it.items.forEach((c, i) => { if (i) li.append(' · '); li.append(creditLink(c)); }); }
+      if (it.name) { const b = document.createElement('b'); b.textContent = it.name; li.append(b, ': '); it.items.forEach((c, i) => { if (i) li.append(' · '); li.append(creditLink(c)); }); if (it.examples) { li.append(' ', EXAMPLES_INTRO, ' '); it.examples.forEach((c, i) => { if (i) li.append(' · '); li.append(creditLink(c)); }); } }
       else li.append(creditLink(it));
       ul.append(li);
     }
@@ -4676,7 +4684,7 @@ function buildCreditsSection() {
   add('Data og kode fra andre', DATA_CREDITS);
   add('Felles byggesteiner', ENGINE_CREDITS);
   add('Designlære: proporsjoner og farger', DESIGN_CREDITS);
-  const algos = GENERATORS.filter((g) => ALGO_CREDITS[g.meta.id]).map((g) => ({ name: g.meta.name, items: ALGO_CREDITS[g.meta.id] }));
+  const algos = GENERATORS.filter((g) => ALGO_CREDITS[g.meta.id]).map((g) => ({ name: g.meta.name, items: ALGO_CREDITS[g.meta.id], examples: MOTIF_EXAMPLES[g.meta.id] }));
   add('Algoritmene', algos);
 }
 
@@ -11065,7 +11073,7 @@ function updateWoodBox() {
     return;
   }
   if (read.leaf || read.seeds || read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text || read.text) {
-    box.querySelector('.wood-found').textContent = read.text ? `Fant ${read.words} ord på ${read.lines} linjer. Spalter: ${read.columns}. ${clear}` : read.blot ? `Fant ${read.veins} klatter og ${read.drops} dråper. ${clear}` : read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
+    box.querySelector('.wood-found').textContent = read.colours ? `Fant ${read.veins} farger.` : read.text ? `Fant ${read.words} ord på ${read.lines} linjer. Spalter: ${read.columns}. ${clear}` : read.blot ? `Fant ${read.veins} klatter og ${read.drops} dråper. ${clear}` : read.areas ? `Fant ${read.veins} malte figurer. ${clear}` : read.forms ? `Fant ${read.veins} former. ${clear}` : read.leaf ? `Fant ${read.veins} kraftige nerver. ${clear}` : read.cut || read.cone || read.cracks || read.cobbles || read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text ? `Fant ${read.veins} tydelige linjer. ${clear}` : `Fant ${read.branches} stilker og ${read.shapes} frø eller kapsler. ${clear}`;
     const note = box.querySelector('.wood-help');
     const weak = read.clarity < (read.leaf ? 0.3 : read.cut || read.cone || read.cracks || read.cobbles ? 0.45 : read.stone || read.water || read.beetle || read.lichen || read.shell || read.feather || read.bones || read.urchin || read.culture || read.marbled || read.grained || read.marbleVeins || read.blot || read.text ? 0.25 : 0.6);
     note.classList.toggle('warn', weak);
