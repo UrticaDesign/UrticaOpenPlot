@@ -9755,4 +9755,8 @@ export const DA = [
 "Helt til venstre er alle stregerne fra originalen med. Mod højre fjernes de mindste grupper af streger først, og længst til højre også de korteste streger, så kun de linjer, der bærer formen, står tilbage. Alle stregerne kræver en tynd pen og et stort ark.",
 "Mørke partier (som originalen ← → lysere)",
 "Hvor originalen er mørk, ligger stregerne tæt. Mod højre tyndes de tætteste partier ud, så pennen ikke gør papiret sort. De lange streger, der bærer formen, står tilbage.",
+"Tilpas til pennen (mm, fra ← → bred pen)",
+"Sæt pennens bredde her. Hvor stregerne ligger tættere, end pennen er bred, tages nogle af dem ud, så partiet ikke bliver helt sort på papiret. Helt til venstre sker der ingenting.",
+"Glathed (som sporet ← → glattere)",
+"Udjævner små ryk i stregerne. Enderne står fast, så stregerne mødes som før.",
 ];

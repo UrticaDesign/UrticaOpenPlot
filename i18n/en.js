@@ -9755,4 +9755,8 @@ export const EN = [
 "At the far left every stroke of the original is included. Towards the right the smallest groups of strokes go first, and at the far right the shortest strokes too, so only the lines that carry the form remain. All the strokes need a thin pen and a large sheet.",
 "Dark areas (as the original ← → lighter)",
 "Where the original is dark the strokes lie close together. Towards the right the densest areas are thinned out, so the pen does not turn the paper black. The long strokes that carry the form remain.",
+"Fit to the pen (mm, off ← → wide pen)",
+"Set the width of the pen here. Where the strokes lie closer than the pen is wide, some of them are taken out, so the area does not turn solid black on paper. At the far left nothing is done.",
+"Smoothness (as traced ← → smoother)",
+"Evens out small jerks in the strokes. The ends stay fixed, so the strokes meet as before.",
 ];

@@ -9755,4 +9755,8 @@ export const DE = [
 "Ganz links sind alle Striche des Originals dabei. Nach rechts fallen zuerst die kleinsten Gruppen von Strichen weg und ganz rechts auch die kürzesten Striche, sodass nur die Linien bleiben, die die Form tragen. Alle Striche brauchen einen dünnen Stift und ein großes Blatt.",
 "Dunkle Partien (wie das Original ← → heller)",
 "Wo das Original dunkel ist, liegen die Striche dicht. Nach rechts werden die dichtesten Partien ausgedünnt, damit der Stift das Papier nicht schwarz macht. Die langen Striche, die die Form tragen, bleiben stehen.",
+"An den Stift anpassen (mm, aus ← → breiter Stift)",
+"Hier die Breite des Stifts einstellen. Wo die Striche dichter liegen, als der Stift breit ist, werden einige herausgenommen, damit die Partie auf dem Papier nicht ganz schwarz wird. Ganz links geschieht nichts.",
+"Glätte (wie nachgezogen ← → glatter)",
+"Glättet kleine Rucke in den Strichen. Die Enden bleiben fest, sodass sich die Striche wie zuvor treffen.",
 ];

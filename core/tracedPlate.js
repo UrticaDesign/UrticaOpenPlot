@@ -166,6 +166,15 @@ export function tracedParams({ onPick = {}, start = {} } = {}) {
       key: 'traceDark', label: 'Mørke partier (som originalen ← → lysere)', type: 'range', min: 0, max: 100, step: 1, default: first.traceDark, noRandom: true,
       help: 'Der originalen er mørk, ligger strekene tett. Mot høyre tynnes de tetteste partiene ut, så pennen ikke gjør papiret svart. De lange strekene som bærer formen, står igjen.',
     },
+    // De neste hører til under «Alle innstillinger»: verktøyet lar dem stå utenfor de enkle feltene (core/basicFields.js)
+    {
+      key: 'tracePenMm', label: 'Tilpass til pennen (mm, av ← → bred penn)', type: 'range', min: 0, max: 1.5, step: 0.05, default: 0, noRandom: true,
+      help: 'Sett pennens bredde her. Der strekene ligger tettere enn pennen er bred, tas noen av dem ut, så partiet ikke blir helt svart på papiret. Helt til venstre gjøres ingenting.',
+    },
+    {
+      key: 'traceSmooth', label: 'Glatthet (som sporet ← → glattere)', type: 'range', min: 0, max: 100, step: 1, default: 0, noRandom: true,
+      help: 'Jevner små rykk i strekene. Endene står fast, så strekene møtes som før.',
+    },
   ];
 }
 
@@ -198,7 +207,7 @@ function strokeFacts(d) {
     for (let q = 0; q < s.length; q += 2) sum += grid[Math.floor(s[q + 1] / cell) * gw + Math.floor(s[q] / cell)];
     return Math.min(1, sum / (s.length / 2) / top);
   });
-  const f = { own, group, dense, side };
+  const f = { own, group, dense, side, top, cell };
   facts.set(d, f);
   return f;
 }
@@ -237,19 +246,23 @@ function pointsAt(s, j) {
  * Gir { lines, joins, dark, kept }: lines og dark som flate [x, y, x, y, …], joins som [x, y, x, y], og kept[i] som sier
  * om strek i er med. */
 export function tracedStrokes(d, p = {}, mmPerPx = 0.1) {
-  const { own, group, dense, side } = strokeFacts(d);
-  const at = (key) => Math.max(0, Math.min(100, Number(p[key] ?? TRACE_PRESETS.faithful[key]) || 0)) / 100;
+  const { own, group, dense, side, top, cell } = strokeFacts(d);
+  const at = (key) => Math.max(0, Math.min(100, Number(p[key] ?? TRACE_PRESETS.faithful[key] ?? 0) || 0)) / 100;
   const join = at('traceJoin'), detail = at('traceDetail'), dark = at('traceDark');
   const px = (mm) => mm / Math.max(1e-6, mmPerPx);
   // Detaljer: hele grupper av streker som henger sammen, de minste først. Sammenheng tar bare bort prikker.
   const least = Math.max(0.15 * detail * detail * side, join > 0.4 ? Math.min(px(0.9), 0.004 * side) * ((join - 0.4) / 0.6) : 0);
   // Mørke partier: i de tetteste partiene trekkes en del av de korte strekene ut, flere jo tettere de ligger
-  const thin = (i) => dark > 0 && own[i] < 0.08 * side && lot(i) < 0.85 * dark * Math.max(0, (dense[i] - 0.3) / 0.7);
+  // Tilpass til pennen: hvor mange ganger pennen ville dekket ruten. Over én gang tas det overskytende ut.
+  const pen = Math.max(0, Number(p.tracePenMm) || 0);
+  const cover = (i) => (dense[i] * top * pen) / (cell * cell * Math.max(1e-6, mmPerPx));
+  const crowded = (i) => pen > 0 && own[i] < 0.08 * side && lot(i + 7919) > 1 / Math.max(1, cover(i));
+  const thin = (i) => crowded(i) || (dark > 0 && own[i] < 0.08 * side && lot(i) < 0.85 * dark * Math.max(0, (dense[i] - 0.3) / 0.7));
   // Lengst til høyre går også de korteste strekene i de store gruppene ut, så bare linjene som bærer formen, står igjen
   const shortest = detail > 0.3 ? 0.014 * side * ((detail - 0.3) / 0.7) ** 2 : 0;
   const kept = d.lines.map((_, i) => group[i] >= least && own[i] >= shortest && !thin(i));
   const closePx = join > 0.5 ? px(3 * ((join - 0.5) / 0.5)) : 0;
-  const smooth = join > 0.7 ? (join - 0.7) / 0.3 : 0;
+  const smooth = Math.max(join > 0.7 ? (join - 0.7) / 0.3 : 0, at('traceSmooth'));
   const lines = [];
   d.lines.forEach((s, i) => {
     if (!kept[i]) return;

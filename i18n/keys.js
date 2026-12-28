@@ -9756,4 +9756,8 @@ export const KEYS = [
 "Helt til venstre er alle strekene fra originalen med. Mot høyre tas de minste gruppene av streker bort først, og lengst til høyre også de korteste strekene, så bare linjene som bærer formen, står igjen. Alle strekene trenger en tynn penn og et stort ark.",
 "Mørke partier (som originalen ← → lysere)",
 "Der originalen er mørk, ligger strekene tett. Mot høyre tynnes de tetteste partiene ut, så pennen ikke gjør papiret svart. De lange strekene som bærer formen, står igjen.",
+"Tilpass til pennen (mm, av ← → bred penn)",
+"Sett pennens bredde her. Der strekene ligger tettere enn pennen er bred, tas noen av dem ut, så partiet ikke blir helt svart på papiret. Helt til venstre gjøres ingenting.",
+"Glatthet (som sporet ← → glattere)",
+"Jevner små rykk i strekene. Endene står fast, så strekene møtes som før.",
 ];

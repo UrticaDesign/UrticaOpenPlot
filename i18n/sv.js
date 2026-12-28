@@ -9755,4 +9755,8 @@ export const SV = [
 "Längst till vänster är alla streck från originalet med. Åt höger tas de minsta grupperna av streck bort först, och längst till höger även de kortaste strecken, så att bara linjerna som bär formen står kvar. Alla strecken kräver en tunn penna och ett stort ark.",
 "Mörka partier (som originalet ← → ljusare)",
 "Där originalet är mörkt ligger strecken tätt. Åt höger tunnas de tätaste partierna ut, så att pennan inte gör papperet svart. De långa strecken som bär formen står kvar.",
+"Anpassa till pennan (mm, av ← → bred penna)",
+"Ange pennans bredd här. Där strecken ligger tätare än pennan är bred tas några av dem bort, så att partiet inte blir helt svart på papperet. Längst till vänster görs ingenting.",
+"Släthet (som spårat ← → slätare)",
+"Jämnar ut små ryck i strecken. Ändarna står fast, så strecken möts som förut.",
 ];

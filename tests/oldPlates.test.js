@@ -139,7 +139,10 @@ test('de felles glidebryterne: helt til venstre er alle strekene med uendret, og
 
 test('ferdige valg stiller de tre glidebryterne, og gamle oppsett oversettes', () => {
   const fields = tracedParams();
-  assert.deepEqual(fields.map((f) => f.key), ['tracePreset', 'traceJoin', 'traceDetail', 'traceDark']);
+  assert.deepEqual(fields.map((f) => f.key), ['tracePreset', 'traceJoin', 'traceDetail', 'traceDark', 'tracePenMm', 'traceSmooth']);
+  // Tilpass til pennen: en bred penn tar ut streker der de ligger tettere enn pennen er bred
+  const fit = (mm) => tracedStrokes(DATA.clupea, { traceJoin: 0, tracePenMm: mm }, 0.07).lines.length;
+  assert.ok(fit(1.2) < fit(0.4) && fit(0.4) <= fit(0), `${[fit(0), fit(0.4), fit(1.2)]}`);
   for (const [name, values] of Object.entries(TRACE_PRESETS)) for (const key of Object.keys(values)) assert.equal(fields[0].onPick[name][key], values[key]);
   assert.deepEqual(upgradeParams({ motif: 'gadus', detail: '1', plateJoin: 'scan' }), { motif: 'gadus', traceDetail: 100, traceJoin: 0 });
   assert.equal(upgradeParams({ motif: 'gadus', plateJoin: 'near', plateJoinMm: 0.75 }).traceJoin, 60);
