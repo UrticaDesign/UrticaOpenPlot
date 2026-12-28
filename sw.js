@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'fc9d4051e7f9';
+const VERSION = '7dd9779639f4';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -268,6 +268,7 @@ const FILES = ["./",
   "core/tube.js",
   "core/turtleShell.js",
   "core/uiLevel.js",
+  "core/undoKeeper.js",
   "core/variantThumbs.js",
   "core/variants.js",
   "core/vectorImport.js",
