@@ -9860,7 +9860,6 @@ export const DA = [
 "Kuller (Melanogrammus aeglefinus)",
 "P. M. Roget: «Animal and Vegetable Physiology», bind # (#), figur # («The skeleton of the adult frog», efter W. Cheselden, butsnudet frø) og # («a viper», hugorm), fri til al brug. Fra Internet Archive. Sporet streg for streg.",
 "T. R. Jones: «The Animal Creation» (#), figur # («Skeleton of haddock», kuller), fri til al brug. Fra Internet Archive. Sporet streg for streg.",
-"Krybdyr",
   "Antal linjer inde i båndene",
   "Linjerne følger båndet fra ende til ende. Er båndet for smalt til alle, tegnes dem, der er plads til.",
   "Afstand fra kanten til det, der er indeni (mm)",

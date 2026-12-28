@@ -9860,7 +9860,6 @@ export const DE = [
 "Schellfisch (Melanogrammus aeglefinus)",
 "P. M. Roget: „Animal and Vegetable Physiology“, Band # (#), Abbildung # („The skeleton of the adult frog“, nach W. Cheselden, Grasfrosch) und # („a viper“, Kreuzotter), frei für jede Nutzung. Aus dem Internet Archive. Strich für Strich nachgezeichnet.",
 "T. R. Jones: „The Animal Creation“ (#), Abbildung # („Skeleton of haddock“, Schellfisch), frei für jede Nutzung. Aus dem Internet Archive. Strich für Strich nachgezeichnet.",
-"Reptilien",
   "Anzahl Linien in den Bändern",
   "Die Linien folgen dem Band von Ende zu Ende. Ist das Band für alle zu schmal, werden so viele gezeichnet, wie hineinpassen.",
   "Abstand vom Rand zum Inneren (mm)",

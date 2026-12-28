@@ -9860,7 +9860,6 @@ export const SV = [
 "Kolja (Melanogrammus aeglefinus)",
 "P. M. Roget: ”Animal and Vegetable Physiology”, band # (#), figur # (”The skeleton of the adult frog”, efter W. Cheselden, vanlig groda) och # (”a viper”, huggorm), fri för all användning. Från Internet Archive. Spårad streck för streck.",
 "T. R. Jones: ”The Animal Creation” (#), figur # (”Skeleton of haddock”, kolja), fri för all användning. Från Internet Archive. Spårad streck för streck.",
-"Kräldjur",
   "Antal linjer inuti banden",
   "Linjerna följer bandet från ände till ände. Är bandet för smalt för alla ritas de som får plats.",
   "Avstånd från kanten till det som är inuti (mm)",

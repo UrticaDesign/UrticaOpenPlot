@@ -9860,7 +9860,6 @@ export const EN = [
 "Haddock (Melanogrammus aeglefinus)",
 "P. M. Roget: “Animal and Vegetable Physiology”, volume # (#), figures # (“The skeleton of the adult frog”, after W. Cheselden, common frog) and # (“a viper”, adder), free for all use. From the Internet Archive. Traced line by line.",
 "T. R. Jones: “The Animal Creation” (#), figure # (“Skeleton of haddock”), free for all use. From the Internet Archive. Traced line by line.",
-"Reptiles",
   "Number of lines inside the bands",
   "The lines follow the band from end to end. If the band is too narrow for all of them, only those that fit are drawn.",
   "Distance from the edge to what is inside (mm)",

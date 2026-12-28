@@ -9861,7 +9861,6 @@ export const KEYS = [
 "Hyse (Melanogrammus aeglefinus)",
 "P. M. Roget: «Animal and Vegetable Physiology», bind # (#), figur # («The skeleton of the adult frog», etter W. Cheselden, buttsnutefrosk) og # («a viper», hoggorm), fri til all bruk. Fra Internet Archive. Sporet strek for strek.",
 "T. R. Jones: «The Animal Creation» (#), figur # («Skeleton of haddock», hyse), fri til all bruk. Fra Internet Archive. Sporet strek for strek.",
-"Krypdyr",
 "Antall linjer inni båndene",
 "Linjene følger båndet fra ende til ende. Er båndet for smalt til alle, tegnes de det er plass til.",
 "Avstand fra kanten til det som er inni (mm)",
