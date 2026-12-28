@@ -1071,6 +1071,11 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
+  birds: { sets: [
+    { species: of('tufted', 'eagleowl', 'robin', 'greattit', 'lapwing', 'woodpigeon'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'eagleowl', 'robin', 'bluetit', 'wren', 'raven', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'eagleowl', 'woodpigeon', 'stockdove', 'muteswan'), birdGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
+  ] },
   oldPlates: { sets: [
     { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
     { motif: 'limosa', traceDetail: of(0, 40) },

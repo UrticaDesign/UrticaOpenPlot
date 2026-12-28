@@ -5,6 +5,7 @@ export const VARIANT_THUMBS = {
   audioWave: {"cols":6,"items":["audioMode:waveform","audioMode:circular","audioMode:spectrogram","audioMode:radialBars","audioMode:freqRings","audioMode:density","audioMode:oscilloscope","audioMode:pitch","audioMode:rhythm"]},
   bark: {"cols":6,"items":["species:oak","species:ash","species:pine","species:spruce","species:plane","species:birch","species:cherry","species:beech","species:mixed"]},
   beetleTracks: {"cols":6,"items":["species:spruce","species:star","species:hook","species:gull","species:birch","species:elm","species:mixed"]},
+  birds: {"cols":6,"items":["species:tufted","species:eagleowl","species:robin","species:bluetit","species:greattit","species:muteswan","species:wren","species:raven","species:lapwing","species:woodpigeon","species:stockdove"]},
   boids: {"cols":5,"items":["style:flock","style:murmuration","style:school","style:river","style:swirl"]},
   brushDabs: {"cols":5,"items":["pattern:sunflower","pattern:rings","pattern:rows","pattern:waves","pattern:scatter"]},
   brushStrokes: {"cols":4,"items":["arrangement:scatter","arrangement:rows","arrangement:ring","arrangement:grass"]},

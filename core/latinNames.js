@@ -6,6 +6,10 @@
 
 /** Verktøy → { valg: latinsk navn } */
 export const LATIN_NAMES = {
+  birds: {
+    tufted: 'Aythya fuligula', eagleowl: 'Bubo bubo', robin: 'Erithacus rubecula', bluetit: 'Cyanistes caeruleus', greattit: 'Parus major', muteswan: 'Cygnus olor',
+    wren: 'Troglodytes troglodytes', raven: 'Corvus corax', lapwing: 'Vanellus vanellus', woodpigeon: 'Columba palumbus', stockdove: 'Columba oenas',
+  },
   leafVeins: {
     birch: 'Betula pendula', beech: 'Fagus sylvatica', oak: 'Quercus robur', hazel: 'Corylus avellana', alder: 'Alnus glutinosa', lime: 'Tilia cordata',
     maple: 'Acer platanoides', willow: 'Salix', aspen: 'Populus tremula', elm: 'Ulmus glabra', rowan: 'Sorbus aucuparia', ash: 'Fraxinus excelsior',

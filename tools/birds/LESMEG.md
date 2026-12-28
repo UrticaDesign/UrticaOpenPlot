@@ -8,5 +8,6 @@ Skannene og resultatene ligger i `/root/scans` (stien står i skriptene).
 - `build3.py`: lager `<fugl>.pk3` = (størrelse, Z, data) med `w, h, penPx, outline, bird, ground`; `bird` og `ground` har
   `lines, groups, joins, near, dark`. Alle mål er i skannets bildepunkter ganger 3.
 - `bird.py`, `build2.py`, `tune.py`, `ov.py`, `ovc.py`, `sheet3.py`: eldre steg og hjelpere for kontrollbilder.
+- `export.py <mappe med .pk3> <mappe med skann> [fugl …]`: skriver `core/birds/<fugl>.js` og det lille bildet av originalen.
 
 Trenger numpy, scipy, scikit-image, numba, opencv-python-headless og Pillow.
