@@ -1,6 +1,7 @@
 // core/imageShading.js
 // Felles grunnlag for de frittstående skraveringsgeneratorene fra bilde (Kategori 5 #5–#8):
-// kryss-skravering, konturfølgende skravering, grådige lange linjer og skribling.
+// kryss-skravering, grådige lange linjer og skribling. Konturfølgende skravering deler parameterne, men tegnes i
+// core/formHatching.js.
 // Selve teknikkene ligger i core/hatching.js (de samme som skyggepasset i Foto-til-skisse bruker).
 
 import { crossHatch, scribbleStrokes, greedyLongLines, handStroke } from './hatching.js';
