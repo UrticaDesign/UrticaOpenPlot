@@ -318,7 +318,7 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 
 [[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
 
-Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild.
+Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
 ### Lyft fram eller dämpa ett område {#tone}
 

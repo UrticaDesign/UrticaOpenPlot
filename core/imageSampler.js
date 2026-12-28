@@ -224,6 +224,9 @@ export function createImageSampler(sourceImage, boundsMm, settings = {}, ready =
     width: W,
     height: H,
     placement: place,
+    // Hele bildet på arket, også det som er beskåret bort: midten, høyre kant og nederste kant (core/followDesign.js)
+    wholeImage: [[0.5, 0.5], [1, 0.5], [0.5, 1]].map(([u, v]) => pxToMm(u * sourceImage.width - crop.x, v * sourceImage.height - crop.y)),
+    sourceSize: `${sourceImage.width}x${sourceImage.height}`,
     mmToPx,
     pxToMm,
     /**
