@@ -150,8 +150,9 @@ const FINE = 0.45; // mm. Smalere knokler tegnes som én strek
 const TIGHT = 0.75; // mm. Står virvler og ribbein tettere, tas noen bort
 const BOLD = 0.016; // På nivå 1 er grensen minst denne andelen av tegningen, så den tåler en tykk penn
 
-/** Artene som har en egen plansje av delen. Fossilet i stein passer ikke på et ark sammen med tegnede skjeletter. */
-const kindsWith = (part) => PLATE_KINDS.filter((k) => k !== 'archaeopteryx').filter((k) => part === 'whole' || platePartsOf(k).includes(part) || (part === 'chest' && platePartsOf(k).length > 1));
+/** Artene som har en egen plansje av delen. Fossilet i stein passer ikke på et ark sammen med tegnede skjeletter,
+    og hodet til månefisken har så tette streker at det blir en svart flekk i et ark med hodeskaller. */
+const kindsWith = (part) => PLATE_KINDS.filter((k) => k !== 'archaeopteryx' && !(k === 'moonfish' && part === 'skull')).filter((k) => part === 'whole' || platePartsOf(k).includes(part) || (part === 'chest' && platePartsOf(k).length > 1));
 
 /** Skjelettet slik det er sporet fra plansjen: omriss, streker og skygge fra originalen. */
 function plateMake(p, b, { alone }) {
@@ -170,8 +171,11 @@ function plateMake(p, b, { alone }) {
   const all = p.species === 'mixed' ? kindsWith(p.part) : [p.species];
   // Er det flere skjeletter enn arter, kommer artene igjen
   const loaded = new Map();
+  // Skrittet må ikke gå opp i antall arter, ellers kommer bare noen få av dem med
+  let stride = STRIDE;
+  while (all.length > 1 && Array.from({ length: all.length - 1 }, (_, i) => i + 1).some((i) => (i * stride) % all.length === 0)) stride++;
   const made = Array.from({ length: n }, (_, i) => {
-    const kind = all[(i * STRIDE + Math.round(p.skeletonVariation) - 1) % all.length];
+    const kind = all[(i * stride + Math.round(p.skeletonVariation) - 1) % all.length];
     if (!loaded.has(kind)) loaded.set(kind, load(kind));
     return loaded.get(kind);
   });

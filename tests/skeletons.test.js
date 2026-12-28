@@ -56,6 +56,13 @@ test('oppbygde skjeletter kan ikke velges, men oppsett fra før åpnes med dem',
   // Et ark med skaller er sporet: ingen utregnet skygge og ingen tenner i eget lag
   const skulls = draw({ species: 'mixed', part: 'skull', count: 12 });
   onSheet(skulls, 'skaller');
+  // Tolv ulike skaller, ikke to som gjentas
+  const cells = new Map();
+  for (const pl of lines(skulls)) {
+    const cell = `${Math.floor((pl[0][0] - 10) / 95)},${Math.floor((pl[0][1] - 10) / (277 / 6))}`;
+    cells.set(cell, (cells.get(cell) ?? 0) + total([pl]));
+  }
+  assert.equal(new Set([...cells.values()].map((v) => v.toFixed(1))).size, 12);
   assert.equal(named(skulls, 'Tenner, klør og horn').length, 0);
 });
 
