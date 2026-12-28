@@ -90,6 +90,14 @@ ${all.map((l) => (l.raster ? rasterLayerXml(l) : vectorLayerXml(l))).join('\n')}
 `;
 }
 
+/** Kildene til høydedata, skrevet ut for filen som følger med til QGIS. */
+const DEM_SOURCES = [
+  ['dk', 'Danmarks Højdemodel (DHM/Terræn), Klimadatastyrelsen (CC BY 4.0): https://dataforsyningen.dk/data/930. Havdybder: ETOPO1, NOAA'],
+  ['no', 'Terrengdata © Kartverket (CC BY 4.0): https://www.kartverket.no/api-og-data/terrengdata. Havdybder: ETOPO1, NOAA'],
+  ['se', 'Markhöjdmodell, Lantmäteriet (CC0)'],
+  ['tilezen', 'Terrain Tiles (Tilezen, AWS Open Data): Norway terrain data © Kartverket (CC BY 4.0); Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; SRTM and GMTED2010 courtesy of the U.S. Geological Survey. https://registry.opendata.aws/terrain-tiles/'],
+];
+
 /**
  * mapFrame: { view, boundsMm } fra beregningen (se core/pipeline.js). own: linjene fra brukerens egen fil, som ikke
  * legges ved en gang til. Gir [{ name, data }] til en zip.
@@ -152,12 +160,12 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
       const areas = ways.every((w) => w.closed && w.coords.length > 3);
       const features = ways.map((w) => {
         const c = w.coords.map(([lat, lon]) => [num(lon), num(lat)]);
-        return { type: 'Feature', properties: { urtica: 'kartdata', type: w.kind, name: w.name || null, land: w.land || null }, geometry: areas ? { type: 'Polygon', coordinates: [c] } : { type: 'LineString', coordinates: c } };
+        return { type: 'Feature', properties: { urtica: 'kartdata', type: w.kind, name: w.name || null, land: w.land || null, natur: w.cover || null }, geometry: areas ? { type: 'Polygon', coordinates: [c] } : { type: 'LineString', coordinates: c } };
       });
       data.push(addVector({ title: tr(name), color, geometry: areas ? 'Polygon' : 'Line', file: `kartdata_${id}`, widthMm: 0.2 }, features));
     }
     const names = (mapData.names || []).filter((p) => p[2] && inBox([p]));
-    if (names.length) data.push(addVector({ title: tr('Stedsnavn'), color: '#495057', geometry: 'Point', file: 'kartdata_stedsnavn' }, names.map(([lat, lon, name, type]) => ({ type: 'Feature', properties: { urtica: 'kartdata', type: type || null, name }, geometry: { type: 'Point', coordinates: [num(lon), num(lat)] } }))));
+    if (names.length) data.push(addVector({ title: tr('Stedsnavn'), color: '#495057', geometry: 'Point', file: 'kartdata_stedsnavn' }, names.map(([lat, lon, name, type, rank]) => ({ type: 'Feature', properties: { urtica: 'kartdata', type: type || null, name, viktighet: rank || null }, geometry: { type: 'Point', coordinates: [num(lon), num(lat)] } }))));
     if (data.length) sources.push('© OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright');
   }
   if (mapData?.dem && !mapData.demFromFile) {
@@ -165,7 +173,9 @@ export function exportQgis({ layers, mapFrame, mapData = null, penWidthMm = 0.5,
     if (asc) {
       files.push({ name: 'lag/hoydemodell.asc', data: asc }, { name: 'lag/hoydemodell.prj', data: WEB_MERCATOR_WKT });
       data.push({ raster: true, id: `urtica_openplot_lag_${++n}`, title: tr('Høydemodell (meter over havet)'), file: 'lag/hoydemodell.asc' });
-      sources.push('Terrain Tiles (Tilezen, AWS Open Data): Norway terrain data © Kartverket (CC BY 4.0); Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; SRTM and GMTED2010 courtesy of the U.S. Geological Survey. https://registry.opendata.aws/terrain-tiles/');
+      const from = mapData.dem.sources || ['tilezen'];
+      for (const [id, text] of DEM_SOURCES) if (from.includes(id)) sources.push(text);
+      if (from.some((id) => id !== 'dk' && id !== 'no' && id !== 'se' && id !== 'tilezen')) sources.push('Mapterhorn: https://mapterhorn.com/attribution');
     }
   }
 

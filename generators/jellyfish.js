@@ -1,107 +1,88 @@
 // generators/jellyfish.js
-// Maneter (dansk: gopler): glassmanet eller vannmann, brennmaneter, kompassmanet, lungemanet, kronemanet og sjøstikkelsbær.
+// Maneter (dansk: gopler): glassmanet eller vannmann, rød brennmanet, kompassmanet, lungemanet, kronemanet og
+// sjøstikkelsbær. Hver av dem er sporet strek for strek fra en gammel pennetegning som er fri for opphavsrett
+// (Urtica 27. des. 2026: «Skal alltid være trofast mot originalen og ikke stilisert»). Kildene med lenker står i
+// generators/credits.js og vises under «Om algoritmen».
 
-import { gridSpots } from '../core/gridSpots.js';
-import { JELLY, JELLY_KINDS, TOP_KINDS, jellyfish } from '../core/jellyfish.js';
-import { isLit, lightFields } from '../core/light.js';
-import { fillFields, naturePattern } from '../core/naturePattern.js';
-import { createNoise } from '../core/noise.js';
-import { createRng } from '../core/prng.js';
-import { relief } from '../core/relief.js';
+import { JELLY_KINDS, jellyfish } from '../core/jellyfish.js';
 
+// Navnet som er gyldig i dag (GBIF, slått opp 27. og 28. des. 2026). Der tegningen har et eldre navn, står det etter.
 const LABELS = {
-  moon: 'Glassmanet eller vannmann (Aurelia aurita): fire ringer i en klar klokke', lion: 'Rød brennmanet (Cyanea capillata): lange tråder og foldete munnarmer', blue: 'Blå brennmanet (Cyanea lamarckii): mindre, med færre tråder', compass: 'Kompassmanet (Chrysaora hysoscella): 16 brune V-er på klokka',
-  barrel: 'Lungemanet (Rhizostoma octopus): høy klokke og åtte tykke armer', crown: 'Kronemanet (Periphylla periphylla): spiss klokke og tolv stive tentakler', gooseberry: 'Sjøstikkelsbær (Pleurobrachia pileus): en ribbemanet med to lange tentakler', mixed: 'Ulike arter på samme ark',
+  aurelia: 'Glassmanet eller vannmann (Aurelia aurita), fra siden',
+  aureliaUnder: 'Glassmanet eller vannmann (Aurelia aurita), sett nedenfra',
+  cyanea: 'Rød brennmanet (Cyanea capillata), klokka sett ovenfra',
+  chrysaora: 'Kompassmanet (Chrysaora hysoscella), på tegningen «Chrysaora mediterranea»',
+  rhizostoma: 'Lungemanet (Rhizostoma octopus)',
+  periphylla: 'Kronemanet (Periphylla periphylla), på tegningen «Periphylla hyacinthina»',
+  pleurobrachia: 'Sjøstikkelsbær (Pleurobrachia pileus), ungt dyr',
 };
-const COLOR = { moon: '#6a63b5', lion: '#a8472e', blue: '#3a62b0', compass: '#8a4f2a', barrel: '#4a5fa8', crown: '#9c3524', gooseberry: '#3f8f8a', mixed: '#6a63b5' };
-const TRAIL = { moon: '#7d8fb0', lion: '#b5652f', blue: '#5a78c0', compass: '#a35a3a', barrel: '#7d8fb0', crown: '#c2582a', gooseberry: '#5aa39c', mixed: '#7d8fb0' };
-const canTop = (p) => p.species === 'mixed' || JELLY[p.species]?.top;
-const fromTop = (p) => p.view === 'top' && canTop(p);
+// Oppsett fra den første, beregnede utgaven av verktøyet hadde andre navn på artene
+const OLD_NAMES = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'chrysaora', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
+const COLOR = { aurelia: '#3d3a78', aureliaUnder: '#3d3a78', cyanea: '#8a3a26', chrysaora: '#6e3f22', rhizostoma: '#34467f', periphylla: '#7d2a1d', pleurobrachia: '#2f6f6a' };
 
 export const meta = {
   id: 'jellyfish',
   name: 'Maneter',
   category: 'Natur',
-  seedless: true, // «Variant av maneten» bestemmer i stedet
-  maxLayers: 6,
+  seedless: true, // ingenting er tilfeldig: tegningen følger originalen
+  fileVariant: 'species',
+  // En serie viser én manet i hver kopi, siden ingenting er tilfeldig
+  series: () => ['species', JELLY_KINDS],
+  maxLayers: 2,
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
-    { name: 'Vannmann', params: {} },
-    { name: 'Vannmann ovenfra', params: { view: 'top' } },
-    { name: 'Rød brennmanet', params: { species: 'lion' } },
-    { name: 'Kompassmanet', params: { species: 'compass' } },
-    { name: 'Lungemanet', params: { species: 'barrel' } },
-    { name: 'Stim av vannmenn', params: { count: 9, detail: '2', pulsePct: 45 } },
-    { name: 'Fantasimanet', params: { species: 'compass', fantasy: 60 } },
+    { name: 'Vannmann fra siden', params: {} },
+    { name: 'Vannmann nedenfra', params: { species: 'aureliaUnder' } },
+    { name: 'Rød brennmanet ovenfra', params: { species: 'cyanea' } },
+    { name: 'Kompassmanet', params: { species: 'chrysaora' } },
+    { name: 'Lungemanet', params: { species: 'rhizostoma' } },
+    { name: 'Kronemanet', params: { species: 'periphylla' } },
+    { name: 'Sjøstikkelsbær', params: { species: 'pleurobrachia' } },
   ],
   params: [
-    { key: 'species', label: 'Art', type: 'select', options: [...JELLY_KINDS, 'mixed'], labels: LABELS, default: 'moon', onPick: { mixed: { count: { min: 5 } } }, help: 'Glassmanet heter også vannmann, og på dansk vandmand eller øregople. Formen og antallet lapper, armer og tentakler følger beskrivelser av arten. Målene er anslag.' },
-    { key: 'view', label: 'Sett', type: 'select', options: ['side', 'top'], labels: { side: 'Fra siden, mens den svømmer', top: 'Rett ovenfra' }, default: 'side', showIf: canTop, help: 'Kronemanet og sjøstikkelsbær tegnes bare fra siden.' },
+    { key: 'species', label: 'Manet', type: 'select', options: JELLY_KINDS, labels: LABELS, default: 'aurelia', help: 'Hver manet er sporet strek for strek fra en gammel pennetegning i «Nordisches Plankton» (1903 og 1906). Ingenting er regnet ut eller pyntet på. Glassmanet heter også vannmann, og på dansk vandmand eller øregople. Lenke til hver original står under «Om algoritmen».' },
     {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
-      labels: { 1: 'Nivå 1: omriss og noen få tråder', 2: 'Nivå 2: også mønsteret i klokka', 3: 'Nivå 3: også folder og kanaler', 4: 'Nivå 4: flest tråder og folder' }, default: '3', noRandom: true,
-      help: 'Nivå 1 passer til tykk tusj. Nivå 4 passer til en tynn penn og én stor manet.',
+      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
+      labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra tegningen' }, default: '3', noRandom: true,
+      help: 'Nivået tar bort små, løse grupper av streker, aldri en strek som andre henger i. Nivå 3 trenger en tynn penn.',
     },
-    { key: 'count', label: 'Antall maneter', type: 'range', min: 1, max: 30, step: 1, default: 1 },
-    { key: 'pulsePct', label: 'Hvor sammentrukket klokka er (%)', type: 'range', min: 0, max: 100, step: 1, default: 30, showIf: (p) => !fromTop(p) && p.species !== 'gooseberry', help: 'Maneten svømmer ved å trekke klokka sammen. 0 er helt utslått, 100 er midt i et svømmetak.' },
-    { key: 'reachPct', label: 'Lengde på tentakler og munnarmer (%)', type: 'range', min: 20, max: 200, step: 5, default: 100 },
-    { key: 'jellyVariation', label: 'Variant av maneten', type: 'range', min: 1, max: 99, step: 1, default: 1 },
-    { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, help: 'Tentaklene og munnarmene ruller seg sammen til spiraler.' },
-
-    ...lightFields(),
-
-    { type: 'heading', label: 'Form og bevegelse' },
-    { key: 'unevenPct', label: 'Naturlig variasjon (%)', type: 'range', min: 0, max: 200, step: 5, default: 100, help: 'Hvor ulike manetene er, og hvor mye hver av dem er dreid.' },
-    { key: 'swayPct', label: 'Bølger i tentakler og munnarmer (%)', type: 'range', min: 0, max: 200, step: 5, default: 100 },
-    { key: 'driftDeg', label: 'Strømmen drar tentaklene til siden (°)', type: 'range', min: -60, max: 60, step: 1, default: 10 },
-    { key: 'strokeMm', label: 'Avstand mellom strekene i mønsteret (mm)', type: 'range', min: 0.4, max: 3, step: 0.05, default: 0.9, showIf: (p) => p.detail !== '1' },
-    { key: 'turnDeg', label: 'Drei hver manet (°)', type: 'range', min: -180, max: 180, step: 1, default: 0 },
-    { key: 'airPct', label: 'Luft mellom manetene (%)', type: 'range', min: 0, max: 60, step: 1, default: 8, showIf: (p) => p.count > 1 },
-    ...fillFields('jellyFill', { share: true }),
+    { key: 'jellySizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
+    { key: 'jellyTurnDeg', label: 'Drei maneten (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },
+    {
+      key: 'jellyJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink',
+      labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Sammenhengende linjer: lukk også der en ende peker mot en strek like ved' },
+      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan ses for seg.',
+    },
+    { key: 'jellyJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 1, showIf: (p) => p.jellyJoin === 'near' },
   ],
 };
 
-const spin = (a, [x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-const KEYS = ['main', 'inner', 'trail'];
-
-function make(p, b) {
-  const seed = Math.round(p.jellyVariation) * 61;
-  const n = Math.round(p.count);
-  const top = fromTop(p);
-  const kinds = top ? TOP_KINDS : JELLY_KINDS;
-  const kindOf = (i) => (p.species === 'mixed' ? kinds[(i + Math.round(p.jellyVariation) - 1) % kinds.length] : p.species);
-  const uneven = p.unevenPct / 100;
-  const one = (i, size) => {
-    const pick = createRng(seed + i * 17 + 5);
-    // I en stim er hver manet et annet sted i svømmetaket, og litt dreid
-    const pulse = Math.max(0, Math.min(1, p.pulsePct / 100 + (n > 1 ? pick.range(-0.3, 0.3) * uneven : 0)));
-    const lean = (p.turnDeg * Math.PI) / 180 + (n > 1 ? pick.range(-0.35, 0.35) * uneven : 0);
-    const q = jellyfish(kindOf(i), {
-      size, view: top ? 'top' : 'side', level: Number(p.detail), gap: p.strokeMm, pulse, reach: p.reachPct / 100, sway: p.swayPct / 100, drift: (p.driftDeg * Math.PI) / 180 + (top ? 0 : lean * 0.6),
-      uneven, fantasy: p.fantasy / 100, rng: createRng(seed + i * 17), noise: createNoise(seed + i * 17),
-    });
-    return { q, lean };
-  };
-  const frame = ({ q, lean }) => KEYS.flatMap((k) => q[k]).flat().map((pt) => spin(lean, pt)).reduce((m, [x, y]) => [Math.min(m[0], x), Math.min(m[1], y), Math.max(m[2], x), Math.max(m[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
-  // En utgave med klokke på 100 mm sier hvor stor plass hver manet tar med alt som henger under
-  const frames = Array.from({ length: n }, (_, i) => frame(one(i, 100)));
-  const spots = gridSpots(b, n, frames.reduce((m, [x0, y0, x1, y1]) => m + (y1 - y0) / (x1 - x0), 0) / n, n > 1 ? 1 - p.airPct / 100 : 1);
-  const out = { main: [], inner: [], trail: [], cells: [], solids: [] };
-  const domes = [];
-  frames.forEach(([x0, y0, x1, y1], i) => {
-    const s = Math.min(spots[i].w / (x1 - x0), spots[i].h / (y1 - y0)) * 0.96;
-    const made = one(i, 100 * s);
-    const [u0, v0, u1, v1] = frame(made);
-    const [cx, cy] = [spots[i].x - (u0 + u1) / 2, spots[i].y - (v0 + v1) / 2];
-    const put = (pt) => { const [x, y] = spin(made.lean, pt); return [x + cx, y + cy]; };
-    for (const key of KEYS) out[key].push(...made.q[key].map((pl) => pl.map(put)));
-    out.cells.push(...made.q.cells.map((rings) => rings.map((r) => r.map(put))));
-    domes.push(...made.q.domes.map(({ rings }) => ({ rings: rings.map((r) => r.map(put)) })));
-  });
-  if (isLit(p)) out.solids = relief(domes);
-  return out;
+/** Oppsett fra den beregnede utgaven får maneten som svarer til det gamle valget. */
+export function upgradeParams(p) {
+  if (!OLD_NAMES[p.species]) return p;
+  const species = p.species === 'moon' && p.view === 'top' ? 'aureliaUnder' : OLD_NAMES[p.species];
+  return { ...p, species, detail: ['1', '2', '3'].includes(p.detail) ? p.detail : '3' };
 }
 
-const partsOf = (p) => [['main', 'Klokke og munnarmer'], ['inner', 'Mønster og indre deler', COLOR[p.species]], ['trail', 'Tentakler', TRAIL[p.species]]];
-
-export const generate = (ctx) => naturePattern({ parts: partsOf(ctx.params), make, kind: 'jellyfish', fillKey: 'jellyFill', seedKey: 'jellyVariation' })(ctx);
+export function generate({ boundsMm: b, params: raw }) {
+  const p = upgradeParams(raw);
+  const kind = JELLY_KINDS.includes(p.species) ? p.species : 'aurelia';
+  const size = Math.max(0.05, Math.min(1, (p.jellySizePct ?? 92) / 100));
+  const mode = ['scan', 'ink', 'near'].includes(p.jellyJoin) ? p.jellyJoin : 'ink';
+  // Først bare målene, så forbindelsenes største lengde kan gis i bildepunkter
+  const frame = jellyfish(kind, { detail: 1, join: 'scan' });
+  // Tegningen kan dreies som den er: rammen rundt den dreide tegningen skal fortsatt få plass på arket
+  const turn = (((Number(p.jellyTurnDeg) || 0) * Math.PI) / 180), cos = Math.cos(turn), sin = Math.sin(turn);
+  const wide = Math.abs(frame.w * cos) + Math.abs(frame.h * sin), high = Math.abs(frame.w * sin) + Math.abs(frame.h * cos);
+  const k = Math.min(b.w / wide, b.h / high) * size; // mm per bildepunkt
+  const d = jellyfish(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.jellyJoinMm ?? 1) / k });
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const place = (line) => line.map(([x, y]) => {
+    const u = (x - d.w / 2) * k, v = (y - d.h / 2) * k;
+    return [cx + u * cos - v * sin, cy + u * sin + v * cos];
+  });
+  return [
+    { layerIndex: 0, name: 'Streker fra tegningen', color: COLOR[kind], polylines: d.lines.map(place) },
+    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: d.joins.map(place) },
+  ].filter((l) => l.polylines.length);
+}

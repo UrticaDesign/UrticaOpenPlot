@@ -67,3 +67,76 @@ test('puslespill og kalender', async () => {
   const cl = C.generate({ boundsMm: b, params: { ...base(C), year: 2027 } });
   assert.ok(cl[0].polylines.length > 300);
 });
+
+/** Et lite kart med skog, eng, kratt, myr, innsjø og bygning, med hav rundt. */
+function landMap() {
+  const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]].map(([x, y]) => view.unproject(x, y));
+  const ways = [
+    ['nature', 'forest', sq(60, 80, 100, 120)], ['nature', 'meadow', sq(110, 80, 150, 120)], ['nature', 'scrub', sq(60, 130, 100, 160)],
+    ['nature', 'marsh', sq(110, 130, 150, 160)], ['water', null, sq(70, 170, 95, 190)], ['building', null, sq(120, 170, 130, 180)],
+  ].map(([kind, cover, coords]) => ({ kind, cover, land: { forest: 'forest', meadow: 'open', scrub: 'scrub', marsh: 'marsh' }[cover], closed: true, coords }));
+  const project = (kinds, filter) => ways.filter((w) => kinds.includes(w.kind) && (!filter || filter(w))).map((w) => Object.assign(w.coords.map((c) => view.project(...c)), { kind: w.kind, closed: true }));
+  return { ...map, ways, project };
+}
+
+test('orienteringskart: skogen vises, og alt på kartet kan tas bort eller få et annet mønster', async () => {
+  const G = await import('../generators/orienteeringMap.js');
+  const go = (params) => G.generate({ boundsMm: b, params: { ...base(G), ...params }, mapData: landMap(), rng: createRng(1) });
+  const all = go({});
+  const names = ['Høydekurver (brun)', 'Vann og myr (blå)', 'Stup, stier og bygninger (svart)', 'Åpen mark (gul)', 'Tett vegetasjon (grønn)', 'Skog (mørk grønn)'];
+  assert.deepEqual(all.map((l) => l.name), names);
+  assert.ok(inside(all));
+  const trees = all.at(-1).polylines.flat();
+  assert.ok(trees.length > 50 && trees.every(([x, y]) => x > 57 && x < 103 && y > 77 && y < 123), 'trærne står i skogen');
+  const off = (keys) => Object.fromEntries(keys.map((k) => [k, false]));
+  const shows = G.meta.params.filter((d) => d.type === 'checkbox' && /^show/.test(d.key)).map((d) => d.key);
+  assert.deepEqual(go({ ...off(shows), northLinesMm: 0 }), [], 'alt er borte');
+  // Uten fyll i havet er strandlinjen og innsjøen igjen
+  const blue = (layers) => layers.find((l) => l.name === names[1]).polylines;
+  const noSea = blue(go({ showSeaFill: false, northLinesMm: 0 }));
+  assert.ok(noSea.length > 3 && noSea.length < blue(go({ northLinesMm: 0 })).length - 40);
+  // Hvert mønster gir en annen tegning
+  for (const d of G.meta.params.filter((q) => /Pattern$/.test(q.key))) assert.notDeepEqual(go({ [d.key]: 'asanoha' }), all, d.key);
+});
+
+test('sjøkart, kystlinje og sirkelkart: mønstre i flatene holder seg i flaten', async () => {
+  for (const [id, params, key] of [['seaChart', { land: 'hatch' }, 'landPattern'], ['seaChart', { shallowM: 20 }, 'shallowPattern'], ['coastline', { hatchLand: true }, 'landPattern'], ['coastline', { hatchWater: true }, 'waterPattern'], ['circleMap', { seaHatchMm: 2 }, 'seaPattern']]) {
+    const G = await import(`../generators/${id}.js`);
+    const go = (pattern) => G.generate({ boundsMm: b, params: { ...base(G), ...params, [key]: pattern }, mapData: map, rng: createRng(1) });
+    const lines = go('seigaiha');
+    assert.ok(inside(lines.filter((l) => !/Ring/.test(l.name))), id);
+    assert.notDeepEqual(lines, go('parallel'), `${id} ${key}`);
+  }
+  const { patternWhere } = await import('../core/areaPattern.js');
+  const half = patternWhere({ x: 0, y: 0, w: 50, h: 50 }, { pattern: 'cross', spacingMm: 3, angleDeg: 30 }, (x) => x < 20);
+  assert.ok(half.length > 20 && half.flat().every(([x]) => x < 20.01));
+  assert.ok(half.flat().some(([x]) => x > 19));
+});
+
+test('zoom: øya fyller arket uten smale odder, og det man peker på blir funnet', async () => {
+  const { mainObject, objectAt, fitObject, islandAt } = await import('../core/mapZoom.js');
+  // En øy på 2 × 3 km med en tynn odde på 3 km, og fastland som går ut av kartdataene
+  const km = (x, y) => [57 + y / 110.54, 10 + x / (111.32 * Math.cos((57 * Math.PI) / 180))];
+  const island = [[0, 0], [2, 0], [2, 3], [0, 3], [0, 0.02], [-3, 0.02], [-3, 0], [0, 0]].map((q) => km(...q));
+  const main = [[5, -9], [9, -9], [9, 9], [5, 9], [5, -9]].map((q) => km(...q));
+  const lake = [[0.5, 0.5], [1, 0.5], [1, 1], [0.5, 1], [0.5, 0.5]].map((q) => km(...q));
+  const data = { land: { frame: [...km(-9, -9), ...km(9, 9)], rings: [main, island] }, ways: [{ kind: 'water', closed: true, coords: lake }] };
+  assert.equal(mainObject(data, ...km(1, 1.5), 5), island);
+  assert.equal(mainObject(data, ...km(-0.5, 1), 5), island, 'midten av kartet ligger i sjøen ved øya');
+  assert.equal(mainObject(data, ...km(7, 0), 5), null, 'fastland');
+  assert.equal(islandAt(data, ...km(7, 0)), null);
+  assert.equal(objectAt(data, ...km(0.7, 0.7)), lake);
+  assert.equal(objectAt(data, ...km(1.5, 2)), island);
+  const box = { x: 20, y: 20, w: 170, h: 240 };
+  for (const rotationDeg of [0, 40]) {
+    const fit = fitObject(island, { boundsMm: box, rotationDeg });
+    const v = makeMapView({ ...fit, rotationDeg, scaleMode: 'radius', boundsMm: box });
+    const pts = [[0, 0], [2, 0], [2, 3], [0, 3]].map((q) => v.project(...km(...q)));
+    const span = [0, 1].map((k) => Math.max(...pts.map((q) => q[k])) - Math.min(...pts.map((q) => q[k])));
+    assert.ok(pts.every(([x, y]) => x > 18 && x < 192 && y > 18 && y < 262), `${rotationDeg}: ${pts}`);
+    assert.ok(span[0] > 160 || span[1] > 226, `${rotationDeg}: fyller arket (${span})`);
+  }
+  const round = fitObject(lake, { boundsMm: box, round: true });
+  const v = makeMapView({ ...round, scaleMode: 'radius', boundsMm: box });
+  assert.ok(lake.every((q) => Math.hypot(v.project(...q)[0] - 105, v.project(...q)[1] - 140) < 85));
+});

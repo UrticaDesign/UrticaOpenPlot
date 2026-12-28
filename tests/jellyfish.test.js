@@ -1,111 +1,79 @@
-// Maneter (gopler): det som er sagt om artene, skal stemme, og alt skal havne på arket.
-import { test } from 'node:test';
+// Maneter: tegningene er sporet fra gamle pennetegninger og skal følge dem, ikke regnes ut
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { insideRings } from '../core/fillEngine.js';
-import { JELLY, JELLY_KINDS, TOP_KINDS, jellyfish } from '../core/jellyfish.js';
-import { createNoise } from '../core/noise.js';
-import { runPipeline } from '../core/pipeline.js';
-import { createRng } from '../core/prng.js';
-import { defaultGlobals } from '../core/settings.js';
-import { defaultParams, getGenerator } from '../generators/index.js';
+import { JELLY, JELLY_KINDS, jellyfish } from '../core/jellyfish.js';
+import { createPaper } from '../core/paper.js';
+import * as gen from '../generators/jellyfish.js';
 
-const gen = getGenerator('jellyfish');
-const draw = (params = {}) => runPipeline({ generator: gen, params: { ...defaultParams(gen), ...params }, globals: defaultGlobals() });
-const lines = (r) => r.layers.flatMap((l) => l.polylines);
-const ink = (list) => list.reduce((s, pl) => s + pl.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - pl[i][0], p[1] - pl[i][1]), 0), 0);
-const one = (kind, o = {}) => jellyfish(kind, { size: 100, level: 3, rng: createRng(5), noise: createNoise(5), ...o });
-const closed = (pl) => pl.length > 3 && Math.hypot(pl[0][0] - pl.at(-1)[0], pl[0][1] - pl.at(-1)[1]) < 1e-6;
+const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
+const base = Object.fromEntries(gen.meta.params.filter((d) => d.key).map((d) => [d.key, d.default]));
+const draw = (extra) => gen.generate({ params: { ...base, ...extra }, paper, boundsMm: paper.boundsMm, widthMm: paper.widthMm, heightMm: paper.heightMm });
+const ink = (layers) => layers.flatMap((l) => l.polylines).reduce((s, pl) => s + pl.reduce((t, q, i) => (i ? t + Math.hypot(q[0] - pl[i - 1][0], q[1] - pl[i - 1][1]) : 0), 0), 0);
 
-function onSheet(r, what) {
-  const all = lines(r);
-  assert.ok(all.length > 5, `${what}: ${all.length} linjer`);
-  for (const pl of all) for (const [x, y] of pl) assert.ok(Number.isFinite(x) && Number.isFinite(y) && x > 9.9 && y > 9.9 && x < 200.1 && y < 287.1, `${what}: ${x},${y}`);
-}
-
-test('alle arter tegnes på arket fra siden og ovenfra, likt hver gang, og ny variant gir et nytt dyr', () => {
-  for (const species of [...JELLY_KINDS, 'mixed']) for (const view of ['side', 'top']) {
-    const params = { species, view, detail: '2', count: species === 'mixed' ? 6 : 1 };
-    const r = draw(params);
-    onSheet(r, `${species} ${view}`);
-    assert.deepEqual(lines(draw(params)), lines(r), `${species} blir lik hver gang`);
-    assert.notDeepEqual(lines(draw({ ...params, jellyVariation: 2 })), lines(r), `${species} med ny variant`);
-  }
-});
-
-test('hvert detaljnivå gir mer strek, for alle arter og begge synsvinkler', () => {
-  for (const species of JELLY_KINDS) for (const view of JELLY[species].top ? ['side', 'top'] : ['side']) {
-    const amounts = ['1', '2', '3', '4'].map((detail) => ink(lines(draw({ species, view, detail }))));
-    assert.ok(amounts.every((v, i) => !i || v > amounts[i - 1] * 1.03), `${species} ${view}: ${amounts.map(Math.round)}`);
-  }
-});
-
-test('fantasi, fyll, skygge, sammentrekning, strøm og lengde gir noe nytt, og alt holder seg på arket', () => {
-  const plain = lines(draw());
-  for (const change of [{ fantasy: 80 }, { pulsePct: 90 }, { driftDeg: -40 }, { reachPct: 180 }, { swayPct: 0 }, { turnDeg: 40 }, { unevenPct: 0 }]) {
-    const r = draw(change);
-    onSheet(r, JSON.stringify(change));
-    assert.notDeepEqual(lines(r), plain, JSON.stringify(change));
-  }
-  assert.ok(draw({ jellyFill: 'lines', jellyFillPct: 100 }).layers.find((l) => l.name === 'Fyll')?.polylines.length > 3, 'fyll');
+test('hver manet tegnes innenfor margene, og likt hver gang', () => {
+  const b = paper.boundsMm;
   for (const species of JELLY_KINDS) {
-    const lit = draw({ species, shade: 'form' });
-    onSheet(lit, `${species} med skygge`);
-    assert.ok(lit.layers.some((l) => l.name === 'Lys og skygge' && l.polylines.length > 3), `${species}: skygge`);
+    const layers = draw({ species });
+    const pts = layers.flatMap((l) => l.polylines).flat();
+    assert.ok(pts.length > 500, species);
+    for (const [x, y] of pts) assert.ok(x >= b.x - 0.01 && x <= b.x + b.w + 0.01 && y >= b.y - 0.01 && y <= b.y + b.h + 0.01, `${species} går utenfor`);
+    assert.equal(JSON.stringify(layers), JSON.stringify(draw({ species })));
   }
-  for (const count of [2, 9, 30]) onSheet(draw({ count, detail: '1' }), `${count} maneter`);
-  for (const [key, v] of [['reachPct', 20], ['reachPct', 200], ['pulsePct', 0], ['pulsePct', 100], ['driftDeg', 60], ['swayPct', 200]]) for (const species of JELLY_KINDS) onSheet(draw({ species, [key]: v, detail: '1' }), `${species} ${key} ${v}`);
 });
 
-test('glassmanet (vannmann): fire hesteskoformede gonader, og 16 rette kanaler', () => {
-  for (const view of ['side', 'top']) {
-    const q = one('moon', { view });
-    // Det siste feltet er klokka, de andre er gonadene (og munnarmene fra siden)
-    const [bell, ...marks] = q.cells.at(-1);
-    assert.equal(marks.length, 4, view);
-    for (const m of marks) {
-      assert.ok(closed(m));
-      const c = m.reduce((s, p) => [s[0] + p[0] / m.length, s[1] + p[1] / m.length], [0, 0]);
-      assert.ok(insideRings([bell], ...c), 'gonadene ligger inne i klokka');
+test('ingenting er regnet ut: hver strek på arket er en strek fra sporingen, bare flyttet og skalert', () => {
+  for (const species of JELLY_KINDS) {
+    const d = JELLY[species];
+    const lines = draw({ species, jellyJoin: 'scan' })[0].polylines;
+    assert.equal(lines.length, d.lines.length, species);
+    const k = (lines[0][1][0] - lines[0][0][0]) / (d.lines[0][2] - d.lines[0][0]) || (lines[0][1][1] - lines[0][0][1]) / (d.lines[0][3] - d.lines[0][1]);
+    const x0 = lines[0][0][0] - d.lines[0][0] * k, y0 = lines[0][0][1] - d.lines[0][1] * k;
+    lines.forEach((pl, i) => pl.forEach(([x, y], j) => {
+      assert.ok(Math.abs(x - (x0 + d.lines[i][2 * j] * k)) < 1e-6 && Math.abs(y - (y0 + d.lines[i][2 * j + 1] * k)) < 1e-6, species);
+    }));
+  }
+});
+
+test('strekene møtes: nivåene tar bort hele grupper, aldri en strek som andre henger i', () => {
+  for (const species of JELLY_KINDS) {
+    const d = JELLY[species];
+    assert.equal(d.groups.length, d.lines.length);
+    let before = 0;
+    for (const detail of [1, 2, 3]) {
+      const { lines } = jellyfish(species, { detail, join: 'scan' });
+      assert.ok(lines.length > before, `${species} nivå ${detail}`);
+      before = lines.length;
     }
+    // på nivå 1 er hver gruppe enten helt med eller helt borte
+    const kept = new Set(jellyfish(species, { detail: 1, join: 'scan' }).lines.map((l) => l[0].join()));
+    const state = new Map();
+    d.lines.forEach((s, i) => {
+      const on = kept.has(`${s[0]},${s[1]}`);
+      if (state.has(d.groups[i]) && state.get(d.groups[i]) !== on) assert.fail(`${species}: gruppe ${d.groups[i]} er delt`);
+      state.set(d.groups[i], on);
+    });
   }
-  const top = one('moon', { view: 'top' });
-  const straight = top.inner.filter((pl) => pl.length === 13);
-  assert.equal(straight.length, 16);
 });
 
-test('kompassmanet: 16 V-er og en flekk på toppen, og 24 tentakler', () => {
-  const q = one('compass', { view: 'top' });
-  assert.equal(q.cells.at(-1).length - 1, 17);
-  assert.equal(q.trail.length >= 24, true);
-  assert.equal(one('compass', { view: 'top', sway: 0 }).trail.filter((pl) => pl.length > 8).length, 24);
-});
-
-test('brennmaneter: blå har omtrent halvparten så mange tentakler som rød, i åtte grupper', () => {
-  const [red, blue] = ['lion', 'blue'].map((k) => one(k, { view: 'top', level: 4 }).trail.length);
-  assert.ok(blue > red * 0.4 && blue < red * 0.7, `${red} og ${blue}`);
-  assert.equal(JELLY.blue.strands < JELLY.lion.strands, true);
-});
-
-test('lungemanet har ingen tentakler, kronemaneten har tolv, og sjøstikkelsbær har to med sidetråder', () => {
-  assert.equal(one('barrel').trail.length, 0);
-  assert.equal(one('barrel', { view: 'top' }).trail.length, 0);
-  const crown = one('crown');
-  // Tolv tentakler og klokka kan fylles
-  assert.equal(crown.cells.length, 12 + 2);
-  const berry = one('gooseberry');
-  assert.ok(berry.trail.length > 2 + 20);
-  assert.equal(TOP_KINDS.includes('crown') || TOP_KINDS.includes('gooseberry'), false);
-});
-
-test('klokka blir smalere, og høyere i forhold til bredden, når den trekkes sammen', () => {
-  for (const kind of TOP_KINDS) {
-    const size = (pulse) => {
-      const ring = one(kind, { pulse }).cells.at(-1)[0];
-      const xs = ring.map((p) => p[0]);
-      const ys = ring.map((p) => p[1]);
-      return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
-    };
-    const [calm, tight] = [size(0), size(1)];
-    assert.ok(tight[0] < calm[0] * 0.95 && tight[1] / tight[0] > (calm[1] / calm[0]) * 1.05, `${kind}: ${calm} → ${tight}`);
+test('hull mellom streker: som i skannet, lukket der skannet viser blekk, eller sammenhengende linjer', () => {
+  for (const species of JELLY_KINDS) {
+    const scan = draw({ species, jellyJoin: 'scan' }), inked = draw({ species, jellyJoin: 'ink' }), near = draw({ species, jellyJoin: 'near', jellyJoinMm: 2 });
+    assert.equal(scan.length, 1, species);
+    assert.equal(JSON.stringify(scan[0].polylines), JSON.stringify(inked[0].polylines), 'strekene selv endres ikke');
+    assert.ok(inked[1].polylines.length > 0 && near[1].polylines.length > inked[1].polylines.length, species);
+    // en forbindelse er kort: aldri lengre enn valget
+    const k = Math.min(paper.boundsMm.w / JELLY[species].w, paper.boundsMm.h / JELLY[species].h) * 0.92; // mm per bildepunkt
+    for (const [a, b] of near[1].polylines) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) <= Math.max(2, 36 * k) + 0.01, species);
   }
+  assert.ok(ink(draw({ jellyJoin: 'near', jellyJoinMm: 4 })) > ink(draw({ jellyJoin: 'near', jellyJoinMm: 0.5 })));
+});
+
+test('størrelsen følger valget, og oppsett fra den beregnede utgaven får en manet som finnes', () => {
+  const span = (layers) => { const xs = layers.flatMap((l) => l.polylines).flat().map((q) => q[0]); return Math.max(...xs) - Math.min(...xs); };
+  assert.ok(span(draw({ jellySizePct: 40 })) < 0.5 * span(draw({ jellySizePct: 92 })));
+  const old = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'chrysaora', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
+  for (const [was, now] of Object.entries(old)) assert.equal(gen.upgradeParams({ species: was, view: 'side', detail: '4' }).species, now);
+  assert.equal(gen.upgradeParams({ species: 'moon', view: 'top', detail: '2' }).species, 'aureliaUnder');
+  assert.equal(gen.upgradeParams({ species: 'moon', detail: '4' }).detail, '3');
+  assert.equal(JSON.stringify(draw({ species: 'lion', detail: '4' })), JSON.stringify(draw({ species: 'cyanea', detail: '3' })));
 });

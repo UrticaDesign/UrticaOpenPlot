@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
+import { HAND_STYLES } from '../core/handDrawn.js';
 import { borderAround, BORDER_STYLES } from '../core/borders.js';
 import { knockout } from '../core/knockout.js';
 import { parseSVG } from '../core/vectorImport.js';
@@ -97,4 +98,14 @@ test('ukeplanen viser riktige datoer, også rundt nyttår', () => {
   const words = (params) => JSON.stringify(cal.generate({ boundsMm: { x: 0, y: 0, w: 170, h: 257 }, params: { ...base, layout: 'week', ...params } }));
   assert.notEqual(words({ year: 2026, week: 53 }), words({ year: 2026, week: 52 }));
   assert.equal(words({ year: 2027, week: 53 }), words({ year: 2027, week: 52 }));
+});
+
+test('hånden som er valgt for et lag, følger med når oppsettet legges i kalenderen', () => {
+  const lines = (hand) => {
+    const stack = [{ generatorId: 'spirograph', params: defaultParams(getGenerator('spirograph')), hand }, { generatorId: 'moire', params: defaultParams(getGenerator('moire')) }];
+    const d = setup('spirograph', {}, stack);
+    d.id += hand;
+    return JSON.stringify(run({ artPlace: 'top' }, d).layers.filter((l) => l.layerIndex >= 4).map((l) => l.polylines));
+  };
+  assert.ok(lines(HAND_STYLES.find((h) => h !== 'none')) !== lines('global'));
 });

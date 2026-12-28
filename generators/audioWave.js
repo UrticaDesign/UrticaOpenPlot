@@ -2,9 +2,13 @@
 // Lydbølger og musikk (Kategori 11 #2): en lydfil eller et opptak som (a) lineær lydbølge,
 // (b) sirkulær «vinylbølge» (spiral eller ringer), (c) 3D-spektrogram med skjult linjefjerning,
 // (d) radiale søyler, (e) frekvensringer, (f) lydstyrke som linjetetthet, (g) oscilloskop,
-// (h) tonehøydekurve og (i) rytmeprikker (anslag).
+// (h) tonehøydekurve og (i) rytmeprikker (anslag). (a), (b) og (d) kan deles i bass, mellomtone og diskant
+// med hver sin penn (idé fra audioplotter av Max Albrecht, egen kode).
 
-import { audioSlice, envelope, smoothArray, spectrogram } from '../core/audioSampler.js';
+import { audioSlice, envelope, smoothArray, spectrogram, splitBands } from '../core/audioSampler.js';
+
+/** Uttrykkene som kan deles i frekvensbånd med hver sin farge. */
+const BANDED = ['waveform', 'circular', 'radialBars'];
 
 export const meta = {
   id: 'audioWave',
@@ -18,6 +22,10 @@ export const meta = {
     { key: 'durationSec', label: 'Lengde (sekunder)', type: 'range', min: 1, max: 30, step: 0.1, default: 10 },
     { key: 'amplitudeMm', label: 'Utslag (mm)', type: 'range', min: 5, max: 50, step: 0.5, default: 20 },
     { key: 'smoothing', label: 'Utjevning', type: 'range', min: 0, max: 0.95, step: 0.01, default: 0.3 },
+    { type: 'heading', label: 'Bass og diskant i hver sin farge', showIf: { audioMode: BANDED } },
+    { key: 'bandCount', label: 'Del lyden i farger (1 = hele lyden i én)', type: 'range', min: 1, max: 6, step: 1, default: 1, showIf: { audioMode: BANDED }, help: 'Tre farger gir bass, mellomtone og diskant på hvert sitt lag, så de kan tegnes med hver sin penn.' },
+    { key: 'bandPlacement', label: 'Fargene ligger', type: 'select', options: ['overlay', 'between', 'apart'], labels: { overlay: 'Oppå hverandre', between: 'Mellom hverandre, annenhver strek', apart: 'Hver for seg' }, default: 'between', showIf: (p) => BANDED.includes(p.audioMode) && p.bandCount > 1 },
+    { key: 'bandEven', label: 'Like stort utslag i alle fargene', type: 'checkbox', default: true, showIf: (p) => BANDED.includes(p.audioMode) && p.bandCount > 1, help: 'Bassen er ofte mye sterkere enn diskanten. Slå av for å vise den virkelige forskjellen.' },
     { type: 'heading', label: 'Lydbølge' },
     { key: 'waveformStyle', label: 'Stil', type: 'select', options: ['bars', 'continuous', 'mirrored-envelope'], labels: { bars: 'Søyler', continuous: 'Sammenhengende bølge', 'mirrored-envelope': 'Speilet omriss med fyll' }, default: 'bars', showIf: { audioMode: 'waveform' } },
     { key: 'mirrorWaveform', label: 'Speil om midtlinjen', type: 'checkbox', default: true, showIf: { audioMode: 'waveform' } },
@@ -67,6 +75,7 @@ export function generate({ boundsMm: b, params: p, audioData, progress }) {
   if (!audioData?.samples?.length) return [];
   const start = Math.min(p.startTimeSec, Math.max(0, audioData.duration - 0.5));
   const samples = audioSlice(audioData, start, p.durationSec);
+  if (BANDED.includes(p.audioMode) && p.bandCount > 1) return banded(b, p, samples, audioData.sampleRate);
   if (p.audioMode === 'circular') return circular(b, p, samples);
   if (p.audioMode === 'spectrogram') return spectro(b, p, samples, audioData.sampleRate, progress);
   if (p.audioMode === 'radialBars') return radialBars(b, p, samples);
@@ -78,10 +87,35 @@ export function generate({ boundsMm: b, params: p, audioData, progress }) {
   return waveform(b, p, samples);
 }
 
-function waveform(b, p, samples) {
+const BAND_NAMES = { 2: ['Bass', 'Diskant'], 3: ['Bass', 'Mellomregister', 'Diskant'] };
+
+/** Den samme tegningen én gang for hvert frekvensbånd, dypest først. */
+function banded(b, p, samples, sampleRate) {
+  const count = Math.round(p.bandCount);
+  const draw = { waveform, circular, radialBars }[p.audioMode];
+  const parts = splitBands(samples, sampleRate, count);
+  const level = parts.map((s) => Math.max(...envelope(s, 200).raw));
+  const top = Math.max(1e-9, ...level);
+  return parts.map((s, k) => {
+    // slot: båndets plass mellom de andre. zone: båndets egen del av arket eller sirkelen
+    const apart = p.bandPlacement === 'apart';
+    const o = { gain: p.bandEven ? 1 : level[k] / top, k, of: count, between: p.bandPlacement === 'between' };
+    let area = b;
+    // Diskanten øverst når båndene ligger hver for seg, bassen innerst i en sirkel
+    if (apart && p.audioMode === 'waveform') area = { ...b, y: b.y + (b.h / count) * (count - 1 - k), h: b.h / count };
+    else if (apart) o.zone = [k / count, (k + 1) / count];
+    const [layer] = draw(area, p, s, o);
+    return { ...layer, layerIndex: k, name: BAND_NAMES[count]?.[k] ?? `Frekvensbånd ${k + 1}` };
+  });
+}
+
+const WHOLE = { gain: 1, k: 0, of: 1, between: false };
+
+function waveform(b, p, samples, o = WHOLE) {
   const rows = Math.max(1, Math.round(p.rows));
   const rowH = b.h / rows;
-  const amp = Math.min(p.amplitudeMm, (p.mirrorWaveform ? rowH / 2 : rowH) * 0.92);
+  const amp = Math.min(p.amplitudeMm, (p.mirrorWaveform ? rowH / 2 : rowH) * 0.92) * o.gain;
+  const share = o.between ? o.of : 1; // så mange farger deler på plassen bortover
   const lines = [];
   const per = Math.floor(samples.length / rows);
   for (let r = 0; r < rows; r++) {
@@ -90,13 +124,13 @@ function waveform(b, p, samples) {
     const base = p.mirrorWaveform ? cy : b.y + rowH * (r + 1) - rowH * 0.04;
     if (p.waveformStyle === 'continuous') {
       // Den faktiske bølgeformen: min/maks per 0,25 mm, koblet til én sikksakklinje
-      const n = Math.max(20, Math.floor(b.w / 0.25));
+      const n = Math.max(20, Math.floor(b.w / (0.25 * share)));
       const e = envelope(seg, n);
       const lo = smoothArray(e.min, p.smoothing * 0.6);
       const hi = smoothArray(e.max, p.smoothing * 0.6);
       const pl = [];
       for (let i = 0; i < n; i++) {
-        const x = b.x + ((i + 0.5) / n) * b.w;
+        const x = b.x + ((i + (o.k % share + 0.5) / share) / n) * b.w;
         const a = p.mirrorWaveform ? base - hi[i] * amp : base - Math.max(hi[i], -lo[i]) * amp;
         const c = p.mirrorWaveform ? base - lo[i] * amp : base;
         if (i % 2) pl.push([x, a], [x, c]);
@@ -113,8 +147,8 @@ function waveform(b, p, samples) {
       const bot = xs.map((x, i) => [x, p.mirrorWaveform ? base + env[i] * amp : base]);
       lines.push([...top, ...bot.reverse(), top[0]]);
       // Fyll med loddrette streker
-      const step = p.fillSpacingMm;
-      for (let x = b.x + step / 2, k = 0; x < b.x + b.w; x += step, k++) {
+      const step = p.fillSpacingMm * share;
+      for (let x = b.x + (step * ((o.k % share) + 0.5)) / share, k = 0; x < b.x + b.w; x += step, k++) {
         const i = Math.min(n - 1, Math.round(((x - b.x) / b.w) * (n - 1)));
         const h = env[i] * amp;
         if (h < 0.15) continue;
@@ -128,10 +162,10 @@ function waveform(b, p, samples) {
     const n = Math.max(2, Math.round(p.barCount));
     const env = smoothArray(envelope(seg, n).rms, p.smoothing * 0.5);
     const pitch = b.w / n;
-    const bw = Math.min(p.barWidthMm, pitch * 0.9);
+    const bw = Math.min(p.barWidthMm, (pitch / share) * 0.9);
     for (let i = 0; i < n; i++) {
       const h = Math.max(0.3, env[i] * amp);
-      const xc = b.x + pitch * (i + 0.5);
+      const xc = b.x + pitch * (i + ((o.k % share) + 0.5) / share);
       const y0 = base - h;
       const y1 = p.mirrorWaveform ? base + h : base;
       const strokes = bw < p.fillSpacingMm ? 1 : Math.max(2, Math.round(bw / p.fillSpacingMm) + 1);
@@ -144,19 +178,20 @@ function waveform(b, p, samples) {
   return [{ layerIndex: 0, name: 'Lydbølge', polylines: lines }];
 }
 
-function circular(b, p, samples) {
+function circular(b, p, samples, o = WHOLE) {
   const cx = b.x + b.w * (p.centerX ?? 0.5);
   const cy = b.y + b.h * (p.centerY ?? 0.5);
-  const R = Math.min(b.w, b.h) / 2;
-  const r0 = (R * p.innerRadiusPct) / 100;
-  const turns = Math.max(1, Math.round(p.turns));
+  const [r0, R] = zoneOf(Math.min(b.w, b.h) / 2, p, o);
+  const share = o.between ? o.of : 1;
+  const turns = Math.max(1, Math.round(p.turns / (o.zone ? o.of : share)));
   const pitch = (R - r0) / turns;
-  const amp = Math.min(p.amplitudeMm, pitch * 0.48 * 2) / 2; // utslaget deles på begge sider av sporet
+  const groove = pitch * (((o.k % share) + 0.5) / share - 0.5); // sporene til de andre fargene ligger imellom
+  const amp = (Math.min(p.amplitudeMm, (pitch / share) * 0.48 * 2) / 2) * o.gain; // utslaget deles på begge sider av sporet
   const lines = [];
   if (p.circularStyle === 'rings') {
     const per = Math.floor(samples.length / turns);
     for (let t = 0; t < turns; t++) {
-      const rr = r0 + pitch * (t + 0.5);
+      const rr = r0 + pitch * (t + 0.5) + groove;
       const n = Math.max(60, Math.ceil((2 * Math.PI * rr) / 0.4));
       const env = smoothArray(peaks(envelope(samples.subarray(t * per, (t + 1) * per), n)), p.smoothing * 0.7);
       const pl = [];
@@ -175,12 +210,19 @@ function circular(b, p, samples) {
     for (let i = 0; i < total; i++) {
       const t = i / (total - 1);
       const a = t * turns * Math.PI * 2 - Math.PI / 2;
-      const r = r0 + pitch * 0.5 + t * (R - r0 - pitch) + (env[i] - 0.5) * 2 * amp;
+      const r = r0 + pitch * 0.5 + groove + t * (R - r0 - pitch) + (env[i] - 0.5) * 2 * amp;
       pl.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
     }
     lines.push(pl);
   }
   return [{ layerIndex: 0, name: 'Vinylbølge', polylines: lines }];
+}
+
+/** Fra hullet til kanten av sirkelen, eller båndets egen sone av den. */
+function zoneOf(R, p, o) {
+  const r0 = (R * p.innerRadiusPct) / 100;
+  if (!o.zone) return [r0, R];
+  return o.zone.map((z, i) => r0 + (R - r0) * z + (i ? -1 : 1) * Math.min(1, (R - r0) * 0.01));
 }
 
 /** Toppverdi per bit (0..1): gir mer liv i sporet enn RMS. */
@@ -242,22 +284,25 @@ const circleOf = (b, p) => {
 };
 
 /** Radiale søyler rundt et hull: lengden følger lydstyrken, som en sol eller et equalizer-hjul. */
-function radialBars(b, p, samples) {
-  const { cx, cy, R } = circleOf(b, p);
+function radialBars(b, p, samples, o = WHOLE) {
+  const { cx, cy, R: whole } = circleOf(b, p);
+  const [inner, R] = zoneOf(whole, p, o);
+  const share = o.between ? o.of : 1;
   const n = Math.max(8, Math.round(p.radialCount));
   const env = norm(smoothArray(envelope(samples, n).rms, p.smoothing * 0.5));
-  const r0 = Math.max(2, (R * p.innerRadiusPct) / 100);
+  // Går søylene begge veier i sin egen sone, står de midt i den
+  const r0 = Math.max(2, o.zone && p.radialBoth ? (inner + R) / 2 : inner);
   const room = R - r0;
-  const len = Math.min(p.amplitudeMm * 2.5, p.radialBoth ? Math.min(room, r0 * 0.9) : room);
+  const len = Math.min(p.amplitudeMm * 2.5, p.radialBoth ? Math.min(room, r0 * 0.9) : room) * o.gain;
   const lines = [];
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU - Math.PI / 2;
+    const a = ((i + (o.k % share) / share) / n) * TAU - Math.PI / 2;
     const h = Math.max(0.3, env[i] * len);
     const ri = p.radialBoth ? r0 - h : r0;
     const ro = r0 + h;
     const ux = Math.cos(a);
     const uy = Math.sin(a);
-    const bw = Math.min(p.radialWidthMm, ((TAU * r0) / n) * 0.9);
+    const bw = Math.min(p.radialWidthMm, ((TAU * r0) / n / share) * 0.9);
     const strokes = bw < p.fillSpacingMm ? 1 : Math.max(2, Math.round(bw / p.fillSpacingMm) + 1);
     for (let s = 0; s < strokes; s++) {
       const off = strokes === 1 ? 0 : -bw / 2 + (bw * s) / (strokes - 1);

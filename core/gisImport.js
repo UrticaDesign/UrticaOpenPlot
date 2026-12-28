@@ -193,7 +193,7 @@ const OSM_KEYS = ['osm_id', '@id', 'full_id', 'osm_type', 'other_tags', 'fclass'
 
 /** Samler objektene i et lag. toLonLat: fra filens koordinater. */
 function layerBuilder(name, crs, color = null) {
-  const layer = { name, color, role: '', osm: false, ways: [], points: [] };
+  const layer = { name, color, role: '', osm: false, ways: [], points: [], names: [] };
   const conv = crs.geographic ? (c) => [c[1], c[0]] : (c) => crs.inverse(c[0], c[1]).reverse();
   return {
     layer,
@@ -213,10 +213,17 @@ function layerBuilder(name, crs, color = null) {
         const a = l[0];
         const z = l[l.length - 1];
         const closed = l.length > 3 && a[0] === z[0] && a[1] === z[1];
-        const land = landClass(tags);
-        layer.ways.push({ kind: kindOf(tags, name, closed), closed, coords, name: label ? String(label) : undefined, ...(land ? { land } : {}), ...(layer.role === 'kartramme' ? { tags } : {}) });
+        const own = layer.role === 'kartdata'; // kartdata fra Urtica OpenPlot har naturtypen ferdig bestemt
+        const land = landClass(tags) || (own && tags.land ? String(tags.land) : null);
+        const cover = own && tags.natur ? String(tags.natur) : null;
+        layer.ways.push({ kind: kindOf(tags, name, closed), closed, coords, name: label ? String(label) : undefined, ...(land ? { land } : {}), ...(cover ? { cover } : {}), ...(layer.role === 'kartramme' ? { tags } : {}) });
       }
-      for (const pt of points) layer.points.push([...conv(pt), String(label ?? '')]);
+      for (const pt of points) {
+        // Stedsnavnene fra Urtica OpenPlot kommer tilbake som navn, ikke som punktmerker
+        if (layer.role === 'kartdata') {
+          if (label) layer.names.push([...conv(pt), String(label), String(tags.type || 'place'), Math.min(3, Math.max(1, Math.round(+tags.viktighet) || 2))]);
+        } else layer.points.push([...conv(pt), String(label ?? '')]);
+      }
     },
   };
 }
@@ -293,7 +300,7 @@ export function readGeoPackage(bytes) {
     }
     layers.push(b.layer);
   }
-  const some = layers.filter((l) => l.ways.length || l.points.length);
+  const some = layers.filter((l) => l.ways.length || l.points.length || l.names?.length);
   if (!some.length) {
     if (unsupported) throw new Error(BAD_CRS);
     if (raster) throw new Error('GeoPackage-filen har bare rasterkart. Eksporter høydemodellen som GeoTIFF, eller lagene som vektor.');
@@ -717,12 +724,14 @@ export async function readGisFiles(files) {
   // Rammen fra Urtica OpenPlot sier hvor kartet lå på arket; den tegnes ikke
   const frameLayer = out.layers.find((l) => l.role === 'kartramme' && l.ways.length);
   if (frameLayer) out.frame = frameFromWay(frameLayer.ways[0]);
-  out.layers = out.layers.filter((l) => l.role !== 'kartramme' && (l.ways.length || l.points.length));
+  out.layers = out.layers.filter((l) => l.role !== 'kartramme' && (l.ways.length || l.points.length || l.names?.length));
   // Kommer både tegningen og kartdataene tilbake, brukes kartdataene i de andre kartene og tegningen i «Kart fra QGIS»
   const data = out.layers.filter((l) => l.role !== 'tegning' && l.role !== 'pynt');
   const used = data.length ? data : out.layers.filter((l) => l.role !== 'pynt');
   out.ways = used.flatMap((l) => l.ways);
   out.points = used.flatMap((l) => l.points);
+  out.names = used.flatMap((l) => l.names || []);
+  out.layers = out.layers.filter((l) => l.ways.length || l.points.length);
   out.name ||= files.length === 1 ? stem(files[0].name) : out.layers[0]?.name || stem(files[0].name);
   return out;
 }
@@ -745,5 +754,5 @@ export function frameFromWay(way) {
   const angles = edges.map(([x, y]) => (((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360);
   let rotationDeg = [...angles, ...angles.map((a) => (a + 180) % 360)].sort((a, b) => off(a) - off(b))[0];
   if (rotationDeg > 359.995 || rotationDeg < 0.005) rotationDeg = 0;
-  return { lat, lon, radiusKm, rotationDeg, title: way.tags?.tittel || '', sources: String(way.tags?.kilder || '').split(',').filter((s) => s === 'osm' || s === 'dem') };
+  return { lat, lon, radiusKm, rotationDeg, title: way.tags?.tittel || '', sources: String(way.tags?.kilder || '').split(',').filter((s) => /^(osm|dem(:\w+)?)$/.test(s)) };
 }

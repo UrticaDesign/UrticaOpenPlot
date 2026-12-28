@@ -5,7 +5,7 @@
 import { sampleGrid } from '../core/edgeTrace.js';
 import { gaussianBlur } from '../core/imageFilters.js';
 import { isolines } from '../core/marchingSquares.js';
-import { simplify, chaikin } from '../core/polyline.js';
+import { append, simplify, chaikin } from '../core/polyline.js';
 import { clipPolyline } from '../core/clipper.js';
 
 export const meta = {
@@ -96,7 +96,7 @@ export function generate({ boundsMm: b, params: p, mapData: map, progress }) {
   ];
   const water = [];
   if (p.seaLevelContour && lo < 0.5) for (const pl of isolines(grid, 0.5, { padValue: lo - 1 })) if (lengthOf(pl) >= p.minLengthMm) water.push(...smoothAll(pl));
-  if (p.overlayWaterFromOSM) water.push(...map.project(['water', 'waterway', 'coastline']));
+  if (p.overlayWaterFromOSM) append(water, map.project(map.knownCoast && p.seaLevelContour ? ['water', 'waterway'] : ['water', 'waterway', 'coastline']));
   if (water.length) layers.push({ layerIndex: 2, color: '#1c7ed6', name: 'Vann', polylines: water });
   progress?.(1);
   return layers;
