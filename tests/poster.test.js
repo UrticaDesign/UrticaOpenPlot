@@ -8,6 +8,7 @@ import { createRng } from '../core/prng.js';
 import { createNoise } from '../core/noise.js';
 import { thickOutline } from '../core/blockLetters.js';
 import { insideRings } from '../core/fillEngine.js';
+import { HAND_STYLES } from '../core/handDrawn.js';
 import { parseSVG } from '../core/vectorImport.js';
 
 const poster = getGenerator('poster');
@@ -80,4 +81,14 @@ test('tykke bokstaver er lukkede ringer rundt streken, og overskriften forsvinne
     const n = run({ titleThickPct, titleFill, titleOutline }).layers.filter((l) => l.layerIndex < 2).reduce((s, l) => s + l.polylines.length, 0);
     assert.ok(n > 0, `${titleThickPct} ${titleFill} ${titleOutline}`);
   }
+});
+
+test('hånden som er valgt for et lag, følger med når oppsettet legges i plakaten', () => {
+  const lines = (hand) => {
+    const d = setup('spirograph');
+    d.id += hand;
+    d.preset.stack = ['spirograph', 'moire'].map((id) => ({ generatorId: id, params: defaultParams(getGenerator(id)), hand }));
+    return JSON.stringify(art(run(TEXT, d)).map((l) => l.polylines));
+  };
+  assert.ok(lines(HAND_STYLES.find((h) => h !== 'none')) !== lines('global'));
 });
