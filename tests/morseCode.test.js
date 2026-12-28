@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultParams, getGenerator } from '../generators/index.js';
-import { generate, MORSE } from '../generators/morseCode.js';
+import { AUDIO_RATE, createDemoAudio, needsAudio } from '../core/audioSampler.js';
+import { soundToMorse } from '../core/morseAudio.js';
+import { generate, MORSE, toMorse } from '../generators/morseCode.js';
 
 const G = getGenerator('morseCode');
 const bounds = { x: 10, y: 10, w: 277, h: 190 };
@@ -66,4 +68,60 @@ test('hver kode hører til ett tegn, bortsett fra bokstaver som er like på nord
   const seen = {};
   for (const [c, code] of Object.entries(MORSE)) (seen[code] ??= []).push(c);
   assert.deepEqual(Object.values(seen).filter((l) => l.length > 1), [['Æ', 'Ä'], ['Ø', 'Ö']]);
+});
+
+test('avstandene kan endres, og bokstaver og ord følger avstanden mellom prikkene', () => {
+  const draw = (extra) => generate({ boundsMm: bounds, params: { ...defaultParams(G), text: 'et e', markStyle: 'lines', autoSize: false, unitMm: 1, centerRows: false, ...extra } })[0].polylines.map((pl) => [pl[0][0] - bounds.x, pl.at(-1)[0] - bounds.x].map((x) => Math.round(x * 100) / 100));
+  assert.deepEqual(draw({}), [[0, 1], [4, 7], [14, 15]]);
+  assert.deepEqual(draw({ markGap: 2 }), [[0, 1], [7, 10], [24, 25]]);
+  assert.deepEqual(draw({ letterGap: 4, wordGap: 10, dashLength: 5 }), [[0, 1], [5, 10], [20, 21]]);
+});
+
+/** Pip med stillhet og litt sus rundt, som en radioamatør ville sendt teksten. */
+function beeps(text, unitSec, { hum = 0.01, sway = 0 } = {}) {
+  const rate = AUDIO_RATE;
+  const out = Array(Math.round(rate * 0.3)).fill(0);
+  let k = 0;
+  const add = (units, on) => {
+    const n = Math.round(units * unitSec * rate * (1 + sway * Math.sin(k++ * 2.4)));
+    for (let i = 0; i < n; i++) out.push(on ? 0.5 * Math.sin((2 * Math.PI * 600 * i) / rate) : 0);
+  };
+  toMorse(text).split(' / ').forEach((w, i) => {
+    if (i) add(7);
+    w.split(' ').forEach((c, j) => {
+      if (j) add(3);
+      [...c].forEach((m, q) => {
+        if (q) add(1);
+        add(m === '-' ? 3 : 1, true);
+      });
+    });
+  });
+  for (let i = 0; i < rate * 0.4; i++) out.push(0);
+  const samples = Float32Array.from(out, (v, i) => v + hum * Math.sin(i * 12.9898) * Math.cos(i * 78.233));
+  return { id: 'pip', name: 'pip.wav', sampleRate: rate, samples, duration: samples.length / rate };
+}
+
+test('morsepip i en lydfil leses som tekst, fort og sakte, også når takten er ujevn', () => {
+  for (const [unit, sway] of [[0.04, 0], [0.06, 0.12], [0.12, 0.15], [0.25, 0]]) {
+    const got = soundToMorse(beeps('sos hei fra blåtind 2026', unit, { sway }), {}, MORSE);
+    assert.equal(got.kind, 'code', `prikk på ${unit} s`);
+    assert.equal(got.text, 'SOS HEI FRA BLÅTIND 2026', `prikk på ${unit} s`);
+  }
+  const p = { ...defaultParams(G), source: 'audio', markStyle: 'lines' };
+  const same = (o) => JSON.stringify(o[0].polylines);
+  const drawn = generate({ boundsMm: bounds, params: p, audioData: beeps('hei verden', 0.08) });
+  assert.equal(drawn[0].soundRead.text, 'HEI VERDEN');
+  assert.equal(same(drawn), same(generate({ boundsMm: bounds, params: { ...p, source: 'text', text: 'hei verden' } })));
+});
+
+test('annen lyd blir en rytme, og stillhet gir en beskjed i stedet for en tegning', () => {
+  const demo = soundToMorse(createDemoAudio(), {}, MORSE);
+  assert.equal(demo.kind, 'rhythm');
+  assert.ok(demo.words.flat().length > 5);
+  assert.ok(demo.words.flat().every((c) => /^[.-]+$/.test(c.code)));
+  const quiet = { id: 'q', name: 'q', sampleRate: AUDIO_RATE, samples: new Float32Array(AUDIO_RATE), duration: 1 };
+  const [layer] = generate({ boundsMm: bounds, params: { ...defaultParams(G), source: 'audio' }, audioData: quiet });
+  assert.deepEqual([layer.polylines.length, layer.soundRead.kind], [0, 'none']);
+  assert.equal(needsAudio(G.meta, defaultParams(G)), false);
+  assert.equal(needsAudio(G.meta, { source: 'audio' }), true);
 });

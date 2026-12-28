@@ -5,10 +5,13 @@ import { ARCHIVE } from '../core/seismicArchive.js';
 import { listRecords, readSamples } from '../core/miniseed.js';
 import { SeismicError, fetchTrace, findQuakes, newestDay } from '../core/seismicFetch.js';
 import { GAP, PEAK, assemble, normalize, packTrace, packValues, parseUtc, traceKey, unpackTrace, unpackValues } from '../core/seismicTrace.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { seriesStep } from '../core/series.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const gen = getGenerator('seismograph');
 const draw = (params, inputs, globals = {}) => runPipeline({ generator: gen, params: { ...defaultParams(gen), ...params }, globals: { ...defaultGlobals(), ...globals }, inputs });

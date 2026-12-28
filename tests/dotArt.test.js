@@ -108,7 +108,7 @@ test('vektorisering: uro i fyllet endrer ikke omrisset, og linjer kan samles', a
   const { createNoise } = await import('../core/noise.js');
   const g = gen('vectorize');
   const img = { sampleDarkness: (x, y) => (Math.hypot(x - 70, y - 90) < 35 ? 0.8 : 0.05) };
-  const run = (extra) => g.generate({ boundsMm: B, params: { ...defaultParams(g), mode: 'threshold', layerMode: 'single', ...extra }, rng: createRng(1), noise: createNoise(1), imageSampler: img })[0].polylines;
+  const run = (extra) => g.generate({ boundsMm: B, params: { ...defaultParams(g), mode: 'threshold', layerMode: 'single', fillMode: 'hatch', ...extra }, rng: createRng(1), noise: createNoise(1), imageSampler: img })[0].polylines;
   const plain = run({ fillMode: 'none' });
   const calmFill = run({});
   const wobbly = run({ fillWobbleMm: 1, fillAngleJitterDeg: 10, fillBreakMm: 5 });

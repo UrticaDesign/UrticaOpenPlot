@@ -38,7 +38,7 @@ export const meta = {
   starts: [
     { name: 'Dråpe med sprut', params: {} },
     { name: 'Brettet papir', params: { blot: 'fold', sizeMm: 170, blotFill: 'toneWave', blotFillSpacingMm: 1.4 } },
-    { name: 'Rennende blekk', params: { blot: 'run', sizeMm: 170, blotFill: 'parallel', blotFillAngleDeg: 90, blotFillSpacingMm: 0.9 } },
+    { name: 'Rennende blekk', params: { blot: 'run', sizeMm: 170, blotFill: 'hand', blotFillAngleDeg: 90, blotFillSpacingMm: 0.9 } },
     { name: 'Klatt med ringer rundt', params: { blot: 'pool', sizeMm: 90, blotFill: 'none', echoCount: 26, echoMm: 2.6 } },
     { name: 'Hvit klatt i et mønster', params: { blot: 'drop', blotFill: 'none', groundFill: 'wavy', groundMm: 1.8, outline: 'none' } },
     { name: 'Blåst blekk med krøller', params: { blot: 'blown', sizeMm: 200, blotFill: 'concentric', blotFillSpacingMm: 0.7, fantasy: 60 } },

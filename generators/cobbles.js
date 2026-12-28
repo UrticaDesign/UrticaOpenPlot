@@ -35,7 +35,7 @@ export const meta = {
     { name: 'Buer', params: {} },
     { name: 'Gammel gate med kuppelstein', params: { laying: 'boulders', stoneMm: 13, detail: '2', shade: 'form' } },
     { name: 'Vifter', params: { laying: 'fans', stoneMm: 6 } },
-    { name: 'Fiskebein med fyll', params: { laying: 'herringbone', stoneMm: 9, detail: '2', stoneFill: 'parallel' } },
+    { name: 'Fiskebein med fyll', params: { laying: 'herringbone', stoneMm: 9, detail: '2', stoneFill: 'hand' } },
     { name: 'Torg med ringer', params: { laying: 'rings', stoneMm: 8 } },
     { name: 'Steiner som løser seg opp', params: { stoneMm: 9, fantasy: 100, detail: '2' } },
     { name: 'Eget foto av brostein', params: { source: 'photo' } },

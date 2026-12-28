@@ -23,6 +23,8 @@ export const meta = {
   name: 'By i sirkel',
   category: 'Kart (Skandinavia)',
   usesMap: true,
+  /** Navnet og koordinatene står rundt sirkelen, så teksten under kartet er av fra start (mapTextFor). */
+  writesPlace: true,
   needs: ['dem'],
   params: [
     { key: 'title', label: 'Tekst øverst (tom = stedsnavnet)', type: 'text', default: '' },

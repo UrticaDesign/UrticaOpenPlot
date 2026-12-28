@@ -181,6 +181,31 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
     await roundTrip('Fjern bildet', () => press('btn-image-remove'), () => text('image-name'));
     await roundTrip('Lås på en innstilling', () => page.evaluate(() => document.querySelector('#gen-params .lock-btn').click()), () => page.$eval('#gen-params .lock-btn', (b) => b.textContent));
 
+    const recent = () => page.evaluate(() => localStorage.getItem('penplotter-generator:recent-generators:v1'));
+    await open('truchet');
+    await open('halftone');
+    await roundTrip('Fjern én fra «Sist brukt»', async () => {
+      await page.click('#btn-home');
+      await page.click('[data-drop="truchet"]');
+      await page.click('#btn-algo-close');
+    }, recent);
+    await roundTrip('Fjern alle i «Sist brukt»', async () => {
+      await page.click('#btn-home');
+      await page.click('.recent-clear');
+      await page.click('#btn-algo-close');
+    }, recent);
+    await t.test('Angre rett ved listen', async () => {
+      const before = await recent();
+      await page.click('#btn-home');
+      await page.click('.recent-clear');
+      assert.equal(await recent(), '[]');
+      await page.click('.recent-undo');
+      assert.equal(await recent(), before);
+      assert.ok(await page.$('[data-drop="truchet"]'), 'listen er tegnet på nytt');
+      await page.click('#btn-algo-close');
+      await settled();
+    });
+
     await open('vectorImport');
     const svg = { name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100mm" height="100mm"><path d="M10 10L90 20L50 90Z" fill="none" stroke="#000"/></svg>') };
     await roundTrip('Tegning fra fil', () => page.setInputFiles('#vector-input', svg), async () => `${await text('vector-name')} ${await lines()}`);
