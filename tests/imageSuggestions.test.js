@@ -64,7 +64,12 @@ const print = picture('kornet', (x, y) => {
   const tone = oval(x, y) ? 0.75 - 0.5 * ((x - 110) / 140) : 0;
   return dot(x, y) < tone ? [60, 55, 50] : [226, 222, 212];
 });
-const ALL = { ...DRAWINGS, kornet: print, kule: ball, landskap: scene, form: shape };
+// Kobberstikk med så tett skravering at strekene flyter sammen til grått, som originalen av blekkspruten
+const plate = picture('stikk', (x, y) => {
+  const width = Math.hypot((x - 180) / 160, (y - 220) / 205) < 1 ? 0.8 - 0.5 * ((x - 20) / 320) : 0;
+  return mix([226, 216, 206], [95, 85, 78], width ? Math.max(0, Math.min(1, 0.5 + (width - 0.5) + 0.75 * Math.sin((x * 2 * Math.PI) / 3.4))) : 0).map((v) => v + grain(x, y) * 0.4);
+});
+const ALL = { ...DRAWINGS, kornet: print, stikk: plate, kule: ball, landskap: scene, form: shape };
 const TOOLS = GENERATORS.filter((g) => g.meta.usesImage);
 const B = { w: 190, h: 232 };
 const len = (l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
@@ -189,4 +194,17 @@ test('retningen følger formen selv om bildet er kornet', () => {
   let along = 0, n = 0;
   for (let y = 10; y < 70; y += 2.3) for (let x = 10; x < 70; x += 2.3) (along += Math.abs(Math.sin(f.dir(x, y).angle))), n++;
   assert.ok(along / n > 0.97, `${along / n}`);
+});
+
+test('tett kobberstikk: midtlinjen følger strekene, de andre verktøyene leser toner', () => {
+  const st = analyzeImage(plate);
+  assert.equal(st.kind, 'engraving');
+  assert.ok(st.asTones, 'leses også som toner');
+  assert.equal(suggestSettings(getGenerator('vectorize'), st, B).params.mode, 'multilevel');
+  assert.equal(suggestSettings(getGenerator('preciseLines'), st, B).params.lineSource, 'edges');
+  const c = suggestSettings(getGenerator('colorLayer'), st, B).params;
+  assert.equal(c.colorIndex, c.colorCount);
+  const raster = suggestSettings(getGenerator('halftone'), st, B).globals;
+  assert.ok(raster.blurRadiusPx >= 1 && raster.sharpenAmount === 0, 'skraveringen jevnes ut, så rasteret ikke får striper');
+  assert.ok(suggestSettings(getGenerator('centerline'), st, B).globals.blurRadiusPx < 1);
 });

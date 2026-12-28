@@ -9480,4 +9480,5 @@ export const KEYS = [
 "Tegn omriss rundt motivet",
 "kornete trykk eller tegning med toner",
 "Bildet er kornet, så kornet jevnes ut til toner før det tegnes.",
+"Skraveringen i bildet er så tett at den leses som toner, ikke som enkeltstreker.",
 ];

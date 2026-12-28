@@ -9479,4 +9479,5 @@ export const EN = [
 "Draw an outline around the subject",
 "grainy print or drawing with tones",
 "The image is grainy, so the grain is smoothed into tones before it is drawn.",
+"The hatching in the image is so dense that it is read as tones, not as single strokes.",
 ];

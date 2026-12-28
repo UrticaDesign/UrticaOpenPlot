@@ -9479,4 +9479,5 @@ export const SV = [
 "Rita kontur runt motivet",
 "kornigt tryck eller teckning med toner",
 "Bilden är kornig, så kornen jämnas ut till toner innan den ritas.",
+"Skrafferingen i bilden är så tät att den läses som toner, inte som enskilda streck.",
 ];

@@ -9479,4 +9479,5 @@ export const DE = [
 "Umriss um das Motiv zeichnen",
 "körniger Druck oder Zeichnung mit Tonwerten",
 "Das Bild ist körnig, deshalb wird das Korn vor dem Zeichnen zu Tonwerten geglättet.",
+"Die Schraffur im Bild ist so dicht, dass sie als Tonwerte gelesen wird, nicht als einzelne Striche.",
 ];

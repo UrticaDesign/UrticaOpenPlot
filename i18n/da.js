@@ -9479,4 +9479,5 @@ export const DA = [
 "Tegn omrids omkring motivet",
 "kornet tryk eller tegning med toner",
 "Billedet er kornet, så kornene jævnes ud til toner, før det tegnes.",
+"Skraveringen i billedet er så tæt, at den læses som toner, ikke som enkelte streger.",
 ];

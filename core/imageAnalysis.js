@@ -131,28 +131,35 @@ export function analyzeImage(image, globals = {}) {
   const inkCoverage = plainBackground ? subjectFrac * clamp((borderMean - subjectMean) / Math.max(0.2, borderMean), 0.15, 1) : 1 - mean;
 
   const range = q(0.98) - q(0.02);
-  const lineArt = drawing.type === 'lines';
-  const drawn = drawing.type !== null;
-  const colorful = drawing.type === 'painted' || (!drawn && (chroma > 0.15 || subjectChroma > 0.12));
-  const highKey = !drawn && subjectMean > 0.68;
-  const lowKey = !drawn && subjectMean < 0.38;
-  const flat = !drawn && range < 0.55;
+  const read = (drawing) => {
+    const lineArt = drawing.type === 'lines';
+    const drawn = drawing.type !== null;
+    const colorful = drawing.type === 'painted' || (!drawn && (chroma > 0.15 || subjectChroma > 0.12));
+    const highKey = !drawn && subjectMean > 0.68;
+    const lowKey = !drawn && subjectMean < 0.38;
+    const flat = !drawn && range < 0.55;
 
-  let kind = 'photo';
-  if (drawn) kind = { lines: 'line-art', painted: 'colored-line-art', engraving: 'engraving', solid: 'silhouette' }[drawing.type];
-  else if (colorful && edgeDensity > 0.12 && std > 0.2 && borderMean > 0.6) kind = 'illustration';
-  else if (drawing.grain) kind = 'grain';
-  else if (highKey) kind = 'high-key';
-  else if (lowKey) kind = 'low-key';
-  else if (flat) kind = 'flat';
+    let kind = 'photo';
+    if (drawn) kind = { lines: 'line-art', painted: 'colored-line-art', engraving: 'engraving', solid: 'silhouette' }[drawing.type];
+    else if (colorful && edgeDensity > 0.12 && std > 0.2 && borderMean > 0.6) kind = 'illustration';
+    else if (drawing.grain) kind = 'grain';
+    else if (highKey) kind = 'high-key';
+    else if (lowKey) kind = 'low-key';
+    else if (flat) kind = 'flat';
 
-  return {
-    width: img.width, height: img.height, aspect: img.width / img.height,
-    mean, std, range, p02: q(0.02), p50: q(0.5), p98: q(0.98),
-    whiteFrac, darkFrac, midFrac, edgeDensity, straightness, chroma, subjectChroma,
-    borderMean, plainBackground, paperTone, cx, cy, subjectFrac, subjectMean, inkCoverage,
-    lineArt, drawing, colorful, highKey, lowKey, flat, kind,
+    return {
+      width: img.width, height: img.height, aspect: img.width / img.height,
+      mean, std, range, p02: q(0.02), p50: q(0.5), p98: q(0.98),
+      whiteFrac, darkFrac, midFrac, edgeDensity, straightness, chroma, subjectChroma,
+      borderMean, plainBackground, paperTone, cx, cy, subjectFrac, subjectMean, inkCoverage,
+      lineArt, drawing, colorful, highKey, lowKey, flat, kind,
+    };
   };
+  const st = read(drawing);
+  // Et stikk med så tett skravering at strekene flyter sammen til grått. Verktøy som skal vise lys og skygge,
+  // leser det som toner. Ellers blir skraveringen til svarte flater eller et mønster i mønsteret (blekkspruten, 28. des.)
+  if (drawing.type === 'engraving' && midFrac > 0.6) st.asTones = read({ ...drawing, type: null, grain: true, dense: true });
+  return st;
 }
 
 const KIND_TEXT = {
@@ -183,6 +190,9 @@ export function describe(st) {
 
 // Disse leser fargene i bildet: der skal ikke tonene strekkes så hardt at fargene endrer seg
 const COLOUR_TOOLS = new Set(['colorLayer', 'connectedSketch', 'crossStitch', 'mapFromImage', 'paintByNumber', 'paintFromImage']);
+
+// Følger strekene i en tegning én for én, også når de ligger tett
+const FOLLOWS_STROKES = new Set(['centerline']);
 
 /**
  * Forslag til forbehandling (felles «Bilde & forbehandling»): tonene i bildet strekkes, så papiret eller
@@ -247,8 +257,9 @@ function suggestGlobals(st, id) {
  * @param b    tegneområdet i mm { w, h }
  * @returns { params, globals, notes: string[] }
  */
-export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
+export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
   const id = gen.meta.id;
+  const st = (!FOLLOWS_STROKES.has(id) && analysis.asTones) || analysis;
   const area = b.w * b.h;
   const short = Math.min(b.w, b.h);
   const ink = clamp(1 - st.mean, 0.05, 0.9);
@@ -523,7 +534,8 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       break;
     case 'colorLayer':
       p.colorCount = type && type !== 'painted' ? 1 : st.colorful ? 4 : 3;
-      p.colorIndex = Math.max(1, p.colorCount - 1);
+      // Uten mye farge er det det mørkeste laget som viser motivet
+      p.colorIndex = !type && !st.colorful ? p.colorCount : Math.max(1, p.colorCount - 1);
       p.skipBackground = st.plainBackground;
       p.minPatchMm2 = type ? 1 : 6;
       if (type && type !== 'painted') {
@@ -567,7 +579,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
     if (id === 'connectedSketch') Object.assign(p, { detailMm: 0.35, presmoothing: 2.5, cleanup: 3, fineLines: 0 });
     if (id === 'mapFromImage') Object.assign(p, { presmoothing: 3, cleanupRadius: 3 });
     if (id === 'paintByNumber' || id === 'paintFromImage') p.presmoothing = 2.5;
-    notes.push('Bildet er kornet, så kornet jevnes ut til toner før det tegnes.');
+    notes.push(st.drawing.dense ? 'Skraveringen i bildet er så tett at den leses som toner, ikke som enkeltstreker.' : 'Bildet er kornet, så kornet jevnes ut til toner før det tegnes.');
   }
   const globals = suggestGlobals(st, id);
   // Midtlinje har sin egen innstilling for lyse streker
@@ -604,7 +616,8 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
  * Hvilke bildealgoritmer som passer dette bildet best (Urtica 25. des.: sjekk de andre algoritmene).
  * Gir [{ id, score, why }] sortert, høyest først. Score 0–1.
  */
-export function rankAlgorithms(st) {
+export function rankAlgorithms(analysis) {
+  const st = analysis.asTones || analysis;
   const s = {};
   const why = {};
   const set = (id, v, w) => {
@@ -647,6 +660,7 @@ export function rankAlgorithms(st) {
   } else {
     const clean = st.plainBackground;
     const clear = !st.flat;
+    if (st.drawing.dense) set('centerline', 0.86, 'følger de tynne strekene');
     set('preciseLines', clear || clean ? 0.9 : 0.55, 'rene linjer langs kantene');
     set('tspArt', clean ? 0.88 : 0.8, 'én sammenhengende linje');
     set('stippling', clean ? 0.9 : 0.8, clean ? 'lys bakgrunn: prikkene samler seg på motivet' : 'punkter etter tonen');
