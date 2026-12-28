@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { GENERATORS, defaultParams } from '../generators/index.js';
 import { t } from '../core/i18n.js';
-import { VARIANTS, currentVariant, variantCount, variantLists, variantParams } from '../core/variants.js';
+import { VARIANTS, VARIANT_GROUPS, MIXED, currentVariant, variantCount, variantGroups, variantLists, variantParams } from '../core/variants.js';
 import { VARIANT_THUMBS } from '../core/variantThumbs.js';
 import { searchVariants } from '../core/algoPicker.js';
 
@@ -17,6 +17,22 @@ test('hver algoritme har tatt stilling til nivå fire, med minst tre valg eller 
   assert.deepEqual(Object.keys(VARIANTS).filter((id) => !metas.some((m) => m.id === id)), []);
   assert.deepEqual(metas.filter((m) => VARIANTS[m.id] && variantCount(m) < 3).map((m) => m.id), []);
   assert.deepEqual(metas.filter((m) => /species|kind|figure/.test(m.params.map((d) => d.key).join()) && m.starts && !VARIANTS[m.id]).map((m) => m.id), []);
+});
+
+test('i tegninger med grupper av arter står hver art i nøyaktig én gruppe', () => {
+  for (const [id, groups] of Object.entries(VARIANT_GROUPS)) {
+    const meta = metas.find((m) => m.id === id);
+    const values = variantLists(meta).flatMap((l) => l.items.map((v) => v.value));
+    const placed = groups.flatMap(([, list]) => list);
+    assert.deepEqual(values.filter((v) => !MIXED.has(v) && !placed.includes(v)), [], `${id}: skriv arten inn i VARIANT_GROUPS i core/variants.js`);
+    assert.deepEqual(placed.filter((v, i) => !values.includes(v) || placed.indexOf(v) !== i), [], `${id}: finnes ikke, eller står to ganger`);
+    assert.equal(variantGroups(meta).groups.flatMap((g) => g.items).length + variantGroups(meta).rest.length, values.length);
+  }
+});
+
+test('naturtegninger med mange arter er delt i grupper', () => {
+  const many = metas.filter((m) => VARIANTS[m.id] === 'species' && variantCount(m) > 12 && !VARIANT_GROUPS[m.id]);
+  assert.deepEqual(many.map((m) => m.id), [], 'del artene i VARIANT_GROUPS i core/variants.js');
 });
 
 test('hver variant har sitt eget bilde', () => {
@@ -50,4 +66,11 @@ test('søket finner varianter på norsk og på valgt språk', () => {
   assert.ok(ids('pigeon', (s) => t(s, 'en')).includes('skeletons species:pigeon'));
   assert.deepEqual(ids('finnesikke'), []);
   assert.deepEqual(ids(' '), []);
+});
+
+test('søket finner en gruppe med arter, og en art på latin', () => {
+  const found = (q, tr = nb) => searchVariants(metas, q, tr).map(({ meta, v }) => `${meta.id} ${v.value}`);
+  assert.ok(found('dinosaurer').includes('skeletons trex'));
+  assert.ok(found('quercus robur').includes('leafVeins oak'));
+  assert.ok(found('butterflies', (x) => t(x, 'en')).includes('wings admiral'));
 });
