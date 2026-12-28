@@ -1037,6 +1037,8 @@ export const DICE_RECIPES = {
     { kind: 'lophelia', form: 'whole', sizeMm: [15, 21], strokeMm: [0.9, 1.1] },
   ] },
   rockArt: { base: { rockVariation: [1, 99] }, sets: [
+    { figure: 'tegneby', look: of('peck', 'outline', 'paint'), detail: of('1', '2') },
+    { figure: 'tegneby', look: 'peck', detail: '2' },
     { figure: of('farmers', 'hunters'), count: [12, 18], look: of('peck', 'outline') },
     { figure: of('ship', 'lateShip'), count: 1, look: 'peck' },
     { figure: of('elk', 'reindeer', 'deer', 'whale'), count: 1, look: of('peck', 'outline') },
