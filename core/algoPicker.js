@@ -161,7 +161,7 @@ export function variantThumb(id, variantId) {
  * current(), favorites() og recent() gir id-er, toggleFavorite(id) endrer en favoritt.
  * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, chosen = () => '', findNamed = () => new Set() }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, upload = () => {}, chosen = () => '', findNamed = () => new Set() }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -346,6 +346,16 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     as.type = 'button';
     as.title = tr('Åpner tegningen med innstillingene den hadde sist');
     as.addEventListener('click', () => done(drawing));
+    if (drawing.usesModel) {
+      const own = el('button', 'algo-all', '⬆ Last opp din egen 3D-fil (STL eller OBJ)');
+      own.type = 'button';
+      own.dataset.upload = drawing.id;
+      own.addEventListener('click', () => {
+        dialog.close();
+        upload(drawing.id);
+      });
+      view.append(own);
+    }
     view.append(...variantLists(drawing).map((l) => variantSection(l.label, l.items.map((v) => variantCard(drawing, v)))), as);
   }
 

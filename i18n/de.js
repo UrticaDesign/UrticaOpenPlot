@@ -9719,4 +9719,10 @@ export const DE = [
 "Store norske leksikon: stornesle und smånesle. Fakten: Die Große Brennnessel ist mehrjährig mit männlichen und weiblichen Blüten auf getrennten Pflanzen, die Kleine Brennnessel ist einjährig mit beiden auf derselben Pflanze.",
 "GBIF: Urtica dioica und Urtica urens sind heute gültige Namen. Für die dänischen, schwedischen, deutschen und englischen Namen verwendet (dänische Artenliste, Dyntaxa, Rote Liste # und UK Species Inventory).",
 "Walter Hood Fitch (#–#) und Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), Figur #: Spross der Kleinen Brennnessel (Urtica urens) mit vergrößerten Blüten. Beide Zeichner starben vor über # Jahren, die Zeichnungen sind also gemeinfrei. Der Scan stammt vom New York Botanical Garden.",
+  "⬆ Eigene #D-Datei hochladen",
+  "⬆ Eigene #D-Datei hochladen (STL oder OBJ)",
+  "Es wurde keine Datei hochgeladen",
+  "Es wurde keine #D-Datei hochgeladen, daher wird ein eingebauter Körper gezeigt. Tippe im Bedienfeld unter „Modell“ auf „Eigene #D-Datei hochladen“.",
+  "Lade eine STL aus dem #D-Druck (Tinkercad, Printables) im Feld direkt darunter hoch.",
+  "Lade die Datei im Feld „Datei von einer anderen Maschine“ oben im Werkzeug hoch. Die tatsächliche Größe behält die Millimeter aus der Datei; was außerhalb des Rands liegt, wird abgeschnitten.",
 ];

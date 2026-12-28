@@ -253,6 +253,11 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
   cursor: pointer;
   margin-bottom: 4px;
 }
+.drop.point-out { animation: point-out 0.9s ease-in-out 3; }
+@keyframes point-out { 50% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .drop.point-out { animation: none; border-color: var(--accent); } }
+#gen-params > .group { border-bottom: 0; padding: 0 0 8px; }
+#model-section > h2 { display: none; }
 .drop.over { border-color: var(--accent); background: rgba(255, 179, 71, 0.06); }
 .drop img { max-width: 100%; max-height: 120px; border-radius: 4px; }
 .drop img:not([src]) { display: none; }

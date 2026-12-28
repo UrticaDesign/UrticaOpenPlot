@@ -9719,4 +9719,10 @@ export const SV = [
 "Store norske leksikon: stornesle och smånesle. Fakta: brännässla är flerårig med han- och honblommor på olika plantor, etternässla är ettårig med båda på samma planta.",
 "GBIF: Urtica dioica och Urtica urens är giltiga namn i dag. Använd för de danska, svenska, tyska och engelska namnen (Danmarks artlista, Dyntaxa, Rote Liste # och UK Species Inventory).",
 "Walter Hood Fitch (#–#) och Worthington George Smith (#–#): «Illustrations of the British Flora» (London: L. Reeve, #), figur #: skott av etternässla (Urtica urens) med blommor förstorade. Båda tecknarna dog för över # år sedan, så teckningarna är fria från upphovsrätt. Skanningen är från New York Botanical Garden.",
+  "⬆ Ladda upp din egen #D-fil",
+  "⬆ Ladda upp din egen #D-fil (STL eller OBJ)",
+  "Ingen fil har laddats upp",
+  "Ingen #D-fil har laddats upp, så en inbyggd kropp visas. Tryck på ”Ladda upp din egen #D-fil” under ”Modell” i panelen.",
+  "Ladda upp en STL från #D-utskrift (Tinkercad, Printables) i fältet direkt under.",
+  "Ladda upp filen i fältet ”Fil från en annan maskin” överst i verktyget. Verklig storlek behåller millimetrarna från filen; det som hamnar utanför marginalen klipps bort.",
 ];
