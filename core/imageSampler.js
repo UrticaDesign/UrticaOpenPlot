@@ -114,26 +114,32 @@ export function computePlacement(imgW, imgH, boundsMm, s = {}) {
   };
 }
 
+/** Bildeinnstillingene for et design i størrelsen k (1 = hele tegneområdet): forskyvningen i mm følger størrelsen. */
+export const scaledImageSettings = (s, k) => (k === 1 ? s : { ...s, offsetXMm: (s.offsetXMm ?? 0) * k, offsetYMm: (s.offsetYMm ?? 0) * k });
+
 /**
  * @param {{data:Uint8ClampedArray,width:number,height:number,brush?:{w:number,h:number,data:Float32Array}}} image
  *   brush: penselen i designvinduet (core/toneBrush.js); pikslene er alt gjort mørkere eller lysere
  * @param {{x:number,y:number,w:number,h:number}} boundsMm
  * @param {object} settings  se IMAGE_SECTION
+ * @param {object} [ready]   ferdig forbehandlet bilde fra en annen bildemotor (brukes av within)
  */
-export function createImageSampler(sourceImage, boundsMm, settings = {}) {
-  let image = sourceImage;
+export function createImageSampler(sourceImage, boundsMm, settings = {}, ready = null) {
   const s = { ...defaultImageSettings(), ...settings };
-  image = cropImage(image, s);
+  const image = ready?.image ?? cropImage(sourceImage, s);
   const crop = cropRect(sourceImage.width, sourceImage.height, s);
   const W = image.width;
   const H = image.height;
   const place = computePlacement(W, H, boundsMm, s);
 
   // Forbehandling: luminans -> blur -> skarphet -> tone. Resultat: lysstyrke, 1 = hvitt.
-  let lum = toLuminance(image.data, W, H);
-  if (s.backgroundRemoval > 0) lum = removeBackground(lum, W, H, s.backgroundRemoval);
-  if (s.blurRadiusPx > 0) lum = gaussianBlur(lum, W, H, s.blurRadiusPx);
-  if (s.sharpenAmount > 0) lum = sharpen(lum, W, H, s.sharpenAmount);
+  const prepare = () => {
+    let lum = toLuminance(image.data, W, H);
+    if (s.backgroundRemoval > 0) lum = removeBackground(lum, W, H, s.backgroundRemoval);
+    if (s.blurRadiusPx > 0) lum = gaussianBlur(lum, W, H, s.blurRadiusPx);
+    if (s.sharpenAmount > 0) lum = sharpen(lum, W, H, s.sharpenAmount);
+    return adjustTone(lum, toneOpts);
+  };
   const toneOpts = {
     brightness: s.brightness,
     contrast: s.contrast,
@@ -142,14 +148,14 @@ export function createImageSampler(sourceImage, boundsMm, settings = {}) {
     whiteCutoff: s.whiteCutoff,
     blackClip: s.blackClip,
   };
-  const brightness = adjustTone(lum, toneOpts);
+  const brightness = ready?.brightness ?? prepare();
 
   // Dyre buffere beregnes først når noen spør etter dem
-  let sobelCache = null;
-  const dogCache = new Map();
-  const channelCache = new Map();
+  const caches = ready?.caches ?? { sobel: null, dog: new Map(), channel: new Map() };
+  const dogCache = caches.dog;
+  const channelCache = caches.channel;
 
-  const getSobel = () => (sobelCache ||= sobel(brightness, W, H));
+  const getSobel = () => (caches.sobel ||= sobel(brightness, W, H));
   const getDog = (sigma = 1.2) => {
     const key = sigma.toFixed(2);
     if (!dogCache.has(key)) dogCache.set(key, differenceOfGaussians(brightness, W, H, sigma));
@@ -220,6 +226,15 @@ export function createImageSampler(sourceImage, boundsMm, settings = {}) {
     placement: place,
     mmToPx,
     pxToMm,
+    /**
+     * Det samme bildet i et annet område (et forminsket, forstørret eller flyttet design), med samme utsnitt.
+     * Pikslene er alt behandlet, så dette koster nesten ingenting.
+     */
+    within(b) {
+      const k = b.w / boundsMm.w;
+      if (k === 1 && b.x === boundsMm.x && b.y === boundsMm.y) return sampler;
+      return createImageSampler(sourceImage, b, scaledImageSettings(s, k), { image, brightness, caches });
+    },
     /** mm per piksel (gjennomsnitt) – nyttig for å velge steglengder */
     mmPerPx: (place.mmPerPxX + place.mmPerPxY) / 2,
 

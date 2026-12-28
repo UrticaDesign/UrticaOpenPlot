@@ -189,6 +189,9 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     const runSeed = c === 0 || (step && !step.newSeed) ? seed : hashSeed(seed, 5000 + c) >>> 0;
     const exactWalls = exactGlobals.map((g) => (g ? exactWallFor(g, wholeBounds, runSeed) : null));
     const now2 = step ? step.entries : entries;
+    // Fyll og skygge som følger bildet, leser det der bildet er lagt i tegningen
+    const photo = now2.find(needsImage);
+    const toneSampler = photo && imageSampler ? imageSampler.within(designBounds(drawBounds, photo.params)) : imageSampler;
     const plan = layerFillPlan(now2, globals); // lag med sitt eget fyll
     const owned = now2.map(() => new Map());
     let layers = generateAll({
@@ -223,19 +226,19 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     }
     // Mønsterets egne felt, når noe i «Fyll og skravering» er endret (før symmetrien, som fyllet mønstrene tegner selv)
     if (c === 0) fillLayers = listFillLayers(layers, owned);
-    if (ownFill || plan) layers = applyOwnFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null, plan);
+    if (ownFill || plan) layers = applyOwnFill(layers, globals, drawBounds, runSeed, colors, fillImage ? toneSampler : null, plan);
     // Symmetri: én sektor kopieres rundt midten (speiling, rotasjon eller kalejdoskop)
     layers = aroundMap(layers, (ls) => applySymmetry(ls, drawBounds, globals));
     // Lag som er lagt i et kartområde («bare i havet»)
     layers = clipToPlaces(layers, mapCtx, drawBounds);
     const drawn = layers;
     // Fyll: lukkede former, formen eller hele området (design, fyll eller begge)
-    layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? imageSampler : null, plan);
+    layers = applyGlobalFill(layers, globals, drawBounds, runSeed, colors, fillImage ? toneSampler : null, plan);
     // Avansert skyggelegging: på flatene i tegningen, der mønsteret ikke har tegnet skyggen selv
     if (advOn(globals)) {
       const now = step ? step.entries : entries;
       const ownShade = (k) => !!now[k] && isLit(now[k].params ?? {}) && hasOwnShade(now[k].generator.meta, now[k].params);
-      layers = applyAdvShade(layers, globals, drawBounds, runSeed, { drawn, ownShade, sampler: shadeImage ? imageSampler : null });
+      layers = applyAdvShade(layers, globals, drawBounds, runSeed, { drawn, ownShade, sampler: shadeImage ? toneSampler : null });
       noShade = layers.length > 0 && globals.advLayer !== 'same' && !layers.some((l) => l.shade);
     }
     // Streffekter (forstyrrelser, avrunding, noder, doble streker) for alle algoritmer
@@ -819,7 +822,8 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       params: { ...entry.params, layerCount, ...(shadeMore && { shadeMore }) },
       rng: k === 0 ? rng : createRng(hashSeed(seed, 1000 + k)),
       noise,
-      imageSampler: needsImage(entry) ? imageSampler : null,
+      // Bildet krympes med designet. Ellers ville bare midten av det blitt med (Urtica 28. des.)
+      imageSampler: needsImage(entry) ? (recompute ? imageSampler?.within(eb) ?? null : imageSampler) : null,
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
       audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
