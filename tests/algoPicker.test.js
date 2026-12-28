@@ -70,3 +70,31 @@ test('placeOf finner området og gruppen til en algoritme', () => {
   assert.deepEqual([area.name, group], ['Geometriske mønstre', 'Knuter og labyrinter']);
   assert.equal(placeOf(buildAreas(metas), 'finnes-ikke'), null);
 });
+
+test('bilde i verktøymenyen: verktøyene som foreslås finnes, og grunnen er oversatt til alle språk', async () => {
+  const { analyzeImage, rankAlgorithms } = await import('../core/imageAnalysis.js');
+  const { KEYS } = await import('../i18n/keys.js');
+  const W = 240, H = 180;
+  const picture = (fn) => {
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) data.set([...fn(x, y), 255], (y * W + x) * 4);
+    return { id: 'p', width: W, height: H, data };
+  };
+  const pictures = [
+    picture((x, y) => (Math.abs(Math.hypot(x - 120, y - 90) - 60) < 2 ? [20, 20, 20] : [245, 243, 238])), // strektegning
+    picture((x, y) => [x, (x + y) / 2, 255 - y]), // foto med farger
+    picture((x, y) => (Math.hypot(x - 120, y - 90) < 60 ? [15, 15, 15] : [250, 250, 250])), // svart flate
+    picture((x, y) => { const v = 128 + 100 * Math.sin(x / 9) * Math.cos(y / 7); return [v, v, v]; }), // gråtoner
+  ];
+  const known = new Set(metas.map((m) => m.id));
+  for (const p of pictures) {
+    const ranked = rankAlgorithms(analyzeImage(p, {}));
+    assert.ok(ranked.filter((r) => known.has(r.id)).length >= 4, 'minst fire verktøy å velge mellom');
+    for (const r of ranked) assert.ok(KEYS.includes(r.why), `mangler i i18n/keys.js: «${r.why}»`);
+  }
+});
+
+test('bilde i verktøymenyen: opplastingen står øverst i oversikten', () => {
+  const src = fs.readFileSync(new URL('../core/algoPicker.js', import.meta.url), 'utf8');
+  assert.match(src, /function showHome\(\) \{\s*showImage\(\);/);
+});

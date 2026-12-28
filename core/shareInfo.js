@@ -12,8 +12,8 @@ const PLACE_FIELDS = { starMap: ['place', 'lat', 'lon'], tideMachine: ['harbour'
 const DATE_FIELDS = { starMap: ['year', 'month', 'day', 'hour', 'minute'], tideMachine: ['startDate'], seismograph: ['day', 'startTime'] };
 /** Kartet: området, midtpunktet og alle tekstfeltene, også dem som er skjult i panelet. */
 const mapPlace = (d) => ['mapPreset', 'mapLat', 'mapLon'].includes(d.key) || d.type === 'text';
-/** Tekstfelt med tekniske verdier: punkter, regler, toner og fart. De sier ikke noe om hvem som har laget tegningen. */
-export const TECHNICAL_TEXT = ['customAxiom', 'customRules', 'tapEdits', 'threadEdits', 'photoPithPoint', 'photoBarkPoints', 'tones', 'layerSpeeds'];
+/** Tekstfelt med tekniske verdier: punkter, regler, toner, fart og fargekoder. De sier ikke noe om hvem som har laget tegningen. */
+export const TECHNICAL_TEXT = ['customAxiom', 'customRules', 'tapEdits', 'threadEdits', 'photoPithPoint', 'photoBarkPoints', 'tones', 'layerSpeeds', 'keyColors', 'keyNumbers', 'keyPaints'];
 
 export const PRIVATE_KINDS = ['place', 'date', 'text'];
 

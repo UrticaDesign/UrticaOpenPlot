@@ -64,6 +64,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | A tree by species, or a tree photographed against the sky | [[gen:treeCrown]] |
 | A spider web, with or without dew | [[gen:spiderWeb]] |
 | A leaf with all its veins | [[gen:leafVeins]] |
+| A stinging nettle from an old woodcut | [[gen:nettles]] |
 | A fern frond | [[gen:ferns]] |
 | Bark of a tree | [[gen:bark]] |
 | A succulent or cactus | [[gen:succulents]] |
@@ -112,7 +113,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
-- [[↶ Angre]] goes one step back, ↷ goes forward again.
+- [[↶ Angre]] goes one step back, ↷ goes forward again. Undo covers everything you do to the drawing, including the image, cleaning, the eraser, the brush, uploaded files and fonts.
 - [[⟲ Nullstill]] at the top sets everything back to the start with one press: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper, the place on the map and the pen are kept. [[↶ Angre]] brings everything back.
 - [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
@@ -151,6 +152,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:treeCrown]]:** Choose [[Art]], and a tree grows with the crown shape and branches of that species. [[Variant av trærne]] gives a new tree of the same species, and [[Fra virkelighet til fantasi (%)]] gives curls, angles or a twisting trunk. With [[Legg til]] the tree gets leaves, roots or rings in their own layer. Choose [[Leses fra et foto]] under [[Treet kommer fra]] to use your own picture of a tree against a bright sky. With [[Tegn treet som]], branches give one line per branch and an outline for the trunk, which suits trees without leaves. A silhouette gives a closed outline with openings for the light, which suits trees with leaves and cutting machines. Fill the silhouette with [[Fyll i treet]]. [[Detaljnivå]] goes from only the main shape to every twig. Under [[Tegningen viser]] the twigs can keep growing, or the tree can get leaves, roots or rings in their own layers.
 - **[[gen:spiderWeb]]:** Choose [[Art]], and the web is drawn the way that spider builds it. [[Duggdråper]] puts dew on the threads in its own layer, and [[Vind og slitasje]] makes holes. [[Fra virkelighet til fantasi (%)]] turns the web into arcs, a flower, a star or a swirl. With [[Nettet kommer fra]] set to a photo, spokes, capture thread and drops are read from your own picture. Take it straight from the front against a dark background.
 - **[[gen:leafVeins]]:** [[Detaljnivå]] decides whether only the main vein is drawn, or also the side veins, the cross veins and the fine net. Several leaves can lie in rows, scattered, in a wreath or on a twig. With [[Bladet kommer fra]] set to a photo, the veins are read from your own leaf. Hold the leaf against the light when you take the picture. [[Ulikhet mellom de to halvdelene (% av det vanlige for arten)]] controls how symmetrical the leaf is: 0 gives two equal halves. [[Lokale skjevheter (% av det vanlige for arten)]] adds small flaws here and there, and [[Bølger i bladet (%)]] lifts the edge. [[Naturlige ulikheter (%)]] makes each leaf an individual, and [[Gnag og hull (%)]] gives worn leaves. With [[Fra virkelighet til fantasi (%)]] you also choose [[Fantasien går mot]]: curls, spikes, frills or deep lobes. Ginkgo, horse chestnut, monstera and white water lily are included too: the veins of ginkgo fork in two, and monstera gets slits and holes.
+- **[[gen:nettles]]:** Each drawing is traced line by line from an old woodcut or wood engraving, and nothing is computed. Choose [[Brennesle]]: common nettle or small nettle as a whole plant with root (Leonhart Fuchs, 1542), shoots with flowers, male flower, female flower, flower cluster, fruit or stinging hairs seen in a microscope. [[Detaljnivå]] removes small, loose groups of lines, and level 3 needs a thin pen. Place the drawing with [[Størrelse (% av arket)]] and [[Drei tegningen (°)]]. Under [[Hull mellom streker]] you choose whether small breaks from the print stay as they are, are closed where the scan shows ink, or whether the lines are made continuous. The joins are in a layer of their own. A link to each original is under “About the algorithm”.
 - **[[gen:ferns]]:** Ferns divided into pinnae and pinnules, in nine species. [[Hvor utrullet bregna er (%)]] curls the tip like a young fern, and [[Vis undersiden med sporehoper]] draws the spores in their own layer.
 - **[[gen:bark]]:** Choose a tree under [[Slags tre]]. Oak and ash get lengthwise ridges, pine and spruce get plates and scales, plane gets flakes, and birch, cherry and beech get horizontal marks. [[Hvor mye barken har sprukket eller skallet av (%)]] makes the tree older.
 - **[[gen:succulents]]:** Rosettes and ball-shaped cacti are seen straight from above. [[Se planten på skrå (0° = rett ovenfra)]] tilts them. [[Tett i et bed, i ulike størrelser]] fills the whole sheet. [[Blomster (%)]] puts flowers in their own layer.
@@ -207,7 +209,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 
 1. Choose the area [[Foto til tegning]] and an algorithm.
 2. Press the field under [[Bilde]] and choose an image, or drag the image there. The latest image is remembered on your device.
-3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit.
+3. Press [[✨ Foreslå innstillinger ut fra bildet]]. The program reads the image and sets suitable starting values. Below the button it says why, and which other algorithms also fit. If the image is a line drawing, only the lines are drawn, with no hatching over them. If the image is an old, grainy print, the grain is smoothed into tones first. Settings you have locked are not changed.
 4. Fine-tune with the sliders.
 5. Zoom in and look at the lines, and check the plot time at the top.
 6. Download the SVG.
@@ -226,6 +228,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 | Simple subject with dark outlines | [[gen:stringArt]], [[gen:greedyLines]] | Many small details |
 | One distinct subject with clear colours | [[gen:crossStitch]] | Highly detailed photos |
 
+You can also let the program choose for you: press “📷 Upload a picture” at the top of the overview “What do you want to draw?”. The tools that suit the picture best are then shown, with a short reason under each. Choose one and see the picture drawn. The picture stays with you when you go back to the overview and try another.
+
 ### Colour a photo in several layers {#fargelag}
 
 A photo can become a precise line drawing with loose colours underneath, one layer per colour.
@@ -243,6 +247,8 @@ A photo can become a precise line drawing with loose colours underneath, one lay
 | Colour that sits slightly beside the line | [[Forskyv fargen sidelengs (mm)]] |
 
 A sharp photo with an even background gives the best result. Plot light colours first and the line last.
+
+If the picture is a drawing with strokes on paper, it is read as a drawing: [[gen:preciseLines]] follows the middle of each stroke, so there is one line per stroke, and [[gen:colorLayer]] fills only the strokes and the black parts. The paper inside the figure is left open. Under [[Hva linjene følger]] you choose between the middle of the strokes, the outline of the strokes and the edges in a photo.
 
 ### Draw a photo with four printing colours {#trykkfarger}
 
@@ -318,7 +324,7 @@ Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenoppre
 
 [[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. If a light part of the subject is missing, drag [[Behold lyse partier]] to the right. If too much of the background remains, drag it to the left. The image stays on the device.
 
-To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image.
+To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
 ### Bring out or soften an area {#tone}
 
@@ -337,6 +343,8 @@ The algorithm draws the area again in the same style as the rest. Set [[Størrel
 - Choose hatching or cross-hatching under [[Skravering]].
 - [[Mengde skravering]] and [[Tonekontrast]] decide how dark it gets.
 - [[Vinkelvariasjon (°)|short]], [[Håndskjelving (mm)|short]] and [[Bue i strøkene]] make the hatching look more hand-drawn. With the value 0 it is even and mechanical.
+
+Short strokes that belong to a pattern are kept even when they are shorter than [[Min. linjelengde (mm)|short]]. Dots and dust lying alone are removed. Untick [[Behold korte streker nær andre (fjern bare de løse)]] to remove everything shorter than the limit.
 
 ### Charcoal drawing in turns with the plotter {#kulltegning}
 
@@ -362,7 +370,7 @@ The charcoal is only shown on the screen. The file only has the pencil lines. [[
 
 The panel shows whether each layer is one connected line. The result is downloaded as SVG. If you want the whole image as one line with no crossings, use [[gen:tspArt]].
 
-In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density.
+In [[gen:tspArt]], [[Finhet (fin ← → grov; mm mellom linjene i det mørkeste)|short]] sets how close together the line runs. About 1.5 times the width of your pen often works well. [[Kanter og detaljer (tydelige ← → som ellers)|short]] brings out eyes and outlines. With [[✚ Forsterk]] and [[− Demp]] at the top of the settings you paint parts of the drawing stronger or lighter. The rest keeps its density. The image becomes one unbroken line that goes around the white areas. Parts that stand entirely on their own are joined where the white is narrowest. [[Utjevning (kantete ← → myk)|short]] makes the line angular or soft. If you prefer several lines, or want to lift the pen over the white, choose that in [[Antall linjer]].
 
 ## Maps and trips {#kart}
 
@@ -725,6 +733,8 @@ If you would rather not choose everything yourself, press [[✨ Foreslå skygge 
 
 Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
 
+In [[gen:meshModel]], the shading is drawn with real pen strokes, traced from two drawing books from 1900 and 1903. Under [[Strøkene]], choose between thirteen ways of drawing, including [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] and [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] is the fastest on the plotter, and dots take the longest. [[Variant av strøkene]] gives you the same shading with other strokes. Under [[Kombiner med et slag til]], two kinds of strokes can be drawn together: one in the light areas and one in the dark, on top of each other, or on every other face. Length, unevenness, pressure, density and angle are set for each kind. If you want the edges to look hand-drawn too, choose a hand in [[Håndtegnet uttrykk]].
+
 To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
 
 | You want | Choose | Adjust |
@@ -763,6 +773,8 @@ To make the shading look engraved or hand-drawn, choose the kind of line under [
 Light colours are painted first. You can ask for a pause before each layer, so the paint can dry. The pause and the speed are written as codes in the layer name, see [Codes in the layer names](#koder).
 
 **[[gen:paintFromImage]]** divides an image into a few paint colours, one per layer, with strokes that follow the shape. **[[gen:paintByNumber]]** draws outlines and numbers for you to paint, or lets the plotter paint the areas. Both give a colour key with mixing advice.
+
+In [[gen:paintByNumber]] you can choose a colour key from small pictures of the drawing: harmonious colours such as [[Nabofarger]] and [[Motfarger]], [[Jordfarger]], or [[Mine farger]], where you choose for yourself. Tap a colour in the list to change only that number. Under [[Malingene mine]], tick the paints you have, and the mixing advice uses only those. [[Hvorfor passer fargene sammen?]] shows the key on the colour wheel.
 
 ## Prepare and simulate the plot {#klargjor}
 
@@ -998,7 +1010,7 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
 | JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
 | [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. Large images may give fewer steps. |
 | [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
 | Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
 
