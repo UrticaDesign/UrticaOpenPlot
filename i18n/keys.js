@@ -9643,4 +9643,9 @@ export const KEYS = [
   "Helt til venstre går linjen rett fra punkt til punkt. Mot høyre blir krøllene roligere og bølgene lengre, og de minste detaljene forsvinner.",
   "Mot høyre jevnes tonene ut, så små flekker og korn i bildet ikke synes. Omrisset er like skarpt.",
   "Punktene (tilfeldige ← → jevnt fordelt)",
+  "Fjern fra «Sist brukt»",
+  "Tømmer «Sist brukt»",
+  "Fjernet fra listen.",
+  "Listen er tømt.",
+  "Fjern alle",
 ];

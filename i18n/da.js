@@ -9642,4 +9642,9 @@ export const DA = [
   "Helt til venstre går linjen lige fra punkt til punkt. Mod højre bliver krøllerne roligere og bølgerne længere, og de mindste detaljer forsvinder.",
   "Mod højre jævnes tonerne ud, så små pletter og korn i billedet ikke ses. Omridset er lige skarpt.",
   "Punkterne (tilfældige ← → jævnt fordelt)",
+  "Fjern fra „Senest brugt“",
+  "Tømmer „Senest brugt“",
+  "Fjernet fra listen.",
+  "Listen er tømt.",
+  "Fjern alle",
 ];

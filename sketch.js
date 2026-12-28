@@ -94,6 +94,7 @@ import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadC
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
+import { dropRecent, swapGone, useRecent } from './core/recentTools.js';
 import { addStroke, createKeeper, keptOf, packMask, settingsOf, unpackMask, withKept } from './core/undoKeeper.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
 import { activeShape, resetGlobals } from './core/resetAll.js';
@@ -4373,12 +4374,27 @@ function readRecentGens() {
     return [];
   }
 }
-function addRecentGen(id) {
+let recentGone = []; // det som er tatt bort fra listen, så Angre kan hente det tilbake
+function saveRecentGens(list) {
   try {
-    localStorage.setItem(GEN_RECENT_KEY, JSON.stringify([id, ...readRecentGens().filter((x) => x !== id)].slice(0, 6)));
+    localStorage.setItem(GEN_RECENT_KEY, JSON.stringify(list));
   } catch {
     /* ikke lagret */
   }
+}
+function addRecentGen(id) {
+  const [list, gone] = useRecent(readRecentGens(), recentGone, id);
+  recentGone = gone;
+  saveRecentGens(list);
+}
+/** Tar bort én eller flere fra «Sist brukt». Ett steg å angre. */
+function dropRecentGens(ids) {
+  if (history.last !== snapState()) recordNow();
+  const [list, gone] = dropRecent(readRecentGens(), recentGone, ids);
+  recentGone = gone;
+  saveRecentGens(list);
+  recordNow();
+  updateHistoryButtons();
 }
 function toggleGenFav(id) {
   const list = readGenFavs();
@@ -4446,6 +4462,8 @@ function buildGeneratorSelect() {
     current: () => state.generatorId,
     favorites: readGenFavs,
     recent: readRecentGens,
+    dropRecent: dropRecentGens,
+    undo: undoHistory,
     toggleFavorite: toggleGenFav,
     // Et helt filnavn eller en forkortelse fra et filnavn finner algoritmen, uansett språk
     findNamed: modulesInFilename,
@@ -8078,6 +8096,13 @@ const keeper = createKeeper({
       handKept = text;
       storeHandFont();
       updateHandStatus();
+    },
+  },
+  recent: {
+    get: () => [recentGone],
+    put([gone]) {
+      saveRecentGens(swapGone(readRecentGens(), recentGone, gone));
+      recentGone = gone;
     },
   },
   hidden: {

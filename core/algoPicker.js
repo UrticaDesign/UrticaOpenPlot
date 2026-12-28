@@ -221,9 +221,10 @@ export function variantThumb(id, variantId) {
  * Kobler velgeren til <dialog id="algo-dialog">.
  * findNamed(tekst) kan gi id-er som søket peker direkte på, se searchAlgos.
  * current(), favorites() og recent() gir id-er, toggleFavorite(id) endrer en favoritt.
+ * dropRecent(id-er) tar bort fra «Sist brukt», og undo() henter det tilbake.
  * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, choose, chosen = () => '', findNamed = () => new Set() }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, chosen = () => '', findNamed = () => new Set() }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -237,9 +238,11 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   const steps = document.getElementById('algo-steps');
   const path = document.getElementById('algo-path');
   let cameFrom = ''; // søket tegningen ble funnet med, så «Tilbake» går dit
+  let dropped = ''; // beskjeden etter at noe er tatt bort fra «Sist brukt»
+  let restore = null; // henter det tilbake
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
-  function card(meta, showGroup) {
+  function card(meta, showGroup, drop = false) {
     const [name, more] = splitName(tr(meta.name));
     const box = el('div', 'algo-card no-i18n');
     const pick = el('button', 'algo-pick-btn');
@@ -273,6 +276,15 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
       paint();
     });
     box.append(pick, star);
+    if (drop) {
+      const x = el('button', 'algo-star algo-drop', '✕');
+      x.type = 'button';
+      x.dataset.drop = meta.id;
+      x.title = tr('Fjern fra «Sist brukt»');
+      x.setAttribute('aria-label', `${x.title}: ${name}`);
+      x.addEventListener('click', () => forget([meta.id]));
+      box.append(x);
+    }
     return box;
   }
 
@@ -303,11 +315,54 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     return s;
   }
 
-  function section(name, list, showGroup = false, noI18n = '') {
+  function section(name, list, showGroup = false, noI18n = '', drop = false) {
     const s = el('section', 'algo-section');
     const grid = el('div', 'algo-grid');
-    grid.append(...list.map((m) => card(m, showGroup)));
+    grid.append(...list.map((m) => card(m, showGroup, drop)));
     s.append(el('h3', noI18n, name), grid);
+    return s;
+  }
+
+  /** Tar bort fra «Sist brukt», og blir stående der listen er, med Angre rett ved. */
+  function forget(ids) {
+    const top = view.scrollTop;
+    const boxTop = view.parentElement.scrollTop;
+    dropRecent(ids);
+    dropped = ids.length > 1 ? 'Listen er tømt.' : 'Fjernet fra listen.';
+    const stay = () => {
+      render();
+      view.scrollTop = top;
+      view.parentElement.scrollTop = boxTop;
+      (view.querySelector('.recent-undo') || view.querySelector('[data-drop]'))?.focus({ preventScroll: true });
+    };
+    restore = () => {
+      dropped = '';
+      undo();
+      stay();
+    };
+    stay();
+  }
+
+  function recentSection(list) {
+    const s = list.length ? section('Sist brukt', list, false, '', true) : el('section', 'algo-section');
+    if (!list.length) s.append(el('h3', '', 'Sist brukt'));
+    const row = el('div', 'recent-row');
+    if (dropped) {
+      const said = el('span', 'muted', dropped);
+      said.setAttribute('role', 'status');
+      const b = el('button', 'recent-undo', 'Angre');
+      b.type = 'button';
+      b.addEventListener('click', () => restore());
+      row.append(said, b);
+    }
+    if (list.length) {
+      const b = el('button', 'recent-clear', 'Fjern alle');
+      b.type = 'button';
+      b.title = tr('Tømmer «Sist brukt»');
+      b.addEventListener('click', () => forget(list.map((m) => m.id)));
+      row.append(b);
+    }
+    s.querySelector('h3').after(row);
     return s;
   }
 
@@ -354,6 +409,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   function go(n = null, showAll = false) {
     at = n;
     all = showAll;
+    dropped = '';
     cameFrom = '';
     search.value = '';
     render();
@@ -397,7 +453,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     const favs = known(favorites());
     const last = known(recent());
     if (favs.length) view.append(section('★ Favoritter', favs));
-    if (last.length) view.append(section('Sist brukt', last));
+    if (last.length || dropped) view.append(recentSection(last));
   }
 
   function wideButton(text, open, hint = '') {
@@ -508,6 +564,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
       at = atCurrent ? nodeOf(tree, current(), chosen()) : null;
       if (at && !variantCount(at.meta)) at = at.up; // ingen varianter å vise
       all = false;
+      dropped = '';
       cameFrom = '';
       search.value = '';
       render();

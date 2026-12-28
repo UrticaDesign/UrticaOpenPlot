@@ -9642,4 +9642,9 @@ export const EN = [
   "All the way to the left, the line runs straight from point to point. Towards the right, the curls get calmer and the waves longer, and the smallest details disappear.",
   "Towards the right, the tones are evened out, so small spots and grain in the image do not show. The outline stays just as sharp.",
   "The points (random ← → evenly spread)",
+  "Remove from “Recently used”",
+  "Empties “Recently used”",
+  "Removed from the list.",
+  "The list is empty now.",
+  "Remove all",
 ];

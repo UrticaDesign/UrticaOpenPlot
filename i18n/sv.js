@@ -9642,4 +9642,9 @@ export const SV = [
   "Längst till vänster går linjen rakt från punkt till punkt. Åt höger blir krusningarna lugnare och vågorna längre, och de minsta detaljerna försvinner.",
   "Åt höger jämnas tonerna ut, så att små fläckar och korn i bilden inte syns. Konturen är lika skarp.",
   "Punkterna (slumpmässiga ← → jämnt fördelade)",
+  "Ta bort från ”Senast använda”",
+  "Tömmer ”Senast använda”",
+  "Borttagen från listan.",
+  "Listan är tömd.",
+  "Ta bort alla",
 ];
