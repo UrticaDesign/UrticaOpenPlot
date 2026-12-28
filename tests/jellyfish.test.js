@@ -71,7 +71,7 @@ test('hull mellom streker: som i skannet, lukket der skannet viser blekk, eller 
 test('størrelsen følger valget, og oppsett fra den beregnede utgaven får en manet som finnes', () => {
   const span = (layers) => { const xs = layers.flatMap((l) => l.polylines).flat().map((q) => q[0]); return Math.max(...xs) - Math.min(...xs); };
   assert.ok(span(draw({ jellySizePct: 40 })) < 0.5 * span(draw({ jellySizePct: 92 })));
-  const old = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'chrysaora', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
+  const old = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'aurelia', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
   for (const [was, now] of Object.entries(old)) assert.equal(gen.upgradeParams({ species: was, view: 'side', detail: '4' }).species, now);
   assert.equal(gen.upgradeParams({ species: 'moon', view: 'top', detail: '2' }).species, 'aureliaUnder');
   assert.equal(gen.upgradeParams({ species: 'moon', detail: '4' }).detail, '3');

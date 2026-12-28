@@ -1047,7 +1047,6 @@ export const DICE_RECIPES = {
   jellyfish: { sets: [
     { species: of('aurelia', 'aureliaUnder'), detail: '3' },
     { species: 'cyanea', detail: '3' },
-    { species: 'chrysaora', detail: of('2', '3') },
     { species: 'rhizostoma', detail: '3' },
     { species: 'periphylla', detail: '3' },
     { species: 'pleurobrachia', detail: '3' },

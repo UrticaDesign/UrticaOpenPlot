@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '527684fde897';
+const VERSION = '7bc2bddce63c';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -107,7 +107,6 @@ const FILES = ["./",
   "core/jellyfish.js",
   "core/jellyfishPlates/aurelia.js",
   "core/jellyfishPlates/aureliaUnder.js",
-  "core/jellyfishPlates/chrysaora.js",
   "core/jellyfishPlates/cyanea.js",
   "core/jellyfishPlates/periphylla.js",
   "core/jellyfishPlates/pleurobrachia.js",

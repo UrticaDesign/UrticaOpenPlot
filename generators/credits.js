@@ -226,12 +226,9 @@ export const ALGO_CREDITS = {
   jellyfish: [
     ['Ernst Vanhöffen (1858–1918): «XI. Acraspede Medusen», i «Nordisches Plankton», 5. hefte (Kiel og Leipzig: Lipsius & Tischer, 1906). Glassmaneten er sporet strek for strek fra figur 27 og 28, Vanhöffens egne pennetegninger av Aurelia aurita fra Østersjøen. Vanhöffen døde i 1918, så tegningene er fri for opphavsrett. Skannet ligger i Internet Archive.', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n54/mode/1up'],
     ['Samme hefte, figur 15: klokka til rød brennmanet (Cyanea capillata) sett ovenfra, Vanhöffens egen tegning.', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n45/mode/1up'],
-    ['Samme hefte, figur 9: kompassmanet, på tegningen kalt «Chrysaora mediterranea», tegnet etter Ernst Haeckel (1834–1919).', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n40/mode/1up'],
-    ['Om Haeckel: Tegningene hans er forskjønnet og mer symmetriske enn naturen. Haeckel fremmet også ideer om rase og eugenikk. Zoologene i Jena, der han arbeidet, tok avstand fra dem i Jena-erklæringen (2019).', 'https://en.wikipedia.org/wiki/Jena_Declaration'],
     ['Samme hefte, figur 33: lungemanet (Rhizostoma octopus) fra Den engelske kanal, Vanhöffens egen tegning.', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n56/mode/1up'],
     ['Samme hefte, figur 1: kronemanet, på tegningen kalt «Periphylla hyacinthina», Vanhöffens egen tegning.', 'https://archive.org/details/nordisches-plankton_1889-11_5/page/n35/mode/1up'],
     ['Ernst Vanhöffen: «XI. Ctenophoren», i «Nordisches Plankton», 2. hefte (1903), figur 6: et ungt sjøstikkelsbær (Pleurobrachia), tegnet etter Alexander Agassiz (1835–1910).', 'https://archive.org/details/nordisches-plankton_1902_2/page/n4/mode/1up'],
-    ['GBIF: «Chrysaora mediterranea» på tegningen er i dag et synonym for Chrysaora hysoscella.', 'https://www.gbif.org/species/5185425'],
     ['GBIF: «Periphylla hyacinthina» på tegningen er i dag et synonym for Periphylla periphylla.', 'https://www.gbif.org/species/5185412'],
     ['Store norske leksikon: glassmanet, av Lauritz S. Sømme. Brukt til de norske navnene.', 'https://snl.no/glassmanet'],
     ['Store norske leksikon: ribbemaneter, av Aino Hosia og Lauritz S. Sømme. Fakta: sjøstikkelsbær er en ribbemanet og ikke en ekte manet.', 'https://snl.no/ribbemaneter'],

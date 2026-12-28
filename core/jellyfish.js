@@ -5,13 +5,12 @@
 
 import aurelia from './jellyfishPlates/aurelia.js';
 import aureliaUnder from './jellyfishPlates/aureliaUnder.js';
-import chrysaora from './jellyfishPlates/chrysaora.js';
 import cyanea from './jellyfishPlates/cyanea.js';
 import periphylla from './jellyfishPlates/periphylla.js';
 import pleurobrachia from './jellyfishPlates/pleurobrachia.js';
 import rhizostoma from './jellyfishPlates/rhizostoma.js';
 
-export const JELLY = { aurelia, aureliaUnder, cyanea, chrysaora, rhizostoma, periphylla, pleurobrachia };
+export const JELLY = { aurelia, aureliaUnder, cyanea, rhizostoma, periphylla, pleurobrachia };
 export const JELLY_KINDS = Object.keys(JELLY);
 
 // Detaljnivå: hvor lang en gruppe av sammenhengende streker minst må være, i promille av motivets lengste side

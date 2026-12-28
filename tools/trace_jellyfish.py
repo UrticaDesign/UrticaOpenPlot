@@ -27,7 +27,6 @@ PLATES = {
     'aurelia': dict(scan=(ACRASPEDA, 55), crop=(60, 380, 1060, 1000)),
     'aureliaUnder': dict(scan=(ACRASPEDA, 55), crop=(0, 1078, 1140, 2112)),
     'cyanea': dict(scan=(ACRASPEDA, 46), crop=(540, 1380, 1640, 2440), low=26, high=56),
-    'chrysaora': dict(scan=(ACRASPEDA, 41), crop=(100, 1560, 1660, 2862)),
     'rhizostoma': dict(scan=(ACRASPEDA, 57), crop=(0, 950, 1130, 2078), skip=[(1022, 390, 1050, 650)]),
     'periphylla': dict(scan=(ACRASPEDA, 36), crop=(600, 1330, 2180, 2725), low=30, high=56),
     'pleurobrachia': dict(scan=(CTENOPHORA, 5), crop=(1290, 1090, 1860, 1730), up=5, low=30, high=56),

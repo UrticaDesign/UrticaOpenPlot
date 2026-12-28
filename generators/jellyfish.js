@@ -1,5 +1,5 @@
 // generators/jellyfish.js
-// Maneter (dansk: gopler): glassmanet eller vannmann, rød brennmanet, kompassmanet, lungemanet, kronemanet og
+// Maneter (dansk: gopler): glassmanet eller vannmann, rød brennmanet, lungemanet, kronemanet og
 // sjøstikkelsbær. Hver av dem er sporet strek for strek fra en gammel pennetegning som er fri for opphavsrett
 // (Urtica 27. des. 2026: «Skal alltid være trofast mot originalen og ikke stilisert»). Kildene med lenker står i
 // generators/credits.js og vises under «Om algoritmen».
@@ -11,14 +11,13 @@ const LABELS = {
   aurelia: 'Glassmanet eller vannmann (Aurelia aurita), fra siden',
   aureliaUnder: 'Glassmanet eller vannmann (Aurelia aurita), sett nedenfra',
   cyanea: 'Rød brennmanet (Cyanea capillata), klokka sett ovenfra',
-  chrysaora: 'Kompassmanet (Chrysaora hysoscella), på tegningen «Chrysaora mediterranea»',
   rhizostoma: 'Lungemanet (Rhizostoma octopus)',
   periphylla: 'Kronemanet (Periphylla periphylla), på tegningen «Periphylla hyacinthina»',
   pleurobrachia: 'Sjøstikkelsbær (Pleurobrachia pileus), ungt dyr',
 };
 // Oppsett fra den første, beregnede utgaven av verktøyet hadde andre navn på artene
-const OLD_NAMES = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'chrysaora', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
-const COLOR = { aurelia: '#3d3a78', aureliaUnder: '#3d3a78', cyanea: '#8a3a26', chrysaora: '#6e3f22', rhizostoma: '#34467f', periphylla: '#7d2a1d', pleurobrachia: '#2f6f6a' };
+const OLD_NAMES = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'aurelia', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
+const COLOR = { aurelia: '#3d3a78', aureliaUnder: '#3d3a78', cyanea: '#8a3a26', rhizostoma: '#34467f', periphylla: '#7d2a1d', pleurobrachia: '#2f6f6a' };
 
 export const meta = {
   id: 'jellyfish',
@@ -34,7 +33,6 @@ export const meta = {
     { name: 'Vannmann fra siden', params: {} },
     { name: 'Vannmann nedenfra', params: { species: 'aureliaUnder' } },
     { name: 'Rød brennmanet ovenfra', params: { species: 'cyanea' } },
-    { name: 'Kompassmanet', params: { species: 'chrysaora' } },
     { name: 'Lungemanet', params: { species: 'rhizostoma' } },
     { name: 'Kronemanet', params: { species: 'periphylla' } },
     { name: 'Sjøstikkelsbær', params: { species: 'pleurobrachia' } },
