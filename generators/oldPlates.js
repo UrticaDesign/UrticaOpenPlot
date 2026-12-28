@@ -5,7 +5,7 @@
 // core/plates/. Et lite bilde av originalen (assets/plates/) kan vises bak tegningen med «🖼 Vis bildet».
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
-import { groupLengths, lazyPlate, pickJoins, shadeLines } from '../core/tracedPlate.js';
+import { lazyPlate, shadeLines, tracedParams, tracedStrokes } from '../core/tracedPlate.js';
 
 // Urtica 27. des. 21:55 UTC om skyggene: «Nei, de er ikke håndtegnet, de er fortsatt stiliserte». Skyggelaget tilbys
 // ikke før en skygge er god nok ved siden av originalen. Koden og tonen i plansjedataene står, så et nytt forsøk kan prøves.
@@ -53,9 +53,6 @@ const LABELS = {
 };
 // Eldre oppsett fra den første prøven brukte andre navn på motivene
 const OLD_NAMES = { fish: 'megalops' };
-// Detaljnivå: hvor lang en gruppe av sammenhengende streker minst må være, i promille av motivets lengste side
-const SHORTEST = { 1: 150, 2: 25, 3: 0 };
-
 export const meta = {
   id: 'oldPlates',
   name: 'Gamle naturplansjer',
@@ -67,28 +64,18 @@ export const meta = {
   maxLayers: 4,
   plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)
   starts: [
-    { name: 'Gråsteinbit', params: { motif: 'anarhichas', detail: '3' } },
-    { name: 'Rognkjeks', params: { motif: 'cyclopterus', detail: '3' } },
-    { name: 'Breiflabb', params: { motif: 'lophius', detail: '2' } },
-    { name: 'Torsk', params: { motif: 'gadus', detail: '3' } },
-    { name: 'Gjedde', params: { motif: 'esox', detail: '3' } },
-    { name: 'Flygefisk', params: { motif: 'exocoetus', detail: '3' } },
-    { name: 'Lappspove', params: { motif: 'limosa', detail: '3' } },
+    { name: 'Gråsteinbit', params: { motif: 'anarhichas', traceDetail: 0 } },
+    { name: 'Rognkjeks', params: { motif: 'cyclopterus', traceDetail: 0 } },
+    { name: 'Breiflabb', params: { motif: 'lophius', traceDetail: 40 } },
+    { name: 'Torsk', params: { motif: 'gadus', traceDetail: 0 } },
+    { name: 'Gjedde', params: { motif: 'esox', traceDetail: 0 } },
+    { name: 'Flygefisk', params: { motif: 'exocoetus', traceDetail: 0 } },
+    { name: 'Lappspove', params: { motif: 'limosa', traceDetail: 0 } },
   ],
   params: [
     { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'anarhichas', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen». Et håndtegnet preg velges under «Håndtegnet uttrykk» lenger ned i panelet. Det er av fra start, så tegningen følger originalen.' },
-    {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
-      labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra plansjen' }, default: '2', noRandom: true,
-      help: 'Strekene møtes ende mot ende eller ende mot strek, slik som i originalen. Nivået tar bort små, løse grupper av streker, aldri en strek som andre henger i. Nivå 3 trenger en tynn penn og et stort ark.',
-    },
+    ...tracedParams({ onPick: { faithful: { plateStrokes: true }, sketch: { plateStrokes: true }, outline: { plateStrokes: true } } }),
     { key: 'plateSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
-    {
-      key: 'plateJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near', 'whole'], default: 'ink',
-      labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Lukk også der en ende peker mot en strek like ved', whole: 'Sammenhengende linjer: helt omriss og hele ringer' },
-      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan sammenlignes med originalen bak.',
-    },
-    { key: 'plateJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 8, step: 0.1, default: 1, showIf: (p) => p.plateJoin === 'near' || p.plateJoin === 'whole' },
     { key: 'plateShade', label: 'Svake skygger fra originalen', type: 'checkbox', default: true, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone, help: 'Den myke tonen i originalen tegnes som fin skravering i sitt eget lag: tettere der originalen er mørkere. Selve strekene endres ikke.' },
     { key: 'plateShadeMm', label: 'Avstand mellom skyggestrekene (mm, tett ← → glissent)', type: 'range', min: 0.3, max: 2.5, step: 0.1, default: 1, showIf: (p) => SHADOWS_OFFERED && !!DATA[p.motif]?.tone && p.plateShade !== false },
     { key: 'plateOutline', label: 'Omriss rundt hele motivet', type: 'checkbox', default: true, showIf: (p) => DATA[p.motif]?.outline.length > 0, help: 'Omrisset følger kanten av det fargelagte motivet på plansjen. Det ligger i sitt eget lag.' },
@@ -97,7 +84,19 @@ export const meta = {
 };
 
 /** Oppsett fra den første prøven får motivet som svarer til det gamle navnet. */
-export const upgradeParams = (p) => (OLD_NAMES[p.motif] ? { ...p, motif: OLD_NAMES[p.motif] } : p);
+const OLD_DETAIL = { 1: 100, 2: 40, 3: 0 };
+const OLD_JOIN = { scan: 0, ink: 20, whole: 80 };
+/** Oppsett fra før de felles glidebryterne: detaljnivå og valget for hull blir til «Detaljer» og «Sammenheng». */
+export function upgradeParams(p) {
+  let q = OLD_NAMES[p.motif] ? { ...p, motif: OLD_NAMES[p.motif] } : p;
+  if ('detail' in q || 'plateJoin' in q) {
+    const { detail, plateJoin, plateJoinMm, ...rest } = q;
+    q = rest;
+    if (detail != null) q.traceDetail = OLD_DETAIL[detail] ?? 40;
+    if (plateJoin != null) q.traceJoin = plateJoin === 'near' ? Math.round(20 + Math.min(1.5, plateJoinMm ?? 1) / 1.5 * 80) : OLD_JOIN[plateJoin] ?? 20;
+  }
+  return q;
+}
 
 export function generate({ boundsMm: b, params: p }) {
   const motif = DATA[p.motif] ? p.motif : OLD_NAMES[p.motif] || 'megalops';
@@ -110,31 +109,12 @@ export function generate({ boundsMm: b, params: p }) {
     for (let i = 0; i < pl.length; i++) pl[i] = [x0 + s[2 * i] * k, y0 + s[2 * i + 1] * k];
     return pl;
   };
-  const least = ((SHORTEST[p.detail] ?? SHORTEST[2]) / 1000) * Math.max(d.w, d.h);
-  // Strekene møtes ende mot ende eller ende mot strek (Urtica 27. des.). Derfor velges hele grupper av streker som
-  // henger sammen: ingen ende blir hengende løst fordi streken den møtte, er tatt bort.
-  const strokes = d.lines;
-  const len = groupLengths(motif, d);
+  // Strekene velges og bindes sammen av de felles glidebryterne for sporede tegninger (core/tracedPlate.js)
   const hasOutline = p.plateOutline !== false && d.outline.length > 0;
-  const kept = strokes.map((_, i) => len[i] >= least && !(hasOutline && p.plateStrokes === false));
-  const mode = ['scan', 'ink', 'near', 'whole'].includes(p.plateJoin) ? p.plateJoin : 'ink';
-  // «Sammenhengende linjer» (Urtica 27. des. 22:11): det ytre omrisset tegnes som én lukket strek fra kanten av motivet
-  // i skannet og erstatter bitene som ligger langs kanten. Ringer som nesten er lukket, lukkes.
-  const whole = mode === 'whole' && d.contour;
-  const edge = new Set(whole ? d.edge : []), rings = new Set(mode === 'whole' && d.rings ? d.rings : []);
-  const lines = strokes.map((s, i) => (kept[i] && !edge.has(i) ? place(rings.has(i) ? [...s, s[0], s[1]] : s) : null)).filter(Boolean);
-  if (whole && !(hasOutline && p.plateStrokes === false)) lines.unshift(place(d.contour));
-  // Den tykke, mørke siden av hver pore i et gitterskall, sporet som egen strek innenfor ringen
-  if (d.rims && least <= 0.025 * Math.max(d.w, d.h)) lines.push(...d.rims.map(place));
-  // Forbindelsene over hull (Urtica 27. des.): der skannet viser blekk, og etter valg der en løs ende peker mot en strek
-  const bridge = (j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]];
-  const joins = pickJoins(d, mode === 'whole' ? 'near' : mode, kept.map((on, i) => on && !edge.has(i)), (p.plateJoinMm ?? 1) / k).map(bridge);
-  // Skygge som prikker der tonen i skannet er mørk. Hver prikk er en ørliten strek, så pennen setter et punkt.
+  const traced = tracedStrokes(d, p, k);
+  const lines = hasOutline && p.plateStrokes === false ? [] : traced.lines.map(place);
+  const joins = lines.length ? traced.joins.map((j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]]) : [];
   const dots = [];
-  if (p.plateDots === true && d.dots) for (let i = 0; i < d.dots.length; i += 2) {
-    const x = x0 + d.dots[i] * k, y = y0 + d.dots[i + 1] * k;
-    dots.push([[x, y], [x + 0.12, y]]);
-  }
   const shade = SHADOWS_OFFERED && d.tone && p.plateShade !== false ? shadeLines(d, k, x0, y0, p.plateShadeMm ?? 1) : [];
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre): plasseringen følger med
   // når designet flyttes og dreies, så bildet kan vises nøyaktig bak strekene

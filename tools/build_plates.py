@@ -39,9 +39,9 @@ PLATES = {
     'exocoetus': dict(source='bloch-398', scan=('DMarcusElieserBplatBlocB', 154), kind='engraving', crop=(300, 800, 4010, 2250), low=22, high=36, size=13, mask='ink', skip=[(700, 1900, 1340, 2500), (3380, 600, 4100, 900)], fine=True),
     'trigla': dict(source='bloch-350', scan=('DMarcusElieserBplatBlocB', 58), kind='engraving', crop=(270, 770, 4000, 2450), low=22, high=36, size=13, skip=[(680, 2000, 1460, 2480), (3500, 600, 4000, 950)], fine=True),
     'bagre': dict(source='bloch-365', scan=('DMarcusElieserBplatBlocB', 88), kind='engraving', crop=(150, 590, 4140, 2350), low=22, high=36, size=13, skip=[(530, 1810, 1270, 2520), (3480, 590, 4180, 860), (1530, 710, 1940, 1090)], fine=True),
-    'anarhichas': dict(source='bloch-74', scan=('DMarcusElieserBplatBloc', 154), kind='engraving', crop=(130, 820, 4380, 2000), low=22, high=36, size=13, fine=True, skip=[(380, 1870, 1480, 2460)]),
+    'anarhichas': dict(source='bloch-74', scan=('DMarcusElieserBplatBloc', 154), kind='engraving', crop=(130, 820, 4380, 1975), low=22, high=36, size=13, fine=True, skip=[(380, 1810, 1500, 2460)]),
     'cyclopterus': dict(source='bloch-90', scan=('DMarcusElieserBplatBloc', 186), kind='engraving', crop=(860, 670, 4290, 2310), low=22, high=36, size=13, fine=True, skip=[(3640, 560, 4400, 880)]),
-    'lophius': dict(source='bloch-87', scan=('DMarcusElieserBplatBloc', 180), kind='engraving', crop=(320, 390, 4105, 2585), low=22, high=36, size=13, fine=True, skip=[(530, 440, 1800, 1200), (3525, 415, 4310, 760), (1220, 1845, 1752, 2420), (2090, 420, 2430, 500)]),
+    'lophius': dict(source='bloch-87', scan=('DMarcusElieserBplatBloc', 180), kind='engraving', crop=(320, 370, 4105, 2585), low=22, high=36, size=13, fine=True, skip=[(480, 430, 1900, 1205), (2050, 380, 2450, 500), (3525, 415, 4310, 760), (1220, 1845, 1752, 2420), (2090, 420, 2430, 500)]),
     'gadus': dict(source='bloch-64', scan=('DMarcusElieserBplatBloc', 134), kind='engraving', crop=(190, 690, 4480, 2445), low=22, high=36, size=13, fine=True, skip=[(485, 645, 1430, 1085), (2260, 600, 2680, 700), (3735, 645, 4430, 1065)]),
     'clupea': dict(source='bloch-29', scan=('DMarcusElieserBplatBloc', 64), kind='engraving', crop=(505, 935, 3715, 2115), low=22, high=36, size=13, fine=True, skip=[(2625, 1010, 2815, 1090), (3130, 520, 3875, 1030), (3140, 1990, 3380, 2120), (735, 1980, 1080, 2130)]),
     'esox': dict(source='bloch-32', scan=('DMarcusElieserBplatBloc', 70), kind='engraving', crop=(190, 865, 4180, 2115), low=22, high=36, size=13, fine=True, skip=[(3440, 1900, 3850, 2130), (3690, 560, 4160, 960)]),
@@ -405,6 +405,9 @@ def build(pid, cfg, scans, root):
         return build_key(pid, cfg, scans, root)
     rgb = Image.open(os.path.join(scans, cfg['source'] + '.jpg')).convert('RGB').crop(cfg['crop'])
     mask = ink_region(rgb, cfg) if cfg.get('mask') == 'ink' else motif_mask(rgb, cfg['kind'])
+    for x0, y0, x1, y1 in cfg.get('skip', []):  # andre figurer og tekst på plansjen, i skannets bildepunkter
+        cx, cy = cfg['crop'][:2]
+        mask[max(0, y0 - cy):max(0, y1 - cy), max(0, x0 - cx):max(0, x1 - cx)] = False
     edge = outline(mask) if cfg.get('outline', True) else []
     inside = ndi.binary_erosion(mask, iterations=4)
     grown = ndi.binary_dilation(mask, iterations=6) if cfg['kind'] == 'engraving' else inside

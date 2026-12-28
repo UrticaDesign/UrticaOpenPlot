@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
+import { TRACE_PRESETS, tracedParams, tracedStrokes } from '../core/tracedPlate.js';
 import { DATA, generate, meta, PLATE_MOTIFS, plateImage, SHADOWS_OFFERED, upgradeParams } from '../generators/oldPlates.js';
 const megalops = DATA.megalops;
 
@@ -15,7 +16,7 @@ const count = (layers) => layers.reduce((n, l) => n + l.polylines.length, 0);
 
 test('alle motivene gir streker innenfor tegneområdet, og hvert har et bilde av originalen', () => {
   for (const motif of PLATE_MOTIFS) {
-    const layers = run({ motif, detail: '3' });
+    const layers = run({ motif, traceDetail: 0 });
     assert.ok(count(layers) > 40, motif);
     for (const l of layers) for (const pl of l.polylines) for (const [x, y] of pl) {
       assert.ok(x >= b.x - 1e-6 && x <= b.x + b.w + 1e-6 && y >= b.y - 1e-6 && y <= b.y + b.h + 1e-6, motif);
@@ -26,7 +27,7 @@ test('alle motivene gir streker innenfor tegneområdet, og hvert har et bilde av
 });
 
 test('strekene er de sporede, bare skalert: samme antall punkter og samme forhold som i dataene', () => {
-  const layers = run({ motif: 'megalops', detail: '3', plateSizePct: 100 });
+  const layers = run({ motif: 'megalops', traceDetail: 0, plateSizePct: 100 });
   const lines = layers.find((l) => l.layerIndex === 1).polylines;
   assert.equal(lines.length, megalops.lines.length);
   const k = Math.min(b.w / megalops.w, b.h / megalops.h);
@@ -40,7 +41,7 @@ test('strekene er de sporede, bare skalert: samme antall punkter og samme forhol
 
 test('detaljnivået tar bort hele grupper av streker som henger sammen, og flytter ingen', () => {
   const lines = (params) => run(params).find((l) => l.layerIndex === 1).polylines;
-  const all = lines({ detail: '3' }), some = lines({ detail: '2' }), few = lines({ detail: '1' });
+  const all = lines({ traceDetail: 0 }), some = lines({ traceDetail: 40 }), few = lines({ traceDetail: 100 });
   assert.ok(few.length < some.length && some.length < all.length);
   const key = (pl) => pl.map(([x, y]) => x.toFixed(4) + ',' + y.toFixed(4)).join(' ');
   const full = new Set(all.map(key));
@@ -77,13 +78,13 @@ test('løse ender møter en annen strek: de fleste strekene henger sammen med an
 });
 
 test('hull mellom streker: tre valg, og forbindelsene ligger i sitt eget lag uten å endre strekene', () => {
-  const joins = (params) => run({ detail: '3', ...params }).find((l) => l.layerIndex === 2)?.polylines || [];
-  const strokes = (params) => run({ detail: '3', ...params }).find((l) => l.layerIndex === 1).polylines;
-  const scan = joins({ plateJoin: 'scan' }), ink = joins({ plateJoin: 'ink' }), near = joins({ plateJoin: 'near', plateJoinMm: 2 });
+  const joins = (params) => run({ traceDetail: 0, ...params }).find((l) => l.layerIndex === 2)?.polylines || [];
+  const strokes = (params) => run({ traceDetail: 0, ...params }).find((l) => l.layerIndex === 1).polylines;
+  const scan = joins({ traceJoin: 0 }), ink = joins({ traceJoin: 20 }), near = joins({ traceJoin: 60 });
   assert.equal(scan.length, 0);
   assert.ok(ink.length > 0 && near.length > ink.length);
-  assert.ok(joins({ plateJoin: 'near', plateJoinMm: 0.2 }).length <= near.length);
-  assert.deepEqual(strokes({ plateJoin: 'scan' }), strokes({ plateJoin: 'near' }));
+  assert.ok(joins({ traceJoin: 25 }).length <= near.length);
+  assert.deepEqual(strokes({ traceJoin: 0 }), strokes({ traceJoin: 45 }));
   for (const pl of near) assert.equal(pl.length, 2);
 });
 
@@ -94,7 +95,7 @@ test('skyggelaget tilbys ikke før en skygge er god nok (Urtica 27. des. 21:55)'
 });
 
 test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender inntil en strek', () => {
-  const layers = run({ motif: 'limosa', detail: '3' }).map((l) => ({ ...l, stackIndex: 0 }));
+  const layers = run({ motif: 'limosa', traceDetail: 0 }).map((l) => ({ ...l, stackIndex: 0 }));
   const g = { handStyle: 'calm', handAmountPct: 100, handVariant: 1, handLayers: 'all', handParts: 'all', ...handPreset('calm') };
   const out = applyHandDrawn(layers, g, 5, { bounds: b });
   const strokes = out.find((l) => l.layerIndex === 0).polylines;
@@ -112,5 +113,34 @@ test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender innt
 });
 
 test('sammenhengende linjer: motiver uten eget helt omriss får samme streker, bare flere forbindelser', () => {
-  assert.equal(run({ motif: 'megalops', plateJoin: 'whole' })[1].polylines.length, run({ motif: 'megalops' })[1].polylines.length);
+  assert.equal(run({ motif: 'megalops', traceJoin: 45 })[1].polylines.length, run({ motif: 'megalops' })[1].polylines.length);
+});
+
+test('de felles glidebryterne: helt til venstre er alle strekene med uendret, og hver av dem virker jevnt mot høyre', () => {
+  const d = DATA.clupea;
+  const left = tracedStrokes(d, { traceJoin: 0, traceDetail: 0, traceDark: 0 }, 0.07);
+  assert.deepEqual(left.lines, d.lines);
+  assert.equal(left.joins.length, 0);
+  for (const key of ['traceDetail', 'traceDark']) {
+    const counts = [0, 25, 50, 75, 100].map((v) => tracedStrokes(d, { traceJoin: 0, traceDetail: 0, traceDark: 0, [key]: v }, 0.07).lines.length);
+    for (let i = 1; i < counts.length; i++) assert.ok(counts[i] <= counts[i - 1], `${key}: ${counts}`);
+    assert.ok(counts[4] < counts[0], `${key}: ${counts}`);
+  }
+  const joins = [0, 20, 50, 100].map((v) => tracedStrokes(d, { traceJoin: v, traceDetail: 0, traceDark: 0 }, 0.07).joins.length);
+  assert.ok(joins[0] === 0 && joins[1] > 0 && joins[2] >= joins[1], `${joins}`);
+  // Sammenheng tar aldri bort annet enn prikker: nesten alle strekene er med også lengst til høyre
+  const right = tracedStrokes(d, { traceJoin: 100, traceDetail: 0, traceDark: 0 }, 0.07);
+  const length = (ls) => ls.reduce((sum, s) => { for (let i = 2; i < s.length; i += 2) sum += Math.hypot(s[i] - s[i - 2], s[i + 1] - s[i - 1]); return sum; }, 0);
+  assert.ok(length(right.lines) > 0.97 * length(d.lines));
+  // Endene står fast når strekene jevnes, så de fortsatt møtes
+  const i = right.kept.findIndex((on, n) => on && d.lines[n].length > 20), n = right.kept.slice(0, i).filter(Boolean).length;
+  assert.deepEqual(right.lines[n].slice(0, 2), d.lines[i].slice(0, 2));
+});
+
+test('ferdige valg stiller de tre glidebryterne, og gamle oppsett oversettes', () => {
+  const fields = tracedParams();
+  assert.deepEqual(fields.map((f) => f.key), ['tracePreset', 'traceJoin', 'traceDetail', 'traceDark']);
+  for (const [name, values] of Object.entries(TRACE_PRESETS)) for (const key of Object.keys(values)) assert.equal(fields[0].onPick[name][key], values[key]);
+  assert.deepEqual(upgradeParams({ motif: 'gadus', detail: '1', plateJoin: 'scan' }), { motif: 'gadus', traceDetail: 100, traceJoin: 0 });
+  assert.equal(upgradeParams({ motif: 'gadus', plateJoin: 'near', plateJoinMm: 0.75 }).traceJoin, 60);
 });

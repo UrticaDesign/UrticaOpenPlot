@@ -129,3 +129,143 @@ export function lazyPlate(raw) {
   let lines = null;
   return Object.defineProperty({ ...raw }, 'lines', { enumerable: true, get: () => (lines ??= unpackLines(raw.lines)) });
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Felles glidebrytere for alle sporede tegninger (Urtica 28. des.): «Sammenheng», «Detaljer» og «Mørke partier», med
+// ferdige valg. Helt til venstre er alle tre tro mot originalen. Verktøyet legger feltene fra tracedParams() inn i
+// sine egne og kaller tracedStrokes() med motivets data. Dataene har formen
+//   { w, h, lines, groups, joins: [[x, y, x, y, strek, strek]], near: [[x, y, x, y, strek, strek, avstand]] }
+// og kan i tillegg ha `dark`: runder med streker som fyller brede, svarte partier, der dark[0] er kanten rundt dem.
+
+export const TRACE_PRESETS = {
+  faithful: { traceJoin: 20, traceDetail: 0, traceDark: 0 },
+  sketch: { traceJoin: 60, traceDetail: 55, traceDark: 70 },
+  outline: { traceJoin: 80, traceDetail: 100, traceDark: 100 },
+};
+
+/** Feltene som er felles for sporede tegninger. `onPick` kan gi de ferdige valgene flere felt i verktøyet
+ * (for eksempel { outline: { plateStrokes: false } }), `start` andre startverdier. */
+export function tracedParams({ onPick = {}, start = {} } = {}) {
+  const first = { ...TRACE_PRESETS.faithful, ...start };
+  const picks = Object.fromEntries(Object.entries(TRACE_PRESETS).map(([k, v]) => [k, { ...v, ...(k === 'faithful' ? start : {}), ...onPick[k] }]));
+  return [
+    {
+      key: 'tracePreset', label: 'Ferdig valg', type: 'select', options: ['faithful', 'sketch', 'outline'], default: 'faithful', noRandom: true, onPick: picks,
+      labels: { faithful: 'Tro mot originalen', sketch: 'Rask skisse', outline: 'Bare de store linjene' },
+      help: 'Et ferdig valg stiller de tre glidebryterne under. De kan flyttes videre etterpå. «Tro mot originalen» tegner alle strekene slik de står på originalen.',
+    },
+    {
+      key: 'traceJoin', label: 'Sammenheng (som originalen ← → mest sammenhengende)', type: 'range', min: 0, max: 100, step: 1, default: first.traceJoin, noRandom: true,
+      help: 'Helt til venstre tegnes strekene akkurat som de er sporet. Mot høyre lukkes først små hull der to ender peker mot hverandre, så festes løse ender til nærmeste strek, åpne omriss lukkes, små prikker tas bort, og til slutt jevnes skjelvingen i strekene. Deler som står hver for seg i originalen, bindes aldri sammen.',
+    },
+    {
+      key: 'traceDetail', label: 'Detaljer (alle strekene ← → bare de store linjene)', type: 'range', min: 0, max: 100, step: 1, default: first.traceDetail, noRandom: true,
+      help: 'Helt til venstre er alle strekene fra originalen med. Mot høyre tas de minste gruppene av streker bort først, og lengst til høyre også de korteste strekene, så bare linjene som bærer formen, står igjen. Alle strekene trenger en tynn penn og et stort ark.',
+    },
+    {
+      key: 'traceDark', label: 'Mørke partier (som originalen ← → lysere)', type: 'range', min: 0, max: 100, step: 1, default: first.traceDark, noRandom: true,
+      help: 'Der originalen er mørk, ligger strekene tett. Mot høyre tynnes de tetteste partiene ut, så pennen ikke gjør papiret svart. De lange strekene som bærer formen, står igjen.',
+    },
+  ];
+}
+
+const facts = new WeakMap();
+/** Det som regnes én gang per motiv: lengden av hver strek og av gruppen den hører til, og hvor tett strekene ligger rundt den. */
+function strokeFacts(d) {
+  if (facts.has(d)) return facts.get(d);
+  const lines = d.lines, side = Math.max(d.w, d.h);
+  const own = new Float32Array(lines.length);
+  const cell = side / 90, gw = Math.ceil(d.w / cell) + 1, gh = Math.ceil(d.h / cell) + 1;
+  const grid = new Float32Array(gw * gh);
+  lines.forEach((s, i) => {
+    let sum = 0;
+    for (let q = 2; q < s.length; q += 2) {
+      const len = Math.hypot(s[q] - s[q - 2], s[q + 1] - s[q - 1]);
+      sum += len;
+      grid[Math.floor((s[q + 1] + s[q - 1]) / 2 / cell) * gw + Math.floor((s[q] + s[q - 2]) / 2 / cell)] += len;
+    }
+    own[i] = sum;
+  });
+  const total = [];
+  const groups = d.groups || lines.map((_, i) => i);
+  lines.forEach((_, i) => { total[groups[i]] = (total[groups[i]] || 0) + own[i]; });
+  const group = Float32Array.from(lines, (_, i) => total[groups[i]]);
+  // Tettheten måles mot de tetteste rutene i motivet, så 1 betyr «så mørkt som det blir her»
+  const filled = Array.from(grid).filter((v) => v > 0).sort((a, b) => a - b);
+  const top = filled[Math.floor(filled.length * 0.95)] || 1;
+  const dense = Float32Array.from(lines, (s) => {
+    let sum = 0;
+    for (let q = 0; q < s.length; q += 2) sum += grid[Math.floor(s[q + 1] / cell) * gw + Math.floor(s[q] / cell)];
+    return Math.min(1, sum / (s.length / 2) / top);
+  });
+  const f = { own, group, dense, side };
+  facts.set(d, f);
+  return f;
+}
+
+/** Et fast tall mellom 0 og 1 for hver strek, så utvalget i mørke partier er det samme hver gang. */
+const lot = (i) => ((Math.imul(i + 1, 2654435761) >>> 0) % 10007) / 10007;
+
+/** Jevner skjelvingen i en strek. Endene står fast, så streken fortsatt møter det den møtte. */
+function calm(s, amount) {
+  if (s.length < 8) return s;
+  let a = s;
+  for (let pass = 0; pass < 2; pass++) {
+    const b = a.slice();
+    for (let q = 2; q < a.length - 2; q += 2) {
+      b[q] = a[q] + amount * ((a[q - 2] + a[q + 2]) / 2 - a[q]);
+      b[q + 1] = a[q + 1] + amount * ((a[q - 1] + a[q + 3]) / 2 - a[q + 1]);
+    }
+    a = b;
+  }
+  return a;
+}
+
+/** Sant når forbindelsen fortsetter i den retningen strekens ende peker. Slik bindes ikke skraveringsstreker som ligger
+ * side om side, sammen på tvers. */
+function pointsAt(s, j) {
+  const n = s.length;
+  const atStart = Math.hypot(s[0] - j[0], s[1] - j[1]) <= Math.hypot(s[n - 2] - j[0], s[n - 1] - j[1]);
+  const e = atStart ? 0 : n - 2, back = atStart ? Math.min(n - 2, 6) : Math.max(0, n - 8);
+  const ax = s[e] - s[back], ay = s[e + 1] - s[back + 1], bx = j[2] - j[0], by = j[3] - j[1];
+  const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+  return la > 0 && lb > 0 && (ax * bx + ay * by) / (la * lb) >= 0.9;
+}
+
+/** Strekene som skal tegnes med de felles glidebryterne, i motivets bildepunkter.
+ * `p` har traceJoin, traceDetail og traceDark (0–100), `mmPerPx` er målestokken på arket.
+ * Gir { lines, joins, dark, kept }: lines og dark som flate [x, y, x, y, …], joins som [x, y, x, y], og kept[i] som sier
+ * om strek i er med. */
+export function tracedStrokes(d, p = {}, mmPerPx = 0.1) {
+  const { own, group, dense, side } = strokeFacts(d);
+  const at = (key) => Math.max(0, Math.min(100, Number(p[key] ?? TRACE_PRESETS.faithful[key]) || 0)) / 100;
+  const join = at('traceJoin'), detail = at('traceDetail'), dark = at('traceDark');
+  const px = (mm) => mm / Math.max(1e-6, mmPerPx);
+  // Detaljer: hele grupper av streker som henger sammen, de minste først. Sammenheng tar bare bort prikker.
+  const least = Math.max(0.15 * detail * detail * side, join > 0.4 ? Math.min(px(0.9), 0.004 * side) * ((join - 0.4) / 0.6) : 0);
+  // Mørke partier: i de tetteste partiene trekkes en del av de korte strekene ut, flere jo tettere de ligger
+  const thin = (i) => dark > 0 && own[i] < 0.08 * side && lot(i) < 0.85 * dark * Math.max(0, (dense[i] - 0.3) / 0.7);
+  // Lengst til høyre går også de korteste strekene i de store gruppene ut, så bare linjene som bærer formen, står igjen
+  const shortest = detail > 0.3 ? 0.014 * side * ((detail - 0.3) / 0.7) ** 2 : 0;
+  const kept = d.lines.map((_, i) => group[i] >= least && own[i] >= shortest && !thin(i));
+  const closePx = join > 0.5 ? px(3 * ((join - 0.5) / 0.5)) : 0;
+  const smooth = join > 0.7 ? (join - 0.7) / 0.3 : 0;
+  const lines = [];
+  d.lines.forEach((s, i) => {
+    if (!kept[i]) return;
+    let line = s;
+    const n = s.length, gap = Math.hypot(s[0] - s[n - 2], s[1] - s[n - 1]);
+    // Åpne omriss lukkes: en lang strek som nesten biter seg selv i halen
+    if (closePx && gap > 0 && gap <= closePx && own[i] > 6 * gap) line = [...s, s[0], s[1]];
+    lines.push(smooth ? calm(line, 0.8 * smooth) : line);
+  });
+  const both = (j) => kept[j[4]] && kept[j[5]];
+  const joins = join >= 0.1 ? (d.joins || []).filter(both).map((j) => j.slice(0, 4)) : [];
+  if (join > 0.2) {
+    const reach = px(1.5 * ((join - 0.2) / 0.8));
+    for (const j of d.near || []) if (both(j) && j[6] <= reach && pointsAt(d.lines[j[4]], j)) joins.push(j.slice(0, 4));
+  }
+  const rounds = d.dark || [];
+  const shown = rounds.length ? Math.max(1, Math.ceil((1 - dark) * rounds.length)) : 0;
+  return { lines, joins, dark: rounds.slice(0, shown).flat(), kept };
+}
