@@ -2,6 +2,7 @@
 // Hele kjeden fra generator til plotteklare lag: generer -> klipp -> optimaliser -> statistikk.
 // DOM-fri, slik at den samme koden kan kjøres i core/worker.js senere.
 
+import { needsAudio } from './audioSampler.js';
 import { append } from './polyline.js';
 import { createRng, hashSeed } from './prng.js';
 import { distanceGrid } from './fillEngine.js';
@@ -843,7 +844,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       imageSampler: photo,
       progress: (f) => progress((k + Math.max(0, Math.min(1, f))) / entries.length),
       mapData: entry.generator.meta.usesMap ? mapCtx : null,
-      audioData: entry.generator.meta.usesAudio ? inputs.audioData ?? null : null,
+      audioData: needsAudio(entry.generator.meta, entry.params) ? inputs.audioData ?? null : null,
       seismicData: entry.generator.meta.usesSeismic ? inputs.seismicData ?? null : null,
       modelData: entry.generator.meta.usesModel ? inputs.modelData ?? null : null,
       vectorData: entry.generator.meta.usesVector ? inputs.vectorData ?? null : null,
@@ -926,6 +927,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (layer.pauseBefore) target.pauseBefore = true;
       if (layer.threads) target.threads = layer.threads;
       if (layer.patches) target.patches = layer.patches;
+      if (layer.soundRead) target.soundRead = layer.soundRead; // «Morsekode»: hva som ble lest av lyden
       if (layer.photo) target.photo = layer.photo; // «Årringer fra foto»: avlesningen, bare til skjermen
       if (layer.blot) target.blot = layer.blot; // «Blekk-klatt»: omrisset, så klatten kan bli form for andre mønstre
       if (layer.droppedPatches) target.droppedPatches = layer.droppedPatches;
