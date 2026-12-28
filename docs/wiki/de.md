@@ -10,6 +10,24 @@ UrticaOpenPlot ist ein kostenloses Programm im Browser, das Zeichnungen für Sti
 
 [Die Anleitung als PDF](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/anleitung-de.pdf) · [So installierst du es](#installer)
 
+## Was das Programm macht
+
+Ein Stiftplotter ist eine Maschine, die mit einem echten Stift auf Papier zeichnet. Sie braucht eine Datei, die ihr sagt, wohin der Stift fahren soll, und genau diese Datei erstellt UrticaOpenPlot. Ein gewöhnliches Bild besteht aus kleinen farbigen Punkten, aber ein Plotter kann nur Striche zeichnen. Deshalb ist im Programm alles aus Linien aufgebaut, auch Schatten und gefüllte Flächen.
+
+Das kannst du zum Beispiel machen:
+
+- **Muster:** geometrische Muster, mathematische Kurven, keltische Knoten, optische Effekte und die Spuren von Zeichenmaschinen.
+- **Natur und Kultur:** Blätter, Farne, Muscheln, Tiermuster, Felsritzungen und alte Handwerksmuster.
+- **Zeichnungen aus eigenen Bildern:** Aus einem Foto werden Umrisse, Schraffuren, Punkte oder eine einzige lange Linie. Das Programm schlägt Einstellungen vor, die zum Bild passen.
+- **Karten und Sternenhimmel:** Karten aus echten Kartendaten, Touren, die du gemacht hast, und die Sterne, wie sie an einem bestimmten Ort zu einer bestimmten Zeit standen.
+- **Text und Ton:** Briefe, Karten, Plakate und Kalender, und Ton als Linien gezeichnet.
+
+Du wählst, was du zeichnen möchtest, und siehst die Zeichnung auf dem Blatt, während du sie änderst. Papier, Ränder, Stifte und Farben werden in Millimetern und Ebenen eingestellt, damit die Datei zu deinem Blatt und deinen Stiften passt. Vor dem Plotten kannst du die Zeichnung simulieren und sehen, wie lange sie ungefähr dauert. Das Programm ordnet auch die Striche, damit der Stift seltener abgehoben wird und einen kürzeren Weg fährt.
+
+Wenn du zufrieden bist, lädst du die Zeichnung als SVG, PDF oder PNG herunter. Die SVG-Datei wird in Inkscape geöffnet und von dort an den Plotter geschickt. Es gibt auch Dateien unter anderem für Schneideplotter, Lasercutter und Stickmaschinen, aber dieser Teil ist experimentell.
+
+Du brauchst kein Konto. Deine Bilder bleiben im Browser, und das Programm lässt sich installieren und ohne Internet verwenden. Du brauchst auch keinen Plotter, um es auszuprobieren.
+
 ## Finde, was du brauchst
 
 | Du möchtest | Lies |
