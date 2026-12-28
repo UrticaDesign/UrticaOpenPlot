@@ -9,7 +9,9 @@
 
 import { sampleGrid, detectEdgeLines } from '../core/edgeTrace.js';
 import { chaikin, simplify, resample, length, isClosed, endTangent } from '../core/polyline.js';
-import { crossHatch, contourFlowStrokes, scribbleStrokes, greedyLongLines, hatchRegion, handStroke } from '../core/hatching.js';
+import { crossHatch, scribbleStrokes, greedyLongLines, hatchRegion, handStroke } from '../core/hatching.js';
+import { formField } from '../core/formField.js';
+import { formHatching } from '../core/formHatching.js';
 
 const PRESETS = {
   'portrait-pencil': {
@@ -195,14 +197,16 @@ function shadingPass(boundsMm, p, rng, noise, img, progress) {
     minDarkness: 1 / Math.max(2, p.toneLevels),
   };
   let strokes = [];
-  const gradient = (x, y) => img.sampleGradient(x, y);
+  // Strøk side om side langs formene
+  const along = (crossDark) =>
+    formHatching(boundsMm, formField(boundsMm, dark, { smoothMm: 1.8 }), { ...o, crossDark, crossFrom: 0.6, crossAngleDeg: p.secondaryAngleOffsetDeg, outline: false }, rng, noise, progress);
   switch (p.shadingStyle) {
     case 'cross-hatch':
       strokes = crossHatch(boundsMm, dark, o, rng, noise);
       break;
     case 'scribble': {
       const ink = img.createInkBuffer(0.5, dark);
-      strokes = scribbleStrokes(boundsMm, ink, o, rng, noise, progress);
+      strokes = scribbleStrokes(boundsMm, ink, o, rng, noise, progress, dark);
       break;
     }
     case 'greedy-long-line': {
@@ -211,7 +215,7 @@ function shadingPass(boundsMm, p, rng, noise, img, progress) {
       break;
     }
     case 'mixed': {
-      strokes = contourFlowStrokes(boundsMm, dark, gradient, o, rng, noise, progress);
+      strokes = along(false);
       // Kryss-skravering bare i de mørkeste tonene
       const levels = Math.max(2, Math.round(p.toneLevels));
       const t = (levels - 1) / levels;
@@ -222,7 +226,7 @@ function shadingPass(boundsMm, p, rng, noise, img, progress) {
     }
     case 'contour-flow':
     default:
-      strokes = contourFlowStrokes(boundsMm, dark, gradient, o, rng, noise, progress);
+      strokes = along(true);
   }
 
   // Ekstra lag i de mørkeste partiene (dypere sorttoner)
