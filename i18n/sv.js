@@ -9726,5 +9726,7 @@ export const SV = [
 "Passar din bild bäst",
 "Välj ett verktyg och se din bild ritad. Bilden följer med när du går tillbaka hit och provar ett annat.",
 "kontur av ytorna och en linje i tunna streck",
+  "Behåll ljusa partier",
+  "Hur mycket av de ljusa partierna i motivet som blir kvar. Dra åt höger om något av motivet är borta, och åt vänster om för mycket av bakgrunden är kvar.",
 "Ta med små prickar i ljusa ytor",
 ];

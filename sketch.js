@@ -9865,7 +9865,7 @@ function resetEraser() {
   eraser.canvas = document.createElement('canvas');
   eraser.canvas.width = currentImage.width;
   eraser.canvas.height = currentImage.height;
-  eraser.last = { mask: packMask(eraser.mask.data), cut: null, prev: null };
+  eraser.last = { mask: packMask(eraser.mask.data), cut: null, keep: cut.keep, prev: null };
   eraser.version++;
   eraser.cache = null;
   updateEraserButtons();
@@ -10100,7 +10100,7 @@ function lineEraseClear() {
  * «✂ Fjern bakgrunn» (Urtica 27. des.): motivet finnes av seg selv, og alt rundt viskes bort med viskelærets maske.
  * cut.added er pikslene knappen selv visket bort, så et nytt trykk gir akkurat dem tilbake.
  */
-const cut = { added: null };
+const cut = { added: null, keep: 0.5 }; // keep: «Behold lyse partier», 0–1
 function cutBackgroundOn() {
   if (!cut.added || !eraser.mask || cut.added.length !== eraser.mask.data.length) return false;
   const m = eraser.mask.data;
@@ -10108,18 +10108,49 @@ function cutBackgroundOn() {
   cut.added = null; // angret eller nullstilt
   return false;
 }
+function backgroundToCut() {
+  const found = findBackground(currentImage, cut.keep);
+  if (found.ok) return found.data;
+  flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
+  return null;
+}
+function showCutKeep(value = cut.keep) {
+  const el = document.getElementById('cut-keep');
+  const percent = Math.round(value * 100);
+  el.value = percent;
+  el.style.setProperty('--fill', `${percent}%`);
+  document.getElementById('cut-keep-out').textContent = `${percent} %`;
+}
+/** «Behold lyse partier»: bare det som blir annerledes, endres, så det som er rettet for hånd, står. */
+function changeCutKeep(keep) {
+  cut.keep = keep;
+  if (!currentImage || !eraser.mask || !cutBackgroundOn()) return;
+  const next = backgroundToCut();
+  if (!next) return;
+  const m = eraser.mask.data;
+  const was = cut.added;
+  const added = was.slice();
+  for (let i = 0; i < m.length; i++) {
+    if (was[i] && !next[i]) m[i] = added[i] = 0;
+    else if (!was[i] && next[i] && !m[i]) m[i] = added[i] = 1;
+  }
+  cut.added = added;
+  recount(eraser.mask);
+  rebuildEraserCanvas();
+  eraser.version++;
+  keepEraserStroke();
+  requestRedraw();
+  scheduleRecompute();
+  saveState();
+}
 function toggleCutBackground() {
   if (!currentImage || !eraser.mask) return;
   const m = eraser.mask.data;
   const wasOn = cutBackgroundOn();
   let added = null;
   if (!wasOn) {
-    const found = findBackground(currentImage);
-    if (!found.ok) {
-      flashStage(found.reason === 'busy' ? 'Bakgrunnen er for urolig til å fjernes automatisk. Bruk «Viskelær» i stedet.' : 'Fant ikke noe motiv mot en jevn bakgrunn. Bruk «Viskelær» i stedet.');
-      return;
-    }
-    added = found.data;
+    added = backgroundToCut();
+    if (!added) return;
     for (let i = 0; i < m.length; i++) if (m[i]) added[i] = 0;
   }
   if (wasOn) {
@@ -10141,13 +10172,15 @@ function toggleCutBackground() {
 
 /** Masken er endret: tas vare på, så den kan angres både her og øverst. */
 function keepEraserStroke() {
-  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added });
+  eraser.last = addStroke(eraser.last, { mask: packMask(eraser.mask.data), cut: cut.added, keep: cut.keep });
   updateEraserButtons();
   updateHistoryButtons();
 }
 function showEraserStroke(stroke) {
   eraser.last = stroke;
   cut.added = stroke.cut;
+  cut.keep = stroke.keep;
+  showCutKeep();
   unpackMask(stroke.mask, eraser.mask.data);
   recount(eraser.mask);
   rebuildEraserCanvas();
@@ -10210,6 +10243,7 @@ function updateEraserButtons() {
     const on = cutBackgroundOn();
     cutBtn.setAttribute('aria-pressed', String(on));
     cutBtn.classList.toggle('on', on);
+    document.getElementById('stage-tools').classList.toggle('has-cut', on);
   }
   const u = document.getElementById('btn-erase-undo');
   const c = document.getElementById('btn-erase-clear');
@@ -11273,6 +11307,10 @@ function bindStageTools() {
   }
   document.getElementById('btn-show-image')?.addEventListener('click', toggleImageShown);
   document.getElementById('btn-cut-background')?.addEventListener('click', toggleCutBackground);
+  const keep = document.getElementById('cut-keep');
+  showCutKeep();
+  keep.addEventListener('input', () => showCutKeep(keep.value / 100));
+  keep.addEventListener('change', () => changeCutKeep(keep.value / 100));
   // Når designet er ferdig (Urtica 27. des.): én lang linje av alt som berører hverandre, og én farge
   document.getElementById('btn-one-line')?.addEventListener('click', () => {
     const on = oneLineOn(state.globals);

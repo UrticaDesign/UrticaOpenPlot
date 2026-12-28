@@ -9726,5 +9726,7 @@ export const DE = [
 "Passt am besten zu deinem Bild",
 "Wähle ein Werkzeug und sieh dein Bild gezeichnet. Das Bild bleibt dabei, wenn du hierher zurückkommst und ein anderes ausprobierst.",
 "Umriss der Flächen und eine Linie in dünnen Strichen",
+  "Helle Bereiche behalten",
+  "Wie viel von den hellen Bereichen des Motivs stehen bleibt. Ziehe nach rechts, wenn etwas vom Motiv fehlt, und nach links, wenn zu viel Hintergrund übrig ist.",
 "Kleine Punkte in hellen Flächen mitnehmen",
 ];

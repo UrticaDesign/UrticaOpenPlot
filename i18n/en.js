@@ -9726,5 +9726,7 @@ export const EN = [
 "Suits your picture best",
 "Choose a tool and see your picture drawn. The picture stays with you when you come back here and try another.",
 "outline of the solid areas and one line in thin strokes",
+  "Keep light areas",
+  "How much of the light areas in the subject is kept. Drag right if part of the subject is missing, and left if too much of the background remains.",
 "Include small dots in light areas",
 ];

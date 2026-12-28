@@ -540,6 +540,9 @@
           <button type="button" data-tool="tone-erase" class="tone-btn" title="Mal over for å ta bort forsterking og demping">○ Fjern maling</button>
           <button id="btn-erase-done" type="button" class="done" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
         </div>
+        <div class="tool-row cut-tools">
+          <label title="Hvor mye av de lyse partiene i motivet som blir stående. Dra mot høyre hvis noe av motivet er borte, og mot venstre hvis for mye av bakgrunnen er igjen.">Behold lyse partier <input id="cut-keep" type="range" min="0" max="100" step="10" value="50" /> <output id="cut-keep-out">50 %</output></label>
+        </div>
         <div class="tool-row line-tools">
           <button type="button" data-tool="view" class="on line-view" title="Dra for å flytte visningen, knip for å zoome">✋ Visning</button>
           <button type="button" data-tool="erase-lines" title="Mal over linjer som skal bort (virker i alle algoritmer)">Visk linjer</button>

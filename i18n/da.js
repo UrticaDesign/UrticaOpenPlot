@@ -9726,5 +9726,7 @@ export const DA = [
 "Passer bedst til dit billede",
 "Vælg et værktøj og se dit billede tegnet. Billedet følger med, når du går tilbage hertil og prøver et andet.",
 "omrids af fladerne og én linje i tynde streger",
+  "Behold lyse partier",
+  "Hvor meget af de lyse partier i motivet der bliver stående. Træk mod højre, hvis noget af motivet er væk, og mod venstre, hvis der er for meget baggrund tilbage.",
 "Tag små prikker med i lyse flader",
 ];

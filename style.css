@@ -308,6 +308,8 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 #stage-tools #btn-zoom-lock.hint { outline: 3px solid var(--head-blue); outline-offset: 1px; }
 #stage-tools .image-tools { display: none; }
 #stage-tools.has-image .image-tools { display: flex; }
+#stage-tools .cut-tools { display: none; }
+#stage-tools.has-image.has-cut .cut-tools { display: flex; }
 #stage-tools .brush-tools { display: none; }
 #stage-tools .tone-tools { display: none; }
 #stage-tools.has-image[data-tool^='tone-'] .tone-tools { display: flex; }
@@ -1246,6 +1248,7 @@ body.compact:not(.sheet-tools) #stage-tools[data-tool='knot'] .knot-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='threads'] .thread-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='light'] .light-tools,
 body.compact:not(.sheet-tools) #stage-tools:is([data-tool='pith'], [data-tool='bark']) .wood-tools,
+body.compact:not(.sheet-tools) #stage-tools.has-image.has-cut[data-tool='view'] .cut-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-coal[data-tool='view'] .coal-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-fill-layer[data-tool='view'] .fill-layer-tools { display: flex; }
 body.compact #fill-layer-name { flex: 1; max-width: none; }

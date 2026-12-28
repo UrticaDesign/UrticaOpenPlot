@@ -9727,5 +9727,7 @@ export const KEYS = [
 "Passer best til bildet ditt",
 "Velg et verktøy og se bildet ditt tegnet. Bildet blir med når du går tilbake hit og prøver et annet.",
 "omriss av flatene og én linje i tynne streker",
+  "Behold lyse partier",
+  "Hvor mye av de lyse partiene i motivet som blir stående. Dra mot høyre hvis noe av motivet er borte, og mot venstre hvis for mye av bakgrunnen er igjen.",
 "Ta med små prikker i lyse flater",
 ];
