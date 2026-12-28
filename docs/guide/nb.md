@@ -30,7 +30,9 @@ Er du ny, les kapittel 1 og lag den første tegningen. Resten av kapitlene kan l
 | 5 | Tall om plottet | Antall linjer og penneløft, meter strek og beregnet plottetid. |
 | 6 | Nedlasting | SVG, PDF og PNG. [[Mer ▾]] viser alle formatene. |
 
-Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den. Alle innstillingene ligger under hverandre, som på PC. De fem fanene under tegningen er snarveier: [[Velg]], [[Juster]], [[Papir]], [[Form]] og [[Mer]] hopper til hver sin del, og fanen som er merket, viser hvor du er. Verktøyene på arket ligger bak [[🛠 Verktøy]], og [[Lag]] viser lagene når tegningen har flere. Alle filformatene ligger under [[⬇ Last ned]]. Språk, tall om plottet, lagrede oppsett og hjelp står under [[Mer]]. På nettbrett står de samme fanene i panelet ved siden av tegningen.
+Knip med to fingre eller bruk musehjulet for å zoome. Tastene + og − zoomer mot stedet der musepekeren er. Når utsnittet er slik du vil ha det, trykker du [[🔓 Lås zoom]]. Da endres ikke zoomen ved et uhell, men arket kan fortsatt flyttes. Trykk på knappen igjen for å låse opp. [[Hele arket]] viser hele papiret igjen. Dra i skillelinjen mellom panelet og arket for å endre bredden på panelet, og dobbeltklikk på den for å få vanlig bredde tilbake. På mobil står tegningen øverst, og knappen ⇕ endrer høyden på den. Alle innstillingene ligger under hverandre, som på PC. De fem fanene under tegningen er snarveier: [[Velg]], [[Juster]], [[Papir]], [[Form]] og [[Mer]] hopper til hver sin del, og fanen som er merket, viser hvor du er. Verktøyene på arket ligger bak [[🛠 Verktøy]], og [[Lag]] viser lagene når tegningen har flere. Alle filformatene ligger under [[⬇ Last ned]]. Tall om plottet, lagrede oppsett og hjelp står under [[Mer]]. Språket byttes med 🌐 under tegningen. På nettbrett står de samme fanene i panelet ved siden av tegningen.
+
+Språket kan byttes når som helst med 🌐, også inne i vinduene og i menyen der du velger tegning. Tegningen, innstillingene og stedet du er på, blir stående. Det du har skrevet selv, oversettes ikke.
 
 ### Enkel eller alle innstillinger {#niva}
 
@@ -48,7 +50,7 @@ Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstil
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Raden øverst viser de fire lagene [[Område]], [[Gruppe]], [[Tegning]] og [[Variant]], og [[Bytt]] tar deg tilbake til et lag. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, og varianter etter navn. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
@@ -228,6 +230,8 @@ Hvert lag får sitt eget lagnummer i filen og kan plottes med sin egen penn. Med
 | Enkelt motiv med mørke omriss | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
 | Ett tydelig motiv med klare farger | [[gen:crossStitch]] | Detaljrike foto |
 
+Du kan også la programmet velge for deg: trykk «📷 Last opp et bilde» øverst i oversikten «Hva vil du tegne?». Da vises verktøyene som passer bildet best, med en kort grunn under hvert. Velg ett og se bildet tegnet. Bildet blir med når du går tilbake til oversikten og prøver et annet.
+
 ### Fargelegg et foto i flere lag {#fargelag}
 
 Et foto kan bli en presis strektegning med løse farger under, ett lag per farge.
@@ -321,7 +325,7 @@ Under bildene vises et utsnitt i full størrelse, før og etter. Trykk på fotoe
 
 Trykk [[Viskelær]] under tegningen og mal over det som skal bort. [[Gjenopprett]] maler det tilbake. [[⤡ Krymp til det som er igjen]] beskjærer bildet til motivet. Trykk [[✓ Ferdig]] når du er klar. Tegningen regnes ut på nytt fra det viskede bildet.
 
-[[✂ Fjern bakgrunn]] finner motivet av seg selv og visker bort alt rundt det, også ramme og tekst. Det virker best når bakgrunnen er rolig og jevn, som papir, en vegg eller en duk. Trykk en gang til for å få bakgrunnen tilbake, eller rett på resultatet med [[Viskelær]] og [[Gjenopprett]]. Bildet blir værende på enheten.
+[[✂ Fjern bakgrunn]] finner motivet av seg selv og visker bort alt rundt det, også ramme og tekst. Det virker best når bakgrunnen er rolig og jevn, som papir, en vegg eller en duk. Trykk en gang til for å få bakgrunnen tilbake, eller rett på resultatet med [[Viskelær]] og [[Gjenopprett]]. Er noe lyst i motivet blitt borte, dra [[Behold lyse partier]] mot høyre. Er for mye av bakgrunnen igjen, dra mot venstre. Bildet blir værende på enheten.
 
 Vil du fjerne streker i selve tegningen, bruk [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uten bilde. Det du har visket bort, følger motivet når du bytter papirformat, snur arket, eller flytter, skalerer og dreier designet.
 
@@ -733,6 +737,8 @@ Vil du slippe å velge selv, trykker du [[✨ Foreslå skygge til designet]]. Pr
 Naturmønstre som brostein, skjell og skjeletter har egen skyggelegging. Da er det den samme skyggen begge steder: endrer du den ene, følger den andre med.
 
 I [[gen:meshModel]] er skyggen tegnet med ekte pennestrøk, sporet fra to tegnebøker fra 1900 og 1903. Under [[Strøkene]] velger du mellom tretten måter å tegne på, blant annet [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] og [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går raskest på plotteren, og prikker tar lengst tid. Med [[Variant av strøkene]] får du samme skygge med andre strøk. Under [[Kombiner med et slag til]] kan to slag strøk tegnes sammen: ett i det lyse og ett i det mørke, oppå hverandre, eller på annenhver flate. Lengde, ujevnhet, trykk, tetthet og vinkel stilles for hvert slag. Vil du at kantene også skal se håndtegnet ut, velger du en hånd i [[Håndtegnet uttrykk]].
+
+Du kan også tegne din egen 3D-modell. Velg [[Opplastet STL eller OBJ]] under [[Modell]], og trykk [[⬆ Last opp din egen 3D-fil]] rett under.
 
 Vil du at skyggen skal se gravert eller håndtegnet ut, velger du strekmåten under [[Skyggelegging]]. Feltene under [[Strøkene]] skifter etter hva du velger:
 
