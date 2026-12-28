@@ -6,7 +6,7 @@ Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne ka
 
 ## Lav din første tegning {#start}
 
-1. Åbn [urticadesign.github.io/Urtica_OpenPlot](https://urticadesign.github.io/Urtica_OpenPlot/).
+1. Åbn [urticadesign.github.io/UrticaOpenPlot](https://urticadesign.github.io/UrticaOpenPlot/).
 2. Vælg sprog i menuen 🌐 øverst.
 3. Første gang spørger programmet, hvad du vil tegne. Tryk på et område, for eksempel [[Geometriske mønstre]], og derefter på et billede. Senere kommer du dertil med den grønne knap [[Velg hva du vil tegne]]. [[gen:mathCurves]] er en god start.
 4. Tryk på [[🎲 Tilfeldig design]] nogle gange, til du ser noget, du kan lide.
