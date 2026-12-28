@@ -112,7 +112,8 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
-- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor, und [[⟲ Nullstill]] setzt alles auf den Anfang zurück. Auch das Zurücksetzen lässt sich rückgängig machen.
+- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor.
+- [[⟲ Nullstill]] ganz oben setzt alles mit einem Druck auf den Anfang zurück: Form, Rahmen, Symmetrie, Effekte, Ebenen und die Einstellungen der Zeichnung. Die gewählte Zeichnung, das Bild, das Papier, der Ort auf der Karte und der Stift bleiben erhalten. [[↶ Angre]] holt alles zurück.
 - [[⤢ Pass inn i margene]] unter der Zeichnung macht das ganze Design so groß wie möglich, ohne dass am Rand etwas abgeschnitten wird. Ist das Bild vergrößert oder verschoben, wird das ganze Bild wieder an seinen Platz gesetzt. [[↶ Angre]] holt den alten Stand zurück.
 
 ### Der Würfel und der Seed {#seed}
@@ -635,6 +636,8 @@ Unter [[Harmoniske proporsjoner]] kannst du die Zeichnung nach dem Goldenen Schn
 4. Passe Größe, Drehung und Platzierung an.
 
 Du kannst eine eigene Form aus einer SVG-Datei oder einem Bild verwenden. Eine schwarze Form auf weißem Hintergrund funktioniert am besten. [[Mange former på arket]] ergibt ein Raster oder eine Streuung von Formen.
+
+Die Form bleibt, wenn du eine andere Zeichnung wählst. Deshalb steht sie oben bei der Zeichnung, zum Beispiel als „Form: Kreis ✕“. Drücke darauf, um die Form zu entfernen.
 
 ### Es handgezeichnet aussehen lassen {#handtegnet}
 

@@ -9401,4 +9401,9 @@ export const DE = [
   "Breite Zeichnungen bekommen ein Querformat, hohe ein Hochformat. Wählst du die Ausrichtung selbst, wird dies ausgeschaltet. Das Papier dreht sich nicht, wenn du einen Kreis, Symmetrie, mehrere Kopien oder ein Ausstellungslayout verwendest.",
   "Das Papier wurde ins Querformat gedreht, damit die Zeichnung mehr Platz hat.",
   "Das Papier wurde ins Hochformat gedreht, damit die Zeichnung mehr Platz hat.",
+  "Setzt alles auf den Anfang zurück: Form, Rahmen, Symmetrie, Effekte, Ebenen und die Einstellungen der Zeichnung. Die gewählte Zeichnung, das Bild, das Papier und der Stift bleiben erhalten. Lässt sich rückgängig machen.",
+  "Entfernt die Form, damit die ganze Zeichnung zu sehen ist. Rückgängig holt sie zurück.",
+  "Alles steht wieder auf Anfang. Rückgängig holt es zurück.",
+  "Die Form ist entfernt. Rückgängig holt sie zurück.",
+  "Form:",
 ];

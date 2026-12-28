@@ -498,9 +498,12 @@ details.explain > .gen-desc { font-size: 13.5px; line-height: 1.45; }
 .history-actions { display: flex; gap: 6px; margin-left: auto; margin-right: 12px; }
 .history-actions button { padding: 6px 10px; }
 .history-actions button:disabled { opacity: 0.4; }
-.history-actions button.armed { background: #c92a2a; color: #fff; }
 .history-actions + .actions { margin-left: 0; }
-#btn-reset-all { min-width: 7.5em; }
+#btn-reset-all { white-space: nowrap; }
+#btn-reset-all i { font-style: normal; }
+/* En form klipper tegningen: ett trykk tar den bort */
+.shape-chip { flex: none; pointer-events: auto; min-height: 34px; white-space: nowrap; font-weight: 600; background: #fff3d6; border-color: #b07a10; color: #4a3200; }
+.shape-chip[hidden] { display: none; }
 @media (max-width: 1300px) {
   #stat-ms { display: none; }
   .stats { gap: 10px; }
@@ -1121,10 +1124,21 @@ body.stacked.stage-l { --stage-h: 72svh; }
 
 body.compact #topbar { position: relative; z-index: 30; flex-wrap: nowrap; gap: 6px; padding: 5px 8px; }
 body.compact #topbar .brand { flex: 1 1 0; min-width: 0; flex-wrap: wrap; height: 32px; overflow: hidden; align-content: flex-start; line-height: 32px; } /* logoen går ut på en skjult linje når den ikke får plass */
+body.stacked #topbar .brand::before { content: ''; width: 1px; height: 32px; } /* er det ikke plass til hele «Urtica», går det ut på den skjulte linjen */
 body.compact .brand-logo { height: 32px; margin: 0 0 0 10px; }
 body.compact #topbar button { min-height: 38px; padding: 6px 11px; }
 body.compact .history-actions { margin: 0; }
 body.compact #btn-undo, body.compact #btn-redo { font-size: 19px; min-width: 42px; line-height: 1; }
+/* Stående mobil: ordet står lite under tegnet, så knappen får plass og er lett å kjenne igjen */
+body.stacked #btn-reset-all { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 2px 6px; }
+body.stacked #btn-reset-all i { font-size: 17px; line-height: 1; }
+body.stacked #btn-reset-all span { font-size: 10.5px; line-height: 1.1; }
+@media (max-width: 430px) {
+  body.stacked #topbar { gap: 4px; }
+  body.stacked .history-actions, body.stacked .actions { gap: 4px; }
+  body.stacked #topbar .actions > button, body.stacked #topbar .export-more > button { padding-inline: 8px; }
+  body.stacked #topbar .history-actions button { min-width: 38px; padding-inline: 4px; }
+}
 body.compact .actions { width: auto; margin: 0; }
 body.compact .actions > button:not(#btn-share) { display: none; } /* PNG, PDF og SVG står først i menyen */
 body.compact #btn-export-more { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -1137,6 +1151,11 @@ body.stacked #stage { position: sticky; top: 0; z-index: 25; height: var(--stage
 body.compact .panel-resizer { display: none; }
 body.compact .stage-head { position: static; flex: none; max-width: none; padding: 4px 8px; gap: 6px; background: var(--panel); border-bottom: 1px solid var(--line); }
 body.compact .stage-title:not(:empty) { flex: 1; padding: 0 2px; font-size: 12.5px; line-height: 1.2; background: none; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Merket for formen får sin egen linje, så knappene over tegningen beholder plassen sin */
+body.stacked .stage-head { flex-wrap: wrap; }
+body.stacked .shape-chip { order: 1; flex: 0 1 auto; margin-right: auto; }
+body.stacked .stage-head .shape-chip { min-height: 30px; padding: 2px 10px; }
+body.stacked .stage-head:has(.shape-chip:not([hidden]))::after { content: ''; flex-basis: 100%; order: 0; }
 body.compact .check-btn .word { display: none; }
 body.compact .stage-head button { min-height: 34px; padding: 4px 9px; font-size: 13px; pointer-events: auto; }
 body.stacked .stage-size { display: block; flex: none; }

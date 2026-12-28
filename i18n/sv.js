@@ -9401,4 +9401,9 @@ export const SV = [
   "Breda teckningar får liggande ark, och höga får stående. Väljer du riktningen själv stängs detta av. Papperet vänds inte när du använder en cirkel, symmetri, flera kopior eller en utställningslayout.",
   "Papperet har vänts till liggande, så att teckningen får bättre plats.",
   "Papperet har vänts till stående, så att teckningen får bättre plats.",
+  "Ställer tillbaka allt till början: form, ram, symmetri, effekter, lager och inställningarna för teckningen. Teckningen du har valt, bilden, papperet och pennan behålls. Kan ångras.",
+  "Tar bort formen så att hela teckningen visas. Ångra hämtar tillbaka den.",
+  "Allt är återställt till början. Ångra hämtar tillbaka det.",
+  "Formen är borttagen. Ångra hämtar tillbaka den.",
+  "Form:",
 ];

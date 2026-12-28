@@ -9401,4 +9401,9 @@ export const EN = [
   "Wide drawings get a landscape sheet, and tall ones get a portrait sheet. If you choose the orientation yourself, this is switched off. The paper does not turn when you use a circle, symmetry, several copies or an exhibition layout.",
   "The paper has been turned to landscape to give the drawing more room.",
   "The paper has been turned to portrait to give the drawing more room.",
+  "Sets everything back to the start: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper and the pen are kept. Can be undone.",
+  "Removes the shape so the whole drawing is shown. Undo brings it back.",
+  "Everything is back to the start. Undo brings it back.",
+  "The shape has been removed. Undo brings it back.",
+  "Shape:",
 ];
