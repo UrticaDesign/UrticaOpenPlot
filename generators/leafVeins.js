@@ -2,6 +2,7 @@
 // Blader: tegnet etter art, med nervene som bestemmer formen, eller lest fra et foto av et gjennomlyst blad.
 // Bregnene har sin egen algoritme (generators/ferns.js).
 
+import { withLatin } from '../core/latinNames.js';
 import { leafMeta, leafSheet, isDrawn } from '../core/leafSheet.js';
 import { LEAVES } from '../core/leafVeins.js';
 
@@ -38,7 +39,7 @@ export const meta = leafMeta({
     { name: 'Blad med ornamenter', params: { species: 'lime', detail: '2', fantasy: 100 } },
     { name: 'Eget foto av et blad', params: { source: 'photo' } },
   ],
-  species: { key: 'species', label: 'Art', type: 'select', options: Object.keys(LABELS), labels: LABELS, default: 'birch', onPick: { mixed: { count: { min: 9 } } }, showIf: isDrawn, help: 'Formen på bladet og antall nerver er anslag ut fra beskrivelser, ikke målinger.' },
+  species: { key: 'species', label: 'Art', type: 'select', options: Object.keys(LABELS), labels: withLatin('leafVeins', LABELS), default: 'birch', onPick: { mixed: { count: { min: 9 } } }, showIf: isDrawn, help: 'Formen på bladet og antall nerver er anslag ut fra beskrivelser, ikke målinger.' },
   detail: { 1: 'Nivå 1: omriss og hovednerve', 2: 'Nivå 2: også sidenervene', 3: 'Nivå 3: også tverrnervene', 4: 'Nivå 4: også det fine nettet' },
   own: [
     { key: 'skewPct', label: 'Ulikhet mellom de to halvdelene (% av det vanlige for arten)', type: 'range', min: 0, max: 200, step: 5, default: 100, showIf: isDrawn, help: '0 gir to like halvdeler. Hver art har sin egen skjevhet: alm og lind er skjeve ved stilken, og hos eik sitter flikene annenhver gang.' },

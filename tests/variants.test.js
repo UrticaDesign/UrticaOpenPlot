@@ -21,7 +21,7 @@ test('hver algoritme har tatt stilling til nivå fire, med minst tre valg eller 
 
 test('hver variant har sitt eget bilde', () => {
   const missing = all.filter(({ meta, v }) => !VARIANT_THUMBS[meta.id]?.items.includes(v.id)).map(({ meta, v }) => `${meta.id} ${v.id}`);
-  assert.deepEqual(missing, [], 'kjør tools/build-guide-images.mjs variants only=id');
+  assert.deepEqual(missing, [], 'kjør: node tools/build-guide-images.mjs variants missing');
   for (const id of Object.keys(VARIANT_THUMBS)) assert.ok(fs.existsSync(`assets/variants/${id}.webp`), id);
 });
 

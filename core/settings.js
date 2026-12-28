@@ -9,10 +9,16 @@ import { FRAME_STYLES, FRAME_STYLE_LABELS, REG_STYLES, REG_STYLE_LABELS } from '
 import { DEFAULT_FILENAME_TEMPLATE, FILENAME_PRESETS, FILENAME_PRESET_LABELS } from './svgExporter.js';
 import { SYMMETRY_MODES, SYMMETRY_LABELS } from './symmetry.js';
 import { FILL_PATTERNS, FILL_LABELS, TILE_PATTERNS } from './fillEngine.js';
+import { INWARD } from './gradualCopies.js';
+import { isSashiko } from './sashiko.js';
 import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
 import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
+import { HAND_CURLS, HAND_LABELS, HAND_STYLES, handOn } from './handDrawn.js';
+import { LOOK_LABELS, SHADE_LOOKS, advOn } from './advShade.js';
+import { SHADE_LABELS, SHADE_STYLES } from './light.js';
+import { STROKE_DEFAULTS, isCrafted, usesStroke } from './shadeStyles.js';
 import { PEN_WIDTH_MIN, PEN_WIDTH_MAX } from './penInfo.js';
 import { DISTURBANCES, DISTURBANCE_LABELS, NODE_TYPES, NODE_LABELS } from './strokeEffects.js';
 
@@ -30,6 +36,14 @@ const MARK_COLOR_LABELS = { green: 'Grønn', red: 'Rød', blue: 'Blå', orange: 
 
 const KNOT_SOURCE_HELP = 'Gjelder bare «Keltiske knuter og flettverk». Andre mønstre får ikke fyll med dette valget.';
 const OWN_SOURCE_HELP = 'Mønstre som har sitt eget fyll, for eksempel Truchet, Schotter, Mondrian, Voronoi, Low poly og sirkelpakking. Mønster, avstand og vinkel er de samme innstillingene som i panelet for mønsteret, og resten av valgene her legges oppå. Hvilket lag fyllet får, velges i panelet for mønsteret.';
+
+// Avansert skyggelegging: et bilde har ikke noe lys utenfra, og mønstre med egne flater bestemmer formen på dem selv
+const advLight = (g) => advOn(g) && g.advSource !== 'image';
+const stroke = (key) => (g) => advOn(g) && usesStroke(g.advStyle, key);
+const advFlats = (g) => advLight(g) && !g.advOwn;
+
+/** Er det flere kopier på arket? */
+const manyCopies = (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || (!!g.multiUpLayout && ['random', 'circle', 'cascade', ...INWARD].includes(g.multiUpLayout)) || (!!g.series && g.series !== 'none');
 
 // type 'part' deler en stor seksjon i underdeler som åpnes hver for seg (open: åpen fra start).
 export const GLOBAL_SECTIONS = [
@@ -71,6 +85,67 @@ export const GLOBAL_SECTIONS = [
       { key: 'shapeOutline', label: 'Kant rundt formen', type: 'select', options: ['none', 'single', 'double'], labels: { none: 'Ingen', single: 'Enkel strek', double: 'Dobbel strek' }, default: 'single', showIf: { shapeType: '!none' } },
       { key: 'shapeOutlineGapMm', label: 'Avstand dobbel kant (mm)', type: 'range', min: 0.3, max: 8, step: 0.1, default: 1.2, showIf: { shapeType: '!none', shapeOutline: 'double' } },
       { key: 'shapeOutlineLayer', label: 'Kantens lag', type: 'select', options: ['first', 'own'], labels: { first: 'Samme som lag 1', own: 'Eget lag (egen penn)' }, default: 'first', showIf: { shapeType: '!none', shapeOutline: '!none' } },
+    ],
+  },
+  {
+    title: 'Velg hånd',
+    about: 'Får tegningen til å se ut som den er tegnet for hånd. Velg en av de åtte hendene, og juster så hvor mye den skal merkes.',
+    params: [
+      { key: 'handStyle', label: 'Tegnet med', type: 'select', options: HAND_STYLES, labels: HAND_LABELS, default: 'none', help: 'Virker på alt som tegnes, uansett algoritme: mønster, fyll, skygge, tekst og ramme. Signatur, merker og QR-kode endres ikke.', helpByValue: { calm: 'Som en rolig, øvd hånd: strekene lever litt, og hjørnene møtes nesten.', sketch: 'Strekene går forbi hjørnene, og mange av dem tegnes en gang til.', playful: 'Svingete streker, luft der pennen løftes, og en krøll her og der.', architect: 'Rette, sikre streker som krysser i hjørnene, med tynne hjelpestreker i et eget lag.', quick: 'Fort gjort: små detaljer hoppes over, hjørnene blir runde, og pennen slenger når den løftes.', child: 'Store svinger, skjeve linjer og former som ikke helt går opp.', nervous: 'Tett, fin skjelving og korte strøk.', ink: 'Strekene er bredest på midten, som når splitten i pennen åpner seg. Strøket går fram og tilbake for å bli bredt.' } },
+      { key: 'handAmountPct', label: 'Hvor håndtegnet (%)', type: 'range', min: 10, max: 250, step: 5, default: 100, showIf: handOn },
+      { key: 'handVariant', label: 'Variant av hånden', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: handOn, help: 'Samme hånd og samme tegning, men strekene faller litt annerledes.' },
+      { key: 'handParts', label: 'Hva som tegnes for hånd', type: 'select', options: ['all', 'lines', 'shade'], labels: { all: 'Alt', lines: 'Bare strekene, ikke fyll og skygge', shade: 'Bare fyll og skygge' }, default: 'all', showIf: handOn, help: 'Virker når fyllet eller skyggen ligger i et eget lag.' },
+      { key: 'handFade', label: 'Hvor det er løsest', type: 'select', options: ['all', 'center', 'edges', 'top', 'bottom', 'patches'], labels: { all: 'Likt overalt', center: 'Midt på, og presist mot kantene', edges: 'Mot kantene, og presist midt på', top: 'Øverst', bottom: 'Nederst', patches: 'I flekker' }, default: 'all', showIf: handOn },
+      { key: 'handLayers', advanced: true, label: 'Gjelder for', type: 'select', options: ['all', '1', '2', '3', '4', '5', '6', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6'], labels: { all: 'Alle lag', 1: 'Bare lag 1', 2: 'Bare lag 2', 3: 'Bare lag 3', 4: 'Bare lag 4', 5: 'Bare lag 5', 6: 'Bare lag 6', x1: 'Alle unntatt lag 1', x2: 'Alle unntatt lag 2', x3: 'Alle unntatt lag 3', x4: 'Alle unntatt lag 4', x5: 'Alle unntatt lag 5', x6: 'Alle unntatt lag 6' }, default: 'all', showIf: handOn },
+    ],
+  },
+  {
+    title: 'Hånden: strekens liv',
+    about: 'Bestemmer hvor rolig eller urolig streken er: om den svinger, skjelver, bøyer seg eller blir bredere på midten.',
+    params: [
+      { key: 'handDriftMm', label: 'Sving i hele tegningen (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.4, showIf: handOn },
+      { key: 'handDriftScaleMm', advanced: true, label: 'Lengden på svingene (mm)', type: 'range', min: 5, max: 150, step: 1, default: 32, showIf: handOn },
+      { key: 'handShakeMm', label: 'Skjelving i hvert strøk (mm)', type: 'range', min: 0, max: 3, step: 0.01, default: 0.12, showIf: handOn },
+      { key: 'handShakeScaleMm', advanced: true, label: 'Lengden på skjelvingen (mm)', type: 'range', min: 1, max: 60, step: 0.5, default: 16, showIf: handOn },
+      { key: 'handBowPct', advanced: true, label: 'Bue i rette strøk (%)', type: 'range', min: 0, max: 200, step: 1, default: 0, showIf: handOn },
+      { key: 'handTiltDeg', advanced: true, label: 'Skjeve strøk (°)', type: 'range', min: 0, max: 10, step: 0.1, default: 0, showIf: handOn },
+      { key: 'handLazyMm', advanced: true, label: 'Små detaljer glattes ut (mm)', type: 'range', min: 0, max: 5, step: 0.05, default: 0, showIf: handOn },
+      { key: 'handPressMm', advanced: true, label: 'Trykk: tykkere midt i strøket (mm)', type: 'range', min: 0, max: 4, step: 0.05, default: 0, showIf: handOn, help: 'Strøket tegnes fram og tilbake ved siden av seg selv, så det blir bredere enn pennen.' },
+    ],
+  },
+  {
+    title: 'Hånden: hjørner og ender',
+    about: 'Bestemmer hva hånden gjør der streker møtes og slutter: går forbi hjørnet, runder det av eller lager en liten krok.',
+    params: [
+      { key: 'handCornersMm', label: 'Strekene går forbi hjørnene (mm)', type: 'range', min: 0, max: 15, step: 0.05, default: 0.35, showIf: handOn },
+      { key: 'handCornerRoundMm', advanced: true, label: 'Runde hjørner uten å løfte pennen (mm)', type: 'range', min: 0, max: 20, step: 0.1, default: 0, showIf: handOn, help: 'Over 0 tegnes hjørnene i én bevegelse, og strekene går ikke lenger forbi dem.' },
+      { key: 'handEndsMm', advanced: true, label: 'Ender som bommer (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.2, showIf: handOn },
+      { key: 'handClosePastMm', advanced: true, label: 'Lukkede former går forbi starten (mm)', type: 'range', min: 0, max: 30, step: 0.1, default: 0.5, showIf: handOn },
+      { key: 'handHookMm', advanced: true, label: 'Krok der pennen løftes (mm)', type: 'range', min: 0, max: 8, step: 0.05, default: 0, showIf: handOn },
+    ],
+  },
+  {
+    title: 'Hånden: luft og gjentakelser',
+    about: 'Gir luft der pennen løftes, og lar noen streker bli tegnet flere ganger, slik man gjør når man skisser.',
+    params: [
+      { key: 'handLiftMm', label: 'Løft pennen omtrent hver (mm, 0 = aldri)', type: 'range', min: 0, max: 400, step: 1, default: 0, showIf: handOn },
+      { key: 'handGapMm', advanced: true, label: 'Luften der pennen løftes (mm)', type: 'range', min: 0, max: 15, step: 0.1, default: 1, showIf: (g) => handOn(g) && g.handLiftMm > 0 },
+      { key: 'handSkipPct', advanced: true, label: 'Streker som blir glemt (%)', type: 'range', min: 0, max: 80, step: 1, default: 0, showIf: handOn },
+      { key: 'handAgainPct', label: 'Streker som tegnes en gang til (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: handOn },
+      { key: 'handAgainCount', advanced: true, label: 'Hvor mange ganger til', type: 'range', min: 1, max: 6, step: 1, default: 1, showIf: (g) => handOn(g) && g.handAgainPct > 0 },
+      { key: 'handAgainMm', advanced: true, label: 'Hvor langt fra den første (mm)', type: 'range', min: 0, max: 5, step: 0.05, default: 0.25, showIf: (g) => handOn(g) && g.handAgainPct > 0 },
+    ],
+  },
+  {
+    title: 'Hånden: krøller og påfunn',
+    about: 'Legger til små påfunn: krøller, hjerter eller stjerner i enden av strekene, blekkprikker og tynne hjelpestreker.',
+    params: [
+      { key: 'handCurls', label: 'Antall krøller på tegningen', type: 'range', min: 0, max: 300, step: 1, default: 0, showIf: handOn },
+      { key: 'handCurlStyle', label: 'Slags krøll', type: 'select', options: HAND_CURLS, labels: { spiral: 'Spiral', loop: 'Løkker', wave: 'Bølge', heart: 'Hjerte', star: 'Stjerne', mixed: 'Blandet' }, default: 'spiral', showIf: (g) => handOn(g) && g.handCurls > 0 },
+      { key: 'handCurlMm', label: 'Størrelse på krøllene (mm)', type: 'range', min: 0.5, max: 15, step: 0.1, default: 2.5, showIf: (g) => handOn(g) && g.handCurls > 0 },
+      { key: 'handGuides', label: 'Hjelpestreker gjennom rette sider (eget lag)', type: 'checkbox', default: false, showIf: handOn },
+      { key: 'handGuideMm', advanced: true, label: 'Hvor langt hjelpestrekene går forbi (mm)', type: 'range', min: 1, max: 60, step: 0.5, default: 10, showIf: (g) => handOn(g) && g.handGuides },
+      { key: 'handDotsPct', advanced: true, label: 'Blekkprikk der pennen settes ned (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: handOn },
     ],
   },
   {
@@ -141,16 +216,17 @@ export const GLOBAL_SECTIONS = [
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
       { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
-      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'own'] } },
+      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
       { key: 'fillAngleCount', label: 'Antall retninger', type: 'range', min: 1, max: 4, step: 1, default: 1, showIf: { fillShow: '!design', fillPattern: ['cross', 'parallel', 'wavy', 'zigzag'] } },
       { key: 'fillCrossAngleDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 5, max: 175, step: 1, default: 90, showIf: (g) => g.fillShow !== 'design' && (g.fillPattern === 'cross' || (['parallel', 'wavy', 'zigzag'].includes(g.fillPattern) && g.fillAngleCount > 1)) },
       { key: 'fillAngleMode', label: 'Vinkel per form', type: 'select', options: ['fixed', 'alternate', 'jitter', 'random'], labels: { fixed: 'Lik for alle', alternate: 'Annenhver dreid', jitter: 'Litt variasjon', random: 'Helt tilfeldig' }, default: 'fixed', showIf: (g) => g.fillShow !== 'design' && g.fillPattern !== 'concentric' && !TILE_PATTERNS.includes(g.fillPattern) },
       { key: 'fillAngleStepDeg', label: 'Dreiing / variasjon (°)', type: 'range', min: 1, max: 180, step: 1, default: 90, showIf: { fillShow: '!design', fillAngleMode: ['alternate', 'jitter'] } },
-      { key: 'fillSpacingJitter', label: 'Ujevn avstand', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'dots', 'circles'] } },
+      { key: 'fillSpacingJitter', label: 'Ujevn avstand', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'dots', 'circles', 'loose', 'scribble', 'loops'] } },
       { key: 'fillWaveAmpMm', label: 'Bølgehøyde (mm)', type: 'range', min: 0, max: 10, step: 0.05, default: 0.8, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillWaveLenMm', label: 'Bølgelengde (mm)', type: 'range', min: 0.5, max: 60, step: 0.1, default: 5, showIf: { fillShow: '!design', fillPattern: ['wavy', 'zigzag', 'grain'] } },
       { key: 'fillDotSizeMm', label: 'Prikk- eller sirkelstørrelse (mm)', type: 'range', min: 0.1, max: 10, step: 0.05, default: 0.4, showIf: { fillShow: '!design', fillPattern: ['dots', 'circles', 'stipple'] } },
       { key: 'fillTileMm', label: 'Mønsterstørrelse (mm)', type: 'range', min: 2, max: 40, step: 0.5, default: 6, showIf: { fillShow: '!design', fillPattern: TILE_PATTERNS } },
+      { key: 'fillStitchMm', label: 'Lengde på stingene i sashiko (mm, 0 = hele streker)', type: 'range', min: 0, max: 8, step: 0.1, default: 1.5, showIf: (g) => g.fillShow !== 'design' && isSashiko(g.fillPattern) },
       { key: 'fillContourMax', label: 'Antall konturlinjer innover (0 = helt inn)', type: 'range', min: 0, max: 40, step: 1, default: 0, showIf: { fillShow: '!design', fillPattern: 'concentric' }, help: 'Konturlinjene følger formens kant innover, som i «Mal fra bilde». Med for eksempel 3 blir bare kanten markert med tre linjer, og midten står tom.' },
       { key: 'fillInsetMm', label: 'Luft mot kanten (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 0, showIf: { fillShow: '!design' } },
       { type: 'heading', label: 'Tetthet', showIf: { fillShow: '!design' } },
@@ -161,6 +237,57 @@ export const GLOBAL_SECTIONS = [
     ],
   },
   {
+    title: 'Avansert skyggelegging',
+    about: 'Gir tegningen lys og skygge. Trykk på knappen som foreslår skygge, eller velg hva skyggen skal ligge på, og så et ferdig uttrykk.',
+    params: [
+      { key: 'advSource', label: 'Legg skygge på', type: 'select', options: ['none', 'auto', 'closed', 'faces', 'shape', 'area', 'image'], labels: { none: 'Ingenting (av)', auto: 'Finn det ut av tegningen', closed: 'Lukkede former i tegningen', faces: 'Rommene mellom strekene', shape: 'Formen fra Form-seksjonen', area: 'Hele tegneområdet', image: 'Lys og mørke i et bilde' }, default: 'none', help: 'Virker på alle tegninger. Har algoritmen egen skyggelegging under «Lys og skygge», er det den samme skyggen: endrer du den ene, følger den andre med.' },
+      { key: 'advLook', label: 'Ferdig uttrykk', type: 'select', options: ['own', ...Object.keys(SHADE_LOOKS)], labels: LOOK_LABELS, default: 'own', showIf: advOn, help: 'Setter feltene under for deg. Endre det du vil etterpå.' },
+      { type: 'heading', label: 'Streker', showIf: advOn },
+      { key: 'advStyle', label: 'Skyggelegging', type: 'select', options: SHADE_STYLES.filter((k) => k !== 'none'), labels: SHADE_LABELS, default: 'form', showIf: advOn },
+      { key: 'advSpacingMm', label: 'Tetteste avstand i skyggen (mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 0.7, showIf: advOn },
+      { key: 'advFollowLight', label: 'La strekene følge lyset', type: 'checkbox', default: false, advanced: true, showIf: (g) => advOn(g) && g.advStyle !== 'dots' },
+      { key: 'advAngleDeg', label: 'Retning på strekene (°)', type: 'range', min: -90, max: 90, step: 1, default: 30, showIf: (g) => advOn(g) && g.advStyle !== 'dots' && !g.advFollowLight },
+      { key: 'advCrossCount', label: 'Antall retninger i krysskraveringen', type: 'range', min: 2, max: 4, step: 1, default: 2, showIf: (g) => advOn(g) && g.advStyle === 'cross' },
+      { key: 'advCrossDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 15, max: 90, step: 1, default: 72, advanced: true, showIf: (g) => advOn(g) && ['cross', 'lozenge'].includes(g.advStyle) },
+      { key: 'advSoftPct', label: 'Ujevne ender på strekene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, advanced: true, showIf: (g) => advOn(g) && g.advStyle !== 'dots', help: 'Strekene slutter på litt ulike steder, så overgangen fra skygge til lys blir mykere.' },
+      { key: 'advWobblePct', label: 'Skjelving i strekene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: (g) => advOn(g) && g.advStyle !== 'dots', help: 'Gjelder bare skyggen. Hele tegningen får en hånd under «Håndtegnet uttrykk».' },
+      { type: 'heading', label: 'Strøkene', showIf: (g) => advOn(g) && isCrafted(g.advStyle) },
+      { key: 'advWeightMm', label: 'Bredeste strek (mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: STROKE_DEFAULTS.advWeightMm, showIf: stroke('advWeightMm'), help: 'Streken svulmer der det er mørkt. Den bygges av flere pennestreker tett i tett, etter pennebredden du har valgt.' },
+      { key: 'advTaperPct', label: 'Spisse ender (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advTaperPct, showIf: stroke('advTaperPct') },
+      { key: 'advDotMm', label: 'Størrelse på prikkene i rutene (mm)', type: 'range', min: 0.1, max: 1.5, step: 0.05, default: STROKE_DEFAULTS.advDotMm, showIf: stroke('advDotMm') },
+      { key: 'advWaveMm', label: 'Høyde på bølgene (mm)', type: 'range', min: 0.1, max: 4, step: 0.05, default: STROKE_DEFAULTS.advWaveMm, showIf: stroke('advWaveMm') },
+      { key: 'advWaveLenMm', label: 'Lengde på bølgene (mm)', type: 'range', min: 1, max: 40, step: 0.5, default: STROKE_DEFAULTS.advWaveLenMm, showIf: stroke('advWaveLenMm') },
+      { key: 'advStrokeMm', label: 'Lengde på strøkene (mm)', type: 'range', min: 1, max: 30, step: 0.5, default: STROKE_DEFAULTS.advStrokeMm, showIf: stroke('advStrokeMm') },
+      { key: 'advVaryPct', label: 'Variasjon i lengden (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advVaryPct, showIf: stroke('advVaryPct') },
+      { key: 'advBendPct', label: 'Bue på strøkene (%)', type: 'range', min: -100, max: 100, step: 5, default: STROKE_DEFAULTS.advBendPct, showIf: stroke('advBendPct'), help: '0 gir rette strøk. Negative tall bøyer dem den andre veien.' },
+      { key: 'advTurnDeg', label: 'Spredning i retningen (°)', type: 'range', min: 0, max: 90, step: 1, default: STROKE_DEFAULTS.advTurnDeg, showIf: stroke('advTurnDeg') },
+      { key: 'advOverlapPct', label: 'Hvor mye feltene overlapper (%)', type: 'range', min: 0, max: 100, step: 5, default: STROKE_DEFAULTS.advOverlapPct, showIf: stroke('advOverlapPct') },
+      { type: 'heading', label: 'Lyset', showIf: advLight },
+      { key: 'advLightDeg', label: 'Lyset kommer fra (°)', type: 'range', min: 0, max: 359, step: 1, default: 315, showIf: advLight, help: 'Trykk «☀ Lys» på tegningen for å dra lyskilden dit du vil. 0 er rett ovenfra på arket, 90 er fra høyre, 180 er nedenfra og 270 er fra venstre.' },
+      { key: 'advLightHeightDeg', label: 'Høyde på lyset (°)', type: 'range', min: 5, max: 90, step: 1, default: 40, showIf: advLight, help: 'Lavt lys gir lange, tydelige skygger. 90 er rett mot arket.' },
+      { key: 'advLamp', label: 'Lampe nær arket i stedet for sol', type: 'checkbox', default: false, showIf: advLight, help: 'Lampen henger der sola står på tegningen. Flatene får lys fra hver sin kant, og det blir mørkere langt unna.' },
+      { key: 'advLampMm', label: 'Høyde på lampen over arket (mm)', type: 'range', min: 10, max: 300, step: 1, default: 60, showIf: (g) => advLight(g) && g.advLamp },
+      { key: 'advCast', label: 'Kastet skygge på arket', type: 'checkbox', default: false, showIf: advLight },
+      { type: 'heading', label: 'Toner', showIf: advOn },
+      { key: 'advPct', label: 'Styrke på skyggen (%)', type: 'range', min: 10, max: 200, step: 5, default: 100, showIf: advOn },
+      { key: 'advMidPct', label: 'Mellomtoner (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: advOn, help: 'Legger en lett tone også på de lyse sidene, så bare høylyset står hvitt.' },
+      { key: 'advHighlightPct', label: 'Størrelse på høylyset (%)', type: 'range', min: 0, max: 100, step: 5, default: 40, showIf: (g) => advOn(g) && g.advMidPct > 0 },
+      { key: 'advReflectPct', label: 'Gjenskinn i skyggen (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: advLight, help: 'Litt lys kommer tilbake fra underlaget, så skyggen er mørkest et stykke inne på formen og lysere ytterst.' },
+      { key: 'advEdgePct', label: 'Mørkere langs kantene (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: advLight },
+      { key: 'advContrastPct', label: 'Kontrast (%)', type: 'range', min: 40, max: 250, step: 5, default: 100, advanced: true, showIf: advOn },
+      { key: 'advTones', label: 'Antall toner (0 = myk overgang)', type: 'range', min: 0, max: 5, step: 1, default: 0, showIf: advOn, help: 'Få toner gir tydelige felt med skarpe grenser, som i tresnitt og tegneserier.' },
+      { type: 'heading', label: 'Flatene', showIf: advFlats },
+      { key: 'advBody', label: 'Form på flatene', type: 'select', options: ['round', 'edge', 'hollow', 'facet', 'one'], labels: { round: 'Runde, som puter', edge: 'Flate med avrundet kant', hollow: 'Groper', facet: 'Skrå, hver sin vei', one: 'Alt som én stor kropp' }, default: 'round', showIf: advFlats },
+      { key: 'advRoundMm', label: 'Bredde på den runde kanten (mm)', type: 'range', min: 0.5, max: 30, step: 0.5, default: 3, showIf: (g) => advFlats(g) && g.advBody === 'edge' },
+      { key: 'advHeightPct', label: 'Hvor mye flatene buer (%)', type: 'range', min: 20, max: 250, step: 5, default: 100, showIf: advFlats },
+      { key: 'advMinAreaMm2', label: 'Minste flate som får skygge (mm²)', type: 'range', min: 1, max: 400, step: 1, default: 10, advanced: true, showIf: advFlats },
+      { key: 'advSharePct', label: 'Andel flater som får skygge (%)', type: 'range', min: 5, max: 100, step: 5, default: 100, advanced: true, showIf: advFlats },
+      { key: 'advBackground', label: 'Skygge også i rommet rundt alt', type: 'checkbox', default: false, advanced: true, showIf: (g) => g.advSource === 'faces' },
+      { type: 'heading', label: 'Penner', showIf: advOn },
+      { key: 'advLayer', label: 'Skyggen tegnes i', type: 'select', options: ['own', 'tones', 'same'], labels: { own: 'Eget lag', tones: 'Tre lag: lys, mellom og mørk tone', same: 'Samme lag som mønsteret' }, default: 'own', showIf: advOn, help: 'Med tre lag kan hver tone få sin egen penn, for eksempel lys grå, grå og svart.' },
+    ],
+  },
+  {
     title: 'Papir & layout',
     about: 'Her velges papiret du skal tegne på: størrelse, retning, marger og farge. Bruk samme mål som arket som ligger i plotteren.',
     params: [
@@ -168,6 +295,8 @@ export const GLOBAL_SECTIONS = [
       { key: 'paperCustomWidthMm', label: 'Eget format: bredde (mm)', type: 'range', min: 30, max: 1000, step: 1, default: 210, showIf: { paperFormat: 'custom' } },
       { key: 'paperCustomHeightMm', label: 'Eget format: høyde (mm)', type: 'range', min: 30, max: 1000, step: 1, default: 297, showIf: { paperFormat: 'custom' } },
       { key: 'orientation', label: 'Orientering', type: 'select', options: ['portrait', 'landscape'], labels: { portrait: 'Stående', landscape: 'Liggende' }, default: 'portrait' },
+      // Av som standard, så eldre oppsett og lenker åpnes slik de var. Nye tegninger starter med den på (freshGlobals i sketch.js)
+      { key: 'autoPaper', label: 'Snu papiret etter tegningen', type: 'checkbox', default: false, help: 'Brede tegninger får liggende ark, og høye får stående. Velger du retningen selv, slås dette av. Papiret snur seg ikke når du bruker en sirkel, symmetri, flere kopier eller et utstillingsoppsett.' },
       { key: 'linkMargins', label: 'Koble marger', type: 'checkbox', default: true },
       { key: 'marginTopMm', label: 'Marg topp (mm)', type: 'range', min: 0, max: 120, step: 0.5, default: 20 },
       { key: 'marginRightMm', label: 'Marg høyre (mm)', type: 'range', min: 0, max: 120, step: 0.5, default: 20, showIf: { linkMargins: false } },
@@ -357,20 +486,34 @@ export const GLOBAL_SECTIONS = [
     title: 'Flere kopier på arket',
     about: 'Tegner samme motiv flere ganger på ett ark, for eksempel til kort eller klistremerker. Kopiene kan være like, eller litt ulike hver gang.',
     params: [
-      { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: 'Laget for «Natur» og «Kultur og håndverk». Rutenettet velges av seg selv så lenge kolonner og rader står på 1. Algoritmer uten slike valg får en ny variant i hver kopi.' },
+      { key: 'series', label: 'Serie: hver kopi viser', type: 'select', options: ['none', 'change', 'fantasy', 'variation', 'kind', 'detail'], labels: { none: 'Det samme (ingen serie)', change: 'En innstilling som endres gradvis', fantasy: 'Mer og mer fantasi, fra 0 til 100 %', variation: 'En ny variant', kind: 'En ny art eller et nytt slag', detail: 'Et nytt detaljnivå' }, default: 'none', help: '«En innstilling som endres gradvis» passer til alle verktøy. De andre er laget for «Natur» og «Kultur og håndverk», og andre verktøy får da en ny variant i hver kopi. Rutenettet velges av seg selv så lenge kolonner og rader står på 1.' },
+      { key: 'seriesKeyA', label: 'Innstilling som endres', type: 'select', options: ['auto'], labels: { auto: 'Velges av seg selv' }, default: 'auto', dynamic: 'ranges', showIf: { series: 'change' }, help: 'Alle tallene i verktøyet kan velges. Etiketten under hver tegning viser verdien, så den er lett å finne igjen.' },
+      { key: 'seriesFromA', label: 'Første kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 10, showIf: { series: 'change' } },
+      { key: 'seriesToA', label: 'Siste kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 90, showIf: { series: 'change' } },
+      { key: 'seriesKeyB', label: 'Enda en innstilling som endres', type: 'select', options: ['none'], labels: { none: 'Ingen' }, default: 'none', dynamic: 'ranges', showIf: { series: 'change' }, help: 'I et rutenett endres den første bortover og denne nedover, så arket viser alle blandingene. Ellers endres begge samtidig.' },
+      { key: 'seriesFromB', label: 'Den andre: første kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 10, showIf: { series: 'change', seriesKeyB: '!none' } },
+      { key: 'seriesToB', label: 'Den andre: siste kopi (% av skalaen)', type: 'range', min: 0, max: 100, step: 1, default: 90, showIf: { series: 'change', seriesKeyB: '!none' } },
       { key: 'seriesLabels', label: 'Etikett under hver tegning', type: 'checkbox', default: true, showIf: { series: '!none' } },
       { key: 'seriesLabelMm', label: 'Høyde på etikettene (mm)', type: 'range', min: 1.5, max: 12, step: 0.1, default: 3.5, showIf: (g) => g.series && g.series !== 'none' && g.seriesLabels !== false },
-      { key: 'multiUpLayout', label: 'Oppstilling', type: 'select', options: ['grid', 'brick', 'mirror', 'rotate', 'random', 'circle', 'cascade'], labels: { grid: 'Rutenett', brick: 'Forskjøvet (som murstein)', mirror: 'Rutenett, annenhver speilvendt', rotate: 'Rutenett, annenhver rotert', random: 'Tilfeldig spredt', circle: 'I ring', cascade: 'Trapp (diagonalt, mindre og mindre)' }, default: 'grid' },
-      { key: 'multiUpCols', label: 'Kolonner (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1 },
-      { key: 'multiUpRows', label: 'Rader (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1 },
-      { key: 'multiUpCount', label: 'Antall kopier', type: 'range', min: 1, max: 60, step: 1, default: 6, showIf: { multiUpLayout: ['random', 'circle', 'cascade'] } },
+      { key: 'multiUpLayout', label: 'Oppstilling', type: 'select', options: ['grid', 'brick', 'mirror', 'rotate', 'random', 'circle', 'cascade', 'spiral', 'nested'], labels: { spiral: 'Spiral inn mot midten', nested: 'Inni hverandre', grid: 'Rutenett', brick: 'Forskjøvet (som murstein)', mirror: 'Rutenett, annenhver speilvendt', rotate: 'Rutenett, annenhver rotert', random: 'Tilfeldig spredt', circle: 'I ring', cascade: 'Trapp (diagonalt, mindre og mindre)' }, default: 'grid' },
+      { key: 'multiUpCols', label: 'Kolonner (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1, showIf: (g) => !INWARD.includes(g.multiUpLayout) },
+      { key: 'multiUpRows', label: 'Rader (bestemmer også størrelsen på kopiene)', type: 'range', min: 1, max: 12, step: 1, default: 1, showIf: (g) => !INWARD.includes(g.multiUpLayout) },
+      { key: 'multiUpCount', label: 'Antall kopier', type: 'range', min: 1, max: 60, step: 1, default: 6, showIf: { multiUpLayout: ['random', 'circle', 'cascade', 'spiral', 'nested'] } },
       { key: 'multiUpScaleJitter', label: 'Variasjon i størrelse', type: 'range', min: 0, max: 0.9, step: 0.01, default: 0.3, showIf: { multiUpLayout: ['random', 'cascade'] } },
       { key: 'multiUpRotJitterDeg', label: 'Variasjon i rotasjon (°)', type: 'range', min: 0, max: 180, step: 1, default: 20, showIf: { multiUpLayout: 'random' } },
       { key: 'multiUpOverlap', label: 'Kopiene kan overlappe', type: 'checkbox', default: false, showIf: { multiUpLayout: 'random' } },
-      { key: 'multiUpRotateCopies', label: 'Vend kopiene mot midten', type: 'checkbox', default: true, showIf: { multiUpLayout: 'circle' } },
-      { key: 'multiUpGapMm', label: 'Mellomrom (mm)', type: 'range', min: 0, max: 40, step: 0.5, default: 6, showIf: (g) => g.multiUpCols > 1 || g.multiUpRows > 1 },
-      { key: 'multiUpVariants', label: 'Ny variant i hver kopi (ny seed)', type: 'checkbox', default: false, showIf: (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || ['random', 'circle', 'cascade'].includes(g.multiUpLayout) },
+      { key: 'multiUpRotateCopies', label: 'Vend kopiene mot midten', type: 'checkbox', default: true, showIf: { multiUpLayout: ['circle', 'spiral'] } },
+      { key: 'multiUpGapMm', label: 'Mellomrom (mm)', type: 'range', min: 0, max: 40, step: 0.5, default: 6, showIf: (g) => !INWARD.includes(g.multiUpLayout) && (g.multiUpCols > 1 || g.multiUpRows > 1) },
+      { key: 'multiUpVariants', label: 'Ny variant i hver kopi (ny seed)', type: 'checkbox', default: false, showIf: (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || ['random', 'circle', 'cascade', 'spiral', 'nested'].includes(g.multiUpLayout) },
       { key: 'cutMarks', label: 'Skjæremerker (eget lag)', type: 'checkbox', default: true, showIf: (g) => (g.multiUpCols > 1 || g.multiUpRows > 1) && (g.multiUpLayout || 'grid') === 'grid' },
+      { type: 'heading', label: 'Litt etter litt' },
+      { key: 'multiUpInnerPct', label: 'Størrelse på den innerste kopien (%)', type: 'range', min: 2, max: 100, step: 1, default: 15, showIf: { multiUpLayout: INWARD } },
+      { key: 'multiUpTurns', label: 'Runder i spiralen', type: 'range', min: 0.25, max: 8, step: 0.05, default: 2, showIf: { multiUpLayout: 'spiral' } },
+      { key: 'multiUpOpen', label: 'Hver kopi ligger i en åpning i den forrige', type: 'checkbox', default: true, showIf: { multiUpLayout: 'nested' }, help: 'Uten åpningen tegnes kopiene oppå hverandre.' },
+      { key: 'multiUpOpenMm', label: 'Luft rundt åpningen (mm)', type: 'range', min: 0, max: 20, step: 0.1, default: 1.5, showIf: { multiUpLayout: 'nested', multiUpOpen: true } },
+      { key: 'multiUpLastPct', label: 'Størrelse på den siste kopien (%)', type: 'range', min: 5, max: 100, step: 1, default: 100, showIf: (g) => manyCopies(g) && !INWARD.includes(g.multiUpLayout) },
+      { key: 'multiUpTurnDeg', label: 'Den siste kopien er dreid (°)', type: 'range', min: -720, max: 720, step: 1, default: 0, showIf: manyCopies, help: 'Kopiene imellom dreies litt mer for hver gang. En dreid kopi krympes når den ellers ville gått ut av ruten sin.' },
+      { key: 'multiUpDirection', label: 'Endringen går', type: 'select', options: ['order', 'cols', 'rows', 'center'], labels: { order: 'Fra kopi til kopi', cols: 'Fra venstre til høyre', rows: 'Ovenfra og ned', center: 'Fra midten og ut' }, default: 'order', showIf: (g) => manyCopies(g) && !INWARD.includes(g.multiUpLayout) && ((g.multiUpLastPct ?? 100) < 100 || !!g.multiUpTurnDeg || g.series === 'change') },
       { type: 'heading', label: 'Fliser som passer sammen' },
       { key: 'tileMode', label: 'Lag en flis', type: 'select', options: ['none', 'auto', 'mirror'], labels: { none: 'Nei', auto: 'Ja, uten synlig skjøt der det går, ellers speilet', mirror: 'Ja, alltid speilet' }, default: 'none', help: 'En flis kan legges side om side så mange ganger du vil, og linjene møtes over kantene. Leire, granitt og rullestein fortsetter på den motsatte siden. Alle andre mønstre speiles, så kantene alltid møtes. Virker ikke for kart.' },
       { key: 'tileAcross', label: 'Fliser i bredden', type: 'range', min: 1, max: 8, step: 1, default: 2, showIf: { tileMode: '!none' }, help: '1 gir én flis til bruk i et annet program. Flere viser hvordan flisene ser ut sammen.' },
@@ -400,6 +543,10 @@ export const GLOBAL_SECTIONS = [
       { key: 'svgNodeType', advanced: true, label: 'Nodetype i SVG-filen', type: 'select', options: ['corner', 'smooth', 'symmetric'], labels: { corner: 'Hjørne (rette biter mellom nodene)', smooth: 'Glatt (kurver, skarpe hjørner beholdes)', symmetric: 'Symmetrisk (like lange håndtak på begge sider)' }, default: 'corner', previewOnly: true, help: 'Gjelder bare SVG-filen. Glatt og symmetrisk lager kurver gjennom nodene, som i Inkscape (Ctrl+F2 viser nodene). Med få noder blir kurvene rundere enn på skjermen.' },
       { key: 'redwork', advanced: true, label: 'Redwork: hver linje tegnes fram og tilbake', type: 'checkbox', default: false, help: 'Som redwork i Ink/Stitch: linjer som henger sammen, tegnes i ett strøk der hver linje går to ganger, én vei hver gang. Gir mørkere streker uten løft. Plottetiden dobles omtrent.' },
       { key: 'nodeSimplifyMm', label: 'Hvor mye formen kan endres (mm)', type: 'range', min: 0.05, max: 10, step: 0.05, default: 0.5, showIf: { nodeReduce: 'simplify' }, help: 'Største avstand en linje kan flytte seg. Lite tall = nesten lik, stort tall = grove, kantete former.' },
+      { key: 'plotMachine', label: 'Plotter', type: 'select', options: ['none', 'idrawA4', 'idrawA3', 'axidrawA4', 'axidrawA3', 'axidrawMini', 'own'], labels: { none: 'Ikke valgt', idrawA4: 'iDraw A4', idrawA3: 'iDraw A3', axidrawA4: 'AxiDraw A4', axidrawA3: 'AxiDraw A3', axidrawMini: 'AxiDraw MiniKit', own: 'En annen plotter (skriv målene)' }, default: 'none', previewOnly: true, help: '«Kontroll» sier fra når tegningen er større enn det plotteren når. Selve tegningen endres ikke.' },
+      { key: 'plotReachXMm', label: 'Pennen når bortover (mm)', type: 'range', min: 50, max: 2000, step: 1, default: 300, previewOnly: true, showIf: { plotMachine: 'own' } },
+      { key: 'plotReachYMm', label: 'Pennen når nedover (mm)', type: 'range', min: 50, max: 2000, step: 1, default: 200, previewOnly: true, showIf: { plotMachine: 'own' } },
+      { key: 'layerCodes', advanced: true, label: 'Koder i lagnavnene', type: 'select', options: ['auto', 'always', 'never'], labels: { auto: 'Etter plotteren', always: 'Alltid', never: 'Aldri' }, default: 'auto', previewOnly: true, help: 'Pause før et lag og fart per lag skrives som koder i lagnavnet. De er laget for AxiDraw. «Etter plotteren» utelater dem når iDraw er valgt. Velg «Alltid» hvis de virker i programmet ditt.' },
       { key: 'plotSpeedMmPerSec', label: 'Plottehastighet (mm/s)', type: 'range', min: 10, max: 150, step: 1, default: 50, help: 'Brukes til å anslå tiden. Selve hastigheten stilles i Inkscape (iDraw-utvidelsen).' },
       { key: 'splitPlotMinutes', label: 'Del opp lange plott: høyst minutter per fil (0 = av)', type: 'range', min: 0, max: 120, step: 5, default: 0, help: 'SVG-nedlastingen blir en zip med flere filer som plottes etter hverandre på samme ark. Mellom filene kan pennen sjekkes, blekket fylles og papiret kontrolleres. Filene har samme størrelse og lag, så alt havner på riktig sted.' },
       { key: 'resumePct', advanced: true, label: 'Gjenoppta et avbrutt plott: start ved (% av strekene)', type: 'range', min: 0, max: 99, step: 0.5, default: 0, help: 'Fjerner det som allerede er tegnet, i samme rekkefølge som plotteren tegner. Se hvor langt plottet kom, og sett prosenten litt lavere. Husk å sette den tilbake til 0 etterpå.' },
@@ -417,6 +564,17 @@ GLOBAL_SECTIONS.push({
     { key: 'fileTitle', label: 'Tittel på verket (brukes i {tittel})', type: 'text', singleLine: true, default: '', previewOnly: true, showIf: (g) => g.fileNamePreset === 'exhibition' || /\{tittel\}/.test(g.fileNameTemplate || '') },
     { key: 'fileNameTemplate', label: 'Egen mal for filnavn', type: 'text', singleLine: true, default: DEFAULT_FILENAME_TEMPLATE, previewOnly: true, showIf: { fileNamePreset: 'custom' } },
     { key: 'exportMetadata', advanced: true, label: 'Lagre innstillingene inne i SVG-filen (kan inneholde steder og tekst du har skrevet)', type: 'checkbox', default: true, previewOnly: true },
+  ],
+});
+
+// Kontroll før nedlasting (core/plotCheck.js). Endrer aldri tegningen.
+GLOBAL_SECTIONS.push({
+  title: 'Kontroll før nedlasting',
+  about: 'Ser etter linjer utenfor arket, hakking, slitasje, tid og penneløft. Tegningen endres ikke.',
+  params: [
+    { key: 'checkAsk', label: 'Spør før nedlasting når noe bør sjekkes', type: 'checkbox', default: false, previewOnly: true, help: 'Gjelder filer til plotteren: SVG, G-code, HPGL og DXF. Knappen «Kontroll» over tegningen viser funnene uansett.' },
+    { key: 'checkMaxMinutes', label: 'Si fra når plottet tar lengre tid enn (minutter, 0 = av)', type: 'range', min: 0, max: 600, step: 10, default: 180, previewOnly: true },
+    { key: 'checkMaxLifts', label: 'Si fra når det blir flere penneløft enn (0 = av)', type: 'range', min: 0, max: 30000, step: 250, default: 6000, previewOnly: true },
   ],
 });
 
@@ -498,17 +656,22 @@ export const MAKER_SECTION = {
     { key: 'cncOrigin', label: 'Nullpunkt', type: 'select', options: ['bottomLeft', 'topLeft', 'center'], labels: { bottomLeft: 'Nede til venstre', topLeft: 'Oppe til venstre', center: 'I midten' }, default: 'bottomLeft', previewOnly: true, showIf: { makerMachine: 'cnc' } },
     { key: 'cncFormat', label: 'Filformat', type: 'select', options: ['gcode', 'dxf'], labels: { gcode: 'G-code (.nc)', dxf: 'DXF (ett lag per dybde)' }, default: 'gcode', previewOnly: true, showIf: { makerMachine: 'cnc' } },
     { type: 'heading', label: 'Broderimaskin', showIf: { makerMachine: 'embroidery' } },
-    { key: 'embFormat', label: 'Filformat', type: 'select', options: ['pes', 'jef', 'dst', 'exp'], labels: { pes: 'PES (Brother, Babylock)', jef: 'JEF (Janome, Elna)', dst: 'DST (Tajima, de fleste maskiner)', exp: 'EXP (Melco, Bernina)' }, default: 'pes', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embHoop', label: 'Broderiramme (mm)', type: 'select', options: ['100x100', '126x110', '130x180', '140x200', '160x260', '200x200', '200x300', 'free'], labels: { '100x100': '100 × 100', '126x110': '126 × 110', '130x180': '130 × 180', '140x200': '140 × 200', '160x260': '160 × 260', '200x200': '200 × 200', '200x300': '200 × 300', free: 'Ingen (samme størrelse som tegningen)' }, default: '100x100', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embStitchMm', label: 'Stinglengde (mm)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embStitchType', label: 'Sting', type: 'select', options: ['running', 'triple', 'satin'], labels: { running: 'Enkelt løpesting', triple: 'Bean stitch (kraftigere linje)', satin: 'Satengsting (bred, tett linje)' }, default: 'running', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
-    { key: 'embBeanPasses', label: 'Tråder i hvert sting', type: 'select', options: ['3', '5', '7'], labels: { 3: '3', 5: '5', 7: '7' }, default: '3', previewOnly: true, showIf: { makerMachine: 'embroidery', embStitchType: 'triple' }, help: 'Hvert sting sys fram og tilbake så mange ganger. Flere tråder gir en tykkere og mer håndsydd linje.' },
-    { key: 'embSatinMm', label: 'Bredde på satengstingene (mm)', type: 'range', min: 1, max: 8, step: 0.1, default: 2, previewOnly: true, showIf: { makerMachine: 'embroidery', embStitchType: 'satin' }, help: 'Best til enkle linjer med god plass rundt. Stinglengden over gjelder underlaget, som sys langs midten først.' },
-    { key: 'embSatinGapMm', label: 'Avstand mellom satengstingene (mm)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.4, previewOnly: true, showIf: { makerMachine: 'embroidery', embStitchType: 'satin' }, help: 'Mindre avstand gir tettere flate og flere sting.' },
-    { key: 'embTie', label: 'Feste av trådender', type: 'select', options: ['back', 'small', 'star', 'none'], labels: { back: 'Ett helt sting fram og tilbake', small: 'Små festesting', star: 'Liten stjerne', none: 'Uten feste' }, default: 'back', previewOnly: true, showIf: { makerMachine: 'embroidery' }, help: 'Sys i starten og slutten av hver linje. Uten feste kan tråden rakne, så endene må festes for hånd.' },
-    { key: 'embTieCount', label: 'Festesting: antall ganger', type: 'range', min: 1, max: 4, step: 1, default: 1, previewOnly: true, showIf: { makerMachine: 'embroidery', embTie: ['back', 'small', 'star'] } },
-    { key: 'embTieMm', label: 'Festesting: lengde (mm)', type: 'range', min: 0.4, max: 2, step: 0.1, default: 0.6, previewOnly: true, showIf: { makerMachine: 'embroidery', embTie: ['small', 'star'] }, help: 'For stjernen er dette avstanden fra midten til spissene.' },
-    { key: 'embTrimMm', label: 'Kutt tråden ved hopp lengre enn (mm)', type: 'range', min: 1, max: 20, step: 0.5, default: 3, previewOnly: true, showIf: { makerMachine: 'embroidery' } },
+    { key: 'embFormat', label: 'Filformat', type: 'select', options: ['pes', 'jef', 'dst', 'exp', 'svgLines', 'svgShapes'], labels: { pes: 'PES (Brother, Babylock)', jef: 'JEF (Janome, Elna)', dst: 'DST (Tajima, de fleste maskiner)', exp: 'EXP (Melco, Bernina)', svgLines: 'SVG med enkle linjer (Ink/Stitch)', svgShapes: 'SVG med fylte flater (Ink/Stitch)' }, default: 'pes', previewOnly: true, showIf: { makerMachine: 'embroidery' } },
+    { key: 'threadGapMm', label: 'Luft mellom linjer som følger hverandre (mm)', type: 'range', min: 0, max: 3, step: 0.1, default: 0.7, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['svgLines', 'svgShapes'] }, help: 'Ligger to linjer tettere enn dette, fjernes den ene, så tråden ikke klumper seg. Linjer som krysser hverandre, får stå.' },
+    { key: 'threadMinMm', label: 'Fjern linjer kortere enn (mm)', type: 'range', min: 0, max: 10, step: 0.5, default: 1, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['svgLines', 'svgShapes'] } },
+    { key: 'threadMinAreaMm2', label: 'Fjern flater og hull mindre enn (mm²)', type: 'range', min: 0, max: 50, step: 0.5, default: 3, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: 'svgShapes' } },
+    { key: 'threadCut', label: 'Øverste lag klipper bort det som ligger under', type: 'checkbox', default: true, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: 'svgShapes' }, help: 'Fyll oppå fyll gir et stivt broderi. Et omriss rundt nesten hele tegningen blir en linje, så det ikke dekker resten.' },
+    { key: 'threadOpen', label: 'Ta med åpne linjer som enkle linjer', type: 'checkbox', default: true, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: 'svgShapes' } },
+    { key: 'embHoop', label: 'Broderiramme (mm)', type: 'select', options: ['100x100', '126x110', '130x180', '140x200', '160x260', '200x200', '200x300', 'free'], labels: { '100x100': '100 × 100', '126x110': '126 × 110', '130x180': '130 × 180', '140x200': '140 × 200', '160x260': '160 × 260', '200x200': '200 × 200', '200x300': '200 × 300', free: 'Ingen (samme størrelse som tegningen)' }, default: '100x100', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
+    { key: 'embStitchMm', label: 'Stinglengde (mm)', type: 'range', min: 1, max: 6, step: 0.1, default: 2.5, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
+    { key: 'embStitchType', label: 'Sting', type: 'select', options: ['running', 'triple', 'satin'], labels: { running: 'Enkelt løpesting', triple: 'Bean stitch (kraftigere linje)', satin: 'Satengsting (bred, tett linje)' }, default: 'running', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
+    { key: 'embBeanPasses', label: 'Tråder i hvert sting', type: 'select', options: ['3', '5', '7'], labels: { 3: '3', 5: '5', 7: '7' }, default: '3', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embStitchType: 'triple' }, help: 'Hvert sting sys fram og tilbake så mange ganger. Flere tråder gir en tykkere og mer håndsydd linje.' },
+    { key: 'embSatinMm', label: 'Bredde på satengstingene (mm)', type: 'range', min: 1, max: 8, step: 0.1, default: 2, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embStitchType: 'satin' }, help: 'Best til enkle linjer med god plass rundt. Stinglengden over gjelder underlaget, som sys langs midten først.' },
+    { key: 'embSatinGapMm', label: 'Avstand mellom satengstingene (mm)', type: 'range', min: 0.3, max: 2, step: 0.05, default: 0.4, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embStitchType: 'satin' }, help: 'Mindre avstand gir tettere flate og flere sting.' },
+    { key: 'embTie', label: 'Feste av trådender', type: 'select', options: ['back', 'small', 'star', 'none'], labels: { back: 'Ett helt sting fram og tilbake', small: 'Små festesting', star: 'Liten stjerne', none: 'Uten feste' }, default: 'back', previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] }, help: 'Sys i starten og slutten av hver linje. Uten feste kan tråden rakne, så endene må festes for hånd.' },
+    { key: 'embTieCount', label: 'Festesting: antall ganger', type: 'range', min: 1, max: 4, step: 1, default: 1, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embTie: ['back', 'small', 'star'] } },
+    { key: 'embTieMm', label: 'Festesting: lengde (mm)', type: 'range', min: 0.4, max: 2, step: 0.1, default: 0.6, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'], embTie: ['small', 'star'] }, help: 'For stjernen er dette avstanden fra midten til spissene.' },
+    { key: 'embTrimMm', label: 'Kutt tråden ved hopp lengre enn (mm)', type: 'range', min: 1, max: 20, step: 0.5, default: 3, previewOnly: true, showIf: { makerMachine: 'embroidery', embFormat: ['pes', 'jef', 'dst', 'exp'] } },
   ],
 };
 GLOBAL_SECTIONS.push(MAKER_SECTION);
@@ -531,6 +694,10 @@ widen(GLOBAL_PARAMS, WIDER_RANGES.globals);
 /** Innstillinger som bare påvirker visningen, ikke geometrien. */
 export const PREVIEW_ONLY_KEYS = new Set([
   'svgNodeType',
+  'plotMachine',
+  'plotReachXMm',
+  'plotReachYMm',
+  'layerCodes',
   'markStartColor',
   'markEndColor',
   'markNodeColor',
@@ -549,6 +716,9 @@ export const PREVIEW_ONLY_KEYS = new Set([
   'showImageUnderlay',
   'monochromePreview',
   'splitPlotMinutes',
+  'checkAsk',
+  'checkMaxMinutes',
+  'checkMaxLifts',
   ...EXPORT_SECTION.params.filter((d) => d.key).map((d) => d.key),
   ...MAKER_SECTION.params.filter((d) => d.key).map((d) => d.key),
 ]);

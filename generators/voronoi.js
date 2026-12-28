@@ -5,7 +5,7 @@
 import { delaunay } from '../core/delaunay.js';
 import { clipHalfPlane, centroid, inset, hatchConvex, closed, area } from '../core/convex.js';
 import { chaikin } from '../core/polyline.js';
-import { patternFill, EXTRA_FILLS, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
+import { patternFill, MIXED_EXTRA_FILLS, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
 import { ownFiller } from '../core/ownFill.js';
 
 export const meta = {
@@ -141,7 +141,7 @@ export function generate(ctx) {
       if (p.hatchAngleMode === 'random-per-cell') ang = rng.range(0, Math.PI);
       else if (p.hatchAngleMode === 'radial') ang = Math.atan2(pts[i][1] - cy, pts[i][0] - cx);
       const sp = p.hatchDensityByArea ? p.hatchSpacingMm * Math.max(0.5, Math.min(2.5, Math.sqrt(Math.abs(area(base)) / meanArea))) : p.hatchSpacingMm;
-      const pat = p.cellFillPattern === 'mixed' ? rng.pick(['parallel', ...EXTRA_FILLS]) : p.cellFillPattern || 'parallel';
+      const pat = p.cellFillPattern === 'mixed' ? rng.pick(['parallel', ...MIXED_EXTRA_FILLS]) : p.cellFillPattern || 'parallel';
       const cell = inset(base, 0.3);
       const split = p.layerMode === 'edges-and-hatch';
       own.fill({

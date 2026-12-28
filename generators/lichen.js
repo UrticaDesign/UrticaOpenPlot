@@ -1,6 +1,7 @@
 // generators/lichen.js
 // Lav på stein: kartlav, ringlav og bladlav, tegnet eller lest fra et foto.
 
+import { withLatin } from '../core/latinNames.js';
 import { lichens } from '../core/lichens.js';
 import { fillFields, isPhoto, isShaped, naturePattern, photoFields } from '../core/naturePattern.js';
 import { createNoise } from '../core/noise.js';
@@ -32,7 +33,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Laven kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'kind', label: 'Slags lav', type: 'select', options: ['map', 'rings', 'leafy', 'mixed'], labels: { map: 'Kartlav: små ruter med svart kant rundt', rings: 'Ringlav: fliker i ringer', leafy: 'Bladlav: runde fliker med skåler i midten', mixed: 'Alle tre på samme stein' }, default: 'map', showIf: isShaped, help: 'Når flekker med kartlav møtes, ligner de et kart med svarte grenser. Størrelser og antall er anslag.' },
+    { key: 'kind', label: 'Slags lav', type: 'select', options: ['map', 'rings', 'leafy', 'mixed'], labels: withLatin('lichen', { map: 'Kartlav: små ruter med svart kant rundt', rings: 'Ringlav: fliker i ringer', leafy: 'Bladlav: runde fliker med skåler i midten', mixed: 'Alle tre på samme stein' }), default: 'map', showIf: isShaped, help: 'Når flekker med kartlav møtes, ligner de et kart med svarte grenser. Størrelser og antall er anslag.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare omrisset', 2: 'Nivå 2: store ruter og fliker', 3: 'Nivå 3: også små ruter og midtlinjer', 4: 'Nivå 4: også prikker på overflaten' }, default: '3', noRandom: true,

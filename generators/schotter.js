@@ -2,7 +2,7 @@
 // Schotter (etter Georg Nees, 1968) med uorden som hos Vera Molnár: rutenett av figurer med økende
 // uorden. Størrelse og fyll kan følge uorden, med egen variasjon.
 
-import { patternFill, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
+import { patternFill, FILL_PATTERNS, FILL_LABELS, MIXED_FILLS } from '../core/fillEngine.js';
 import { clipToShape } from '../core/shapes.js';
 import { ownFiller, coverFill } from '../core/ownFill.js';
 
@@ -167,7 +167,7 @@ export function generate(ctx) {
               const tc = Math.min(1, amount);
               const want = f === 'all' ? true : f === 'random' ? rng.random() < share : f === 'chaos' ? rng.random() < share * (0.15 + 1.7 * tc) : rng.random() < share * (0.15 + 1.7 * (1 - tc));
               if (want) {
-                const pat = p.fillStyle === 'mixed' ? rng.pick(FILL_PATTERNS) : p.fillStyle;
+                const pat = p.fillStyle === 'mixed' ? rng.pick(MIXED_FILLS) : p.fillStyle;
                 const spv = (p.fillSpacingMm ?? 1) * (1 + (p.fillSpacingVariation ?? 0) * rng.range(-0.6, 1.2));
                 const ang = (((p.fillAngleDeg ?? 45) + rng.range(-1, 1) * (p.fillAngleVariationDeg ?? 0)) * Math.PI) / 180 + rot;
                 const sp = Math.max(0.25, spv);

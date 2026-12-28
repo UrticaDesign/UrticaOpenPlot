@@ -154,6 +154,9 @@ summary::-webkit-details-marker { display: none; }
 .field textarea.param-text { grid-column: 1 / -1; width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, Menlo, monospace; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px; resize: vertical; }
 .field input[type='range'] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .field.checkbox { grid-template-columns: auto 1fr; }
+/* Stjernen for favoritter står til høyre, ikke mellom boksen og teksten */
+.field.checkbox:has(> .fav-star) { grid-template-columns: auto 1fr auto; }
+.field.checkbox > .fav-star { order: 1; }
 .field.checkbox input { accent-color: var(--accent); margin: 0; }
 .field.disabled { opacity: 0.4; }
 
@@ -323,7 +326,7 @@ body:not(.searching) .one-layer > :not(summary):not(#fill-layers) { display: non
 #stage-tools .knot-tools { display: none; }
 #stage-tools.has-knot .knot-tools { display: flex; }
 #stage-tools[data-tool='knot'] .line-tools .line-done { display: none; }
-#stage-tools[data-tool='knot'] #canvas-holder, #canvas-holder.knot-cursor { cursor: crosshair; }
+#stage-tools[data-tool='knot'] #canvas-holder, #canvas-holder.knot-cursor, #canvas-holder.picking { cursor: crosshair; }
 #stage-tools.has-image[data-tool='erase'] .brush-tools,
 #stage-tools.has-image[data-tool='restore'] .brush-tools { display: flex; }
 #stage-tools label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -370,6 +373,9 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 
 /* Kart */
 #map-section .preset-row { grid-template-columns: 1fr auto; }
+#map-section .map-zoom { display: flex; flex-wrap: wrap; }
+.map-zoom button { flex: 1 1 auto; }
+.map-zoom button.active { outline: 2px solid var(--accent); }
 #map-section .preset-row input[type='search'] { width: 100%; min-width: 0; }
 #map-section .preset-row .link { align-self: center; }
 .map-results { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
@@ -618,6 +624,17 @@ body.searching .level-more { display: none; }
 }
 .qr-preview { display: block; width: 160px; height: 160px; image-rendering: pixelated; margin: 6px 0; border: 1px solid var(--line); }
 .share-box { margin-top: 10px; }
+.compare-box.share-dialog { max-width: 520px; }
+.share-dialog p { margin: 8px 0; }
+.share-note { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; }
+.share-note ul { margin: 6px 0; padding-left: 18px; }
+.share-note li { margin: 3px 0; }
+.share-kind { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; cursor: pointer; }
+.share-kind input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+.share-kind small { display: block; overflow-wrap: anywhere; white-space: pre-line; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.share-actions button { flex: 1 1 140px; min-height: 42px; }
+#share-link { width: 100%; box-sizing: border-box; }
 
 /* Fargehjelp */
 .color-help { margin-top: 10px; }
@@ -865,6 +882,26 @@ button.algo-step { border-style: solid; }
 /* Til hovedsiden (velgeren): alltid synlig over tegningen, og inne i velgeren */
 .home-btn { flex: none; pointer-events: auto; background: #2a7f4a; border-color: #2a7f4a; color: #fff; font-weight: 600; min-height: 34px; white-space: nowrap; }
 .home-btn:hover { background: #226a3d; }
+/* «Kontroll» over tegningen, og vinduet med funnene */
+.check-btn { flex: none; pointer-events: auto; min-height: 34px; white-space: nowrap; font-weight: 600; }
+.check-btn.good .mark { color: #2e9d57; }
+.check-btn.ok .mark { color: #b07a10; }
+.check-btn.warn { border-color: #d04a3a; }
+.check-btn.warn .mark { color: #d04a3a; }
+.check-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); overflow: auto; }
+.check-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.check-dialog h2 { margin: 0 0 10px; font-size: 17px; }
+.check-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.check-list li { display: grid; grid-template-columns: 1.4em 1fr; gap: 6px; line-height: 1.45; }
+.check-list li > .mark { font-weight: 700; }
+.check-list li.warn > .mark { color: #d04a3a; }
+.check-list li.ok > .mark { color: #b07a10; }
+.check-list li.good > .mark { color: #2e9d57; }
+.check-list .row { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.check-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .check-btn .word { display: none; }
+}
 .back-btn { flex: none; pointer-events: auto; border-color: #2a7f4a; border-width: 2px; background: var(--panel); color: var(--text); font-weight: 600; min-height: 34px; white-space: nowrap; }
 .back-btn[hidden] { display: none; }
 .template-back { width: 100%; margin: 8px 0; white-space: normal; }
@@ -996,6 +1033,10 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .install-here { border-left: 3px solid var(--accent, #e8792b); padding: 4px 8px; background: var(--overlay, rgba(0,0,0,.04)); border-radius: 4px; }
 /* Designnavn og versjoner øverst i panelet */
 .design-name-box { margin: 6px 0 8px; }
+#btn-make-poster { width: 100%; margin: 6px 0 2px; }
+.design-list { list-style: none; margin: 6px 0; padding: 0; }
+.design-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 3px 0; }
+.design-list span { min-width: 0; overflow-wrap: anywhere; }
 .design-name-box input { width: 100%; box-sizing: border-box; }
 .design-version { margin: 3px 0 0; font-size: 12px; }
 .version-list { list-style: none; padding: 0; margin: 4px 0; max-height: 260px; overflow: auto; }
@@ -1064,6 +1105,10 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 .layer-recipe button { width: 100%; }
 #stack-list li, #stack-list li:has(.stack-area) { display: flex; flex-wrap: wrap; }
 #stack-list li .stack-name { flex: 1 1 130px; }
+#stack-list li .stack-halo { font-size: 12px; padding: 2px 4px; max-width: 84px; }
+#stack-list li:has(.stack-halo) .stack-area { max-width: 96px; }
+#stack-list li .stack-hand { max-width: 150px; }
+.hand-row { display: flex; flex-wrap: wrap; gap: 6px; }
 #stack-list li .stack-color { display: inline-flex; align-items: center; gap: 2px; }
 #stack-list li .stack-color input { width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; cursor: pointer; }
 #stack-list li .stack-color input:disabled { opacity: 0.3; cursor: default; }
@@ -1071,7 +1116,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 /* ---------------------------------------------------------------- Mobil (Urtica 27. des.)
    compact = mobil og nettbrett, stacked = stående mobil, side = panelet ved siden av (liggende mobil og
    nettbrett), tablet = nettbrett. Klassene settes i index.html.
-   Én topplinje, tegningen uten noe oppå, og faner som viser én del av innstillingene om gangen. */
+   Én topplinje, tegningen uten noe oppå, og alle innstillingene under hverandre med fanene som snarveier. */
 .stage-size, .phone-bar, .panel-tabs, .phone-more { display: none; }
 body.side { grid-template-columns: var(--panel-user, minmax(240px, 42%)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'top top' 'panel stage'; overflow: hidden; }
 html:has(> body.side), body.side { height: 100%; overflow: hidden; }
@@ -1087,7 +1132,7 @@ body.compact #topbar button { min-height: 38px; padding: 6px 11px; }
 body.compact .history-actions { margin: 0; }
 body.compact #btn-undo, body.compact #btn-redo { font-size: 19px; min-width: 42px; line-height: 1; }
 body.compact .actions { width: auto; margin: 0; }
-body.compact .actions > button { display: none; } /* PNG, PDF og SVG står først i menyen */
+body.compact .actions > button:not(#btn-share) { display: none; } /* PNG, PDF og SVG står først i menyen */
 body.compact #btn-export-more { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 body.compact .export-menu { z-index: 60; max-height: calc(100svh - 60px); overflow-y: auto; }
 body.compact #topbar .export-menu button { min-height: 42px; }
@@ -1098,6 +1143,7 @@ body.stacked #stage { position: sticky; top: 0; z-index: 25; height: var(--stage
 body.compact .panel-resizer { display: none; }
 body.compact .stage-head { position: static; flex: none; max-width: none; padding: 4px 8px; gap: 6px; background: var(--panel); border-bottom: 1px solid var(--line); }
 body.compact .stage-title:not(:empty) { flex: 1; padding: 0 2px; font-size: 12.5px; line-height: 1.2; background: none; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.compact .check-btn .word { display: none; }
 body.compact .stage-head button { min-height: 34px; padding: 4px 9px; font-size: 13px; pointer-events: auto; }
 body.stacked .stage-size { display: block; flex: none; }
 body.compact #canvas-holder { flex: 1 1 0; min-height: 0; height: auto; overflow: hidden; }
@@ -1148,21 +1194,18 @@ body.compact .panel-tabs { display: grid; grid-template-columns: repeat(5, 1fr);
 .panel-tabs i { font-style: normal; font-size: 16px; line-height: 1.15; }
 .panel-tabs button[aria-current='true'] { border-top-color: #2a7f4a; background: color-mix(in srgb, #2e9d58 14%, var(--panel)); color: var(--text); font-weight: 700; }
 body.side .panel-tabs { position: sticky; top: 0; z-index: 12; margin: 0 -14px 6px; border-top: none; border-bottom: 1px solid var(--line); }
-body.compact[data-ptab='pick']:not(.searching) #panel [data-tab]:not([data-tab='pick']),
-body.compact[data-ptab='adjust']:not(.searching) #panel [data-tab]:not([data-tab='adjust']),
-body.compact[data-ptab='form']:not(.searching) #panel [data-tab]:not([data-tab='form']),
-body.compact[data-ptab='paper']:not(.searching) #panel [data-tab]:not([data-tab='paper']),
-body.compact[data-ptab='more']:not(.searching) #panel [data-tab]:not([data-tab='more']),
-body.compact.searching #panel > [data-tab='pick'],
-body.compact.searching #phone-more,
-body.compact:not([data-ptab='more']) .made-by { display: none !important; }
-body.compact #panel section.theme { margin-top: 6px; }
-body.compact .phone-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+/* Lukkede seksjoner ligger tett, så det er lett å se hele listen */
+body.compact #panel details.group:not([open]) { padding: 0; border-bottom: none; }
+body.compact #panel details.group > summary { margin: 5px 0; padding: 11px 10px; }
+body.compact #panel section.theme { margin-top: 12px; }
+body.compact .phone-more > .theme-head { flex: 1 1 100%; margin: 0; }
+body.compact .phone-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 6px; }
 body.compact .phone-more .stats { order: 0; display: flex; flex: 1 1 100%; max-height: none; gap: 2px 14px; white-space: normal; }
 .phone-more button, .phone-more select { min-height: 40px; }
 body.side #panel { overflow-y: auto; border-right: 1px solid var(--line); padding: 0 14px 40px; }
 body.stacked #panel { overflow: visible; min-height: calc(100svh - var(--stage-h)); padding-top: 6px; }
-body.stacked #panel :is(details, section, #stack) { scroll-margin-top: calc(var(--stage-h) + 8px); }
+body.stacked #panel :is(details, section, #stack, .phone-more) { scroll-margin-top: calc(var(--stage-h) + 4px); }
+body.side #panel :is(details, section, #stack, .phone-more) { scroll-margin-top: 58px; }
 body.compact .to-drawing.show { display: none; }
 
 /* Nettbrett: som liggende mobil, men med plass til en fast panelbredde, skillelinjen og et lavere ark */
@@ -1176,3 +1219,9 @@ body.tablet .panel-tabs button { min-height: 52px; }
 body.tablet.sheet-tools #stage-tools, body.tablet.sheet-layers #layer-legend { top: auto; bottom: 53px; max-height: 60%; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2); }
 body.tablet.sheet-tools #stage-tools { padding: 8px 10px; }
 body.tablet.sheet-layers #layer-legend { left: auto; right: 12px; min-width: 300px; }
+
+/* Forslag til skygge */
+.shade-ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; margin-top: 10px; }
+.shade-idea { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; height: auto; white-space: normal; text-align: center; }
+.shade-idea canvas { width: 100%; height: auto; max-height: 46vh; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; }
+@media (max-width: 640px) { .shade-ideas { grid-template-columns: 1fr 1fr; gap: 8px; } }

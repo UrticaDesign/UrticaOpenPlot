@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { designHash, VIEW_ONLY_GLOBALS } from '../core/designVersions.js';
 import { setPngDpi } from '../core/pngDpi.js';
 import { makeStitches, exportPES } from '../core/makerspace.js';
-import { defaultGlobals, PREVIEW_ONLY_KEYS } from '../core/settings.js';
+import { defaultGlobals, GLOBAL_PARAMS, PREVIEW_ONLY_KEYS } from '../core/settings.js';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
+import { splitScaleMode } from '../core/mapContext.js';
 
 // Feil funnet i gjennomtestingen 25. desember 2026
 
@@ -63,4 +64,21 @@ test('ingenting tegnes utenfor arket: dreid signatur og kopier i sirkel', () => 
     const r = runPipeline({ generator: g, params: defaultParams(g), globals: { ...defaultGlobals(), ...extra } });
     assert.ok(r.layers.flatMap((l) => l.polylines.flat()).every(([x, y]) => x >= -1e-6 && y >= -1e-6 && x <= r.paper.widthMm + 1e-6 && y <= r.paper.heightMm + 1e-6));
   }
+});
+
+test('hver felles innstilling har sin egen nøkkel', () => {
+  const seen = new Map();
+  for (const p of GLOBAL_PARAMS) {
+    if (!p.key) continue;
+    assert.ok(!seen.has(p.key), `${p.key} brukes både av «${seen.get(p.key)}» og «${p.label}»`);
+    seen.set(p.key, p.label);
+  }
+});
+
+test('oppsett fra da kart og bilde delte nøkkelen scaleMode, tegnes som før', () => {
+  assert.deepEqual(splitScaleMode({ scaleMode: 'scale' }), { scaleMode: 'cover', mapScaleMode: 'scale' });
+  assert.deepEqual(splitScaleMode({ scaleMode: 'radius' }), { scaleMode: 'cover', mapScaleMode: 'radius' });
+  for (const scaleMode of ['cover', 'contain', 'stretch']) assert.deepEqual(splitScaleMode({ scaleMode }), { scaleMode });
+  assert.deepEqual(splitScaleMode({ scaleMode: 'contain', mapScaleMode: 'scale' }), { scaleMode: 'contain', mapScaleMode: 'scale' });
+  assert.deepEqual(splitScaleMode({}), {});
 });

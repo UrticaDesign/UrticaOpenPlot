@@ -6,7 +6,8 @@
 //   'starts'                          utgangspunktene i «Kom i gang» (meta.starts)
 //   null                              ingen naturlige varianter: tegningen velges rett fra nivå tre
 // Nye algoritmer må stå her (tests/variants.test.js), og bildene lages med
-//   node tools/build-guide-images.mjs variants only=id
+//   node tools/build-guide-images.mjs variants missing     (alle som mangler bilde)
+//   node tools/build-guide-images.mjs variants only=id     (når tegningen har endret seg)
 
 import { isRelevant } from './relevance.js';
 
@@ -19,7 +20,7 @@ export const VARIANTS = {
   chladni: null, faraday: 'pattern', sandTable: 'form', ferrofluid: 'magnets',
   opArt: 'style', moire: 'patternType', wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
   // Mønstre
-  schotter: 'shapeType', truchet: 'style', tenPrint: 'patternSet', tessellation: 'type', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
+  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
   voronoi: 'mode', circlePacking: 'innerStyle', cellularAutomaton: null,
   flowField: 'fieldType', joyPlot: null, noiseTopo: 'noiseType', sandLines: 'style', differentialGrowth: 'startShape', spaceColonization: 'attractorMask', lSystem: 'preset',
   reactionDiffusion: 'preset', phyllotaxis: 'style', substrate: 'style', physarum: 'style', dla: 'style', attractors: 'type', fieldLines: 'layout', boids: 'style',
@@ -28,18 +29,18 @@ export const VARIANTS = {
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
   spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
-  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble',
+  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
   photoSketch: 'sketchPreset', vectorize: 'mode', stippling: 'dotStyle', halftone: 'colorMode', spiralPortrait: 'spiralType', concentricRings: 'mode', shortStrokes: 'direction',
   centerline: null, scribbleSketch: null, greedyLines: null, imageTopography: null, charcoalGuide: null, crossHatching: null, flowHatching: null, imageFlow: null, lowPoly: null,
-  crossStitch: null, tspArt: null, squiggleCam: null, stringArt: null, connectedSketch: null, preciseLines: null, colorLayer: null, paintFromImage: 'strokeStyle', paintByNumber: null,
+  crossStitch: null, tspArt: null, squiggleCam: null, stringArt: null, connectedSketch: null, preciseLines: null, colorLayer: null, paintFromImage: 'strokeStyle', paintByNumber: null, photoTiles: null, textImage: 'look',
   // Kart og landskap
   topoContours: null, terrainJoy: null, coastline: null, streetMap: null, figureGround: null, gpxTrack: null, qgisMap: null, mapFromImage: null, orienteeringMap: null, seaChart: null,
-  riverMap: null, circleMap: null, metroMap: null, worldMap: 'region', reliefMap: 'style', starMap: 'place',
+  riverMap: null, circleMap: null, metroMap: null, mapFill: null, worldMap: 'region', reliefMap: 'style', starMap: 'place',
   landscape: [{ key: 'terrainType', with: { landStyle: 'terrain' } }], fantasyMap: 'islandShape', skyline: 'style', cityMap: 'cityStyle',
   // Pensel, tekst og lyd
   brushStrokes: 'arrangement', enso: 'layout', watercolorWash: 'shape', brushDabs: 'pattern', inkBlot: 'blot',
-  textFrame: 'template', calendar: 'layout', morseCode: null, audioWave: 'audioMode', penTest: 'testType', jigsaw: 'kind', vectorImport: null,
+  textFrame: 'template', poster: 'layout', wordPattern: 'pattern', calendar: 'layout', morseCode: null, audioWave: 'audioMode', penTest: 'testType', jigsaw: 'kind', vectorImport: null,
 };
 
 const cache = new Map();

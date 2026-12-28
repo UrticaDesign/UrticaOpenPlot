@@ -30,7 +30,7 @@ Wenn du neu bist, lies Kapitel 1 und mach die erste Zeichnung. Die übrigen Kapi
 | 5 | Zahlen zum Plot | Anzahl der Linien und Stifthebungen, Meter Strich und geschätzte Plotzeit. |
 | 6 | Herunterladen | SVG, PDF und PNG. [[Mer ▾]] zeigt alle Formate. |
 
-Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe. Unter der Zeichnung sind fünf Reiter: [[Velg]], [[Juster]], [[Form]], [[Papir]] und [[Mer]]. Jeder Reiter zeigt seinen Teil der Einstellungen. Die Werkzeuge auf dem Blatt liegen hinter [[🛠 Verktøy]], und [[Lag]] zeigt die Ebenen, wenn die Zeichnung mehrere hat. Alle Dateiformate stehen unter [[⬇ Last ned]]. Sprache, Zahlen zum Plot, gespeicherte Setups und Hilfe stehen unter [[Mer]]. Auf dem Tablet stehen dieselben Reiter im Bereich neben der Zeichnung.
+Zum Zoomen ziehst du zwei Finger auseinander oder zusammen, oder du benutzt das Mausrad. Die Tasten + und − zoomen zu der Stelle, an der der Mauszeiger steht. Passt der Ausschnitt, drückst du [[🔓 Lås zoom]]. Dann ändert sich der Zoom nicht aus Versehen, das Blatt lässt sich aber weiter verschieben. Zum Entsperren drückst du den Knopf noch einmal. [[Hele arket]] zeigt wieder das ganze Papier. Ziehe an der Trennlinie zwischen Panel und Blatt, um die Breite des Panels zu ändern, und doppelklicke darauf, um die normale Breite zurückzubekommen. Auf dem Handy steht die Zeichnung oben, und der Knopf ⇕ ändert ihre Höhe. Alle Einstellungen stehen untereinander, wie am Computer. Die fünf Reiter unter der Zeichnung sind Abkürzungen: [[Velg]], [[Juster]], [[Papir]], [[Form]] und [[Mer]] springen jeweils zu ihrem Teil, und der markierte Reiter zeigt, wo du bist. Die Werkzeuge auf dem Blatt liegen hinter [[🛠 Verktøy]], und [[Lag]] zeigt die Ebenen, wenn die Zeichnung mehrere hat. Alle Dateiformate stehen unter [[⬇ Last ned]]. Sprache, Zahlen zum Plot, gespeicherte Setups und Hilfe stehen unter [[Mer]]. Auf dem Tablet stehen dieselben Reiter im Bereich neben der Zeichnung.
 
 ### Einfach oder alle Einstellungen {#niva}
 
@@ -57,6 +57,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Dicke Bänder, die über- und untereinander verlaufen | [[gen:noodles]] |
 | Etwas Organisches | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Jahresringe in einem Baumstamm oder einem Brett | [[gen:wood]] |
 | Die Jahresringe eines Stamms oder Bretts, das du fotografiert hast | [[gen:wood]] |
@@ -82,6 +83,9 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Marmoriertes Papier mit gekämmten Wellen, Fächern und Schnörkeln | [[gen:marbling]] |
 | Gemalte Maserung auf Türen, Kommoden und Furnier | [[gen:graining]] |
 | Marmor auf Säulen, Böden, Wänden und Tischplatten gemalt | [[gen:paintedMarble]] |
+| Risse in der Glasur von Vasen und Tellern und im Wachs von Batik | [[gen:crazing]] |
+| Kleisterpapier mit Kamm, Fingern und Stempeln | [[gen:pastePaper]] |
+| Shibori: Stoff, der gefaltet, gebunden und gefärbt wird | [[gen:shibori]] |
 | Tintenkleckse, Spritzer, Tropfen und gefaltete Kleckse | [[gen:inkBlot]] |
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
@@ -98,6 +102,8 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Eine Karte von einem Ort, den du kennst | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Text, Brief oder Karte | [[gen:textFrame]] |
+| Ein Plakat mit Überschrift und eigenen Designs | [[gen:poster]] |
+| Eine Wortwolke oder ein Muster aus Wörtern | [[gen:wordPattern]] |
 | Etwas zum Malen mit dem Pinsel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
 ### Mit den Reglern anpassen {#glidebrytere}
@@ -129,11 +135,15 @@ Drücke auf [[⇄ Sammenlign]], um die Zeichnung als Variante A aufzuheben. Änd
 3. Drücke auf eine Ebene in der Liste, um sie zu bearbeiten. Das Kästchen schaltet die Ebene ein und aus.
 4. Unter [[Plassering på arket]] lässt sich jede Ebene verschieben, drehen und verkleinern, sodass mehrere Designs nebeneinander stehen können.
 
+Liegt ein Text oder eine andere Zeichnung über einem Muster, kann die Ebene Abstand um sich herum bekommen. Wähle zum Beispiel [[Luft 1.5 mm]] bei der Ebene in der Liste. Dann werden die Linien der Ebenen darunter nahe an den Strichen weggeschnitten, und der Text steht klar da.
+
 Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eigenen Stift geplottet werden. Ist **[[Behold forrige algoritme som lag når du bytter]]** angekreuzt, wird ein neuer Algorithmus darübergelegt, statt den alten zu ersetzen.
 
 ### Tipps zu einigen Algorithmen {#tips}
 
 - **[[gen:celticKnot]]:** Wähle zuerst einen [[Stil]]. Drücke unter der Zeichnung auf [[✂ Endre knuten]] und dann auf eine Kreuzung, um sie in eine Kehre zu verwandeln. Drücke noch einmal, um es rückgängig zu machen.
+- **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin.
+- **[[gen:maze]]:** Wähle [[Sekskantede ruter]] oder [[Trekantede ruter]] unter [[Form]] im Bereich für das Labyrinth. Ist für die ganze Zeichnung eine Form wie Herz oder Kreis gewählt, wird das Labyrinth darin gebaut. [[Tegn løsningen på eget lag]] zeigt den Weg in einer eigenen Farbe.
 - **[[gen:spaceFilling]]:** Beginne mit wenigen Stufen. Jede Stufe macht die Linie viel länger.
 - **[[gen:wood]]:** Wähle zuerst [[Treslag]] und [[Detaljgrad]]. Mit [[Kreativt: fyll valgte deler med mønster]] kannst du zum Beispiel nur das Kernholz füllen. Erhöhe [[Minste avstand mellom linjene (mm)]], wenn die Tinte ineinanderläuft. Mit [[Snitt]] wählst du Hirnholz oder Brett. Beim Brett steuern [[Lengde på buene]] und [[Avstand fra margen]] das Fladermuster, und die Jahresringe biegen sich um die Äste. [[Stående årringer (skåret gjennom margen)]] ergibt gerade Linien, bei Eiche und Buche mit Spiegeln. Unter [[Tørkesprekker]] kannst du die Jahresringe unterbrechen lassen, und [[Etikett med latinsk navn og antall årringer]] schreibt den Namen unten auf das Blatt.
 - **[[gen:wood]] von einem Foto:** Wähle [[Leses fra et foto]] unter [[Årringene kommer fra]] und lade ein Foto von Hirnholz hoch, gerade von oben bei gleichmäßigem Licht aufgenommen. Das Programm findet Mark, Rinde und Jahresringe und zeigt, wie deutlich sie sind. Sitzt das Mark falsch, drücke [[◎ Marg]] auf der Zeichnung und tippe in seine Mitte. Mit [[◌ Bark]] setzt du Punkte knapp innerhalb der Rinde. Ziehe [[Foto / tegning]], um Bild und Zeichnung zu vergleichen. Wähle unter [[Les årringene i]] den blauen Kanal, wenn die Ringe schwach sind. Zeigt das Bild ein Brett, wähle das unter [[Bildet viser]]. Dann werden die Jahresringe entlang der Fasern verfolgt, auch um Äste herum. Mit [[Jevne linjer langs fibrene]] sehen auch schwach gezeichnete Hölzer gut aus. Unter [[Tegningen viser]] wählst du, ob nur das Foto gezeichnet wird oder ob das Holz in einem fiktiven Teil weitergeht. Der fiktive Teil verwendet die Ringbreiten aus dem Foto und liegt in eigenen Ebenen. Ziehe [[Fra virkelighet til fantasi (%)]], um ihn wilder zu machen.
@@ -159,9 +169,12 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:marbling]]:** Unter [[Mønster]] ein benanntes Muster wählen, zum Beispiel Nonpareil, Pfau oder Schnörkel. [[Størrelse på dråpene (mm)]] und [[Avstand mellom tennene i kammen (mm)]] ergeben grobe oder feine Muster, und [[Hvor langt kammen drar fargen (%)]] macht die Bögen tiefer. Jede Farbe bekommt eine eigene Ebene. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von marmoriertem Papier lesen, oder ein eigenes Foto wird mit den Linien gezeichnet.
 - **[[gen:graining]]:** [[Treslag eller pynt]] wählen und worauf [[Ådringen ligger på]], zum Beispiel eine Tür, eine Kommode oder gespiegeltes Furnier. [[Avstand mellom årene (mm)]] ergibt grobe oder feine Maserung, und [[Slitt kam (%)]] lässt kleine Lücken in den Linien. Unter [[Ådringen kommer fra]] lässt sich die Maserung aus einem Foto einer bemalten Fläche lesen, oder ein eigenes Foto wird mit der Maserung gezeichnet.
 - **[[gen:paintedMarble]]:** [[Slags marmor]] wählen und worauf [[Marmoren er malt på]], zum Beispiel Säulen, ein Schachbrettboden oder eine Tischplatte. [[Den andre marmoren]] kommt in Sockeln, Rahmen und jeder zweiten Fliese vor. [[Slør i bunnen (%)]] macht den Grund heller oder dunkler. Unter [[Marmoren kommer fra]] lassen sich die Adern aus einem Foto von Marmor lesen, oder ein eigenes Foto wird im Marmor gezeichnet.
+- **[[gen:crazing]]:** Unter [[Slags]] wählt man Glasur mit großen und kleinen Rissen, Raku, Schneeflocken oder Batik. Die Glasur liegt mit [[Glasuren ligger på]] auf einem Teller, einer Schale, einem Topf, einer Vase oder dem ganzen Blatt. [[Avstand mellom sprekkene (mm)]] und [[Fine sprekker mellom de store (%)]] bestimmen, wie dicht es wird. Bei Batik wählt man [[Figurer på stoffet]], und [[Krøllet i én retning (%)]] legt die Risse längs der Falten. Unter [[Sprekkene kommer fra]] lassen sich die Risse aus einem Foto lesen.
+- **[[gen:pastePaper]]:** [[Mønster]] wählen, zum Beispiel Wellen, Flechtwerk, Fächer oder Abzug. [[Tenner på kammen]] und [[Avstand mellom tennene (mm)]] bestimmen, wie breit der Kamm ist, und wenige breite Zähne sehen aus wie Finger. [[Stempel]] setzt Figuren darauf, und sie wischen aus, was darunter lag. [[Penselstrøk i bunnen]] zeigt den Kleister dort, wo der Kamm nicht war. Unter [[Mønsteret kommer fra]] lassen sich die Spuren aus einem Foto lesen, oder ein eigenes Foto wird im Muster gezeichnet.
+- **[[gen:shibori]]:** [[Måte]] wählen: gefaltet, um eine Stange gewickelt, gebunden oder genäht. [[Størrelse på mønsteret (mm)]] ist die Breite der Faltungen oder der Abstand zwischen den Ringen, und [[Hvor langt fargen trekker inn (%)]] bestimmt, wie viel weiß bleibt. Beim Falten lässt sich der Stoff unter [[Klemt med]] mit einem Klotz klemmen, und [[Tegn brettene]] zeigt, wo gefaltet wird. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von gefärbtem Stoff lesen, oder ein eigenes Foto steuert, wo die Farbe eindringt.
 - **[[gen:inkBlot]]:** [[Slags klatt]] wählen, zum Beispiel Tropfen, laufende Tinte oder gefaltetes Papier. [[Fyll i klatten]] kann der Tiefe der Tinte folgen, mit den meisten Strichen dort, wo sie dunkel ist. [[Ringer rundt klatten]] und [[Mønster i bakgrunnen]] ergeben den Rest des Bildes, auch um einen ganz weißen Klecks. Unter [[Klatten kommer fra]] wird eine eigene Form aus Krita, Procreate, von Papier oder aus einem Foto gelesen, und [[Grense mellom blekk og papir]] bestimmt, wie viel dazugehört. [[Bruk klatten som form for et annet mønster]] macht den Klecks zum Rahmen für alles andere.
 - **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Tegnemåte]] wechselt zwischen einer naturgetreuen Feder, mit Fahne in kleinen Büscheln und weichen Daunen, und einer einfachen mit geschlossenem Umriss. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
-- **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln.
+- **[[gen:skeletons]]:** Wähle [[Art]], von Kabeljau und Katze bis Tyrannosaurus, und das ganze Skelett oder einen Teil unter [[Vis]]. [[Myk kroppsholdning (%)]] biegt Hals, Rücken, Schwanz und Beine, und [[Avrundede knokler (%)]] macht die Formen runder. Triceratops, Stegosaurus, Archaeopteryx, Luchs und Auerhuhn sind Strich für Strich nach alten Tafeln gezeichnet. Unter [[Tegnemåte for skjelettet]] lassen sich die ersten drei auch aufbauen, dann wirken die Einstellungen für Haltung, Verstreuung und Fantasie. [[Skyggelegging]] ergibt Schatten, und das Licht wird mit „☀ Licht“ auf der Zeichnung verschoben. Unter [[🛠 Alle innstillinger]] lassen sich die Knochen verstreuen und in eine Steinplatte legen, wie ein Fund. Mit [[Slags fantasi]] bekommt das Tier Flügel, mehrere Köpfe oder Stacheln. [[Avtrykk av fjærene]] zeigt den Urvogel Archaeopteryx wie im bekannten Berliner Fossil, mit ausgebreiteten Flügeln und Federn am Schwanz.
 - **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Am Anfang ist die Schale ohne Stacheln. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
 - **[[gen:wings]]:** Wähle [[Art]] und unter [[Vis]], ob du das ganze Tier oder nur einen Flügel möchtest. Die großen Adern sind für die Art fest, die kleinen Zellen werden bei jeder [[Variant av vingene]] neu, wie in der Natur. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] macht das Netz feiner oder gröber.
 - **[[gen:coats]]:** Wähle [[Dyr]]. Das Muster wird mit kleinen Haaren gezeichnet, die dem Fell folgen, oder als Umriss unter [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] steuert Flecken und Streifen, [[Avstand mellom hårene (mm)]] die Dichte. Viele Haare brauchen beim Plotten viel Zeit.
@@ -172,6 +185,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:rockArt]]:** [[Motiv]] wählen: Bauern der Bronzezeit, Jäger der Steinzeit oder eine einzelne Figur. Unter [[Slik er de laget]] stehen gepickt, Umriss, eine Linie pro Rille oder rot bemalt zur Wahl. [[Slitasje (%)]] lässt Wind und Wetter Teile der Figuren abtragen, und [[Slags fantasi]] ergibt Spiralen, wiederholte Umrisse oder Schiffe mit Beinen. Bei einem Foto [[Fotoet viser]] wählen: Bei seitlichem Licht wird jede Rille eine Linie, gemalte Figuren werden als Flächen gelesen. Felsritzungen stehen unter Schutz, also nicht betreten und keine Kreide verwenden.
 - **[[gen:coins]]:** [[Type]] wählen und einen eigenen [[Tekst rundt kanten]] schreiben. [[Bord rundt motivet]] ergibt Perlen, eine gedrehte Schnur oder gestempelte Dreiecke. Unter [[🛠 Alle innstillinger]] lassen sich die Münzen abnutzen, halbieren oder vierteln und drehen. Bei einem Foto einer Münze unter [[Formene tegnes som]] wählen, ob Umrisse oder eine Linie entlang der Mitte entstehen.
 - **[[gen:woodCarving]]:** [[Slags skjæring]] wählen. Kerbschnitt liegt auf einem Brett, einem langen Mangelbrett oder einem runden Deckel, wählbar unter [[Form på treet]]. [[Størrelse på mønsteret (mm)]] bestimmt, wie viele Rosetten oder Spiralen Platz haben. [[Slags fantasi]] spiegelt das Muster wie in einem Kaleidoskop, verwirbelt es oder lässt das Holz sich wellen.
+- **Lateinische Namen:** In den Naturwerkzeugen steht der lateinische Name in Klammern hinter dem Artnamen, zum Beispiel „Betula pendula“ hinter der Birke. Ist die Auswahl eine ganze Gattung oder eine Gruppe, steht deren Name da. Manche Auswahl ist zu weit für einen einzigen Namen, etwa Distel und Hirnkoralle.
 - **Licht und Schatten in den Naturmustern:** „☀ Licht“ auf der Zeichnung drücken und die Sonne dorthin ziehen, woher das Licht kommen soll. Nahe der Mitte steht das Licht hoch, am Kreis entlang niedrig. Der Schatten bekommt eine eigene Ebene. Er funktioniert für Muscheln und Schnecken, Federn, Skelette, Seeigel und Seesterne, Zapfen, Wintersteher, Zwiebel und Kohl, Pflastersteine, Kiesel, trockenen Lehm, Borkenkäferspuren, Flechten, Blätter, Bäume, Ringe und Kräuselungen im Wasser sowie für eigene Fotos der meisten davon.
 - **[[gen:harmonograph]]:** Wähle [[Twin-elliptisk (en pendel under en pendel)]] unter [[Pendler]] für Schlaufen wie bei einer Rosette. Kleine Änderungen an der Stimmung ergeben ganz neue Figuren.
 - **[[gen:hootNanny]]:** Jede Maschine hat dieselben Teile wie das Original. Ändere [[Tenner på hjul 1]] und [[Tenner på hjul 2]] für eine neue Figur. Manche Zahnräder brauchen viele Runden, bis sich die Linie schließt. Erhöhe [[Flest runder]], wenn die Linie zu früh endet.
@@ -184,6 +198,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:jigsaw]] und [[gen:calendar]]:** Können als Ebene über ein anderes Design gelegt werden.
 - **[[gen:jigsaw]]:** Wähle eine Form unter [[Form]], dann folgen die Teile der Form: Ihr Rand wird zum Rand des Puzzles, und mehrere Formen ergeben mehrere Puzzles. Wenn du das Design selbst drehst, verschiebst oder skalierst, wird stattdessen das rechteckige Puzzle an der Form abgeschnitten. Drehe und verschiebe die Form deshalb mit ihren eigenen Einstellungen.
 - **[[gen:calendar]]:** Wähle eine [[Oppsett]], zum Beispiel [[Rund årskalender]] oder [[Ukeplan]], und einen [[Kant rundt kalenderen]]. Ein eigenes Design fügst du in [[Design i kalenderen]] als SVG-Datei oder als gespeichertes Setup (JSON) ein. Unter [[Plass til et design]] wählst du, wo es stehen soll. Ohne Datei bleibt das Feld leer, damit du von Hand hineinzeichnen kannst. Beruht das Design auf einem Foto oder einer Karte, muss es als SVG geladen werden.
+- **[[gen:poster]]:** Wähle ein [[Oppsett]], und schreibe [[Overskrift (flere linjer går fint)]] und den Text darunter. Drücke [[🖼 Lag plakat av tegningen]], um die Zeichnung auf deinem Blatt in das Plakat zu setzen; das geht auch, wenn sie auf einem Foto oder einer Karte beruht. In [[Design i plakaten]] fügst du weitere hinzu, als SVG-Dateien aus anderen Projekten oder gespeicherte Setups (JSON), bis zu sechs insgesamt. Ohne Design bekommt das Plakat ein fertiges Motiv. Große Blätter wählst du unter [[Format]].
 
 ## Vom Bild zur Zeichnung {#bilde}
 
@@ -201,8 +216,10 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 | Dein Bild | Passende Algorithmen | Vermeide |
 |---|---|---|
 | Strichzeichnung, Stich oder Handschrift | [[gen:centerline]] | Unscharfe Fotos und Rauschen |
+| Text: Buchseite, Fraktur, Bildschirmfoto | [[gen:textImage]] | Bilder, deren Motiv mehr als Text ist |
 | Porträt oder Motiv in der Bildmitte | [[gen:photoSketch]], [[gen:spiralPortrait]], [[gen:concentricRings]] | Kleine Details weit weg von der Mitte |
 | Deutliches Licht und Schatten | [[gen:stippling]], [[gen:halftone]], [[gen:tspArt]] | Grauer Hintergrund mit viel Struktur |
+| Großes, klares Motiv für ein Muster | [[gen:photoTiles]] | Unruhe im ganzen Bild |
 | Weiche Übergänge | [[gen:crossHatching]], [[gen:flowHatching]], [[gen:imageFlow]] | Flaue, graue Bilder |
 | Klare Farbflächen oder Logo | [[gen:vectorize]], [[gen:connectedSketch]] | Viele fast gleiche Farben |
 | Einfaches Motiv mit dunklen Umrissen | [[gen:stringArt]], [[gen:greedyLines]] | Viele kleine Details |
@@ -225,6 +242,17 @@ Aus einem Foto kann eine präzise Strichzeichnung mit lockeren Farben darunter w
 | Farbe, die leicht neben dem Strich liegt | [[Forskyv fargen sidelengs (mm)]] |
 
 Ein scharfes Foto mit gleichmäßigem Hintergrund ergibt das beste Resultat. Plotte helle Farben zuerst und den Strich zuletzt.
+
+### Ein Foto mit vier Druckfarben zeichnen {#trykkfarger}
+
+Vier Stifte können alle Farben im Bild mischen, wie es eine Zeitung macht: Cyan, Magenta, Gelb und Schwarz.
+
+1. Wähle [[gen:crossHatching]], [[gen:squiggleCam]], [[gen:spiralPortrait]], [[gen:halftone]] oder [[gen:photoTiles]] und lade das Bild.
+2. Wähle [[CMYK: fire penner (cyan, magenta, gul, sort)]] unter [[Farger]]. Hast du nur zwei Stifte, wähle [[Sort + én farge]].
+3. Passe [[Farger: styrke]] und [[Sort: styrke]] an, bis das Bild richtig aussieht.
+4. Plotte zuerst Gelb, dann Cyan und Magenta und zuletzt Schwarz. Jede Farbe ist eine eigene Ebene.
+
+In [[gen:photoTiles]] wählst du [[Stil]]: Quadrate, die bei Details kleiner werden, oder Fliesen mit verbundenen Linien.
 
 ### Kreuzstich in Farben aus dem Bild {#korssting}
 
@@ -342,27 +370,79 @@ In [[gen:tspArt]] bestimmt [[Finhet (fin ← → grov; mm mellom linjene i det m
 1. Wähle den Bereich [[Kart og landskap]] und einen Kartenalgorithmus.
 2. Wähle einen Ort unter [[Område]] im Abschnitt [[Kart]]. Zu den fertigen Gebieten gehören Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen.
 3. Unter [[Tekst på kartet]] schreibst du deine eigene Überschrift und wählst, wie viele Ortsnamen erscheinen. Öffne [[Målestokk, form og pynt]] für Maßstab, Form und Maßstabsleiste.
-4. Möchtest du einen anderen Ort, öffne [[Andre steder: søk, hent eller last opp]], suche danach und drücke auf [[Hent kartdata]]. Die Suche umfasst Norwegen, Schweden und Dänemark.
+4. Möchtest du einen anderen Ort, siehe [Eine Karte von einem anderen Ort](#andresteder).
 
 **Ortsnamen bearbeiten:** Wähle [[De viktigste]], [[Flere]] oder [[Alle]] unter [[Stedsnavn på kartet]]. Dann kannst du einen Namen in der Zeichnung ziehen, um ihn zu verschieben, und unter [[Rediger stedsnavnene]] Namen umschreiben, entfernen oder hinzufügen. Die Namen stammen aus OpenStreetMap, und die Quelle steht auf der Karte.
 
 | Karte | Daten, die sie braucht |
 |---|---|
 | [[gen:topoContours]], [[gen:terrainJoy]], [[gen:reliefMap]], [[gen:riverMap]] | Höhendaten, bei den fertigen Gebieten dabei |
-| [[gen:streetMap]], [[gen:figureGround]] | Straßendaten, bei den fertigen Gebieten dabei |
+| [[gen:streetMap]], [[gen:figureGround]], [[gen:mapFill]] | Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:gpxTrack]] | Eine GPX-Datei von einer Tour |
 | [[gen:qgisMap]] | Eine oder mehrere Ebenen aus QGIS |
 | [[gen:orienteeringMap]] | Höhendaten und Straßendaten, bei den fertigen Gebieten dabei |
 | [[gen:seaChart]] | Ein Küstengebiet. Nicht zur Navigation |
 | [[gen:worldMap]] | Nichts, alles ist dabei |
 
+### Hineinzoomen und wählen, was die Karte zeigt {#kartinnhold}
+
+**Das ganze Blatt füllen:** Drücken Sie [[🔍 Fyll arket med stedet]] im Abschnitt [[Kart]]. Die Insel auf der Karte wird so groß, wie Platz ist. Mit [[👆 Pek ut noe i kartet]] tippen Sie auf einen See, Wald, Park oder ein Gebäude, und es füllt das Blatt. [[↺ Hele området]] geht zurück.
+
+**Gezeichnetes entfernen oder ändern:** In [[gen:orienteeringMap]] hat alles seine eigene Einstellung. Schalten Sie [[Fyll i havet (blå bakgrunn)]] aus, um die blauen Linien zu entfernen. Bei Wald, offenem Land, Gebüsch, Moor, Wasser und Gebäuden wählen Sie [[Mønster]], zum Beispiel Linien, Punkte oder Sashiko. Die blauen senkrechten Linien sind Nordlinien. Setzen Sie [[Nordlinjer (mm mellom, 0 = av)]] auf 0, um sie zu entfernen.
+
+Der Wald wird mit kleinen Bäumen gezeigt. Soll er weiß sein, wie auf üblichen Orientierungslaufkarten, schalten Sie [[Skog (trær)]] aus. Muster lassen sich auch in [[gen:coastline]], [[gen:seaChart]] und [[gen:circleMap]] wählen.
+
+### Eine Karte von einem anderen Ort {#andresteder}
+
+Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. Du brauchst kein Konto, aber das Gerät muss online sein. So geht es mit Råbjerg Mile, der großen Wanderdüne in Nordjütland:
+
+1. Wähle den Bereich [[Kart og landskap]] und die Zeichnung [[gen:topoContours]].
+2. Öffne [[Andre steder: søk, hent eller last opp]] im Abschnitt [[Kart]].
+3. Gib `Råbjerg Mile` in das Suchfeld ein, drücke auf [[Søk]] und wähle den Treffer in der Liste.
+4. Warte einige Sekunden. Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen werden von selbst geholt.
+5. Passe [[Radius (km)]] an, bis der Ort das Blatt füllt. Gehst du weit über das Geholte hinaus, werden neue Daten von selbst geholt.
+6. Wechsle gern zu [[gen:streetMap]] oder einer anderen Karte. Die Daten kommen mit. In großen Städten werden bei großem Radius nur die Hauptstraßen geholt. Wähle einen kleineren Radius, wenn du alle Straßen willst.
+
+**Findet die Suche den Ort nicht?** Suche nach einer Stadt in der Nähe, oder öffne [[Målestokk, form og pynt]] und gib Breitengrad und Längengrad ein. Die Kartendaten werden geholt, wenn du die Karte nicht mehr verschiebst.
+
+| Land | Höhendaten, die geholt werden | Selbst herunterladen |
+|---|---|---|
+| Dänemark | Danmarks Højdemodel, Klimadatastyrelsen | [Dataforsyningen](https://dataforsyningen.dk/data/930), braucht ein kostenloses Konto |
+| Norwegen | Geländedaten von Kartverket | [Høydedata, Kartverket](https://hoydedata.no/) |
+| Schweden | Markhöjdmodell, Lantmäteriet | [Lantmäteriet](https://www.lantmateriet.se/en/geodata/geodata-products/product-list/elevation-model-download) |
+
+Straßen, Gewässer, Gebäude, Natur und Ortsnamen kommen aus OpenStreetMap, über Overture Maps.
+
+**Wenn das Holen nicht klappt:**
+
+1. Prüfe, ob das Gerät online ist, warte ein wenig und drücke auf [[Hent kartdata]].
+2. Fehlen nur die Höhen, lade ein Höhenmodell als GeoTIFF aus der Tabelle oben herunter und lade es mit [[Last opp kartfil (QGIS, GPX, OSM)]] hoch.
+3. Fehlen nur die Straßen, siehe [Straßendaten selbst holen](#osm). Beide Dateien kannst du gleichzeitig hochladen.
+
+**Ohne Internet:** Ein Ort, den du gesucht hast, wird nicht auf dem Gerät gespeichert. Exportiere die Zeichnung, solange du online bist. Kartendateien, die du selbst hochlädst, funktionieren auch ohne Internet.
+
+**Die Quelle auf der Karte:** Die Namen derer, die die Daten gemacht haben, stehen von selbst unten. Lass den Text stehen, wenn du die Karte teilst oder verkaufst, denn das verlangen die Lizenzen. Verwendest du eine eigene Datei, schreibst du die Quelle selbst.
+
+> Die Höhen wurden an einem bestimmten Tag vom Flugzeug aus gemessen. Råbjerg Mile wandert mehrere Meter im Jahr, die Düne kann heute also etwas anders liegen.
+
+### Die Karte als Grundlage für Muster verwenden {#kartgrunnlag}
+
+[[gen:mapFill]] füllt jedes Gebiet einer echten Karte mit einem eigenen Muster: Meer, Seen, Wald, Acker, Wiese, Moor, Sand, Gebäude und das übrige Land. Küste, Häuser und Straßen liegen immer dort, wo die Karte es sagt. Nur die Muster ändern sich, wenn du auf den Würfel drückst.
+
+1. Wähle den Ort unter [[Kart]].
+2. Wähle [[Mønster]] und [[Mønsterstørrelse (mm; fin ← → grov)|short]] für jedes Gebiet. Elf der Muster sind Sashiko, traditionelle japanische Stickerei. Es gibt sie auch in [[Fyll og skravering]] und in anderen Algorithmen mit Füllung.
+3. [[Sy mønstrene med sting]] teilt die Linien in kurze Stiche. Schalte es aus für durchgehende Linien, die viel schneller gezeichnet sind.
+4. Schalte [[🔒 Lås kartet som grunnlag]] ein, wenn die Karte so liegt, wie du sie haben willst. Dann lassen sich Ort und Größe nicht aus Versehen ändern.
+
+Du kannst auch jede andere Zeichnung in die Karte legen: Drücke [[+ Legg til lag oppå]], wähle den Algorithmus und dann bei der Ebene das Gebiet unter [[I et område på kartet]]. Strömungslinien können zum Beispiel nur im Meer liegen. Stelle zuerst das Muster im selben Gebiet auf [[Ingen (åpent)]].
+
 ### Straßendaten selbst holen {#osm}
 
-Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden:
+Die fertigen Gebiete haben schon Straßendaten. Für andere Orte kannst du, wenn [[Hent kartdata]] nicht funktioniert, eine Datei herunterladen und verwenden. Siehe zuerst [Eine Karte von einem anderen Ort](#andresteder).
 
 1. Gehe zu [openstreetmap.org](https://www.openstreetmap.org/) und finde den Ort.
 2. Wähle oben im Menü den Export, und wähle den Bereich bei Bedarf von Hand.
-3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß, wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
+3. Lade die Datei `map.osm` herunter. Ist der Bereich zu groß (über 50.000 Punkte), wähle einen kleineren oder nimm [overpass-turbo.eu](https://overpass-turbo.eu/).
 4. Wähle in Urtica OpenPlot das fertige Gebiet, in dem der Ort liegt, dann bekommst du auch Höhendaten.
 5. Drücke auf [[Last opp kartfil (QGIS, GPX, OSM)]] und wähle die Datei.
 
@@ -443,6 +523,8 @@ Wähle [[gen:starMap]] und gib Ort, Datum, Uhrzeit und Zeitzone an. Die Karte ze
 3. Wähle [[Uttrykk]], zum Beispiel Schallwelle, Spirale, Spektrogramm oder Rhythmuspunkte.
 4. Wähle mit [[Start (sekunder)|short]] und [[Lengde (sekunder)|short]], welcher Teil des Klangs gezeichnet werden soll.
 
+[[Del lyden i farger (1 = hele lyden i én)|short]] teilt eine Schallwelle, eine Vinylwelle oder radiale Balken zum Beispiel in Bass, Mitten und Höhen. Jede Farbe bekommt eine eigene Ebene und kann mit einem eigenen Stift gezeichnet werden. Wähle unter [[Fargene ligger]], ob die Farben über-, in- oder nebeneinander liegen.
+
 Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den Typ Klang unter [[Streker: forstyrrelser, hjørner og noder]].
 
 ### Mit Morse schreiben {#morse}
@@ -478,11 +560,32 @@ Lade die Handschrift als Datei herunter, damit du sie sicher aufbewahrst und auf
 
 Wähle eine [[Mal]]. Trage Absender, Empfänger und Gruß ein, dann werden sie richtig platziert. Die Felder `{dato}`, `{år}`, `{mottaker}` und `{avsender}` werden durch den Inhalt ersetzt. Umschläge gibt es als Papierformat (C4, C5, C6 und DL) unter [[Papir & layout]].
 
+### Eine Wortwolke oder ein Muster aus Wörtern machen {#ordsky}
+
+1. Wähle [[gen:wordPattern]] und schreibe die Wörter mit Kommas dazwischen in [[Ordene dine]]. Eine Zahl nach einem Wort macht es größer, zum Beispiel „Meer 10“.
+2. Wähle [[Mønster]]: Wortwolke, Zeilen, Wellen, Spirale, Ringe oder entlang der Kante einer Form.
+3. Wähle unter [[Ordene fyller]], welche Form die Wörter füllen sollen. Für eine eigene Form lade sie unter [[Form]] hoch.
+4. Probiere [[Variant av mønsteret]], bis die Wörter so liegen, wie es dir gefällt.
+
+Auch ein ganzes Gedicht kann eingefügt werden. In der Wortwolke werden Wörter, die sich wiederholen, am größten. In den anderen Mustern stehen die Wörter in der gleichen Reihenfolge wie im Gedicht, immer wieder, bis die Fläche voll ist. Große, mittlere und kleine Wörter liegen in eigenen Ebenen und können so je einen eigenen Stift bekommen. Hat jemand anderes den Text geschrieben, brauchst du die Erlaubnis, ihn zu verwenden.
+
+### Ein Bild von Text in Linien verwandeln {#tekstfrabilde}
+
+1. Wähle [[gen:textImage]] und lade ein Foto einer Buchseite, alter Schrift, ein Bildschirmfoto oder eine Handschrift hoch. Du kannst auch auf eines der Testbilder drücken.
+2. Ist die Seite schräg fotografiert, drücke zuerst [[📐 Rett opp bildet …]] unter dem Bild. Kleine Schieflagen werden von selbst gerichtet.
+3. Hat die Seite mehrere Spalten, wähle die gewünschte mit [[Spalte (0 = hele siden)]].
+4. Wähle [[Bokstavene tegnes som]]: Umrisse, Füllung, mehrere Striche, eine Linie, Wellen oder weiße Schrift in einem Muster.
+5. Wähle [[Teksten står]]. Die Seite kann bleiben, wie sie ist, oder sich zu einem Bogen biegen, und die Wörter können in neuen Zeilen, Ringen oder einer Spirale stehen.
+
+Ist die Tinte schwach oder abgenutzt, helfen [[Hjelp til svake streker (%)]] und [[Lapp slitte bokstaver (%)]]. Wachsen die Schlaufen in e und a zu, verschiebe [[Grense mellom blekk og papir]] nach rechts.
+
+Die Buchstaben sind Figuren. Das Programm liest nicht, was dort steht, und das Bild wird nirgendwohin gesendet. Ein Text oder eine Schrift von anderen kann geschützt sein, auch wenn sie neu gezeichnet ist. Unterschriften und Handschrift können zeigen, wer jemand ist. Denke daran, bevor du die Zeichnung teilst.
+
 ## Papier, Stift und Farben {#papir}
 
 ### Papier wählen {#papirvalg}
 
-Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und Papierart. Du kannst auch ein eigenes Format in Millimetern eingeben. Die Papierfarbe wird auf dem Bildschirm gezeigt, damit du siehst, wie die Stiftfarben wirken. Das Programm beginnt immer mit einem weißen Blatt.
+Unter [[Papir & layout]] wählst du Format, Hoch- oder Querformat, Ränder und Papierart. Du kannst auch ein eigenes Format in Millimetern eingeben. Wenn [[Snu papiret etter tegningen]] eingeschaltet ist, bekommen breite Zeichnungen ein Querformat und hohe ein Hochformat. Wählst du die Ausrichtung selbst, bleibt das Papier so. Die Papierfarbe wird auf dem Bildschirm gezeigt, damit du siehst, wie die Stiftfarben wirken. Das Programm beginnt immer mit einem weißen Blatt.
 
 ### Stift wählen {#pennvalg}
 
@@ -493,6 +596,8 @@ Die Taste [[⇢ Luft]] bei der Zeichnung zeigt, wo sich der Stift bewegt, ohne z
 Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (meter strek, 0 = ikke oppgitt)|short]] ein. Dann siehst du, wie viel von jedem Stift die Zeichnung verbraucht.
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
+
+Die Schaltfläche [[Kontroll]] über der Zeichnung sammelt, was vor dem Plotten angesehen werden sollte: Linien außerhalb des Blatts, Stellen, an denen der Stift ruckelt oder das Papier abnutzt, viele Stifthübe und lange Dauer. Rote Ringe zeigen, wo. Unter [[Kontroll før nedlasting]] stellst du die Grenzen ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird. Die Kontrolle verändert die Zeichnung nie.
 
 ### Mehrere Farben verwenden {#farger}
 
@@ -532,13 +637,40 @@ Unter [[Harmoniske proporsjoner]] kannst du die Zeichnung nach dem Goldenen Schn
 
 Du kannst eine eigene Form aus einer SVG-Datei oder einem Bild verwenden. Eine schwarze Form auf weißem Hintergrund funktioniert am besten. [[Mange former på arket]] ergibt ein Raster oder eine Streuung von Formen.
 
+### Es handgezeichnet aussehen lassen {#handtegnet}
+
+[[Håndtegnet uttrykk]] ist ein eigenes Modul im Panel. Es wirkt auf alles, was gezeichnet wird, egal mit welchem Algorithmus: Muster, Füllung, Schatten, Text und Rahmen.
+
+1. Öffne [[Velg hånd]] und wähle unter [[Tegnet med]].
+2. Passe [[Hvor håndtegnet (%)]] an. [[Variant av hånden]] zeichnet dieselben Striche etwas anders, und [[🎲 Overrask meg]] mischt zwei Hände.
+3. Unter [[🛠 Alle innstillinger]] lässt sich alles einzeln anpassen.
+
+| Hand | So werden die Striche |
+|---|---|
+| [[Rolig hånd]] | Leben ein wenig, und die Ecken treffen sich fast |
+| [[Rask skisse]] | Laufen über die Ecken hinaus, und viele werden zweimal gezeichnet |
+| [[Leken og løs]] | Schwingen, haben Luft, wo der Stift abhebt, und hier und da einen Kringel |
+| [[Arkitektskisse]] | Gerade, kreuzen sich an den Ecken, mit dünnen Hilfsstrichen in einer eigenen Ebene |
+| [[Rask gest]] | Runde Ecken, weniger Details und ein Haken, wo der Stift abhebt |
+| [[Barnetegning]] | Große Schwünge und Formen, die nicht ganz aufgehen |
+| [[Skjelvende hånd]] | Dichtes, feines Zittern und kurze Striche |
+| [[Fjærpenn og blekk]] | In der Strichmitte am breitesten |
+
+Die anderen Teile des Moduls sind [[Hånden: strekens liv]], [[Hånden: hjørner og ender]], [[Hånden: luft og gjentakelser]] und [[Hånden: krøller og påfunn]]. [[Hva som tegnes for hånd]] kann alles sein, nur die Striche oder nur Füllung und Schatten. Mit [[Hvor det er løsest]] kann die Zeichnung über das Blatt von präzise zu locker übergehen.
+
+Liegen mehrere Zeichnungen übereinander, kann jede ihre eigene Hand bekommen. Wähle sie in der Liste der Ebenen.
+
+Lockere, offene Schatten wählst du getrennt. [[Løse, åpne strøk]], [[Sikksakk uten å løfte pennen]] und [[Lekne løkker og krøller]] findest du sowohl unter [[Skyggelegging]] in den Naturmustern als auch unter [[Fyllmønster]] in [[Fyll og skravering]].
+
+> Schnelle Skizze und Feder brauchen mehr Tinte und mehr Zeit, weil viele Striche zweimal gezeichnet werden. Nimm [[Rolig hånd]] oder [[Av]], wenn die Linien geschnitten werden oder genau zusammenpassen sollen.
+
 ### Die Striche verändern {#streker}
 
 [[Streker: forstyrrelser, hjørner og noder]] wirkt bei allen Algorithmen.
 
 | Du möchtest | Nimm |
 |---|---|
-| Eine handgezeichnete Wirkung | Handzittern oder Rauschen unter [[Forstyrrelse 1]] |
+| Eine handgezeichnete Wirkung | [[Håndtegnet uttrykk]] |
 | Die ganze Zeichnung verbiegen | Wellen, Wirbel, Linse oder Ringe im Wasser |
 | Scharfe Ecken abrunden | [[Avrunding av hjørner]] |
 | Eine dickere Linie, als der Stift ergibt | [[Tykkere strek]] |
@@ -564,6 +696,37 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 
 > Der Abstand zwischen den Füllstrichen sollte nicht kleiner sein als die Breite des Stifts. Sonst kann das Papier nass und abgenutzt werden.
 
+### Erweiterte Schatten auf die Zeichnung legen {#skygge}
+
+[[Avansert skyggelegging]] gibt allen Zeichnungen Schatten, auch denen, die selbst kein [[Lys og skygge]] haben.
+
+Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til designet]]. Das Programm misst die Flächen der Zeichnung und zeigt sechs Varianten mit passenden Abständen und Strichen sowie der ungefähren Zeichenzeit. Tippe auf die, die dir gefällt.
+
+1. Öffne [[Avansert skyggelegging]] und wähle [[Finn det ut av tegningen]] unter [[Legg skygge på]].
+2. Wähle unter [[Ferdig uttrykk]] zum Beispiel [[Myk blyant]] oder [[Radering med krysskravering]].
+3. Tippe auf der Zeichnung auf [[☀ Lys]] und ziehe die Sonne dorthin, wo das Licht herkommen soll.
+4. Passe den Rest an: [[Mellomtoner (%)]], [[Gjenskinn i skyggen (%)]], [[Antall toner (0 = myk overgang)]] und [[Form på flatene]].
+
+| Du möchtest | Wähle |
+|---|---|
+| Der ganzen Zeichnung die Form eines Kissens oder einer Figur geben | [[Hele tegneområdet]] oder [[Formen fra Form-seksjonen]] |
+| Nach einem Foto schattieren | [[Lys og mørke i et bilde]] |
+| Drei Stifte für den Schatten verwenden | [[Tre lag: lys, mellom og mørk tone]] |
+
+Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
+
+Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
+
+| Du möchtest | Wähle | Passe an |
+|---|---|---|
+| Kupferstich | [[Gravering med svulmende streker]] | [[Bredeste strek (mm)]] |
+| Geldschein | [[Bølgelinjer, som på pengesedler]] | [[Høyde på bølgene (mm)]] |
+| Holzschnitt | [[Tresnitt med kileformede streker]] | [[Spisse ender (%)]] |
+| Federzeichnung | [[Buede strøk rundt formen]] | [[Bue på strøkene (%)]] |
+| Skizze mit schnellen Strichen | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
+
+[[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger. Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
+
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 
 - **Rahmen:** Schalte [[Vis ramme]] unter [[Ramme & merker]] ein und wähle [[Rammestil]]. Der Rahmen kann um das Motiv oder entlang der Blattkante liegen.
@@ -571,6 +734,8 @@ Bei mehreren Ebenen kann jede Ebene eine eigene Füllung haben. Klicke die Ebene
 - **Signatur:** Schalte [[Skriv signatur i margen]] unter [[Signatur]] ein. `{år}`, `{dato}` und `{seed}` werden ausgefüllt. Du kannst auch deine eigene Unterschrift als SVG hochladen.
 - **Mehrere Kopien:** [[Flere kopier på arket]] verteilt die Zeichnung in Reihen und Spalten, zum Beispiel für Karten. Jede Kopie kann gleich oder eine neue Variante sein. Die Schneidemarken liegen auf einer eigenen Ebene.
 - **Serie auf einem Blatt:** [[Serie: hver kopi viser]] in [[Flere kopier på arket]] macht für jeden Schritt ein Feld: immer mehr Fantasie, neue Arten, neue Varianten oder neue Detailstufen. Der Name des Schritts steht unter jeder Zeichnung, auf einer eigenen Ebene.
+- **Nach und nach:** Die Kopien in [[Flere kopier på arket]] können allmählich kleiner werden und sich jedes Mal etwas mehr drehen. Wähle [[Størrelse på den siste kopien (%)]] und [[Den siste kopien er dreid (°)]]. Unter [[Oppstilling]] gibt es auch [[Spiral inn mot midten]] und [[Inni hverandre]], wobei jede Kopie in einer Öffnung der vorigen liegt.
+- **Probeblatt mit Einstellungen:** Wähle [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. Das Blatt zeigt dann dasselbe Design mit verschiedenen Werten, und der Wert steht unter jeder Zeichnung. Wähle auch [[Enda en innstilling som endres]], um alle Mischungen von zweien zu sehen.
 - **Zeichnung harmonisieren:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gibt weichere Kurven, gleichmäßigeres Gewicht und klare Hauptlinien. Zum Vergleichen [[Vis den rå tegningen bak (bare på skjermen)]] einschalten. Mit [[Rå tegning, uendret]] ist alles wie vorher.
 - **Kacheln:** [[Lag en flis]] in [[Flere kopier på arket]] macht aus dem Muster eine Kachel, die sich ohne sichtbare Naht wiederholen lässt. Die Anzahl steht in [[Fliser i bredden]]: eine, um die Kachel in einem anderen Programm zu verwenden, mehrere, um sie zusammen zu sehen.
 - **Dicke und dünne Striche:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] kann dicke Hauptlinien und dünne kleine Striche geben, oder einen Strich, der wie von Hand gezeichnet schwankt. Zuerst [[Strektykkelse (mm, 0 = pennens egen)]] einstellen.
@@ -678,6 +843,8 @@ Bei A3 können lange Bewegungen zum Schwingen führen. Senke die Beschleunigung,
 
 Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigkeit pro Ebene, bekommt der Name auch Codes: `!` bedeutet Pause vor der Ebene, und `+S` mit einer Zahl bedeutet Geschwindigkeit in Prozent. Die Codes sind für die AxiDraw-Software gemacht. Es ist nicht bestätigt, dass alle Versionen der iDraw-Erweiterung sie verstehen, also probiere es zuerst mit einem kleinen Blatt mit zwei Ebenen.
 
+**Wähle deinen Plotter:** Unter [[Plotter]] kannst du iDraw, AxiDraw oder eigene Maße wählen. Dann meldet [[Kontroll]], wenn die Zeichnung größer ist, als der Stift reicht. Die Modelle haben etwas andere Maße, also vergleiche sie mit deiner Maschine.
+
 ### Das Testblatt lesen {#testark}
 
 - **Die Schraffur** zeigt, wie dicht die Linien liegen können, bevor das Papier gesättigt ist. Verwende diesen Abstand in deinen Designs.
@@ -690,7 +857,8 @@ Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigk
 
 - **Auf dem Gerät speichern:** Schreibe einen Namen unter [[Lagrede oppsett]] und drücke auf [[Lagre]]. Wähle den Eintrag und drücke auf [[Bruk]], um ihn zu laden.
 - **Auf einen anderen Rechner übertragen:** Drücke auf [[Eksporter som fil]], und importiere die Datei auf dem anderen Rechner. Eine SVG aus Urtica OpenPlot kann auch importiert werden.
-- **Mit anderen teilen:** [[Del lenke]] kopiert einen Link, der das Programm mit denselben Einstellungen öffnet. [[QR-kode (PNG)]] liefert dasselbe als Bild.
+- **Mit anderen teilen:** Tippe oben auf [[🔗 Del]]. [[Kopier lenken]] liefert einen Link, der das Programm mit denselben Einstellungen öffnet. Auf Handy und Tablet öffnet [[Del lenken …]] das Teilen-Menü des Geräts. [[Last ned QR-kode]] liefert dasselbe als Bild.
+- **Sehen, was dabei ist:** Das Fenster zeigt Orte, Daten und Texte, die sehen kann, wer den Link bekommt. Entferne das Häkchen bei allem, was nicht dabei sein soll. Es sagt auch Bescheid, wenn ein Bild oder etwas anderes, das du hochgeladen hast, nicht enthalten ist.
 - **Einen Code verwenden:** Füge den Einstellungscode aus einer PDF ein und drücke auf [[Bruk koden]].
 
 Gespeichertes liegt nur in dem Browser, den du verwendest. Bewahre Wichtiges auch als Datei auf. Bilder sind in Links und Codes nicht enthalten.
@@ -707,10 +875,13 @@ Dieser Teil ist experimentell. Teste immer zuerst in der Luft oder an einem Prob
 | Silhouette Cameo | DXF oder SVG | Die kostenlose Version von Silhouette Studio liest DXF. |
 | CNC-Fräse | G-code oder DXF | Jede Ebene kann eine eigene Tiefe haben. |
 | Stickmaschine | PES, JEF, DST oder EXP | Einfache Strichzeichnungen werden am besten. |
+| Stickprogramm (Ink/Stitch) | SVG mit einfachen Linien oder gefüllten Flächen | Das Programm erzeugt die Stiche. |
 
 **Stiche und Fadenenden:** Unter [[Sting]] wählst du einfachen Laufstich, Bean Stitch mit 3, 5 oder 7 Fäden pro Stich oder Satinstich mit eigener Breite und eigenem Abstand. [[Feste av trådender]] bestimmt, wie der Faden am Anfang und Ende jeder Linie gesichert wird: ein ganzer Stich hin und zurück, kleine Vernähstiche, ein kleiner Stern oder ohne Vernähen. Satinstich passt am besten zu einfachen Linien mit viel Platz ringsum.
 
 **Stickmaschine von Janome oder Elna:** Wähle JEF als [[Filformat]] und unter [[Broderiramme (mm)|short]] eine Größe, die deine Maschine hat, zum Beispiel 126 × 110 oder 140 × 200 mm. Passt die Zeichnung nur quer, wird sie in der Datei um 90° gedreht. Sticke zuerst eine Probe. Braucht die Maschine ein anderes Format, lässt sich eine PES-Datei mit [Ink/Stitch](https://inkstitch.org/docs/import-export) umwandeln, einer kostenlosen Erweiterung für Inkscape.
+
+**SVG für ein Stickprogramm:** Willst du die Stiche selbst anlegen, zum Beispiel in [Ink/Stitch](https://inkstitch.org/docs/workflow/), wähle eine der SVG-Ausgaben als [[Filformat]]. Einfache Linien passen zu Laufstich und Redwork, gefüllte Flächen zu Füllstich. Linien, die eng nebeneinander laufen, kurze Reste und kleine Löcher werden entfernt, und Flächen liegen nicht übereinander. Die Zeichnung auf dem Bildschirm ändert sich nicht. Unter dem Knopf steht, was entfernt wurde und ob der Faden noch oft über dieselbe Stelle läuft.
 
 Für den umgekehrten Weg öffnet [[gen:vectorImport]] eine Datei aus einer anderen Maschine oder einem Zeichenprogramm und zeichnet sie mit dem Stift. Wandle Text vorher in Pfade um. Steuerst du den Plotter ohne Inkscape, gibt es G-code für GRBL, Marlin und Klipper unter [[Eksport til andre formater]].
 
@@ -741,7 +912,7 @@ Drücke oben auf [[📲 Installer]]. Dort stehen die Schritte für deinen Browse
 
 Das Programm hat keine Anmeldung und keine Nachverfolgung. Bilder, Ton, Schriften und Einstellungen bleiben im Browser. Es gibt zwei Ausnahmen:
 
-- Die Ortssuche und [[Hent kartdata]] senden das Suchwort oder den Kartenausschnitt an OpenStreetMap.
+- Die Ortssuche sendet das Suchwort an OpenStreetMap. Kartendaten für andere Orte kommen aus offenen Kartenkacheln bei Amazon (AWS), dort ist zu sehen, welchen Kartenausschnitt du holst.
 - [[Hent målinger]] und [[Nyeste dag]] senden Station und Datum an den offenen Speicher von EarthScope bei Amazon. [[Finn jordskjelv denne dagen]] sendet das Datum an den USGS.
 - [[🎤 Snakk inn]] kann den Ton je nach Browser an Google, Microsoft oder Apple senden.
 
@@ -770,12 +941,63 @@ Gute Fundorte, bei denen du die Lizenz jedes Bildes prüfen musst: [Wikimedia Co
 
 Die Zeichnungen, die du machst, gehören dir.
 
+## Dateien und Grenzen {#grenser}
+
+Die Dateien, die du hochlädst, werden im Browser gelesen. Die meisten haben keine feste Größengrenze, aber der Speicher im Gerät setzt eine Grenze. Handy und Tablet schaffen weniger als ein Computer. Lädt sich die Seite beim Öffnen einer großen Datei von selbst neu, ist der Speicher wahrscheinlich voll. Nimm dann eine kleinere Datei.
+
+### Dateien, die du hochlädst {#filgrenser}
+
+| Datei | Grenze | Tipps |
+|---|---|---|
+| Bild | Keine feste Grenze. Das Bild wird auf 1600 Pixel an der längsten Seite verkleinert. | Ist das Motiv klein, schneide das Bild vor dem Hochladen zu. Dann bekommt das Motiv mehr Pixel. |
+| 3D-Modell (STL oder OBJ) | Keine feste Grenze. Über 200.000 Dreiecken erscheint ein Hinweis, dass es dauern kann. | Speichere als binäre STL und vereinfache das Modell. Siehe die Tipps unten. |
+| SVG, DXF, G-code, HPGL und Stickdateien, auch Designs im Kalender | 30 MB | Lösche Ebenen, die du nicht brauchst, und vereinfache die Linien in Inkscape. |
+| Schriftdatei | 15 MB | Nimm TTF, OTF oder WOFF. WOFF2 kann nicht gelesen werden. |
+| Ton | Die ersten 2 Minuten werden gelesen. Der Ausschnitt kann in der ersten Minute beginnen und 30 Sekunden dauern. Die Aufnahme stoppt nach 30 Sekunden. | Schneide zuerst den Teil aus, den du zeichnen willst. |
+| Kartendatei (QGIS, GPX, OSM, GeoTIFF) | Keine feste Grenze für die Dateien. Der Ort muss in Skandinavien liegen, und die Karte zeigt höchstens 30 km Radius. BigTIFF kann nicht gelesen werden. | Wähle einen kleinen Bereich und nimm nur die Daten mit, die du brauchst. |
+
+### Tipps zu 3D-Modellen {#stlrad}
+
+- **Binäre STL:** Eine als Text gespeicherte STL ist fast viermal so groß, und die Zeichnung bleibt gleich.
+- **Weniger Dreiecke:** Vereinfache auf unter 200.000 Dreiecke in Blender oder in deinem Programm für den 3D-Druck. Auf A4 ist der Unterschied selten sichtbar.
+- **Beim Ausprobieren:** Nimm ein vereinfachtes Modell, bis Winkel, Licht und Größe stimmen, und lade dann das feine hoch.
+
+### Wie lange große Dateien brauchen {#filtid}
+
+Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken Rechner gemessen. iPhone und iPad wurden nicht gemessen und brauchen wahrscheinlich länger.
+
+| Datei | Inhalt | Zeit |
+|---|---|---|
+| STL, 10 MB | 200.000 Dreiecke | 1 Sekunde |
+| STL, 100 MB | 2 Millionen Dreiecke | 9 Sekunden |
+| STL, 200 MB | 4 Millionen Dreiecke | 22 Sekunden |
+| SVG, 29 MB | 92.000 Linien | 10 Sekunden |
+| Foto | 108 Megapixel | 2 Sekunden |
+| GPX, 48 MB | 500.000 Punkte | 4 Sekunden |
+| GeoJSON, 30 MB | 100.000 Straßen | 5 Sekunden |
+
+### Weitere Grenzen {#andregrenser}
+
+| Was | Grenze | Tipps |
+|---|---|---|
+| Eigenes Papierformat | 30 bis 1000 mm pro Seite | Verteile größere Motive auf mehrere Blätter. |
+| Ebenen in der Datei | 12 | Sind es mehr, landet der Rest in der letzten Ebene. |
+| Anzahl der Punkte | 30.000 in [[gen:stippling]] und 60.000 in [[gen:tspArt]] | Nimm wenige Punkte, während du ausprobierst. |
+| [[PNG]] | 12.000 Pixel an der längsten Seite. Größere Blätter bekommen eine niedrigere Auflösung als gewählt. | 300 dpi reichen für den Druck. Bleibt das Bild auf iPhone oder iPad leer, wähle weniger dpi. |
+| [[Hent kartdata]] | Straßen werden für höchstens 15 km Radius geholt, Gebäude bei einem Radius von 4 km oder weniger. | Nimm einen kleineren Radius, um alle Straßen zu bekommen. |
+| Eigene Namen auf der Karte | 200 Namen mit höchstens 80 Zeichen | Nimm kurze Namen, damit sie Platz haben. |
+| JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
+| [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
+| Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
+
 ## Fehlersuche {#feil}
 
 | Problem | Probiere das |
 |---|---|
 | Das Blatt ist leer | Lies die Meldung auf dem Blatt. Manche Algorithmen brauchen ein Bild, eine Kartendatei oder eine Tondatei. Prüfe auch, ob die Ebenen ausgeblendet sind. |
-| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. |
+| Die Berechnung dauert lange | Senke Einstellungen mit ⚠, oder drücke auf [[Avbryt]]. Nimm wenig Details, während du ausprobierst. Zu großen Dateien siehe [Dateien und Grenzen](#grenser). |
 | Der Plot dauert zu lange | Siehe [Den Plot verkürzen](#optimaliser). |
 | Die Zeichnung ist zu dunkel oder zu dicht | Vergrößere den Abstand zwischen den Linien, oder nimm [[− Demp]] für den Bereich. |
 | Helle Bereiche bleiben leer | Nimm [[✚ Forsterk]], oder erhöhe [[Svartpunkt: så mye av det mørkeste blir helt mørkt|short]]. |
@@ -783,7 +1005,7 @@ Die Zeichnungen, die du machst, gehören dir.
 | Die Striche zerfallen in kleine Stücke | Erhöhe [[Hold svake streker sammen]] und [[Lukk glipper opp til (mm)|short]] in [[gen:centerline]]. |
 | Viele kleine Flecken | Erhöhe [[Fjern flekker mindre enn (mm²)|short]]. |
 | Der Seed ändert nichts | Der Algorithmus arbeitet nicht mit Zufall. Ändere stattdessen die Einstellungen. |
-| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Straßendaten, siehe [Straßendaten selbst holen](#osm). |
+| Auf der Karte fehlen Straßen | Wähle ein fertiges Gebiet, oder hole Kartendaten, siehe [Eine Karte von einem anderen Ort](#andresteder). |
 | Die Zeichnung hat in Inkscape die falsche Größe | Prüfe das Papierformat in beiden Programmen, und ob die Datei beim Import skaliert wurde. |
 | Die Farben passen nicht aufeinander | Schalte Passermarken ein, und verschiebe das Blatt zwischen den Ebenen nicht. |
 | Der Kugelschreiber beginnt ohne Tinte | Nimm [[Prøvestrek i margen før hvert lag]] oder [[Startsløyfe for kulepenn (mm, 0 = av)|short]]. |

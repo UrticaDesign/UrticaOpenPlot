@@ -13,8 +13,9 @@ export const MAP_SECTION = {
   title: 'Kartområde',
   params: [
     // group: 'place' og 'text' står øverst i kartdelen av panelet, resten under «Målestokk, form og pynt»
+    { key: 'mapLocked', group: 'place', label: '🔒 Lås kartet som grunnlag', type: 'checkbox', default: false, help: 'Stedet, størrelsen og dreiningen står fast. Flytting, symmetri, harmonisering og streffekter endrer bare det du legger i kartet, ikke selve kartet. Stedsnavn, farger og fyll kan fortsatt endres.' },
     { key: 'mapPreset', group: 'place', label: 'Område', type: 'select', options: [...MAP_PRESETS.map((p) => p.id), 'custom'], labels: { ...Object.fromEntries(MAP_PRESETS.map((p) => [p.id, p.name])), custom: 'Eget område (koordinater, søk eller fil)' }, default: 'lysefjorden' },
-    { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.5, max: 30, step: 0.1, default: 12 },
+    { key: 'radiusKm', group: 'place', label: 'Radius (km)', type: 'range', min: 0.1, max: 30, step: 0.1, default: 12 },
     { key: 'showTitle', group: 'text', label: 'Overskrift under kartet', type: 'checkbox', default: true },
     { key: 'mapTitleText', group: 'text', label: 'Egen overskrift (tom = stedets navn)', type: 'text', singleLine: true, default: '', showIf: { showTitle: true } },
     { key: 'showCoordinates', group: 'text', label: 'Koordinater eller egen tekst under overskriften', type: 'checkbox', default: true },
@@ -23,9 +24,10 @@ export const MAP_SECTION = {
     { key: 'mapNameScale', group: 'text', label: 'Størrelse på stedsnavnene', type: 'range', min: 0.4, max: 3, step: 0.05, default: 1, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapNamesClear', group: 'text', label: 'Fri plass bak stedsnavnene', type: 'checkbox', default: true, showIf: (g) => g.mapNames !== 'none' },
     { key: 'mapLabels', label: 'Egne endringer av stedsnavnene', type: 'text', default: '', hidden: true },
+    { key: 'mapPlaceName', label: 'Navnet på stedet', type: 'text', default: '', hidden: true },
     { key: 'mapLat', label: 'Breddegrad (° N)', type: 'range', min: SCANDINAVIA.south, max: SCANDINAVIA.north, step: 0.0001, default: 59.005 },
     { key: 'mapLon', label: 'Lengdegrad (° Ø)', type: 'range', min: SCANDINAVIA.west, max: SCANDINAVIA.east, step: 0.0001, default: 6.22 },
-    { key: 'scaleMode', label: 'Størrelse', type: 'select', options: ['radius', 'scale'], labels: { radius: 'Radius (km)', scale: 'Målestokk (1:…)' }, default: 'radius' },
+    { key: 'mapScaleMode', label: 'Størrelse', type: 'select', options: ['radius', 'scale'], labels: { radius: 'Radius (km)', scale: 'Målestokk (1:…)' }, default: 'radius' },
     { key: 'scaleDenominator', label: 'Målestokk 1:', type: 'select', options: [5000, 10000, 25000, 50000, 100000, 250000], default: 50000 },
     { key: 'rotationDeg', label: 'Rotasjon (°)', type: 'range', min: 0, max: 360, step: 1, default: 0 },
     { type: 'heading', label: 'Maske og pynt' },
@@ -40,13 +42,42 @@ export const MAP_SECTION = {
   ],
 };
 
+/**
+ * Kartets «Størrelse» og bildets «Utsnitt» delte lenge nøkkelen scaleMode, så det ene valget nullstilte
+ * det andre. Oppsett, koder og lagret arbeid fra den tiden flyttes hit: kartet har sin egen nøkkel.
+ * Endrer og returnerer g.
+ */
+export function splitScaleMode(g) {
+  if (g && (g.scaleMode === 'radius' || g.scaleMode === 'scale')) {
+    g.mapScaleMode = g.scaleMode;
+    g.scaleMode = 'cover'; // det bildet ble tegnet med så lenge kartets valg sto der
+  }
+  return g;
+}
+
 /** Utsnittet fra de globale innstillingene, slik makeMapView vil ha det. */
-export const mapViewOptions = (g) => ({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg });
+export const mapViewOptions = (g) => ({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.mapScaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg });
 
 /** Er tegningen flyttet, dreid eller kopiert etter at kartet ble tegnet, passer den ikke lenger på koordinatene. */
 export function georeferenced(entries, globals, copies = 1) {
-  if (copies > 1 || (globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
+  if (copies > 1) return false;
+  if (globals.mapLocked) return true; // et låst kart ligger alltid på sin plass
+  if ((globals.symMode && globals.symMode !== 'none') || (globals.harmony && globals.harmony !== 'none')) return false;
   return !entries.some(({ params: p = {} }) => p.designRotateDeg || p.designOffsetXPct || p.designOffsetYPct || (p.designScalePct ?? 100) !== 100);
+}
+
+/** Overskriften på kartet: brukerens egen, ellers stedets navn. */
+export const mapName = (mapData, g) => String(g.mapTitleText || '').trim() || mapData?.name || '';
+
+/** Kildene til en høydemodell, som 'dem:<kilde>' (teksten står i core/mapGeometry.js). */
+export const demSources = (dem) => (dem?.sources?.length ? dem.sources : ['tilezen']).map((s) => `dem:${s}`);
+
+/** Alle kildene kartet kan komme til å bruke. Teksten under kartet får plass til dem før kartet er tegnet. */
+export function mapSources(mapData, depths = false) {
+  const out = new Set(mapData?.fileSources || []);
+  if ((mapData?.ways?.length && !mapData.ownWays) || mapData?.land || mapData?.names?.length) out.add('osm');
+  if (mapData?.dem && !mapData.demFromFile) [...demSources(mapData.dem), ...(depths ? ['dem:etopo'] : [])].forEach((s) => out.add(s));
+  return out;
 }
 
 const mergedCache = new WeakMap();
@@ -73,7 +104,7 @@ export function buildMapContext(mapData, g, boundsMm) {
   }
   return {
     view,
-    name: String(g.mapTitleText || '').trim() || mapData?.name || '',
+    name: mapName(mapData, g),
     names: mapData?.names || [],
     /** Kysten er kjent fra kartdataene, og høydene er rettet etter den. */
     knownCoast: !!mapData?.land,
@@ -88,6 +119,14 @@ export function buildMapContext(mapData, g, boundsMm) {
     ownDem: !!mapData?.demFromFile,
     fileSources: mapData?.fileSources || [],
     simplifyMm: tol,
+    /** Landflatene og rammen rundt kartdataene i mm, eller null når de ikke er kjent. */
+    projectLand() {
+      const land = mapData?.land;
+      if (!land?.rings?.length) return null;
+      const [s, w, n, e] = land.frame;
+      const mm = (ring) => ring.map(([lat, lon]) => view.project(lat, lon));
+      return { rings: land.rings.map(mm), frame: mm([[s, w], [s, e], [n, e], [n, w]]) };
+    },
     /** Punkter (artsfunn o.l.) projisert til mm, bare de synlige. */
     projectPoints() {
       const out = [];

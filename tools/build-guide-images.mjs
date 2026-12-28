@@ -1,7 +1,7 @@
 // tools/build-guide-images.mjs
 // Bildene i brukerveiledningen: et eksempel av hver algoritme (docs/guide/thumbs) og skjermbilder på hvert
 // språk med nummererte merker (docs/guide/shots). Kjøres når utseendet eller algoritmene endres.
-//   node tools/build-guide-images.mjs [thumbs [only=id,id]] [variants [only=id,id]] [shots] [språk …]
+//   node tools/build-guide-images.mjs [thumbs [only=id,id]] [variants [missing] [only=id,id]] [shots] [språk …]
 // Krever playwright, og python3 med Pillow for å gjøre eksempelbildene små.
 
 import fs from 'node:fs';
@@ -12,7 +12,8 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GROUPS } from '../generators/catalog.js';
-import { VARIANTS } from '../core/variants.js';
+import { GENERATORS } from '../generators/index.js';
+import { VARIANTS, variantLists } from '../core/variants.js';
 import { LANGS } from '../core/i18n.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,8 +87,10 @@ async function variantSheets() {
   const dir = path.join(root, 'assets/variants');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'varianter-'));
   fs.mkdirSync(dir, { recursive: true });
-  const wanted = Object.keys(VARIANTS).filter((id) => VARIANTS[id] && (!only || only.includes(id)));
-  const sheets = only ? { ...(await import(pathToFileURL(VARIANT_FILE).href)).VARIANT_THUMBS } : {};
+  const missing = args.includes('missing');
+  const sheets = only || missing ? { ...(await import(pathToFileURL(VARIANT_FILE).href)).VARIANT_THUMBS } : {};
+  const lacks = ({ meta }) => variantLists(meta).some((l) => l.items.some((v) => !sheets[meta.id]?.items.includes(v.id)));
+  const wanted = GENERATORS.filter((g) => VARIANTS[g.meta.id] && (!only || only.includes(g.meta.id)) && (!missing || lacks(g))).map((g) => g.meta.id);
   const queue = [...wanted];
   const work = async () => {
     const page = await open('nb', 1);
