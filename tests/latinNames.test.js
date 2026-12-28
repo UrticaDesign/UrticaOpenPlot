@@ -23,8 +23,9 @@ test('hvert navn hører til et valg som finnes, og står likt på alle fem språ
 });
 
 test('valgene uten navn er de som er for vide, og blandingene', () => {
+  // Kornbunten er fire kornslag (navnene står i forklaringen). Kuppelnettet har bare latinsk navn, og det står i selve valget.
   const without = Object.entries(LATIN_NAMES).flatMap(([id, names]) => choice(id).options.filter((o) => !names[o] && !/^mixed/.test(o)).map((o) => `${id}.${o}`));
-  assert.deepEqual(without.sort(), ['corals.brain', 'corals.star', 'lichen.leafy', 'seedHeads.thistle', 'succulents.aeonium', 'succulents.agave', 'succulents.barrel', 'succulents.echeveria']);
+  assert.deepEqual(without.sort(), ['corals.brain', 'corals.star', 'lichen.leafy', 'seedHeads.sheaf', 'seedHeads.thistle', 'spiderWeb.dome', 'succulents.aeonium', 'succulents.agave', 'succulents.barrel', 'succulents.echeveria']);
 });
 
 test('det latinske navnet gjør ikke filnavnet lengre', () => {

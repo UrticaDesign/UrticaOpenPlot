@@ -28,7 +28,7 @@ export const meta = {
   category: 'Organisk og fraktal',
   seedless: true, // seed påvirker bare skjelving og støy
   params: [
-    { key: 'curveType', label: 'Kurve', type: 'select', options: Object.keys(CURVES), labels: Object.fromEntries(Object.entries(CURVES).map(([k, c]) => [k, c.label])), default: 'hilbert' },
+    { key: 'curveType', label: 'Kurve', type: 'select', options: Object.keys(CURVES), labels: Object.fromEntries(Object.entries(CURVES).map(([k, c]) => [k, c.label])), default: 'hilbert', onPick: { peano: { order: 4 } } },
     { key: 'order', label: 'Orden (dybde)', type: 'range', min: 1, max: 16, step: 1, default: 5 },
     { type: 'heading', label: 'Plassering' },
     { key: 'fitMode', label: 'Hvordan kurven fyller arket', type: 'select', options: ['fit', 'stretch', 'tile'], labels: { fit: 'Pass inn (beholder formen)', stretch: 'Strekk til hele arket', tile: 'Gjenta som fliser over hele arket (fyller også valgt form)' }, default: 'fit' },
