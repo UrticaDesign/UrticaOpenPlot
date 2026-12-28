@@ -9402,4 +9402,9 @@ export const DE = [
 "Tegneby in Tanum, nachgezeichnet",
 "Oscar Montelius: „Kulturgeschichte Schwedens“ (#), Abb. #, die Felszeichnungen von Tegneby in Tanum, Bohuslän. Gemeinfrei. Gescannt beim Internet Archive. Kante für Kante nachgezeichnet.",
 "Stufe # passt zu einem dicken Filzstift. Stufe # passt zu einem dünnen Stift und einem großen Blatt. Das nachgezeichnete Feld von Tegneby bekommt Risse im Fels erst auf Stufe #, weil die alte Zeichnung sie nicht zeigt.",
+"Akanthusranke, nachgezeichnet nach Meyers Handbuch der Ornamentik (#)",
+"Akanthusranke mit Rosette, nachgezeichnet nach Meyers Handbuch der Ornamentik (#)",
+"Die beiden nachgezeichneten Akanthusranken folgen einer alten Ornamentzeichnung Strich für Strich. Die anderen Muster sind für das Programm im jeweiligen Stil gezeichnet und nicht nach einem bestimmten Gegenstand kopiert.",
+"Akanthusranke, nachgezeichnet",
+"Franz Sales Meyer: „Handbook of Ornament“ (englische Ausgabe #, zuerst erschienen #), Tafel #, Abb. # und #, Akanthusranken. Gemeinfrei. Gescannt beim Internet Archive. Strich für Strich nachgezeichnet.",
 ];

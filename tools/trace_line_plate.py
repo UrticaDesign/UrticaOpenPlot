@@ -1,0 +1,64 @@
+"""Sporer en ren strektegning strek for strek (midtlinjen i hver strek) og skriver core/carvingPlates/<id>.js.
+Passer til tegninger uten tett skravering. Ingenting regnes ut: hver linje ligger der blekket ligger i skanningen.
+Bruk: python3 -I tools/trace_line_plate.py side.jpg x0 y0 x1 y1 id [blekkgrense 0.14] [korteste løse strek px 12] [x0,y0,x1,y1 som hoppes over ...]
+Trenger numpy, scipy, scikit-image og Pillow."""
+import sys, json
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from skimage import filters, morphology, measure
+
+src, x0, y0, x1, y1, name = sys.argv[1], *map(int, sys.argv[2:6]), sys.argv[6]
+thr = float(sys.argv[7]) if len(sys.argv) > 7 else 0.14
+minlen = float(sys.argv[8]) if len(sys.argv) > 8 else 12
+skips = [tuple(map(int, a.split(','))) for a in sys.argv[9:]]
+Z = 3
+im = Image.open(src).convert('L').crop((x0, y0, x1, y1))
+im = im.resize((im.width * Z, im.height * Z), Image.BICUBIC)
+g = filters.gaussian(np.asarray(im, dtype=np.float32) / 255, 0.6)
+# Blekk måles mot papiret rundt (lokal median), så tynne, grå streker også kommer med
+small = g[::6, ::6]
+bg = ndi.zoom(ndi.median_filter(small, 25), 6, order=1)[:g.shape[0], :g.shape[1]]
+bg = np.pad(bg, ((0, g.shape[0] - bg.shape[0]), (0, g.shape[1] - bg.shape[1])), mode='edge')
+bg = np.maximum(bg, np.percentile(g, 70))
+ink = g < bg - thr
+for sx0, sy0, sx1, sy1 in skips:  # figurnummer og signaturer
+    ink[max(0, (sy0 - y0) * Z):max(0, (sy1 - y0) * Z), max(0, (sx0 - x0) * Z):max(0, (sx1 - x0) * Z)] = False
+ink = morphology.remove_small_objects(ink, max_size=40)
+ink = morphology.remove_small_holes(ink, max_size=12)
+sk = morphology.skeletonize(ink)
+pts = set(zip(*np.nonzero(sk)))
+N8 = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
+nb = {p: [(p[0] + a, p[1] + b) for a, b in N8 if (p[0] + a, p[1] + b) in pts] for p in pts}
+nodes = {p for p in pts if len(nb[p]) != 2}
+used = set(); lines = []
+
+def walk(a, b):
+    path = [a, b]; used.add((a, b)); used.add((b, a))
+    while path[-1] not in nodes:
+        c = path[-1]; nx = [q for q in nb[c] if q != path[-2]]
+        if not nx: break
+        used.add((c, nx[0])); used.add((nx[0], c)); path.append(nx[0])
+        if nx[0] == path[0]: break
+    return path
+
+for n in nodes:
+    for q in nb[n]:
+        if (n, q) not in used: lines.append(walk(n, q))
+seen = set(p for l in lines for p in l)
+for p in pts:  # lukkede ringer uten knutepunkt
+    if p not in seen and p not in nodes and nb[p]:
+        l = walk(p, nb[p][0]); lines.append(l); seen.update(l)
+
+def length(l): return sum(np.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) for i in range(1, len(l)))
+
+res = []
+for l in lines:
+    free = (l[0] in nodes and len(nb[l[0]]) == 1) or (l[-1] in nodes and len(nb[l[-1]]) == 1)
+    if length(l) < (minlen if free else 3): continue
+    a = measure.approximate_polygon(np.array(l, dtype=float), 0.8)
+    res.append([int(round(v * 2 / Z)) for y, x in a for v in (x, y)])  # halve piksler i skanningen
+res.sort(key=len, reverse=True)
+js = f"// core/carvingPlates/{name}.js\n// Laget av tools/trace_line_plate.py. Endres ikke for hånd.\nexport default {json.dumps({'w': (x1 - x0) * 2, 'h': (y1 - y0) * 2, 'lines': res}, separators=(',', ':'))};\n"
+open(f'core/carvingPlates/{name}.js', 'w').write(js)
+print(len(res), 'streker', len(js) // 1024, 'KB')

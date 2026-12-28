@@ -9402,4 +9402,9 @@ export const SV = [
 "Tegneby i Tanum, kalkerad",
 "Oscar Montelius: ”Kulturgeschichte Schwedens” (#), fig. #, hällristningarna vid Tegneby i Tanum, Bohuslän. Fri att använda. Skannad hos Internet Archive. Kalkerad kant för kant.",
 "Nivå # passar till tjock tusch. Nivå # passar till en tunn penna och ett stort ark. Det kalkerade fältet vid Tegneby får sprickor i berget först på nivå #, eftersom avritningen inte visar dem.",
+"Akantusranka, kalkerad efter Meyers ornamentbok (#)",
+"Akantusranka med rosett, kalkerad efter Meyers ornamentbok (#)",
+"De två kalkerade akantusrankorna följer en gammal ornamentteckning streck för streck. De andra mönstren är ritade för programmet i varje stil och är inte avritade efter ett bestämt föremål.",
+"Akantusranka, kalkerad",
+"Franz Sales Meyer: ”Handbook of Ornament” (engelsk utgåva #, först utgiven #), plansch #, fig. # och #, akantusrankor. Fri att använda. Skannad hos Internet Archive. Kalkerad streck för streck.",
 ];

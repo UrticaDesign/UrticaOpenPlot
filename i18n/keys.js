@@ -9403,4 +9403,9 @@ export const KEYS = [
 "Tegneby i Tanum, sporet",
 "Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, helleristningene på Tegneby i Tanum, Bohuslän. Fri til all bruk. Skannet hos Internet Archive. Sporet kant for kant.",
 "Nivå # passer til tykk tusj. Nivå # passer til en tynn penn og et stort ark. Det sporede feltet på Tegneby får sprekker i berget først på nivå #, fordi avtegningen ikke viser dem.",
+"Akantusranke, sporet etter Meyers ornamentbok (#)",
+"Akantusranke med rosett, sporet etter Meyers ornamentbok (#)",
+"De to sporede akantusrankene følger en gammel ornamenttegning strek for strek. De andre mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.",
+"Akantusranke, sporet",
+"Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave #, først utgitt #), plansje #, fig. # og #, akantusranker. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.",
 ];

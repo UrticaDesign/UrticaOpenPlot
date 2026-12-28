@@ -236,6 +236,7 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: fotografiers rettsbeskyttelse. Fakta: vernetid for foto.', 'https://snl.no/fotografiers_rettsbeskyttelse'],
   ],
   woodCarving: [
+    ['Franz Sales Meyer: «Handbook of Ornament» (engelsk utgave 1900, først utgitt 1888), plansje 26, fig. 4 og 5, akantusranker. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/handbookoforname1900meye/page/n57/mode/1up'],
     ['Store norske leksikon: karveskurd, av Lars Mæhlum. Fakta: passer og linjal, rosetter med seks og åtte blader, trekanter og firkanter.', 'https://snl.no/karveskurd'],
     ['Store norske leksikon: akantus. Fakta: flikete blader, ranker og mangletre.', 'https://snl.no/akantus'],
     ['Store norske leksikon: urnesstil. Fakta: firbeinte dyr, slanger og smale båndslyng.', 'https://snl.no/Urnesstil'],

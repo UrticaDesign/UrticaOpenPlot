@@ -9402,4 +9402,9 @@ export const EN = [
 "Tegneby in Tanum, traced",
 "Oscar Montelius: «Kulturgeschichte Schwedens» (#), fig. #, the rock carvings at Tegneby in Tanum, Bohuslän. Public domain. Scanned at the Internet Archive. Traced edge by edge.",
 "Level # suits a thick marker. Level # suits a thin pen and a large sheet. The traced field at Tegneby gets cracks in the rock only at level #, because the old drawing does not show them.",
+"Acanthus scroll, traced from Meyer's handbook of ornament (#)",
+"Acanthus scroll with rosette, traced from Meyer's handbook of ornament (#)",
+"The two traced acanthus scrolls follow an old ornament drawing stroke for stroke. The other patterns are drawn for the program in each style, and are not copied from a particular object.",
+"Acanthus scroll, traced",
+"Franz Sales Meyer: «Handbook of Ornament» (English edition #, first published #), plate #, figs. # and #, acanthus scrolls. Public domain. Scanned at the Internet Archive. Traced stroke for stroke.",
 ];

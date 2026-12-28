@@ -48,3 +48,21 @@ test('nye brukere møter det sporede feltet, og gamle lenker åpner med figurene
     assert.equal(expandPreset(code, defaults, {}).params.figure, figure);
   }
 });
+
+test('de sporede akantusrankene tegnes strek for strek, også speilet og som kaleidoskop', async () => {
+  const { CARVING_PLATES, plateLines } = await import('../core/carvingPlates.js');
+  const carving = GENERATORS.find((g) => g.meta.id === 'woodCarving');
+  for (const [id, plate] of Object.entries(CARVING_PLATES)) {
+    const all = plateLines(plate, b);
+    assert.ok(all.length > 400, id);
+    for (const l of all) for (const [x, y] of l) assert.ok(x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h, id);
+    assert.ok(plateLines(plate, b, { shortest: 0.03 }).length < all.length);
+    for (const over of [{}, { mirrored: true }, { fantasy: 100 }, { detail: '1' }, { frame: false }]) {
+      const r = runPipeline({ generator: carving, params: { ...defaultParams(carving), carving: id, ...over }, globals: defaultGlobals() });
+      assert.ok(r.stats.total.polylines > (over.detail ? 30 : 100), `${id} ${JSON.stringify(over)} ${r.stats.total.polylines}`);
+    }
+  }
+  // Gamle oppsett: de bygde mønstrene finnes fortsatt, og standarden er den samme
+  assert.equal(defaultParams(carving).carving, 'chip');
+  for (const old of ['acanthus', 'vine']) assert.ok(carving.meta.params.find((d) => d.key === 'carving').options.includes(old));
+});

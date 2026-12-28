@@ -1066,10 +1066,10 @@ export const DICE_RECIPES = {
   woodCarving: { base: { carvingVariation: [1, 99] }, sets: [
     { carving: 'chip', shape: 'panel', sizeMm: [44, 58], detail: '2' },
     { carving: 'chip', shape: 'round', detail: '2' },
-    { carving: of('acanthus', 'vine'), shape: 'panel' },
+    { carving: of('meyer26a', 'meyer26b'), mirrored: of(false, true) },
     { carving: 'beast', shape: 'panel' },
     { carving: 'plait', shape: of('panel', 'long'), strands: of(3, 4, 5) },
-    { carving: 'vine', shape: 'panel', shade: 'form', ...LIGHT },
+    { carving: of('meyer26a', 'meyer26b'), frame: false },
     { when: { source: 'photo' }, sensitivity: [0.5, 0.55], finePx: [2.3, 2.8] },
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
