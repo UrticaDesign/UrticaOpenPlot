@@ -109,7 +109,7 @@ export const VARIANT_GROUPS = {
     ['Dinosaurer med fjær', ['microraptor', 'caudipteryx']],
   ],
   wings: [
-    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor']],
+    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor', 'dione']],
     ['Øyenstikkere', ['bluehawker', 'fourspot', 'demoiselle', 'banded', 'bluet']],
   ],
 };

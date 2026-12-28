@@ -33,6 +33,7 @@ export const LATIN_NAMES = {
     callunaFuchs: 'Calluna vulgaris', fragariaFuchs: 'Fragaria vesca', papaverFuchs: 'Papaver rhoeas', cyanusFuchs: 'Centaurea cyanus',
   },
   ferns: {
+    tracedMaleFern: 'Dryopteris filix-mas', tracedBracken: 'Pteridium aquilinum', tracedLadyFern: 'Athyrium filix-femina', tracedPolypody: 'Polypodium vulgare', tracedHardFern: 'Struthiopteris spicant', tracedSpleenwort: 'Asplenium trichomanes',
     bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',
     polypody: 'Polypodium vulgare', hardFern: 'Struthiopteris spicant', spleenwort: 'Asplenium trichomanes', hartsTongue: 'Asplenium scolopendrium',
   },

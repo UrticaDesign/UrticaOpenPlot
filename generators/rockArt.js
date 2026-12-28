@@ -32,6 +32,10 @@ const traced = (p) => isShaped(p) && p.figure in ROCK_PLATES;
 const built = (p) => isShaped(p) && !traced(p);
 const single = (p) => built(p) && Math.round(p.count) === 1;
 
+// Tegn (hjul, ringer, spiraler, skålgroper) er former i seg selv. Mennesker, dyr og båter som er bygd av enkle former, er tatt ut av valgene.
+const SIGNS = ['wheel', 'rings', 'spiral', 'cups'];
+const BUILT_FIGURES = ['farmers', 'hunters', 'all', ...FARMERS, ...HUNTERS].filter((f) => !SIGNS.includes(f));
+
 export const meta = {
   id: 'rockArt',
   name: 'Helleristninger',
@@ -44,16 +48,16 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Tegneby i Tanum, sporet', params: { figure: 'tegneby', detail: '2' } },
-    { name: 'Skip, hjul og føtter', params: { figure: 'farmers', count: 19 } },
-    { name: 'Elg, rein og bjørn', params: { figure: 'hunters', count: 14 } },
-    { name: 'Ett stort skip', params: { figure: 'ship', count: 1 } },
-    { name: 'Én strek per fure', params: { figure: 'farmers', count: 19, look: 'line', detail: '2' } },
-    { name: 'Fantasi med spiraler', params: { figure: 'farmers', fantasy: 80, count: 12 } },
+    { name: 'Tegneby i omriss', params: { figure: 'tegneby', look: 'outline' } },
+    { name: 'Tegneby, malt rødt', params: { figure: 'tegneby', look: 'paint', detail: '2' } },
+    { name: 'Hjulkors', params: { figure: 'wheel' } },
+    { name: 'Ringer og skålgroper', params: { figure: 'rings', count: 9 } },
+    { name: 'Fantasi med spiraler', params: { figure: 'spiral', fantasy: 80, count: 12 } },
     { name: 'Eget foto av en helleristning', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Figurene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Helleristninger er fredet, med fem meter rundt. Ikke gå på dem, og ikke bruk kritt, maling eller papir på dem. Ta bildet fra siden av feltet i lavt lys, morgen eller kveld.' },
-    { key: 'figure', label: 'Motiv', type: 'select', options: [...Object.keys(ROCK_PLATES), 'farmers', 'hunters', 'all', ...FARMERS, ...HUNTERS], labels: LABELS, default: 'tegneby', onPick: { farmers: { count: { min: 12 } }, hunters: { count: { min: 12 } }, all: { count: { min: 16 } } }, showIf: isShaped, help: 'Feltet på Tegneby er sporet kant for kant etter en gammel avtegning av det ekte berget. De andre figurene er tegnet for programmet ut fra beskrivelser, og ikke etter bestemte felt. Hjul med eiker er vanlige i bronsealderen, men lignende tegn har vært misbrukt i nyere tid. Ringer eller spiral er et trygt bytte.' },
+    { key: 'figure', label: 'Motiv', type: 'select', options: [...Object.keys(ROCK_PLATES), 'farmers', 'hunters', 'all', ...FARMERS, ...HUNTERS].filter((f) => !BUILT_FIGURES.includes(f)), legacy: BUILT_FIGURES, labels: LABELS, default: 'tegneby', onPick: { farmers: { count: { min: 12 } }, hunters: { count: { min: 12 } }, all: { count: { min: 16 } } }, showIf: isShaped, help: 'Feltet på Tegneby er sporet kant for kant etter en gammel avtegning av det ekte berget. De andre figurene er tegnet for programmet ut fra beskrivelser, og ikke etter bestemte felt. Hjul med eiker er vanlige i bronsealderen, men lignende tegn har vært misbrukt i nyere tid. Ringer eller spiral er et trygt bytte.' },
     { key: 'look', label: 'Slik er de laget', type: 'select', options: Object.keys(LOOKS), labels: LOOKS, default: 'peck', showIf: isShaped, noRandom: true },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
