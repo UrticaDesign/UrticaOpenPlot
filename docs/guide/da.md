@@ -102,6 +102,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
 | Et kort over et sted, du kender | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
+| Plakat med overskrift og egne design | [[gen:poster]] |
 | En ordsky eller et mønster af ord | [[gen:wordPattern]] |
 | Noget at male med pensel | [[gen:brushStrokes]], [[gen:paintFromImage]] |
 
@@ -196,6 +197,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:jigsaw]] og [[gen:calendar]]:** Kan lægges som lag oven på et andet design.
 - **[[gen:jigsaw]]:** Vælg en form under [[Form]], så følger brikkerne formen: kanten bliver kanten af puslespillet, og flere former giver flere puslespil. Drejer, flytter eller skalerer du selve designet, klippes det firkantede puslespil i stedet af formen. Brug derfor indstillingerne for formen til at dreje og flytte den.
 - **[[gen:calendar]]:** Vælg en [[Oppsett]], for eksempel [[Rund årskalender]] eller [[Ukeplan]], og en [[Kant rundt kalenderen]]. Et eget design lægges ind i [[Design i kalenderen]] som SVG-fil eller som en gemt opsætning (JSON). Under [[Plass til et design]] vælger du, hvor det skal stå. Uden fil står feltet tomt, så du kan tegne i det i hånden. Bygger designet på et foto eller et kort, skal det indlæses som SVG.
+- **[[gen:poster]]:** Vælg en [[Oppsett]], og skriv [[Overskrift (flere linjer går fint)]] og teksten under. Tryk på [[🖼 Lag plakat av tegningen]] for at sætte tegningen, du har på arket, ind i plakaten; det virker også, når den bygger på et foto eller et kort. I [[Design i plakaten]] tilføjer du flere, som SVG-filer fra andre projekter eller gemte opsætninger (JSON), op til seks i alt. Uden design får plakaten et færdigt motiv. Store ark vælger du under [[Format]].
 
 ## Fra billede til tegning {#bilde}
 
