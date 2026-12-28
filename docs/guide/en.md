@@ -50,7 +50,7 @@ The [[Om algoritmen]] box also tells you how to use the algorithm and which sett
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. Where there is a lot to choose from, there are more levels on the way, for example [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], and then the species. The row at the top shows where you are, and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, groups by name, and variants and species by their name in your language, in Norwegian or in Latin. Your favourites and the ones you used recently are below the areas. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. Where there is a lot to choose from, there are more levels on the way, for example [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], and then the species. The row at the top shows where you are, and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, groups by name, and variants and species by their name in your language, in Norwegian or in Latin. Your favourites and the ones you used recently are below the areas. Under [[Sist brukt]], ✕ removes one drawing and [[Fjern alle]] empties the list. [[Angre]] brings it back. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -94,6 +94,8 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
 | Sea urchins, sand dollars and starfish | [[gen:seaUrchins]] |
+| Birds traced from old wood engravings | [[gen:birds]] |
+| Old natural history plates traced from the original | [[gen:oldPlates]] |
 | Wings of dragonflies and butterflies | [[gen:wings]] |
 | Fur of zebra, giraffe, tiger and leopard | [[gen:coats]] |
 | Skin and scales of snakes, lizards and fish | [[gen:scales]] |
@@ -147,7 +149,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 ### Tips for some algorithms {#tips}
 
 - **[[gen:celticKnot]]:** Choose a [[Stil]] first. Press [[✂ Endre knuten]] below the drawing, and press a crossing to turn it into a bend. Press once more to undo it.
-- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it.
+- **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it. [[Antall linjer inni båndene]] fills them with lines along the band, and [[Avstand fra kanten til det som er inni (mm)]] keeps lines, pattern and fill away from the edge. [[Støy i kantene (%)]] makes the bands uneven. The other choices are in groups that open with a tap.
 - **[[gen:maze]]:** Choose [[Sekskantede ruter]] or [[Trekantede ruter]] under [[Form]] in the panel for the maze. If a shape such as a heart or circle is chosen for the whole drawing, the maze is built inside it. [[Tegn løsningen på eget lag]] shows the way in a colour of its own.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
@@ -173,7 +175,7 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:lichen]]:** Under [[Slags lav]] you choose map lichen, ring lichen or leafy lichen. [[Hvor mye av steinen som er dekket (%)]] decides whether the patches grow together into a map. [[Bredde på den svarte kanten (mm)]] makes the borders thicker. Closed patches can be filled with [[Fyll]].
 - **[[gen:shells]]:** Choose [[Slags skjell]], or different shells on the same sheet. [[Tegnemåte]] switches between lifelike shells, with short strokes that follow light and colour, and simple, clean lines. [[Alder (%)]], [[Bredde (%)]] and [[Slitt av havet (%)]] give natural differences, and [[Slags fantasi]] gives spikes, loose spirals and frilled edges. With [[Skyggelegging]] you can drag the light source where you want it: press “☀ Light” on the drawing. [[Plassering]] puts them in rows or scattered as on a beach. [[Antall vekstlinjer]] gives a light or dark tone. Your own photos work best with one shell against a calm background.
 - **[[gen:suminagashi]]:** Choose the number of [[Steder det dryppes blekk]] and [[Blekkringer på hvert sted]]. [[Pust over vannet (%)]] bends the rings, and [[Drag gjennom ringene]] pulls them out as with a hair or a fan. The rings never cross each other. Choose the photo under [[Ringene viser]] to get more lines where the picture is dark.
-- **[[gen:marbling]]:** Choose a named pattern under [[Mønster]], such as nonpareil, peacock or French curl. [[Størrelse på dråpene (mm)]] and [[Avstand mellom tennene i kammen (mm)]] give coarse or fine patterns, and [[Hvor langt kammen drar fargen (%)]] makes the arches deeper. Each colour gets its own layer. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of marbled paper, or your own photo can be drawn with the lines.
+- **[[gen:marbling]]:** Choose a named pattern under [[Mønster]], such as nonpareil, peacock or French curl. [[Størrelse på dråpene (mm)]] and [[Avstand mellom tennene i kammen (mm)]] give coarse or fine patterns, and [[Hvor langt kammen drar fargen (%)]] makes the arches deeper. Each colour gets its own layer. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of marbled paper, or your own photo can be drawn with the lines. [[Antall linjer i hver dråpe]] gives more lines and a darker colour. Under [[Linjene i dråpene]] the lines can get space towards the edge, a varying number and noise.
 - **[[gen:graining]]:** Choose [[Treslag eller pynt]] and what [[Ådringen ligger på]], such as a door, a chest of drawers or mirrored veneer. [[Avstand mellom årene (mm)]] gives coarse or fine graining, and [[Slitt kam (%)]] leaves small gaps in the lines. Under [[Ådringen kommer fra]] the grain can be read from a photo of a grained surface, or your own photo can be drawn with the grain.
 - **[[gen:paintedMarble]]:** Choose [[Slags marmor]] and what [[Marmoren er malt på]], such as columns, a chequered floor or a table top. [[Den andre marmoren]] is used in plinths, frames and every other tile. [[Slør i bunnen (%)]] makes the ground lighter or darker. Under [[Marmoren kommer fra]] the veins can be read from a photo of marble, or your own photo can be drawn in the marble.
 - **[[gen:crazing]]:** Under [[Slags]] you choose glaze with large and small cracks, raku, snowflakes or batik. The glaze is placed on a plate, a bowl, a jar, a vase or the whole sheet with [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] and [[Fine sprekker mellom de store (%)]] decide how dense it gets. For batik you choose [[Figurer på stoffet]], and [[Krøllet i én retning (%)]] lays the cracks along the creases. Under [[Sprekkene kommer fra]] the cracks can be read from a photo.
@@ -183,6 +185,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], and the whole skeleton or a part under [[Vis]]. All the species are traced line by line from old plates: eight dinosaurs, the early bird Archaeopteryx, an ichthyosaur, rock dove, cat, cobra, common flying dragon and two fish. [[Detaljnivå]] decides whether only the edges are drawn, or the shading strokes and the shortest strokes too. [[Ytterkanten av skjelettet]] can be drawn as one continuous line. Choose different species on the same sheet for a sheet of skulls. The shadow is the strokes from the plate, but under [[Skyggen på knoklene]] it can also follow the light, which is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the skeleton can be set in a stone slab, like a find. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail. Drawings saved with the older, built-up skeletons open as before.
 - **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:birds]]:** Birds from the wood engravings in William Yarrell’s 19th century bird book, traced stroke by stroke from the scan of the original. Choose [[Art]], for example tufted duck, Eurasian eagle-owl or northern lapwing. Turn off [[Omgivelsene i bildet]] to draw the bird alone. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] and [[Mørke partier (som originalen ← → lysere)]] are faithful to the original at the far left. The drawings are made for a thin pen, about 0.3 mm on A4. With a wider pen, move [[Mørke partier (som originalen ← → lysere)]] to the right. The source and a link to the page in the book are under [[Om algoritmen]].
+- **[[gen:oldPlates]]:** Drawings from old natural history plates that are out of copyright: fish from Bloch, twelve fish from Cornwall in John Ray and a bird skeleton from Eyton. The lines are traced from the scan of the original, stroke by stroke, and nothing is redrawn. Choose [[Motiv fra plansjen]]. The motif carries today's name and today's Latin name. The name printed on the plate is in the list of sources. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. Three sliders decide how close to the original the drawing stays, and at the far left all three are faithful to it. [[Sammenheng (som originalen ← → mest sammenhengende)]] closes small gaps, fastens loose ends and evens the strokes. [[Detaljer (alle strekene ← → bare de store linjene)]] removes the smallest strokes first. [[Mørke partier (som originalen ← → lysere)]] thins out where the strokes lie closest. [[Ferdig valg]] sets all three at once. The connections across gaps are in a layer of their own, so they can be drawn with their own pen or removed. For a freer look, choose a hand under [[Håndtegnet uttrykk]]. The source and a link to the whole plate are under [[Om algoritmen]].
 - **[[gen:wings]]:** Choose [[Art]], and under [[Vis]] whether you want the whole animal or a single wing. The large veins are fixed for the species, while the small cells are new for every [[Variant av vingene]], as they are in nature. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] makes the net finer or coarser.
 - **[[gen:coats]]:** Choose [[Dyr]]. The pattern is drawn with small hairs that follow the fur, or as outlines under [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] controls the spots and stripes, and [[Avstand mellom hårene (mm)]] how dense it gets. Many hairs take a long time to plot.
 - **[[gen:scales]]:** Choose [[Art]]. Under [[Vis]], snakes can lie coiled or winding as whole animals, or be shown as skin across the sheet. Fish and lizards are shown as skin. [[Skyggelegging]] gives the scales depth.
@@ -411,7 +415,7 @@ The forest is shown with small trees. If you want it white, as on ordinary orien
 You can make a map of any place in Norway, Sweden and Denmark. You need no account, but the computer must be online. This is how to do it with Råbjerg Mile, the large moving dune in northern Jutland:
 
 1. Choose the area [[Kart og landskap]] and the drawing [[gen:topoContours]].
-2. Open [[Andre steder: søk, hent eller last opp]] in the [[Kart]] section.
+2. Find the search box [[Søk etter et annet sted]] in the [[Kart]] section, right below [[Område]].
 3. Type `Råbjerg Mile` in the search box, press [[Søk]] and choose the result in the list.
 4. Wait a few seconds. Elevation data, roads, water, buildings, nature and place names are fetched automatically.
 5. Adjust [[Radius (km)]] until the place fills the sheet. If you go far outside what has been fetched, new data is fetched automatically.
@@ -544,6 +548,10 @@ Sound can also make waves in the lines of other algorithms. Choose the sound typ
 ### Write in Morse code {#morse}
 
 Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted. On iPad and iPhone the button opens the keyboard: tap the microphone there and speak.
+
+[[Avstand mellom prikker og streker (× prikk)]] gives the code more or less space. The gaps between letters and words follow along, so it can still be read.
+
+With [[🎵 Last inn lydfil]] a sound is drawn instead of a text, at most the first 2 minutes. Morse beeps are read as letters, and what was read is shown under [[Lyd]]. Speech and music cannot be read as words. They become a rhythm where short sounds are dots and long sounds are dashes. The sound stays in the browser.
 
 ## Text, handwriting and letters {#tekst}
 
@@ -711,6 +719,8 @@ Up to three disturbances can be combined. They can be limited to part of the she
 
 The fill gets its own layer. If it is slow, increase [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] is the standard fill. The strokes are traced from old drawing books, and right below the fill you choose between twelve kinds of [[Strøkene]]. Under [[Endre strøkene]] you set the length, the pressure and how uneven the hand is, and [[Variant av strøkene]] draws the same fill with other strokes. For straight lines, choose [[Parallelle linjer]]. Setups and links you already have keep their fill.
+
 In [[gen:celticKnot]] you can choose [[Inni båndet]], [[Rommene mellom båndene]] or both. The most important options are also in the panel for the knot. It is the same fill in both places, so a change in one shows in the other.
 
 Patterns with their own fill work the same way, for example [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] and [[gen:lowPoly]]. Turn on the fill in the panel for the pattern, and press [[Flere valg for fyllet]] to leave a gap towards the edge, vary the density or fill only some of the areas. [[Hva fylles]] is then set to [[Mønsterets egne felt (fliser, ruter, celler …)]].
@@ -790,11 +800,28 @@ In [[gen:paintByNumber]] you can choose a colour key from small pictures of the 
 Under [[Plotter-optimalisering]] the most important things are on from the start: duplicate lines are removed, lines that meet are joined, and the order is made as short as possible. Leave this on. If the plot still takes a long time, try this:
 
 - Choose fewer lines or a larger distance in the algorithm.
-- Set [[Linjer som henger sammen]] to one stroke, so the pen is lifted less often.
+- Leave [[Linjer som henger sammen]] on [[Lange linjer med færrest løft]], so the pen is lifted less often. See [Long lines and several times](#langelinjer).
 - Choose the thorough version of [[Sortering]].
 - Split a long plot into several files with [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] only affects the estimated time, not the speed of the plotter. Set it to what you use, and the time will be more accurate.
+
+### Long lines and several times {#langelinjer}
+
+The strokes in the design stay as they are, but those that touch are drawn as long lines. To avoid lifts, the pen can go over the strokes several times. All strokes in the design are then drawn the same number of times, so none gets darker than the others.
+
+Choose the number in [[Hvor mange ganger hver strek tegnes]] under [[Penner og lag]]:
+
+| Choice | Result |
+|---|---|
+| [[Automatisk]] | Twice when it takes no longer, otherwise once |
+| [[Én gang]] | Lightest stroke and least ink |
+| [[To ganger]] | No lifts inside anything that is connected, and a darker stroke |
+| [[Fire ganger]] | Like twice, and darker still. A place to start with [[Evighetsblyant (metallspiss)]] |
+
+With three or five times, the pen has to be lifted where the strokes end, as often as with once. [[Plotter-optimalisering]] shows how many times the strokes are drawn now and how many lifts there are.
+
+> More times means more ink. Choose [[Én gang]] when the paper is thin or the drawing is very dense.
 
 ### Draw everything as one long line {#enlinje}
 

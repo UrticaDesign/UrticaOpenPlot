@@ -41,6 +41,13 @@ export const HAND_STYLES = {
   zigzag: { sets: [['H']], joined: true },
 };
 
+/** Navnene på strøkene i panelet. */
+export const STROKE_NAMES = {
+  hand: 'Tegnet for hånd (ekte pennestrøk)', calm: 'Lange, rolige strøk', tremble: 'Skjelvende linjer', open: 'Åpne, lange strøk',
+  rough: 'Grove, løse strøk', press: 'Grove strøk med mer trykk', short: 'Korte strøk', ragged: 'Korte, ujevne strøk',
+  cross: 'Kryssede strøk', patches: 'Flekker i flere retninger', zigzag: 'For hånd, uten å løfte pennen så ofte', dots: 'Prikker',
+};
+
 /** Strøkene etter hverandre: en rekke fra originalen av gangen, så en ny fra et tilfeldig sted. */
 function* handOrder({ rows }, rng) {
   let last = -1;
@@ -58,10 +65,11 @@ function* handOrder({ rows }, rng) {
  * o: { box: { x, y, w, h }, spacingMm, angle (strøkenes retning i radianer), set: 'A' | 'B' | 'E' | 'H' | 'G',
  *      eller flere prøver i en liste, joined: strøkene bindes sammen i sikksakk, rng, len: lengden i linjeavstander,
  *      lengthPct: kortere eller lengre strøk, uneven: 0 (jevnt) til 2 (ujevnt), 1 er som på originalen, mirror: 1 eller -1,
+ *      whole: hele flaten skal fylles, så også smale deler får korte strøk som går nesten helt ut i kanten,
  *      ragged: hvor ujevnt strøkene slutter mot den lyse delen,
  *      face(x, y): hele flaten, når inside bare er den mørke delen av den. Mot den lyse delen slutter strøkene ujevnt }
  */
-export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined = false, rng, face = inside, len, lengthPct = 100, uneven: rough = 1, mirror = 1, ragged = 1 }) {
+export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined = false, rng, face = inside, len, lengthPct = 100, uneven: rough = 1, mirror = 1, ragged = 1, whole = false }) {
   const sets = [set].flat().map((k) => SETS[k]);
   const hand = { rows: sets.flatMap((s) => s.rows), len: ((len ?? median(sets.map((s) => s.len))) * lengthPct) / 100 };
   const V = [Math.cos(angle), Math.sin(angle)];
@@ -70,7 +78,8 @@ export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined
   const at = (u, v) => [cx + u * U[0] + v * V[0], cy + u * U[1] + v * V[1]];
   const half = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [(a * box.w) / 2, (b * box.h) / 2]);
   const R = [U, V].map((d) => Math.max(...half.map(([x, y]) => x * d[0] + y * d[1])));
-  const step = Math.min(0.35, sp / 3);
+  const step = Math.min(0.35, sp / (whole ? 6 : 3));
+  const least = sp * (whole ? 0.35 : 0.8); // kortere strøk enn dette tegnes ikke
   /** Bitene av kolonnen u som ligger på flaten. */
   const memo = new Map();
   const spansAt = (u) => {
@@ -110,20 +119,20 @@ export function handHatch(inside, { box, spacingMm: sp, angle, set = 'A', joined
       u += (1 + (s.gap - 1) * rough) * sp;
       for (const [v0, v1] of spansAt(u)) {
         const n = Math.max(1, Math.round((v1 - v0) / L));
-        if (k >= n || v1 - v0 < sp * 0.8) continue;
+        if (k >= n || v1 - v0 < least) continue;
         const pitch = (v1 - v0) / n;
         // Slutter strøket i en kant, stopper det like innenfor. Mot lyset slutter strøkene ujevnt
-        const loose = (v) => (face(...at(u, v)) ? 0.7 * Math.min(L, 14 * sp) * (rng.random() ** 1.5 - 0.35) * Math.min(1, 0.4 + 0.6 * rough) * ragged : rng.random() * 0.3);
+        const loose = (v) => (face(...at(u, v)) ? 0.7 * Math.min(L, 14 * sp) * (rng.random() ** 1.5 - 0.35) * Math.min(1, 0.4 + 0.6 * rough) * ragged : rng.random() * (whole ? Math.min(0.3, (v1 - v0) * 0.12) : 0.3));
         // To bånd møtes langs en skjøt som vandrer litt, og endene er ujevne slik de er på originalen
         const seam = (j) => v0 + (j + 0.2 * Math.sin(u / (L * (0.9 + 0.23 * (j % 3))) + turns[j % 7]) * (n > 2 ? 1 : 0.6)) * pitch;
         const top = k ? seam(k) + uneven(s.from - s.of.from, s) : v0 + loose(v0 - step * 2);
         const end = k < n - 1 ? seam(k + 1) + uneven(s.to - s.of.to, s) + 0.02 * L : v1 - loose(v1 + step * 2);
-        if (end - top < sp * 0.8) continue;
+        if (end - top < least) continue;
         // Korte strøk får mindre bue enn lange
         const wide = Math.min(1, (end - top) / ((s.to - s.from) * sp)) * sp;
         const pts = s.pts.map(([x, y]) => at(u + x * wide * mirror, top + ((y - s.from) / (s.to - s.from)) * (end - top)));
         for (const bit of clip(pts, face, step)) {
-          if (length(bit) < sp * 0.8) continue;
+          if (length(bit) < least) continue;
           if (!joined) out.push(bit);
           else {
             const back = rows % 2 ? [...bit].reverse() : bit;

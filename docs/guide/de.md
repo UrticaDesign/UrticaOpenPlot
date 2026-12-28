@@ -50,7 +50,7 @@ Das Feld [[Om algoritmen]] erklärt auch, wie der Algorithmus benutzt wird und w
 
 ### Den richtigen Algorithmus finden {#finn}
 
-Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe, dann eine Zeichnung und zuletzt eine Variante, zum Beispiel die Art in [[gen:skeletons]]. Zeichnungen ohne Varianten öffnen sich sofort. [[Åpne uten å velge]] behält die Einstellungen, die die Zeichnung hatte. Wo es viel Auswahl gibt, liegen mehr Ebenen auf dem Weg, zum Beispiel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], und dann die Art. Die Zeile oben zeigt, wo du bist, und [[Bytt]] bringt dich zu einer Ebene zurück. [[‹ Tilbake]] geht einen Schritt zurück, in der Übersicht und über der Zeichnung. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen, Gruppen nach dem Namen, und Varianten und Arten nach dem Namen in deiner Sprache, auf Norwegisch oder auf Latein. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
+Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] oder [[Tekst, kalender og lyd]]. Wähle dann eine Gruppe, dann eine Zeichnung und zuletzt eine Variante, zum Beispiel die Art in [[gen:skeletons]]. Zeichnungen ohne Varianten öffnen sich sofort. [[Åpne uten å velge]] behält die Einstellungen, die die Zeichnung hatte. Wo es viel Auswahl gibt, liegen mehr Ebenen auf dem Weg, zum Beispiel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], und dann die Art. Die Zeile oben zeigt, wo du bist, und [[Bytt]] bringt dich zu einer Ebene zurück. [[‹ Tilbake]] geht einen Schritt zurück, in der Übersicht und über der Zeichnung. [[Vis alle i området]] zeigt alle Gruppen zusammen. Drücke auf das Bild der gewählten Zeichnung, um andere aus derselben Gruppe zu sehen. Die Suche findet Algorithmen nach dem Namen oder danach, was sie machen, Gruppen nach dem Namen, und Varianten und Arten nach dem Namen in deiner Sprache, auf Norwegisch oder auf Latein. Die Favoriten und die zuletzt verwendeten stehen unter den Bereichen. Unter [[Sist brukt]] entfernt ✕ eine Zeichnung, und [[Fjern alle]] leert die Liste. [[Angre]] holt sie zurück. Der Knopf [[🏠 Hovedside]] über der Zeichnung bringt dich immer zurück zur Übersicht. [Alle Algorithmen](#alle) sind zusammen mit Beispielbildern zu sehen.
 
 | Du möchtest | Probiere |
 |---|---|
@@ -94,6 +94,8 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
 | Seeigel, Sanddollars und Seesterne | [[gen:seaUrchins]] |
+| Vögel, von alten Holzstichen abgepaust | [[gen:birds]] |
+| Alte Naturtafeln, vom Original abgepaust | [[gen:oldPlates]] |
 | Flügel von Libellen und Schmetterlingen | [[gen:wings]] |
 | Fell von Zebra, Giraffe, Tiger und Leopard | [[gen:coats]] |
 | Haut und Schuppen von Schlangen, Echsen und Fischen | [[gen:scales]] |
@@ -147,7 +149,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 ### Tipps zu einigen Algorithmen {#tips}
 
 - **[[gen:celticKnot]]:** Wähle zuerst einen [[Stil]]. Drücke unter der Zeichnung auf [[✂ Endre knuten]] und dann auf eine Kreuzung, um sie in eine Kehre zu verwandeln. Drücke noch einmal, um es rückgängig zu machen.
-- **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin.
+- **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin. [[Antall linjer inni båndene]] füllt sie mit Linien entlang des Bandes, und [[Avstand fra kanten til det som er inni (mm)]] hält Linien, Muster und Füllung vom Rand fern. [[Støy i kantene (%)]] macht die Bänder ungleichmäßig. Die übrigen Einstellungen liegen in Gruppen, die sich mit einem Tippen öffnen.
 - **[[gen:maze]]:** Wähle [[Sekskantede ruter]] oder [[Trekantede ruter]] unter [[Form]] im Bereich für das Labyrinth. Ist für die ganze Zeichnung eine Form wie Herz oder Kreis gewählt, wird das Labyrinth darin gebaut. [[Tegn løsningen på eget lag]] zeigt den Weg in einer eigenen Farbe.
 - **[[gen:spaceFilling]]:** Beginne mit wenigen Stufen. Jede Stufe macht die Linie viel länger.
 - **[[gen:wood]]:** Wähle zuerst [[Treslag]] und [[Detaljgrad]]. Mit [[Kreativt: fyll valgte deler med mønster]] kannst du zum Beispiel nur das Kernholz füllen. Erhöhe [[Minste avstand mellom linjene (mm)]], wenn die Tinte ineinanderläuft. Mit [[Snitt]] wählst du Hirnholz oder Brett. Beim Brett steuern [[Lengde på buene]] und [[Avstand fra margen]] das Fladermuster, und die Jahresringe biegen sich um die Äste. [[Stående årringer (skåret gjennom margen)]] ergibt gerade Linien, bei Eiche und Buche mit Spiegeln. Unter [[Tørkesprekker]] kannst du die Jahresringe unterbrechen lassen, und [[Etikett med latinsk navn og antall årringer]] schreibt den Namen unten auf das Blatt.
@@ -173,7 +175,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:lichen]]:** Unter [[Slags lav]] stehen Landkartenflechte, Ringflechte und Blattflechte zur Wahl. [[Hvor mye av steinen som er dekket (%)]] bestimmt, ob die Flecken zu einer Karte zusammenwachsen. [[Bredde på den svarte kanten (mm)]] macht die Grenzen dicker. Geschlossene Flecken lassen sich mit [[Fyll]] füllen.
 - **[[gen:shells]]:** Unter [[Slags skjell]] wird die Art gewählt, oder verschiedene Muscheln auf einem Blatt. [[Tegnemåte]] wechselt zwischen naturgetreuen Muscheln, mit kurzen Strichen nach Licht und Farbe, und einfachen, klaren Linien. [[Alder (%)]], [[Bredde (%)]] und [[Slitt av havet (%)]] ergeben natürliche Unterschiede, und [[Slags fantasi]] ergibt Stacheln, lose Spiralen und gekräuselte Ränder. Mit [[Skyggelegging]] lässt sich die Lichtquelle frei verschieben: „☀ Licht“ auf der Zeichnung drücken. [[Plassering]] legt sie in Reihen oder verstreut wie am Strand. [[Antall vekstlinjer]] ergibt einen hellen oder dunklen Ton. Eigene Fotos gelingen am besten mit einer Muschel vor ruhigem Hintergrund.
 - **[[gen:suminagashi]]:** Wähle die Anzahl der [[Steder det dryppes blekk]] und [[Blekkringer på hvert sted]]. [[Pust over vannet (%)]] biegt die Ringe, und [[Drag gjennom ringene]] zieht sie aus wie mit einem Haar oder einem Fächer. Die Ringe kreuzen sich nie. Wähle das Foto unter [[Ringene viser]], dann gibt es mehr Striche, wo das Bild dunkel ist.
-- **[[gen:marbling]]:** Unter [[Mønster]] ein benanntes Muster wählen, zum Beispiel Nonpareil, Pfau oder Schnörkel. [[Størrelse på dråpene (mm)]] und [[Avstand mellom tennene i kammen (mm)]] ergeben grobe oder feine Muster, und [[Hvor langt kammen drar fargen (%)]] macht die Bögen tiefer. Jede Farbe bekommt eine eigene Ebene. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von marmoriertem Papier lesen, oder ein eigenes Foto wird mit den Linien gezeichnet.
+- **[[gen:marbling]]:** Unter [[Mønster]] ein benanntes Muster wählen, zum Beispiel Nonpareil, Pfau oder Schnörkel. [[Størrelse på dråpene (mm)]] und [[Avstand mellom tennene i kammen (mm)]] ergeben grobe oder feine Muster, und [[Hvor langt kammen drar fargen (%)]] macht die Bögen tiefer. Jede Farbe bekommt eine eigene Ebene. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von marmoriertem Papier lesen, oder ein eigenes Foto wird mit den Linien gezeichnet. [[Antall linjer i hver dråpe]] ergibt mehr Linien und eine dunklere Farbe. Unter [[Linjene i dråpene]] bekommen die Linien Luft zum Rand, eine unterschiedliche Anzahl und Unruhe.
 - **[[gen:graining]]:** [[Treslag eller pynt]] wählen und worauf [[Ådringen ligger på]], zum Beispiel eine Tür, eine Kommode oder gespiegeltes Furnier. [[Avstand mellom årene (mm)]] ergibt grobe oder feine Maserung, und [[Slitt kam (%)]] lässt kleine Lücken in den Linien. Unter [[Ådringen kommer fra]] lässt sich die Maserung aus einem Foto einer bemalten Fläche lesen, oder ein eigenes Foto wird mit der Maserung gezeichnet.
 - **[[gen:paintedMarble]]:** [[Slags marmor]] wählen und worauf [[Marmoren er malt på]], zum Beispiel Säulen, ein Schachbrettboden oder eine Tischplatte. [[Den andre marmoren]] kommt in Sockeln, Rahmen und jeder zweiten Fliese vor. [[Slør i bunnen (%)]] macht den Grund heller oder dunkler. Unter [[Marmoren kommer fra]] lassen sich die Adern aus einem Foto von Marmor lesen, oder ein eigenes Foto wird im Marmor gezeichnet.
 - **[[gen:crazing]]:** Unter [[Slags]] wählt man Glasur mit großen und kleinen Rissen, Raku, Schneeflocken oder Batik. Die Glasur liegt mit [[Glasuren ligger på]] auf einem Teller, einer Schale, einem Topf, einer Vase oder dem ganzen Blatt. [[Avstand mellom sprekkene (mm)]] und [[Fine sprekker mellom de store (%)]] bestimmen, wie dicht es wird. Bei Batik wählt man [[Figurer på stoffet]], und [[Krøllet i én retning (%)]] legt die Risse längs der Falten. Unter [[Sprekkene kommer fra]] lassen sich die Risse aus einem Foto lesen.
@@ -183,6 +185,8 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Tegnemåte]] wechselt zwischen einer naturgetreuen Feder, mit Fahne in kleinen Büscheln und weichen Daunen, und einer einfachen mit geschlossenem Umriss. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
 - **[[gen:skeletons]]:** Wähle [[Art]], und das ganze Skelett oder einen Teil unter [[Vis]]. Alle Arten sind Strich für Strich nach alten Tafeln gezeichnet: acht Dinosaurier, der Urvogel Archaeopteryx, ein Fischsaurier, Felsentaube, Katze, Brillenschlange, Gewöhnlicher Flugdrache und zwei Fische. [[Detaljnivå]] bestimmt, ob nur die Kanten gezeichnet werden oder auch die Schattenstriche und die kürzesten Striche. [[Ytterkanten av skjelettet]] lässt sich als durchgehende Linie zeichnen. Wähle verschiedene Arten auf demselben Blatt für ein Blatt mit Schädeln. Der Schatten besteht aus den Strichen der Tafel, kann unter [[Skyggen på knoklene]] aber auch dem Licht folgen, das mit „☀ Licht“ auf der Zeichnung verschoben wird. Unter [[🛠 Alle innstillinger]] lässt sich das Skelett in eine Steinplatte legen, wie ein Fund. [[Avtrykk av fjærene]] zeigt Archaeopteryx wie im bekannten Berliner Fossil, mit ausgebreiteten Flügeln und Federn am Schwanz. Zeichnungen, die mit den älteren, aufgebauten Skeletten gespeichert wurden, öffnen sich wie zuvor.
 - **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Am Anfang ist die Schale ohne Stacheln. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
+- **[[gen:birds]]:** Vögel aus den Holzstichen in William Yarrells Vogelbuch aus dem 19. Jahrhundert, Strich für Strich vom Scan des Originals abgepaust. Wähle [[Art]], zum Beispiel Reiherente, Uhu oder Kiebitz. Schalte [[Omgivelsene i bildet]] aus, um den Vogel allein zu zeichnen. Drücke [[🖼 Vis bildet]] über dem Blatt, um das Original hinter der Zeichnung zu sehen. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] und [[Mørke partier (som originalen ← → lysere)]] sind ganz links dem Original treu. Die Zeichnungen sind für einen dünnen Stift gemacht, etwa 0,3 mm auf A4. Mit einem breiteren Stift ziehst du [[Mørke partier (som originalen ← → lysere)]] nach rechts. Quelle und Link zur Buchseite stehen unter [[Om algoritmen]].
+- **[[gen:oldPlates]]:** Zeichnungen von alten naturhistorischen Tafeln, die gemeinfrei sind: Fische von Bloch, zwölf Fische aus Cornwall bei John Ray und ein Vogelskelett von Eyton. Die Striche sind vom Scan des Originals abgepaust, Strich für Strich, und nichts ist neu gezeichnet. Wähle [[Motiv fra plansjen]]. Das Motiv trägt den heutigen Namen und den heutigen lateinischen Namen. Der Name, der auf der Tafel steht, findet sich im Quellenverzeichnis. Drücke [[🖼 Vis bildet]] über dem Blatt, um das Original hinter der Zeichnung zu sehen. Drei Regler bestimmen, wie nah die Zeichnung am Original bleibt, und ganz links sind alle drei ihm treu. [[Sammenheng (som originalen ← → mest sammenhengende)]] schließt kleine Lücken, befestigt lose Enden und glättet die Striche. [[Detaljer (alle strekene ← → bare de store linjene)]] entfernt zuerst die kleinsten Striche. [[Mørke partier (som originalen ← → lysere)]] dünnt aus, wo die Striche am dichtesten liegen. [[Ferdig valg]] stellt alle drei auf einmal ein. Die Verbindungen über Lücken liegen in einer eigenen Ebene, sodass sie mit eigenem Stift gezeichnet oder entfernt werden können. Für einen freieren Ausdruck wählst du eine Hand unter [[Håndtegnet uttrykk]]. Quelle und Link zur ganzen Tafel stehen unter [[Om algoritmen]].
 - **[[gen:wings]]:** Wähle [[Art]] und unter [[Vis]], ob du das ganze Tier oder nur einen Flügel möchtest. Die großen Adern sind für die Art fest, die kleinen Zellen werden bei jeder [[Variant av vingene]] neu, wie in der Natur. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] macht das Netz feiner oder gröber.
 - **[[gen:coats]]:** Wähle [[Dyr]]. Das Muster wird mit kleinen Haaren gezeichnet, die dem Fell folgen, oder als Umriss unter [[Mønsteret tegnes med]]. [[Størrelse på mønsteret (mm)]] steuert Flecken und Streifen, [[Avstand mellom hårene (mm)]] die Dichte. Viele Haare brauchen beim Plotten viel Zeit.
 - **[[gen:scales]]:** Wähle [[Art]]. Unter [[Vis]] können Schlangen eingerollt oder geschlängelt als ganzes Tier liegen oder als Haut über das Blatt gezeigt werden. Fische und Echsen werden als Haut gezeigt. [[Skyggelegging]] gibt den Schuppen Tiefe.
@@ -411,7 +415,7 @@ Der Wald wird mit kleinen Bäumen gezeigt. Soll er weiß sein, wie auf üblichen
 Du kannst eine Karte von jedem Ort in Norwegen, Schweden und Dänemark machen. Du brauchst kein Konto, aber das Gerät muss online sein. So geht es mit Råbjerg Mile, der großen Wanderdüne in Nordjütland:
 
 1. Wähle den Bereich [[Kart og landskap]] und die Zeichnung [[gen:topoContours]].
-2. Öffne [[Andre steder: søk, hent eller last opp]] im Abschnitt [[Kart]].
+2. Suche das Suchfeld [[Søk etter et annet sted]] im Abschnitt [[Kart]], direkt unter [[Område]].
 3. Gib `Råbjerg Mile` in das Suchfeld ein, drücke auf [[Søk]] und wähle den Treffer in der Liste.
 4. Warte einige Sekunden. Höhendaten, Straßen, Gewässer, Gebäude, Natur und Ortsnamen werden von selbst geholt.
 5. Passe [[Radius (km)]] an, bis der Ort das Blatt füllt. Gehst du weit über das Geholte hinaus, werden neue Daten von selbst geholt.
@@ -544,6 +548,10 @@ Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den 
 ### Mit Morse schreiben {#morse}
 
 Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt. Auf iPad und iPhone öffnet die Taste die Tastatur: Tippe dort auf das Mikrofon und sprich.
+
+[[Avstand mellom prikker og streker (× prikk)]] gibt dem Code mehr oder weniger Luft. Die Abstände zwischen Buchstaben und Wörtern folgen mit, damit er lesbar bleibt.
+
+Mit [[🎵 Last inn lydfil]] wird ein Klang statt eines Textes gezeichnet, höchstens die ersten 2 Minuten. Morsetöne werden als Buchstaben gelesen, und das Gelesene steht unter [[Lyd]]. Sprache und Musik lassen sich nicht als Wörter lesen. Sie werden zu einem Rhythmus, in dem kurze Klänge Punkte und lange Klänge Striche sind. Der Ton bleibt im Browser.
 
 ## Text, Handschrift und Briefe {#tekst}
 
@@ -711,6 +719,8 @@ Bis zu drei Störungen lassen sich kombinieren. Sie können auf einen Teil des B
 
 Die Füllung bekommt eine eigene Ebene. Geht es langsam, erhöhe [[Minste form som fylles (mm²)]].
 
+[[Håndtegnet (ekte pennestrøk)]] ist die Standardfüllung. Die Striche sind aus alten Zeichenbüchern nachgezeichnet, und direkt unter der Füllung wählst du zwischen zwölf Arten: [[Strøkene]]. Unter [[Endre strøkene]] bestimmst du Länge, Druck und wie ungleichmäßig die Hand ist, und [[Variant av strøkene]] zeichnet dieselbe Füllung mit anderen Strichen. Für gerade Linien wähle [[Parallelle linjer]]. Setups und Links, die du schon hast, behalten ihre Füllung.
+
 Bei [[gen:celticKnot]] kannst du [[Inni båndet]], [[Rommene mellom båndene]] oder beides wählen. Die wichtigsten Optionen stehen auch im Panel des Knotens. Es ist an beiden Stellen dieselbe Füllung, eine Änderung an einer Stelle erscheint also auch an der anderen.
 
 Muster mit eigener Füllung funktionieren genauso, zum Beispiel [[gen:truchet]], [[gen:mondrian]], [[gen:schotter]], [[gen:voronoi]] und [[gen:lowPoly]]. Schalte die Füllung im Panel des Musters ein und klicke auf [[Flere valg for fyllet]], um Luft zum Rand zu lassen, die Dichte zu variieren oder nur einige Felder zu füllen. [[Hva fylles]] steht dann auf [[Mønsterets egne felt (fliser, ruter, celler …)]].
@@ -790,11 +800,28 @@ In [[gen:paintByNumber]] kannst du den Farbschlüssel anhand kleiner Bilder der 
 Unter [[Plotter-optimalisering]] ist das Wichtigste von Anfang an eingeschaltet: Doppelte Linien werden entfernt, Linien, die sich treffen, werden verbunden, und die Reihenfolge wird so kurz wie möglich. Lass das eingeschaltet. Dauert der Plot trotzdem lange, probiere Folgendes:
 
 - Wähle weniger Linien oder einen größeren Abstand im Algorithmus.
-- Stelle [[Linjer som henger sammen]] auf einen Zug, damit der Stift seltener gehoben wird.
+- Lass [[Linjer som henger sammen]] auf [[Lange linjer med færrest løft]], damit der Stift seltener abhebt. Siehe [Lange Linien und mehrere Durchgänge](#langelinjer).
 - Wähle die gründliche Variante von [[Sortering]].
 - Teile einen langen Plot in mehrere Dateien mit [[Del opp lange plott: høyst minutter per fil (0 = av)|short]].
 
 [[Plottehastighet (mm/s)]] beeinflusst nur die geschätzte Zeit, nicht die Geschwindigkeit des Plotters. Stelle den Wert ein, den du verwendest, dann stimmt die Zeit besser.
+
+### Lange Linien und mehrere Durchgänge {#langelinjer}
+
+Die Striche im Design bleiben, wie sie sind, aber Striche, die sich berühren, werden als lange Linien gezeichnet. Um Abhebungen zu vermeiden, kann der Stift mehrmals über die Striche fahren. Dann werden alle Striche im Design gleich oft gezeichnet, damit keiner dunkler wird als die anderen.
+
+Wähle die Anzahl in [[Hvor mange ganger hver strek tegnes]] unter [[Penner og lag]]:
+
+| Auswahl | Ergebnis |
+|---|---|
+| [[Automatisk]] | Zweimal, wenn es nicht länger dauert, sonst einmal |
+| [[Én gang]] | Hellster Strich und am wenigsten Tinte |
+| [[To ganger]] | Kein Abheben innerhalb von allem, was zusammenhängt, und ein dunklerer Strich |
+| [[Fire ganger]] | Wie zweimal, und noch dunkler. Ein guter Anfang mit [[Evighetsblyant (metallspiss)]] |
+
+Bei drei oder fünf Durchgängen muss der Stift dort abheben, wo die Striche enden, so oft wie bei einem. Unter [[Plotter-optimalisering]] steht, wie oft die Striche jetzt gezeichnet werden und wie oft der Stift abhebt.
+
+> Mehr Durchgänge bedeuten mehr Tinte. Wähle [[Én gang]], wenn das Papier dünn oder die Zeichnung sehr dicht ist.
 
 ### Alles als eine lange Linie zeichnen {#enlinje}
 
