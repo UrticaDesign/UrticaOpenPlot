@@ -207,7 +207,7 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 
 1. Wähle den Bereich [[Foto til tegning]] und einen Algorithmus.
 2. Drücke auf das Feld unter [[Bilde]] und wähle ein Bild, oder ziehe das Bild dorthin. Das letzte Bild wird auf deinem Gerät gemerkt.
-3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen. Ist das Bild eine Strichzeichnung, werden nur die Striche gezeichnet, ohne Schraffur darüber. Einstellungen, die du gesperrt hast, werden nicht geändert.
+3. Drücke auf [[✨ Foreslå innstillinger ut fra bildet]]. Das Programm liest das Bild und setzt passende Startwerte. Unter dem Knopf steht, warum, und welche anderen Algorithmen auch passen. Ist das Bild eine Strichzeichnung, werden nur die Striche gezeichnet, ohne Schraffur darüber. Ist das Bild ein alter, körniger Druck, wird das Korn zuerst zu Tonwerten geglättet. Einstellungen, die du gesperrt hast, werden nicht geändert.
 4. Verfeinere das Ergebnis mit den Reglern.
 5. Zoome hinein und sieh dir die Striche an, und prüfe oben die Plotzeit.
 6. Lade die SVG herunter.

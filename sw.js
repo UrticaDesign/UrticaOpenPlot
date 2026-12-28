@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '52b81afe95f1';
+const VERSION = '4a12e2fd6c2c';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -76,6 +76,8 @@ const FILES = ["./",
   "core/fitMargins.js",
   "core/fold.js",
   "core/fontOutline.js",
+  "core/formField.js",
+  "core/formHatching.js",
   "core/frame.js",
   "core/geoProjection.js",
   "core/gills.js",

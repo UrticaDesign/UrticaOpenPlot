@@ -207,7 +207,7 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 
 1. Vælg området [[Foto til tegning]] og en algoritme.
 2. Tryk på feltet under [[Bilde]], og vælg et billede, eller træk billedet derhen. Det seneste billede huskes på din enhed.
-3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer. Er billedet en stregtegning, bliver kun stregerne tegnet, uden skravering over dem. Indstillinger, du har låst, bliver ikke ændret.
+3. Tryk på [[✨ Foreslå innstillinger ut fra bildet]]. Programmet læser billedet og sætter passende startværdier. Under knappen står der hvorfor, og hvilke andre algoritmer der også passer. Er billedet en stregtegning, bliver kun stregerne tegnet, uden skravering over dem. Er billedet et gammelt tryk med korn, jævnes kornene ud til toner først. Indstillinger, du har låst, bliver ikke ændret.
 4. Finjustér med skyderne.
 5. Zoom ind, og se på stregerne, og tjek plottetiden øverst.
 6. Download SVG.

@@ -9477,4 +9477,6 @@ export const SV = [
 "Korsande streck från mörkhet",
 "Vinkel på korsande streck (°)",
 "Rita kontur runt motivet",
+"kornigt tryck eller teckning med toner",
+"Bilden är kornig, så kornen jämnas ut till toner innan den ritas.",
 ];

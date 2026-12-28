@@ -4,7 +4,7 @@
 // DOM-fri.
 
 import { opening, rankFilter } from './lineInk.js';
-import { gaussianBlur } from './imageFilters.js';
+import { gaussianBlur, sobel } from './imageFilters.js';
 import { otsu } from './centerline.js';
 
 /** Bildet i lav oppløsning: mørkhet 0..1 og fargene hver for seg. Gjennomsiktig = hvitt papir. */
@@ -112,6 +112,32 @@ export function measureLines(dark, W, H) {
   };
 }
 
+/**
+ * Om mørket er bygd av korn eller prikker og ikke av streker (litografi, akvatint, prikkstikk, grovt trykk).
+ * Streker går samme vei over et lite område, korn peker alle veier. 0 = bare korn, 1 = klare streker.
+ */
+export function strokeOrder(dark, W, H) {
+  const { gx, gy } = sobel(dark, W, H);
+  const N = W * H;
+  const part = (f) => {
+    const a = new Float32Array(N);
+    for (let i = 0; i < N; i++) a[i] = f(gx[i], gy[i]);
+    return gaussianBlur(a, W, H, 2.5);
+  };
+  const xx = part((x) => x * x);
+  const yy = part((x, y) => y * y);
+  const xy = part((x, y) => x * y);
+  let all = 0;
+  let same = 0;
+  for (let i = 0; i < N; i++) {
+    const e = xx[i] + yy[i];
+    if (e < 0.02) continue;
+    all += e;
+    same += Math.hypot(xx[i] - yy[i], 2 * xy[i]);
+  }
+  return all ? same / all : 1;
+}
+
 /** Tynne streker på et jevnt ark. */
 const onEvenPaper = (m) =>
   m.inkFrac > 0.004 && m.inkFrac < 0.3 && m.inkDepth > 0.12 && m.noise < 0.14 && m.paperEven > 0.88 && m.thick < 0.6 && m.tone < 0.015;
@@ -131,16 +157,22 @@ const onShadedPaper = (m) =>
 export function checkDrawing(img, colour = () => 0) {
   const { W, H, rgb, dark } = shrink(img, 640);
   const m = measureLines(dark, W, H);
-  const found = (type, more = {}) => ({ inverted: false, shaded: false, framed: false, ...m, ...more, type });
+  const found = (type, more = {}) => ({ inverted: false, shaded: false, framed: false, grain: false, ...m, ...more, type });
   const c = colour({ W, H, rgb, dark, paper: m.paper });
   // Nesten bare rent lyst og rent mørkt: en logo, bokstaver eller en silhuett
   let between = 0;
   for (let i = 0; i < dark.length; i++) if (dark[i] > 0.2 && dark[i] < 0.75) between++;
   between /= dark.length;
   if (c < 0.06 && m.paper < 0.2 && m.inkDepth > 0.6 && m.thick >= 0.6 && between < 0.05 && between < m.coverage * 0.35) return found('solid');
-  if (onEvenPaper(m)) return found(c > 0.25 ? 'painted' : 'lines');
+  // Korn skal leses som toner. Som streker blir hvert korn en liten ring eller et nett.
+  // Små bokstaver kan også ligne korn, så blant tynne streker er grensen strengere
+  const order = m.paperEven > 0.85 ? strokeOrder(dark, W, H) : 1;
+  if (onEvenPaper(m)) return order < 0.3 ? found(null, { grain: true }) : found(c > 0.25 ? 'painted' : 'lines');
   if (onShadedPaper(m)) return found('lines', { shaded: true });
-  if (c < 0.12 && m.paperEven > 0.85 && m.tone < 0.015 && m.noise < 0.15 && m.coverage < 0.65 && m.thickLocal < 0.6 && m.inkDepth > 0.4) return found('engraving');
+  if (c < 0.12 && m.paperEven > 0.85 && m.tone < 0.015 && m.noise < 0.15 && m.coverage < 0.65 && m.thickLocal < 0.6 && m.inkDepth > 0.4) {
+    if (order < 0.4) return found(null, { grain: true });
+    return found('engraving');
+  }
   if (m.paperEven > 0.95 && m.tone < 0.04 && m.noise < 0.15 && m.inkFrac < 0.35 && m.thickLocal < 0.65) return found('painted');
   let sum = 0;
   for (let i = 0; i < dark.length; i++) sum += dark[i];

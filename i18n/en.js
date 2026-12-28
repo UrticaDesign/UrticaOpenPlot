@@ -9477,4 +9477,6 @@ export const EN = [
 "Crossing strokes from darkness",
 "Angle of crossing strokes (°)",
 "Draw an outline around the subject",
+"grainy print or drawing with tones",
+"The image is grainy, so the grain is smoothed into tones before it is drawn.",
 ];

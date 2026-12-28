@@ -9478,4 +9478,6 @@ export const KEYS = [
 "Kryssende strøk fra mørkhet",
 "Vinkel på kryssende strøk (°)",
 "Tegn omriss rundt motivet",
+"kornete trykk eller tegning med toner",
+"Bildet er kornet, så kornet jevnes ut til toner før det tegnes.",
 ];

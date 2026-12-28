@@ -141,6 +141,7 @@ export function analyzeImage(image, globals = {}) {
   let kind = 'photo';
   if (drawn) kind = { lines: 'line-art', painted: 'colored-line-art', engraving: 'engraving', solid: 'silhouette' }[drawing.type];
   else if (colorful && edgeDensity > 0.12 && std > 0.2 && borderMean > 0.6) kind = 'illustration';
+  else if (drawing.grain) kind = 'grain';
   else if (highKey) kind = 'high-key';
   else if (lowKey) kind = 'low-key';
   else if (flat) kind = 'flat';
@@ -160,6 +161,7 @@ const KIND_TEXT = {
   engraving: 'kobberstikk eller tett pennetegning',
   silhouette: 'svarte former på lys bunn',
   illustration: 'fargerik illustrasjon',
+  grain: 'kornete trykk eller tegning med toner',
   'high-key': 'lyst bilde',
   'low-key': 'mørkt bilde',
   flat: 'bilde med lite kontrast',
@@ -227,6 +229,12 @@ function suggestGlobals(st, id) {
   }
   if (d.inverted) g.invert = true;
   const crisp = st.drawing.type !== null;
+  if (d.grain) {
+    // Kornet i trykket jevnes ut til toner
+    g.blurRadiusPx = round(clamp(Math.max(st.width, st.height) / 500, 1, 6), 0.1);
+    g.sharpenAmount = 0;
+    return g;
+  }
   g.blurRadiusPx = crisp ? 0.4 : st.edgeDensity > 0.2 ? 1.2 : 0.8;
   g.sharpenAmount = crisp ? 0.2 : st.edgeDensity < 0.06 ? 0.5 : 0.3;
   return g;
@@ -365,6 +373,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       const kind = type || st.paperTone || (st.plainBackground && !st.colorful) ? 'oldMap' : st.colorful && st.whiteFrac > 0.25 ? 'printedMap' : st.edgeDensity < 0.08 ? 'aerialLines' : 'aerial';
       Object.assign(p, gen.meta.presets?.[kind] || {}, { imageType: kind });
       if (type && type !== 'painted') p.colorCount = 2;
+      else if (st.plainBackground && !st.colorful) p.colorCount = 4;
       p.resolutionMm = round(clamp(short / 700, 0.18, 0.6), 0.01);
       notes.push(`Bildetype «${labelOf(gen, 'imageType', kind)}».`, 'Hver farge blir et eget lag; juster «Antall farger» hvis to ting som skal skilles havner i samme farge.');
       break;
@@ -416,7 +425,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
         notes.push(`${num(p.lineSpacingMm)} mm mellom linjene der bildet er mørkest.`);
         break;
       }
-      p.pointCount = Math.round(clamp(st.lineArt ? area * st.drawing.inkFrac * 1.6 : n, 2000, 20000) / 100) * 100;
+      p.pointCount = Math.round(clamp(st.lineArt ? area * st.drawing.inkFrac * 1.6 : n * 1.4, 2500, 24000) / 100) * 100;
       p.toneCurve = type ? 1 : 1.4;
       if (st.lineArt) {
         // Prikkene skal ligge tett langs strekene, og korte streker skal ikke ryddes bort som støv
@@ -434,7 +443,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       p.direction = 'contour';
       p.strokeLenMinMm = round(1.4 * fine, 0.1);
       p.strokeLenMaxMm = round((st.lineArt ? 2 : 4) * fine, 0.1);
-      p.detailMm = st.lineArt ? 0.6 : round(1.4 * fine, 0.1);
+      p.detailMm = st.lineArt ? 0.6 : round(2.4 * fine, 0.1);
       p.angleJitterDeg = st.lineArt ? 4 : 10;
       p.whiteThreshold = whiteThr;
       notes.push(`${p.strokeCount} streker ut fra arkstørrelse og hvor mørkt bildet er.`);
@@ -444,9 +453,9 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       p.direction = 'contour';
       p.fieldBlurMm = round(clamp((short / 75) * fine, 1.2, 4), 0.1);
       p.minLengthMm = 2.5;
-      p.minSpacingMm = round(clamp(short / 260, 0.5, 1.2), 0.05);
-      p.maxSpacingMm = round(clamp(short / 40, 3, 7), 0.5);
-      p.toneCurve = round(toneCurve * 0.8, 0.05);
+      p.minSpacingMm = round(clamp(short / 340, 0.45, 1), 0.05);
+      p.maxSpacingMm = round(clamp((short / 45) * fine, 2.5, 6), 0.5);
+      p.toneCurve = toneCurve;
       p.whiteThreshold = whiteThr;
       notes.push(`Linjene følger formene, ${num(p.minSpacingMm)}–${num(p.maxSpacingMm)} mm mellom dem.`);
       break;
@@ -469,8 +478,16 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
     case 'greedyLines':
       p.toneLevels = clamp(toneLevels + (st.highKey ? 1 : 0), 2, 8);
       if (id !== 'greedyLines') p.hatchSpacingMaxMm = round(2.6 * fine, 0.1);
+      if (id === 'scribbleSketch') {
+        // Små kruseduller, så smale former og mørke flekker blir med
+        p.toneLevels = 7;
+        p.hatchSpacingMinMm = 0.35;
+        p.hatchSpacingMaxMm = 1;
+        p.strokeLengthMinMm = 4;
+        p.strokeLengthMaxMm = 18;
+      }
       if (id === 'crossHatching' && type) p.strokeLengthMinMm = 1;
-      if (id === 'greedyLines') p.toneLevels = Math.min(4, p.toneLevels);
+      if (id === 'greedyLines') p.hatchSpacingMinMm = 0.5;
       p.enableHighlightProtection = !st.highKey;
       notes.push(`${p.toneLevels} tonenivåer${st.highKey ? '; lyse partier får også streker' : ''}.`);
       break;
@@ -480,7 +497,7 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       notes.push(`${p.levels} tonenivåer.`);
       break;
     case 'crossStitch':
-      p.colorMode = type && type !== 'painted' ? 'tone' : 'image';
+      p.colorMode = (type && type !== 'painted') || (st.plainBackground && !st.colorful) ? 'tone' : 'image';
       p.colorCount = st.colorful ? 8 : 4;
       p.skipBackground = st.plainBackground;
       p.stitchMm = round(clamp((short / 95) * fine, 1.2, 3), 0.1);
@@ -544,6 +561,14 @@ export function suggestSettings(gen, st, b = { w: 170, h: 257 }) {
       break;
   }
 
+  if (st.drawing.grain) {
+    // Disse finner kanter og flater selv, og ville ellers tegnet rundt hvert korn
+    if (id === 'preciseLines') Object.assign(p, { detailMm: 0.9, minLengthMm: 5 });
+    if (id === 'connectedSketch') Object.assign(p, { detailMm: 0.35, presmoothing: 2.5, cleanup: 3, fineLines: 0 });
+    if (id === 'mapFromImage') Object.assign(p, { presmoothing: 3, cleanupRadius: 3 });
+    if (id === 'paintByNumber' || id === 'paintFromImage') p.presmoothing = 2.5;
+    notes.push('Bildet er kornet, så kornet jevnes ut til toner før det tegnes.');
+  }
   const globals = suggestGlobals(st, id);
   // Midtlinje har sin egen innstilling for lyse streker
   if (id === 'centerline') delete globals.invert;

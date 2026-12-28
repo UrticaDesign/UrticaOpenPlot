@@ -9477,4 +9477,6 @@ export const DE = [
 "Kreuzende Striche ab Dunkelheit",
 "Winkel der kreuzenden Striche (°)",
 "Umriss um das Motiv zeichnen",
+"körniger Druck oder Zeichnung mit Tonwerten",
+"Das Bild ist körnig, deshalb wird das Korn vor dem Zeichnen zu Tonwerten geglättet.",
 ];
