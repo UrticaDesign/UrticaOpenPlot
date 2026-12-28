@@ -228,6 +228,8 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 | Enkelt motiv med mørke omrids | [[gen:stringArt]], [[gen:greedyLines]] | Mange små detaljer |
 | Ét tydeligt motiv med klare farver | [[gen:crossStitch]] | Detaljerige fotos |
 
+Du kan også lade programmet vælge for dig: tryk på «📷 Upload et billede» øverst i oversigten «Hvad vil du tegne?». Så vises de værktøjer, der passer bedst til billedet, med en kort begrundelse under hvert. Vælg ét og se billedet tegnet. Billedet følger med, når du går tilbage til oversigten og prøver et andet.
+
 ### Farvelæg et foto i flere lag {#fargelag}
 
 Et foto kan blive en præcis stregtegning med løse farver under, ét lag pr. farve.
