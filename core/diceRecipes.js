@@ -543,9 +543,10 @@ export const DICE_RECIPES = {
     { hatchSpacingMinMm: [0.6, 0.75], primaryAngleDeg: of(30, 45), strokeLengthMinMm: 8, strokeLengthMaxMm: [30, 45], handJitterMm: 0.15, angleJitterDeg: [2, 4] },
   ] },
   flowHatching: { sets: [
-    { hatchSpacingMinMm: [0.6, 0.75], followImageContours: [0.8, 0.95] },
-    { hatchSpacingMinMm: [0.55, 0.7], followImageContours: [0.85, 1], strokeLengthMinMm: 7, strokeLengthMaxMm: [40, 60], toneLevels: 5 },
-    { hatchSpacingMinMm: [0.65, 0.8], followImageContours: [0.65, 0.8], strokeLengthMaxMm: [20, 28] },
+    { hatchSpacingMinMm: [0.45, 0.6], hatchSpacingMaxMm: [1.6, 2.1], followImageContours: [0.85, 1] },
+    { hatchSpacingMinMm: [0.45, 0.55], hatchSpacingMaxMm: [1.4, 1.8], followImageContours: [0.9, 1], strokeLengthMaxMm: [80, 140], crossAngleDeg: of(35, 45, 60) },
+    { hatchSpacingMinMm: [0.8, 1], hatchSpacingMaxMm: [2.6, 3.3], strokeLengthMaxMm: [25, 40], crossDark: false, handJitterMm: [0.15, 0.3], wobbleAmplitudeMm: [0.1, 0.2] },
+    { hatchSpacingMinMm: [0.55, 0.7], followImageContours: [0.85, 1], crossFrom: [0.45, 0.55], crossAngleDeg: 90 },
   ] },
   // Her gir lav linjeavstand færre streker: hver strek dekker da mer av mørket i bildet
   greedyLines: { sets: [
@@ -995,9 +996,9 @@ export const DICE_RECIPES = {
     ...PHOTO,
   ] },
   skeletons: { base: { skeletonVariation: [1, 99] }, sets: [
-    { species: of('trex', 'triceratops', 'stegosaurus', 'diplodocus'), part: 'whole', count: 1 },
-    { species: of('cod', 'herring', 'ichthyosaur'), part: 'whole', count: 1 },
-    { species: of('pigeon', 'archaeopteryx', 'cat', 'frog', 'adder'), part: 'whole', count: 1 },
+    { species: of('trex', 'triceratops', 'stegosaurus', 'brontosaurus'), part: 'whole', count: 1 },
+    { species: of('barbel', 'moonfish', 'ichthyosaur'), part: 'whole', count: 1 },
+    { species: of('pigeon', 'archaeopteryx', 'cat', 'cobra', 'draco'), part: 'whole', count: 1 },
     { species: 'archaeopteryx', part: 'whole', count: 1, plumes: true, stone: of(true, false) },
     { species: 'mixed', part: 'skull', count: of(9, 12) },
     { species: 'mixed', part: 'whole', count: of(6, 8) },

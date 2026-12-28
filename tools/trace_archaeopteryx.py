@@ -178,6 +178,7 @@ parts={'skull':[560,880,830,980,900,1130,1010,1200,970,1290,740,1420,560,1420],'
 js=['// core/skeletonPlates/archaeopteryx.js','// Archaeopteryx-fossilet i Berlin, sporet fra tavle I i Wilhelm Dames: «Ueber Archaeopteryx» (1884, fri for opphavsrett).','// Laget av tools/trace_archaeopteryx.py. Mål i bildepunkter i skannet. Hver linje er [x, y, x, y, …].','','export default {']
 for k in('w','h'):js.append(f'  {k}: {out[k]},')
 js.append('  parts: '+json.dumps(parts,separators=(',',':'))+',')
-for k in('bones','ribs','inner','shade','plume','stone'):js.append(f'  {k}: '+json.dumps(out[k],separators=(',',':'))+',')
+# Skyggestrekene over er regnet ut fra tonen og ikke tegnet i originalen. De blir ikke med.
+for k in('bones','ribs','inner','plume','stone'):js.append(f'  {k}: '+json.dumps(out[k],separators=(',',':'))+',')
 js.append('};');open(sys.argv[2],'w').write('\n'.join(js)+'\n')
 print({k:len(v) for k,v in out.items() if isinstance(v,list)})

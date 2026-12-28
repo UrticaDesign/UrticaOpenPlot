@@ -224,7 +224,7 @@ export function variantThumb(id, variantId) {
  * dropRecent(id-er) tar bort fra «Sist brukt», og undo() henter det tilbake.
  * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, chosen = () => '', findNamed = () => new Set(), image = () => null, pickImage = null }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, upload = () => {}, chosen = () => '', findNamed = () => new Set(), image = () => null, pickImage = null }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -240,6 +240,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   let cameFrom = ''; // søket tegningen ble funnet med, så «Tilbake» går dit
   let dropped = ''; // beskjeden etter at noe er tatt bort fra «Sist brukt»
   let restore = null; // henter det tilbake
+  let shown = false; // er innholdet laget?
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
   function card(meta, showGroup, { note = '', drop = false } = {}) {
@@ -517,6 +518,14 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
 
   function showVariants() {
     const { meta } = at;
+    if (meta.usesModel) {
+      const own = wideButton('⬆ Last opp din egen 3D-fil (STL eller OBJ)', () => {
+        dialog.close();
+        upload(meta.id);
+      });
+      own.dataset.upload = meta.id;
+      view.append(own);
+    }
     const cards = (list) => list.map((v) => variantCard(meta, v));
     if (at.kind === 'pick') return view.append(variantSection(at.name, cards(at.variants)));
     if (at.kids.length && !all) {
@@ -548,6 +557,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   }
 
   function render() {
+    shown = true;
     const q = search.value.trim();
     view.innerHTML = '';
     search.classList.remove('no-match');
@@ -590,6 +600,13 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   return {
+    /** Etter bytte av språk: samme sted i menyen, med ny tekst. */
+    relabel() {
+      if (!shown) return;
+      const tops = [view.scrollTop, view.parentElement.scrollTop];
+      render();
+      [view.scrollTop, view.parentElement.scrollTop] = tops;
+    },
     /** Tegner velgeren på nytt når den er åpen, for eksempel når et bilde er lastet opp. */
     refresh() {
       if (dialog.open) render();

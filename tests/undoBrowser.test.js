@@ -113,6 +113,37 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
       await page.click('#btn-photofix-cancel');
     });
     await roundTrip('Fjern bakgrunn', () => press('btn-cut-background'));
+    await t.test('«Behold lyse partier» angres som eget steg, og glidebryteren følger med', async () => {
+      const keep = () => page.$eval('#cut-keep', (e) => e.value);
+      const slide = (v) => page.$eval('#cut-keep', (e, x) => { e.value = x; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }, v);
+      const clean = await lines();
+      await press('btn-cut-background');
+      await settled();
+      const cut = await lines();
+      await slide(100);
+      await settled();
+      const more = await lines();
+      assert.notEqual(more, cut);
+      await press('btn-undo');
+      await settled();
+      assert.equal(await lines(), cut);
+      assert.equal(await keep(), '50');
+      await press('btn-redo');
+      await settled();
+      assert.equal(await lines(), more);
+      assert.equal(await keep(), '100');
+      await press('btn-erase-undo');
+      await settled();
+      assert.equal(await lines(), cut);
+      assert.equal(await keep(), '50');
+      // Øverst er angringen ved viskelæret et eget steg: først hentes glidebryteren fram igjen
+      for (const [look, value] of [[more, '100'], [cut, '50'], [clean, '50']]) {
+        await press('btn-undo');
+        await settled();
+        assert.equal(await lines(), look);
+        assert.equal(await keep(), value);
+      }
+    });
     await roundTrip('Viskelær på bildet', () => stroke('erase'));
     await roundTrip('Forsterk med penselen', () => stroke('tone-up'));
     await roundTrip('Viskelær på linjene', () => stroke('erase-lines'));
