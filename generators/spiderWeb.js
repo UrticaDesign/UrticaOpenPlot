@@ -50,7 +50,7 @@ export const meta = {
         sector: 'Sektoredderkopp: hjulnett med åpen sektor og signaltråd',
         autumn: 'Høstedderkopp: glissent hjulnett med åpent nav',
         wasp: 'Vepseedderkopp: hjulnett med sikksakkbånd',
-        dome: 'Basilikaedderkopp: kuppelnett, sporet etter McCook (1889)',
+        dome: 'Mecynogea lemniscata: kuppelnett, sporet etter McCook (1889)',
         sheet: 'Mattevever: kuppel med sperretråder',
         funnel: 'Traktedderkopp: matte med trakt',
         mixed: 'Ulike hjulnett på samme ark',

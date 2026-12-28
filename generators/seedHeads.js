@@ -50,7 +50,7 @@ export const meta = {
     {
       key: 'species', label: 'Art', type: 'select', options: ['sheaf', ...HEADS, 'mixed'],
       labels: { sheaf: 'Kornbunt med havre, rug, hvete og bygg, sporet etter Meyers ornamentbok (1888)', umbel: 'Hundekjeks: skjermer med småskjermer', dandelion: 'Løvetann: kule med fnokk', poppy: 'Valmue: kapsel med lokk', oat: 'Havre: hengende småaks', wheat: 'Hvete: aks med snerp', tansy: 'Reinfann: flat klynge med knapper', honesty: 'Judaspenger: flate, runde skulper', thistle: 'Tistel: taggete kurver', mixed: 'En eng med alle slagene' },
-      default: 'umbel', onPick: { mixed: { count: { min: 8 } } }, showIf: drawn, help: 'Kornbunten følger en gammel tegning strek for strek. I de andre følger oppbygningen beskrivelser av blomsterstandene, og antall stråler og frø er anslag.',
+      default: 'umbel', onPick: { mixed: { count: { min: 8 } } }, showIf: drawn, help: 'Kornbunten følger en gammel tegning strek for strek. Latinske navn på kornslagene: Avena sativa, Secale cereale, Triticum aestivum, Hordeum vulgare. I de andre følger oppbygningen beskrivelser av blomsterstandene, og antall stråler og frø er anslag.',
     },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

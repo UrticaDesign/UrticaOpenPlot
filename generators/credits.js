@@ -366,7 +366,7 @@ export const ALGO_CREDITS = {
     ['Formatet miniSEED: International Federation of Digital Seismograph Networks (FDSN). Leseren er skrevet på nytt her.', 'https://docs.fdsn.org/projects/miniseed3/'],
   ],
   spiderWeb: [
-    ['Henry C. McCook: «American Spiders and their Spinningwork», bind 1 (1889), fig. 154, kuppelnettet til basilikaedderkoppen. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/americanspiderst188901mcco/page/n169/mode/1up'],
+    ['Henry C. McCook: «American Spiders and their Spinningwork», bind 1 (1889), fig. 154, kuppelnettet til Mecynogea lemniscata. Fri til all bruk. Skannet hos Internet Archive. Sporet strek for strek.', 'https://archive.org/details/americanspiderst188901mcco/page/n169/mode/1up'],
     ['GBIF: Mecynogea lemniscata, dagens navn på arten McCook kalte Epeira basilica.', 'https://www.gbif.org/species/2158784'],
     ['Alun ap Rhisiart og Fritz Vollrath: «Design features of the orb web of the spider, Araneus diadematus» (Behavioral Ecology, 1994). Fakta: antall eiker og fangtråder i hver retning.', 'https://scispace.com/pdf/design-features-of-the-orb-web-of-the-spider-araneus-3417kx4v4v.pdf'],
     ['Samuel Zschokke: «Form and function of the orb-web» (2002). Fakta: nettet er størst under navet.', 'https://conservation.unibas.ch/team/zschokke/pdf/zschokke2002ea.pdf'],
