@@ -16,12 +16,16 @@ export const GROUPS = [
   ['Greiner, koraller og krystaller', ['differentialGrowth', 'spaceColonization', 'lSystem', 'reactionDiffusion', 'phyllotaxis', 'substrate', 'physarum', 'dla']],
   ['Krefter og bevegelse', ['attractors', 'fieldLines', 'boids']],
   ['Lyd, sand og væsker', ['chladni', 'eidophone', 'faraday', 'sandTable', 'heleShaw', 'ferrofluid']],
-  ['Trær og planter', ['nettles', 'wood', 'bark', 'treeCrown', 'leafVeins', 'seedHeads', 'bulbCut', 'cones', 'succulents']],
-  ['Bregner', ['ferns']],
+  ['Brennesler', ['nettles']],
+  ['Trær', ['treeCrown', 'cones', 'bark', 'wood']],
+  ['Blader og bregner', ['leafVeins', 'ferns']],
+  ['Blomster, kaktus og løk', ['seedHeads', 'succulents', 'bulbCut']],
   ['Sopp og lav', ['gills', 'lichen']],
   ['Stein, leire og vann', ['stone', 'cobbles', 'cracks', 'water', 'seismograph']],
-  ['Dyr og fossiler', ['shells', 'seaUrchins', 'feathers', 'skeletons', 'spiderWeb', 'beetleTracks']],
-  ['Dyremønstre', ['wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals']],
+  ['Dyr i havet', ['shells', 'seaUrchins', 'corals']],
+  ['Skjeletter og fjær', ['skeletons', 'feathers']],
+  ['Insekter og edderkopper', ['wings', 'spiderWeb', 'beetleTracks', 'combs']],
+  ['Pels, skinn og skall', ['coats', 'scales', 'turtleShell']],
   ['Kulturmønstre', ['rockArt', 'coins', 'woodCarving']],
   ['Håndverksmønstre', ['suminagashi', 'marbling', 'graining', 'paintedMarble', 'crazing', 'pastePaper', 'shibori']],
   ['3D-former', ['wireframe3d', 'meshModel', 'isometric']],
@@ -43,12 +47,15 @@ export const GROUPS = [
   ['Filer fra andre maskiner (eksperimentelt)', ['vectorImport']],
 ];
 
-/** Områder (nivå 1) over gruppene (nivå 2), for velgeren i core/algoPicker.js. Hver gruppe må stå i ett område. */
+/**
+ * Områder over gruppene, for velgeren i core/algoPicker.js. Hver gruppe må stå i ett område.
+ * [navn, [grupper]] inne i et område er et ekstra nivå: en samlegruppe med egne grupper under seg, som «Planter».
+ */
 export const THEMES = [
   ['Spiraler, kurver og 3D', ['Kurver og spiraler', 'Tegnemaskiner og pendler', 'Dreiebenk og gravering', 'Tegneinstrumenter og regnemaskiner', 'Optiske illusjoner', '3D-former']],
   ['Geometriske mønstre', ['Fliser og rutenett', 'Knuter og labyrinter', 'Celler og sirkler']],
   ['Organiske mønstre', ['Bølger, strømmer og åser', 'Greiner, koraller og krystaller', 'Krefter og bevegelse', 'Lyd, sand og væsker']],
-  ['Natur', ['Trær og planter', 'Bregner', 'Sopp og lav', 'Stein, leire og vann', 'Dyr og fossiler', 'Dyremønstre']],
+  ['Natur', [['Planter', ['Brennesler', 'Trær', 'Blader og bregner', 'Blomster, kaktus og løk']], ['Dyr', ['Dyr i havet', 'Skjeletter og fjær', 'Insekter og edderkopper', 'Pels, skinn og skall']], 'Sopp og lav', 'Stein, leire og vann']],
   ['Kultur og håndverk', ['Kulturmønstre', 'Håndverksmønstre']],
   ['Foto til tegning', ['Foto: farge og strek i lag', 'Foto: konturer og skisser', 'Foto: skravering og korte streker', 'Foto: prikker, raster og korssting', 'Foto: sammenhengende linjer']],
   ['Kart og landskap', ['Terreng og høyder', 'Kyst, hav og elver', 'Gater, turer og steder', 'Verden og stjernehimmel', 'Fantasiland og byer']],
@@ -201,7 +208,7 @@ export const NAMES = {
   circleMap: 'By i sirkel',
   starMap: 'Stjernekart',
   audioWave: 'Lyd: bølgeform, spektrum, rytme og tonehøyde',
-  morseCode: 'Morsekode (skrevet eller snakket inn)',
+  morseCode: 'Morsekode (tekst eller lyd)',
   penTest: 'Pennetest og kalibrering',
   jigsaw: 'Puslespill',
   calendar: 'Kalender',
@@ -308,7 +315,7 @@ export const DESCRIPTIONS = {
   graining: 'Malte årer som ligner eik, mahogni eller furu, på dører og møbler. Regnes ut, eller leses fra et foto.',
   paintedMarble: 'Hvit marmor, porfyr og verde antico, malt på søyler, gulv og plater. Regnes ut, eller leses fra et foto.',
   feathers: 'Fjær fra navngitte fugler og fjærkledde dinosaurer, stråle for stråle, tegnet eller lest fra et foto.',
-  skeletons: 'Skjeletter av fisk, fugler, dinosaurer og andre dyr, hele eller i deler. Regnes ut, eller leses fra et foto.',
+  skeletons: 'Skjeletter av fisk, fugler, dinosaurer og andre dyr, sporet strek for strek fra gamle plansjer, eller lest fra et foto.',
   wings: 'Vinger fra øyenstikkere og sommerfugler, med ribber og celler. Høyre og venstre side er aldri helt like.',
   coats: 'Mønsteret i pelsen til sebra, sjiraff, tiger, leopard og andre kattedyr, tegnet hår for hår.',
   scales: 'Skjellene på slanger, øgler og fisk, som skinn over arket eller som en hel slange.',
@@ -351,7 +358,7 @@ export const DESCRIPTIONS = {
   wordPattern: 'Egne ord som ordsky, eller skrevet i linjer, bølger, spiraler, ringer og langs kanten av en form.',
   textFrame: 'Tekst i plotterskrift og rammer, også teknisk tegningsramme.',
   audioWave: 'Lyd blir til en tegning, for eksempel bølger, søyler eller en spiral som på en vinylplate.',
-  morseCode: 'Tekst som morsekode i rader, ringer eller spiral; teksten kan snakkes inn.',
+  morseCode: 'Tekst eller lyd som morsekode i rader, ringer eller spiral. Teksten kan skrives eller snakkes inn.',
   penTest: 'Testark for nye penner og papir.',
   jigsaw: 'Puslespillbrikker med knotter, til å tegne på et bilde eller skjære med laser eller kniv.',
   poster: 'Overskrift, tekst og egne design satt sammen til en plakat. Last inn ett eller flere design, eller bruk et ferdig motiv.',

@@ -1,4 +1,4 @@
-// tests/qgis.test.js — kart begge veier mellom QGIS og Urtica OpenPlot (27. des.).
+// tests/qgis.test.js — kart begge veier mellom QGIS og UrticaOpenPlot (27. des.).
 // Filene i tests/fixtures/qgis er skrevet av QGIS 3.34 og GDAL 3.8 med oppdiktede data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

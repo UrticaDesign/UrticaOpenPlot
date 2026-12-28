@@ -80,3 +80,21 @@ test('et foto av marmorert papir leses, og et eget foto kan tegnes med linjene',
   for (const pl of lines(r)) for (const [x] of pl) side[x < mid ? 0 : 1]++;
   assert.ok(side[0] > side[1] * 8, side.join());
 });
+
+test('antall linjer: flere linjer i hver dråpe, også med støy, ulikt antall og luft innenfor kanten', () => {
+  const long = (r) => lines(r).reduce((s, pl) => s + pl.slice(1).reduce((l, q, i) => l + Math.hypot(q[0] - pl[i][0], q[1] - pl[i][1]), 0), 0);
+  const stone = { pattern: 'stone', dropMm: 40, minGapMm: 0 };
+  const [one, five, twenty] = [1, 5, 20].map((strokes) => long(draw({ ...stone, strokes })));
+  assert.ok(five > one * 2 && twenty > five * 2.5, `${one} ${five} ${twenty}`);
+  assert.ok(long(draw({ ...stone, strokes: 5, strokesVaryPct: 100 })) < five * 0.85);
+  assert.ok(long(draw({ ...stone, strokes: 5, edgeGapPct: 60 })) < five * 0.8);
+  assert.notEqual(long(draw({ ...stone, strokes: 5, strokesNoisePct: 80 })), five);
+});
+
+test('hjerter og blomster kan velges hver for seg, og antall blader bestemmes', () => {
+  const p = { pattern: 'hatip', dropMm: 26 };
+  const same = (a, c) => JSON.stringify(lines(draw(a))) === JSON.stringify(lines(draw(c)));
+  assert.ok(!same(p, { ...p, figures: 'hearts' }));
+  assert.ok(!same({ ...p, figures: 'flowers' }, { ...p, figures: 'flowers', petals: 9 }));
+  assert.ok(lines(draw({ ...p, amountPct: 200 })).length > lines(draw({ ...p, amountPct: 50 })).length);
+});

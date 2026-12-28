@@ -1,5 +1,5 @@
 // core/localData.js
-// Sletter alt Urtica OpenPlot har lagret i nettleseren (unntatt selve programfilene). Nye nøkler må
+// Sletter alt UrticaOpenPlot har lagret i nettleseren (unntatt selve programfilene). Nye nøkler må
 // begynne med et av prefiksene under; tests/security.test.js sier fra hvis en nøkkel mangler det.
 
 export const STORAGE_PREFIXES = ['penplotter', 'urtica-openplot'];

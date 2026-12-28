@@ -1,6 +1,7 @@
 // Alle verktøy skal ha en enkel forklaring som er lukket fra start (Urtica 27. des.). Et nytt verktøy uten forklaring stopper her.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { needsAudio } from '../core/audioSampler.js';
 import { readFileSync } from 'node:fs';
 import { howToUse } from '../core/toolHelp.js';
 import { t, LANGS } from '../core/i18n.js';
@@ -16,7 +17,7 @@ test('hver algoritme sier hvordan den brukes, på alle språk', () => {
     const p = { layerCount: 1, ...defaultParams(g) };
     const { source, fields } = howToUse(g, p, usesImage(g, p));
     assert.ok(fields.length >= 2, `${g.meta.id}: bare ${fields.length} felt å begynne med`);
-    if (usesImage(g, p) || g.meta.usesMap || g.meta.usesAudio || g.meta.usesVector || g.meta.usesModel) assert.ok(source, `${g.meta.id} sier ikke hva den trenger`);
+    if (usesImage(g, p) || g.meta.usesMap || needsAudio(g.meta, p) || g.meta.usesVector || g.meta.usesModel) assert.ok(source, `${g.meta.id} sier ikke hva den trenger`);
     if (source) for (const l of foreign) assert.notEqual(t(source, l), source, `${l}: ${source}`);
   }
 });

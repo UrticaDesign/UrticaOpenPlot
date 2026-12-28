@@ -16,10 +16,10 @@ const MAX_CODE_LAYERS = 60;
 
 /**
  * En kode har bare det som er endret fra standard. Skjelettene fikk ny standard (plansjer) 27. desember 2026:
- * nye koder sier alltid tegnemåten, og koder uten den er eldre og får den gamle standarden.
+ * nye koder sier alltid tegnemåten og detaljnivået, og koder uten dem er eldre og får den gamle standarden.
  */
-const oldDefaults = (id, p) => (id === 'skeletons' && !p?.look ? { species: 'trex', look: 'built' } : {});
-const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look } : {});
+const oldDefaults = (id, p) => (id === 'skeletons' ? { ...(!p?.look && { species: 'trex', look: 'built' }), ...(!p?.detail && { detail: '2' }) } : {});
+const always = (id, p) => (id === 'skeletons' && p?.look ? { look: p.look, detail: p.detail ?? '2' } : {});
 
 // Lange linjer ble standard 28. desember 2026: nye koder sier alltid hvor mange ganger strekene tegnes (se oldStrokes)
 const alwaysGlobals = (g) => (g?.drawTimes ? { drawTimes: g.drawTimes } : {});
@@ -65,7 +65,7 @@ export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
 /** Tilbake til et vanlig oppsett (samme form som presetManager.makePreset). */
 export function expandPreset(c, getDefaults, globalDefaults) {
   const preset = {
-    app: 'penplotter-generator',
+    app: 'UrticaOpenPlot',
     generatorId: c.g,
     params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...(c.p || {}) },
     globals: { ...globalDefaults, ...oldStrokes({ ...(c.G || {}) }) },
