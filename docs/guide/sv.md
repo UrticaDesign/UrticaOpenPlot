@@ -112,6 +112,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 ### Justera med reglagen {#glidebrytere}
 
 - Reglagen har det fina, detaljerade och de låga talen till vänster, och det grova, enkla och de höga talen till höger. Där talet är ett antal, till exempel linjer eller punkter, är det få till vänster och många till höger.
+- [[Detaljnivå]] är steglös i alla verktyg som har den. Längst till vänster är alla detaljer med, och mot höger blir de gradvis färre, tills bara huvudformen är kvar. Nivåns namn står under reglaget.
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].

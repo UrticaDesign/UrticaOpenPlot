@@ -9900,4 +9900,6 @@ export const KEYS = [
 "Lest av lyden: #",
 "Lyden er tegnet som en rytme, for det ble ikke funnet morsepip i den.",
 "Lyden er for svak til å leses. Prøv et annet utsnitt eller en annen fil.",
+"Detaljnivå (alle detaljene ← → bare hovedformen, %)",
+"På vei mot:",
 ];

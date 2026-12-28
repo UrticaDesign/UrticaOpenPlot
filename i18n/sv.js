@@ -9899,4 +9899,6 @@ export const SV = [
   "Läst ur ljudet: #",
   "Ljudet är ritat som en rytm, för inga morsepip hittades i det.",
   "Ljudet är för svagt för att läsas. Prova ett annat avsnitt eller en annan fil.",
+  "Detaljnivå (alla detaljer ← → bara huvudformen, %)",
+  "På väg mot:",
 ];

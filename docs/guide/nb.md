@@ -112,6 +112,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 ### Juster med glidebryterne {#glidebrytere}
 
 - Glidebryterne har det fine, detaljerte og de lave tallene til venstre, og det grove, enkle og de høye tallene til høyre. Der tallet er et antall, for eksempel linjer eller punkter, er det få til venstre og mange til høyre.
+- [[Detaljnivå]] er trinnløst i alle verktøy som har det. Helt til venstre er alle detaljene med, og mot høyre blir de gradvis færre, til bare hovedformen står igjen. Navnet på nivået står under glidebryteren.
 - Trykk på tallet for å skrive inn en verdi. Den kan også ligge utenfor området til glidebryteren.
 - ⚠ under en innstilling betyr at verdien gjør beregningen tung.
 - ☆ ved en innstilling samler den under [[★ Favoritter]].

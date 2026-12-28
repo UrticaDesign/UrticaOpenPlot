@@ -112,6 +112,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 ### Adjust with the sliders {#glidebrytere}
 
 - The sliders have fine, detailed and low numbers on the left, and coarse, simple and high numbers on the right. Where the number is a count, such as lines or points, there are few on the left and many on the right.
+- [[Detaljnivå]] is stepless in every tool that has it. On the far left all the details are included, and towards the right they gradually become fewer, until only the main shape is left. The name of the level is shown below the slider.
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].

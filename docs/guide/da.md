@@ -112,6 +112,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 ### Justér med skyderne {#glidebrytere}
 
 - Skyderne har det fine, detaljerede og de lave tal til venstre, og det grove, enkle og de høje tal til højre. Hvor tallet er et antal, for eksempel linjer eller punkter, er der få til venstre og mange til højre.
+- [[Detaljnivå]] er trinløst i alle værktøjer, der har det. Helt til venstre er alle detaljer med, og mod højre bliver de gradvist færre, til kun hovedformen er tilbage. Navnet på niveauet står under skyderen.
 - Tryk på tallet for at skrive en værdi. Den må gerne ligge uden for skyderens område.
 - ⚠ under en indstilling betyder, at værdien gør beregningen tung.
 - ☆ ved en indstilling samler den under [[★ Favoritter]].

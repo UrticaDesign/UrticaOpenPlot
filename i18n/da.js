@@ -9899,4 +9899,6 @@ export const DA = [
   "Læst af lyden: #",
   "Lyden er tegnet som en rytme, for der blev ikke fundet morsebip i den.",
   "Lyden er for svag til at blive læst. Prøv et andet udsnit eller en anden fil.",
+  "Detaljeniveau (alle detaljer ← → kun hovedformen, %)",
+  "På vej mod:",
 ];

@@ -9899,4 +9899,6 @@ export const DE = [
   "Aus dem Klang gelesen: #",
   "Der Klang ist als Rhythmus gezeichnet, denn darin wurden keine Morsetöne gefunden.",
   "Der Klang ist zu leise zum Lesen. Probiere einen anderen Ausschnitt oder eine andere Datei.",
+  "Detailstufe (alle Details ← → nur die Hauptform, %)",
+  "Auf dem Weg zu:",
 ];

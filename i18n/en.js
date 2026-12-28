@@ -9899,4 +9899,6 @@ export const EN = [
   "Read from the sound: #",
   "The sound is drawn as a rhythm, because no Morse beeps were found in it.",
   "The sound is too faint to read. Try another section or another file.",
+  "Level of detail (all details ← → only the main shape, %)",
+  "On the way to:",
 ];

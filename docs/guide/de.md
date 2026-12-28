@@ -112,6 +112,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 ### Mit den Reglern anpassen {#glidebrytere}
 
 - Bei den Reglern liegen das Feine, Detaillierte und die niedrigen Zahlen links, das Grobe, Einfache und die hohen Zahlen rechts. Ist die Zahl eine Anzahl, zum Beispiel Linien oder Punkte, sind es links wenige und rechts viele.
+- [[Detaljnivå]] ist in allen Werkzeugen, die sie haben, stufenlos. Ganz links sind alle Details dabei, und nach rechts werden es allmählich weniger, bis nur die Hauptform übrig bleibt. Der Name der Stufe steht unter dem Regler.
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
