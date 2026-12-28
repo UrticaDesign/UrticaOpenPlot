@@ -10416,4 +10416,5 @@ export const DA = [
 "Tilføj eget lys",
 "Fra: lys og skygge er som i fotoet. Til: der lægges skygge på den side, der vender væk fra det lys, du vælger.",
 "Styrke på det egne lys (%)",
+"Tegningen kunne ikke hentes. Tjek netforbindelsen. Den hentes igen, når nettet er tilbage, eller når noget vælges på ny.",
 ];

@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '4c2ba2d5530d';
+const VERSION = '59cb4ae13dc6';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -29,31 +29,6 @@ const FILES = ["./",
   "core/basicFields.js",
   "core/beetleTracks.js",
   "core/birdPlates.js",
-  "core/birds/blackbird.js",
-  "core/birds/bluetit.js",
-  "core/birds/bullfinch.js",
-  "core/birds/chaffinch.js",
-  "core/birds/crow.js",
-  "core/birds/eagleowl.js",
-  "core/birds/greattit.js",
-  "core/birds/gull.js",
-  "core/birds/heron.js",
-  "core/birds/lapwing.js",
-  "core/birds/magpie.js",
-  "core/birds/mallard.js",
-  "core/birds/muteswan.js",
-  "core/birds/oystercatcher.js",
-  "core/birds/raven.js",
-  "core/birds/robin.js",
-  "core/birds/sparrow.js",
-  "core/birds/starling.js",
-  "core/birds/stockdove.js",
-  "core/birds/swallow.js",
-  "core/birds/tufted.js",
-  "core/birds/wagtail.js",
-  "core/birds/woodpecker.js",
-  "core/birds/woodpigeon.js",
-  "core/birds/wren.js",
   "core/blockLetters.js",
   "core/boneShade.js",
   "core/borders.js",
@@ -158,20 +133,6 @@ const FILES = ["./",
   "core/layerDistribution.js",
   "core/layerFill.js",
   "core/leafDemo.js",
-  "core/leafPlates/alder.js",
-  "core/leafPlates/ash.js",
-  "core/leafPlates/aspen.js",
-  "core/leafPlates/beech.js",
-  "core/leafPlates/birch.js",
-  "core/leafPlates/chestnut.js",
-  "core/leafPlates/downyBirch.js",
-  "core/leafPlates/elm.js",
-  "core/leafPlates/goatWillow.js",
-  "core/leafPlates/hazel.js",
-  "core/leafPlates/lime.js",
-  "core/leafPlates/maple.js",
-  "core/leafPlates/oak.js",
-  "core/leafPlates/rowan.js",
   "core/leafSheet.js",
   "core/leafVeins.js",
   "core/lichens.js",
@@ -242,57 +203,6 @@ const FILES = ["./",
   "core/placedDesign.js",
   "core/plank.js",
   "core/plankDemo.js",
-  "core/plantPlates/bellisFuchs.js",
-  "core/plantPlates/callunaFuchs.js",
-  "core/plantPlates/cyanusFuchs.js",
-  "core/plantPlates/dioicaFuchs.js",
-  "core/plantPlates/dulcamaraFitch.js",
-  "core/plantPlates/flowerFemale.js",
-  "core/plantPlates/flowerMale.js",
-  "core/plantPlates/fragariaFuchs.js",
-  "core/plantPlates/fruit.js",
-  "core/plantPlates/hairTip.js",
-  "core/plantPlates/hairs.js",
-  "core/plantPlates/nigrumFitch.js",
-  "core/plantPlates/nigrumFuchs.js",
-  "core/plantPlates/papaverFuchs.js",
-  "core/plantPlates/plantagoLanceolataFuchs.js",
-  "core/plantPlates/plantagoMajorFuchs.js",
-  "core/plantPlates/raceme.js",
-  "core/plantPlates/sambucusFuchs.js",
-  "core/plantPlates/taraxacumFuchs.js",
-  "core/plantPlates/thapsusFuchs.js",
-  "core/plantPlates/tussilagoFuchs.js",
-  "core/plantPlates/urensFitch.js",
-  "core/plantPlates/urensFuchs.js",
-  "core/plantPlates/urensLemaout.js",
-  "core/plantPlates/verbascumNigrumFuchs.js",
-  "core/plates/anarhichas.js",
-  "core/plates/bagre.js",
-  "core/plates/caranx.js",
-  "core/plates/clupea.js",
-  "core/plates/cyclopterus.js",
-  "core/plates/esox.js",
-  "core/plates/exocoetus.js",
-  "core/plates/gadus.js",
-  "core/plates/limosa.js",
-  "core/plates/lophius.js",
-  "core/plates/megalops.js",
-  "core/plates/mugil.js",
-  "core/plates/rayComber.js",
-  "core/plates/rayCook.js",
-  "core/plates/rayForkbeard.js",
-  "core/plates/rayGoldsinny.js",
-  "core/plates/rayGurnard.js",
-  "core/plates/rayKitt.js",
-  "core/plates/rayPoorCod.js",
-  "core/plates/rayRockling.js",
-  "core/plates/raySandeel.js",
-  "core/plates/rayShanny.js",
-  "core/plates/rayTadpoleFish.js",
-  "core/plates/rayWhiff.js",
-  "core/plates/sphyraena.js",
-  "core/plates/trigla.js",
   "core/plotCheck.js",
   "core/plotExtras.js",
   "core/plotFix.js",
@@ -408,6 +318,7 @@ const FILES = ["./",
   "core/toneControls.js",
   "core/toneShading.js",
   "core/toolHelp.js",
+  "core/tracedData.js",
   "core/tracedDrawing.js",
   "core/tracedLeaves.js",
   "core/tracedPlate.js",
@@ -955,6 +866,125 @@ const MAPS = {"anholt.byg.json":"9777cfcc154e",
   "samso.byg.json":"df57473c7047",
   "samso.dem.png":"db34d41ad60b",
   "samso.osm.json":"38b2376f19de"};
+// Strekene i de sporede tegningene, også med kode av innholdet. De har sitt eget lager, som følger med til neste utgave
+const TRACED_CACHE = 'urtica-openplot-traced';
+const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
+  "core/birds/bluetit.js":"0e95634761dc",
+  "core/birds/bullfinch.js":"be3c777bdc26",
+  "core/birds/chaffinch.js":"53e8c1803b4c",
+  "core/birds/crow.js":"4a72c100b8c4",
+  "core/birds/eagleowl.js":"492b4d5f65f0",
+  "core/birds/greattit.js":"59e7d6ba601e",
+  "core/birds/gull.js":"176940214a70",
+  "core/birds/heron.js":"5de9832f127e",
+  "core/birds/lapwing.js":"fd9deadd2024",
+  "core/birds/magpie.js":"ee0b33686f1d",
+  "core/birds/mallard.js":"1ff95dd274a3",
+  "core/birds/muteswan.js":"46ca8e8f5dd3",
+  "core/birds/oystercatcher.js":"e7bc5569010e",
+  "core/birds/raven.js":"eaa193b039b9",
+  "core/birds/robin.js":"fa3f6636c2e6",
+  "core/birds/sparrow.js":"375465dd6b31",
+  "core/birds/starling.js":"0627099f8f67",
+  "core/birds/stockdove.js":"034fa8632568",
+  "core/birds/swallow.js":"8bedf4b6e64e",
+  "core/birds/tufted.js":"e5b1da96e6d6",
+  "core/birds/wagtail.js":"4e6fd196af28",
+  "core/birds/woodpecker.js":"af099a5897a3",
+  "core/birds/woodpigeon.js":"1ea1ea02fe8f",
+  "core/birds/wren.js":"120fb9c75f88",
+  "core/leafPlates/alder.js":"8375cc29fe69",
+  "core/leafPlates/ash.js":"8092d0150a0d",
+  "core/leafPlates/aspen.js":"7c604a62beab",
+  "core/leafPlates/beech.js":"2dd6d6185324",
+  "core/leafPlates/birch.js":"49be965650f0",
+  "core/leafPlates/chestnut.js":"c990ca29a54a",
+  "core/leafPlates/downyBirch.js":"abff0db93730",
+  "core/leafPlates/elm.js":"8b564e4a7503",
+  "core/leafPlates/goatWillow.js":"1845387ee5ad",
+  "core/leafPlates/hazel.js":"10e2f65e7385",
+  "core/leafPlates/lime.js":"192240ea5c9c",
+  "core/leafPlates/maple.js":"24c7045d4640",
+  "core/leafPlates/oak.js":"845a127b57c0",
+  "core/leafPlates/rowan.js":"da88420ca0ea",
+  "core/plantPlates/bellisFuchs.js":"d7e1cd9ff60c",
+  "core/plantPlates/callunaFuchs.js":"28ca9d8a6637",
+  "core/plantPlates/cyanusFuchs.js":"f9f8a486d6bc",
+  "core/plantPlates/dioicaFuchs.js":"af5ab44bb675",
+  "core/plantPlates/dulcamaraFitch.js":"5935abf4eac8",
+  "core/plantPlates/flowerFemale.js":"97484e98f005",
+  "core/plantPlates/flowerMale.js":"03a5968f9b19",
+  "core/plantPlates/fragariaFuchs.js":"dff2054956da",
+  "core/plantPlates/fruit.js":"89540dc8644d",
+  "core/plantPlates/hairTip.js":"1f8b578fc0d3",
+  "core/plantPlates/hairs.js":"c0535433d272",
+  "core/plantPlates/nigrumFitch.js":"d4bb0cf0c743",
+  "core/plantPlates/nigrumFuchs.js":"d45b37700903",
+  "core/plantPlates/papaverFuchs.js":"230ddb3d62f8",
+  "core/plantPlates/plantagoLanceolataFuchs.js":"4594c1d938b7",
+  "core/plantPlates/plantagoMajorFuchs.js":"ac3756a331f7",
+  "core/plantPlates/raceme.js":"9c18926bd02b",
+  "core/plantPlates/sambucusFuchs.js":"c74600c0aab1",
+  "core/plantPlates/taraxacumFuchs.js":"78a25aeedefe",
+  "core/plantPlates/thapsusFuchs.js":"8aaeb84bb91b",
+  "core/plantPlates/tussilagoFuchs.js":"f9a75c455868",
+  "core/plantPlates/urensFitch.js":"d63cd0398158",
+  "core/plantPlates/urensFuchs.js":"c0fa35c74961",
+  "core/plantPlates/urensLemaout.js":"6d0b3c57bfc1",
+  "core/plantPlates/verbascumNigrumFuchs.js":"c0e456e4fa75",
+  "core/plates/anarhichas.js":"378234134790",
+  "core/plates/bagre.js":"6ccb1b648bcf",
+  "core/plates/caranx.js":"e5d4d58e3480",
+  "core/plates/clupea.js":"9f4d5e9a4a47",
+  "core/plates/cyclopterus.js":"705e07a8688d",
+  "core/plates/esox.js":"c0ecde968973",
+  "core/plates/exocoetus.js":"6da08704a6f4",
+  "core/plates/gadus.js":"8d0c44ae8f53",
+  "core/plates/limosa.js":"8e14aa7e1981",
+  "core/plates/lophius.js":"dd6ab6f3e02b",
+  "core/plates/megalops.js":"e8dfc12a2af1",
+  "core/plates/mugil.js":"004fb49a953d",
+  "core/plates/rayComber.js":"f9b0afc09b22",
+  "core/plates/rayCook.js":"712cd003147c",
+  "core/plates/rayForkbeard.js":"fd0179c33f3b",
+  "core/plates/rayGoldsinny.js":"ee5f5bbf32d3",
+  "core/plates/rayGurnard.js":"d454997c8042",
+  "core/plates/rayKitt.js":"4331d33d0e26",
+  "core/plates/rayPoorCod.js":"a2b0a38af1ee",
+  "core/plates/rayRockling.js":"1928aa8e6047",
+  "core/plates/raySandeel.js":"6d390a0b6ddf",
+  "core/plates/rayShanny.js":"99bf93964714",
+  "core/plates/rayTadpoleFish.js":"c243c7be5bac",
+  "core/plates/rayWhiff.js":"c5605389c553",
+  "core/plates/sphyraena.js":"49ac27e3c604",
+  "core/plates/trigla.js":"3871542ae067"};
+const tracedName = (url) => {
+  const f = new URL(url).href.slice(self.registration.scope.length).split('?')[0];
+  return new URL(url).href.startsWith(self.registration.scope) && Object.hasOwn(TRACED, f) ? f : null;
+};
+const tracedKey = (f) => f + '?v=' + TRACED[f];
+/** Henter en datafil fra nettet og lagrer den når innholdet er det denne utgaven venter. */
+async function fetchTraced(f) {
+  const res = await fetch(tracedKey(f));
+  if (res.ok && (await codeOf(res.clone())) === TRACED[f]) await (await caches.open(TRACED_CACHE)).put(tracedKey(f), res.clone());
+  return res;
+}
+/** Lagrer alle datafilene for bruk uten nett, noen få om gangen, så resten av siden ikke må vente på dem. */
+async function storeTraced() {
+  const c = await caches.open(TRACED_CACHE);
+  const missing = [];
+  for (const f of Object.keys(TRACED)) if (!(await c.match(tracedKey(f)))) missing.push(f);
+  const next = async () => {
+    for (let f = missing.shift(); f; f = missing.shift()) await fetchTraced(f).catch(() => {}); // hentes ellers når den trengs
+  };
+  await Promise.all([next(), next(), next()]);
+}
+/** Sletter datafiler som er tatt ut eller endret. */
+async function tidyTraced() {
+  const c = await caches.open(TRACED_CACHE);
+  const keep = new Set(Object.keys(TRACED).map((f) => new URL(tracedKey(f), self.registration.scope).href));
+  for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
+}
 const mapName = (url) => /\/assets\/maps\/([^/]+)$/.exec(new URL(url).pathname)?.[1];
 async function codeOf(res) {
   const sum = await crypto.subtle.digest('SHA-256', await res.arrayBuffer());
@@ -1004,6 +1034,7 @@ self.addEventListener('install', (e) => {
           }
         })
       );
+      await storeTraced();
       await self.skipWaiting();
     })()
   );
@@ -1012,8 +1043,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k.startsWith('urtica-openplot-') && k !== CACHE && k !== RUNTIME && k !== GUIDE) await caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith('urtica-openplot-') && k !== CACHE && k !== RUNTIME && k !== GUIDE && k !== TRACED_CACHE) await caches.delete(k);
       await tidyData().catch(() => {});
+      await tidyTraced().catch(() => {});
       await self.clients.claim();
     })()
   );
@@ -1039,6 +1071,8 @@ self.addEventListener('fetch', (e) => {
       const map = mapName(req.url);
       const hit = (await (await caches.open(CACHE)).match(req, opts)) || (await (await caches.open(GUIDE)).match(req)) || (map && (await data.match(req)));
       if (hit) return hit;
+      const strokes = tracedName(req.url);
+      if (strokes) return (await (await caches.open(TRACED_CACHE)).match(tracedKey(strokes))) || fetchTraced(strokes);
       try {
         const res = await fetch(req);
         // Kartdata og andre filer som hentes ved bruk, lagres også, så de virker uten nett neste gang.

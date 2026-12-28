@@ -1,6 +1,7 @@
 // Lys og skygge (core/light.js, core/shade.js) og flater i rommet (core/surface3d.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { darkness, lightFrom } from '../core/light.js';
 import { createNoise } from '../core/noise.js';
 import { createRng } from '../core/prng.js';

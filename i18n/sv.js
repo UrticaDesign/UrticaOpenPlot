@@ -10416,4 +10416,5 @@ export const SV = [
 "Lägg till eget ljus",
 "Av: ljus och skugga är som i fotot. På: skugga läggs på den sida som vetter bort från ljuset du väljer.",
 "Styrka på det egna ljuset (%)",
+"Teckningen kunde inte hämtas. Kontrollera nätanslutningen. Den hämtas igen när nätet är tillbaka, eller när något väljs på nytt.",
 ];

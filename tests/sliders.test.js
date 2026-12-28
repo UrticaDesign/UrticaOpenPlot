@@ -1,6 +1,7 @@
 // Skyverne: samme retning overalt, og lagrede verdier som ikke endres av visningen. Detaljnivåene: hvert nivå har en virkning.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js';
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';

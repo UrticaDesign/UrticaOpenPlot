@@ -5,6 +5,7 @@
 
 import { getGenerator } from '../generators/index.js';
 import { runPipeline } from './pipeline.js';
+import { withTraced } from './tracedData.js';
 
 export class PlotWorkerClient {
   // Offline-versjonen (én HTML-fil) legger workeren inn som tekst: globalThis.__PP_WORKER_URL__ (blob-URL)
@@ -154,15 +155,23 @@ export class PlotWorkerClient {
   }
 
   async runOnMainThread(request) {
+    const jobId = ++this.jobId;
     // Gi nettleseren en sjanse til å tegne fremdriftsindikatoren først
     await new Promise((r) => setTimeout(r, 0));
-    return runPipeline({
-      generator: getGenerator(request.generatorId),
-      params: request.params,
-      stack: request.stack ? request.stack.map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, label: e.label })) : null,
-      globals: request.globals,
-      inputs: { image: request.image, mapData: request.mapData, audioData: request.audioData, modelData: request.modelData, vectorData: request.vectorData, fontData: request.fontData, designData: request.designData, seismicData: request.seismicData },
-      getGenerator,
-    });
+    const generator = getGenerator(request.generatorId);
+    const stack = request.stack ? request.stack.map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, label: e.label })) : null;
+    const run = () => {
+      // Mens strekene til et motiv ble hentet, kan en nyere jobb ha tatt over
+      if (jobId !== this.jobId) throw { cancelled: true };
+      return runPipeline({
+        generator,
+        params: request.params,
+        stack,
+        globals: request.globals,
+        inputs: { image: request.image, mapData: request.mapData, audioData: request.audioData, modelData: request.modelData, vectorData: request.vectorData, fontData: request.fontData, designData: request.designData, seismicData: request.seismicData },
+        getGenerator,
+      });
+    };
+    return withTraced(stack ?? [{ generator, params: request.params }], request.globals, run);
   }
 }

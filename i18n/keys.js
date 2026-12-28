@@ -10417,4 +10417,5 @@ export const KEYS = [
 "Legg til eget lys",
 "Av: lys og skygge er som i fotoet. På: det legges skygge på den siden som vender bort fra lyset du velger.",
 "Styrke på det egne lyset (%)",
+"Tegningen kunne ikke hentes. Sjekk nettforbindelsen. Den hentes igjen når nettet er tilbake, eller når noe velges på nytt.",
 ];

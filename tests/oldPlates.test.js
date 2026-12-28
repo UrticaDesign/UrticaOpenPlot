@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { applyHandDrawn, handPreset } from '../core/handDrawn.js';
 import { TRACE_PRESETS, tracedParams, tracedStrokes } from '../core/tracedPlate.js';
-import { DATA, generate, meta, PLATE_MOTIFS, plateImage, SHADOWS_OFFERED, upgradeParams } from '../generators/oldPlates.js';
+import './tracedAll.js';
+import { generate, hasPlateOutline, hasPlateTone, meta, PLATE_MOTIFS, plateData, plateImage, SHADOWS_OFFERED, upgradeParams } from '../generators/oldPlates.js';
+const DATA = Object.fromEntries(PLATE_MOTIFS.map((m) => [m, plateData(m)]));
 const megalops = DATA.megalops;
 
 const b = { x: 10, y: 10, w: 277, h: 190 };
@@ -146,4 +148,11 @@ test('ferdige valg stiller de tre glidebryterne, og gamle oppsett oversettes', (
   for (const [name, values] of Object.entries(TRACE_PRESETS)) for (const key of Object.keys(values)) assert.equal(fields[0].onPick[name][key], values[key]);
   assert.deepEqual(upgradeParams({ motif: 'gadus', detail: '1', plateJoin: 'scan' }), { motif: 'gadus', traceDetail: 100, traceJoin: 0 });
   assert.equal(upgradeParams({ motif: 'gadus', plateJoin: 'near', plateJoinMm: 0.5 }).traceJoin, 60);
+});
+
+test('feltene vet hvilke motiver som har omriss og tone, uten at dataene er hentet', () => {
+  for (const m of PLATE_MOTIFS) {
+    assert.equal(hasPlateOutline(m), DATA[m].outline.length > 0, m);
+    assert.equal(hasPlateTone(m), !!DATA[m].tone, m);
+  }
 });

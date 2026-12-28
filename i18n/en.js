@@ -10416,4 +10416,5 @@ export const EN = [
 "Add your own light",
 "Off: light and shadow are as in the photo. On: shadow is added on the side that faces away from the light you choose.",
 "Strength of your own light (%)",
+"The drawing could not be fetched. Check your internet connection. It is fetched again when you are back online, or when you choose something again.",
 ];

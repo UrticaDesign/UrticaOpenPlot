@@ -10416,4 +10416,5 @@ export const DE = [
 "Eigenes Licht hinzufügen",
 "Aus: Licht und Schatten sind wie im Foto. Ein: Schatten kommt auf die Seite, die vom gewählten Licht abgewandt ist.",
 "Stärke des eigenen Lichts (%)",
+"Die Zeichnung konnte nicht geladen werden. Prüfe die Internetverbindung. Sie wird erneut geladen, wenn das Netz wieder da ist oder wenn etwas neu gewählt wird.",
 ];

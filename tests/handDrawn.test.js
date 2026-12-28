@@ -11,6 +11,7 @@ import { createRng } from '../core/prng.js';
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { shadeLines } from '../core/shade.js';
 import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
 const ink = (list) => list.reduce((s, pl) => s + length(pl), 0);
 const square = [[10, 10], [90, 10], [90, 90], [10, 90], [10, 10]];

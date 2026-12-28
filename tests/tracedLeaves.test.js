@@ -9,6 +9,7 @@ import { defaultGlobals } from '../core/settings.js';
 import { TRACED_LEAVES, TRACED_LEAF_KINDS, isTracedLeaf, shareShown, tracedLeaf } from '../core/tracedLeaves.js';
 import { ALGO_CREDITS } from '../generators/credits.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
 const draw = (params = {}) => runPipeline({ generator: getGenerator('leafVeins'), params: { ...defaultParams(getGenerator('leafVeins')), ...params }, globals: defaultGlobals(), inputs: { image: null } });
 const total = (list) => list.reduce((s, pl) => s + length(pl), 0);

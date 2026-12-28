@@ -37,6 +37,7 @@ export const meta = {
   fileVariant: 'species',
   // En serie viser én tegning i hver kopi, siden ingenting er tilfeldig
   series: () => ['species', WILD_PLANT_KINDS],
+  traced: { folder: 'plantPlates', key: 'species' }, // strekene hentes når tegningen velges (core/tracedData.js)
   maxLayers: 2,
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
