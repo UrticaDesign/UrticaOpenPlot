@@ -792,6 +792,14 @@ export const DICE_RECIPES = {
     { audioMode: 'waveform', waveformStyle: 'bars', bandCount: 3, bandPlacement: 'apart', rows: of(1, 2), barCount: [90, 120], barWidthMm: 0 },
     { audioMode: 'freqRings', ringCount: [18, 24] },
   ] },
+  poster: { base: { titleScale: 1, textScale: 1, titleSpacingPct: [3, 8], borderPadMm: [6, 9] }, sets: [
+    { layout: 'below', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('parallel', 'wavy', 'cross'), titleFillSpacingMm: [0.8, 1.2], motif: of('sun', 'hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
+    { layout: 'above', align: 'center', titleWidth: 'natural', titleThickPct: [12, 16], titleFill: 'parallel', titleFillSpacingMm: [0.8, 1.1], motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4], border: of('none', 'double', 'inner-round') },
+    { layout: 'side', titleWidth: 'full', titleThickPct: [14, 18], titleFill: of('parallel', 'zigzag'), titleFillSpacingMm: [0.9, 1.2], motif: of('hills', 'rays'), motifSpacingMm: [1.8, 2.6] },
+    { layout: 'below', align: 'center', titleWidth: 'natural', artShape: of('arch', 'circle'), artBorder: 'single', titleThickPct: [12, 16], titleFill: 'parallel', motif: of('sun', 'hills'), motifSpacingMm: [1.8, 2.4] },
+    { layout: 'below', align: 'center', titleWidth: 'natural', fontStyle: 'script', titleThickPct: 0, artShape: 'arch', artBorder: 'single', motif: 'sun', motifSpacingMm: [1.8, 2.4] },
+    { layout: 'behind', textPlace: 'center', textBack: 'frame', align: 'center', titleThickPct: [14, 18], titleFill: 'parallel', titleFillSpacingMm: [0.8, 1.1], motif: of('hills', 'rays'), motifSpacingMm: [2, 3] },
+  ] },
   calendar: { base: { textScale: 1, showTitle: true, borderPadMm: [4, 7] }, sets: [
     { layout: 'year', fontStyle: 'simplex', grid: 'none', border: of('double', 'corner-ticks', 'inner-round') },
     { layout: 'year', fontStyle: 'script', grid: 'none', weekNumbers: false, border: of('vine', 'wavy', 'none') },

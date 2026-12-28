@@ -86,17 +86,18 @@ import { setupMobileLayout } from './core/mobileLayout.js';
 import { createAlgoPicker, algoThumb, buildAreas, groupLabel, placeOf } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
+import { allDesigns } from './core/placedDesign.js';
 import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
-import { cleanSetup, isHexColor, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
+import { cleanSetup, isHexColor, layerLook, safeColors, knownPlaces, movedDesign } from './core/safePreset.js';
 import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
-import { MAP_SECTION } from './core/mapContext.js';
+import { MAP_SECTION, splitScaleMode } from './core/mapContext.js';
 import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
 import { parseLabels, formatLabels } from './core/mapLabels.js';
 import { MAP_PRESETS, getMapPreset } from './core/mapPresets.js';
@@ -136,7 +137,7 @@ let mapLoading = null;
 let currentAudio = null;
 let currentModel = null; // { id, name, triangles: Float32Array }
 let currentVector = null; // { id, name, kind, layers, notes, gcode? } fra en annen maskin
-let calendarDesign = null; // design lagt inn i kalenderen: { id, name, kind: 'svg' | … | 'setup', layers? , preset? }
+let calendarDesign = null; // design lagt inn i kalenderen eller plakaten: { id, name, kind: 'svg' | … | 'setup' | 'sheet', layers?, preset?, more? }
 let suggestion = null; // forslag ut fra bildet: { generatorId, imageId, text, undo: { params, globals } }
 let recording = null;
 
@@ -162,7 +163,7 @@ function loadState() {
         base.paramsByGenerator[leaves.generatorId] ??= leaves.params;
         delete base.paramsByGenerator.leafVeins;
       }
-      base.globals = { ...base.globals, ...(saved.globals || {}) };
+      base.globals = { ...base.globals, ...splitScaleMode({ ...(saved.globals || {}) }) };
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -590,7 +591,7 @@ async function buildImageLayers() {
   state.globals.penColors = [];
   state.globals.penWidths = [];
   state.globals.eraseMarks = [];
-  lineEraseHistory.length = 0;
+  forgetLineErase();
   setGlobal('layerDistribution', 'generator');
   document.getElementById('generator-select').value = state.generatorId;
   buildGeneratorPanel();
@@ -731,6 +732,7 @@ function cancelCompute() {
   clearTimeout(busyTimer);
   setBusy(false);
   document.getElementById('stat-ms').textContent = 'avbrutt';
+  saveState(); // innstillingene som vises, er de som huskes, selv om tegningen ikke ble ferdig
 }
 
 // ---------------------------------------------------------------- bilde
@@ -1074,6 +1076,8 @@ function updateImagePanelVisibility() {
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
   document.getElementById('design-section').hidden = !stackUsesDesign();
+  document.getElementById('btn-make-poster').hidden = designForPoster();
+  showDesignFile();
   document.getElementById('font-section').hidden = !stackUsesFont();
   const usesMap = stackUsesMap();
   document.getElementById('map-section').hidden = !usesMap;
@@ -1406,7 +1410,7 @@ const presetCovering = (lat, lon) => {
 /** Radius i km for det synlige kartet (også i målestokk-modus). */
 function mapRadiusKm() {
   const g = state.globals;
-  if (g.scaleMode !== 'scale') return g.radiusKm;
+  if (g.mapScaleMode !== 'scale') return g.radiusKm;
   const b = result?.mapFrame?.boundsMm || result?.paper?.boundsMm || { w: 170, h: 257 };
   return Math.max(0.3, Math.min(40, (Math.min(b.w, b.h) / 2) * Number(g.scaleDenominator) / 1e6));
 }
@@ -1635,7 +1639,7 @@ function goToPlace(r) {
     const km = Math.max(((n - s) * 110.54) / 2, ((e - w) * 111.32 * Math.cos((r.lat * Math.PI) / 180)) / 2);
     setGlobal('radiusKm', Math.round(Math.max(1, Math.min(30, km)) * 10) / 10);
   }
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   liveMap = null;
   const place = r.name.split(',')[0].trim();
   setGlobal('mapPlaceName', place);
@@ -1693,7 +1697,7 @@ async function handleMapFiles(files) {
       setGlobal('mapLat', exact(f.lat, 4));
       setGlobal('mapLon', exact(f.lon, 4));
       setGlobal('radiusKm', f.frame ? exact(Math.max(0.5, Math.min(30, f.radiusKm)), 1) : Math.round(f.radiusKm * 10) / 10);
-      setGlobal('scaleMode', 'radius');
+      setGlobal('mapScaleMode', 'radius');
       if (f.frame) setGlobal('rotationDeg', +f.frame.rotationDeg.toFixed(2));
     }
     const lines = f.ways.length;
@@ -1754,7 +1758,7 @@ const editLabel = (label, change) =>
 const mapBounds = () => result.mapFrame?.boundsMm || result.paper.boundsMm;
 function currentMapView() {
   const g = state.globals;
-  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.scaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: mapBounds() });
+  return makeMapView({ lat: g.mapLat, lon: g.mapLon, radiusKm: g.radiusKm, scaleMode: g.mapScaleMode, scaleDenominator: Number(g.scaleDenominator), rotationDeg: g.rotationDeg, boundsMm: mapBounds() });
 }
 function mapLabelAt([x, y]) {
   if (!mapNamesOn()) return null;
@@ -1860,13 +1864,13 @@ function updateMapNames() {
 }
 
 // Det som bestemmer hvor kartet ligger og hvor stort det er
-const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'scaleMode', 'scaleDenominator', 'rotationDeg', 'maskShape', 'simplifyToleranceMm'];
+const MAP_LOCK_KEYS = ['mapPreset', 'radiusKm', 'mapLat', 'mapLon', 'mapScaleMode', 'scaleDenominator', 'rotationDeg', 'maskShape', 'simplifyToleranceMm'];
 
 /** Et låst kart kan ikke byttes, flyttes eller få ny målestokk før det låses opp. */
 function refreshMapLock() {
   const on = !!state.globals.mapLocked;
   document.getElementById('map-section').classList.toggle('map-locked', on);
-  const boxes = [...MAP_LOCK_KEYS.map((k) => globalControls.get(k)), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
+  const boxes = [...MAP_LOCK_KEYS.flatMap((k) => [globalControls.get(k), favControls.get(k)]), document.getElementById('map-more-places'), document.getElementById('map-zoom')];
   for (const box of boxes) for (const el of box?.querySelectorAll('input, select, button') || []) el.disabled = on;
 }
 
@@ -1921,7 +1925,7 @@ function zoomMapTo(ring) {
     roundMm: disc?.r ?? (Math.min(b.w, b.h) / 2) * (g.maskShape === 'hexagon' ? 0.86 : 1),
   });
   mapBeforeZoom ||= { mapLat: g.mapLat, mapLon: g.mapLon, radiusKm: mapRadiusKm() };
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   setGlobal('mapLat', +fit.lat.toFixed(5));
   setGlobal('mapLon', +fit.lon.toFixed(5));
   setGlobal('radiusKm', +fit.radiusKm.toFixed(3));
@@ -1963,7 +1967,7 @@ function wholeMapArea() {
   if (!mapBeforeZoom) return flashStage('Bruk skyveren for radius for å zoome ut.');
   for (const [k, v] of Object.entries(mapBeforeZoom)) setGlobal(k, v);
   mapBeforeZoom = null;
-  setGlobal('scaleMode', 'radius');
+  setGlobal('mapScaleMode', 'radius');
   onGlobalChange('radiusKm', state.globals.radiusKm);
 }
 
@@ -2586,6 +2590,7 @@ function addFavStar(ctrl, key) {
     const open = old?.open;
     const fresh = buildFavSection();
     if (old) old.replaceWith(fresh);
+    refreshMapLock();
     if (open || i < 0) fresh.open = true;
   };
   star.dataset.fav = key;
@@ -2883,11 +2888,11 @@ function onGlobalChange(key, value) {
       setGlobal('mapLat', p.lat);
       setGlobal('mapLon', p.lon);
       setGlobal('radiusKm', p.radiusKm);
-      setGlobal('scaleMode', 'radius');
+      setGlobal('mapScaleMode', 'radius');
     }
   }
 
-  if (['mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'scaleMode', 'scaleDenominator'].includes(key)) queueLiveMap();
+  if (['mapPreset', 'mapLat', 'mapLon', 'radiusKm', 'mapScaleMode', 'scaleDenominator'].includes(key)) queueLiveMap();
 
   if (key === 'mapLocked') refreshMapLock();
   if (key === 'shapeType') renderStack();
@@ -3180,6 +3185,7 @@ function leaveTemplate() {
 
 function showTemplateBack() {
   document.getElementById('btn-preset-back').hidden = templateBack?.kind !== 'preset';
+  document.getElementById('btn-poster-back').hidden = templateBack?.kind !== 'poster' || state.generatorId !== 'poster';
   const start = document.querySelector('#gen-section .start-box .template-back');
   if (start) start.hidden = templateBack?.kind !== `start:${state.generatorId}`;
 }
@@ -4023,10 +4029,8 @@ function switchGenerator(newId) {
     if (mine && (!cur || !keySet(state.userSet, g.meta.id).size)) state.paramsByGenerator[g.meta.id] = startParams(g);
   }
   // Viskede linjer hører til tegningen som var; ny algoritme starter uten
-  if (state.globals.eraseMarks?.length) {
-    state.globals.eraseMarks = [];
-    lineEraseHistory.length = 0;
-  }
+  if (state.globals.eraseMarks?.length) state.globals.eraseMarks = [];
+  forgetLineErase();
   syncActiveLayer();
   buildGeneratorPanel();
   renderStack();
@@ -6677,7 +6681,7 @@ function buildVectorPanel() {
   });
 }
 
-// ---------------------------------------------------------------- design i kalenderen
+// ---------------------------------------------------------------- design i kalenderen og plakaten
 /** Gjør et oppsett klart til å regnes ut i et felt: alle verdier på plass, og bare algoritmer som klarer seg uten andre filer. */
 function setupForField(preset) {
   const layers = (preset.stack?.length > 1 ? preset.stack.filter((e) => e.enabled !== false) : [preset]).map((e) => {
@@ -6689,39 +6693,115 @@ function setupForField(preset) {
     if ((typeof u === 'function' ? u(params) : u) || gen.meta.usesMap || gen.meta.usesAudio || gen.meta.usesModel || gen.meta.usesVector) {
       throw new Error('Designet bygger på et foto, et kart, lyd eller en annen fil. Åpne det, last det ned som SVG, og last inn SVG-filen her.');
     }
-    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), shapeArea: e.shapeArea, haloMm: haloOf(e.haloMm) || undefined, color: isHexColor(e.color) ? e.color : undefined };
+    return { generatorId: e.generatorId, params: knownPlaces(params, gen.meta.params), ...layerLook(e) };
   });
   if (!layers.length) throw new Error('Filen er ikke et gyldig oppsett');
-  const globals = { ...defaultGlobals(), ...safeColors(preset.globals, defaultGlobals()) };
+  const globals = { ...defaultGlobals(), ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
   Object.assign(globals, moveKnotFill(layers.filter((e) => e.generatorId === 'celticKnot').map((e) => e.params), globals));
   globals.penColors = (Array.isArray(globals.penColors) ? globals.penColors : []).map((c) => (isHexColor(c) ? c : ''));
   return { generatorId: layers[0].generatorId, params: layers[0].params, stack: layers.length > 1 ? layers : null, globals };
 }
 
-function showDesignFile() {
-  const d = calendarDesign;
-  const n = d?.layers?.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
-  const name = document.getElementById('design-file-name');
-  name.classList.toggle('no-i18n', !!d);
-  name.textContent = !d ? tr('Ingen fil: kalenderen vises uten design')
-    : d.kind === 'setup' ? `${d.name} · ${tr(getGenerator(d.preset.generatorId).meta.name)}`
-    : `${d.name} · ${d.kind.toUpperCase()} · ${tr(`${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`)}`;
-  document.getElementById('btn-design-remove').hidden = !d;
+const MAX_DESIGNS = 6;
+/** Gjelder designfeltet plakaten (flere design) eller kalenderen (ett design)? */
+const designForPoster = () => state.generatorId === 'poster' || (!currentGenerator().meta.usesDesign && enabledStack().some((e) => e.generatorId === 'poster'));
+
+function designTitle(d) {
+  const n = d.layers?.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
+  const name = d.kind === 'sheet' ? `${tr('Tegningen fra arket')}: ${d.name || tr(getGenerator(d.from).meta.name)}` : d.name;
+  return d.kind === 'setup' ? `${name} · ${tr(getGenerator(d.preset.generatorId).meta.name)}`
+    : `${name}${d.kind === 'sheet' ? '' : ` · ${d.kind.toUpperCase()}`} · ${tr(`${n.toLocaleString(LANG_LOCALES[getLang()])} linjer`)}`;
 }
 
-/** Tar i bruk et design. Er det ikke satt av plass i kalenderen ennå, får det en plass som passer oppsettet. */
-function setCalendarDesign(design) {
-  calendarDesign = { id: `${design.name}:${Date.now()}`, ...design };
+function showDesignFile() {
+  const all = allDesigns(calendarDesign), poster = designForPoster();
+  for (const el of document.querySelectorAll('[data-design-for]')) el.hidden = (el.dataset.designFor === 'poster') !== poster;
+  document.getElementById('design-input').multiple = poster;
+  const name = document.getElementById('design-file-name');
+  const named = !poster && all.length > 0;
+  name.classList.toggle('no-i18n', named);
+  name.textContent = named ? designTitle(all[0])
+    : !poster ? 'Ingen fil: kalenderen vises uten design'
+    : all.length ? 'Legg til et design til' : 'Ingen fil: plakaten får et ferdig motiv';
+  document.getElementById('btn-design-remove').hidden = poster || !all.length;
+  const list = document.getElementById('design-list');
+  list.hidden = !poster || !all.length;
+  list.replaceChildren(...(poster ? all : []).map((d, i) => {
+    const li = document.createElement('li'), text = document.createElement('span'), btn = document.createElement('button');
+    text.className = 'no-i18n';
+    text.textContent = designTitle(d);
+    btn.type = 'button';
+    btn.textContent = '✕';
+    btn.title = tr('Fjern designet');
+    btn.setAttribute('aria-label', `${tr('Fjern designet')}: ${designTitle(d)}`);
+    btn.addEventListener('click', () => storeDesigns(all.filter((_, k) => k !== i)));
+    li.append(text, btn);
+    return li;
+  }));
+}
+
+let designCount = 0;
+/** Lagrer designene samlet: det første, med resten i «more». Ny id, så utregningen får dem på nytt. */
+function storeDesigns(list, { forPoster = designForPoster() } = {}) {
+  const [first, ...more] = list;
+  calendarDesign = first ? { ...first, id: `${first.name}:${Date.now()}:${designCount++}`, more, forPoster } : null;
   saveCalendarDesign(calendarDesign);
   showDesignFile();
-  syncActiveLayer();
-  const active = currentGenerator().meta.usesDesign;
-  const params = active ? currentParams() : enabledStack().find((e) => getGenerator(e.generatorId).meta.usesDesign)?.params;
-  if (params && (params.artPlace || 'none') === 'none') {
-    params.artPlace = params.layout === 'circle' ? 'center' : 'top';
-    if (active) buildGeneratorPanel();
-  }
   scheduleRecompute();
+}
+
+/** Tar i bruk et design. Plakaten samler flere; kalenderen har ett, og får en plass til det om den mangler. */
+function setCalendarDesign(design) {
+  const entry = { ...design, id: `${design.name}:${Date.now()}:${designCount++}` };
+  const poster = designForPoster();
+  const before = poster && calendarDesign?.forPoster ? allDesigns(calendarDesign).map(({ more, ...d }) => d) : [];
+  if (before.length >= MAX_DESIGNS) throw new Error('Plakaten har plass til seks design. Fjern ett først.');
+  syncActiveLayer();
+  if (!poster) {
+    const active = currentGenerator().meta.usesDesign;
+    const params = active ? currentParams() : enabledStack().find((e) => getGenerator(e.generatorId).meta.usesDesign)?.params;
+    if (params && (params.artPlace || 'none') === 'none') {
+      params.artPlace = params.layout === 'circle' ? 'center' : 'top';
+      if (active) buildGeneratorPanel();
+    }
+  }
+  storeDesigns([...before, entry]);
+}
+
+/** Innstillinger som hører til tegningen og ikke til arket, pennen eller filene. De settes tilbake når tegningen blir en plakat. */
+const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
+const SHEET_LAYERS = new Set(['Signatur', 'Skjæremerker', 'Merker']);
+
+/** «Lag plakat av tegningen»: strekene slik de står på arket blir et design i plakaten, også når de kommer fra foto eller kart. */
+function makePoster() {
+  const status = document.getElementById('design-file-status');
+  const layers = (result?.layers || []).filter((l) => !l.screenOnly && !l.charcoal && !SHEET_LAYERS.has(l.name) && l.polylines.length)
+    .map((l) => ({ name: l.name, color: layerColor(l.layerIndex), polylines: l.polylines }));
+  if (!layers.length) return;
+  const from = state.generatorId, name = designNameNow();
+  if (calendarDesign?.forPoster && allDesigns(calendarDesign).length >= MAX_DESIGNS) {
+    const old = allDesigns(calendarDesign).map(({ more, ...d }) => d);
+    storeDesigns(old.slice(1), { forPoster: true });
+  }
+  if (history.last !== snapState()) recordNow();
+  useTemplate('poster', () => posterFrom({ name, from, kind: 'sheet', layers }));
+  status.classList.remove('warn');
+  status.textContent = allDesigns(calendarDesign).length > 1 ? 'Tegningen er lagt i plakaten, sammen med designene som lå der fra før.' : 'Tegningen er lagt i plakaten.';
+  document.getElementById('gen-section').open = true;
+}
+
+/** Bytter til plakaten med designet i, og uten form, ramme og skygge fra tegningen. */
+function posterFrom(design) {
+  const fresh = defaultGlobals();
+  for (const k of new Set([...Object.keys(state.globals), ...Object.keys(fresh)])) if (DRAWING_GLOBALS.test(k)) {
+    if (k in fresh) state.globals[k] = fresh[k]; else delete state.globals[k];
+  }
+  state.generatorId = 'poster';
+  state.paramsByGenerator.poster ||= defaultParams(getGenerator('poster'));
+  state.stack = [{ generatorId: 'poster', params: { ...state.paramsByGenerator.poster }, enabled: true }];
+  state.activeLayer = 0;
+  setCalendarDesign(design);
+  refreshAllFromState();
 }
 
 async function handleDesignFile(file) {
@@ -6746,10 +6826,17 @@ async function handleDesignFile(file) {
       setCalendarDesign({ name: file.name, kind: parsed.kind, layers: parsed.layers });
       sentenceStatus(status, parsed.notes || []);
     }
+    return true;
   } catch (err) {
     status.textContent = `Kunne ikke lese filen: ${err.message}`;
     status.classList.add('warn');
+    return false;
   }
+}
+
+/** Flere filer på én gang gjelder plakaten. En fil som ikke kan leses, stopper resten, så meldingen blir stående. */
+async function handleDesignFiles(files) {
+  for (const f of designForPoster() ? files : files.slice(0, 1)) if (!(await handleDesignFile(f))) return;
 }
 
 function refreshSavedDesigns() {
@@ -6762,7 +6849,7 @@ function refreshSavedDesigns() {
 function buildDesignPanel() {
   const input = document.getElementById('design-input');
   input.addEventListener('change', () => {
-    handleDesignFile(input.files[0]);
+    handleDesignFiles([...input.files]);
     input.value = '';
   });
   const drop = document.getElementById('design-drop');
@@ -6774,7 +6861,7 @@ function buildDesignPanel() {
   drop.addEventListener('drop', (e) => {
     e.preventDefault();
     drop.classList.remove('over');
-    handleDesignFile(e.dataTransfer.files[0]);
+    handleDesignFiles([...e.dataTransfer.files]);
   });
   const sel = document.getElementById('design-saved');
   sel.addEventListener('change', () => {
@@ -6792,13 +6879,13 @@ function buildDesignPanel() {
     sel.value = '';
   });
   document.getElementById('btn-design-remove').addEventListener('click', () => {
-    calendarDesign = null;
-    saveCalendarDesign(null);
     document.getElementById('design-file-status').textContent = '';
-    showDesignFile();
-    scheduleRecompute();
+    storeDesigns([]);
   });
+  document.getElementById('btn-make-poster').addEventListener('click', makePoster);
+  document.getElementById('btn-poster-back').addEventListener('click', leaveTemplate);
   refreshSavedDesigns();
+  showDesignFile();
   // Designet fra forrige besøk
   loadCalendarDesign().then((d) => {
     if (!d || calendarDesign) return;
@@ -7842,16 +7929,23 @@ function updateHistoryButtons() {
   if (r) r.disabled = !history.future.length;
 }
 
+/** Alle felles felt viser det som gjelder nå, også kopiene under «Favoritter», og bare de som har noe å si, er synlige. */
+function showGlobals() {
+  for (const ctrls of [globalControls, favControls]) for (const [key, ctrl] of ctrls) ctrl._set?.(state.globals[key]);
+  refreshMapLock();
+  renderFillLayers();
+  refreshGlobalRelevance();
+  forgetLineErase();
+  showBrushSizes();
+}
+
 /** Bygger hele panelet på nytt fra tilstanden (etter angre, nullstill eller innlasting). */
 function refreshAllFromState() {
   document.getElementById('generator-select').value = state.generatorId;
   document.getElementById('seed-input').value = state.globals.seed;
   buildGeneratorPanel();
   renderStack();
-  for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
-  refreshMapLock();
-  renderFillLayers();
-  refreshGlobalRelevance();
+  showGlobals();
   updateImagePanelVisibility();
   deriveResult();
   applyPenColors();
@@ -7930,10 +8024,10 @@ function applyPreset(saved, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
-  state.globals = { ...state.globals, ...safeColors(preset.globals, defaultGlobals()) };
+  state.globals = { ...state.globals, ...splitScaleMode(safeColors(preset.globals, defaultGlobals())) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
-    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, shapeArea: e.shapeArea, color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined, haloMm: haloOf(e.haloMm) || undefined }));
+    state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
     state.activeLayer = 0;
     const g0 = getGenerator(state.stack[0].generatorId);
     state.generatorId = g0.meta.id;
@@ -7958,8 +8052,7 @@ function applyPreset(saved, opts = {}) {
   document.getElementById('seed-input').value = state.globals.seed;
   buildGeneratorPanel();
   renderStack();
-  for (const [key, ctrl] of globalControls) ctrl._set?.(state.globals[key]);
-  refreshMapLock();
+  showGlobals();
   updateImagePanelVisibility();
   scheduleRecompute();
 }
@@ -9430,6 +9523,11 @@ function paintAt(aMm, bMm, value) {
 }
 
 const lineEraseHistory = [];
+/** En annen tegning er hentet fram: «Angre» i viskelæret gjelder ikke strøk fra den forrige. */
+function forgetLineErase() {
+  lineEraseHistory.length = 0;
+  updateEraserButtons();
+}
 const lineTool = () => tool === 'erase-lines' || tool === 'erase-whole';
 
 function addEraseMark(mm, refresh = true) {
@@ -9589,6 +9687,10 @@ function updateEraserButtons() {
   }
 }
 
+/** Glidebryterne for viskelær og pensel viser det som gjelder, også etter «Angre» og når et oppsett hentes. */
+const brushSliders = [];
+const showBrushSizes = () => brushSliders.forEach((show) => show());
+
 /** Styrke, størrelse og myk kant for penselen, og angre/fjern alt. */
 function bindToneControls() {
   const sliders = [
@@ -9601,9 +9703,13 @@ function bindToneControls() {
     const out = document.getElementById(`${id}-out`);
     if (!el) continue;
     const fill = () => el.style.setProperty('--fill', `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
-    el.value = get();
-    out.textContent = fmt(get());
-    fill();
+    const show = () => {
+      el.value = get();
+      out.textContent = fmt(get());
+      fill();
+    };
+    show();
+    brushSliders.push(show);
     el.addEventListener('input', () => {
       fill();
       state.globals[key] = parseFloat(el.value);
@@ -9619,6 +9725,7 @@ function bindToneControls() {
 
 function setTool(t) {
   tool = t;
+  threadRelink = false;
   if (t === 'view') imageOffInTool = false;
   if (t === 'light') openLight();
   for (const b of document.querySelectorAll('#stage-tools [data-tool], #brush-box [data-tool], #zoom-box [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
@@ -10272,7 +10379,8 @@ function bindStageTools() {
       else if (hit) gesture = { type: 'thread-drag', t: hit, start: pt, last: pt, moved: false };
       else gesture = { type: 'knot-tap', start: pt, last: pt, threads: true };
     } else if (tool === 'light') {
-      gesture = { type: 'light', start: pt, last: pt };
+      const { lightDeg, lightHeightDeg } = currentParams();
+      gesture = { type: 'light', start: pt, last: pt, before: { lightDeg, lightHeightDeg } };
       moveLight(screenToMm(pt[0], pt[1]));
     } else if (tool === 'pith' || tool === 'bark') {
       const hit = woodPointAt(screenToMm(pt[0], pt[1]), 14 / viewTransform().s);
@@ -10352,6 +10460,13 @@ function bindStageTools() {
         countTone(tone.mask);
         tone.version++;
       }
+      if (gesture?.type === 'light') {
+        Object.assign(currentParams(), gesture.before);
+        showLightInfo();
+      }
+      // Et punkt eller en tråd som var på vei et annet sted, blir liggende der den lå
+      woodDrag = null;
+      threadDrag = null;
       const { d, m } = pinchInfo();
       gesture =
         tool === 'image'
@@ -10626,10 +10741,14 @@ function bindStageTools() {
   for (const b of document.querySelectorAll('#stage-tools [data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
   const size = document.getElementById('eraser-size');
   const sizeOut = document.getElementById('eraser-size-out');
-  size.value = brushMm();
-  sizeOut.textContent = `${brushMm()} mm`;
   const sizeFill = () => size.style.setProperty('--fill', `${((size.value - size.min) / (size.max - size.min)) * 100}%`);
-  sizeFill();
+  const showSize = () => {
+    size.value = brushMm();
+    sizeOut.textContent = `${brushMm()} mm`;
+    sizeFill();
+  };
+  showSize();
+  brushSliders.push(showSize);
   size.addEventListener('input', () => {
     sizeFill();
     state.globals.eraserSizeMm = parseFloat(size.value);
@@ -10790,6 +10909,7 @@ function applyLanguage(lang) {
   if (result) {
     updateCoalTools();
     updateCoalBox();
+    showDesignFile();
   }
   markGuideLang();
   showInstallHere();

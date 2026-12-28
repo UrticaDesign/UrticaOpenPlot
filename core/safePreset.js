@@ -5,12 +5,13 @@
 
 import { GLOBAL_PARAMS } from './settings.js';
 import { IMAGE_SECTION } from './imageSampler.js';
-import { MAP_SECTION } from './mapContext.js';
+import { MAP_SECTION, splitScaleMode } from './mapContext.js';
 import { LAYER_FILL_DEFS } from './layerFill.js';
 import { SHAPES } from './shapes.js';
 import { cleanWidth } from './penInfo.js';
 import { HAND_STYLES } from './handDrawn.js';
 import { haloOf } from './halo.js';
+import { mapPlaceOf } from './mapAreas.js';
 
 export const isHexColor = (c) => typeof c === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
 
@@ -144,10 +145,18 @@ function cleanParams(gen, params) {
 }
 
 function cleanArea(v) {
-  if (['global', 'inside', 'outside', 'all'].includes(v)) return v;
+  if (['global', 'inside', 'outside', 'all'].includes(v) || mapPlaceOf(v)) return v;
   const own = /^shape(?:out)?:(\w+)$/.exec(typeof v === 'string' ? v : '');
   return own && SHAPES.includes(own[1]) ? v : 'global';
 }
+
+/** Det et lag i stabelen har for seg selv utenom innstillingene: område, farge, hånd og luft rundt. */
+export const layerLook = (e) => ({
+  shapeArea: cleanArea(e.shapeArea),
+  color: isHexColor(e.color) ? e.color : undefined,
+  hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined,
+  haloMm: haloOf(e.haloMm) || undefined,
+});
 
 /**
  * Et oppsett fra en lenke, kode eller fil, med bare kjente innstillinger og gyldige verdier.
@@ -157,7 +166,7 @@ export function cleanSetup(preset, getGenerator) {
   const known = (id) => typeof id === 'string' && getGenerator(id).meta.id === id;
   const at = movedDesign(preset);
   if (!known(at?.generatorId)) throw new Error(`Ukjent algoritme: ${String(at?.generatorId).slice(0, 60)}`);
-  const g = isObject(preset.globals) ? knownPlaces({ ...preset.globals }, MAP_SECTION.params) : {};
+  const g = isObject(preset.globals) ? knownPlaces(splitScaleMode({ ...preset.globals }), MAP_SECTION.params) : {};
   const globals = cleanValues(GLOBAL_DEFS, g);
   for (const [key, clean] of Object.entries(EXTRA_GLOBALS)) {
     const v = Object.hasOwn(g, key) ? clean(g[key]) : undefined;
@@ -167,7 +176,7 @@ export function cleanSetup(preset, getGenerator) {
   if (Array.isArray(preset.stack)) {
     const stack = preset.stack.slice(0, MAX_LAYERS).map(movedDesign).filter((e) => known(e?.generatorId));
     if (stack.length > 1) {
-      out.stack = stack.map((e) => ({ generatorId: e.generatorId, params: cleanParams(getGenerator(e.generatorId), e.params), enabled: e.enabled !== false, shapeArea: cleanArea(e.shapeArea), color: isHexColor(e.color) ? e.color : undefined, hand: HAND_STYLES.includes(e.hand) ? e.hand : undefined, haloMm: haloOf(e.haloMm) || undefined }));
+      out.stack = stack.map((e) => ({ generatorId: e.generatorId, params: cleanParams(getGenerator(e.generatorId), e.params), enabled: e.enabled !== false, ...layerLook(e) }));
     }
   }
   return out;

@@ -12,8 +12,8 @@ import { fillRings, FILL_PATTERNS, FILL_LABELS } from '../core/fillEngine.js';
 import { ownFiller } from '../core/ownFill.js';
 import { formatDate } from '../core/i18n.js';
 
-const STYLES = [...FONT_STYLES, 'uploaded', 'hand'];
-const STYLE_LABELS = { ...FONT_STYLE_LABELS, uploaded: 'Skrift fra fil (TTF, OTF, WOFF)', hand: 'Egen håndskrift' };
+export const STYLES = [...FONT_STYLES, 'uploaded', 'hand'];
+export const STYLE_LABELS = { ...FONT_STYLE_LABELS, uploaded: 'Skrift fra fil (TTF, OTF, WOFF)', hand: 'Egen håndskrift' };
 const LETTER_FILLS = ['none', ...FILL_PATTERNS];
 const TEMPLATES = ['free', 'letter', 'card', 'envelope'];
 const TEMPLATE_LABELS = { free: 'Fri tekst', letter: 'Brev', card: 'Kort (brettes på midten)', envelope: 'Konvolutt' };

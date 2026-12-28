@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for Urtica OpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '601e5391aa5e';
+const VERSION = '501d03c71276';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-562a80e68df2';
+const GUIDE = 'urtica-openplot-guide-00b7b19a21b5';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -27,6 +27,7 @@ const FILES = ["./",
   "core/bark.js",
   "core/basicFields.js",
   "core/beetleTracks.js",
+  "core/blockLetters.js",
   "core/boneShade.js",
   "core/borders.js",
   "core/bulbCut.js",
@@ -388,6 +389,7 @@ const FILES = ["./",
   "generators/phyllotaxis.js",
   "generators/physarum.js",
   "generators/pintograph.js",
+  "generators/poster.js",
   "generators/preciseLines.js",
   "generators/qgisMap.js",
   "generators/reactionDiffusion.js",
@@ -563,6 +565,7 @@ const FILES = ["./",
   "docs/guide/thumbs/phyllotaxis.jpg",
   "docs/guide/thumbs/physarum.jpg",
   "docs/guide/thumbs/pintograph.jpg",
+  "docs/guide/thumbs/poster.jpg",
   "docs/guide/thumbs/preciseLines.jpg",
   "docs/guide/thumbs/reactionDiffusion.jpg",
   "docs/guide/thumbs/reliefMap.jpg",
@@ -643,7 +646,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=562a80e68df2', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=00b7b19a21b5', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

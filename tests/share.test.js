@@ -6,9 +6,10 @@ import { GENERATORS, getGenerator, defaultParams } from '../generators/index.js'
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { MAP_SECTION } from '../core/mapContext.js';
 import { compactPreset, decodeCode, encodeCode, expandPreset } from '../core/shareCode.js';
-import { EXTRA_GLOBAL_KEYS, MAX_LAYERS, cleanSetup } from '../core/safePreset.js';
+import { EXTRA_GLOBAL_KEYS, MAX_LAYERS, cleanSetup, layerLook } from '../core/safePreset.js';
 import { makePreset } from '../core/presetManager.js';
 import { HAND_STYLES } from '../core/handDrawn.js';
+import { HALO_MM } from '../core/halo.js';
 import { TECHNICAL_TEXT, prepareShare, privateFields } from '../core/shareInfo.js';
 
 const defaults = (id) => defaultParams(getGenerator(id));
@@ -178,4 +179,18 @@ test('luft rundt et lag følger med, og eldre koder med skjelett tegner det samm
   const old = cleanSetup(expandPreset({ g: 'skeletons', p: {}, G: {} }, defaults, {}), getGenerator);
   assert.equal(old.params.species, 'trex');
   assert.equal(old.params.look, 'built');
+});
+
+test('område på kartet, hånd og luft rundt et lag overlever deling', async () => {
+  const hand = HAND_STYLES.find((h) => h !== 'none');
+  const stack = [{ generatorId: 'streetMap', params: defaults('streetMap') }, { generatorId: 'schotter', params: defaults('schotter'), shapeArea: 'map:sea', hand, haloMm: HALO_MM.at(-1) }];
+  const { shapeArea, hand: h, haloMm } = (await roundTrip(setup('streetMap', {}, {}, { stack }))).stack[1];
+  assert.deepEqual({ shapeArea, h, haloMm }, { shapeArea: 'map:sea', h: hand, haloMm: HALO_MM.at(-1) });
+  assert.equal(layerLook({ shapeArea: 'map:<img>', hand: 'x', color: 'red' }).shapeArea, 'global');
+});
+
+test('oppsett fra da kart og bilde delte nøkkelen scaleMode, beholder målestokken', () => {
+  const { globals } = cleanSetup({ generatorId: 'streetMap', params: {}, globals: { scaleMode: 'scale' } }, getGenerator);
+  assert.equal(globals.mapScaleMode, 'scale');
+  assert.equal(globals.scaleMode, 'cover');
 });
