@@ -440,8 +440,9 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
         // Linjeavstanden bestemmer antallet punkter; små ark trenger tettere linjer for å vise detaljene
         p.densityMode = 'spacing';
         p.lineSpacingMm = round(clamp(short / 345, 0.45, 0.8), 0.05);
-        p.toneCurve = type ? 1.2 : 1.8;
-        p.whiteThreshold = whiteThr;
+        // På et jevnt ark skal også de lyseste ribbene og det svakeste omrisset få linje
+        p.toneCurve = type ? 1.2 : st.plainBackground ? 1.5 : 1.8;
+        p.whiteThreshold = !type && st.paperTone ? 0.05 : whiteThr;
         notes.push(`${num(p.lineSpacingMm)} mm mellom linjene der bildet er mørkest.`);
         break;
       }
