@@ -158,7 +158,7 @@ export function analyzeImage(image, globals = {}) {
   const st = read(drawing);
   // Et stikk med så tett skravering at strekene flyter sammen til grått. Verktøy som skal vise lys og skygge,
   // leser det som toner. Ellers blir skraveringen til svarte flater eller et mønster i mønsteret (blekkspruten, 28. des.)
-  if (drawing.type === 'engraving' && midFrac > 0.6) st.asTones = read({ ...drawing, type: null, grain: true, dense: true });
+  if (drawing.dense) st.asTones = read({ ...drawing, type: null, grain: true });
   return st;
 }
 

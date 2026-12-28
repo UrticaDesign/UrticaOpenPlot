@@ -112,7 +112,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 - Press the number to type a value. It can also be outside the range of the slider.
 - ⚠ below a setting means that the value makes the calculation heavy.
 - ☆ next to a setting collects it under [[★ Favoritter]].
-- [[↶ Angre]] goes one step back, ↷ goes forward again.
+- [[↶ Angre]] goes one step back, ↷ goes forward again. Undo covers everything you do to the drawing, including the image, cleaning, the eraser, the brush, uploaded files and fonts.
 - [[⟲ Nullstill]] at the top sets everything back to the start with one press: shape, frame, symmetry, effects, layers and the settings for the drawing. The drawing you have chosen, the image, the paper, the place on the map and the pen are kept. [[↶ Angre]] brings everything back.
 - [[⤢ Pass inn i margene]] below the drawing makes the whole design as large as it can be without anything being cut off at the margin. If the image has been enlarged or moved, the whole image is put back in place. [[↶ Angre]] brings the old version back.
 
@@ -320,7 +320,7 @@ Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenoppre
 
 [[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. The image stays on the device.
 
-To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image.
+To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
 ### Bring out or soften an area {#tone}
 
@@ -534,7 +534,7 @@ Sound can also make waves in the lines of other algorithms. Choose the sound typ
 
 ### Write in Morse code {#morse}
 
-Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted.
+Choose [[gen:morseCode]] and type the text. It can be placed in rows, rings or a spiral. With [[🎤 Snakk inn]] you can say the text instead, in browsers that support it. The sound is then sent to the maker of the browser to be interpreted. On iPad and iPhone the button opens the keyboard: tap the microphone there and speak.
 
 ## Text, handwriting and letters {#tekst}
 
@@ -602,7 +602,14 @@ If you know how far the pen lasts, type it in [[Så langt rekker en ny penn (met
 
 [[Profil for penn og papir]] remembers paper and pen together. Choose a ready-made profile or save your own. When the check is turned on, the program tells you if the lines are too close together for the pen or the paper.
 
-The [[Kontroll]] button above the drawing gathers what you should look at before plotting: lines outside the sheet, places where the pen stutters or wears the paper, many pen lifts and a long plotting time. Red rings show where. Under [[Kontroll før nedlasting]] you set the limits, and can have the program ask before a file is downloaded. The check never changes the drawing.
+The [[Kontroll]] button above the drawing tells you if something should be fixed before plotting. A red sign means that something can damage the paper or the plotter. Everything else is just good to know, and the drawing can be plotted as it is. Each point tells you what happens on paper if you do nothing, and has a button that fixes it. [[Vis på tegningen]] shows where with red rings, and the same buttons are below the drawing:
+
+- **Short strokes:** [[Fjern de korte strekene]] removes what would only become dots.
+- **Strokes too close together:** [[Fjern strekene som ligger for tett]] thins out the shading. You can also choose a thinner pen or a larger sheet.
+- **Too much ink:** [[Fjern strekene som blir for mye]] spares the paper where many strokes cross.
+- **The pen goes back and forth on the spot:** [[Rett ut stedene]].
+
+After each fix you see pictures of before and after, and choose [[Behold]] or [[Angre]]. You can also take the fix back later in the same box. No strokes are removed until you press, and a new design starts without fixes. Under [[Kontroll før nedlasting]] you set the limits for time and pen lifts, and can have the program ask before a file is downloaded.
 
 ### Use several colours {#farger}
 
@@ -721,6 +728,8 @@ If you would rather not choose everything yourself, press [[✨ Foreslå skygge 
 | Use three pens for the shading | [[Tre lag: lys, mellom og mørk tone]] |
 
 Nature patterns such as cobblestones, shells and skeletons have their own shading. It is then the same shading in both places: change one, and the other follows.
+
+In [[gen:meshModel]], the shading is drawn with real pen strokes, traced from two drawing books from 1900 and 1903. Under [[Strøkene]], choose between thirteen ways of drawing, including [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] and [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] is the fastest on the plotter, and dots take the longest. [[Variant av strøkene]] gives you the same shading with other strokes. Under [[Kombiner med et slag til]], two kinds of strokes can be drawn together: one in the light areas and one in the dark, on top of each other, or on every other face. Length, unevenness, pressure, density and angle are set for each kind. If you want the edges to look hand-drawn too, choose a hand in [[Håndtegnet uttrykk]].
 
 To make the shading look engraved or hand-drawn, choose the kind of line under [[Skyggelegging]]. The fields under [[Strøkene]] change with your choice:
 
@@ -995,7 +1004,7 @@ The times were measured with simple test files in Chrome on a powerful machine. 
 | Your own names on the map | 200 names of at most 80 characters | Use short names so that they fit. |
 | JEF file for embroidery | 200 × 200 mm | Choose PES or DST for larger hoops. |
 | [[QR-kode (PNG)]] | About 2300 characters in the link | Use [[Del lenke]] or [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. |
+| [[↶ Angre]] | 80 steps | Save a setup before you try something completely new. Large images may give fewer steps. |
 | [[Versjoner]] | 60 for each design. After that the oldest is deleted. | Export important versions as a file. |
 | Storage space | About 5 MB in total for setups, versions, fonts and handwriting. Safari can delete everything after seven days without use. | If it fills up, delete old setups and versions, or use [[Eksporter som fil]]. |
 

@@ -157,7 +157,7 @@ const onShadedPaper = (m) =>
 export function checkDrawing(img, colour = () => 0) {
   const { W, H, rgb, dark } = shrink(img, 640);
   const m = measureLines(dark, W, H);
-  const found = (type, more = {}) => ({ inverted: false, shaded: false, framed: false, grain: false, ...m, ...more, type });
+  const found = (type, more = {}) => ({ inverted: false, shaded: false, framed: false, grain: false, dense: false, ...m, ...more, type });
   const c = colour({ W, H, rgb, dark, paper: m.paper });
   // Nesten bare rent lyst og rent mørkt: en logo, bokstaver eller en silhuett
   let between = 0;
@@ -171,7 +171,10 @@ export function checkDrawing(img, colour = () => 0) {
   if (onShadedPaper(m)) return found('lines', { shaded: true });
   if (c < 0.12 && m.paperEven > 0.85 && m.tone < 0.015 && m.noise < 0.15 && m.coverage < 0.65 && m.thickLocal < 0.6 && m.inkDepth > 0.4) {
     if (order < 0.4) return found(null, { grain: true });
-    return found('engraving');
+    // Ligger skraveringen så tett at det meste av bildet er grått, bør den helst leses som toner
+    let grey = 0;
+    for (let i = 0; i < dark.length; i++) if (dark[i] >= 0.12 && dark[i] <= 0.7) grey++;
+    return found('engraving', { dense: grey > dark.length * 0.6 });
   }
   if (m.paperEven > 0.95 && m.tone < 0.04 && m.noise < 0.15 && m.inkFrac < 0.35 && m.thickLocal < 0.65) return found('painted');
   let sum = 0;

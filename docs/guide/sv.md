@@ -112,7 +112,7 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 - Tryck på siffran för att skriva in ett värde. Det kan också ligga utanför reglagets område.
 - ⚠ under en inställning betyder att värdet gör beräkningen tung.
 - ☆ vid en inställning samlar den under [[★ Favoritter]].
-- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen.
+- [[↶ Angre]] går ett steg bakåt, ↷ går framåt igen. Ångra gäller allt du gör med teckningen, även bilden, rengöring, suddgummi, pensel, uppladdade filer och typsnitt.
 - [[⟲ Nullstill]] högst upp ställer tillbaka allt till början med ett tryck: form, ram, symmetri, effekter, lager och inställningarna för teckningen. Teckningen du har valt, bilden, papperet, platsen på kartan och pennan behålls. [[↶ Angre]] hämtar tillbaka allt.
 - [[⤢ Pass inn i margene]] under teckningen gör hela designen så stor den kan vara utan att något kapas vid marginalen. Är bilden förstorad eller flyttad läggs hela bilden på plats igen. [[↶ Angre]] hämtar tillbaka den gamla.
 
@@ -320,7 +320,7 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 
 [[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Bilden stannar på enheten.
 
-Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild.
+Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
 ### Lyft fram eller dämpa ett område {#tone}
 
@@ -534,7 +534,7 @@ Ljud kan också göra vågor i strecken i andra algoritmer. Välj typen ljud und
 
 ### Skriv med morse {#morse}
 
-Välj [[gen:morseCode]] och skriv texten. Den kan stå i rader, ringar eller en spiral. Med [[🎤 Snakk inn]] kan du säga texten i stället, i webbläsare som stöder det. Då skickas ljudet till webbläsarens leverantör för att tolkas.
+Välj [[gen:morseCode]] och skriv texten. Den kan stå i rader, ringar eller en spiral. Med [[🎤 Snakk inn]] kan du säga texten i stället, i webbläsare som stöder det. Då skickas ljudet till webbläsarens leverantör för att tolkas. På iPad och iPhone öppnar knappen tangentbordet: tryck på mikrofonen där och tala.
 
 ## Text, handstil och brev {#tekst}
 
@@ -602,7 +602,14 @@ Vet du hur långt pennan räcker skriver du det i [[Så langt rekker en ny penn 
 
 [[Profil for penn og papir]] sparar papper och penna tillsammans. Välj en färdig profil eller spara en egen. När kontrollen är på säger programmet till om strecken ligger för tätt för pennan eller papperet.
 
-Knappen [[Kontroll]] ovanför teckningen samlar det som bör ses över innan du plottar: linjer utanför arket, ställen där pennan hackar eller sliter på papperet, många pennlyft och lång tid. Röda ringar visar var. Under [[Kontroll før nedlasting]] ställer du in gränserna och kan låta programmet fråga innan en fil laddas ner. Kontrollen ändrar aldrig teckningen.
+Knappen [[Kontroll]] ovanför teckningen säger om något bör rättas till innan du plottar. Ett rött tecken betyder att något kan skada papperet eller plottern. Allt annat är bara bra att veta, och teckningen kan plottas som den är. Varje punkt säger vad som händer på papperet om du inte gör något, och har en knapp som rättar till det. [[Vis på tegningen]] visar var med röda ringar, och samma knappar finns under teckningen:
+
+- **Korta streck:** [[Fjern de korte strekene]] tar bort det som bara skulle bli prickar.
+- **För täta streck:** [[Fjern strekene som ligger for tett]] glesar ut skuggorna. Du kan också välja en tunnare penna eller ett större ark.
+- **För mycket bläck:** [[Fjern strekene som blir for mye]] skonar papperet där många streck korsar varandra.
+- **Pennan går fram och tillbaka på stället:** [[Rett ut stedene]].
+
+Efter varje rättning ser du bilder av före och efter, och väljer [[Behold]] eller [[Angre]]. Rättningen kan också tas tillbaka senare i samma ruta. Inga streck tas bort förrän du trycker, och ett nytt motiv börjar utan rättningar. Under [[Kontroll før nedlasting]] ställer du in gränserna för tid och pennlyft, och kan låta programmet fråga innan en fil laddas ner.
 
 ### Använd flera färger {#farger}
 
@@ -721,6 +728,8 @@ Vill du slippa välja själv trycker du på [[✨ Foreslå skygge til designet]]
 | Använda tre pennor till skuggan | [[Tre lag: lys, mellom og mørk tone]] |
 
 Naturmönster som kullersten, snäckor och skelett har egen skuggning. Då är det samma skugga på båda ställena: ändrar du den ena följer den andra med.
+
+I [[gen:meshModel]] är skuggan tecknad med äkta penndrag, spårade från två teckningsböcker från 1900 och 1903. Under [[Strøkene]] väljer du mellan tretton sätt att teckna, bland annat [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] och [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] går snabbast på plottern, och prickar tar längst tid. Med [[Variant av strøkene]] får du samma skugga med andra streck. Under [[Kombiner med et slag til]] kan två slags streck ritas tillsammans: ett i det ljusa och ett i det mörka, ovanpå varandra, eller på varannan yta. Längd, ojämnhet, tryck, täthet och vinkel ställs in för varje slag. Vill du att kanterna också ska se handritade ut väljer du en hand i [[Håndtegnet uttrykk]].
 
 Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp under [[Skyggelegging]]. Fälten under [[Strøkene]] ändras efter vad du väljer:
 
@@ -995,7 +1004,7 @@ Tiderna är uppmätta med enkla testfiler i Chrome på en kraftfull maskin. iPho
 | Egna namn på kartan | 200 namn på högst 80 tecken | Använd korta namn så att de får plats. |
 | JEF-fil för broderi | 200 × 200 mm | Välj PES eller DST för större ramar. |
 | [[QR-kode (PNG)]] | Omkring 2300 tecken i länken | Använd [[Del lenke]] eller [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. |
+| [[↶ Angre]] | 80 steg | Spara en uppsättning innan du provar något helt nytt. Stora bilder kan ge färre steg. |
 | [[Versjoner]] | 60 för varje design. Därefter tas den äldsta bort. | Exportera viktiga versioner som fil. |
 | Lagringsutrymme | Omkring 5 MB totalt för uppsättningar, versioner, typsnitt och handstil. Safari kan ta bort allt efter sju dagar utan användning. | Blir det fullt, ta bort gamla uppsättningar och versioner, eller använd [[Eksporter som fil]]. |
 

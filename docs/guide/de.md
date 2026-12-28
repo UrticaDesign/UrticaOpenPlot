@@ -112,7 +112,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 - Drücke auf die Zahl, um einen Wert einzugeben. Er darf auch außerhalb des Reglerbereichs liegen.
 - ⚠ unter einer Einstellung bedeutet, dass der Wert die Berechnung aufwendig macht.
 - ☆ neben einer Einstellung sammelt sie unter [[★ Favoritter]].
-- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor.
+- [[↶ Angre]] geht einen Schritt zurück, ↷ geht wieder vor. Rückgängig gilt für alles, was du mit der Zeichnung machst, auch für Bild, Reinigung, Radierer, Pinsel, hochgeladene Dateien und Schriften.
 - [[⟲ Nullstill]] ganz oben setzt alles mit einem Druck auf den Anfang zurück: Form, Rahmen, Symmetrie, Effekte, Ebenen und die Einstellungen der Zeichnung. Die gewählte Zeichnung, das Bild, das Papier, der Ort auf der Karte und der Stift bleiben erhalten. [[↶ Angre]] holt alles zurück.
 - [[⤢ Pass inn i margene]] unter der Zeichnung macht das ganze Design so groß wie möglich, ohne dass am Rand etwas abgeschnitten wird. Ist das Bild vergrößert oder verschoben, wird das ganze Bild wieder an seinen Platz gesetzt. [[↶ Angre]] holt den alten Stand zurück.
 
@@ -320,7 +320,7 @@ Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gje
 
 [[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Das Bild bleibt auf dem Gerät.
 
-Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild.
+Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild. Was du wegradiert hast, folgt dem Motiv, wenn du das Papierformat wechselst, das Blatt drehst oder das Design verschiebst, skalierst und drehst.
 
 ### Einen Bereich hervorheben oder abschwächen {#tone}
 
@@ -534,7 +534,7 @@ Klang kann auch Wellen in den Strichen anderer Algorithmen erzeugen. Wähle den 
 
 ### Mit Morse schreiben {#morse}
 
-Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt.
+Wähle [[gen:morseCode]] und schreibe den Text. Er kann in Zeilen, Ringen oder einer Spirale stehen. Mit [[🎤 Snakk inn]] kannst du den Text stattdessen sprechen, in Browsern, die das unterstützen. Der Ton wird dann zur Erkennung an den Anbieter des Browsers geschickt. Auf iPad und iPhone öffnet die Taste die Tastatur: Tippe dort auf das Mikrofon und sprich.
 
 ## Text, Handschrift und Briefe {#tekst}
 
@@ -602,7 +602,14 @@ Weißt du, wie weit der Stift reicht, gib es in [[Så langt rekker en ny penn (m
 
 [[Profil for penn og papir]] merkt sich Papier und Stift zusammen. Wähle ein fertiges Profil oder speichere ein eigenes. Ist die Prüfung eingeschaltet, meldet das Programm, wenn die Striche für den Stift oder das Papier zu dicht liegen.
 
-Die Schaltfläche [[Kontroll]] über der Zeichnung sammelt, was vor dem Plotten angesehen werden sollte: Linien außerhalb des Blatts, Stellen, an denen der Stift ruckelt oder das Papier abnutzt, viele Stifthübe und lange Dauer. Rote Ringe zeigen, wo. Unter [[Kontroll før nedlasting]] stellst du die Grenzen ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird. Die Kontrolle verändert die Zeichnung nie.
+Die Schaltfläche [[Kontroll]] über der Zeichnung sagt dir, ob vor dem Plotten etwas behoben werden sollte. Ein rotes Zeichen bedeutet, dass etwas dem Papier oder dem Plotter schaden kann. Alles andere ist nur gut zu wissen, und die Zeichnung kann so geplottet werden, wie sie ist. Jeder Punkt sagt, was auf dem Papier passiert, wenn du nichts tust, und hat eine Schaltfläche, die es behebt. [[Vis på tegningen]] zeigt mit roten Ringen, wo, und dieselben Schaltflächen liegen unter der Zeichnung:
+
+- **Kurze Striche:** [[Fjern de korte strekene]] entfernt, was nur zu Punkten würde.
+- **Zu enge Striche:** [[Fjern strekene som ligger for tett]] lichtet die Schatten. Du kannst auch einen dünneren Stift oder ein größeres Blatt wählen.
+- **Zu viel Tinte:** [[Fjern strekene som blir for mye]] schont das Papier, wo sich viele Striche kreuzen.
+- **Der Stift geht auf der Stelle hin und her:** [[Rett ut stedene]].
+
+Nach jeder Korrektur siehst du Bilder von vorher und nachher und wählst [[Behold]] oder [[Angre]]. Die Korrektur lässt sich auch später im selben Fenster zurücknehmen. Es werden keine Striche entfernt, bevor du drückst, und ein neues Motiv beginnt ohne Korrekturen. Unter [[Kontroll før nedlasting]] stellst du die Grenzen für Dauer und Stifthübe ein und kannst das Programm fragen lassen, bevor eine Datei heruntergeladen wird.
 
 ### Mehrere Farben verwenden {#farger}
 
@@ -721,6 +728,8 @@ Möchtest du nicht alles selbst wählen, tippe auf [[✨ Foreslå skygge til des
 | Drei Stifte für den Schatten verwenden | [[Tre lag: lys, mellom og mørk tone]] |
 
 Naturmuster wie Kopfsteinpflaster, Muscheln und Skelette haben eine eigene Schattierung. Dann ist es an beiden Stellen derselbe Schatten: Änderst du das eine, folgt das andere.
+
+In [[gen:meshModel]] ist der Schatten mit echten Federstrichen gezeichnet, nachgezeichnet aus zwei Zeichenbüchern von 1900 und 1903. Unter [[Strøkene]] wählst du zwischen dreizehn Arten zu zeichnen, darunter [[Lange, rolige strøk]], [[Grove, løse strøk]], [[Kryssede strøk]], [[Flekker i flere retninger]] und [[Prikker]]. [[For hånd, uten å løfte pennen så ofte]] geht auf dem Plotter am schnellsten, und Punkte dauern am längsten. Mit [[Variant av strøkene]] bekommst du denselben Schatten mit anderen Strichen. Unter [[Kombiner med et slag til]] lassen sich zwei Arten von Strichen zusammen zeichnen: eine im Hellen und eine im Dunklen, übereinander oder auf jeder zweiten Fläche. Länge, Ungleichmäßigkeit, Druck, Dichte und Winkel werden für jede Art eingestellt. Sollen auch die Kanten handgezeichnet aussehen, wählst du eine Hand in [[Håndtegnet uttrykk]].
 
 Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart unter [[Skyggelegging]]. Die Felder unter [[Strøkene]] ändern sich je nach Auswahl:
 
@@ -995,7 +1004,7 @@ Die Zeiten wurden mit einfachen Testdateien in Chrome auf einem leistungsstarken
 | Eigene Namen auf der Karte | 200 Namen mit höchstens 80 Zeichen | Nimm kurze Namen, damit sie Platz haben. |
 | JEF-Datei zum Sticken | 200 × 200 mm | Wähle PES oder DST für größere Rahmen. |
 | [[QR-kode (PNG)]] | Etwa 2300 Zeichen im Link | Nimm [[Del lenke]] oder [[Eksporter som fil]]. |
-| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. |
+| [[↶ Angre]] | 80 Schritte | Speichere ein Setup, bevor du etwas ganz Neues ausprobierst. Große Bilder können weniger Schritte ergeben. |
 | [[Versjoner]] | 60 pro Design. Danach wird die älteste gelöscht. | Exportiere wichtige Versionen als Datei. |
 | Speicherplatz | Insgesamt etwa 5 MB für Setups, Versionen, Schriften und Handschrift. Safari kann alles nach sieben Tagen ohne Nutzung löschen. | Ist er voll, lösche alte Setups und Versionen, oder nimm [[Eksporter som fil]]. |
 

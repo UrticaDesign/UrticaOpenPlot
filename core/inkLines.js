@@ -40,7 +40,9 @@ export function drawingKind(img) {
         data[(y * w + x) * 4 + c] = (sum / (step * step)) * 255;
       }
   });
-  const kind = checkDrawing({ width: w, height: h, data }, colourShare).type;
+  // Tett skravering leses som toner: ellers smelter strekene sammen til svarte flater
+  const drawing = checkDrawing({ width: w, height: h, data }, colourShare);
+  const kind = drawing.dense ? null : drawing.type;
   seen.set(img, kind);
   return kind;
 }
