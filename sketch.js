@@ -10680,7 +10680,9 @@ function syncViewToggles() {
   document.getElementById('btn-show-nodes').disabled = sim;
   document.getElementById('stage-tools').classList.toggle('has-sim', sim);
   if (sim) {
-    document.getElementById('sim-progress').value = state.globals.playbackProgress ?? 100;
+    const at = document.getElementById('sim-progress');
+    at.value = state.globals.playbackProgress ?? 100;
+    at.style.setProperty('--fill', `${at.value}%`);
     document.getElementById('sim-speed').value = String(state.globals.simSpeed ?? 30);
   }
   const shown = Object.entries(VIEW_TOGGLES).map(([id, key]) => [id, !!state.globals[key]]);
