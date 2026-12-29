@@ -5,9 +5,13 @@
 //
 //   node tools/statue-from-photo.mjs <id> <foto.jpg> '<JSON med valg>'
 //
+// Filen skrives til core/statues/, der statuene hentes først når de velges (core/tracedData.js). De seks første
+// statuene ligger i core/statueData/ og lastes ved start, fordi testbildet for eget foto bygger på en av dem.
+//
 // Valg: bg (lysere enn dette er statuen, 0–255), warm (varmere enn bakgrunnen), dark: true (statuen er mørkere enn
 // bakgrunnen), cutY (alt under denne raden er sokkel og tas bort), crop [x0, y0, x1, y1] (del av bildet, 0–1),
-// k0, k1, k2, eq (tonene), sens og fineSens (hvor mange streker). Kilde og lisens står i generators/credits.js.
+// keep [[x, y], …] (grov ramme rundt statuen, 0–1), drop [[[x, y], …], …] (bakgrunn som synes gjennom), cool (kaldere enn dette er ikke statuen, med dark),
+// k0, k1, k2, eq (tonene), sens og fineSens (hvor mange streker), minLen og fineLen (korteste strek, mm på en 250 mm høy statue). Kilde og lisens står i generators/credits.js.
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -63,7 +67,22 @@ for (let i = 0; i < W * H; i++) {
 // Statuen skilles fra bakgrunnen: den største sammenhengende flaten, med hullene i den fylt
 const soft = gaussianBlur(grey, W, H, 2);
 const warm = gaussianBlur(warmth, W, H, 2);
-const on = Uint8Array.from(soft, (v, i) => ((O.dark ? v * 255 < O.bg : v * 255 > O.bg || warm[i] > O.warm) ? 1 : 0));
+const on = Uint8Array.from(soft, (v, i) => ((O.dark ? v * 255 < O.bg && warm[i] > (O.cool ?? -999) : v * 255 > O.bg || warm[i] > O.warm) ? 1 : 0));
+// keep: bare det som ligger innenfor en grovt tegnet ramme rundt statuen (punkter 0–1), for foto med urolig bakgrunn.
+// drop: flater med bakgrunn som synes gjennom statuen, og som tas bort
+const within = (poly, x, y) => {
+  let inPoly = false;
+  for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+    const [[xa, ya], [xb, yb]] = [poly[a], poly[b]];
+    if ((ya > y) !== (yb > y) && x < ((xb - xa) * (y - ya)) / (yb - ya) + xa) inPoly = !inPoly;
+  }
+  return inPoly;
+};
+const scaled = (poly) => poly.map(([x, y]) => [x * W, y * H]);
+const [keep, drops] = [O.keep && scaled(O.keep), (O.drop ?? []).map(scaled)];
+if (keep || drops.length) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  if (on[y * W + x] && ((keep && !within(keep, x, y)) || drops.some((d) => within(d, x, y)))) on[y * W + x] = 0;
+}
 if (O.cutY) on.fill(0, Math.round(O.cutY * H) * W);
 const label = new Int32Array(W * H);
 let [best, most, n] = [0, 0, 0];
@@ -104,6 +123,8 @@ let mask = Float32Array.from(label, (v) => (v === best ? 1 : 0));
   }
   mask = Float32Array.from(out, (v) => (v ? 0 : 1));
 }
+// Hullene fylles over, så bakgrunn som synes gjennom statuen, tas bort igjen her
+if (drops.length) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (mask[y * W + x] && drops.some((d) => within(d, x, y))) mask[y * W + x] = 0;
 mask = Float32Array.from(gaussianBlur(mask, W, H, 3), (v) => (v > 0.5 ? 1 : 0));
 let [bx0, by0, bx1, by1] = [W, H, 0, 0];
 for (let i = 0; i < W * H; i++) if (mask[i]) [bx0, by0, bx1, by1] = [Math.min(bx0, i % W), Math.min(by0, Math.floor(i / W)), Math.max(bx1, i % W), Math.max(by1, Math.floor(i / W))];
@@ -119,8 +140,8 @@ const img = createImageSampler({ data: rgba, width: W, height: H }, box, default
 const base = Object.fromEntries(preciseMeta.params.filter((q) => q.key).map((q) => [q.key, q.default]));
 const inside = (x, y) => mask[Math.max(0, Math.min(H - 1, Math.round(y / mm - 0.5))) * W + Math.max(0, Math.min(W - 1, Math.round(x / mm - 0.5)))] > 0;
 const onStatue = (l) => l.filter(([x, y]) => inside(x, y)).length > l.length * 0.7;
-const main = preciseLines(img, box, { ...base, sensitivity: O.sens, minLengthMm: 2.2 }).filter(onStatue);
-const all = preciseLines(img, box, { ...base, sensitivity: O.fineSens, minLengthMm: 1.6 }).filter(onStatue);
+const main = preciseLines(img, box, { ...base, sensitivity: O.sens, minLengthMm: O.minLen ?? 2.2 }).filter(onStatue);
+const all = preciseLines(img, box, { ...base, sensitivity: O.fineSens, minLengthMm: O.fineLen ?? 1.6 }).filter(onStatue);
 // De fine strekene er de som ikke allerede er med
 const taken = new Set();
 for (const l of main) for (const [x, y] of l) taken.add(`${Math.round(x / 0.8)},${Math.round(y / 0.8)}`);
@@ -146,6 +167,6 @@ for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
   tone += mask[o] ? TONE_CHARS[1 + Math.round(toneAt(o) * 62)] : '0';
 }
 const data = { w: Math.round(((bx1 - bx0 + 1) * SIZE) / (by1 - by0 + 1)), h: SIZE, tw, th, rim: pack(rim), lines: pack(main), fine: pack(extra), tone };
-const to = fileURLToPath(new URL(`../core/statueData/${id}.js`, import.meta.url));
-fs.writeFileSync(to, `// core/statueData/${id}.js\n// Laget av tools/statue-from-photo.mjs. Kilde og lisens for fotoet står i generators/credits.js.\nexport default ${JSON.stringify(data)};\n`);
+const to = fileURLToPath(new URL(`../core/statues/${id}.js`, import.meta.url));
+fs.writeFileSync(to, `// core/statues/${id}.js\n// Laget av tools/statue-from-photo.mjs. Kilde og lisens for fotoet står i generators/credits.js.\nexport default ${JSON.stringify(data)};\n`);
 console.log(id, `${data.w}×${data.h}`, 'omriss', data.rim.length, 'streker', data.lines.length, 'fine', data.fine.length, `${Math.round(fs.statSync(to).size / 1024)} kB`);

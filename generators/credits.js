@@ -246,6 +246,10 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: dyreornamentikk. Fakta: båndfletning og dyr som løses opp i slyng.', 'https://snl.no/dyreornamentikk'],
   ],
   statues: [
+    ['Edgar Degas (1834–1917): Liten danserinne på fjorten år, bronse med skjørt av tyll og sløyfe av silke, modellert 1878–1881, støpt 1922. The Metropolitan Museum of Art, New York (29.100.370). Foto forfra: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:The_Little_Fourteen-Year-Old_Dancer_MET_DP-14939-002.jpg'],
+    ['Edgar Degas: Liten danserinne på fjorten år, den samme bronsen sett fra siden. Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:The_Little_Fourteen-Year-Old_Dancer_MET_DP-14939-005.jpg'],
+    ['Alfred Jacquemart (1824–1896): Neshorn, støpejern, laget til verdensutstillingen i Paris i 1878. Står foran Musée d’Orsay (RF 3753). Foto: Daderot, 2008, gitt fri av fotografen. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Alfred_Jacquemart_-_Rhinoc%C3%A9ros.JPG'],
+    ['Auguste Rodin (1840–1917): Tenkeren, bronse, modellert cirka 1880, støpt cirka 1910. The Metropolitan Museum of Art (11.173.9). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:The_Thinker_MET_DP-13618-011.jpg'],
     ['Byste av en romersk kvinne, marmor, midten av 200-tallet e.Kr. The Metropolitan Museum of Art, New York (18.145.39). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_bust_of_a_woman_MET_DP344998.jpg'],
     ['Hode av en ung mann med horn og pannebånd, gresk marmor, 200- til 100-tallet f.Kr. The Metropolitan Museum of Art (2012.479.10). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_head_of_a_horned_youth_wearing_a_diadem_MET_DP333696.jpg'],
     ['Kouros, gresk yngling i marmor fra Naxos, cirka 590–580 f.Kr. The Metropolitan Museum of Art (32.11.1). Foto: The Met, CC0. Tegningen er lest ut av fotoet.', 'https://commons.wikimedia.org/wiki/File:Marble_statue_of_a_kouros_(youth)_MET_DT263.jpg'],

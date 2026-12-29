@@ -105,7 +105,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Rock carvings: ships, animals, wheels and foot soles | [[gen:rockArt]] |
 | Old coins and gold bracteates | [[gen:coins]] |
 | Chip carving, acanthus and interlaced animals | [[gen:woodCarving]] |
-| Statues: bust, head, horse, owl and column from real sculptures | [[gen:statues]] |
+| Statues: Degas’s Little Dancer, Rodin’s Thinker, the rhinoceros outside the Musée d’Orsay and more, drawn from real sculptures | [[gen:statues]] |
 | Paintings and murals | [[gen:paintings]] |
 | Wrought-iron gates, leaded glass and lace | [[gen:latticework]] |
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |

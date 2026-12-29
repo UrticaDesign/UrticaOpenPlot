@@ -105,7 +105,7 @@ Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], 
 | Helleristninger: skip, dyr, hjul og fotsåler | [[gen:rockArt]] |
 | Gamle mynter og gullbrakteater | [[gen:coins]] |
 | Karveskurd, akantus og dyr i slyng | [[gen:woodCarving]] |
-| Statuer: byste, hode, hest, ugle og søyle fra ekte skulpturer | [[gen:statues]] |
+| Statuer: Degas’ lille danserinne, Rodins Tenkeren, neshornet foran Musée d’Orsay og flere, tegnet fra ekte skulpturer | [[gen:statues]] |
 | Malerier og veggmalerier | [[gen:paintings]] |
 | Porter i smijern, blyglass og blonder | [[gen:latticework]] |
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
