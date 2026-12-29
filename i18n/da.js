@@ -10847,4 +10847,6 @@ export const DA = [
 "Samme værk, bind #, tavle #, genfortolket fra malet tavle: kongebregne (Osmunda regalis).",
 "Samme værk, bind #, tavle #, genfortolket fra malet tavle: murrude (Asplenium ruta-muraria).",
 "# almindelige planter som mælkebøtte, tyttebær og blå anemone, sporet fra træsnit, kobberstik og malede tavler.",
+"Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen, bronze, modelleret mellem # og #. Står på broen i Vigelandsanlegget i Oslo. Foto: ukendt fotograf, #–#, Nasjonalbibliotekets billedsamling, ikke længere beskyttet. Tegningen er læst ud af fotoet.",
 ];

@@ -10847,4 +10847,6 @@ export const EN = [
 "Same work, volume #, plate #, reinterpreted from a painted plate: royal fern (Osmunda regalis).",
 "Same work, volume #, plate #, reinterpreted from a painted plate: wall-rue (Asplenium ruta-muraria).",
 "# common plants such as dandelion, cowberry and liverleaf, traced from woodcuts, engravings and painted plates.",
+"The Angry Boy, Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen (The Angry Boy), bronze, modelled between # and #. Stands on the bridge in the Vigeland installation in Oslo. Photo: unknown photographer, #–#, the National Library of Norway’s picture collection, in the public domain. The drawing is read from the photo.",
 ];

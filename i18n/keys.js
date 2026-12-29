@@ -10848,4 +10848,6 @@ export const KEYS = [
 "Samme verk, bind #, tavle #, omtolket fra malt plansje: kongsbregne (Osmunda regalis).",
 "Samme verk, bind #, tavle #, omtolket fra malt plansje: murburkne (Asplenium ruta-muraria).",
 "# vanlige planter som løvetann, tyttebær og blåveis, sporet fra tresnitt, kobberstikk og malte plansjer.",
+"Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen, bronse, modellert mellom # og #. Står på broen i Vigelandsanlegget i Oslo. Foto: ukjent fotograf, #–#, Nasjonalbibliotekets bildesamling, falt i det fri. Tegningen er lest ut av fotoet.",
 ];

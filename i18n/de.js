@@ -10847,4 +10847,6 @@ export const DE = [
 "Dasselbe Werk, Band #, Tafel #, neu interpretiert nach einer gemalten Tafel: Königsfarn (Osmunda regalis).",
 "Dasselbe Werk, Band #, Tafel #, neu interpretiert nach einer gemalten Tafel: Mauerraute (Asplenium ruta-muraria).",
 "# häufige Pflanzen wie Löwenzahn, Preiselbeere und Leberblümchen, nach alten Stichen und gemalten Tafeln.",
+"Sinnataggen, der Trotzkopf (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen (der Trotzkopf), Bronze, modelliert zwischen # und #. Steht auf der Brücke in der Vigeland-Anlage in Oslo. Foto: unbekannter Fotograf, #–#, Bildsammlung der Norwegischen Nationalbibliothek, gemeinfrei. Die Zeichnung ist aus dem Foto gelesen.",
 ];

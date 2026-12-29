@@ -10847,4 +10847,6 @@ export const SV = [
 "Samma verk, band #, tavla #, omtolkad från målad plansch: kungsbräken (Osmunda regalis).",
 "Samma verk, band #, tavla #, omtolkad från målad plansch: murruta (Asplenium ruta-muraria).",
 "# vanliga växter som maskros, lingon och blåsippa, spårade från träsnitt, kopparstick och målade planscher.",
+"Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen, brons, modellerad mellan # och #. Står på bron i Vigelandsanläggningen i Oslo. Foto: okänd fotograf, #–#, Nasjonalbibliotekets bildsamling, inte längre skyddat. Teckningen är utläst ur fotot.",
 ];
