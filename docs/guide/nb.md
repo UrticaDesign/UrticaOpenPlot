@@ -844,7 +844,7 @@ Noen steder må pennen gå tilbake over en strek den har tegnet. Under [[Plotter
 
 {{shot:sim}}
 
-Trykk [[▶ Simuler]]. Prikken viser pennen: rød når den tegner og hvit når den er løftet. Under [[Simulering av plottet]] velger du fart, lag og visning:
+Trykk [[▶ Simuler]]. Prikken viser pennen: rød når den tegner og hvit når den er løftet. Det pennen nettopp har tegnet, lyser oransje. Det som gjenstår, er tonet ned, og nodene er skjult til du trykker [[⏹ Ferdig]]. Linjen under tegningen har [[⏸ Pause]], [[⏮ Til start]], fart og en skyver for å spole fram og tilbake. Under [[Simulering av plottet]] velger du fart, lag og visning:
 
 - **Luftbevegelser** viser hvor pennen flytter seg uten å tegne.
 - **Blekk på papir** viser omtrent hvordan pennen vil se ut.
