@@ -308,6 +308,18 @@ export const ALGO_CREDITS = {
     ['Store norske leksikon: smijernskunst. Fakta: porter og gitre med voluter, spyd og ringer.', 'https://snl.no/smijernskunst'],
     ['Riksantikvaren: rettigheter og publisering av digitale bilder. Fakta: kunstverk er vernet til 70 år etter at kunstneren døde.', 'https://riksantikvaren.no/content/uploads/2024/08/Rettigheter-og-publisering-av-digitale-bilder-i-Riksantikvarens-bildearkiv.pdf'],
   ],
+  mammals: [
+    ['Thomas Bell: «A History of British Quadrupeds», 2. utgave (1874), skannet for Internet Archive. Opphavsretten er utløpt. Strekene er sporet strek for strek fra skannene av tresnittene, og et lite bilde av hver original følger med programmet.', 'https://archive.org/details/histobritishquad00bellrich'],
+    ['Bildet av rødrev i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n246/mode/1up'],
+    ['Bildet av grevling i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n179/mode/1up'],
+    ['Bildet av piggsvin i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n121/mode/1up'],
+    ['Bildet av ekorn i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n297/mode/1up'],
+    ['Bildet av sørhare i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n352/mode/1up'],
+    ['Bildet av fjellhare i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n359/mode/1up'],
+    ['Bildet av steinkobbe i Internet Archive.', 'https://archive.org/details/histobritishquad00bellrich/page/n261/mode/1up'],
+    ['Store norske leksikon: hare og sørhare. Fakta: norske navn på de to artene. Boken kaller sørharen Lepus timidus, som i dag er navnet på fjellharen.', 'https://snl.no/hare'],
+    ['GBIF. Fakta: gyldige latinske navn og navn på artene i flere språk.', 'https://www.gbif.org/species/5219243'],
+  ],
   birds: [
     ['William Yarrell: «A History of British Birds», 4. utgave (1871–1885), skannet for Internet Archive. Opphavsretten er utløpt. De fleste bildene i verket ble tegnet av Alexander Fussell og skåret i tre. Strekene er sporet strek for strek fra skannene, og et lite bilde av hver original følger med programmet.', 'https://archive.org/details/historyofbritish01yarr_1'],
     ['Wikipedia: Alexander Fussell (CC BY-SA). Fakta: tegnet nesten 500 av de 520 tresnittene i Yarrells verk.', 'https://en.wikipedia.org/wiki/Alexander_Fussell'],

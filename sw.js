@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '0fee0a9c5ad5';
+const VERSION = '67d4c120b433';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-48aba2f6182c';
+const GUIDE = 'urtica-openplot-guide-dfedb78a5d1b';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -161,6 +161,7 @@ const FILES = ["./",
   "core/lsystem.js",
   "core/machine.js",
   "core/makerspace.js",
+  "core/mammalPlates.js",
   "core/mapAreas.js",
   "core/mapContext.js",
   "core/mapFetcher.js",
@@ -433,6 +434,7 @@ const FILES = ["./",
   "generators/lichen.js",
   "generators/lissajous.js",
   "generators/lowPoly.js",
+  "generators/mammals.js",
   "generators/mapFill.js",
   "generators/mapFromImage.js",
   "generators/marbling.js",
@@ -619,6 +621,7 @@ const FILES = ["./",
   "docs/guide/thumbs/lichen.jpg",
   "docs/guide/thumbs/lissajous.jpg",
   "docs/guide/thumbs/lowPoly.jpg",
+  "docs/guide/thumbs/mammals.jpg",
   "docs/guide/thumbs/mapFill.jpg",
   "docs/guide/thumbs/mapFromImage.jpg",
   "docs/guide/thumbs/marbling.jpg",
@@ -768,6 +771,7 @@ const FILES = ["./",
   "assets/variants/latticework.webp",
   "assets/variants/leafVeins.webp",
   "assets/variants/lichen.webp",
+  "assets/variants/mammals.webp",
   "assets/variants/marbling.webp",
   "assets/variants/mathCurves.webp",
   "assets/variants/meccanograph.webp",
@@ -919,6 +923,13 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/leafPlates/maple.js":"24c7045d4640",
   "core/leafPlates/oak.js":"845a127b57c0",
   "core/leafPlates/rowan.js":"da88420ca0ea",
+  "core/mammals/badger.js":"ac05248d9894",
+  "core/mammals/fox.js":"2da80955eb25",
+  "core/mammals/hare.js":"4ce6f2c934db",
+  "core/mammals/hedgehog.js":"2446fdf63721",
+  "core/mammals/mhare.js":"0815cee1dfbe",
+  "core/mammals/seal.js":"ac2e32b40ee3",
+  "core/mammals/squirrel.js":"eb259fdf059b",
   "core/plantPlates/anemoneNemorosaFD.js":"e53f8eafadc5",
   "core/plantPlates/anemoneNemorosaLindman.js":"fd8e0acb2c55",
   "core/plantPlates/aquilegiaLindman.js":"bb727951a504",
@@ -1153,7 +1164,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=48aba2f6182c', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=dfedb78a5d1b', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

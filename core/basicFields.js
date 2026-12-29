@@ -79,6 +79,7 @@ export const BASIC_FIELDS = {
   statues: F('source statue detail shade mirror gapClose statueHand zoomPct focusX focusY fiction photoPct sensitivity'),
   paintings: F('source painting look colorCount detail paintingVariation fantasy fantasyForm frame fiction photoPct softenPx'),
   latticework: F('source lattice look sizeMm glassColors detail latticeVariation fantasy fantasyForm fiction photoPct sensitivity'),
+  mammals: F('species mammalGround tracePreset traceJoin traceDetail traceDark mammalSizePct'),
   birds: F('species birdGround tracePreset traceJoin traceDetail traceDark birdSizePct'),
   oldPlates: F('motif tracePreset traceJoin traceDetail traceDark plateSizePct'),
   seaLife: F('species tracePreset traceJoin traceDetail traceDark seaSizePct seaTurnDeg'),
