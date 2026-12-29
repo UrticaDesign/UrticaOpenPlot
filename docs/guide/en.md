@@ -93,7 +93,8 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ink blots, splashes, drips and folded blots | [[gen:inkBlot]] |
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
-| Sea urchins, sand dollars and starfish | [[gen:seaUrchins]] |
+| Sea urchins, sand dollars and sea lilies | [[gen:seaUrchins]] |
+| Starfish, brittle stars, sea pens and seaweeds after old wood engravings | [[gen:seaLife]] |
 | Birds traced from old wood engravings | [[gen:birds]] |
 | Old natural history plates traced from the original | [[gen:oldPlates]] |
 | Wings of dragonflies and butterflies | [[gen:wings]] |
@@ -188,7 +189,8 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:inkBlot]]:** Choose [[Slags klatt]], such as a drop, running ink or folded paper. [[Fyll i klatten]] can follow the depth of the ink, with most lines where it is dark. [[Ringer rundt klatten]] and [[Mønster i bakgrunnen]] make the rest of the picture, also around a completely white blot. Under [[Klatten kommer fra]] your own shape is read from Krita, Procreate, paper or a photo, and [[Grense mellom blekk og papir]] decides how much is included. [[Bruk klatten som form for et annet mønster]] turns the blot into a frame for anything else.
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], and the whole skeleton or a part under [[Vis]]. All the species are traced line by line from old plates: eight dinosaurs, the early bird Archaeopteryx, an ichthyosaur, rock dove, cat, cobra, adder, common flying dragon, frog and three fish. [[Detaljnivå]] decides whether only the edges are drawn, or the shading strokes and the shortest strokes too. [[Ytterkanten av skjelettet]] can be drawn as one continuous line. Choose different species on the same sheet for a sheet of skulls. The shadow is the strokes from the plate, but under [[Skyggen på knoklene]] it can also follow the light, which is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the skeleton can be set in a stone slab, like a find. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail. Drawings saved with the older, built-up skeletons open as before.
-- **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar, starfish, brittle stars and sea lilies, both living and fossil. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:seaUrchins]]:** Choose [[Art]]. The list has sea urchins, heart urchins, a sand dollar and fossil sea lilies. The starfish and brittle stars have moved to [[gen:seaLife]], where they are traced from real drawings. [[Pigger på skallet]] shows the animal with spines or as an empty shell. From the start the shell has no spines. With [[Skyggelegging]] you can move the light. Under [[🛠 Alle innstillinger]] you choose how [[Skallet sees]], and can set fossils in a stone slab. With [[Slags fantasi]] the animals get another number of rays, twigs or spirals.
+- **[[gen:seaLife]]:** Every motif is traced stroke by stroke from an old wood engraving. The echinoderms are from Edward Forbes (1841). The seaweeds and the other animals are from William Henry Harvey (1849). Nothing is computed. Choose [[Dyr eller alge]]: starfish, brittle stars, a Gorgon's head, a young feather star, a sea urchin, a sea cucumber, a sea pen, a tube worm and six seaweeds. The names are the ones used today, in every language. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] and [[Mørke partier (som originalen ← → lysere)]] are faithful to the original at the far left. All the strokes need a thin pen and plenty of time. With [[Størrelse (% av arket)]] and [[Drei tegningen (°)]] you place the drawing. A link to each original is under [[Om algoritmen]].
 - **[[gen:birds]]:** Birds from the wood engravings in William Yarrell’s 19th century bird book, traced stroke by stroke from the scan of the original. Choose [[Art]], for example tufted duck, Eurasian eagle-owl or northern lapwing. Turn off [[Omgivelsene i bildet]] to draw the bird alone. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] and [[Mørke partier (som originalen ← → lysere)]] are faithful to the original at the far left. The drawings are made for a thin pen, about 0.3 mm on A4. With a wider pen, move [[Mørke partier (som originalen ← → lysere)]] to the right. The source and a link to the page in the book are under [[Om algoritmen]].
 - **[[gen:oldPlates]]:** Drawings from old natural history plates that are out of copyright: fish from Bloch, twelve fish from Cornwall in John Ray and a bird skeleton from Eyton. The lines are traced from the scan of the original, stroke by stroke, and nothing is redrawn. Choose [[Motiv fra plansjen]]. The motif carries today's name and today's Latin name. The name printed on the plate is in the list of sources. Press [[🖼 Vis bildet]] above the sheet to see the original behind the drawing. Three sliders decide how close to the original the drawing stays, and at the far left all three are faithful to it. [[Sammenheng (som originalen ← → mest sammenhengende)]] closes small gaps, fastens loose ends and evens the strokes. [[Detaljer (alle strekene ← → bare de store linjene)]] removes the smallest strokes first. [[Mørke partier (som originalen ← → lysere)]] thins out where the strokes lie closest. [[Ferdig valg]] sets all three at once. The connections across gaps are in a layer of their own, so they can be drawn with their own pen or removed. For a freer look, choose a hand under [[Håndtegnet uttrykk]]. The source and a link to the whole plate are under [[Om algoritmen]].
 - **[[gen:wings]]:** Choose [[Art]], and under [[Vis]] whether you want the whole animal or a single wing. The large veins are fixed for the species, while the small cells are new for every [[Variant av vingene]], as they are in nature. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] makes the net finer or coarser. With the species Dione the wing veins are drawn stroke for stroke after a drawing from 1898.
@@ -341,6 +343,16 @@ Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenoppre
 [[✂ Fjern bakgrunn]] finds the subject by itself and erases everything around it, including frame and text. It works best when the background is calm and even, such as paper, a wall or a cloth. Press once more to get the background back, or adjust the result with [[Viskelær]] and [[Gjenopprett]]. If a light part of the subject is missing, drag [[Behold lyse partier]] to the right. If too much of the background remains, drag it to the left. The image stays on the device.
 
 To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
+
+### Move nodes {#noder}
+
+If the lines do not meet as they should, press [[✥ Flytt noder]] below the drawing and zoom in. It works in every algorithm.
+
+- **By hand:** Drag a node to where it should be. It snaps to nearby nodes and lines when [[🧲 Fest]] is on. With [[🔗 Flytt sammen]], all lines that meet there come along. Tap a node or line to use [[＋ Ny node]], [[✕ Slett node]] and [[✂ Del linjen]].
+- **Semi-automatic:** [[✨ Finn feil]] puts a ring around ends that stop short, scattered junctions, hooks and stubs. Tap a ring to fix it.
+- **Automatic:** [[Rett alle]] fixes all the rings at once. [[Rekkevidde]] sets how close things must be to belong together.
+
+The changes are kept in saved setups. Decide size and placement first: if the node no longer exists when you change a setting, the change waits until the line is there again. In knots and weaves the gaps are there on purpose, so do not fix all of them.
 
 ### Bring out or soften an area {#tone}
 
@@ -770,6 +782,18 @@ To make the shading look engraved or hand-drawn, choose the kind of line under [
 | Sketch with quick strokes | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
 
 [[Skjelving i strekene (%)]] makes the shading more uneven, whichever kind of line you use. Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
+
+### Remove and change what you see {#endrealt}
+
+Tap something in the drawing to select it. The row below the drawing shows what is selected:
+
+- [[Laget]] is everything drawn with the same pen. Change the colour with the colour box, press [[▨ Endre fyllet]] or [[⚙ Innstillinger]], or press [[🗑 Ta bort]].
+- [[Feltet]] is only the surface you tapped. Its fill can be removed, or given another pattern, spacing or angle.
+- [[Streken]] is only the line you tapped.
+
+[[☰ Alt på tegningen]] shows everything in one list, including what is hard to hit: frame, signature, marks, text on maps, paper colour and guide lines. Each item has [[✎ Endre]] and [[🗑 Ta bort]]. What you have removed is at the bottom with [[↺ Hent tilbake]]. [[↶ Angre]] works too.
+
+Single areas cannot be selected when the drawing is repeated on the sheet as copies or tiles. A locked map must be unlocked before parts of it can be removed.
 
 ## Frame, marks, signature and copies {#ramme}
 

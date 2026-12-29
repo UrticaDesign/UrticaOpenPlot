@@ -416,7 +416,7 @@
         <p class="muted">Hele programmet i én fil som kan lagres på din egen datamaskin, med Windows, macOS eller Linux. Åpne filen med et dobbeltklikk (Chrome, Edge, Firefox, Safari eller Chromium). Den virker uten internett, og ingenting sendes noe sted.</p>
         <p class="muted">Linux: lagre filen i hjemmemappen (for eksempel Nedlastinger), fordi Firefox og Chromium installert som Snap eller Flatpak bare åpner filer der. Fra terminalen: xdg-open UrticaOpenPlot.html</p>
         <p class="muted">Uten nett virker ikke kartdata, steder på kart og demobildet, men alt annet virker, også egne bilder.</p>
-        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 46 MB)</a></p>
+        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 51 MB)</a></p>
         <p class="offline-online"><a id="offline-zip-link" class="btn-link" href="offline/UrticaOpenPlot-offline.zip" download="UrticaOpenPlot-offline.zip">⬇ Med ikon på skrivebordet (zip for Windows, macOS og Linux)</a></p>
         <p class="muted offline-online">Zip-filen har programmet, ikonet og en liten installasjonsfil for hver maskin. Pakk ut og les LES-MEG.txt. Installasjonen kopierer bare filer til din egen brukermappe og krever ikke administrator.</p>
         <details class="sub" id="icon-help"><summary>Ikonet på skrivebordet viser nettleserens logo</summary>
@@ -521,6 +521,7 @@
           <button id="btn-one-line" type="button" class="view-toggle" aria-pressed="false" title="Tegn alt som berører hverandre som én lang linje, også på tvers av lag med samme farge. Trykk igjen for å slå av.">〰 Én linje</button>
           <button id="btn-one-color" type="button" class="view-toggle" aria-pressed="false" title="Gjør designet ensfarget: alle lag samles i én farge. Trykk igjen for å få fargene tilbake.">◑ Én farge</button>
           <span id="one-line-info" class="zoom-level" hidden></span>
+          <button id="btn-stage-list" type="button" aria-haspopup="dialog" title="Viser alt som er på tegningen, også rammer, merker, papirfarge og hjelpelinjer. Her kan hver ting endres, tas bort og hentes tilbake.">☰ Alt på tegningen</button>
           <button id="btn-compare" type="button" class="view-toggle" title="Lagre denne varianten som A, endre noe, og trykk igjen for å se A og den nye ved siden av hverandre">⇄ Sammenlign</button>
         </div>
         <div class="tool-row sim-tools">
@@ -561,12 +562,42 @@
           <button type="button" data-tool="view" class="on line-view" title="Dra for å flytte visningen, knip for å zoome">✋ Visning</button>
           <button type="button" data-tool="erase-lines" title="Mal over linjer som skal bort (virker i alle algoritmer)">Visk linjer</button>
           <button type="button" data-tool="erase-whole" title="Klikk eller trykk på en linje for å fjerne hele linja">Fjern hele linjer</button>
+          <button type="button" data-tool="nodes" title="Dra i nodene for å rette linjene for hånd, eller la programmet finne og rette ender og kryss som ikke møtes riktig">✥ Flytt noder</button>
           <button type="button" class="done line-done" data-tool="view" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
         </div>
+        <div class="tool-row node-tools">
+          <span id="node-info" class="node-info" aria-live="polite"></span>
+          <span class="node-btns">
+          <button id="btn-node-together" type="button" class="view-toggle" title="På: alle linjer som møtes i noden, følger med. Av: bare én linje flyttes eller slettes. Trykk på noden igjen for å velge hvilken.">🔗 Flytt sammen</button>
+          <button id="btn-node-snap" type="button" class="view-toggle" title="Noden fester seg til en node eller linje i nærheten når den slippes, så linjene møtes nøyaktig">🧲 Fest</button>
+          <button id="btn-node-add" type="button" title="Setter inn en ny node der du har trykket på en linje">＋ Ny node</button>
+          <button id="btn-node-delete" type="button" title="Sletter den valgte noden. Linjen går rett mellom naboene. Tasten Delete gjør det samme.">✕ Slett node</button>
+          <button id="btn-node-cut" type="button" title="Deler linjen i to der du har trykket, så endene kan flyttes hver for seg">✂ Del linjen</button>
+          <button id="btn-node-find" type="button" class="view-toggle" title="Setter en ring rundt ender som ikke når fram, spredte kryss, små kroker og stumper. Trykk på en ring for å rette den. I knuter og vev er åpningene laget med vilje.">✨ Finn feil</button>
+          <button id="btn-node-fix" type="button" title="Retter alle stedene med ring rundt på én gang">Rett alle</button>
+          <label id="node-reach-box">Rekkevidde <input id="node-reach" type="range" min="0.2" max="3" step="0.1" /> <output id="node-reach-out"></output></label>
+          <button id="btn-node-undo" type="button" title="Angre siste endring av noder">Angre</button>
+          <button id="btn-node-clear" type="button" title="Tar bort alle endringer av noder, så tegningen blir som den ble regnet ut">Nullstill</button>
+          </span>
+          <button type="button" class="done" data-tool="view" title="Avslutt og gå tilbake til visning">✓ Ferdig</button>
+        </div>
         <div class="tool-row fill-layer-tools">
-          <span>Valgt lag:</span> <b id="fill-layer-name"></b>
+          <span>Valgt:</span> <b id="fill-layer-name"></b>
+          <span id="sel-scope" class="sel-scope" role="group" aria-label="Hva som er valgt">
+            <button type="button" data-scope="layer" title="Velg hele laget du trykket på">Laget</button>
+            <button type="button" data-scope="area" title="Velg bare feltet du trykket i, så fyllet kan tas bort eller få et annet mønster der">Feltet</button>
+            <button type="button" data-scope="line" title="Velg bare streken du trykket på">Streken</button>
+          </span>
+          <input id="sel-color" type="color" title="Fargen på pennen til laget" aria-label="Fargen på pennen til laget" />
+          <span id="area-fields" class="area-fields" hidden>
+            <select id="area-pattern" title="Mønsteret i feltet" aria-label="Mønsteret i feltet"></select>
+            <label>mm <input id="area-spacing" type="number" min="0.2" max="15" step="0.1" title="Avstand mellom strekene i feltet (mm)" aria-label="Avstand mellom strekene i feltet (mm)" /></label>
+            <label>° <input id="area-angle" type="number" min="-180" max="180" step="5" title="Vinkelen på mønsteret i feltet" aria-label="Vinkelen på mønsteret i feltet" /></label>
+          </span>
           <button id="btn-fill-layer" type="button" title="Åpner «Fyll og skravering» for dette laget">▨ Endre fyllet</button>
-          <button id="btn-fill-all" type="button" title="Ikke velg noe lag">✕</button>
+          <button id="btn-sel-open" type="button" title="Åpner innstillingene for det som er valgt">⚙ Innstillinger</button>
+          <button id="btn-sel-remove" type="button" title="Tar bort det som er valgt. Kan angres, og hentes tilbake i «☰ Alt på tegningen». Tasten Delete gjør det samme.">🗑 Ta bort</button>
+          <button id="btn-fill-all" type="button" title="Ikke velg noe">✕</button>
         </div>
         <div class="tool-row knot-tools">
           <button type="button" data-tool="knot" title="Trykk på et kryss for å gjøre det til en vending (brudd), eller omvendt. Trykk igjen for å angre.">✂ Endre knuten</button>
@@ -678,6 +709,12 @@
     <dialog id="stage-help" class="stage-help" aria-labelledby="stage-help-title">
       <div class="compare-head"><strong id="stage-help-title">Hva gjør knappene?</strong><button id="btn-stage-help-close" type="button" title="Lukk" aria-label="Lukk">✕</button></div>
       <dl id="stage-help-list"></dl>
+    </dialog>
+
+    <dialog id="stage-list" class="stage-help stage-list" aria-labelledby="stage-list-title">
+      <div class="compare-head"><strong id="stage-list-title">Alt på tegningen</strong><button id="btn-stage-list-close" type="button" title="Lukk" aria-label="Lukk">✕</button></div>
+      <details class="explain"><summary>Forklaring</summary><p class="muted">Her står alt som vises nå. «Endre» åpner innstillingene for tingen, og «Ta bort» fjerner den fra tegningen. Det som er tatt bort, står nederst og kan hentes tilbake.</p></details>
+      <div id="stage-list-items"></div>
     </dialog>
 
     <div id="hand-modal" class="compare-modal" hidden>

@@ -93,7 +93,8 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Tintenkleckse, Spritzer, Tropfen und gefaltete Kleckse | [[gen:inkBlot]] |
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
-| Seeigel, Sanddollars und Seesterne | [[gen:seaUrchins]] |
+| Seeigel, Sanddollars und Seelilien | [[gen:seaUrchins]] |
+| Seesterne, Schlangensterne, Seefedern und Algen nach alten Holzstichen | [[gen:seaLife]] |
 | Vögel, von alten Holzstichen abgepaust | [[gen:birds]] |
 | Alte Naturtafeln, vom Original abgepaust | [[gen:oldPlates]] |
 | Flügel von Libellen und Schmetterlingen | [[gen:wings]] |
@@ -188,7 +189,8 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:inkBlot]]:** [[Slags klatt]] wählen, zum Beispiel Tropfen, laufende Tinte oder gefaltetes Papier. [[Fyll i klatten]] kann der Tiefe der Tinte folgen, mit den meisten Strichen dort, wo sie dunkel ist. [[Ringer rundt klatten]] und [[Mønster i bakgrunnen]] ergeben den Rest des Bildes, auch um einen ganz weißen Klecks. Unter [[Klatten kommer fra]] wird eine eigene Form aus Krita, Procreate, von Papier oder aus einem Foto gelesen, und [[Grense mellom blekk og papir]] bestimmt, wie viel dazugehört. [[Bruk klatten som form for et annet mønster]] macht den Klecks zum Rahmen für alles andere.
 - **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Tegnemåte]] wechselt zwischen einer naturgetreuen Feder, mit Fahne in kleinen Büscheln und weichen Daunen, und einer einfachen mit geschlossenem Umriss. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
 - **[[gen:skeletons]]:** Wähle [[Art]], und das ganze Skelett oder einen Teil unter [[Vis]]. Alle Arten sind Strich für Strich nach alten Tafeln gezeichnet: acht Dinosaurier, der Urvogel Archaeopteryx, ein Fischsaurier, Felsentaube, Katze, Brillenschlange, Kreuzotter, Gewöhnlicher Flugdrache, Frosch und drei Fische. [[Detaljnivå]] bestimmt, ob nur die Kanten gezeichnet werden oder auch die Schattenstriche und die kürzesten Striche. [[Ytterkanten av skjelettet]] lässt sich als durchgehende Linie zeichnen. Wähle verschiedene Arten auf demselben Blatt für ein Blatt mit Schädeln. Der Schatten besteht aus den Strichen der Tafel, kann unter [[Skyggen på knoklene]] aber auch dem Licht folgen, das mit „☀ Licht“ auf der Zeichnung verschoben wird. Unter [[🛠 Alle innstillinger]] lässt sich das Skelett in eine Steinplatte legen, wie ein Fund. [[Avtrykk av fjærene]] zeigt Archaeopteryx wie im bekannten Berliner Fossil, mit ausgebreiteten Flügeln und Federn am Schwanz. Zeichnungen, die mit den älteren, aufgebauten Skeletten gespeichert wurden, öffnen sich wie zuvor.
-- **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar, Seesterne, Schlangensterne und Seelilien, lebende und fossile. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Am Anfang ist die Schale ohne Stacheln. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
+- **[[gen:seaUrchins]]:** Wähle [[Art]]. Die Liste enthält Seeigel, Herzigel, einen Sanddollar und fossile Seelilien. Die Seesterne und Schlangensterne sind nach [[gen:seaLife]] umgezogen, wo sie von echten Zeichnungen abgenommen sind. [[Pigger på skallet]] zeigt das Tier mit Stacheln oder als leere Schale. Am Anfang ist die Schale ohne Stacheln. Mit [[Skyggelegging]] lässt sich das Licht bewegen. Unter [[🛠 Alle innstillinger]] wählst du, wie die Schale gesehen wird ([[Skallet sees]]), und kannst Fossilien in eine Steinplatte legen. Mit [[Slags fantasi]] bekommen die Tiere eine andere Zahl von Strahlen, Zweige oder Spiralen.
+- **[[gen:seaLife]]:** Jedes Motiv ist Strich für Strich von einem alten Holzstich abgepaust. Die Stachelhäuter stammen von Edward Forbes (1841). Die Algen und die anderen Tiere stammen von William Henry Harvey (1849). Nichts ist berechnet. Wähle [[Dyr eller alge]]: Seesterne, Schlangensterne, Gorgonenhaupt, junger Haarstern, Seeigel, Seegurke, Seefeder, Kalkröhrenwurm und sechs Algen. Die Namen sind die heute gültigen, in allen Sprachen. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] und [[Mørke partier (som originalen ← → lysere)]] sind ganz links dem Original treu. Alle Striche brauchen einen dünnen Stift und viel Zeit. Mit [[Størrelse (% av arket)]] und [[Drei tegningen (°)]] platzierst du die Zeichnung. Ein Link zu jedem Original steht unter [[Om algoritmen]].
 - **[[gen:birds]]:** Vögel aus den Holzstichen in William Yarrells Vogelbuch aus dem 19. Jahrhundert, Strich für Strich vom Scan des Originals abgepaust. Wähle [[Art]], zum Beispiel Reiherente, Uhu oder Kiebitz. Schalte [[Omgivelsene i bildet]] aus, um den Vogel allein zu zeichnen. Drücke [[🖼 Vis bildet]] über dem Blatt, um das Original hinter der Zeichnung zu sehen. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] und [[Mørke partier (som originalen ← → lysere)]] sind ganz links dem Original treu. Die Zeichnungen sind für einen dünnen Stift gemacht, etwa 0,3 mm auf A4. Mit einem breiteren Stift ziehst du [[Mørke partier (som originalen ← → lysere)]] nach rechts. Quelle und Link zur Buchseite stehen unter [[Om algoritmen]].
 - **[[gen:oldPlates]]:** Zeichnungen von alten naturhistorischen Tafeln, die gemeinfrei sind: Fische von Bloch, zwölf Fische aus Cornwall bei John Ray und ein Vogelskelett von Eyton. Die Striche sind vom Scan des Originals abgepaust, Strich für Strich, und nichts ist neu gezeichnet. Wähle [[Motiv fra plansjen]]. Das Motiv trägt den heutigen Namen und den heutigen lateinischen Namen. Der Name, der auf der Tafel steht, findet sich im Quellenverzeichnis. Drücke [[🖼 Vis bildet]] über dem Blatt, um das Original hinter der Zeichnung zu sehen. Drei Regler bestimmen, wie nah die Zeichnung am Original bleibt, und ganz links sind alle drei ihm treu. [[Sammenheng (som originalen ← → mest sammenhengende)]] schließt kleine Lücken, befestigt lose Enden und glättet die Striche. [[Detaljer (alle strekene ← → bare de store linjene)]] entfernt zuerst die kleinsten Striche. [[Mørke partier (som originalen ← → lysere)]] dünnt aus, wo die Striche am dichtesten liegen. [[Ferdig valg]] stellt alle drei auf einmal ein. Die Verbindungen über Lücken liegen in einer eigenen Ebene, sodass sie mit eigenem Stift gezeichnet oder entfernt werden können. Für einen freieren Ausdruck wählst du eine Hand unter [[Håndtegnet uttrykk]]. Quelle und Link zur ganzen Tafel stehen unter [[Om algoritmen]].
 - **[[gen:wings]]:** Wähle [[Art]] und unter [[Vis]], ob du das ganze Tier oder nur einen Flügel möchtest. Die großen Adern sind für die Art fest, die kleinen Zellen werden bei jeder [[Variant av vingene]] neu, wie in der Natur. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] macht das Netz feiner oder gröber. Mit der Art Dione werden die Flügeladern Strich für Strich nach einer Zeichnung von 1898 gezeichnet.
@@ -341,6 +343,16 @@ Drücke unter der Zeichnung auf [[Viskelær]] und übermale, was weg soll. [[Gje
 [[✂ Fjern bakgrunn]] findet das Motiv von selbst und radiert alles darum herum weg, auch Rahmen und Text. Am besten klappt es, wenn der Hintergrund ruhig und gleichmäßig ist, wie Papier, eine Wand oder ein Tuch. Drücke noch einmal, um den Hintergrund zurückzuholen, oder bessere das Ergebnis mit [[Viskelær]] und [[Gjenopprett]] nach. Fehlt etwas Helles vom Motiv, ziehe [[Behold lyse partier]] nach rechts. Ist zu viel Hintergrund übrig, ziehe nach links. Das Bild bleibt auf dem Gerät.
 
 Möchtest du Striche in der Zeichnung selbst entfernen, nimm [[Visk linjer]] oder [[Fjern hele linjer]] in einem Algorithmus ohne Bild. Was du wegradiert hast, folgt dem Motiv, wenn du das Papierformat wechselst, das Blatt drehst oder das Design verschiebst, skalierst und drehst.
+
+### Knoten verschieben {#noder}
+
+Treffen die Linien nicht richtig zusammen, drücke [[✥ Flytt noder]] unter der Zeichnung und zoome hinein. Das geht in allen Algorithmen.
+
+- **Von Hand:** Ziehe einen Knoten dorthin, wo er hingehört. Ist [[🧲 Fest]] an, rastet er an Knoten und Linien in der Nähe ein. Mit [[🔗 Flytt sammen]] kommen alle Linien mit, die sich dort treffen. Tippe auf einen Knoten oder eine Linie, um [[＋ Ny node]], [[✕ Slett node]] und [[✂ Del linjen]] zu nutzen.
+- **Halbautomatisch:** [[✨ Finn feil]] setzt einen Ring um Enden, die nicht ankommen, verstreute Kreuzungen, Haken und Stummel. Tippe auf einen Ring, um die Stelle zu beheben.
+- **Automatisch:** [[Rett alle]] behebt alle Ringe auf einmal. [[Rekkevidde]] legt fest, wie nah etwas liegen muss, um zusammenzugehören.
+
+Die Änderungen bleiben in gespeicherten Setups erhalten. Lege Größe und Platzierung zuerst fest: Gibt es den Knoten nach einer geänderten Einstellung nicht mehr, wartet die Änderung, bis die Linie wieder da ist. In Knoten und Geweben sind die Lücken Absicht, behebe dort also nicht alle.
 
 ### Einen Bereich hervorheben oder abschwächen {#tone}
 
@@ -770,6 +782,18 @@ Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart un
 | Skizze mit schnellen Strichen | [[Felt av strøk i ulike retninger]] | [[Spredning i retningen (°)]] |
 
 [[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger. Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
+
+### Entfernen und ändern, was du siehst {#endrealt}
+
+Tippe etwas in der Zeichnung an, um es auszuwählen. Die Zeile unter der Zeichnung zeigt die Auswahl:
+
+- [[Laget]] ist alles, was mit demselben Stift gezeichnet wird. Ändere die Farbe mit dem Farbfeld, drücke [[▨ Endre fyllet]] oder [[⚙ Innstillinger]], oder drücke [[🗑 Ta bort]].
+- [[Feltet]] ist nur die angetippte Fläche. Dort lässt sich die Füllung entfernen oder mit anderem Muster, Abstand oder Winkel versehen.
+- [[Streken]] ist nur der angetippte Strich.
+
+[[☰ Alt på tegningen]] zeigt alles in einer Liste, auch was schwer zu treffen ist: Rahmen, Signatur, Marken, Text auf Karten, Papierfarbe und Hilfslinien. Zu allem gibt es [[✎ Endre]] und [[🗑 Ta bort]]. Was du entfernt hast, steht ganz unten mit [[↺ Hent tilbake]]. [[↶ Angre]] funktioniert auch.
+
+Einzelne Felder lassen sich nicht auswählen, wenn die Zeichnung auf dem Blatt als Kopien oder Kacheln wiederholt wird. Eine gesperrte Karte muss entsperrt werden, bevor Teile davon entfernt werden können.
 
 ## Rahmen, Marken, Signatur und Kopien {#ramme}
 
