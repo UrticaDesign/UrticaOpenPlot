@@ -17,12 +17,14 @@ const roleOf = ({ generator: g, params: own }, mode) => {
   const now = defs.filter((d) => isRelevant(d, params));
   const find = (kind) => stepIn(now, kind) ?? (kind === 'fantasy' && asks(g.meta.usesImage, params) ? defs.find((d) => d.key === 'photoFantasy') : null) ?? (kind === 'fantasy' ? stepIn(defs, kind) : null);
   // En avlesning av et foto endrer seg ikke med frøet. Uten egne varianter vises fantasien i stedet.
-  return find(mode) ?? (asks(g.meta.seedless, params) ? (find('fantasy') ?? ownSteps(g.meta, params)) : null);
+  return find(mode) ?? (asks(g.meta.seedless, params) ? (ownSteps(g.meta, params) ?? find('fantasy')) : null);
 };
 /** Et verktøy uten tilfeldighet kan si hva som skal endres fra kopi til kopi: meta.series(params) → [felt, verdier]. */
 const ownSteps = (meta, params) => {
   if (!meta.series) return null;
-  const [key, values] = meta.series(params);
+  const steps = meta.series(params);
+  if (!steps) return null;
+  const [key, values] = steps;
   return { key, values, labels: meta.params.find((d) => d.key === key)?.labels };
 };
 const stepIn = (defs, mode) => {

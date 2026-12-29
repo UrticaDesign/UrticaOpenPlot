@@ -28,7 +28,7 @@ const checking = process.argv.includes('--check');
 if (!checking) fs.writeFileSync(path.join(root, MAP_FILES_JS), mapFilesJs);
 // Data for sporede tegninger (core/tracedData.js) hentes først når motivet velges. Hver fil lagres for seg, med en kode av
 // innholdet, så en ny utgave av programmet bare henter dem som er nye eller endret
-const tracedDirs = ['core/birds', 'core/jellyfishPlates', 'core/leafPlates', 'core/plantPlates', 'core/plates', 'core/seaPlates', 'core/skeletonPlates', 'core/statues'];
+const tracedDirs = ['core/birds', 'core/jellyfishPlates', 'core/leafPlates', 'core/plantPlates', 'core/plates', 'core/seaPlates', 'core/shellPlates', 'core/skeletonPlates', 'core/statues'];
 const traced = Object.fromEntries(
   tracedDirs.flatMap((d) => fs.readdirSync(path.join(root, d)).sort().map((f) => `${d}/${f}`)).map((f) => [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 12)])
 );
