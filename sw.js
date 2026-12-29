@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'e0f60060ac55';
+const VERSION = '7af456a2458e';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-67a5a5dbf9e6';
+const GUIDE = 'urtica-openplot-guide-f853eb84ace3';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -320,6 +320,7 @@ const FILES = ["./",
   "core/tracedDrawing.js",
   "core/tracedLeaves.js",
   "core/tracedPlate.js",
+  "core/tracedShells.js",
   "core/treeDemo.js",
   "core/treeFiction.js",
   "core/treeGrow.js",
@@ -994,6 +995,29 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/seaPlates/serpula.js":"e96908055a6c",
   "core/seaPlates/thyone.js":"20144e1e2507",
   "core/seaPlates/virgularia.js":"c5e7af8d27ac",
+  "core/shellPlates/cockle.js":"bc688752bd4e",
+  "core/shellPlates/cyprine.js":"f7e9569588c9",
+  "core/shellPlates/dogwhelk.js":"fd72954fd61a",
+  "core/shellPlates/gaper.js":"6f96200f3c57",
+  "core/shellPlates/gardensnail.js":"831e734b88e2",
+  "core/shellPlates/limpet.js":"d1ec5cfcb0d5",
+  "core/shellPlates/mussel.js":"29a747b59530",
+  "core/shellPlates/ormer.js":"0bbaa91259e7",
+  "core/shellPlates/oyster.js":"4c40bd4cfb4e",
+  "core/shellPlates/pearlmussel.js":"139e03e06387",
+  "core/shellPlates/pelican.js":"bd8cc0b9623b",
+  "core/shellPlates/periwinkle.js":"cd60fcb97139",
+  "core/shellPlates/pondsnail.js":"b53d72ecfba3",
+  "core/shellPlates/queen.js":"276705081e8f",
+  "core/shellPlates/ramshorn.js":"bdfc89cdf2b8",
+  "core/shellPlates/razor.js":"c57693ebb9d0",
+  "core/shellPlates/redwhelk.js":"957e733cd8d3",
+  "core/shellPlates/scallop.js":"488a8f750cf4",
+  "core/shellPlates/snail.js":"65f12f487880",
+  "core/shellPlates/topshell.js":"9fe5f24b74ba",
+  "core/shellPlates/tower.js":"f71e46d1b489",
+  "core/shellPlates/wentletrap.js":"59d5cfec01ed",
+  "core/shellPlates/whelk.js":"93f0972be553",
   "core/skeletonPlates/adder.js":"3d34008c3ca7",
   "core/skeletonPlates/archaeopteryx.js":"217415828840",
   "core/skeletonPlates/barbel.js":"fd460779566b",
@@ -1088,7 +1112,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=67a5a5dbf9e6', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=f853eb84ace3', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

@@ -86,8 +86,9 @@ export const VARIANT_GROUPS = {
     ['Blader fra urter og vann', ['waterlily', 'lily']],
   ],
   shells: [
-    ['Muslinger', ['scallop', 'cockle', 'mussel', 'oyster', 'cyprine', 'razor']],
-    ['Snegler', ['limpet', 'whelk', 'periwinkle', 'dogwhelk', 'tower', 'wentletrap', 'pelican', 'topshell', 'snail']],
+    ['Muslinger', ['tracedScallop', 'tracedQueen', 'tracedCockle', 'tracedMussel', 'tracedOyster', 'tracedCyprine', 'tracedRazor', 'tracedGaper', 'tracedPearlmussel']],
+    ['Snegler i havet', ['tracedLimpet', 'tracedOrmer', 'tracedWhelk', 'tracedRedwhelk', 'tracedPeriwinkle', 'tracedDogwhelk', 'tracedTower', 'tracedWentletrap', 'tracedPelican', 'tracedTopshell']],
+    ['Snegler på land og i ferskvann', ['tracedSnail', 'tracedGardensnail', 'tracedPondsnail', 'tracedRamshorn']],
     ['Blekkspruter', ['nautilus']],
   ],
   seaLife: [
@@ -119,7 +120,7 @@ export const VARIANT_GROUPS = {
   ],
 };
 /** «Ulike arter på samme ark» hører ikke til noen gruppe. */
-export const MIXED = new Set(['mixed']);
+export const MIXED = new Set(['mixed', 'tracedMixed']);
 
 const cache = new Map();
 

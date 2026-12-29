@@ -983,11 +983,12 @@ export const DICE_RECIPES = {
     ...PHOTO,
   ] },
   shells: { base: { shellVariation: [1, 99] }, sets: [
-    { species: of('whelk', 'periwinkle', 'dogwhelk', 'snail'), count: 1, shade: 'form', detail: '2', ...LIGHT },
-    { species: of('nautilus', 'tower', 'wentletrap', 'topshell'), count: 1 },
-    { species: of('scallop', 'cockle'), count: 1, detail: '3', turnDeg: [-12, 12] },
-    { species: 'mixed', count: of(12, 16), detail: '2' },
-    { species: 'mixed', count: [18, 24], arrange: 'beach', differPct: [70, 100], detail: '2' },
+    { species: of('tracedScallop', 'tracedQueen', 'tracedCockle', 'tracedMussel', 'tracedOyster', 'tracedCyprine', 'tracedRazor', 'tracedGaper', 'tracedPearlmussel'), count: 1, turnDeg: 0 },
+    { species: of('tracedLimpet', 'tracedOrmer', 'tracedWhelk', 'tracedRedwhelk', 'tracedPeriwinkle', 'tracedDogwhelk', 'tracedTower'), count: 1, turnDeg: 0 },
+    { species: of('tracedWentletrap', 'tracedPelican', 'tracedTopshell', 'tracedSnail', 'tracedGardensnail', 'tracedPondsnail', 'tracedRamshorn'), count: 1, turnDeg: 0 },
+    { species: 'tracedMixed', count: of(9, 12), turnDeg: 0, shellGapMm: [0.45, 0.6] },
+    { species: 'tracedMixed', count: [14, 20], arrange: 'beach', shellGapMm: [0.45, 0.6] },
+    { species: 'nautilus', count: 1 },
     ...PHOTO,
   ] },
   suminagashi: { base: { sumiVariation: [1, 99], colors: 1 }, sets: [
