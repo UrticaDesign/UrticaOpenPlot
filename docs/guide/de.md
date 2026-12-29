@@ -107,7 +107,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Felsritzungen: Schiffe, Tiere, Räder und Fußsohlen | [[gen:rockArt]] |
 | Alte Münzen und Goldbrakteaten | [[gen:coins]] |
 | Kerbschnitt, Akanthus und verschlungene Tiere | [[gen:woodCarving]] |
-| Statuen: Büste, Kopf, Pferd, Eule und Säule nach echten Skulpturen | [[gen:statues]] |
+| Statuen: Degas’ kleine Tänzerin, Rodins Denker, das Nashorn vor dem Musée d’Orsay und weitere, nach echten Skulpturen gezeichnet | [[gen:statues]] |
 | Gemälde und Wandmalereien | [[gen:paintings]] |
 | Schmiedeeiserne Tore, Bleiglas und Spitze | [[gen:latticework]] |
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
