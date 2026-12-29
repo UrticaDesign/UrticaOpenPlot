@@ -866,6 +866,14 @@ När designen är klar kan allt som hänger ihop eller rör vid vartannat ritas 
 
 På vissa ställen måste pennan gå tillbaka över ett streck den har ritat. Under [[Plotter-optimalisering]] står det hur mycket som ritas två gånger. Där bestämmer du också vad som händer med [[Lag med samme farge]].
 
+### Färre pennlyft: slut små glipor {#glipper}
+
+När ett streck slutar strax före ett streck det skulle ha mött måste pennan lyftas i onödan. Det tar tid och sliter på plottern. [[Lukk små glipper (mm, av ← → store glipper)]] för strecket hela vägen fram. Talet är den största glipan som sluts.
+
+Inställningen finns i alla verktyg under [[🛠 Alle innstillinger]]. Den är på från början där gliporna är fel, till exempel i [[gen:fantasyMap]] och [[gen:scales]]. I plattor, streckade linjer och sashiko är den av, för där hör mellanrummen till mönstret.
+
+Spårade teckningar som [[gen:birds]] använder [[Sammenheng (som originalen ← → mest sammenhengende)]] i stället. Dra den till 20 eller lägre för att få strecken som de är i originalet.
+
 ### Se plotten innan du börjar {#simuler}
 
 {{shot:sim}}

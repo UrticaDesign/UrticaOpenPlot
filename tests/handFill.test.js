@@ -1,4 +1,5 @@
 // «Håndtegnet» er standardfyllet, kan endres, og gamle oppsett ser ut som før (Urtica 28. des.)
+import { OLD_GAPS } from '../core/closeGaps.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FILL_PATTERNS, MIXED_EXTRA_FILLS, MIXED_FILLS, fillRings, insideRings } from '../core/fillEngine.js';
@@ -71,7 +72,7 @@ test('lenker, koder og oppsett fra før beholder fyllet sitt', () => {
     const p = defs(id);
     for (const k of Object.keys(old)) assert.notEqual(p[k], old[k], `${id}.${k}`);
     const before = expandPreset({ g: id, p: {}, G: {} }, defs, G);
-    assert.deepEqual(before.params, { ...p, ...old }, id);
+    assert.deepEqual(before.params, { ...p, ...old, ...OLD_GAPS[id] }, id);
     assert.equal(before.globals.fillPattern, 'parallel');
     const again = expandPreset(compactPreset(before, defs, G), defs, G);
     assert.deepEqual([again.params, again.globals], [before.params, before.globals], id);

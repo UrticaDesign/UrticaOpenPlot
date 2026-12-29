@@ -3,6 +3,8 @@
 // statuer): valg av hele strekgrupper, forbindelser over hull og de svake skyggene. Dataene har formen
 // { w, h, outline, lines, groups, joins, near, tone }. Standardvalgene holder seg til originalen (Urtica 27. des.).
 
+import { GAP_MM } from './closeGaps.js';
+
 const lengths = new Map();
 /** Lengden av hver strek, lagt sammen for gruppen den hører til (streker som møtes). Regnet én gang per motiv. */
 export function groupLengths(motif, d) {
@@ -138,10 +140,20 @@ export function lazyPlate(raw) {
 // og kan i tillegg ha `dark`: runder med streker som fyller brede, svarte partier, der dark[0] er kanten rundt dem.
 
 export const TRACE_PRESETS = {
-  faithful: { traceJoin: 20, traceDetail: 0, traceDark: 0 },
+  faithful: { traceJoin: 40, traceDetail: 0, traceDark: 0 },
   sketch: { traceJoin: 60, traceDetail: 55, traceDark: 70 },
   outline: { traceJoin: 80, traceDetail: 100, traceDark: 100 },
 };
+
+/** Største glippe som lukkes på arket (mm) når strekene er plassert, se core/closeGaps.js: ingen til og med 20 på
+ * «Sammenheng», 0,6 mm på 40 og 1,5 mm helt til høyre. */
+export function tracedGapMm(p) {
+  const v = Math.max(0, Math.min(100, Number(p.traceJoin ?? TRACE_PRESETS.faithful.traceJoin) || 0));
+  return v <= 40 ? Math.max(0, (v - 20) / 20) * GAP_MM : GAP_MM + ((v - 40) / 60) * 0.9;
+}
+
+/** Strekene og forbindelsene mellom dem: over 20 på «Sammenheng» tegnes de med samme penn, i samme lag, så pennen slipper å løfte. */
+export const joinedTraces = (p, lines, joins) => (tracedGapMm(p) > 0 ? { lines: [...lines, ...joins], joins: [] } : { lines, joins });
 
 /** Feltene som er felles for sporede tegninger. `onPick` kan gi de ferdige valgene flere felt i verktøyet
  * (for eksempel { outline: { plateStrokes: false } }), `start` andre startverdier. */
@@ -156,7 +168,7 @@ export function tracedParams({ onPick = {}, start = {} } = {}) {
     },
     {
       key: 'traceJoin', label: 'Sammenheng (som originalen ← → mest sammenhengende)', type: 'range', min: 0, max: 100, step: 1, default: first.traceJoin, noRandom: true,
-      help: 'Helt til venstre tegnes strekene akkurat som de er sporet. Mot høyre lukkes først små hull der to ender peker mot hverandre, så festes løse ender til nærmeste strek, åpne omriss lukkes, små prikker tas bort, og til slutt jevnes skjelvingen i strekene. Deler som står hver for seg i originalen, bindes aldri sammen.',
+      help: 'Helt til venstre tegnes strekene akkurat som de er sporet. Mot høyre lukkes først små hull der en ende peker mot en annen strek, så pennen løfter sjeldnere. Deretter lukkes åpne omriss, små prikker tas bort, og til slutt jevnes skjelvingen i strekene. Opp til 20 ligger forbindelsene i sitt eget lag med egen farge.',
     },
     {
       key: 'traceDetail', label: 'Detaljer (alle strekene ← → bare de store linjene)', type: 'range', min: 0, max: 100, step: 1, default: first.traceDetail, noRandom: true,
@@ -241,13 +253,40 @@ function strokeFacts(d) {
 /** Et fast tall mellom 0 og 1 for hver strek, så utvalget i mørke partier er det samme hver gang. */
 const lot = (i) => ((Math.imul(i + 1, 2654435761) >>> 0) % 10007) / 10007;
 
-/** Jevner skjelvingen i en strek. Endene står fast, så streken fortsatt møter det den møtte. */
-function calm(s, amount) {
+const meets = new WeakMap();
+/** Punktene midt i hver strek der enden av en annen strek møter den: { strek: Set(punkt) }. Regnes én gang per motiv. */
+function meetingPoints(d) {
+  if (meets.has(d)) return meets.get(d);
+  const cell = 3, grid = new Map(), key = (x, y) => Math.floor(y / cell) * 100003 + Math.floor(x / cell);
+  d.lines.forEach((s, i) => {
+    for (const e of [0, s.length - 2]) {
+      const k = key(s[e], s[e + 1]);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(i, s[e], s[e + 1]);
+    }
+  });
+  const out = d.lines.map((s, i) => {
+    const held = new Set();
+    for (let q = 2; q < s.length - 2; q += 2) {
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const list = grid.get(key(s[q] + a * cell, s[q + 1] + b * cell));
+        if (list) for (let n = 0; n < list.length; n += 3) if (list[n] !== i && Math.hypot(list[n + 1] - s[q], list[n + 2] - s[q + 1]) <= 2) held.add(q);
+      }
+    }
+    return held;
+  });
+  meets.set(d, out);
+  return out;
+}
+
+/** Jevner skjelvingen i en strek. Endene og punktene i held står fast, så streken fortsatt møter det den møtte. */
+function calm(s, amount, held) {
   if (s.length < 8) return s;
   let a = s;
   for (let pass = 0; pass < 2; pass++) {
     const b = a.slice();
     for (let q = 2; q < a.length - 2; q += 2) {
+      if (held.has(q)) continue;
       b[q] = a[q] + amount * ((a[q - 2] + a[q + 2]) / 2 - a[q]);
       b[q + 1] = a[q + 1] + amount * ((a[q - 1] + a[q + 3]) / 2 - a[q + 1]);
     }
@@ -339,7 +378,7 @@ export function tracedStrokes(d, p = {}, mmPerPx = 0.1) {
     const n = s.length, gap = Math.hypot(s[0] - s[n - 2], s[1] - s[n - 1]);
     // Åpne omriss lukkes: en lang strek som nesten biter seg selv i halen
     if (closePx && gap > 0 && gap <= closePx && own[i] > 6 * gap) line = [...s, s[0], s[1]];
-    lines.push(smooth ? calm(line, 0.8 * smooth) : line);
+    lines.push(smooth ? calm(line, 0.8 * smooth, meetingPoints(d)[i]) : line);
   });
   const both = (j) => kept[j[4]] && kept[j[5]];
   const joins = join >= 0.1 ? (d.joins || []).filter(both).map((j) => j.slice(0, 4)) : [];

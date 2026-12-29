@@ -13,6 +13,7 @@ import { GENERATORS, getGenerator, defaultParams, PLACEMENT_PARAMS } from './gen
 import { OWN_FILLS, ownFillOf, ownFillOn, ownFillLinked, linkOwnFill, ownFillFromShared, FILL_DEFAULTS } from './core/ownFill.js';
 import { LAYER_FILL_DEFS, PART_DEFS, changeLayerFill, isPart, layerFillOf, layerFillValues, layerFillsUseImage, panelFillChanged, withLayerFill } from './core/layerFill.js';
 import { renewFills, withOldFill } from './core/oldFill.js';
+import { OLD_GAPS, withOldGaps } from './core/closeGaps.js';
 import { SHARED_FILL_KEYS, knotAreaOf, knotAreaChange, moveKnotFill } from './core/knotFill.js';
 import { LOOK_KEYS, advOn, advUsesImage, hasOwnShade, linkShade, lookChanges } from './core/advShade.js';
 import { HAND_LABELS, HAND_STYLES, handPreset, randomHand } from './core/handDrawn.js';
@@ -240,6 +241,14 @@ function loadState() {
     renewFills(base.paramsByGenerator, base.userSet, inUse, (id) => defaultParams(getGenerator(id)));
     if (base.globals.fillShow === 'design' && base.globals.fillPattern === 'parallel') base.globals.fillPattern = 'hand';
     base.handFill = true;
+  }
+  // Små glipper lukkes fra start (Urtica 29. des.). Tegningen som er i gang, og det brukeren har stilt selv, blir stående
+  if (!base.closedGaps) {
+    const inUse = new Set([base.generatorId, ...(base.stack || []).map((e) => e.generatorId)]);
+    renewFills(base.paramsByGenerator, base.userSet, inUse, (id) => defaultParams(getGenerator(id)), OLD_GAPS);
+    for (const id of inUse) if (base.paramsByGenerator[id]) base.paramsByGenerator[id] = withOldGaps(id, base.paramsByGenerator[id]);
+    for (const e of base.stack || []) if (e.params) e.params = withOldGaps(e.generatorId, e.params);
+    base.closedGaps = true;
   }
   for (const g of GENERATORS) {
     base.paramsByGenerator[g.meta.id] = { ...defaultParams(g), ...(base.paramsByGenerator[g.meta.id] || {}) };
@@ -9109,7 +9118,7 @@ function bindHistoryControls() {
 /** Oppsett laget før en algoritme fikk nye innstillinger, tolkes slik de var. */
 const upgradeParams = (gen, params) => {
   const p = params && withOldFill(gen.meta.id, params);
-  return gen.upgradeParams && p ? gen.upgradeParams(p) : p;
+  return withOldGaps(gen.meta.id, gen.upgradeParams && p ? gen.upgradeParams(p) : p);
 };
 
 function applyPreset(saved, opts = {}) {

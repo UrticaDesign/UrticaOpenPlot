@@ -14,6 +14,8 @@ export function measureDesign(layers, area) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const layer of layers || []) {
     if (layer.screenOnly) continue;
+    // Streker som tegnes flere ganger, ligger oppå hverandre og fyller ikke mer av arket
+    const passes = layer.passes > 1 ? layer.passes : 1;
     for (const pl of layer.polylines || []) {
       for (let i = 0; i < pl.length; i++) {
         const [x, y] = pl[i];
@@ -23,9 +25,9 @@ export function measureDesign(layers, area) {
         if (y > y1) y1 = y;
         if (!i) continue;
         const [px, py] = pl[i - 1];
-        const len = Math.hypot(x - px, y - py);
+        const len = Math.hypot(x - px, y - py) / passes;
         total += len;
-        const n = Math.max(1, Math.ceil(len / CELL));
+        const n = Math.max(1, Math.ceil((len * passes) / CELL));
         for (let k = 0; k < n; k++) {
           const t = (k + 0.5) / n;
           const c = Math.floor((px + (x - px) * t - area.x) / CELL);

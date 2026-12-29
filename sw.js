@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '0b059f0fdb52';
+const VERSION = '0c4132be5310';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -53,6 +53,7 @@ const FILES = ["./",
   "core/charcoalView.js",
   "core/cleanDemo.js",
   "core/clipper.js",
+  "core/closeGaps.js",
   "core/coastFix.js",
   "core/coats.js",
   "core/cobbles.js",

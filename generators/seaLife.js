@@ -6,7 +6,7 @@
 
 import { withLatin } from '../core/latinNames.js';
 import { SEA_ALGAE, SEA_KINDS, seaPlate } from '../core/seaPlates.js';
-import { tracedParams, tracedStrokes } from '../core/tracedPlate.js';
+import { tracedParams, tracedStrokes, joinedTraces, tracedGapMm } from '../core/tracedPlate.js';
 
 const LABELS = {
   asterias: 'Vanlig korstroll',
@@ -49,6 +49,7 @@ export const meta = {
     { name: 'Krasing', params: { species: 'corallina' } },
     { name: 'Bare de store linjene', params: { species: 'astropecten', tracePreset: 'outline', traceJoin: 80, traceDetail: 100, traceDark: 100 } },
   ],
+  closeGaps: tracedGapMm,
   params: [
     { key: 'species', label: 'Dyr eller alge', type: 'select', options: SEA_KINDS, labels: withLatin('seaLife', LABELS), default: 'asterias', help: 'Hvert motiv er sporet strek for strek fra et gammelt tresnitt: pigghudene fra Edward Forbes (1841), og alger og andre dyr fra William Henry Harvey (1849). Ingenting er regnet ut eller pyntet på, og skyggene er tegnerens egne streker. Navnene er de som gjelder i dag. Lenke til hver original står under «Om algoritmen».' },
     ...tracedParams(),
@@ -74,7 +75,8 @@ export function generate({ boundsMm: b, params: p }) {
     }
     return pl;
   };
-  const made = tracedStrokes(d, p, k);
+  const traced = tracedStrokes(d, p, k);
+  const made = { ...traced, ...joinedTraces(p, traced.lines, traced.joins) };
   return [
     { layerIndex: 0, name: 'Streker fra tegningen', color: SEA_ALGAE.includes(kind) ? ALGA : ANIMAL, polylines: made.lines.map(place) },
     { layerIndex: 1, name: 'Svarte flater', color: SEA_ALGAE.includes(kind) ? ALGA : ANIMAL, polylines: (made.dark ?? []).map(place) },

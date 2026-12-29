@@ -29,7 +29,7 @@ test('alle motivene gir streker innenfor tegneområdet, og hvert har et bilde av
 });
 
 test('strekene er de sporede, bare skalert: samme antall punkter og samme forhold som i dataene', () => {
-  const layers = run({ motif: 'megalops', traceDetail: 0, plateSizePct: 100 });
+  const layers = run({ motif: 'megalops', traceDetail: 0, plateSizePct: 100, traceJoin: 20 });
   const lines = layers.find((l) => l.layerIndex === 1).polylines;
   assert.equal(lines.length, megalops.lines.length);
   const k = Math.min(b.w / megalops.w, b.h / megalops.h);
@@ -79,14 +79,16 @@ test('løse ender møter en annen strek: de fleste strekene henger sammen med an
   }
 });
 
-test('hull mellom streker: tre valg, og forbindelsene ligger i sitt eget lag uten å endre strekene', () => {
+test('hull mellom streker: forbindelsene ligger i sitt eget lag opp til 20, og over det med samme penn, uten å endre strekene', () => {
   const joins = (params) => run({ traceDetail: 0, ...params }).find((l) => l.layerIndex === 2)?.polylines || [];
   const strokes = (params) => run({ traceDetail: 0, ...params }).find((l) => l.layerIndex === 1).polylines;
-  const scan = joins({ traceJoin: 0 }), ink = joins({ traceJoin: 20 }), near = joins({ traceJoin: 60 });
-  assert.equal(scan.length, 0);
+  const scan = strokes({ traceJoin: 0 }), ink = joins({ traceJoin: 20 });
+  const near = strokes({ traceJoin: 45 }).slice(scan.length);
+  assert.equal(joins({ traceJoin: 0 }).length, 0);
+  assert.equal(joins({ traceJoin: 45 }).length, 0);
   assert.ok(ink.length > 0 && near.length > ink.length);
-  assert.ok(joins({ traceJoin: 25 }).length <= near.length);
-  assert.deepEqual(strokes({ traceJoin: 0 }), strokes({ traceJoin: 45 }));
+  assert.deepEqual(strokes({ traceJoin: 20 }), scan);
+  assert.deepEqual(strokes({ traceJoin: 45 }).slice(0, scan.length), scan);
   for (const pl of near) assert.equal(pl.length, 2);
 });
 
@@ -97,7 +99,7 @@ test('skyggelaget tilbys ikke før en skygge er god nok (Urtica 27. des. 21:55)'
 });
 
 test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender inntil en strek', () => {
-  const layers = run({ motif: 'limosa', traceDetail: 0 }).map((l) => ({ ...l, stackIndex: 0 }));
+  const layers = run({ motif: 'limosa', traceDetail: 0, traceJoin: 20 }).map((l) => ({ ...l, stackIndex: 0 }));
   const g = { handStyle: 'calm', handAmountPct: 100, handVariant: 1, handLayers: 'all', handParts: 'all', ...handPreset('calm') };
   const out = applyHandDrawn(layers, g, 5, { bounds: b });
   const strokes = out.find((l) => l.layerIndex === 0).polylines;
@@ -115,7 +117,8 @@ test('med håndtegnet uttrykk møtes strekene fortsatt: forbindelsene ender innt
 });
 
 test('sammenhengende linjer: motiver uten eget helt omriss får samme streker, bare flere forbindelser', () => {
-  assert.equal(run({ motif: 'megalops', traceJoin: 45 })[1].polylines.length, run({ motif: 'megalops' })[1].polylines.length);
+  assert.equal(run({ motif: 'megalops', traceJoin: 20 })[1].polylines.length, run({ motif: 'megalops', traceJoin: 0 })[1].polylines.length);
+  assert.ok(run({ motif: 'megalops', traceJoin: 45 })[1].polylines.length > run({ motif: 'megalops', traceJoin: 0 })[1].polylines.length);
 });
 
 test('de felles glidebryterne: helt til venstre er alle strekene med uendret, og hver av dem virker jevnt mot høyre', () => {

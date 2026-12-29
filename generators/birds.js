@@ -6,7 +6,7 @@
 
 import { BIRD_KINDS, birdPlate } from '../core/birdPlates.js';
 import { withLatin } from '../core/latinNames.js';
-import { tracedParams, tracedStrokes } from '../core/tracedPlate.js';
+import { tracedParams, tracedStrokes, joinedTraces, tracedGapMm } from '../core/tracedPlate.js';
 
 /** Bildet av originalen, slik det ligger i programmet. */
 export const birdImage = (species) => `assets/plates/bird-${species}.jpg`;
@@ -59,6 +59,7 @@ export const meta = {
     { name: 'Gjerdesmett', params: { species: 'wren', birdGround: false } },
     { name: 'Vipe', params: { species: 'lapwing' } },
   ],
+  closeGaps: tracedGapMm,
   params: [
     { key: 'species', label: 'Art', type: 'select', options: BIRD_KINDS, labels: withLatin('birds', LABELS), default: 'tufted', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til siden i boken står under «Om algoritmen».' },
     { key: 'birdGround', label: 'Omgivelsene i bildet', type: 'checkbox', default: true, help: 'Grener, vann, gress og bakgrunn slik de står i originalen. Uten dem tegnes bare fuglen, og den fyller arket. Der det bare er omgivelsene som viser hvor fuglen slutter, tegnes kanten som en linje.' },
@@ -93,8 +94,12 @@ export function generate({ boundsMm: b, params: p }) {
     for (let i = 0; i < pl.length; i++) pl[i] = [x0 + s[2 * i] * k, y0 + s[2 * i + 1] * k];
     return pl;
   };
-  const bird = tracedStrokes(d.bird, p, k);
-  const ground = withGround ? tracedStrokes(d.ground, p, k) : { lines: [], joins: [], dark: [] };
+  const drawn = (part) => {
+    const t = tracedStrokes(part, p, k);
+    return { ...t, ...joinedTraces(p, t.lines, t.joins) };
+  };
+  const bird = drawn(d.bird);
+  const ground = withGround ? drawn(d.ground) : { lines: [], joins: [], dark: [] };
   // Hjørnene av originalbildet på arket (oppe til venstre, oppe til høyre, nede til venstre), så bildet kan vises bak strekene
   const plate = { src: birdImage(species), corners: [[x0, y0], [x0 + d.w * k, y0], [x0, y0 + d.h * k]] };
   const more = [
