@@ -14,7 +14,7 @@ export const meta = {
   seedless: true,
   usesVector: true,
   params: [
-    { key: 'fit', label: 'Størrelse', type: 'select', options: ['contain', 'actual'], labels: { contain: 'Tilpass til tegneområdet', actual: 'Ekte størrelse fra filen (mm)' }, default: 'contain', help: 'Last opp filen i seksjonen «Fil fra en annen maskin» i panelet. Ekte størrelse beholder millimeterne fra filen; det som havner utenfor margen, klippes bort.' },
+    { key: 'fit', label: 'Størrelse', type: 'select', options: ['contain', 'actual'], labels: { contain: 'Tilpass til tegneområdet', actual: 'Ekte størrelse fra filen (mm)' }, default: 'contain', help: 'Last opp filen i feltet «Fil fra en annen maskin» øverst i verktøyet. Ekte størrelse beholder millimeterne fra filen; det som havner utenfor margen, klippes bort.' },
     { key: 'sizePct', label: 'Størrelse på arket (%)', type: 'range', min: 10, max: 100, step: 1, default: 100, showIf: { fit: 'contain' } },
     { key: 'scalePct', label: 'Skala (%)', type: 'range', min: 10, max: 400, step: 1, default: 100, showIf: { fit: 'actual' } },
     { key: 'offsetXMm', label: 'Flytt sideveis (mm)', type: 'range', min: -150, max: 150, step: 0.5, default: 0 },

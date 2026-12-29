@@ -82,6 +82,43 @@ export function partialPolyline(pl, f) {
   return out;
 }
 
+/** Den delen av en polylinje som ligger mellom andelene f0 og f1 (0–1) av lengden. */
+export function slicePolyline(pl, f0, f1) {
+  const head = partialPolyline(pl, f1);
+  if (f0 <= 0) return head;
+  const total = len(pl);
+  const from = total * f0;
+  // Snu, ta bort starten, og snu tilbake
+  const kept = len(head) - from;
+  if (kept <= 0) return [head[head.length - 1]];
+  return partialPolyline([...head].reverse(), kept / len(head)).reverse();
+}
+
+/** Det pennen har gjort de siste windowSec sekundene før tiden t: hendelsene, klippet til tidsrommet. */
+export function recentParts(tl, t, windowSec) {
+  const from = Math.max(0, t - windowSec);
+  const out = [];
+  for (let i = Math.max(0, eventIndexAt(tl, from)); i < tl.events.length && tl.events[i].t0 < t; i++) {
+    const e = tl.events[i];
+    if (e.type === 'travel') {
+      out.push(e);
+      continue;
+    }
+    const d = Math.max(1e-9, e.t1 - e.t0);
+    const pl = slicePolyline(e.pl, Math.max(0, (from - e.t0) / d), Math.min(1, (t - e.t0) / d));
+    if (pl.length > 1) out.push({ ...e, pl });
+  }
+  return out;
+}
+
+/** Fargen på det som ikke er tegnet ennå: papirfargen, så vidt mørkere (eller lysere på mørkt papir). */
+export function ghostColor(paperHex, dark = false) {
+  const to = dark ? 255 : 0;
+  const k = dark ? 0.22 : 0.16;
+  const n = parseInt(paperHex.slice(1), 16);
+  return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (to - v) * k)).join(',')})`;
+}
+
 /** Hvor pennen er ved tiden t: { x, y, down, layer, event, drawn (antall ferdige streker) }. */
 export function penAt(tl, t) {
   const i = eventIndexAt(tl, t);

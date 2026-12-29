@@ -167,7 +167,7 @@ export const meta = {
 
     { type: 'heading', label: 'Fyll' },
     { key: 'fillArea', label: 'Hva fylles', type: 'select', options: ['heart', 'sap', 'bands', 'all'], labels: { heart: 'Kjerneveden', sap: 'Yteveden (utenfor kjerneveden)', bands: 'Hver tredje årring', all: 'Alt' }, default: 'heart', showIf: creative },
-    { key: 'woodFill', label: 'Mønster i fyllet', type: 'select', options: FILL_PATTERNS, labels: FILL_LABELS, default: 'parallel', showIf: creative },
+    { key: 'woodFill', label: 'Mønster i fyllet', type: 'select', options: FILL_PATTERNS, labels: FILL_LABELS, default: 'hand', showIf: creative },
     { key: 'woodFillSpacingMm', label: 'Avstand i fyllet (mm)', type: 'range', min: 0.4, max: 10, step: 0.1, default: 1.5, showIf: creative },
     { key: 'woodFillAngleDeg', label: 'Vinkel på fyllet (°)', type: 'range', min: -90, max: 90, step: 1, default: 45, showIf: creative },
 

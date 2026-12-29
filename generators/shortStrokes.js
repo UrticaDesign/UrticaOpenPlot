@@ -3,7 +3,7 @@
 // oppå hverandre, tettest der bildet er mørkt, slik en tegner bygger opp skygge med blyant eller penn.
 // Retningen kan følge formene i bildet, stå i fast vinkel, krysse hverandre eller være tilfeldig.
 
-import { sampleGrid } from '../core/edgeTrace.js';
+import { formField } from '../core/formField.js';
 import { TONE_PARAMS, makeTone } from '../core/toneControls.js';
 
 export const meta = {
@@ -36,19 +36,8 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, rng, progr
   const tone = makeTone(p);
   const tc = p.toneCurve ?? 1.3;
   const dark = (x, y) => Math.pow(tone(img ? img.sampleDarkness(x, y) : 0.5 + 0.5 * Math.sin(x / 9) * Math.cos(y / 11)), tc);
-  const cell = Math.max(0.5, p.detailMm ?? 2);
-  const grid = sampleGrid(b, cell, dark);
-  const { cols, rows, data } = grid;
-  const at = (x, y) => {
-    const i = Math.max(0, Math.min(cols - 1, Math.floor((x - b.x) / cell)));
-    const j = Math.max(0, Math.min(rows - 1, Math.floor((y - b.y) / cell)));
-    return data[j * cols + i];
-  };
-  // Gradient (retning fra lyst mot mørkt), glattet over naboruter
-  const grad = (x, y) => {
-    const h = cell * 1.5;
-    return [at(x + h, y) - at(x - h, y), at(x, y + h) - at(x, y - h)];
-  };
+  // Retningen på formene, uten at korn og små prikker i bildet drar strekene hit og dit
+  const field = ['contour', 'gradient'].includes(p.direction) ? formField(b, dark, { smoothMm: Math.max(0.5, (p.detailMm ?? 2) * 0.8) }) : null;
   const lo = Math.min(p.strokeLenMinMm, p.strokeLenMaxMm);
   const hi = Math.max(p.strokeLenMinMm, p.strokeLenMaxMm);
   const base = ((p.angleDeg ?? 45) * Math.PI) / 180;
@@ -69,9 +58,8 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, rng, progr
     else if (p.direction === 'angle') a = base;
     else if (p.direction === 'cross') a = d > 0.45 && rng.bool(0.5) ? base + Math.PI / 2 : base;
     else {
-      const [gx, gy] = grad(x, y);
-      const g = Math.atan2(gy, gx);
-      a = Math.hypot(gx, gy) < 1e-4 ? base : p.direction === 'gradient' ? g : g + Math.PI / 2;
+      const { angle, sure } = field.dir(x, y);
+      a = sure < 1e-3 ? base : p.direction === 'gradient' ? angle + Math.PI / 2 : angle;
     }
     a += rng.range(-1, 1) * jit;
     const len = (lo + (hi - lo) * d) * rng.range(0.8, 1.2);

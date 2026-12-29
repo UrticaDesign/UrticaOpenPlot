@@ -22,7 +22,7 @@ export const meta = {
     { key: 'ringSpacingMm', label: 'Avstand mellom ringer (mm)', type: 'range', min: 0.4, max: 5, step: 0.1, default: 1.5, showIf: (p) => (p.mode === 'dual-nested' || p.insetMm > 0) && p.nestedRings > 0 },
     { key: 'cornerRounding', label: 'Avrunding av hjørner', type: 'range', min: 0, max: 3, step: 1, default: 0 },
     { key: 'cellHatching', label: 'Skraver cellene', type: 'checkbox', default: false },
-    { key: 'cellFillPattern', label: 'Mønster i cellene', type: 'select', options: [...FILL_PATTERNS, 'mixed'], labels: { ...FILL_LABELS, mixed: 'Blandet' }, default: 'parallel', showIf: { cellHatching: true } },
+    { key: 'cellFillPattern', label: 'Mønster i cellene', type: 'select', options: [...FILL_PATTERNS, 'mixed'], labels: { ...FILL_LABELS, mixed: 'Blandet' }, default: 'hand', showIf: { cellHatching: true } },
     { key: 'hatchSpacingMm', label: 'Skraveringsavstand (mm)', type: 'range', min: 0.4, max: 4, step: 0.05, default: 1.2, showIf: { cellHatching: true } },
     { key: 'hatchAngleMode', label: 'Skraveringsvinkel', type: 'select', options: ['fixed', 'random-per-cell', 'radial'], labels: { fixed: 'Fast vinkel', 'random-per-cell': 'Tilfeldig per celle', radial: 'Ut fra midten' }, default: 'random-per-cell', showIf: { cellHatching: true } },
     { key: 'hatchAngleDeg', label: 'Fast vinkel (°)', type: 'range', min: -90, max: 90, step: 1, default: 45, showIf: { cellHatching: true, hatchAngleMode: 'fixed' } },
