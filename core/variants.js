@@ -31,7 +31,7 @@ export const VARIANTS = {
   // Natur, kultur og håndverk
   nettles: 'species', wildPlants: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
-  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', oldPlates: 'motif', birds: 'species',
+  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', jellyfish: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
   rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
@@ -87,13 +87,19 @@ export const VARIANT_GROUPS = {
     ['Blader fra urter og vann', ['waterlily', 'lily']],
   ],
   shells: [
-    ['Muslinger', ['scallop', 'cockle', 'mussel', 'oyster', 'cyprine', 'razor']],
-    ['Snegler', ['limpet', 'whelk', 'periwinkle', 'dogwhelk', 'tower', 'wentletrap', 'pelican', 'topshell', 'snail']],
+    ['Muslinger', ['tracedScallop', 'tracedQueen', 'tracedCockle', 'tracedMussel', 'tracedOyster', 'tracedCyprine', 'tracedRazor', 'tracedGaper', 'tracedPearlmussel']],
+    ['Snegler i havet', ['tracedLimpet', 'tracedOrmer', 'tracedWhelk', 'tracedRedwhelk', 'tracedPeriwinkle', 'tracedDogwhelk', 'tracedTower', 'tracedWentletrap', 'tracedPelican', 'tracedTopshell']],
+    ['Snegler på land og i ferskvann', ['tracedSnail', 'tracedGardensnail', 'tracedPondsnail', 'tracedRamshorn']],
     ['Blekkspruter', ['nautilus']],
   ],
+  seaLife: [
+    ['Sjøstjerner og slangestjerner', ['asterias', 'crossaster', 'astropecten', 'luidia', 'ophiothrix', 'gorgonocephalus', 'antedonYoung']],
+    ['Andre dyr i havet', ['echinus', 'thyone', 'virgularia', 'serpula']],
+    ['Krepsdyr', ['cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus']],
+    ['Alger', ['bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria']],
+  ],
   seaUrchins: [
-    ['Kråkeboller', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
-    ['Sjøstjerner og fjærstjerner', ['asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'stars']],
+    ['Sjøpiggsvin', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
     ['Fossiler', ['tylocidaris', 'micraster', 'echinocorys', 'encrinus', 'pentacrinites', 'fossils']],
   ],
   skeletons: [
@@ -115,7 +121,7 @@ export const VARIANT_GROUPS = {
   ],
 };
 /** «Ulike arter på samme ark» hører ikke til noen gruppe. */
-export const MIXED = new Set(['mixed']);
+export const MIXED = new Set(['mixed', 'tracedMixed']);
 
 const cache = new Map();
 

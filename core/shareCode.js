@@ -26,6 +26,7 @@ export const OLD_DEFAULTS = {
   rockArt: { figure: 'farmers', count: 19 },
   seedHeads: { species: 'umbel' },
   ferns: { species: 'maleFern' },
+  shells: { species: 'scallop' },
   boids: { count: 140, trailSteps: 260 },
   guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
   rhythm: { repeatRows: 1, echo: 1 },
@@ -53,7 +54,7 @@ function diff(values, defaults, left = []) {
     const d = defaults ? defaults[k] : undefined;
     const json = JSON.stringify(v);
     if (json === JSON.stringify(d)) continue;
-    if (typeof v === 'string' ? v.length > MAX_TEXT : k !== 'layerFills' && v && typeof v === 'object' && json.length > MAX_TEXT * 4) {
+    if (typeof v === 'string' ? v.length > MAX_TEXT : k !== 'layerFills' && k !== 'areaFills' && v && typeof v === 'object' && json.length > MAX_TEXT * 4) {
       left.push(k);
       continue;
     }

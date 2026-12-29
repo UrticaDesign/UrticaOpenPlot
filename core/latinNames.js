@@ -2,7 +2,7 @@
 // Latinske (vitenskapelige) navn på artene i naturverktøyene. De er like på alle språk og ligger derfor her, ikke i i18n/.
 // Navnene er de som er gyldige nå (kontrollert desember 2026, se DATA_CREDITS). Der valget er en slekt eller en
 // gruppe, står navnet på slekten, familien eller underfamilien. Er valget for vidt, står det ikke noe navn.
-// Skjell, fjær, skjeletter og kråkeboller har egne navnelister. DOM-fritt.
+// Skjell, fjær, skjeletter, endeved og sjøpiggsvin har egne navnelister. DOM-fritt.
 
 /** Verktøy → { valg: latinsk navn } */
 export const LATIN_NAMES = {
@@ -53,6 +53,17 @@ export const LATIN_NAMES = {
     pine: 'Pinus sylvestris', corsican: 'Pinus nigra subsp. laricio', lodgepole: 'Pinus contorta', spruce: 'Picea abies', sitka: 'Picea sitchensis', larch: 'Larix decidua', japlarch: 'Larix kaempferi',
     douglas: 'Pseudotsuga menziesii', noblefir: 'Abies procera', hemlock: 'Tsuga', cedar: 'Cedrus',
   },
+  // Dagens navn (GBIF og WoRMS, 28. des. 2026). Navnene i de gamle bøkene står bare i kildelista.
+  jellyfish: { aurelia: 'Aurelia aurita', aureliaUnder: 'Aurelia aurita', cyanea: 'Cyanea capillata', rhizostoma: 'Rhizostoma octopus', periphylla: 'Periphylla periphylla', pleurobrachia: 'Pleurobrachia pileus' },
+  seaLife: {
+    asterias: 'Asterias rubens', crossaster: 'Crossaster papposus', astropecten: 'Astropecten irregularis', luidia: 'Luidia ciliaris', ophiothrix: 'Ophiothrix fragilis',
+    gorgonocephalus: 'Gorgonocephalus caputmedusae', antedonYoung: 'Antedon bifida', echinus: 'Echinus esculentus', thyone: 'Thyone fusus', virgularia: 'Virgularia mirabilis',
+    serpula: 'Serpula vermicularis', bryopsis: 'Bryopsis plumosa', cladophora: 'Cladophora hutchinsiae', corallina: 'Corallina officinalis', griffithsia: 'Griffithsia corallinoides',
+    deltalsia: 'Deltalsia parasitica', laminaria: 'Laminaria digitata',
+    // Krepsdyrene (GBIF 29. des. 2026)
+    cancer: 'Cancer pagurus', liocarcinus: 'Liocarcinus depurator', corystes: 'Corystes cassivelaunus', hyas: 'Hyas araneus', macropodia: 'Macropodia rostrata',
+    pagurus: 'Pagurus bernhardus', galathea: 'Galathea squamifera', nephrops: 'Nephrops norvegicus', pandalus: 'Pandalus borealis',
+  },
   // «Tistel» er flere slekter
   seedHeads: { umbel: 'Anthriscus sylvestris', dandelion: 'Taraxacum', poppy: 'Papaver', oat: 'Avena sativa', wheat: 'Triticum aestivum', tansy: 'Tanacetum vulgare', honesty: 'Lunaria annua' },
   bulbCut: { cabbage: 'Brassica oleracea', cabbageCross: 'Brassica oleracea', onion: 'Allium cepa', onionLong: 'Allium cepa', leek: 'Allium ampeloprasum' },
@@ -60,7 +71,7 @@ export const LATIN_NAMES = {
   succulents: { houseleek: 'Sempervivum tectorum', star: 'Astrophytum', nipple: 'Mammillaria', pear: 'Opuntia', saguaro: 'Carnegiea gigantea' },
   gills: { field: 'Agaricus', agaric: 'Amanita', russula: 'Russula', waxcap: 'Hygrophoraceae', rollrim: 'Paxillus involutus', chanterelle: 'Cantharellus cibarius', bolete: 'Boletus edulis', hedgehog: 'Hydnum' },
   // «Bladlav» er en vekstform, ikke en art
-  lichen: { map: 'Rhizocarpon geographicum', rings: 'Arctoparmelia' },
+  lichen: { map: 'Rhizocarpon geographicum', rings: 'Arctoparmelia centrifuga' },
   spiderWeb: { cross: 'Araneus diadematus', square: 'Araneus quadratus', sector: 'Zygiella x-notata', autumn: 'Metellina segmentata', wasp: 'Argiope bruennichi', sheet: 'Linyphiidae', funnel: 'Agelenidae' },
   beetleTracks: { spruce: 'Ips typographus', star: 'Pityogenes chalcographus', hook: 'Tomicus piniperda', gull: 'Tomicus minor', birch: 'Scolytus ratzeburgii', elm: 'Scolytus' },
   wings: {
@@ -86,8 +97,12 @@ export const LATIN_NAMES = {
 
 const KNOWN = new Set(Object.values(LATIN_NAMES).flatMap((o) => Object.values(o)));
 
-/** «Hengebjørk: spisst blad» → «Hengebjørk (Betula pendula): spisst blad». Uten kolon eller komma settes navnet sist. */
+/**
+ * «Hengebjørk: spisst blad» → «Hengebjørk (Betula pendula): spisst blad». Uten kolon eller komma settes navnet sist.
+ * På språk der arten ikke har noe navn i bruk, står det latinske navnet alene, og da legges det ikke til en gang til.
+ */
 export function addLatin(label, latin) {
+  if (label.startsWith(latin)) return label;
   const at = label.search(/[:,]/);
   return at < 0 ? `${label} (${latin})` : `${label.slice(0, at)} (${latin})${label.slice(at)}`;
 }

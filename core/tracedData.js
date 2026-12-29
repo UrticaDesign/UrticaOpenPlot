@@ -6,6 +6,7 @@
 //   1. legg filene i core/<mappe>/<motiv>.js med `export default { … }`, og mappen i FOLDERS under
 //   2. sett meta.traced = { folder: '<mappe>', key: '<innstillingen som velger motivet>' }
 //      Heter filene noe annet enn valgene: files: { valg: 'fil' }. Trengs de bare noen ganger: when: (p) => …
+//      Bruker ett valg flere motiver samtidig: more: (p) => [valg, …], så de hentes sammen
 //   3. les dataene i generate() med tracedData('<mappe>', motiv), eller fra en samling laget med tracedSet()
 //   4. legg mappen i `tracedDirs` i tools/build-sw.mjs, så filene lagres for bruk uten nett
 // Alt annet (navn, etiketter, om et felt skal vises) må ligge i verktøyet selv, ikke i dataene.
@@ -20,10 +21,14 @@ export const TRACED_FAILED = 'Tegningen kunne ikke hentes. Sjekk nettforbindelse
 
 const FOLDERS = {
   birds: (id) => import(`./birds/${id}.js`),
+  jellyfishPlates: (id) => import(`./jellyfishPlates/${id}.js`),
   leafPlates: (id) => import(`./leafPlates/${id}.js`),
   plantPlates: (id) => import(`./plantPlates/${id}.js`),
+  shellPlates: (id) => import(`./shellPlates/${id}.js`),
   plates: (id) => import(`./plates/${id}.js`),
+  seaPlates: (id) => import(`./seaPlates/${id}.js`),
   skeletonPlates: (id) => import(`./skeletonPlates/${id}.js`),
+  statues: (id) => import(`./statues/${id}.js`),
 };
 
 const ready = new Map(); // 'birds/tufted' -> dataene
@@ -80,6 +85,7 @@ function expected(entries, globals) {
     const { options } = generator.meta.params.find((d) => d.key === t.key);
     // En serie viser et nytt motiv i hver rute, vanligvis høyst tolv
     const ids = seriesOn(globals) ? [params?.[t.key], ...options.slice(0, 12)] : [params?.[t.key]];
+    if (t.more) ids.push(...t.more(params ?? {}));
     for (const id of new Set(ids)) {
       const file = options.includes(id) && tracedFile(t, id);
       if (file) out.push([t.folder, file]);

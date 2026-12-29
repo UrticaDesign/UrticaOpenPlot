@@ -14,13 +14,14 @@ import { cellAt } from '../core/photoPlace.js';
 import { readSurface, surfaceGrows } from '../core/photoSurface.js';
 import { preciseLines } from '../core/preciseLines.js';
 import { createRng } from '../core/prng.js';
-import { REAL_STATUES, realStatue } from '../core/realStatues.js';
+import { FAMOUS_STATUES, REAL_STATUES, realStatue } from '../core/realStatues.js';
 import { statueTones } from '../core/statueTone.js';
 import { divide } from '../core/woodFiction.js';
 import { meta as preciseMeta } from './preciseLines.js';
 
 export const STATUE_KINDS = REAL_STATUES;
 const LABELS = {
+  dancer: 'Liten danserinne på fjorten år (Degas), forfra', dancerSide: 'Liten danserinne på fjorten år (Degas), fra siden', rhino: 'Neshorn (Jacquemart), foran Musée d’Orsay', thinker: 'Tenkeren (Rodin)',
   bust: 'Byste av en romersk kvinne, marmor', head: 'Hode av en ung mann med krøller, marmor', kouros: 'Kouros, en gresk yngling i marmor', horse: 'Hest i bronse, etter Giambologna', owl: 'Ugle, egyptisk relieff i kalkstein',
   column: 'Toppen av en jonisk søyle fra Sardis, marmor', all: 'Alle på samme ark',
 };
@@ -31,6 +32,8 @@ export const meta = {
   name: 'Statuer',
   category: 'Kultur og håndverk',
   seedless: true,
+  // De kjente statuene hentes først når de velges (core/tracedData.js)
+  traced: { folder: 'statues', key: 'statue', files: Object.fromEntries(FAMOUS_STATUES.map((k) => [k, k])), when: (p) => p.source !== 'photo' },
   // En serie av kopier viser én skulptur i hver rute
   series: () => ['statue', STATUE_KINDS],
   usesImage: isPhoto,
@@ -39,17 +42,17 @@ export const meta = {
   maxLayers: 12,
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
-    { name: 'Romersk byste i kobberstikk', params: {} },
-    { name: 'Hode med krøller, mange streker', params: { statue: 'head', detail: '3' } },
+    { name: 'Degas’ lille danserinne', params: { statue: 'dancerSide' } },
+    { name: 'Rodins Tenkeren', params: { statue: 'thinker' } },
+    { name: 'Neshornet foran Musée d’Orsay', params: { statue: 'rhino' } },
+    { name: 'Romersk byste i kobberstikk', params: { statue: 'bust' } },
     { name: 'Gresk yngling i en nisje', params: { statue: 'kouros', backdrop: 'niche' } },
     { name: 'Bronsehest i bølger', params: { statue: 'horse', shade: 'waves' } },
-    { name: 'Egyptisk ugle', params: { statue: 'owl', detail: '3' } },
-    { name: 'Søyletopp med prikker', params: { statue: 'column', shade: 'dots', shadeSpacingMm: 0.6 } },
     { name: 'Eget foto av en statue', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Statuen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Ekte skulpturer som følger med', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Nyere statuer er vernet til 70 år etter at kunstneren døde. Da trengs det lov for å bruke en tegning av statuen til annet enn deg selv.' },
-    { key: 'statue', label: 'Statue', type: 'select', options: [...STATUE_KINDS, 'all'], labels: LABELS, default: 'bust', onPick: { all: { count: { min: 6 } } }, showIf: isShaped, help: 'Hver statue er tegnet fra et fritt foto av en ekte skulptur fra oldtiden eller renessansen. Kildene står under «Om algoritmen».' },
+    { key: 'statue', label: 'Statue', type: 'select', options: [...FAMOUS_STATUES, ...STATUE_KINDS.filter((k) => !FAMOUS_STATUES.includes(k)), 'all'], labels: LABELS, default: 'bust', onPick: { all: { count: { min: 6 } } }, showIf: isShaped, help: 'Hver statue er tegnet fra et fritt foto av en ekte skulptur. Kildene står under «Om algoritmen».' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: omriss, trekk og én strekretning', 2: 'Nivå 2: to strekretninger', 3: 'Nivå 3: også de fine trekkene, tre strekretninger', 4: 'Nivå 4: fire strekretninger, og tykkere strek i skyggen' }, default: '2', noRandom: true,

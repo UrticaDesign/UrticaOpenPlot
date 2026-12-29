@@ -986,11 +986,12 @@ export const DICE_RECIPES = {
     ...PHOTO,
   ] },
   shells: { base: { shellVariation: [1, 99] }, sets: [
-    { species: of('whelk', 'periwinkle', 'dogwhelk', 'snail'), count: 1, shade: 'form', detail: '2', ...LIGHT },
-    { species: of('nautilus', 'tower', 'wentletrap', 'topshell'), count: 1 },
-    { species: of('scallop', 'cockle'), count: 1, detail: '3', turnDeg: [-12, 12] },
-    { species: 'mixed', count: of(12, 16), detail: '2' },
-    { species: 'mixed', count: [18, 24], arrange: 'beach', differPct: [70, 100], detail: '2' },
+    { species: of('tracedScallop', 'tracedQueen', 'tracedCockle', 'tracedMussel', 'tracedOyster', 'tracedCyprine', 'tracedRazor', 'tracedGaper', 'tracedPearlmussel'), count: 1, turnDeg: 0 },
+    { species: of('tracedLimpet', 'tracedOrmer', 'tracedWhelk', 'tracedRedwhelk', 'tracedPeriwinkle', 'tracedDogwhelk', 'tracedTower'), count: 1, turnDeg: 0 },
+    { species: of('tracedWentletrap', 'tracedPelican', 'tracedTopshell', 'tracedSnail', 'tracedGardensnail', 'tracedPondsnail', 'tracedRamshorn'), count: 1, turnDeg: 0 },
+    { species: 'tracedMixed', count: of(9, 12), turnDeg: 0, shellGapMm: [0.45, 0.6] },
+    { species: 'tracedMixed', count: [14, 20], arrange: 'beach', shellGapMm: [0.45, 0.6] },
+    { species: 'nautilus', count: 1 },
     ...PHOTO,
   ] },
   suminagashi: { base: { sumiVariation: [1, 99], colors: 1 }, sets: [
@@ -1066,6 +1067,13 @@ export const DICE_RECIPES = {
     { kind: 'seafan', form: 'whole', sizeMm: [4, 6] },
     { kind: 'lophelia', form: 'whole', sizeMm: [15, 21], strokeMm: [0.9, 1.1] },
   ] },
+  jellyfish: { sets: [
+    { species: of('aurelia', 'aureliaUnder') },
+    { species: 'cyanea' },
+    { species: 'rhizostoma' },
+    { species: 'periphylla' },
+    { species: 'pleurobrachia' },
+  ] },
   rockArt: { base: { rockVariation: [1, 99] }, sets: [
     { figure: 'tegneby', look: of('peck', 'outline', 'paint'), detail: of('1', '2') },
     { figure: 'tegneby', look: 'peck', detail: '2' },
@@ -1093,6 +1101,9 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
   statues: { base: { statueVariation: [1, 99], count: 1 }, sets: [
+    { statue: of('dancer', 'dancerSide', 'thinker', 'rhino'), shade: 'form', detail: of('2', '3'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
+    { statue: of('dancerSide', 'thinker', 'rhino'), shade: 'none', detail: of('3', '4') },
+    { statue: of('thinker', 'rhino'), shade: 'waves', shadeSpacingMm: [1.3, 1.7] },
     { statue: of('bust', 'head', 'horse', 'owl'), shade: 'form', detail: of('2', '3'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
     { statue: of('kouros', 'column'), shade: 'form', detail: '2', backdrop: of('none', 'niche'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
     { statue: of('horse', 'head', 'bust'), shade: 'waves', shadeSpacingMm: [1.3, 1.7] },
@@ -1127,13 +1138,18 @@ export const DICE_RECIPES = {
     { motif: 'limosa', traceDetail: of(0, 40) },
     { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
   ] },
+  seaLife: { sets: [
+    { species: of('asterias', 'crossaster', 'astropecten', 'luidia'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('ophiothrix', 'gorgonocephalus', 'antedonYoung', 'echinus', 'thyone', 'virgularia', 'serpula'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('asterias', 'astropecten', 'echinus', 'corallina'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
+  ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
     { species: 'edible', spines: 'bare', count: 1, shade: 'form', ...LIGHT },
     { species: of('dollar', 'heart', 'micraster'), count: 1 },
-    { species: of('asterias', 'crossaster', 'ophiothrix', 'medusa'), count: 1 },
-    { species: of('stars', 'urchins'), count: of(6, 9), detail: '2' },
-    { species: 'asterias', count: [7, 9], naturalPct: [90, 120], detail: '2' },
+    { species: 'urchins', count: of(6, 9), detail: '2' },
     ...PHOTO,
   ] },  // Med egen dato er dagen, stasjonen og utsnittet brukerens valg, så da byttes bare måten den tegnes på
   seismograph: { sets: [

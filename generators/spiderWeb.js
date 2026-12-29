@@ -48,9 +48,9 @@ export const meta = {
       legacy: ['sheet', 'funnel'],
       labels: withLatin('spiderWeb', {
         cross: 'Korsedderkopp: tett hjulnett',
-        square: 'Kvadratedderkopp: stort hjulnett',
-        sector: 'Sektoredderkopp: hjulnett med åpen sektor og signaltråd',
-        autumn: 'Høstedderkopp: glissent hjulnett med åpent nav',
+        square: 'Kvadratvever: stort hjulnett',
+        sector: 'Vindusektorvever: hjulnett med åpen sektor og signaltråd',
+        autumn: 'Høstkrattvever: glissent hjulnett med åpent nav',
         wasp: 'Vepseedderkopp: hjulnett med sikksakkbånd',
         dome: 'Mecynogea lemniscata: kuppelnett, sporet etter McCook (1889)',
         sheet: 'Mattevever: kuppel med sperretråder',

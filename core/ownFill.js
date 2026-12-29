@@ -238,11 +238,13 @@ export function ownFillFromShared(key, value, was, g, entries, current, all = fa
 /**
  * Brukes av mønstrene: tegner fyllet i ett felt, eller sender feltet videre til «Fyll og skravering»
  * når noe der er endret. ctx.collectOwnFill settes av pipeline: true, eller en funksjon som svarer for
- * hvert lag. ctx.ownFillLayers samler hvilke lag som har fyll, og hvor mange streker mønsteret tegnet selv.
+ * hvert lag. 'areas': feltene trengs bare for å kunne velge dem ett og ett, og strekene mønsteret tegnet, brukes
+ * som de er. ctx.ownFillLayers samler hvilke lag som har fyll, og hvor mange streker mønsteret tegnet selv.
  */
 export function ownFiller(ctx) {
   const guides = [];
-  const collects = (layer) => (typeof ctx.collectOwnFill === 'function' ? ctx.collectOwnFill(layer) : !!ctx.collectOwnFill);
+  const how = (layer) => (typeof ctx.collectOwnFill === 'function' ? ctx.collectOwnFill(layer) : ctx.collectOwnFill);
+  const collects = (layer) => !!how(layer);
   return {
     collects,
     guides,
@@ -264,12 +266,13 @@ export function ownFiller(ctx) {
       }
       const copy = (r) => r.map(([x, y]) => [x, y]);
       const closed = rings.filter((r) => r.length >= 3).map((r) => (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1] ? [...copy(r), [r[0][0], r[0][1]]] : copy(r)));
-      const lines = special ? drawn.map(copy) : [];
+      const asDrawn = how(layer) === 'areas';
+      const lines = special || asDrawn ? drawn.map(copy) : [];
       const guide = {
         layerIndex: layer, guide: 'own', name, color,
         // Ringene, så ferdige streker, så figurer foran som dekker feltet: alt flyttes likt med designet
         polylines: [...closed, ...lines],
-        own: { rings: closed.length, lines: lines.length, size: ringsSize(closed), special, follow, fixed, post, angleDeg: angle * DEG, spacingMm: spacing, pattern, extra: { ...sizesOf(spacing, pattern), ...extra } },
+        own: { rings: closed.length, lines: lines.length, size: ringsSize(closed), special, asDrawn, follow, fixed, post, angleDeg: angle * DEG, spacingMm: spacing, pattern, extra: { ...sizesOf(spacing, pattern), ...extra } },
       };
       guides.push(guide);
       return guide;
@@ -307,7 +310,7 @@ export function ownRegion(guide, g) {
     rings,
     lines: guide.polylines.slice(o.rings, o.rings + o.lines),
     covers: guide.polylines.slice(o.rings + o.lines),
-    special, follow: o.follow, fixed: o.fixed, post: o.post,
+    special, asDrawn: !!o.asDrawn, follow: o.follow, fixed: o.fixed, post: o.post,
     options: { ...extra, pattern, spacingMm: region.spacingMm, angleDeg: o.angleDeg + turnDeg + (guide.turnDeg || 0), ...ownFillOverrides(g, region) },
     target: guide.target,
   };
