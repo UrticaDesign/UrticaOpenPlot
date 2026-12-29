@@ -1098,6 +1098,9 @@ export const DICE_RECIPES = {
     { when: { source: 'photo' }, sensitivity: [0.55, 0.62], finePx: [1.8, 2.3] },
   ] },
   statues: { base: { statueVariation: [1, 99], count: 1 }, sets: [
+    { statue: of('dancer', 'dancerSide', 'thinker', 'rhino'), shade: 'form', detail: of('2', '3'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
+    { statue: of('dancerSide', 'thinker', 'rhino'), shade: 'none', detail: of('3', '4') },
+    { statue: of('thinker', 'rhino'), shade: 'waves', shadeSpacingMm: [1.3, 1.7] },
     { statue: of('bust', 'head', 'horse', 'owl'), shade: 'form', detail: of('2', '3'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
     { statue: of('kouros', 'column'), shade: 'form', detail: '2', backdrop: of('none', 'niche'), shadePct: [80, 110], shadeSpacingMm: [0.45, 0.6] },
     { statue: of('horse', 'head', 'bust'), shade: 'waves', shadeSpacingMm: [1.3, 1.7] },

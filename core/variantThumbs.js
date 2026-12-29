@@ -103,7 +103,7 @@ export const VARIANT_THUMBS = {
   spiralPortrait: {"cols":3,"items":["spiralType:archimedean","spiralType:fermat","spiralType:square"]},
   spirograph: {"cols":3,"items":["mode:hypotrochoid","mode:epitrochoid","mode:rhodonea"]},
   starMap: {"cols":6,"items":["place:oslo","place:bergen","place:trondheim","place:kristiansand","place:tromso","place:kobenhavn","place:aarhus","place:livo","place:custom"]},
-  statues: {"cols":6,"items":["statue:bust","statue:head","statue:kouros","statue:horse","statue:owl","statue:column","statue:all"]},
+  statues: {"cols":6,"items":["statue:dancer","statue:dancerSide","statue:rhino","statue:thinker","statue:bust","statue:head","statue:kouros","statue:horse","statue:owl","statue:column","statue:all"]},
   stippling: {"cols":6,"items":["dotStyle:circle","dotStyle:spiral","dotStyle:spiralCircle","dotStyle:loop","dotStyle:point","dotStyle:tick","dotStyle:cross","dotStyle:star","dotStyle:flower","dotStyle:square","dotStyle:triangle","dotStyle:zigzag"]},
   stone: {"cols":6,"items":["kind:gneiss","kind:quartz","kind:slab","kind:marble","kind:granite","kind:pebbles","thinRock:granite","thinRock:gabbro","thinRock:basalt","thinRock:peridotite","thinRock:micaSchist","thinRock:amphibolite","thinRock:marble","thinRock:sandstone","thinRock:own","thinRock:samples"]},
   substrate: {"cols":5,"items":["style:clay","style:city","style:ice","style:organic","style:sand"]},

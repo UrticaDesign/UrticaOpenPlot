@@ -28,6 +28,7 @@ const FOLDERS = {
   plates: (id) => import(`./plates/${id}.js`),
   seaPlates: (id) => import(`./seaPlates/${id}.js`),
   skeletonPlates: (id) => import(`./skeletonPlates/${id}.js`),
+  statues: (id) => import(`./statues/${id}.js`),
 };
 
 const ready = new Map(); // 'birds/tufted' -> dataene
