@@ -1133,8 +1133,10 @@ export const DICE_RECIPES = {
     ...PHOTO,
   ] },
   mammals: { sets: [
-    { species: of('fox', 'badger', 'hedgehog', 'squirrel', 'hare', 'mhare', 'seal'), mammalGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
-    { species: of('fox', 'hedgehog', 'mhare', 'badger', 'seal'), mammalGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('badger', 'squirrel', 'mhare', 'seal'), mammalGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    // De tetteste tegningene blir for svarte på et stående ark uten litt lysere mørke partier
+    { species: of('fox', 'hedgehog', 'hare'), mammalGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 50 },
+    { species: of('hedgehog', 'mhare', 'badger', 'seal'), mammalGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('fox', 'badger', 'hedgehog', 'mhare', 'seal'), mammalGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
   ] },
   birds: { sets: [
