@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'fbd8e8f8ba75';
+const VERSION = '9246f939d00e';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -1042,7 +1042,7 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/statues/dancer.js":"606e65ccc6a1",
   "core/statues/dancerSide.js":"b486af53d16d",
   "core/statues/rhino.js":"6da38c0884d9",
-  "core/statues/sinnataggen.js":"61f988cf7609",
+  "core/statues/sinnataggen.js":"952c27c099e7",
   "core/statues/thinker.js":"841a15b57773"};
 const tracedName = (url) => {
   const f = new URL(url).href.slice(self.registration.scope.length).split('?')[0];

@@ -10,12 +10,13 @@
 //
 // Valg: bg (lysere enn dette er statuen, 0–255), warm (varmere enn bakgrunnen), dark: true (statuen er mørkere enn
 // bakgrunnen), cutY (alt under denne raden er sokkel og tas bort), crop [x0, y0, x1, y1] (del av bildet, 0–1),
-// keep [[x, y], …] (grov ramme rundt statuen, 0–1), drop [[[x, y], …], …] (bakgrunn som synes gjennom), cool (kaldere enn dette er ikke statuen, med dark),
-// k0, k1, k2, eq (tonene), sens og fineSens (hvor mange streker), minLen og fineLen (korteste strek, mm på en 250 mm høy statue). Kilde og lisens står i generators/credits.js.
+// keep [[x, y], …] (grov ramme rundt statuen, 0–1), drop [[[x, y], …], …] (bakgrunn som synes gjennom), add [[[x, y], …], …] (solbelyste flater som hører til statuen), cool (kaldere enn dette er ikke statuen, med dark),
+// k0, k1, k2, eq (tonene), sens og fineSens (hvor mange streker), smooth (jevner ut hakkete streker, mm), minLen og fineLen (korteste strek, mm på en 250 mm høy statue). Kilde og lisens står i generators/credits.js.
 
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { thin, traceSkeleton } from '../core/edgeTrace.js';
 import { gaussianBlur } from '../core/imageFilters.js';
 import { createImageSampler, defaultImageSettings } from '../core/imageSampler.js';
 import { isolines } from '../core/marchingSquares.js';
@@ -83,6 +84,11 @@ const [keep, drops] = [O.keep && scaled(O.keep), (O.drop ?? []).map(scaled)];
 if (keep || drops.length) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   if (on[y * W + x] && ((keep && !within(keep, x, y)) || drops.some((d) => within(d, x, y)))) on[y * W + x] = 0;
 }
+// add: flater som hører til statuen, men som sollyset gjør like lyse som bakgrunnen. De tegnes for hånd etter fotoet.
+const adds = (O.add ?? []).map(scaled);
+if (adds.length) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  if (!on[y * W + x] && adds.some((d) => within(d, x, y))) on[y * W + x] = 1;
+}
 if (O.cutY) on.fill(0, Math.round(O.cutY * H) * W);
 const label = new Int32Array(W * H);
 let [best, most, n] = [0, 0, 0];
@@ -148,6 +154,60 @@ for (const l of main) for (const [x, y] of l) taken.add(`${Math.round(x / 0.8)},
 const extra = all.filter((l) => l.filter(([x, y]) => taken.has(`${Math.round(x / 0.8)},${Math.round(y / 0.8)}`)).length < l.length * 0.5);
 const rim = isolines({ cols: W, rows: H, data: gaussianBlur(mask, W, H, 2), cellMm: mm, x0: 0, y0: 0 }, 0.5, { padValue: 0 }).map((l) => simplify(chaikin(l, 2), 0.05)).filter((l) => length(l) > 20);
 
+// creases { fine, wide, t, minLen, fineLen }: folder og fordypninger følges langs midten i stedet for langs kanten av
+// en mørk flate. Et punkt er en fold når det er mørkere enn flaten rundt (uskarphet fine mot wide, i piksler).
+if (O.creases) {
+  const c = { fine: 2, wide: 14, t: 0.035, minLen: 4, fineLen: 2, edge: 8, ...O.creases };
+  // Bare statuens egne punkter teller i gjennomsnittet, ellers blir hele kanten mot en lys himmel en «fold»
+  const own = Float32Array.from(grey, (v, i) => v * mask[i]);
+  const [n1, n2, w1, w2] = [gaussianBlur(own, W, H, c.fine), gaussianBlur(own, W, H, c.wide), gaussianBlur(mask, W, H, c.fine), gaussianBlur(mask, W, H, c.wide)];
+  const [near, far] = [n1.map((v, i) => v / Math.max(0.05, w1[i])), n2.map((v, i) => v / Math.max(0.05, w2[i]))];
+  const core = gaussianBlur(mask, W, H, c.edge);
+  const pick = (t) => {
+    const bin = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) if (core[i] > (c.inside ?? 0.8) && far[i] - near[i] > t) bin[i] = 1;
+    return traceSkeleton(thin(bin, W, H), W, H).map((l) => l.map(([x, y]) => [(x + 0.5) * mm, (y + 0.5) * mm]));
+  };
+  const strong = pick(c.t).filter((l) => length(l) > c.minLen);
+  const weak = pick(c.t * 0.6).filter((l) => length(l) > c.fineLen);
+  main.length = 0;
+  main.push(...strong);
+  extra.length = 0;
+  const near2 = new Set();
+  for (const l of strong) for (const [x, y] of l) near2.add(`${Math.round(x / 0.8)},${Math.round(y / 0.8)}`);
+  extra.push(...weak.filter((l) => l.filter(([x, y]) => near2.has(`${Math.round(x / 0.8)},${Math.round(y / 0.8)}`)).length < l.length * 0.5));
+}
+
+// hand [[[x, y], …], …]: trekk som er tegnet for hånd etter fotoet (punkter 0–1), der fotoet er for mykt til at
+// kantene kan leses av. noLines [[[x, y], …], …]: flater der de leste strekene tas bort, så håndtrekkene står alene.
+const zones = (O.noLines ?? []).map(scaled);
+if (zones.length) for (const set of [main, extra]) {
+  const left = set.filter((l) => l.filter(([x, y]) => zones.some((z) => within(z, x / mm, y / mm))).length < l.length * 0.5);
+  set.length = 0;
+  set.push(...left);
+}
+const byHand = (O.hand ?? []).map((l) => chaikin(scaled(l).map(([x, y]) => [x * mm, y * mm]), 2));
+
+// smooth (mm): streker som hakker seg langs en ru flate, jevnes ut. Endene blir stående.
+const smoothLine = (l, r) => {
+  if (!r || l.length < 3) return l;
+  const step = r / 3;
+  const pts = [l[0]];
+  for (let i = 1; i < l.length; i++) {
+    const [a, b] = [l[i - 1], l[i]];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let j = 1; j <= n; j++) pts.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]);
+  }
+  return pts.map((q, i) => {
+    const n = Math.min(3, i, pts.length - 1 - i);
+    let [x, y] = [0, 0];
+    for (let j = i - n; j <= i + n; j++) [x, y] = [x + pts[j][0], y + pts[j][1]];
+    return [x / (2 * n + 1), y / (2 * n + 1)];
+  });
+};
+if (O.smooth) for (const set of [main, extra]) set.forEach((l, i) => { set[i] = smoothLine(smoothLine(l, O.smooth), O.smooth); });
+main.push(...byHand);
+
 // Alt regnes om til statuens egne mål: høyden er SIZE, og (0, 0) er øverst til venstre
 const k = SIZE / ((by1 - by0 + 1) * mm);
 const pack = (lines) => lines.map((l) => {
@@ -169,4 +229,4 @@ for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
 const data = { w: Math.round(((bx1 - bx0 + 1) * SIZE) / (by1 - by0 + 1)), h: SIZE, tw, th, rim: pack(rim), lines: pack(main), fine: pack(extra), tone };
 const to = fileURLToPath(new URL(`../core/statues/${id}.js`, import.meta.url));
 fs.writeFileSync(to, `// core/statues/${id}.js\n// Laget av tools/statue-from-photo.mjs. Kilde og lisens for fotoet står i generators/credits.js.\nexport default ${JSON.stringify(data)};\n`);
-console.log(id, `${data.w}×${data.h}`, 'omriss', data.rim.length, 'streker', data.lines.length, 'fine', data.fine.length, `${Math.round(fs.statSync(to).size / 1024)} kB`);
+console.log(id, `${data.w}×${data.h}`, 'omriss', data.rim.length, 'streker', data.lines.length, 'fine', data.fine.length, `${Math.round(fs.statSync(to).size / 1024)} kB`, 'ramme i fotoet', JSON.stringify([bx0, by0, bx1, by1, W, H]));
