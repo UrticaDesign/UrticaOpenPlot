@@ -49,6 +49,7 @@ export const LATIN_NAMES = {
     douglas: 'Pseudotsuga menziesii', noblefir: 'Abies procera', hemlock: 'Tsuga', cedar: 'Cedrus',
   },
   // Dagens navn (GBIF og WoRMS, 28. des. 2026). Navnene i de gamle bøkene står bare i kildelista.
+  jellyfish: { aurelia: 'Aurelia aurita', aureliaUnder: 'Aurelia aurita', cyanea: 'Cyanea capillata', rhizostoma: 'Rhizostoma octopus', periphylla: 'Periphylla periphylla', pleurobrachia: 'Pleurobrachia pileus' },
   seaLife: {
     asterias: 'Asterias rubens', crossaster: 'Crossaster papposus', astropecten: 'Astropecten irregularis', luidia: 'Luidia ciliaris', ophiothrix: 'Ophiothrix fragilis',
     gorgonocephalus: 'Gorgonocephalus caputmedusae', antedonYoung: 'Antedon bifida', echinus: 'Echinus esculentus', thyone: 'Thyone fusus', virgularia: 'Virgularia mirabilis',

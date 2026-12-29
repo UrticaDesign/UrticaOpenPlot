@@ -42,6 +42,7 @@ const LATIN_ONLY = {
   'seaUrchins.pencil': ['da'],
   'seaUrchins.diadema': ['nb', 'da', 'sv'],
   'seaUrchins.slate': ['nb', 'da', 'sv'],
+  'jellyfish.periphylla': ['da', 'sv'],
   'skeletons.draco': ['da', 'sv'],
   'skeletons.moonfish': ['nb', 'sv', 'de'],
   'oldPlates.megalops': ['nb', 'da', 'sv'],
