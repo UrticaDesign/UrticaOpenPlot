@@ -51,6 +51,7 @@ export const VARIANT_THUMBS = {
   hootNanny: {"cols":4,"items":["start:Rosett i seks","start:Stjerneblonde","start:Ulike tannhjul","start:Tett krans"]},
   inkBlot: {"cols":6,"items":["blot:drop","blot:pool","blot:throw","blot:run","blot:fold","blot:blown","blot:ring","blot:speckle"]},
   isometric: {"cols":5,"items":["mode:noise-terrain","mode:city","mode:stepped-pyramid","mode:waves","mode:random-voxels"]},
+  jellyfish: {"cols":6,"items":["species:aurelia","species:aureliaUnder","species:cyanea","species:rhizostoma","species:periphylla","species:pleurobrachia"]},
   jigsaw: {"cols":4,"items":["kind:classic","kind:kids","kind:many","kind:wave"]},
   lSystem: {"cols":6,"items":["preset:fern","preset:bush","preset:plant","preset:koch","preset:gosper","preset:sierpinski","preset:dragon","preset:hilbert"]},
   landscape: {"cols":6,"items":["terrainType:alpine","terrainType:hills","terrainType:fjord","terrainType:mesa","terrainType:dunes","terrainType:volcano"]},
