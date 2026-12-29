@@ -331,7 +331,7 @@ export const DESCRIPTIONS = {
   turtleShell: 'Skallet på sju skilpadder, sett ovenfra. Hver plate vokser i ringer, slik årringer gjør i et tre.',
   combs: 'Bikaker med honning og yngel, vepsebol av stripet papir og krukkene i et humlebol.',
   corals: 'Seks slags koraller, fra hjernekorallens buktende daler til øyekorallen i norske fjorder.',
-  seaLife: 'Sjøstjerner, slangestjerner, sjøfjær og alger fra nordiske farvann, sporet strek for strek fra gamle tresnitt.',
+  seaLife: 'Sjøstjerner, krabber, sjøkreps, reke og alger fra nordiske farvann, sporet strek for strek fra gamle tegninger.',
   seaUrchins: 'Kråkeboller, sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.',
   birds: 'Fugler sporet strek for strek fra tresnittene i Yarrells fuglebok, med eller uten omgivelsene.',
   oldPlates: 'Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, fiskene fra Cornwall hos Ray og Eytons fugleskjelett.',

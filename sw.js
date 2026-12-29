@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'b02d960c5ef1';
+const VERSION = '158caf50b934';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-0935f57cd99e';
+const GUIDE = 'urtica-openplot-guide-f9f643e74731';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -962,16 +962,25 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/seaPlates/asterias.js":"46fd338d2e9f",
   "core/seaPlates/astropecten.js":"c363bb7f160e",
   "core/seaPlates/bryopsis.js":"7ccd138955c2",
+  "core/seaPlates/cancer.js":"032c0806f157",
   "core/seaPlates/cladophora.js":"551abae7e6aa",
   "core/seaPlates/corallina.js":"159ff1962aff",
+  "core/seaPlates/corystes.js":"b302e1381554",
   "core/seaPlates/crossaster.js":"52bd929407d5",
   "core/seaPlates/deltalsia.js":"dc9eb63c8e0a",
   "core/seaPlates/echinus.js":"ca1610d904ab",
+  "core/seaPlates/galathea.js":"6c5178e21f85",
   "core/seaPlates/gorgonocephalus.js":"8f513da7fb22",
   "core/seaPlates/griffithsia.js":"1a03d615dae8",
+  "core/seaPlates/hyas.js":"0b80e5b67846",
   "core/seaPlates/laminaria.js":"6dff2fb67282",
+  "core/seaPlates/liocarcinus.js":"20e1520c2d20",
   "core/seaPlates/luidia.js":"70a77f87e0f5",
+  "core/seaPlates/macropodia.js":"b3a1830f6470",
+  "core/seaPlates/nephrops.js":"45cb04bd167a",
   "core/seaPlates/ophiothrix.js":"681076a72d07",
+  "core/seaPlates/pagurus.js":"b0abf024bb12",
+  "core/seaPlates/pandalus.js":"b216e68f08e0",
   "core/seaPlates/serpula.js":"e96908055a6c",
   "core/seaPlates/thyone.js":"20144e1e2507",
   "core/seaPlates/virgularia.js":"c5e7af8d27ac",
@@ -1065,7 +1074,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=0935f57cd99e', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=f9f643e74731', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

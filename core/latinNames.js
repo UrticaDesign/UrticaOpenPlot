@@ -54,6 +54,9 @@ export const LATIN_NAMES = {
     gorgonocephalus: 'Gorgonocephalus caputmedusae', antedonYoung: 'Antedon bifida', echinus: 'Echinus esculentus', thyone: 'Thyone fusus', virgularia: 'Virgularia mirabilis',
     serpula: 'Serpula vermicularis', bryopsis: 'Bryopsis plumosa', cladophora: 'Cladophora hutchinsiae', corallina: 'Corallina officinalis', griffithsia: 'Griffithsia corallinoides',
     deltalsia: 'Deltalsia parasitica', laminaria: 'Laminaria digitata',
+    // Krepsdyrene (GBIF 29. des. 2026)
+    cancer: 'Cancer pagurus', liocarcinus: 'Liocarcinus depurator', corystes: 'Corystes cassivelaunus', hyas: 'Hyas araneus', macropodia: 'Macropodia rostrata',
+    pagurus: 'Pagurus bernhardus', galathea: 'Galathea squamifera', nephrops: 'Nephrops norvegicus', pandalus: 'Pandalus borealis',
   },
   // «Tistel» er flere slekter
   seedHeads: { umbel: 'Anthriscus sylvestris', dandelion: 'Taraxacum', poppy: 'Papaver', oat: 'Avena sativa', wheat: 'Triticum aestivum', tansy: 'Tanacetum vulgare', honesty: 'Lunaria annua' },
