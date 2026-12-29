@@ -10663,4 +10663,6 @@ export const DE = [
 "Degas’ kleine Tänzerin",
 "Rodins Denker",
 "Das Nashorn vor dem Musée d’Orsay",
+"Sinnataggen, der Trotzkopf (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen (der Trotzkopf), Bronze, modelliert zwischen # und #. Steht auf der Brücke in der Vigeland-Anlage in Oslo. Foto: unbekannter Fotograf, #–#, Bildsammlung der Norwegischen Nationalbibliothek, gemeinfrei. Die Zeichnung ist aus dem Foto gelesen.",
 ];

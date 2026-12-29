@@ -21,7 +21,7 @@ import { meta as preciseMeta } from './preciseLines.js';
 
 export const STATUE_KINDS = REAL_STATUES;
 const LABELS = {
-  dancer: 'Liten danserinne på fjorten år (Degas), forfra', dancerSide: 'Liten danserinne på fjorten år (Degas), fra siden', rhino: 'Neshorn (Jacquemart), foran Musée d’Orsay', thinker: 'Tenkeren (Rodin)',
+  dancer: 'Liten danserinne på fjorten år (Degas), forfra', dancerSide: 'Liten danserinne på fjorten år (Degas), fra siden', rhino: 'Neshorn (Jacquemart), foran Musée d’Orsay', thinker: 'Tenkeren (Rodin)', sinnataggen: 'Sinnataggen (Vigeland)',
   bust: 'Byste av en romersk kvinne, marmor', head: 'Hode av en ung mann med krøller, marmor', kouros: 'Kouros, en gresk yngling i marmor', horse: 'Hest i bronse, etter Giambologna', owl: 'Ugle, egyptisk relieff i kalkstein',
   column: 'Toppen av en jonisk søyle fra Sardis, marmor', all: 'Alle på samme ark',
 };

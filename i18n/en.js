@@ -10663,4 +10663,6 @@ export const EN = [
 "Degas’s Little Dancer",
 "Rodin’s Thinker",
 "The rhinoceros outside the Musée d’Orsay",
+"The Angry Boy, Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen (The Angry Boy), bronze, modelled between # and #. Stands on the bridge in the Vigeland installation in Oslo. Photo: unknown photographer, #–#, the National Library of Norway’s picture collection, in the public domain. The drawing is read from the photo.",
 ];

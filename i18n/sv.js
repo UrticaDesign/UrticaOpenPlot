@@ -10663,4 +10663,6 @@ export const SV = [
 "Degas lilla dansös",
 "Rodins Tänkaren",
 "Noshörningen framför Musée d’Orsay",
+"Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen, brons, modellerad mellan # och #. Står på bron i Vigelandsanläggningen i Oslo. Foto: okänd fotograf, #–#, Nasjonalbibliotekets bildsamling, inte längre skyddat. Teckningen är utläst ur fotot.",
 ];

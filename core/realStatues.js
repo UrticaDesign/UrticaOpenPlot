@@ -13,7 +13,7 @@ import owl from './statueData/owl.js';
 
 const DATA = { bust, head, kouros, horse, owl, column };
 // Kjente statuer. Dataene ligger i core/statues/ og hentes først når statuen velges (core/tracedData.js)
-export const FAMOUS_STATUES = ['dancer', 'dancerSide', 'rhino', 'thinker'];
+export const FAMOUS_STATUES = ['dancer', 'dancerSide', 'rhino', 'thinker', 'sinnataggen'];
 // De kjente står sist her, så «Alle på samme ark» i eldre oppsett begynner med de samme som før
 export const REAL_STATUES = [...Object.keys(DATA), ...FAMOUS_STATUES];
 const CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';

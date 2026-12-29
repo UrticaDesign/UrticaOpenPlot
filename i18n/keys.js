@@ -10664,4 +10664,6 @@ export const KEYS = [
 "Degas’ lille danserinne",
 "Rodins Tenkeren",
 "Neshornet foran Musée d’Orsay",
+"Sinnataggen (Vigeland)",
+"Gustav Vigeland (#–#): Sinnataggen, bronse, modellert mellom # og #. Står på broen i Vigelandsanlegget i Oslo. Foto: ukjent fotograf, #–#, Nasjonalbibliotekets bildesamling, falt i det fri. Tegningen er lest ut av fotoet.",
 ];
