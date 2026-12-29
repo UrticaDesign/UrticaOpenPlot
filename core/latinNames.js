@@ -36,8 +36,15 @@ export const LATIN_NAMES = {
     parisQuadrifoliaFD: 'Paris quadrifolia', vacciniumUliginosumFD: 'Vaccinium uliginosum', epilobiumFD: 'Chamaenerion angustifolium', maianthemumFD: 'Maianthemum bifolium',
     callaFD: 'Calla palustris', veronicaChamaedrysFD: 'Veronica chamaedrys', irisPseudacorusFD: 'Iris pseudacorus', anemoneNemorosaFD: 'Anemone nemorosa',
     rosaCaninaFD: 'Rosa canina', lychnisFD: 'Silene flos-cuculi',
+    // Lindman, «Billeder af Nordens Flora» (1901 og 1917)
+    leucanthemumLindman: 'Leucanthemum vulgare', vacciniumMyrtillusLindman: 'Vaccinium myrtillus', calthaLindman: 'Caltha palustris', anemoneNemorosaLindman: 'Anemone nemorosa', jacobaeaLindman: 'Jacobaea vulgaris',
+    solidagoLindman: 'Solidago virgaurea', viburnumLindman: 'Viburnum opulus', primulaVerisLindman: 'Primula veris', ranunculusAcrisLindman: 'Ranunculus acris', hepaticaLindman: 'Hepatica nobilis',
+    trolliusLindman: 'Trollius europaeus', aquilegiaLindman: 'Aquilegia vulgaris', oxalisLindman: 'Oxalis acetosella', lotusLindman: 'Lotus corniculatus', trifoliumPratenseLindman: 'Trifolium pratense',
+    rubusIdaeusLindman: 'Rubus idaeus', rubusSaxatilisLindman: 'Rubus saxatilis', lythrumLindman: 'Lythrum salicaria', convallariaLindman: 'Convallaria majalis', nartheciumLindman: 'Narthecium ossifragum',
+    cypripediumLindman: 'Cypripedium calceolus',
   },
   ferns: {
+    tracedBeechFern: 'Phegopteris connectilis', tracedHartsTongue: 'Asplenium scolopendrium', tracedRoyalFern: 'Osmunda regalis', tracedWallRue: 'Asplenium ruta-muraria',
     tracedMaleFern: 'Dryopteris filix-mas', tracedBracken: 'Pteridium aquilinum', tracedLadyFern: 'Athyrium filix-femina', tracedPolypody: 'Polypodium vulgare', tracedHardFern: 'Struthiopteris spicant', tracedSpleenwort: 'Asplenium trichomanes',
     bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',
     polypody: 'Polypodium vulgare', hardFern: 'Struthiopteris spicant', spleenwort: 'Asplenium trichomanes', hartsTongue: 'Asplenium scolopendrium',

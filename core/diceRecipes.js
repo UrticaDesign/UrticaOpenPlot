@@ -862,6 +862,10 @@ export const DICE_RECIPES = {
     { species: of('anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD'), detail: '3' },
     { species: of('rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD'), detail: '3' },
     { species: of('geraniumSylvaticumFD', 'veronicaChamaedrysFD', 'epilobiumFD', 'rosaCaninaFD'), detail: '3' },
+    { species: of('leucanthemumLindman', 'jacobaeaLindman', 'ranunculusAcrisLindman', 'oxalisLindman', 'rubusSaxatilisLindman', 'cypripediumLindman'), detail: '3' },
+    { species: of('vacciniumMyrtillusLindman', 'solidagoLindman', 'hepaticaLindman', 'lotusLindman', 'lythrumLindman'), detail: '3' },
+    { species: of('calthaLindman', 'viburnumLindman', 'trolliusLindman', 'trifoliumPratenseLindman', 'convallariaLindman'), detail: '3' },
+    { species: of('anemoneNemorosaLindman', 'primulaVerisLindman', 'aquilegiaLindman', 'rubusIdaeusLindman', 'nartheciumLindman'), detail: '3' },
   ] },
   nettles: { sets: [
     { species: 'dioicaFuchs', detail: '3' },
@@ -909,6 +913,7 @@ export const DICE_RECIPES = {
   ferns: { base: { leafVariation: [1, 99], damage: 0 }, sets: [
     { species: of('tracedMaleFern', 'tracedBracken', 'tracedLadyFern'), tracedCoarsePct: [0, 40] },
     { species: of('tracedPolypody', 'tracedHardFern', 'tracedSpleenwort'), tracedCoarsePct: [0, 40] },
+    { species: of('tracedBeechFern', 'tracedHartsTongue', 'tracedRoyalFern', 'tracedWallRue'), tracedCoarsePct: [0, 20] },
     { species: of('ostrichFern', 'oakFern'), count: 1, bend: [-0.15, 0.15] },
     { species: 'ostrichFern', count: 7, layout: 'rosette', detail: '2' },
     ...PHOTO,

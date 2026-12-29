@@ -1,6 +1,7 @@
 // generators/wildPlants.js
 // Vanlige ville planter: svartsøtvier, slyngsøtvier, hestehov, kongslys, svarthyll, løvetann, groblad, smalkjempe,
-// tusenfryd, røsslyng, markjordbær, kornvalmue og kornblom, og fjorten nordiske planter fra Flora Danica (1761–1771).
+// tusenfryd, røsslyng, markjordbær, kornvalmue og kornblom, fjorten nordiske planter fra Flora Danica (1761–1771),
+// og 21 planter omtolket fra de malte plansjene i Lindmans «Billeder af Nordens Flora» (1901 og 1917).
 // Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk som er fri for opphavsrett
 // (Urtica 27. des. 2026: «Skal alltid være trofast mot originalen og ikke stilisert»).
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
@@ -40,6 +41,27 @@ const LABELS = {
   anemoneNemorosaFD: 'Hvitveis: kobberstikk fra Flora Danica, 1771',
   rosaCaninaFD: 'Steinnype: kobberstikk fra Flora Danica, 1771',
   lychnisFD: 'Hanekam: kobberstikk fra Flora Danica, 1771',
+  leucanthemumLindman: 'Prestekrage: omtolket fra malt plansje hos Lindman, 1901',
+  vacciniumMyrtillusLindman: 'Blåbær: omtolket fra malt plansje hos Lindman, 1901',
+  calthaLindman: 'Soleihov: omtolket fra malt plansje hos Lindman, 1901',
+  anemoneNemorosaLindman: 'Hvitveis: omtolket fra malt plansje hos Lindman, 1901',
+  jacobaeaLindman: 'Landøyda: omtolket fra malt plansje hos Lindman, 1901',
+  solidagoLindman: 'Gullris: omtolket fra malt plansje hos Lindman, 1901',
+  viburnumLindman: 'Krossved: omtolket fra malt plansje hos Lindman, 1901',
+  primulaVerisLindman: 'Marianøkleblom: omtolket fra malt plansje hos Lindman, 1901',
+  ranunculusAcrisLindman: 'Engsoleie: omtolket fra malt plansje hos Lindman, 1901',
+  hepaticaLindman: 'Blåveis: omtolket fra malt plansje hos Lindman, 1901',
+  trolliusLindman: 'Ballblom: omtolket fra malt plansje hos Lindman, 1901',
+  aquilegiaLindman: 'Akeleie: omtolket fra malt plansje hos Lindman, 1901',
+  oxalisLindman: 'Gjøksyre: omtolket fra malt plansje hos Lindman, 1901',
+  lotusLindman: 'Tiriltunge: omtolket fra malt plansje hos Lindman, 1917',
+  trifoliumPratenseLindman: 'Rødkløver: omtolket fra malt plansje hos Lindman, 1917',
+  rubusIdaeusLindman: 'Bringebær: omtolket fra malt plansje hos Lindman, 1917',
+  rubusSaxatilisLindman: 'Teiebær: omtolket fra malt plansje hos Lindman, 1917',
+  lythrumLindman: 'Kattehale: omtolket fra malt plansje hos Lindman, 1917',
+  convallariaLindman: 'Liljekonvall: omtolket fra malt plansje hos Lindman, 1917',
+  nartheciumLindman: 'Rome: omtolket fra malt plansje hos Lindman, 1917',
+  cypripediumLindman: 'Marisko: omtolket fra malt plansje hos Lindman, 1917',
 };
 const GREEN = '#2f5d34';
 // Kobberstikkene fra Flora Danica har også omrisset av formen (laget av tools/clean_plate.py)
@@ -68,7 +90,7 @@ export const meta = {
   ],
   closeGaps: (p) => (p.wildJoin === 'near' ? p.wildJoinMm ?? 0.6 : 0),
   params: [
-    { key: 'species', label: 'Plante', type: 'select', options: WILD_PLANT_KINDS, labels: withLatin('wildPlants', LABELS), default: 'nigrumFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk: Leonhart Fuchs (1542), Flora Danica (1761–1771) og W. H. Fitch (1880). Ingenting er regnet ut eller pyntet på. Kobberstikkene har svært mange fine streker og trenger en tynn penn. Lenke til hver original står under «Om algoritmen».' },
+    { key: 'species', label: 'Plante', type: 'select', options: WILD_PLANT_KINDS, labels: withLatin('wildPlants', LABELS), default: 'nigrumFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk: Leonhart Fuchs (1542), Flora Danica (1761–1771) og W. H. Fitch (1880). Kobberstikkene har svært mange fine streker og trenger en tynn penn. Plantene hos Lindman (1901 og 1917) er omtolket fra malte plansjer: de trykte linjene under fargen er fulgt og bundet sammen, så det blir få penneløft. Lenke til hver original står under «Om algoritmen».' },
     {
       key: 'wildLook', label: 'Streker', type: 'select', options: ['all', 'outline'], default: 'all', noRandom: true, showIf: hasOutline,
       labels: { all: 'Alle strekene fra kobberstikket', outline: 'Bare omriss: få linjer, rask å tegne' },
