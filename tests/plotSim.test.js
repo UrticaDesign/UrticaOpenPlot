@@ -1,7 +1,7 @@
 // Steg 8: simulering av plottet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTimeline, eventIndexAt, partialPolyline, penAt, densityGrid, formatClock, inkLook } from '../core/plotSim.js';
+import { buildTimeline, eventIndexAt, partialPolyline, slicePolyline, recentParts, ghostColor, penAt, densityGrid, formatClock, inkLook } from '../core/plotSim.js';
 import { computeStats } from '../core/optimizer.js';
 
 const layers = [
@@ -46,4 +46,21 @@ test('klokke og blekk', () => {
   assert.equal(formatClock(3725), '1:02:05');
   assert.ok(inkLook('brush').alpha < inkLook('gel').alpha);
   assert.ok(inkLook('ukjent').alpha > 0);
+});
+
+test('ferske streker klippes til det siste tidsrommet', () => {
+  assert.deepEqual(slicePolyline([[0, 0], [10, 0], [10, 10]], 0.25, 0.75), [[5, 0], [10, 0], [10, 5]]);
+  const tl = buildTimeline(layers, { drawSpeed: 10 });
+  const first = tl.events.find((e) => e.type === 'draw');
+  const mid = (first.t0 + first.t1) / 2;
+  const [part, ...rest] = recentParts(tl, mid, 0.2);
+  assert.equal(rest.length, 0);
+  assert.ok(Math.abs(part.pl[0][0] - 13) < 1e-9 && Math.abs(part.pl.at(-1)[0] - 15) < 1e-9);
+  assert.deepEqual(recentParts(tl, mid, 1e6).map((e) => e.type), ['travel', 'draw']);
+  assert.deepEqual(recentParts(tl, 0, 5), []);
+});
+
+test('det som ikke er tegnet, ligger nær papirfargen', () => {
+  assert.equal(ghostColor('#ffffff'), 'rgb(214,214,214)');
+  assert.equal(ghostColor('#000000', true), 'rgb(56,56,56)');
 });

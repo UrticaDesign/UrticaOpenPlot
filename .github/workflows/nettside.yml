@@ -28,12 +28,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/esbuild" --no-audit --no-fund esbuild@0.28.2
           export ESBUILD_MODULE="$RUNNER_TEMP/esbuild/node_modules/esbuild/lib/main.js"
-          rm -rf offline
           node tools/build-offline.mjs
           unzip -tq offline/UrticaOpenPlot-offline.zip
           sha256sum offline/*
       - name: Kontroller offline-filene
-        run: node --test tests/offline.test.js tests/security.test.js
+        run: OFFLINE_FILE=offline/UrticaOpenPlot.html node --test tests/offline.test.js
       - name: Se hvordan nettsiden legges ut
         id: innstilling
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

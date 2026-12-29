@@ -151,6 +151,42 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
     await roundTrip('Viskelær på bildet', () => stroke('erase'));
     await roundTrip('Forsterk med penselen', () => stroke('tone-up'));
     await roundTrip('Viskelær på linjene', () => stroke('erase-lines'));
+    await roundTrip('Flytt noder: slett en node', async () => {
+      await page.evaluate(() => document.querySelector('[data-tool=nodes]').click());
+      const at = await page.evaluate(() => {
+        const p = window.penplotter;
+        const r = document.getElementById('canvas-holder').getBoundingClientRect();
+        const near = p.result.layers.filter((l) => !l.screenOnly).flatMap((l) => l.polylines).filter((pl) => pl.length > 3).map((pl) => p.mmToScreen(...pl[1]))
+          .sort((a, b) => Math.hypot(a[0] - r.width / 2, a[1] - r.height / 2) - Math.hypot(b[0] - r.width / 2, b[1] - r.height / 2))[0];
+        return [near[0] + r.left, near[1] + r.top];
+      });
+      await page.mouse.click(...at);
+      await press('btn-node-delete');
+    });
+    await open('schotter');
+    // Velger det som ligger midt i tegningen (core/stageEdits.js)
+    const pick = async (scope) => {
+      await page.evaluate(() => document.querySelector('#stage-tools [data-tool="view"]').click());
+      const at = await page.evaluate(() => {
+        const r = document.getElementById('canvas-holder').getBoundingClientRect(), b = window.penplotter.result.paper.boundsMm;
+        const pts = window.penplotter.result.layers.flatMap((l) => l.polylines).flat();
+        const mid = [b.x + b.w / 2, b.y + b.h / 2];
+        const p = pts.sort((q, w) => Math.hypot(q[0] - mid[0], q[1] - mid[1]) - Math.hypot(w[0] - mid[0], w[1] - mid[1]))[0];
+        const [x, y] = window.penplotter.mmToScreen(...p);
+        return [x + r.left, y + r.top];
+      });
+      await page.mouse.click(...at);
+      if (scope) await page.evaluate((s) => document.querySelector(`#sel-scope [data-scope="${s}"]`).click(), scope);
+      await settled();
+    };
+    const removeAt = async (scope) => { await pick(scope); await press('btn-sel-remove'); };
+    await roundTrip('Ta bort en strek', () => removeAt('line'));
+    await roundTrip('Ta bort et lag', () => removeAt());
+    await page.evaluate(() => { const s = document.querySelector('[data-key="fillShow"] select'); s.value = 'both'; s.dispatchEvent(new Event('change')); });
+    await settled();
+    await pick('area'); // når felt kan velges, tegnes strekene i en annen rekkefølge, så det gjøres først
+    await roundTrip('Ta bort fyllet i ett felt', () => press('btn-sel-remove'));
+    await open('halftone');
     await t.test('Viskede linjer følger motivet, og papiret angres med ett trykk', async () => {
       await stroke('erase-lines');
       await settled();

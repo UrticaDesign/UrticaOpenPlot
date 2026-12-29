@@ -81,6 +81,7 @@ export const BASIC_FIELDS = {
   latticework: F('source lattice look sizeMm glassColors detail latticeVariation fantasy fantasyForm fiction photoPct sensitivity'),
   birds: F('species birdGround tracePreset traceJoin traceDetail traceDark birdSizePct'),
   oldPlates: F('motif tracePreset traceJoin traceDetail traceDark plateSizePct'),
+  seaLife: F('species tracePreset traceJoin traceDetail traceDark seaSizePct seaTurnDeg'),
   seaUrchins: F('source species spines detail count shade seaVariation fantasy fantasyForm fiction photoPct sensitivity'),
   wings: F('species part detail count cellPct wingVariation fantasy wingFill'),
   coats: F('species look detail sizeMm coatVariation fantasy hairMm coatFill'),

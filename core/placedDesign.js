@@ -60,6 +60,7 @@ export function fieldGlobals(globals, w, h) {
     paperFormat: 'custom', orientation: w > h ? 'landscape' : 'portrait', paperCustomWidthMm: w, paperCustomHeightMm: h,
     marginTopMm: 0, marginRightMm: 0, marginBottomMm: 0, marginLeftMm: 0,
     exhibitLayout: 'none', propRule: 'none', multiUpCols: 1, multiUpRows: 1, multiUpLayout: 'grid', multiUpCount: 1, showFrame: false,
+    areaFills: undefined, // punktene hører til det gamle arket
     ...PLAIN_GLOBALS,
   };
 }

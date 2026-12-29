@@ -93,7 +93,8 @@ Tryck på [[Velg hva du vil tegne]] och välj ett område: [[Spiraler, kurver og
 | Bläckplumpar, stänk, dropp och vikta plumpar | [[gen:inkBlot]] |
 | Fjädrar från fåglar och befjädrade dinosaurier | [[gen:feathers]] |
 | Skelett, skallar och fossil | [[gen:skeletons]] |
-| Sjöborrar, sanddollar och sjöstjärnor | [[gen:seaUrchins]] |
+| Sjöborrar, sanddollar och sjöliljor | [[gen:seaUrchins]] |
+| Sjöstjärnor, ormstjärnor, sjöpennor och alger efter gamla träsnitt | [[gen:seaLife]] |
 | Fåglar kalkerade från gamla trägravyrer | [[gen:birds]] |
 | Gamla naturplanscher kalkerade från originalet | [[gen:oldPlates]] |
 | Vingar från trollsländor och fjärilar | [[gen:wings]] |
@@ -188,7 +189,8 @@ Varje lager får ett eget lagernummer i filen och kan plottas med en egen penna.
 - **[[gen:inkBlot]]:** Välj [[Slags klatt]], till exempel droppe, rinnande bläck eller vikt papper. [[Fyll i klatten]] kan följa bläckets djup, med flest streck där det är mörkt. [[Ringer rundt klatten]] och [[Mønster i bakgrunnen]] gör resten av bilden, även runt en helt vit plump. Under [[Klatten kommer fra]] läses en egen form från Krita, Procreate, papper eller foto, och [[Grense mellom blekk og papir]] bestämmer hur mycket som tas med. [[Bruk klatten som form for et annet mønster]] gör plumpen till ram för vad som helst annat.
 - **[[gen:feathers]]:** Välj [[Art]], från nötskrika och kattuggla till påfågel och Microraptor. [[Tegnemåte]] väljer mellan en naturtrogen fjäder, med fanet i små tofsar och mjukt dun, och en enkel med hel kontur. [[Plassering]] lägger flera fjädrar på rad, i solfjäder, i krans eller utspridda. [[Slitasje og glipper i fanen (%)]] gör fjädern mer använd. Under [[Slags fantasi]] kan ändarna rulla sig till spiraler, eller fanet få påfågelögon.
 - **[[gen:skeletons]]:** Välj [[Art]], och hela skelettet eller en del under [[Vis]]. Alla arter är spårade streck för streck från gamla planscher: åtta dinosaurier, urfågeln Archaeopteryx, en fisködla, klippduva, katt, glasögonorm, huggorm, Draco volans, groda och tre fiskar. [[Detaljnivå]] bestämmer om bara kanterna är med, eller även skuggstrecken och de kortaste strecken. [[Ytterkanten av skjelettet]] kan ritas som en sammanhängande linje. Välj olika arter på samma ark för ett ark med skallar. Skuggan är strecken från planschen, men under [[Skyggen på knoklene]] kan den också följa ljuset, som flyttas med ”☀ Ljus” på ritningen. Under [[🛠 Alle innstillinger]] kan skelettet läggas i en stenplatta, som ett fynd. [[Avtrykk av fjærene]] visar Archaeopteryx som i det kända fossilet från Berlin, med utbredda vingar och fjädrar längs stjärten. Ritningar som sparats med de äldre, uppbyggda skeletten öppnas som förut.
-- **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar, sjöstjärnor, ormstjärnor och sjöliljor, både nu levande och fossila. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Från början är skalet utan taggar. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
+- **[[gen:seaUrchins]]:** Välj [[Art]]. Listan har sjöborrar, sjömöss, sanddollar och fossila sjöliljor. Sjöstjärnorna och ormstjärnorna har flyttats till [[gen:seaLife]], där de är kalkerade från riktiga teckningar. [[Pigger på skallet]] visar djuret med taggar eller som ett tomt skal. Från början är skalet utan taggar. Med [[Skyggelegging]] kan du flytta ljuset. Under [[🛠 Alle innstillinger]] kan du välja hur [[Skallet sees]], och lägga fossil i en stenplatta. Med [[Slags fantasi]] får djuren andra antal strålar, kvistar eller spiraler.
+- **[[gen:seaLife]]:** Varje motiv är kalkerat streck för streck från ett gammalt träsnitt. Tagghudingarna är från Edward Forbes (1841). Algerna och de andra djuren är från William Henry Harvey (1849). Ingenting är uträknat. Välj [[Dyr eller alge]]: sjöstjärnor, ormstjärnor, medusahuvud, ung fjäderstjärna, sjöborre, sjögurka, sjöpenna, kalkrörsmask och sex alger. Namnen är de som gäller i dag, på alla språk. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] och [[Mørke partier (som originalen ← → lysere)]] är trogna mot originalet längst till vänster. Alla streck kräver en tunn penna och gott om tid. Med [[Størrelse (% av arket)]] och [[Drei tegningen (°)]] placerar du teckningen. Länk till varje original står under [[Om algoritmen]].
 - **[[gen:birds]]:** Fåglar från trägravyrerna i William Yarrells fågelbok från 1800-talet, kalkerade streck för streck från skanningen av originalet. Välj [[Art]], till exempel vigg, berguv eller tofsvipa. Stäng av [[Omgivelsene i bildet]] för att rita fågeln ensam. Tryck på [[🖼 Vis bildet]] ovanför arket för att se originalet bakom teckningen. [[Sammenheng (som originalen ← → mest sammenhengende)]], [[Detaljer (alle strekene ← → bare de store linjene)]] och [[Mørke partier (som originalen ← → lysere)]] är trogna mot originalet längst till vänster. Teckningarna är gjorda för en tunn penna, ungefär 0,3 mm på A4. Med en bredare penna dras [[Mørke partier (som originalen ← → lysere)]] åt höger. Källa och länk till sidan i boken står under [[Om algoritmen]].
 - **[[gen:oldPlates]]:** Teckningar från gamla naturhistoriska planscher som är fria från upphovsrätt: fiskar från Bloch, tolv fiskar från Cornwall hos John Ray och ett fågelskelett från Eyton. Strecken är kalkerade från skanningen av originalet, streck för streck, och ingenting är omritat. Välj [[Motiv fra plansjen]]. Motivet har dagens namn och dagens latinska namn. Namnet som står på planschen finns i källförteckningen. Tryck på [[🖼 Vis bildet]] ovanför arket för att se originalet bakom teckningen. Tre reglage bestämmer hur nära originalet teckningen håller sig, och längst till vänster är alla tre trogna mot det. [[Sammenheng (som originalen ← → mest sammenhengende)]] sluter små hål, fäster lösa ändar och jämnar strecken. [[Detaljer (alle strekene ← → bare de store linjene)]] tar bort de minsta strecken först. [[Mørke partier (som originalen ← → lysere)]] tunnar ut där strecken ligger tätast. [[Ferdig valg]] ställer in alla tre på en gång. Förbindelserna över hål ligger i ett eget lager, så de kan ritas med egen penna eller tas bort. Vill du ha en friare prägel väljer du en hand under [[Håndtegnet uttrykk]]. Källa och länk till hela planschen står under [[Om algoritmen]].
 - **[[gen:wings]]:** Välj [[Art]], och under [[Vis]] om du vill ha hela djuret eller bara en vinge. De stora ribborna är fasta för arten, medan de små cellerna blir nya för varje [[Variant av vingene]], som de är i naturen. [[Størrelse på cellene i vingenettet (%) (fin ← → grov)]] gör nätet finare eller grövre. Med arten Dione ritas vingribborna streck för streck efter en teckning från 1898.
@@ -341,6 +343,16 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 [[✂ Fjern bakgrunn]] hittar motivet själv och suddar bort allt runt det, även ram och text. Det fungerar bäst när bakgrunden är lugn och jämn, som papper, en vägg eller en duk. Tryck en gång till för att få tillbaka bakgrunden, eller rätta resultatet med [[Viskelær]] och [[Gjenopprett]]. Har något ljust i motivet försvunnit drar du [[Behold lyse partier]] åt höger. Är för mycket av bakgrunden kvar drar du åt vänster. Bilden stannar på enheten.
 
 Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
+
+### Flytta noder {#noder}
+
+Möts linjerna inte som de ska, tryck på [[✥ Flytt noder]] under teckningen och zooma in. Det fungerar i alla algoritmer.
+
+- **För hand:** Dra en nod dit den ska. Den fäster vid noder och linjer i närheten när [[🧲 Fest]] är på. Med [[🔗 Flytt sammen]] följer alla linjer som möts där med. Tryck på en nod eller linje för att använda [[＋ Ny node]], [[✕ Slett node]] och [[✂ Del linjen]].
+- **Halvautomatiskt:** [[✨ Finn feil]] sätter en ring runt ändar som inte når fram, spridda korsningar, krokar och stumpar. Tryck på en ring för att rätta den.
+- **Automatiskt:** [[Rett alle]] rättar alla ringar på en gång. [[Rekkevidde]] anger hur nära något måste ligga för att höra ihop.
+
+Ändringarna följer med i sparade uppsättningar. Bestäm storlek och placering först: finns noden inte längre när du ändrar en inställning, väntar ändringen tills linjen finns där igen. I knutar och vävar är öppningarna gjorda med avsikt, så där bör du inte rätta alla.
 
 ### Lyft fram eller dämpa ett område {#tone}
 
@@ -771,6 +783,18 @@ Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp unde
 
 [[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
 
+### Ta bort och ändra det du ser {#endrealt}
+
+Tryck på något i ritningen för att välja det. Raden under ritningen visar vad som är valt:
+
+- [[Laget]] är allt som ritas med samma penna. Byt färg med färgrutan, tryck på [[▨ Endre fyllet]] eller [[⚙ Innstillinger]], eller tryck på [[🗑 Ta bort]].
+- [[Feltet]] är bara ytan du tryckte i. Där kan fyllningen tas bort eller få ett annat mönster, ett annat avstånd eller en annan vinkel.
+- [[Streken]] är bara strecket du tryckte på.
+
+[[☰ Alt på tegningen]] visar allt i en lista, även det som är svårt att träffa: ram, signatur, märken, text på kartor, pappersfärg och hjälplinjer. Varje sak har [[✎ Endre]] och [[🗑 Ta bort]]. Det du har tagit bort står längst ner med [[↺ Hent tilbake]]. [[↶ Angre]] fungerar också.
+
+Enstaka fält kan inte väljas när ritningen upprepas på arket som kopior eller plattor. En låst karta måste låsas upp innan delar av den kan tas bort.
+
 ## Ram, märken, signatur och kopior {#ramme}
 
 - **Ram:** Slå på [[Vis ramme]] under [[Ramme & merker]] och välj [[Rammestil]]. Ramen kan ligga runt motivet eller längs arkets kant.
@@ -844,7 +868,7 @@ På vissa ställen måste pennan gå tillbaka över ett streck den har ritat. Un
 
 {{shot:sim}}
 
-Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit när den är lyft. Under [[Simulering av plottet]] väljer du fart, lager och vy:
+Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit när den är lyft. Det som pennan nyss har ritat lyser orange. Det som återstår är nedtonat, och noderna är dolda tills du trycker på [[⏹ Ferdig]]. Raden under teckningen har [[⏸ Pause]], [[⏮ Til start]], fart och ett reglage för att spola framåt och bakåt. Under [[Simulering av plottet]] väljer du fart, lager och vy:
 
 - **Luftrörelser** visar var pennan flyttar sig utan att rita.
 - **Bläck på papper** visar ungefär hur pennan kommer att se ut.

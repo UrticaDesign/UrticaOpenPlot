@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
-import { followFrames, followMarks, pointsOf } from '../core/followDesign.js';
+import { followAreas, followFrames, followLineEdits, followMarks, pointsOf } from '../core/followDesign.js';
+import { applyDrawingEdits, makeEdit } from '../core/lineEdits.js';
 import { makeMapView } from '../core/geoProjection.js';
 import { makePreset } from '../core/presetManager.js';
 
@@ -28,6 +29,22 @@ test('et punkt på motivet følger med til nytt format, snudd ark og nye marger'
     assert.ok(followFrames(a.fit.frames, b.fit.frames), name);
     followsLines(a, b, 0.6, name);
   }
+});
+
+test('flyttede noder følger med til nytt ark, og fram og tilbake gir samme endring', () => {
+  const stack = [entry('spirograph')];
+  const [a, b] = [run(stack), run(stack, { paperFormat: 'A5', orientation: 'landscape' })];
+  const { layerIndex, polylines: [pl] } = a.layers[0];
+  const edits = [makeEdit('move', layerIndex, [], { p: pl[40], q: [pl[40][0] + 90, pl[40][1] - 4], by: pl[41] }), makeEdit('tidy', layerIndex, [], { p: pl[9], r: 0.6, R: 0.6 }), makeEdit('tidy', -1, [], { r: 0.6 })];
+  const there = followLineEdits(edits, followFrames(a.fit.frames, b.fit.frames));
+  assert.equal(applyDrawingEdits(b.layers, [], there.slice(0, 1), b.redraw).waiting.length, 0);
+  assert.ok(there[1].R < 0.6);
+  assert.deepEqual(there[2], edits[2]);
+  // Dit noden er flyttet, kan ligge utenfor motivet, men følger motivet noden kom fra
+  const scale = there[1].R / 0.6;
+  close([there[0].q[0] - there[0].p[0], there[0].q[1] - there[0].p[1]], [90 * scale, -4 * scale], 0.2, 'like langt i forhold til motivet');
+  const back = followLineEdits(there, followFrames(b.fit.frames, a.fit.frames));
+  for (const k of ['p', 'q', 'by']) close(back[0][k], edits[0][k], 0.02, k);
 });
 
 test('et punkt følger med når designet flyttes, skaleres og dreies', () => {
@@ -77,6 +94,32 @@ test('et stort design som går utenfor margene, følges også', () => {
   const at = (x) => run([entry('schotter', { designScalePct: 150, designOffsetXPct: x })]);
   const a = at(0);
   close(move(a, at(10), [100, 140]), [100 + a.fit.bounds.w / 10, 140], 0.1, 'forstørret');
+});
+
+test('et felt med eget fyll finnes igjen på det nye arket', () => {
+  // Ett rutemønster: hver rute er et felt. Den som er uten fyll, er like langt fra midten etterpå
+  const g = { ...RAW, fillShow: 'both', fillSource: 'closed', fillPattern: 'parallel', pickAreas: true };
+  const stack = [entry('schotter')];
+  const a = run(stack, g);
+  const mid = (r) => { const p = r.rings[0].slice(1); return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]; };
+  const n = Math.floor(a.fillAreas.length / 3);
+  const [x, y] = mid(a.fillAreas[n]);
+  const off = { key: 'all', x, y, off: true };
+  const nth = (r) => r.fillAreas.findIndex((q) => !q.on);
+  assert.equal(nth(run(stack, { ...g, areaFills: [off] })), n);
+  for (const more of [{ paperFormat: 'A5' }, { orientation: 'landscape' }]) {
+    const b = run(stack, { ...g, ...more });
+    const moved = followAreas([off], followFrames(a.fit.frames, b.fit.frames));
+    assert.equal(moved[0].off, true);
+    if (b.fillAreas.length === a.fillAreas.length) assert.equal(nth(run(stack, { ...g, ...more, areaFills: moved })), n, JSON.stringify(more));
+    else assert.equal(run(stack, { ...g, ...more, areaFills: moved }).fillAreas.filter((q) => !q.on).length, 1, JSON.stringify(more));
+  }
+});
+
+test('en strek som er tatt bort, får litt større treffsone når den flyttes, og ikke ellers', () => {
+  const box = (w) => [{ key: 'area', place: pointsOf({ x: 0, y: 0, w, h: 100 }), box: pointsOf({ x: 0, y: 0, w, h: 100 }), base: true, exact: true }];
+  const follow = followFrames(box(100), box(50));
+  assert.deepEqual(followMarks([[80, 50, 0.03, 1, 2]], follow), [[40, 50, 0.2, 1, 2]]);
 });
 
 test('hver kopi følger sin egen plass', () => {

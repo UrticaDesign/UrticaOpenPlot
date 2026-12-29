@@ -81,10 +81,10 @@ Bildene og innstillingene dine blir på din egen maskin; de sendes ikke til noen
 
 ## Bruk uten nett (offline-versjon)
 
-Hele programmet finnes i én fil: [`offline/UrticaOpenPlot.html`](offline/UrticaOpenPlot.html)
-(omtrent 10 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
+Hele programmet finnes i én fil: [`UrticaOpenPlot.html`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot.html)
+(omtrent 51 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
 
-Med ikon på skrivebordet: last ned [`offline/UrticaOpenPlot-offline.zip`](offline/UrticaOpenPlot-offline.zip),
+Med ikon på skrivebordet: last ned [`UrticaOpenPlot-offline.zip`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot-offline.zip),
 pakk den ut og kjør installasjonsfilen for maskinen din (`installer-windows.bat`, `installer-mac.command`
 eller `sh installer-linux.sh`). Den kopierer bare programmet og ikonet til din egen brukermappe, lager
 et ikon på skrivebordet og i programmenyen, og krever ikke administrator. Se `LES-MEG.txt` i zip-filen.
@@ -169,7 +169,6 @@ i18n/          Oversettelser: keys.js (norsk), da.js, en.js, sv.js og de.js i sa
 assets/        Logo, demobilde, kartdata og veiledningen som PDF
 docs/guide/    Kildeteksten til veiledningen, én fil per språk, med skjermbilder og eksempelbilder
 vendor/        Små tredjepartsfiler (QR-kode, MIT)
-offline/       Den ferdige offline-filen
 tools/         build-offline.mjs lager offline-filen, build-guide.mjs lager veiledningen
 tests/         Enhetstester (node --test)
 ```
@@ -194,6 +193,8 @@ mangler på ett av språkene. Legg kilden til i `generators/credits.js`.
 ```bash
 npm test          # eller: node --test tests/*.test.js
 ```
+
+Testene av offline-filen bygger den selv og trenger esbuild (`ESBUILD_MODULE`, se under). Uten esbuild hoppes de over.
 
 ### Veiledningen
 
@@ -220,9 +221,12 @@ node tools/build-wiki.mjs ../wiki
 
 ### Bygge offline-filen
 
+Offline-filene lagres ikke i lageret. Jobben `.github/workflows/nettside.yml` bygger dem og legger dem ut sammen med
+nettsiden hver gang `main` endres. For å bygge dem på egen maskin (mappen `offline/` tas ikke med i Git):
+
 ```bash
 npm install --no-save esbuild
-ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs
+ESBUILD_MODULE=$PWD/node_modules/esbuild/lib/main.js node tools/build-offline.mjs
 ```
 
 Filen bygges slank: programkoden ligger der én gang, pakket uten tap, og pakkes ut når filen åpnes.
@@ -230,7 +234,7 @@ Den gamle, fulle byggemåten er beholdt. Legg til `--full` for å gå tilbake ti
 skrive til en annen mappe enn `offline/`:
 
 ```bash
-ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs --full
+ESBUILD_MODULE=$PWD/node_modules/esbuild/lib/main.js node tools/build-offline.mjs --full
 ```
 
 ## English summary
@@ -242,10 +246,10 @@ paint, text and sound) and shared tools for shapes, fills, stroke effects, frame
 The interface is in Norwegian, Danish and English (🌐 menu at the top).
 
 - **Online:** <https://urticadesign.github.io/UrticaOpenPlot/>.
-- **Offline:** download [`offline/UrticaOpenPlot.html`](offline/UrticaOpenPlot.html) and open it
+- **Offline:** download [`UrticaOpenPlot.html`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot.html) and open it
   in a browser on Windows, macOS or Linux (on Linux: `xdg-open UrticaOpenPlot.html`; Snap/Flatpak
   browsers can only open files in your home folder). For a desktop icon, download
-  [`offline/UrticaOpenPlot-offline.zip`](offline/UrticaOpenPlot-offline.zip) and run the installer for your system.
+  [`UrticaOpenPlot-offline.zip`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot-offline.zip) and run the installer for your system.
 - **Run the code:** `python3 -m http.server 8000` in the repository, then open <http://localhost:8000>.
 - **Privacy:** everything runs in your browser; nothing is uploaded.
 - **Credits:** every artist, paper and data source is credited with links in the app and in
