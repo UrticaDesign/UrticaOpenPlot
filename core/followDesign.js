@@ -61,12 +61,20 @@ export function followFrames(before, after, raw = null) {
 
 const round = (v) => Math.round(v * 1000) / 1000;
 
-/** Viskemerkene [[x, y, r, hele streker?], …] flyttet dit motivet er nå. */
+/** Punktet i hvert felt med eget fyll, flyttet dit feltet er nå. */
+export const followAreas = (areas, follow) => areas.map((a) => {
+  const [x, y] = follow([a.x, a.y]).at;
+  return { ...a, x: round(x), y: round(y) };
+});
+
+/** Viskemerkene [[x, y, r, hele streker?, lag?], …] flyttet dit motivet er nå. */
 export function followMarks(marks, follow) {
   return marks.map(([x, y, r, ...rest]) => {
     const { at, scale } = follow([x, y]);
     // Et klikk som tar hele streker, trenger en treffsone også når motivet blir lite
-    const size = rest[0] ? Math.max(r * scale, Math.min(r, 0.75)) : r * scale;
+    let size = rest[0] ? Math.max(r * scale, Math.min(r, 0.75)) : r * scale;
+    // Én strek som er tatt bort: punktet lå midt på den, men den nye streken går sjelden helt nøyaktig samme vei
+    if (rest.length > 1 && (at[0] !== x || at[1] !== y)) size = Math.max(size, 0.2);
     return [round(at[0]), round(at[1]), round(Math.min(200, Math.max(0.05, size))), ...rest];
   });
 }

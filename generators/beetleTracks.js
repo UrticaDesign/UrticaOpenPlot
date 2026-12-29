@@ -15,7 +15,7 @@ import { relief } from '../core/relief.js';
 
 const LABELS = {
   spruce: 'Stor granbarkbille: to eller tre loddrette ganger',
-  star: 'Sekstannet barkbille: ganger som en stjerne',
+  star: 'Sekstannet granbarkbille: ganger som en stjerne',
   hook: 'Stor margborer: én gang med krok, som en spaserstokk',
   gull: 'Liten margborer: på tvers, som en måke i flukt',
   birch: 'Bjørkesplintborer: én gang med lufthull',

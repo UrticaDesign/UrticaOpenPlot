@@ -53,7 +53,7 @@ function diff(values, defaults, left = []) {
     const d = defaults ? defaults[k] : undefined;
     const json = JSON.stringify(v);
     if (json === JSON.stringify(d)) continue;
-    if (typeof v === 'string' ? v.length > MAX_TEXT : k !== 'layerFills' && v && typeof v === 'object' && json.length > MAX_TEXT * 4) {
+    if (typeof v === 'string' ? v.length > MAX_TEXT : k !== 'layerFills' && k !== 'areaFills' && v && typeof v === 'object' && json.length > MAX_TEXT * 4) {
       left.push(k);
       continue;
     }

@@ -268,6 +268,19 @@ export function applyDrawingEdits(layers, marks, edits, redraw = null) {
   const r = editSingles(layers, marks, edits, redraw);
   return { ...r, layers: routed(r.singles, redraw) };
 }
+/** Viskemerkene i den rekkefølgen de ble satt. Et merke med lagnummer tar bort én strek (core/stageEdits.js), så der må strekene ligge hver for seg. */
+function erase(layers, marks, redraw) {
+  if (!redraw || !marks.some((m) => m.length > 4)) return applyEraseMarks(layers, marks);
+  let out = layers;
+  for (let i = 0, j; i < marks.length; i = j) {
+    const one = marks[i].length > 4;
+    for (j = i + 1; j < marks.length && marks[j].length > 4 === one; j++);
+    const part = marks.slice(i, j);
+    if (one) out = out.map((l) => (part.some((m) => m[4] === l.layerIndex) ? singleLayer(l, redraw) : l));
+    out = applyEraseMarks(out, part);
+  }
+  return out;
+}
 function editSingles(layers, marks, edits, redraw) {
   const all = marks || [];
   const list = cleanLineEdits(edits);
@@ -276,7 +289,7 @@ function editSingles(layers, marks, edits, redraw) {
   for (const e of list) {
     const upTo = Math.min(all.length, e.n);
     if (upTo > done) {
-      out = applyEraseMarks(out, all.slice(done, upTo));
+      out = erase(out, all.slice(done, upTo), redraw);
       done = upTo;
     }
     // Først nå, for viskelæret tar hele linjer slik de så ut da det ble brukt
@@ -285,7 +298,7 @@ function editSingles(layers, marks, edits, redraw) {
     if (next) out = next;
     else waiting.push(e);
   }
-  if (all.length > done) out = applyEraseMarks(out, all.slice(done));
+  if (all.length > done) out = erase(out, all.slice(done), redraw);
   return { singles: out, waiting };
 }
 

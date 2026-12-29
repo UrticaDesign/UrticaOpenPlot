@@ -24,6 +24,7 @@ const FOLDERS = {
   leafPlates: (id) => import(`./leafPlates/${id}.js`),
   plantPlates: (id) => import(`./plantPlates/${id}.js`),
   plates: (id) => import(`./plates/${id}.js`),
+  seaPlates: (id) => import(`./seaPlates/${id}.js`),
   skeletonPlates: (id) => import(`./skeletonPlates/${id}.js`),
 };
 

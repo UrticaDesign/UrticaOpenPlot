@@ -5,16 +5,17 @@
 // generators/credits.js og vises under «Om algoritmen».
 
 import { JELLY_KINDS, jellyPlate } from '../core/jellyfish.js';
+import { withLatin } from '../core/latinNames.js';
 import { tracedParams, tracedStrokes } from '../core/tracedPlate.js';
 
 // Navnet som er gyldig i dag (GBIF, slått opp 27. og 28. des. 2026). Navnet i den gamle boka står bare i kildene.
 const LABELS = {
-  aurelia: 'Glassmanet eller vannmann (Aurelia aurita), fra siden',
-  aureliaUnder: 'Glassmanet eller vannmann (Aurelia aurita), sett nedenfra',
-  cyanea: 'Rød brennmanet (Cyanea capillata), klokka sett ovenfra',
-  rhizostoma: 'Lungemanet (Rhizostoma octopus)',
-  periphylla: 'Kronemanet (Periphylla periphylla)',
-  pleurobrachia: 'Sjøstikkelsbær eller kulekammanet (Pleurobrachia pileus), ungt dyr',
+  aurelia: 'Glassmanet eller vannmann, fra siden',
+  aureliaUnder: 'Glassmanet eller vannmann, sett nedenfra',
+  cyanea: 'Rød brennmanet, klokka sett ovenfra',
+  rhizostoma: 'Lungemanet',
+  periphylla: 'Kronemanet',
+  pleurobrachia: 'Sjøstikkelsbær eller kulekammanet, ungt dyr',
 };
 // Oppsett fra den første, beregnede utgaven av verktøyet hadde andre navn på artene
 const OLD_NAMES = { moon: 'aurelia', lion: 'cyanea', blue: 'cyanea', compass: 'aurelia', barrel: 'rhizostoma', crown: 'periphylla', gooseberry: 'pleurobrachia', mixed: 'aurelia' };
@@ -40,7 +41,7 @@ export const meta = {
     { name: 'Sjøstikkelsbær', params: { species: 'pleurobrachia' } },
   ],
   params: [
-    { key: 'species', label: 'Manet', type: 'select', options: JELLY_KINDS, labels: LABELS, default: 'aurelia', help: 'Hver manet er sporet strek for strek fra en gammel pennetegning i «Nordisches Plankton» (1903 og 1906). Ingenting er regnet ut eller pyntet på. Glassmanet heter også vannmann, og på dansk vandmand eller øregople. Lenke til hver original står under «Om algoritmen».' },
+    { key: 'species', label: 'Manet', type: 'select', options: JELLY_KINDS, labels: withLatin('jellyfish', LABELS), default: 'aurelia', help: 'Hver manet er sporet strek for strek fra en gammel pennetegning i «Nordisches Plankton» (1903 og 1906). Ingenting er regnet ut eller pyntet på. Glassmanet heter også vannmann, og på dansk vandmand eller øregople. Lenke til hver original står under «Om algoritmen».' },
     ...tracedParams(),
     { key: 'jellySizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
     { key: 'jellyTurnDeg', label: 'Drei maneten (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },
