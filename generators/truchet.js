@@ -43,7 +43,7 @@ export const meta = {
     { key: 'fillMode', label: 'Fyll', type: 'select', options: ['none', 'two-color', 'random'], labels: { none: 'Ingen fyll', 'two-color': 'Tofarge (følger mønsteret)', random: 'Tilfeldige felt' }, default: 'none' },
     { key: 'fillInvert', label: 'Bytt hvilken farge som fylles', type: 'checkbox', default: false, showIf: { fillMode: 'two-color' } },
     { key: 'fillShare', label: 'Andel felt som fylles', type: 'range', min: 0.05, max: 1, step: 0.01, default: 0.4, showIf: { fillMode: 'random' } },
-    { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'mixed'], labels: { ...FILL_LABELS, mixed: 'Blandet' }, default: 'parallel', showIf: { fillMode: '!none' } },
+    { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'mixed'], labels: { ...FILL_LABELS, mixed: 'Blandet' }, default: 'hand', showIf: { fillMode: '!none' } },
     { key: 'fillSpacingMm', label: 'Fyll: avstand (mm)', type: 'range', min: 0.3, max: 5, step: 0.05, default: 0.8, showIf: { fillMode: '!none' } },
     { key: 'fillVariation', label: 'Fyll: tetthet varierer over arket', type: 'select', options: ['none', 'noise', 'left-right', 'top-bottom', 'radial', 'random'], labels: { none: 'Lik overalt', noise: 'Støy (skyer)', 'left-right': 'Fra venstre mot høyre', 'top-bottom': 'Fra topp mot bunn', radial: 'Fra midten og ut', random: 'Tilfeldig per felt' }, default: 'none', showIf: { fillMode: '!none' } },
     { key: 'fillVariationAmount', label: 'Fyll: hvor mye tettheten varierer', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6, showIf: { fillMode: '!none', fillVariation: '!none' } },

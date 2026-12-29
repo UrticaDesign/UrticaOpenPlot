@@ -1,6 +1,7 @@
 // Lys og skygge (core/light.js, core/shade.js) og flater i rommet (core/surface3d.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { darkness, lightFrom } from '../core/light.js';
 import { createNoise } from '../core/noise.js';
 import { createRng } from '../core/prng.js';
@@ -53,9 +54,10 @@ test('mer styrke gir mer skygge, og kastet skygge faller på arket bak legemet',
 });
 
 test('alle naturmønstre med lys: av som standard, og skyggen følger lyset, holder seg på arket og får eget lag', () => {
-  const on = GENERATORS.filter((g) => g.meta.params.some((d) => d.key === 'lightHeightDeg'));
+  // Statuene er tegnet av lyset selv, med streker i egne lag. Lyset der prøves i art.test.js.
+  const on = GENERATORS.filter((g) => g.meta.id !== 'statues' && g.meta.params.some((d) => d.key === 'lightHeightDeg'));
   assert.ok(on.length >= 12, on.map((g) => g.meta.id).join());
-  const extra = { stone: { kind: 'pebbles' } };
+  const extra = { ferns: { species: 'ostrichFern' }, stone: { kind: 'pebbles' }, skeletons: { plateTone: 'light' } };
   for (const g of on) {
     // Skjelettene er nye og tegnes med skygge fra start. De andre må ligne på tegninger som er laget før.
     assert.equal(defaultParams(g).shade, g.meta.id === 'skeletons' ? 'form' : 'none');

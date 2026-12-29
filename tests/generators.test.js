@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { needsAudio } from '../core/audioSampler.js';
 import { GENERATORS, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
-for (const gen of GENERATORS.filter((g) => !(typeof g.meta.usesImage === 'function' ? g.meta.usesImage(defaultParams(g)) : g.meta.usesImage) && !g.meta.usesMap && !g.meta.usesAudio)) {
+for (const gen of GENERATORS.filter((g) => !(typeof g.meta.usesImage === 'function' ? g.meta.usesImage(defaultParams(g)) : g.meta.usesImage) && !g.meta.usesMap && !needsAudio(g.meta, defaultParams(g)))) {
   test(`${gen.meta.id}: deterministisk, innenfor marg, standardverdier gyldige`, () => {
     for (const def of gen.meta.params) {
       if (def.type === 'range') assert.ok(def.default >= def.min && def.default <= def.max, def.key);

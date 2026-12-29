@@ -4,7 +4,8 @@
 // så tonen kommer fra hvor tett linjene ligger.
 
 import { sampleGrid } from '../core/edgeTrace.js';
-import { gaussianBlur, sobel } from '../core/imageFilters.js';
+import { formField } from '../core/formField.js';
+import { gaussianBlur } from '../core/imageFilters.js';
 
 export const meta = {
   id: 'imageFlow',
@@ -36,8 +37,9 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, noise, rng
   const W = grid.cols;
   const H = grid.rows;
   const dark = grid.data;
-  const smooth = gaussianBlur(dark, W, H, Math.max(0.3, p.fieldBlurMm / cell));
-  const { gx, gy, mag } = sobel(smooth, W, H);
+  // Tonen glattes bare litt, så små mørke flekker blir med. Retningen samles over et større område
+  const smooth = gaussianBlur(dark, W, H, Math.max(0.3, Math.min(p.fieldBlurMm, 1 + p.fieldBlurMm * 0.1) * 0.35 / cell));
+  const field = p.direction === 'noise' ? null : formField(b, (x, y) => img.sampleDarkness(x, y), { smoothMm: p.fieldBlurMm });
   progress?.(0.1);
 
   const minS = Math.min(p.minSpacingMm, p.maxSpacingMm);
@@ -48,7 +50,8 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, noise, rng
     return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i;
   };
   const toneAt = (i) => Math.pow(Math.max(0, Math.min(1, smooth[i])), p.toneCurve);
-  const sepAt = (i) => maxS + (minS - maxS) * toneAt(i);
+  // Dobbelt så mørkt gir dobbelt så mange linjer
+  const sepAt = (i) => 1 / (1 / maxS + (1 / minS - 1 / maxS) * toneAt(i));
   const off = (p.angleOffsetDeg * Math.PI) / 180;
   const nScale = 1 / Math.max(1, p.noiseScaleMm);
   const nOff = rng.range(0, 1000);
@@ -57,13 +60,11 @@ export function generate({ boundsMm: b, params: p, imageSampler: img, noise, rng
     let vx = 0;
     let vy = 0;
     if (p.direction !== 'noise') {
-      const m = Math.hypot(gx[i], gy[i]) || 1e-9;
-      const w = Math.min(1, mag[i] * 6);
-      const ux = gx[i] / m;
-      const uy = gy[i] / m;
-      // Kontur = vinkelrett på gradienten
-      const ax = p.direction === 'contour' ? -uy : ux;
-      const ay = p.direction === 'contour' ? ux : uy;
+      const { angle, sure } = field.dir(x, y);
+      const a = p.direction === 'contour' ? angle : angle + Math.PI / 2;
+      const w = 0.3 + 0.7 * sure;
+      const ax = Math.cos(a);
+      const ay = Math.sin(a);
       vx = ax * w * (1 - p.noiseMix);
       vy = ay * w * (1 - p.noiseMix);
     }

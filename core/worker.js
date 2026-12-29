@@ -12,6 +12,7 @@
 
 import { getGenerator } from '../generators/index.js';
 import { runPipeline } from './pipeline.js';
+import { withTraced } from './tracedData.js';
 
 let image = null;
 let mapData = null;
@@ -22,7 +23,7 @@ let vectorData = null;
 let fontData = null;
 let designData = null;
 
-self.onmessage = (e) => {
+self.onmessage = async (e) => {
   const msg = e.data;
   if (msg.type === 'setImage') {
     image = msg.image;
@@ -39,15 +40,17 @@ self.onmessage = (e) => {
   if (msg.fontData !== undefined) fontData = msg.fontData;
   if (msg.designData !== undefined) designData = msg.designData;
   try {
-    const result = runPipeline({
-      generator: getGenerator(msg.generatorId),
+    const generator = getGenerator(msg.generatorId);
+    const stack = toStack(msg.stack);
+    const result = await withTraced(stack ?? [{ generator, params: msg.params }], msg.globals, () => runPipeline({
+      generator,
       params: msg.params,
-      stack: toStack(msg.stack),
+      stack,
       globals: msg.globals,
       inputs: { image, mapData, audioData, modelData, vectorData, fontData, designData, seismicData },
       getGenerator,
       onProgress: (value) => self.postMessage({ type: 'progress', jobId, value }),
-    });
+    }));
     self.postMessage({ type: 'result', jobId, result });
   } catch (err) {
     self.postMessage({ type: 'error', jobId, message: err?.stack || String(err) });
@@ -56,5 +59,5 @@ self.onmessage = (e) => {
 
 function toStack(stack) {
   if (!stack || !stack.length) return null;
-  return stack.map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, label: e.label, shapeArea: e.shapeArea, color: e.color, hand: e.hand }));
+  return stack.map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, label: e.label, shapeArea: e.shapeArea, color: e.color, hand: e.hand, haloMm: e.haloMm }));
 }

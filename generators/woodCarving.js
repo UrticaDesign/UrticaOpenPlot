@@ -1,6 +1,7 @@
 // generators/woodCarving.js
 // Treskjæring: karveskurd, akantus, ranker, dyr i slyng og flettede bånd. Tegnes snitt for snitt, eller leses fra et foto.
 
+import { CARVING_PLATES, plateLines } from '../core/carvingPlates.js';
 import { beastCarving, chipCarving, plaitCarving, scrollCarving } from '../core/carving.js';
 import { culturePhotoFields, readCulture } from '../core/culturePhoto.js';
 import { isLit, lightFields } from '../core/light.js';
@@ -14,11 +15,16 @@ import { relief } from '../core/relief.js';
 import { cutAway } from '../core/woodDetails.js';
 import { divide } from '../core/woodFiction.js';
 
-export const CARVINGS = ['chip', 'acanthus', 'vine', 'beast', 'plait'];
+export const CARVINGS = ['chip', ...Object.keys(CARVING_PLATES), 'acanthus', 'vine', 'beast', 'plait'];
 export const CARVING_FANTASIES = ['mirror', 'swirl', 'bend'];
-const LABELS = { chip: 'Karveskurd med rosetter og trekanter', acanthus: 'Akantus med bladranker', vine: 'Ranke med spiraler, som på stavkirkeportaler', beast: 'Dyr i slyng, i Urnes-stil', plait: 'Flettede bånd' };
+const LABELS = { salin607: 'Dyr i slyng fra Gotland, sporet etter Salin (1904)', salin567: 'Seks dyr flettet i hverandre, sporet etter Salin (1904)', meyer26a: 'Akantusranke, sporet etter Meyers ornamentbok (1888)', meyer26b: 'Akantusranke med rosett, sporet etter Meyers ornamentbok (1888)', chip: 'Karveskurd med rosetter og trekanter', acanthus: 'Akantus med bladranker', vine: 'Ranke med spiraler, som på stavkirkeportaler', beast: 'Dyr i slyng, i Urnes-stil', plait: 'Flettede bånd' };
 const FORMS = { mirror: 'Speilet som i et kaleidoskop', swirl: 'Mønsteret virvler', bend: 'Treet bølger' };
 const is = (...k) => (p) => isShaped(p) && k.includes(p.carving);
+const traced = (p) => p.carving in CARVING_PLATES;
+const built = (p) => isShaped(p) && !traced(p);
+
+// Bygde mønstre som er tatt ut av valgene fordi verktøyet har sporede. Gamle oppsett og lenker tegner dem fortsatt.
+const BUILT_OUT = ['acanthus', 'vine', 'beast'];
 
 export const meta = {
   id: 'woodCarving',
@@ -33,33 +39,33 @@ export const meta = {
   starts: [
     { name: 'Karveskurd på en fjøl', params: {} },
     { name: 'Rundt lokk med rosett', params: { shape: 'round' } },
-    { name: 'Akantusranke', params: { carving: 'acanthus' } },
-    { name: 'Dyr i slyng', params: { carving: 'beast' } },
-    { name: 'Relieff med lys fra siden', params: { carving: 'vine', shade: 'form' } },
-    { name: 'Fantasi: kaleidoskop', params: { carving: 'acanthus', fantasy: 100 } },
+    { name: 'Akantusranke, sporet', params: { carving: 'meyer26a' } },
+    { name: 'Dyr i slyng, sporet', params: { carving: 'salin607' } },
+    { name: 'Relieff med lys fra siden', params: { carving: 'meyer26b', shade: 'form' } },
+    { name: 'Fantasi: kaleidoskop', params: { carving: 'meyer26b', fantasy: 100 } },
     { name: 'Eget foto av en utskjæring', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Utskjæringen kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true, help: 'Ta bildet rett forfra, med mykt lys fra siden. En utskjæring av en kunstner som lever, eller som døde for under 70 år siden, kan være vernet av opphavsrett.' },
-    { key: 'carving', label: 'Slags skjæring', type: 'select', options: CARVINGS, labels: LABELS, default: 'chip', showIf: isShaped, help: 'Mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.' },
+    { key: 'carving', label: 'Slags skjæring', type: 'select', options: CARVINGS.filter((c) => !BUILT_OUT.includes(c)), legacy: BUILT_OUT, labels: LABELS, default: 'chip', showIf: isShaped, help: 'De to sporede akantusrankene følger en gammel ornamenttegning strek for strek. De andre mønstrene er tegnet for programmet i hver stil, og er ikke tegnet av etter en bestemt gjenstand.' },
     { key: 'shape', label: 'Form på treet', type: 'select', options: ['panel', 'long', 'round'], labels: { panel: 'Fjøl eller eske', long: 'Langt og smalt, som et mangletre', round: 'Rundt lokk' }, default: 'panel', showIf: is('chip') },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],
       labels: { 1: 'Nivå 1: bare omriss', 2: 'Nivå 2: også snittene', 3: 'Nivå 3: også flere snitt og furer', 4: 'Nivå 4: også årene i treet' }, default: '3', noRandom: true,
       help: 'Nivå 1 passer til tykk tusj. Nivå 4 passer til en tynn penn og et stort ark.',
     },
-    { key: 'sizeMm', label: 'Størrelse på mønsteret (mm)', type: 'range', min: 15, max: 160, step: 1, default: 48, showIf: isShaped },
-    { key: 'carvingVariation', label: 'Variant av skjæringen', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: isShaped },
+    { key: 'sizeMm', label: 'Størrelse på mønsteret (mm)', type: 'range', min: 15, max: 160, step: 1, default: 48, showIf: built },
+    { key: 'carvingVariation', label: 'Variant av skjæringen', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: built },
     { key: 'fantasy', label: 'Fra virkelighet til fantasi (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isShaped },
     { key: 'fantasyForm', label: 'Slags fantasi', type: 'select', options: CARVING_FANTASIES, labels: FORMS, default: 'mirror', showIf: (p) => isShaped(p) && p.fantasy > 0 },
 
     ...lightFields(),
 
     { type: 'heading', label: 'Form på skjæringen' },
-    { key: 'mirrored', label: 'Speil ranken om midten', type: 'checkbox', default: false, showIf: is('acanthus', 'vine') },
+    { key: 'mirrored', label: 'Speil ranken om midten', type: 'checkbox', default: false, showIf: is('acanthus', 'vine', ...Object.keys(CARVING_PLATES)) },
     { key: 'strands', label: 'Antall bånd i fletningen', type: 'range', min: 2, max: 7, step: 1, default: 3, showIf: is('plait') },
     { key: 'bandPct', label: 'Bredde på de tynne båndene (%)', type: 'range', min: 50, max: 220, step: 5, default: 100, showIf: is('beast') },
-    { key: 'naturalPct', label: 'Naturlig variasjon (%)', type: 'range', min: 0, max: 200, step: 5, default: 60, showIf: isShaped, help: 'Hånden er aldri helt lik fra snitt til snitt.' },
+    { key: 'naturalPct', label: 'Naturlig variasjon (%)', type: 'range', min: 0, max: 200, step: 5, default: 60, showIf: built, help: 'Hånden er aldri helt lik fra snitt til snitt.' },
     { key: 'wearPct', label: 'Slitasje (%)', type: 'range', min: 0, max: 90, step: 1, default: 0, showIf: isShaped },
     { key: 'frame', label: 'Kant rundt', type: 'checkbox', default: true, showIf: isShaped },
 
@@ -74,7 +80,7 @@ function make(p, b) {
   const noise = createNoise(seed);
   const level = Number(p.detail);
   const o = { size: p.sizeMm, level, rng, natural: p.naturalPct / 100, shape: p.shape, mirror: p.mirrored, strands: Math.round(p.strands), fine: p.bandPct / 100, leaf: p.carving };
-  const draw = { chip: chipCarving, acanthus: scrollCarving, vine: scrollCarving, beast: beastCarving, plait: plaitCarving }[p.carving];
+  const draw = traced(p) ? tracedCarving(CARVING_PLATES[p.carving]) : { chip: chipCarving, acanthus: scrollCarving, vine: scrollCarving, beast: beastCarving, plait: plaitCarving }[p.carving];
   const got = draw(b, o);
   if (!p.frame && p.carving !== 'chip') got.border = [];
   const f = p.fantasy / 100;
@@ -146,6 +152,17 @@ function make(p, b) {
   // Bladene i en utskjæring ligger over treet rundt, mens snittene i karveskurd er groper
   return { ...lists, grain, cells, solids: isLit(p) ? relief(cells.map((rings) => ({ rings })), { sign: got.sign }) : [] };
 }
+
+/** En sporet tegning som utskjæring: alle strekene er omriss, og nivå 1 og 2 tar bare med de lengste. */
+const tracedCarving = (plate) => (b, o) => {
+  const inner = { x: b.x + b.w * 0.05, y: b.y + b.h * 0.05, w: b.w * 0.9, h: b.h * 0.9 };
+  const shortest = [0.03, 0.012, 0, 0][o.level - 1];
+  const half = { ...inner, w: inner.w / 2 };
+  const main = o.mirror
+    ? [...plateLines(plate, half, { shortest }), ...plateLines(plate, { ...half, x: inner.x + inner.w / 2 }, { shortest, mirror: true })]
+    : plateLines(plate, inner, { shortest });
+  return { main, inner: [], border: [boxRing(b)], cells: [], sign: 1 };
+};
 
 const boxRing = (b) => [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h], [b.x, b.y]];
 const circle = ([x, y], r) => Array.from({ length: 181 }, (_, i) => [x + Math.cos(((i % 180) / 180) * Math.PI * 2) * r, y + Math.sin(((i % 180) / 180) * Math.PI * 2) * r]);

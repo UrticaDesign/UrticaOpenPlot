@@ -16,6 +16,7 @@
 
 import { applyEraseMarks } from './lineEraser.js';
 import { tidyLines } from './lineTidy.js';
+import { routeAgain, strokesOnce } from './optimizer.js';
 
 export const MAX_LINE_EDITS = 3000;
 const KINDS = new Set(['move', 'del', 'add', 'cut', 'tidy']);
@@ -127,7 +128,10 @@ function nodesAt(lines, p, by) {
     }
     // En lukket linje har første og siste node på samme sted: begge følger med
     const ring = best && closed(lines[best.i]) && (best.j === 0 || best.j === lines[best.i].length - 1);
-    hits = hits.filter((h) => h === best || (ring && h.i === best.i));
+    // Tegnes streken flere ganger, følger alle rundene med
+    const next = (h) => [lines[h.i][h.j - 1], lines[h.i][h.j + 1]];
+    const nb = next(best).filter(Boolean).sort((a, b) => dist(a, by) - dist(b, by))[0];
+    hits = hits.filter((h) => h === best || (ring && h.i === best.i) || next(h).some((q) => q && dist(q, nb) < 1e-6));
   }
   return hits;
 }
@@ -232,11 +236,39 @@ export function applyLineEdit(layers, e) {
   return out;
 }
 
+const strokes = new WeakMap(); // linjene i en rute -> strekene hver for seg
 /**
- * Viskemerkene og endringene på linjene, i den rekkefølgen de ble gjort.
- * Gir { layers, waiting }: waiting er endringene som ikke fant stedet sitt.
+ * Laget med hver strek én gang. En rute som går to ganger over alt (se penLiftMode 'even'), har verken ender eller
+ * streker for seg, så nodene endres i strekene og ruten lages på nytt. redraw: result.redraw, ellers er laget som det er.
  */
-export function applyDrawingEdits(layers, marks, edits) {
+export function singleLayer(layer, redraw) {
+  if (!redraw || !(layer.passes > 1) || layer.screenOnly) return layer;
+  if (!strokes.has(layer.polylines)) strokes.set(layer.polylines, strokesOnce(layer.polylines));
+  return { ...layer, polylines: strokes.get(layer.polylines), passes: 1, times: layer.passes };
+}
+function routed(layers, redraw) {
+  let pos = [0, 0];
+  return layers.map((l) => {
+    let out = l;
+    if (l.times) {
+      const { times, ...rest } = l;
+      out = { ...rest, passes: times, polylines: routeAgain(l.polylines, times, redraw, pos) };
+    }
+    pos = out.polylines.at(-1)?.at(-1) || pos;
+    return out;
+  });
+}
+
+/**
+ * Viskemerkene og endringene på linjene, i den rekkefølgen de ble gjort. redraw: result.redraw fra pipelinen.
+ * Gir { layers, singles, waiting }: singles er de samme lagene med hver strek én gang, og waiting er endringene som
+ * ikke fant stedet sitt.
+ */
+export function applyDrawingEdits(layers, marks, edits, redraw = null) {
+  const r = editSingles(layers, marks, edits, redraw);
+  return { ...r, layers: routed(r.singles, redraw) };
+}
+function editSingles(layers, marks, edits, redraw) {
   const all = marks || [];
   const list = cleanLineEdits(edits);
   let out = layers, done = 0;
@@ -247,12 +279,14 @@ export function applyDrawingEdits(layers, marks, edits) {
       out = applyEraseMarks(out, all.slice(done, upTo));
       done = upTo;
     }
+    // Først nå, for viskelæret tar hele linjer slik de så ut da det ble brukt
+    if (redraw) out = out.map((l) => (e.l === -1 || l.layerIndex === e.l || l.layerIndex === e.to ? singleLayer(l, redraw) : l));
     const next = applyLineEdit(out, e);
     if (next) out = next;
     else waiting.push(e);
   }
   if (all.length > done) out = applyEraseMarks(out, all.slice(done));
-  return { layers: out, waiting };
+  return { singles: out, waiting };
 }
 
 /** Stedene som kan ryddes: [{ l, p, kind }]. */
@@ -270,13 +304,14 @@ export const makeEdit = (k, layerIndex, marks, rest) => {
 export function createEditCache() {
   let c = null;
   const same = (a, b, n) => { for (let i = 0; i < n; i++) if (a[i] !== b[i]) return false; return true; };
-  return (layers, marks, edits) => {
+  return (layers, marks, edits, redraw = null) => {
     const M = marks || [], E = Array.isArray(edits) ? edits : [];
     let res;
     if (c && c.layers === layers && c.M.length === M.length && E.length >= c.E.length && same(c.M, M, M.length) && same(c.E, E, c.E.length) && E.slice(c.E.length).every((e) => e?.n === M.length)) {
-      const more = applyDrawingEdits(c.res.layers, null, E.slice(c.E.length));
-      res = { layers: more.layers, waiting: [...c.res.waiting, ...more.waiting] };
-    } else res = applyDrawingEdits(layers, M, E);
+      const more = E.length > c.E.length ? editSingles(c.res.singles, null, E.slice(c.E.length), redraw) : { singles: c.res.singles, waiting: [] };
+      const singles = more.singles;
+      res = { singles, layers: singles === c.res.singles ? c.res.layers : routed(singles, redraw), waiting: [...c.res.waiting, ...more.waiting] };
+    } else res = applyDrawingEdits(layers, M, E, redraw);
     c = { layers, M: M.slice(), E: E.slice(), res };
     return res;
   };

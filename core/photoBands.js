@@ -19,7 +19,7 @@ function resizeTo(lum, W, H, w, h) {
 }
 
 /** method: 'bands' (grensene) eller 'flow' (linjer langs båndene). flowMm: avstanden mellom dem. share: se photoPlace. */
-export function readBands(p, b, img, { share = null, kind, method, flowMm = 3, progress = () => {} }) {
+export function readBands(p, b, img, { share = null, kind, method, flowMm = 3, byPart = false, progress = () => {} }) {
   const { width: W, height: H } = img;
   const level = Number(p.detail);
   const place = photoPlace(img, b, share);
@@ -49,7 +49,26 @@ export function readBands(p, b, img, { share = null, kind, method, flowMm = 3, p
   const strong = usual.find((q) => (left -= q[1]) <= 0)?.[0] ?? 0;
   const least = strong * 0.62 * (1 - p.sensitivity);
   const real = (pl) => pl.length > 3 && jump(pl) >= least;
-  const edges = (t) => keep(divide(isolines(grid, t).filter(real), inner, 1).yes);
+  // byPart: en grense som går over i støy et stykke, beholdes der den er tydelig, i stedet for å falle helt bort
+  const clearParts = (pl) => {
+    if (real(pl) || pl.length < 40) return real(pl) ? [pl] : [];
+    const parts = [];
+    let run = [];
+    const flush = () => {
+      if (run.length > 1) parts.push(run);
+      run = [];
+    };
+    for (let i = 0; i < pl.length; i += 12) {
+      if (jump(pl.slice(Math.max(0, i - 8), i + 21)) >= least) run.push(...pl.slice(i, i + 12));
+      else flush();
+    }
+    flush();
+    // Begynner og slutter linjen midt i en tydelig del, hører endene sammen
+    const [first, last] = [parts[0], parts.at(-1)];
+    if (parts.length > 1 && Math.hypot(first[0][0] - last.at(-1)[0], first[0][1] - last.at(-1)[1]) < 2) parts[0] = [...parts.pop(), ...first];
+    return parts;
+  };
+  const edges = (t) => keep(divide(byPart ? isolines(grid, t).flatMap(clearParts) : isolines(grid, t).filter(real), inner, 1).yes);
   let main;
   let side = [];
   let fine = [];

@@ -2,6 +2,9 @@
 // Kort innstillingskode: bare det som er endret fra standard, pakket (deflate) og skrevet som
 // base64url. Brukes i PDF-en, i delingslenker og i QR-koder, og kan limes inn igjen i generatoren.
 
+import { OLD_GLOBAL_FILL, withOldFill } from './oldFill.js';
+import { oldStrokes } from './penTypes.js';
+
 const PREFIX = 'PPG1-';
 // Store tekstverdier (bilder, opplastede former, håndskrevne signaturer) tas ikke med i koden
 const MAX_TEXT = 400;
@@ -9,14 +12,51 @@ const MAX_TEXT = 400;
 const MAX_CODE_CHARS = 300_000;
 export const MAX_UNPACKED_BYTES = 2_000_000;
 
-function diff(values, defaults) {
+// Flere lag enn dette finnes ikke i en tegning. Hvert lag koster mye mer å gjøre klart enn det tar i koden
+const MAX_CODE_LAYERS = 60;
+
+/**
+ * En kode har bare det som er endret fra standard. Skjelettene fikk ny standard (plansjer) 27. desember 2026:
+ * nye koder sier alltid tegnemåten og detaljnivået, og koder uten dem er eldre og får den gamle standarden.
+ */
+// Standardverdier som er endret etter at lenker ble delt. En lenke lagrer bare det som avviker fra standard,
+// så en lenke fra før nevner ikke disse feltene og skal få den gamle verdien. Nye lenker nevner dem alltid.
+// Endres en standard senere, føres den gamle verdien opp her.
+export const OLD_DEFAULTS = {
+  rockArt: { figure: 'farmers', count: 19 },
+  seedHeads: { species: 'umbel' },
+  ferns: { species: 'maleFern' },
+  boids: { count: 140, trailSteps: 260 },
+  guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
+  rhythm: { repeatRows: 1, echo: 1 },
+};
+const oldDefaults = (id, p) => ({
+  ...(id === 'skeletons' ? { ...(!p?.look && { species: 'trex', look: 'built' }), ...(!p?.detail && { detail: '2' }) } : {}),
+  ...Object.fromEntries(Object.entries(OLD_DEFAULTS[id] ?? {}).filter(([k]) => p?.[k] === undefined)),
+});
+const always = (id, p) => ({
+  ...(id === 'skeletons' && p?.look ? { look: p.look, detail: p.detail ?? '2' } : {}),
+  ...Object.fromEntries(Object.keys(OLD_DEFAULTS[id] ?? {}).filter((k) => p?.[k] !== undefined).map((k) => [k, p[k]])),
+});
+
+// Lange linjer ble standard 28. desember 2026: nye koder sier alltid hvor mange ganger strekene tegnes (se oldStrokes)
+const alwaysGlobals = (g) => (g?.drawTimes ? { drawTimes: g.drawTimes } : {});
+
+/** Koder uten dette merket er fra før «Håndtegnet» ble standardfyllet, og får fyllet de hadde. */
+const HAND_FILL = 1;
+
+/** left får nøklene til det som er for stort for koden. */
+function diff(values, defaults, left = []) {
   const out = {};
   for (const [k, v] of Object.entries(values || {})) {
     if (v === undefined || typeof v === 'function') continue;
-    if (typeof v === 'string' && v.length > MAX_TEXT) continue;
     const d = defaults ? defaults[k] : undefined;
-    if (JSON.stringify(v) === JSON.stringify(d)) continue;
-    if (k !== 'layerFills' && v && typeof v === 'object' && JSON.stringify(v).length > MAX_TEXT * 4) continue;
+    const json = JSON.stringify(v);
+    if (json === JSON.stringify(d)) continue;
+    if (typeof v === 'string' ? v.length > MAX_TEXT : k !== 'layerFills' && v && typeof v === 'object' && json.length > MAX_TEXT * 4) {
+      left.push(k);
+      continue;
+    }
     out[k] = v;
   }
   return out;
@@ -24,15 +64,17 @@ function diff(values, defaults) {
 
 /**
  * Lager det korte oppsettet som kodes. getDefaults(generatorId) gir standardverdiene for en
- * generator, globalDefaults standardverdiene for de felles innstillingene.
+ * generator, globalDefaults standardverdiene for de felles innstillingene. left: en liste som får
+ * nøklene til innstillingene som er for store til å bli med.
  */
-export function compactPreset(preset, getDefaults, globalDefaults) {
-  const out = { g: preset.generatorId, p: diff(preset.params, getDefaults(preset.generatorId)), G: diff(preset.globals, globalDefaults) };
+export function compactPreset(preset, getDefaults, globalDefaults, left = []) {
+  const out = { f: HAND_FILL, g: preset.generatorId, p: { ...diff(preset.params, getDefaults(preset.generatorId), left), ...always(preset.generatorId, preset.params) }, G: { ...diff(preset.globals, globalDefaults, left), ...alwaysGlobals(preset.globals) } };
   if (preset.stack && preset.stack.length > 1) {
     out.s = preset.stack.map((e) => {
-      const o = { g: e.generatorId, p: diff(e.params, getDefaults(e.generatorId)) };
+      const o = { g: e.generatorId, p: { ...diff(e.params, getDefaults(e.generatorId), left), ...always(e.generatorId, e.params) } };
       if (e.enabled === false) o.off = 1;
       if (e.shapeArea && e.shapeArea !== 'global') o.a = e.shapeArea;
+      if (e.haloMm) o.l = e.haloMm;
       if (e.color) o.c = e.color;
       if (e.hand && e.hand !== 'global') o.h = e.hand;
       return o;
@@ -43,14 +85,15 @@ export function compactPreset(preset, getDefaults, globalDefaults) {
 
 /** Tilbake til et vanlig oppsett (samme form som presetManager.makePreset). */
 export function expandPreset(c, getDefaults, globalDefaults) {
+  const filled = (id, p) => (c.f ? p : withOldFill(id, p));
   const preset = {
-    app: 'penplotter-generator',
+    app: 'UrticaOpenPlot',
     generatorId: c.g,
-    params: { ...getDefaults(c.g), ...(c.p || {}) },
-    globals: { ...globalDefaults, ...(c.G || {}) },
+    params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...filled(c.g, c.p || {}) },
+    globals: { ...globalDefaults, ...(c.f ? {} : OLD_GLOBAL_FILL), ...oldStrokes({ ...(c.G || {}) }) },
   };
   if (Array.isArray(c.s) && c.s.length > 1) {
-    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...(e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h }));
+    preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...oldDefaults(e.g, e.p), ...filled(e.g, e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h, haloMm: e.l || undefined }));
   }
   return preset;
 }
@@ -123,6 +166,7 @@ export async function decodeCode(text) {
   }
   const obj = JSON.parse(new TextDecoder().decode(bytes));
   if (!obj || typeof obj.g !== 'string') throw new Error('Koden mangler algoritme.');
+  if (Array.isArray(obj.s) && obj.s.length > MAX_CODE_LAYERS) throw new Error('Koden er for stor.');
   return obj;
 }
 

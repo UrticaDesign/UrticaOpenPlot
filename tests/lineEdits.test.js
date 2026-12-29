@@ -1,7 +1,9 @@
 // Flytte, slette, dele og rydde i noder i designvinduet (Urtica 27. des.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyDrawingEdits, applyLineEdit, cleanLineEdits, createEditCache, findSpots, makeEdit, neighbour, pickLine, pickNode, MAX_LINE_EDITS } from '../core/lineEdits.js';
+import { applyDrawingEdits, applyLineEdit, cleanLineEdits, createEditCache, findSpots, makeEdit, neighbour, pickLine, pickNode, singleLayer, MAX_LINE_EDITS } from '../core/lineEdits.js';
+import { polylineLength } from '../core/optimizer.js';
+import { evenRouter } from '../core/oneLine.js';
 import { tidyLines } from '../core/lineTidy.js';
 
 const layer = (polylines, layerIndex = 0, more = {}) => ({ layerIndex, polylines, ...more });
@@ -145,4 +147,57 @@ test('en endring til gir det samme som å regne alt på nytt', () => {
   const mark = [[15, 0.2, 1, 0]];
   assert.deepEqual(cache(ls, mark, list), applyDrawingEdits(ls, mark, list));
   assert.deepEqual(cache(ls, [], list.slice(0, 1)), applyDrawingEdits(ls, [], list.slice(0, 1)));
+});
+
+// Pennen kan gå flere ganger over alt (penLiftMode 'even'). Da endres strekene, og ruten lages på nytt
+const drawing = [[[0, 0], [10, 0], [20, 0]], [[10, 0], [10, 10]], [[20.3, 8], [20.3, 0.3]]];
+const route = (times) => [layer(evenRouter(drawing, { toleranceMm: 0.1 })(times), 0, { passes: times })];
+const redraw = { joinToleranceMm: 0.1, enablePathSorting: true };
+const length = (ls) => ls[0].polylines.reduce((s, pl) => s + polylineLength(pl), 0);
+
+test('streker som tegnes flere ganger: noden flyttes i alle rundene, og antallet er det samme', () => {
+  for (const times of [2, 3, 4]) {
+    const ls = route(times);
+    const move = makeEdit('move', 0, [], { p: [10, 10], q: [10, 14] });
+    const res = applyDrawingEdits(ls, [], [move], redraw);
+    assert.equal(res.waiting.length, 0);
+    assert.ok(Math.abs(length(res.layers) - length(ls) - 4 * times) < 1e-6, `${times} ganger`);
+    assert.ok(Math.abs(length(res.singles) * times - length(res.layers)) < 1e-6);
+    assert.equal(res.layers[0].passes, times);
+    assert.ok(!res.layers[0].times, 'laget som tegnes, ser ut som før');
+    assert.ok(!res.layers[0].polylines.flat().some((p) => p[1] === 10));
+  }
+});
+
+test('streker som tegnes flere ganger: feil finnes og rettes som når de tegnes én gang', () => {
+  const ls = route(2);
+  const singles = ls.map((l) => singleLayer(l, redraw));
+  assert.equal(findSpots(ls, 0.6).length, 0, 'en rute fram og tilbake har ingen løse ender');
+  assert.equal(findSpots(singles, 0.6).length, 1);
+  const res = applyDrawingEdits(ls, [], [makeEdit('tidy', -1, [], { r: 0.6 })], redraw);
+  assert.equal(findSpots(res.singles, 0.6).length, 0);
+  assert.equal(res.layers[0].polylines.length, 1, 'nå henger alt sammen, og tegnes i ett strøk');
+});
+
+test('hele linjer som ble visket bort før den første endringen, kommer ikke tilbake', () => {
+  const ls = route(2);
+  const marks = [[10, 10, 0.75, 1]]; // tar hele ruten: strekene henger sammen
+  const left = applyDrawingEdits(ls, marks, [], redraw).layers[0].polylines;
+  const e = makeEdit('move', 0, marks, { p: [20.3, 8], q: [25, 8] });
+  const res = applyDrawingEdits(ls, marks, [e], redraw);
+  assert.equal(left.length, 1);
+  assert.equal(res.layers[0].polylines.length, 1);
+  assert.ok(res.layers[0].polylines.flat().every((p) => p[0] > 20), 'bare den siste streken er igjen');
+});
+
+test('uten ny rute (dypping og prøvestrek) følger alle rundene over en strek med', () => {
+  const ls = [layer([[[0, 0], [5, 5]], [[5, 5], [0, 0]], [[5, 5], [10, 0]], [[10, 0], [5, 5]]], 0, { passes: 2 })];
+  const res = lines(run(ls, makeEdit('move', 0, [], { p: [5, 5], q: [5, 7], by: [0, 0] })));
+  assert.deepEqual(res, [[[0, 0], [5, 7], [0, 0]], [[5, 5], [10, 0]], [[10, 0], [5, 5]]]);
+});
+
+test('hurtigminnet gir det samme som full utregning når strekene tegnes flere ganger', () => {
+  const ls = route(2), cache = createEditCache();
+  const list = [makeEdit('move', 0, [], { p: [10, 10], q: [10, 14] }), makeEdit('cut', 0, [], { p: [10, 0] }), makeEdit('del', 0, [], { p: [10, 14] })];
+  for (let n = 0; n <= 3; n++) assert.deepEqual(cache(ls, [], list.slice(0, n), redraw), applyDrawingEdits(ls, [], list.slice(0, n), redraw), `${n}`);
 });

@@ -10,9 +10,12 @@ import { runPipeline } from '../core/pipeline.js';
 import { createRng } from '../core/prng.js';
 import { STARS, star } from '../core/seaStars.js';
 import { URCHINS, URCHIN_VIEWS, urchin } from '../core/seaUrchins.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
 import { SEA_FANTASIES, SEA_KINDS } from '../generators/seaUrchins.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const G = getGenerator('seaUrchins');
 const draw = (params = {}, image = null) => runPipeline({ generator: G, params: { ...defaultParams(G), ...params }, globals: defaultGlobals(), inputs: { image } });

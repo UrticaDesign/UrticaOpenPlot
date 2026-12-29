@@ -1,17 +1,22 @@
 // Mønstre med eget fyll og «Fyll og skravering» er samme fyll (core/ownFill.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { FILL_PATTERNS } from '../core/fillEngine.js';
 import { OWN_FILLS, FILL_DEFAULTS, ownFillOf, ownFillOn, ownFillLinked, ownFillExtended, linkOwnFill, ownFillFromShared, ownFiller } from '../core/ownFill.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const W = 60, H = 80;
 const data = new Uint8ClampedArray(W * H * 4);
 for (let i = 0; i < W * H; i++) data.set([...(Math.hypot((i % W) - 30, Math.floor(i / W) - 40) < 20 ? [40, 36, 30] : i % W < 20 ? [120, 108, 84] : [230, 207, 160]), 255], i * 4);
 const inputs = { image: { id: 'own', data, width: W, height: H } };
-const small = { colorLayer: { strokeStyle: 'hatch' }, truchet: { tileSizeMm: 20 }, schotter: { cols: 6, rows: 8 }, voronoi: { pointCount: 60 }, circlePacking: { maxCircles: 80 }, lowPoly: { pointCount: 80 }, wood: { fillArea: 'bands' }, seaUrchins: { spines: 'full' }, inkBlot: { blotFill: 'parallel' } };
+// Sporede tegninger har ingen felt å fylle: bregner og vinterstander prøves med en bygd art
+const small = { ferns: { species: 'ostrichFern' }, seedHeads: { species: 'umbel' }, poster: { title: 'STORE\nBOKSTAVER' }, colorLayer: { strokeStyle: 'hatch' }, truchet: { tileSizeMm: 20 }, schotter: { cols: 6, rows: 8 }, voronoi: { pointCount: 60 }, circlePacking: { maxCircles: 80 }, lowPoly: { pointCount: 80 }, wood: { fillArea: 'bands' }, seaUrchins: { spines: 'full' }, inkBlot: { blotFill: 'parallel' }, textImage: { look: 'fill' }, crazing: { kind: 'batik' }, pastePaper: { stamp: 'rosette' }, shibori: { kind: 'arashi', indigoFill: 'parallel' } };
 const DRAWN = Object.keys(OWN_FILLS).filter((id) => id !== 'figureGround' && id !== 'textFrame'); // de to trenger kart eller skrift
 const setup = (id, more = {}) => {
   const p = { ...defaultParams(getGenerator(id)), ...(small[id] || {}), ...more };
@@ -40,14 +45,14 @@ for (const id of DRAWN) test(`eget fyll i ${id}: tegningen er uendret til noe i 
   assert.ok(inset.every((l) => !l.guide));
   const only = run(id, p, { ...linked, fillShow: 'fill' });
   assert.ok(ink(only) > 0 && ink(only) < all * 1.1, 'bare fyll');
-  // Trekronen er bare ett felt
-  if (!['spaceColonization', 'treeCrown', 'leafVeins', 'seedHeads'].includes(id)) assert.ok(ink(run(id, p, { ...linked, fillWhich: 'smallest', fillSharePct: 1 })) < all * 0.95, 'noen få felt');
+  // Trekronen og statuen er bare ett felt
+  if (!['spaceColonization', 'treeCrown', 'leafVeins', 'seedHeads', 'statues'].includes(id)) assert.ok(ink(run(id, p, { ...linked, fillWhich: 'smallest', fillSharePct: 1 })) < all * 0.95, 'noen få felt');
   for (const l of inset) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(x > 19.9 && x < 190.1 && y > 19.9 && y < 277.1);
 });
 
 test('eget fyll: alle mønstrene kan velges begge steder', () => {
   for (const id of Object.keys(OWN_FILLS)) {
-    const p = { ...defaultParams(getGenerator(id)), ...(id === 'textFrame' ? { fontStyle: 'uploaded' } : {}) };
+    const p = { ...defaultParams(getGenerator(id)), ...(id === 'textFrame' ? { fontStyle: 'uploaded' } : id === 'textImage' ? { look: 'fill' } : id === 'crazing' ? { kind: 'batik' } : id === 'pastePaper' ? { stamp: 'rosette' } : {}) };
     const s = ownFillOf(id, p);
     const defs = Object.fromEntries(getGenerator(id).meta.params.map((d) => [d.key, d]));
     assert.ok(defs[s.spacing], id);

@@ -1,0 +1,84 @@
+// Brennesler: tegningene er sporet fra gamle tresnitt og trestikk og skal følge dem, ikke regnes ut
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NETTLES, NETTLE_KINDS, nettle } from '../core/nettles.js';
+import { LATIN_NAMES } from '../core/latinNames.js';
+import { createPaper } from '../core/paper.js';
+import * as gen from '../generators/nettles.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
+
+const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
+const base = Object.fromEntries(gen.meta.params.filter((d) => d.key).map((d) => [d.key, d.default]));
+const draw = (extra) => gen.generate({ params: { ...base, ...extra }, paper, boundsMm: paper.boundsMm, widthMm: paper.widthMm, heightMm: paper.heightMm });
+const ink = (layers) => layers.flatMap((l) => l.polylines).reduce((s, pl) => s + pl.reduce((t, q, i) => (i ? t + Math.hypot(q[0] - pl[i - 1][0], q[1] - pl[i - 1][1]) : 0), 0), 0);
+
+test('hver brennesle tegnes innenfor margene, og likt hver gang', () => {
+  const b = paper.boundsMm;
+  for (const species of NETTLE_KINDS) {
+    const layers = draw({ species });
+    const pts = layers.flatMap((l) => l.polylines).flat();
+    assert.ok(pts.length > 300, species);
+    for (const [x, y] of pts) assert.ok(x >= b.x - 0.01 && x <= b.x + b.w + 0.01 && y >= b.y - 0.01 && y <= b.y + b.h + 0.01, `${species} går utenfor`);
+    assert.equal(JSON.stringify(layers), JSON.stringify(draw({ species })));
+  }
+});
+
+test('ingenting er regnet ut: hver strek på arket er en strek fra sporingen, bare flyttet og skalert', () => {
+  for (const species of NETTLE_KINDS) {
+    const d = NETTLES[species];
+    const lines = draw({ species, nettleJoin: 'scan' })[0].polylines;
+    assert.equal(lines.length, d.lines.length, species);
+    const k = Math.min(paper.boundsMm.w / d.w, paper.boundsMm.h / d.h) * 0.96;
+    const x0 = lines[0][0][0] - d.lines[0][0] * k, y0 = lines[0][0][1] - d.lines[0][1] * k;
+    lines.forEach((pl, i) => pl.forEach(([x, y], j) => {
+      assert.ok(Math.abs(x - (x0 + d.lines[i][2 * j] * k)) < 1e-6 && Math.abs(y - (y0 + d.lines[i][2 * j + 1] * k)) < 1e-6, species);
+    }));
+  }
+});
+
+test('strekene møtes: nivåene tar bort hele grupper, aldri en strek som andre henger i', () => {
+  for (const species of NETTLE_KINDS) {
+    const d = NETTLES[species];
+    assert.equal(d.groups.length, d.lines.length);
+    let before = 0;
+    for (const detail of [1, 2, 3]) {
+      const { lines } = nettle(species, { detail, join: 'scan' });
+      assert.ok(lines.length > before, `${species} nivå ${detail}`);
+      before = lines.length;
+    }
+    // på nivå 1 er hver gruppe enten helt med eller helt borte
+    const { lines } = nettle(species, { detail: 1, join: 'scan' });
+    const kept = new Set(lines.map((l) => l.flat().join()));
+    const state = new Map();
+    d.lines.forEach((s, i) => {
+      const on = kept.has(s.join());
+      if (state.has(d.groups[i]) && state.get(d.groups[i]) !== on) assert.fail(`${species}: gruppe ${d.groups[i]} er delt`);
+      state.set(d.groups[i], on);
+    });
+  }
+});
+
+test('hull mellom streker: som i skannet, lukket der skannet viser blekk, eller sammenhengende linjer', () => {
+  for (const species of NETTLE_KINDS) {
+    const scan = draw({ species, nettleJoin: 'scan' }), inked = draw({ species, nettleJoin: 'ink' }), near = draw({ species, nettleJoin: 'near', nettleJoinMm: 2 });
+    assert.equal(scan.length, 1, species);
+    assert.equal(JSON.stringify(scan[0].polylines), JSON.stringify(inked[0].polylines), 'strekene selv endres ikke');
+    assert.ok(inked[1].polylines.length > 0 && near[1].polylines.length >= inked[1].polylines.length, species);
+    if (/Fuchs/.test(species)) assert.ok(near[1].polylines.length > inked[1].polylines.length, species);
+  }
+  assert.ok(ink(draw({ nettleJoin: 'near', nettleJoinMm: 4 })) > ink(draw({ nettleJoin: 'near', nettleJoinMm: 0.5 })));
+});
+
+test('størrelsen og dreiingen følger valgene, og et ukjent valg gir storneslen', () => {
+  const span = (layers) => { const xs = layers.flatMap((l) => l.polylines).flat().map((q) => q[0]); return Math.max(...xs) - Math.min(...xs); };
+  assert.ok(span(draw({ nettleSizePct: 40 })) < 0.5 * span(draw({ nettleSizePct: 96 })));
+  assert.ok(span(draw({ nettleTurnDeg: 90 })) > 1.5 * span(draw({})), 'den høye planten ligger på tvers');
+  assert.equal(JSON.stringify(draw({ species: 'finnesIkke' })), JSON.stringify(draw({ species: 'dioicaFuchs' })));
+});
+
+test('hver tegning har et latinsk navn og en kilde med lenke til skannet', async () => {
+  assert.deepEqual(Object.keys(LATIN_NAMES.nettles).sort(), [...NETTLE_KINDS].sort());
+  const { ALGO_CREDITS } = await import('../generators/credits.js');
+  const links = ALGO_CREDITS.nettles.map(([, url]) => url);
+  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc', 'generalsystemofb00lema', 'naturalhistoryof01kernrich']) assert.ok(links.some((u) => u.includes(book)), book);
+});

@@ -11,7 +11,7 @@ import { joinSurface, readSurface, surfaceGrows } from './photoSurface.js';
 import { subjectBox } from './splitPhoto.js';
 import { createRng } from './prng.js';
 import { relief } from './relief.js';
-import { shadeLines } from './shade.js';
+import { shadeTones, toneLayers } from './shade.js';
 import { cutAway } from './woodDetails.js';
 import { divide } from './woodFiction.js';
 
@@ -65,9 +65,11 @@ export const fillFields = (key, { share = false, when = () => true } = {}) => {
  *   Med feltene fra lightFields gir make også solids: legemene som skyggelegges (core/shade.js), og eventuelt shadow: ferdige skyggestreker.
  *   photoRelief: valg til relief() for feltene som er lest i et foto, så de også kan skyggelegges.
  *   read: egen lesing av fotoet, med samme svar som readSurface (core/culturePhoto.js).
+ *     Svaret kan også ha lists: linjene til hvert lag i parts, sets: felt med hull, og colors: fargene på lagene.
+ *   photoNames: navnene på lagene når de er lest i et foto. Et felt med layer: nummeret fylles i det laget i stedet for i «Fyll».
  *   kind: navnet på det som leses, til info-boksen. fillKey, seedKey: navnene på parametrene. minCell: minste felt i fotoet (mm). joined: se subjectMask
  */
-export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2.5, joined = false, photoRelief = null, read = readSurface }) {
+export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2.5, joined = false, photoRelief = null, read = readSurface, photoNames = null }) {
   return function generate(ctx) {
     const p = ctx.params;
     const b = ctx.boundsMm;
@@ -79,18 +81,25 @@ export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2
     let cells = [];
     let fiction = [];
     let info;
-    let shade = [];
+    let shade = [[]]; // én liste, eller én for hver tone (core/advShade.js)
+    let colors = [];
     if (isDrawn(p)) {
       const q = make(p, b, { size: null, alone: false });
       lists = parts.map(([key]) => q[key] ?? []);
       cells = q.cells;
-      if (isLit(p)) shade = [...(q.shadow ?? []), ...shadeLines(p, q.solids ?? [], { seed })];
+      colors = q.colors ?? [];
+      if (isLit(p)) {
+        shade = shadeTones(p, q.solids ?? [], { seed });
+        const last = shade.length - 1;
+        shade[last] = [...(q.shadow ?? []), ...shade[last]];
+      }
     } else {
       const got = read(p, b, ctx.imageSampler, { kind, gap: 0.4, minSize: minCell, cells: p[fillKey] !== 'none' || (photoRelief && isLit(p)), joined, progress: ctx.progress });
       info = got.info;
-      lists = [[...got.rims, ...got.main], got.side, got.fine];
-      if (p.fiction !== 'split') cells = withHoles(got.cells);
-      if (photoRelief && isLit(p)) shade = shadeLines(p, relief(cells.map((rings) => ({ rings })), photoRelief), { seed });
+      lists = got.lists ?? [[...got.rims, ...got.main], got.side, got.fine];
+      colors = got.colors ?? [];
+      if (p.fiction !== 'split') cells = got.sets ?? withHoles(got.cells);
+      if (photoRelief && isLit(p)) shade = shadeTones(p, relief(cells.map((rings) => ({ rings })), photoRelief), { seed });
       if (surfaceGrows(p)) ({ lists, fiction } = joinSurface(p, b, got, lists, (box) => {
         // Den fiktive halvdelen legges over motivet i fotoet, så de to sidene møtes
         const split = p.fiction === 'split';
@@ -101,26 +110,29 @@ export function naturePattern({ parts, make, kind, fillKey, seedKey, minCell = 2
     }
     const fills = [];
     const n = parts.length;
+    const weak = photoNames ?? [parts[0][1], 'Svakere linjer', 'Fine detaljer'];
+    const names = parts.map(([, name], i) => (isPhoto(p) && i ? weak[i] : name));
     if (p[fillKey] !== 'none') {
       const sp = p[`${fillKey}SpacingMm`];
       const deg = p[`${fillKey}AngleDeg`];
       const pattern = p[fillKey];
       const pick = createRng(seed + 700);
-      for (const [ring, ...covers] of cells) {
+      for (const cell of cells) {
+        const [ring, ...covers] = cell;
+        const own1 = p.partLayers && cell.layer !== undefined ? cell.layer : null;
         if (`${fillKey}Pct` in p && pick.random() >= p[`${fillKey}Pct`] / 100) continue;
         const guide = own.fill({
-          to: fills, layer: p.partLayers ? n : 0, name: p.partLayers ? 'Fyll' : parts[0][1], color: p.partLayers ? '#9a8f80' : undefined, rings: [ring], pattern, spacing: sp, angle: (deg * Math.PI) / 180,
+          to: own1 === null ? fills : lists[own1], layer: own1 ?? (p.partLayers ? n : 0), name: own1 !== null ? names[own1] : p.partLayers ? 'Fyll' : parts[0][1], color: own1 !== null ? colors[own1] ?? parts[own1][2] : p.partLayers ? '#9a8f80' : undefined, rings: [ring], pattern, spacing: sp, angle: (deg * Math.PI) / 180,
           draw: () => cutAway(pattern === 'grain' ? longGrain([ring], { spacing: sp, angle: (deg * Math.PI) / 180, noise: createNoise(seed) }) : fillRings([ring], { pattern, spacingMm: sp, angleDeg: deg, waveAmpMm: sp * 0.45, waveLenMm: sp * 4, dotSizeMm: pattern === 'circles' ? sp * 0.6 : Math.min(0.5, sp * 0.35), tileMm: sp * 5 }, createRng(seed), createNoise(seed)), covers.map((q) => ({ ring: q }))),
         });
         if (guide) for (const q of covers) coverFill(guide, q);
       }
     }
-    const weak = ['Svakere linjer', 'Fine detaljer'];
     const layers = [
-      ...parts.map(([, name, color], i) => ({ layerIndex: i, name: isPhoto(p) && i ? weak[i - 1] : name, color, polylines: clip(lists[i] ?? []), ...(info && i === 0 && { photo: info }) })),
+      ...parts.map(([, , color], i) => ({ layerIndex: i, name: names[i], color: colors[i] ?? color, polylines: clip(lists[i] ?? []), ...(info && i === 0 && { photo: info }) })),
       { layerIndex: n, name: 'Fyll', color: '#9a8f80', polylines: clip(fills) },
       { layerIndex: n + 1, name: 'Fiktiv del', color: '#1f6f8b', polylines: clip(fiction) },
-      { layerIndex: n + 2, name: 'Lys og skygge', color: '#4a4f57', polylines: clip(shade) },
+      ...toneLayers(shade.map(clip), n + 2),
     ];
     if (!p.partLayers) return [{ ...layers[0], polylines: layers.flatMap((l) => l.polylines) }, ...own.guides];
     return [...layers.filter((l) => l.photo || l.polylines.length), ...own.guides];

@@ -6,7 +6,7 @@ import { isAdvanced } from '../core/uiLevel.js';
 import { GROUPS, THEMES } from '../generators/catalog.js';
 import { PLACEMENT_PARAMS, defaultParams, getGenerator } from '../generators/index.js';
 
-const nature = GROUPS.filter(([name]) => THEMES.some(([area, groups]) => ['Natur', 'Kultur og håndverk'].includes(area) && groups.includes(name))).flatMap(([, ids]) => ids);
+const nature = GROUPS.filter(([name]) => THEMES.some(([area, groups]) => ['Natur', 'Kultur og håndverk'].includes(area) && groups.flat(2).includes(name))).flatMap(([, ids]) => ids);
 const placement = new Set(PLACEMENT_PARAMS.map((d) => d.key));
 
 test('alle algoritmene i «Natur» og «Kultur og håndverk» har utgangspunkt med gyldige verdier', () => {

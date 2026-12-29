@@ -45,8 +45,8 @@ export const meta = {
 
     { type: 'heading', label: 'Utfylling' },
     { key: 'drawOutlines', label: 'Tegn omriss', type: 'checkbox', default: true, showIf: { mode: '!edges' } },
-    { key: 'fillMode', label: 'Fyll', type: 'select', options: ['none', 'hatch', 'cross-hatch', 'pattern'], labels: { none: 'Ingen', hatch: 'Skravering', 'cross-hatch': 'Kryss-skravering', pattern: 'Mønster' }, default: 'hatch', showIf: { mode: '!edges' } },
-    { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: VEC_PATTERNS, labels: Object.fromEntries(VEC_PATTERNS.map((k) => [k, FILL_LABELS[k] || k])), default: 'wavy', showIf: { mode: '!edges', fillMode: 'pattern' } },
+    { key: 'fillMode', label: 'Fyll', type: 'select', options: ['none', 'hatch', 'cross-hatch', 'pattern'], labels: { none: 'Ingen', hatch: 'Skravering', 'cross-hatch': 'Kryss-skravering', pattern: 'Mønster' }, default: 'pattern', showIf: { mode: '!edges' } },
+    { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: VEC_PATTERNS, labels: Object.fromEntries(VEC_PATTERNS.map((k) => [k, FILL_LABELS[k] || k])), default: 'hand', showIf: { mode: '!edges', fillMode: 'pattern' } },
     { key: 'fillInsetMm', label: 'Fyllets avstand fra omrisset (mm)', type: 'range', min: 0, max: 3, step: 0.05, default: 0.25, showIf: { mode: '!edges', fillMode: '!none' }, help: 'Litt luft mellom omriss og fyll gir et roligere resultat og hindrer at fyllet tetter seg mot kanten.' },
     { key: 'fillMinRunMm', label: 'Fjern fyllstreker kortere enn (mm)', type: 'range', min: 0, max: 10, step: 0.1, default: 1.2, showIf: { mode: '!edges', fillMode: '!none' }, help: 'Korte stumper i smale hjørner gir uro. Høyere verdi fjerner flere av dem.' },
     { key: 'hatchSpacingMm', label: 'Linjeavstand (mm)', type: 'range', min: 0.3, max: 4, step: 0.05, default: 1.2, showIf: { mode: '!edges', fillMode: '!none' } },

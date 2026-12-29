@@ -9,7 +9,7 @@ const MAX_POINTS = 400000; // flere punkter enn dette letes det ikke etter feil 
 const ORANGE = '#e8590c';
 
 /**
- * deps: { result(), globals(), scale(), hidden(layerIndex), active(), view() (synlig del av arket), refresh(), save(), redraw(), flash(text), nodeColors() }
+ * deps: { result(), layers() (hver strek én gang), globals(), scale(), hidden(layerIndex), active(), view() (synlig del av arket), refresh(), save(), redraw(), flash(text), nodeColors() }
  */
 export function createNodeTool(deps) {
   const $ = (id) => document.getElementById(id);
@@ -20,7 +20,7 @@ export function createNodeTool(deps) {
 
   const edits = () => (Array.isArray(deps.globals().lineEdits) ? deps.globals().lineEdits : []);
   const reach = () => Math.min(3, Math.max(0.2, Number(deps.globals().tidyReachMm) || 0.6));
-  const layers = () => deps.result()?.layers || [];
+  const layers = deps.layers;
   const skipLayer = (l) => deps.hidden(l.layerIndex);
 
   /** Nodene som ligger på samme sted i samme lag: [{ line, index }]. */

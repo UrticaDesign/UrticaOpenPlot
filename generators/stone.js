@@ -102,7 +102,7 @@ export const meta = {
 
     { type: 'heading', label: 'Farger og streker i kornene', showIf: thin },
     { key: 'thinLeastMm', label: 'Minste korn (mm)', type: 'range', min: 0.5, max: 15, step: 0.1, default: 2.5, showIf: (p) => thin(p) && photo(p) },
-    { key: 'thinFill', label: 'Strekene i fargene', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'parallel', noRandom: true, showIf: coloured },
+    { key: 'thinFill', label: 'Strekene i fargene', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'hand', noRandom: true, showIf: coloured },
     { key: 'thinGapMm', label: 'Avstand mellom strekene (mm)', type: 'range', min: 0.3, max: 6, step: 0.05, default: 0.9, showIf: (p) => coloured(p) && p.thinFill !== 'none', help: 'Mørke korn får tettere streker enn lyse.' },
     { key: 'thinDeg', label: 'Vinkel på strekene (°)', type: 'range', min: -90, max: 90, step: 1, default: 45, showIf: (p) => coloured(p) && p.thinFill !== 'none' },
     { key: 'thinFollow', label: 'Strekene følger krystallene', type: 'checkbox', default: true, showIf: (p) => coloured(p) && p.thinFill !== 'none' },
