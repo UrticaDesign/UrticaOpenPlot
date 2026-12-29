@@ -1312,6 +1312,13 @@ body.compact #fill-layer-name { flex: 1 1 50%; max-width: none; order: -2; }
 body.compact #stage-tools .fill-layer-tools > span:first-child { order: -3; }
 body.compact #stage-tools #btn-fill-all { order: -1; }
 body.compact:not(.sheet-tools) #stage-tools .fill-layer-tools { max-height: 140px; }
+/* På stående telefon: én rad som kan dras sidelengs, så tegningen fortsatt er stor nok til å velge i */
+body.stacked:not(.sheet-tools) #stage-tools .fill-layer-tools { flex-wrap: nowrap; overflow: auto hidden; padding-right: 0; }
+body.stacked:not(.sheet-tools) #stage-tools .fill-layer-tools > * { flex: none; }
+body.stacked:not(.sheet-tools) #stage-tools .fill-layer-tools > span:first-child { display: none; }
+body.stacked:not(.sheet-tools) #fill-layer-name { max-width: 84px; }
+body.stacked:not(.sheet-tools) #stage-tools #sel-scope, body.stacked:not(.sheet-tools) #stage-tools #btn-sel-remove { order: -1; }
+body.stacked:not(.sheet-tools) #stage-tools #btn-fill-all { order: 1; position: sticky; right: 0; min-width: 40px; margin-left: auto; box-shadow: -6px 0 6px var(--panel); }
 body.compact:not(.sheet-tools) #stage-tools[data-tool='nodes'] .node-tools { max-height: 176px; }
 body.stacked #stage-tools .node-btns { display: flex; flex: 1 0 100%; width: 100%; gap: 6px; overflow-x: auto; }
 body.stacked #stage-tools .node-btns > * { flex: none; }
