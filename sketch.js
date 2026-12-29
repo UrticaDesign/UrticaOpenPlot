@@ -11779,12 +11779,15 @@ function knotEditable() {
   return l !== 'spiral' && l !== 'key';
 }
 
+/** Kan originalen vises bak tegningen? meta.plateBehind er sann, eller en funksjon av innstillingene. */
+const hasPlate = (g, p) => (typeof g?.meta.plateBehind === 'function' ? g.meta.plateBehind(p ?? {}) : !!g?.meta.plateBehind);
+
 function updateStageToolsVisibility() {
   const el = document.getElementById('stage-tools');
   const img = stackUsesImage() && !imageRemoved;
   el.classList.toggle('has-image', img);
   // «Gamle naturplansjer» har originalen med seg: da vises bare knappen «🖼 Vis bildet» fra bilderaden
-  el.classList.toggle('has-plate', !img && (!!currentGenerator().meta.plateBehind || enabledStack().some((e) => getGenerator(e.generatorId)?.meta.plateBehind)));
+  el.classList.toggle('has-plate', !img && (hasPlate(currentGenerator(), currentParams()) || enabledStack().some((e) => hasPlate(getGenerator(e.generatorId), e.params))));
   const knot = knotEditable();
   el.classList.toggle('has-knot', knot);
   const kc = document.getElementById('knot-edit-count');

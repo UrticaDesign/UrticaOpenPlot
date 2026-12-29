@@ -98,7 +98,7 @@ test('tre lag deler den samme skyggen, og «samme lag» gir ingen nye', () => {
 });
 
 test('mønstre med egen skygge: uten ekstra valg er tegningen nøyaktig som før, og skyggen tegnes ikke to ganger', () => {
-  for (const [id, own] of [['cobbles', { shade: 'form' }], ['shells', { shade: 'scribble' }], ['skeletons', { shade: 'cross', plateTone: 'light' }]]) {
+  for (const [id, own] of [['cobbles', { shade: 'form' }], ['shells', { shade: 'scribble', species: 'scallop' }], ['skeletons', { shade: 'cross', plateTone: 'light' }]]) {
     const before = draw(id, {}, own);
     assert.deepEqual(paths(draw(id, { advSource: 'auto' }, own)), paths(before), id);
     const more = draw(id, { advSource: 'auto', advMidPct: 50, advLayer: 'tones' }, own);

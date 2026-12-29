@@ -1,6 +1,7 @@
 // «Kulturmønstre»: statuer, malerier og gitterverk. Alle typene kan tegnes på hvert nivå, holder seg på arket og er lik
 // hver gang, fantasien endrer dem, hver farge får sitt lag, og testbildene leses riktig.
 import { test } from 'node:test';
+import './tracedAll.js';
 import assert from 'node:assert/strict';
 import { meetEnds } from '../core/meetEnds.js';
 import { realStatue, REAL_STATUES } from '../core/realStatues.js';

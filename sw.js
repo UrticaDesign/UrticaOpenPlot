@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '0c4132be5310';
+const VERSION = 'c2a05ac1149b';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-6976b0451186';
+const GUIDE = 'urtica-openplot-guide-1773c6048dd9';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -321,6 +321,7 @@ const FILES = ["./",
   "core/tracedDrawing.js",
   "core/tracedLeaves.js",
   "core/tracedPlate.js",
+  "core/tracedShells.js",
   "core/treeDemo.js",
   "core/treeFiction.js",
   "core/treeGrow.js",
@@ -973,19 +974,51 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/seaPlates/asterias.js":"46fd338d2e9f",
   "core/seaPlates/astropecten.js":"c363bb7f160e",
   "core/seaPlates/bryopsis.js":"7ccd138955c2",
+  "core/seaPlates/cancer.js":"032c0806f157",
   "core/seaPlates/cladophora.js":"551abae7e6aa",
   "core/seaPlates/corallina.js":"159ff1962aff",
+  "core/seaPlates/corystes.js":"b302e1381554",
   "core/seaPlates/crossaster.js":"52bd929407d5",
   "core/seaPlates/deltalsia.js":"dc9eb63c8e0a",
   "core/seaPlates/echinus.js":"ca1610d904ab",
+  "core/seaPlates/galathea.js":"6c5178e21f85",
   "core/seaPlates/gorgonocephalus.js":"8f513da7fb22",
   "core/seaPlates/griffithsia.js":"1a03d615dae8",
+  "core/seaPlates/hyas.js":"0b80e5b67846",
   "core/seaPlates/laminaria.js":"6dff2fb67282",
+  "core/seaPlates/liocarcinus.js":"20e1520c2d20",
   "core/seaPlates/luidia.js":"70a77f87e0f5",
+  "core/seaPlates/macropodia.js":"b3a1830f6470",
+  "core/seaPlates/nephrops.js":"45cb04bd167a",
   "core/seaPlates/ophiothrix.js":"681076a72d07",
+  "core/seaPlates/pagurus.js":"b0abf024bb12",
+  "core/seaPlates/pandalus.js":"b216e68f08e0",
   "core/seaPlates/serpula.js":"e96908055a6c",
   "core/seaPlates/thyone.js":"20144e1e2507",
   "core/seaPlates/virgularia.js":"c5e7af8d27ac",
+  "core/shellPlates/cockle.js":"bc688752bd4e",
+  "core/shellPlates/cyprine.js":"f7e9569588c9",
+  "core/shellPlates/dogwhelk.js":"fd72954fd61a",
+  "core/shellPlates/gaper.js":"6f96200f3c57",
+  "core/shellPlates/gardensnail.js":"831e734b88e2",
+  "core/shellPlates/limpet.js":"d1ec5cfcb0d5",
+  "core/shellPlates/mussel.js":"29a747b59530",
+  "core/shellPlates/ormer.js":"0bbaa91259e7",
+  "core/shellPlates/oyster.js":"4c40bd4cfb4e",
+  "core/shellPlates/pearlmussel.js":"139e03e06387",
+  "core/shellPlates/pelican.js":"bd8cc0b9623b",
+  "core/shellPlates/periwinkle.js":"cd60fcb97139",
+  "core/shellPlates/pondsnail.js":"b53d72ecfba3",
+  "core/shellPlates/queen.js":"276705081e8f",
+  "core/shellPlates/ramshorn.js":"bdfc89cdf2b8",
+  "core/shellPlates/razor.js":"c57693ebb9d0",
+  "core/shellPlates/redwhelk.js":"957e733cd8d3",
+  "core/shellPlates/scallop.js":"488a8f750cf4",
+  "core/shellPlates/snail.js":"65f12f487880",
+  "core/shellPlates/topshell.js":"9fe5f24b74ba",
+  "core/shellPlates/tower.js":"f71e46d1b489",
+  "core/shellPlates/wentletrap.js":"59d5cfec01ed",
+  "core/shellPlates/whelk.js":"93f0972be553",
   "core/skeletonPlates/adder.js":"3d34008c3ca7",
   "core/skeletonPlates/archaeopteryx.js":"217415828840",
   "core/skeletonPlates/barbel.js":"fd460779566b",
@@ -1006,7 +1039,11 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/skeletonPlates/scelidosaurus.js":"7da7f76c748d",
   "core/skeletonPlates/stegosaurus.js":"2b3de59cf138",
   "core/skeletonPlates/trex.js":"d2c29799c8c8",
-  "core/skeletonPlates/triceratops.js":"b7dc8df799a8"};
+  "core/skeletonPlates/triceratops.js":"b7dc8df799a8",
+  "core/statues/dancer.js":"606e65ccc6a1",
+  "core/statues/dancerSide.js":"b486af53d16d",
+  "core/statues/rhino.js":"6da38c0884d9",
+  "core/statues/thinker.js":"841a15b57773"};
 const tracedName = (url) => {
   const f = new URL(url).href.slice(self.registration.scope.length).split('?')[0];
   return new URL(url).href.startsWith(self.registration.scope) && Object.hasOwn(TRACED, f) ? f : null;
@@ -1076,7 +1113,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=6976b0451186', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=1773c6048dd9', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

@@ -65,7 +65,7 @@ test('størrelsen følger valget, og algene har sin egen farge', () => {
 test('hvert motiv har dagens latinske navn og en kilde med lenke til originalen', () => {
   assert.deepEqual(Object.keys(LATIN_NAMES.seaLife).sort(), [...SEA_KINDS].sort());
   const links = ALGO_CREDITS.seaLife.map((c) => c[1]);
-  assert.ok(links.filter((l) => /^https:\/\/archive\.org\/details\/(historyofbritish00forb_0|seasidebookbeing00harv_0)\/page\/n\d+\/mode\/1up$/.test(l)).length === SEA_KINDS.length);
+  assert.ok(links.filter((l) => /^https:\/\/archive\.org\/details\/(historyofbritish00forb_0|seasidebookbeing00harv_0|skjoldkrebs00step)\/page\/n\d+\/mode\/1up$/.test(l)).length === SEA_KINDS.length);
   assert.ok(!JSON.stringify(ALGO_CREDITS.seaLife).includes('Haeckel'));
 });
 

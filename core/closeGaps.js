@@ -15,7 +15,7 @@ export const GAP_TOOLS = ['fantasyMap', 'landscape', 'vectorize', 'corals', 'sca
 const JOIN = { traceJoin: 20 };
 export const OLD_GAPS = {
   ...Object.fromEntries(GAP_TOOLS.map((id) => [id, { closeGapsMm: 0 }])),
-  birds: JOIN, oldPlates: JOIN, seaLife: JOIN, jellyfish: JOIN,
+  birds: JOIN, oldPlates: JOIN, seaLife: JOIN, jellyfish: JOIN, shells: JOIN,
   nettles: { nettleJoin: 'ink', nettleJoinMm: 1 },
   wildPlants: { wildJoin: 'ink', wildJoinMm: 1 },
 };
