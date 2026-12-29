@@ -1135,6 +1135,7 @@ export const DICE_RECIPES = {
   seaLife: { sets: [
     { species: of('asterias', 'crossaster', 'astropecten', 'luidia'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('ophiothrix', 'gorgonocephalus', 'antedonYoung', 'echinus', 'thyone', 'virgularia', 'serpula'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('asterias', 'astropecten', 'echinus', 'corallina'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
   ] },

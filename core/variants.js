@@ -94,6 +94,7 @@ export const VARIANT_GROUPS = {
   seaLife: [
     ['Sjøstjerner og slangestjerner', ['asterias', 'crossaster', 'astropecten', 'luidia', 'ophiothrix', 'gorgonocephalus', 'antedonYoung']],
     ['Andre dyr i havet', ['echinus', 'thyone', 'virgularia', 'serpula']],
+    ['Krepsdyr', ['cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus']],
     ['Alger', ['bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria']],
   ],
   seaUrchins: [
