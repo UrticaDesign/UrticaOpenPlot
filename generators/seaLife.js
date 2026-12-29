@@ -1,6 +1,6 @@
 // generators/seaLife.js
-// Sjøstjerner, slangestjerner, kråkebolle, sjøpølse, sjøfjær, kalkrørsmark og alger fra nordiske farvann. Hvert motiv er
-// sporet strek for strek fra et gammelt tresnitt som er fri for opphavsrett (Urtica 27. des. 2026: «Skal alltid være
+// Sjøstjerner, slangestjerner, kråkebolle, sjøpølse, sjøfjær, kalkrørsmark, krepsdyr og alger fra nordiske farvann. Hvert motiv er
+// sporet strek for strek fra et gammelt tresnitt eller en strektegning som er fri for opphavsrett (Urtica 27. des. 2026: «Skal alltid være
 // trofast mot originalen og ikke stilisert»). Kildene med lenker står i generators/credits.js og vises under
 // «Om algoritmen». Navnene er dagens navn (Urtica 28. des. 2026), slått opp i GBIF og WoRMS 28. des. 2026.
 
@@ -20,6 +20,15 @@ const LABELS = {
   thyone: 'Sjøagurk: med fangarmene ute',
   virgularia: 'Liten piperenser',
   serpula: 'Rød kalkrørsmark',
+  cancer: 'Taskekrabbe',
+  liocarcinus: 'Vanlig svømmekrabbe',
+  corystes: 'Maskekrabbe',
+  hyas: 'Storpyntekrabbe',
+  macropodia: 'Stankelbeinkrabbe',
+  pagurus: 'Bernakeremittkreps: uten sneglehuset',
+  galathea: 'Trollhummer',
+  nephrops: 'Sjøkreps',
+  pandalus: 'Dypvannsreke',
   bryopsis: 'Grønnfjær',
   cladophora: 'Grønnalge i slekten grønndusk',
   corallina: 'Krasing',
@@ -42,15 +51,15 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Vanlig korstroll', params: {} },
-    { name: 'Piggsolstjerne', params: { species: 'crossaster' } },
     { name: 'Medusahode', params: { species: 'gorgonocephalus' } },
     { name: 'Svabergsjøpiggsvin', params: { species: 'echinus' } },
-    { name: 'Liten piperenser', params: { species: 'virgularia' } },
+    { name: 'Taskekrabbe', params: { species: 'cancer' } },
+    { name: 'Sjøkreps', params: { species: 'nephrops' } },
     { name: 'Krasing', params: { species: 'corallina' } },
     { name: 'Bare de store linjene', params: { species: 'astropecten', tracePreset: 'outline', traceJoin: 80, traceDetail: 100, traceDark: 100 } },
   ],
   params: [
-    { key: 'species', label: 'Dyr eller alge', type: 'select', options: SEA_KINDS, labels: withLatin('seaLife', LABELS), default: 'asterias', help: 'Hvert motiv er sporet strek for strek fra et gammelt tresnitt: pigghudene fra Edward Forbes (1841), og alger og andre dyr fra William Henry Harvey (1849). Ingenting er regnet ut eller pyntet på, og skyggene er tegnerens egne streker. Navnene er de som gjelder i dag. Lenke til hver original står under «Om algoritmen».' },
+    { key: 'species', label: 'Dyr eller alge', type: 'select', options: SEA_KINDS, labels: withLatin('seaLife', LABELS), default: 'asterias', help: 'Hvert motiv er sporet strek for strek fra en gammel tegning i en bok: pigghudene fra Edward Forbes (1841), alger og andre dyr fra William Henry Harvey (1849), og krepsdyrene fra K. Stephensen (1910). Ingenting er regnet ut eller pyntet på, og skyggene er tegnerens egne streker. Navnene er de som gjelder i dag. Lenke til hver original står under «Om algoritmen».' },
     ...tracedParams(),
     { key: 'seaSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
     { key: 'seaTurnDeg', label: 'Drei tegningen (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },

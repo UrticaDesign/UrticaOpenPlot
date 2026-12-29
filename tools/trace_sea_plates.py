@@ -8,7 +8,8 @@ Bruk: python3 -I tools/trace_sea_plates.py <mappe med skann> [id ...]
 Skannene hentes fra Internet Archive og legges i mappa som <bok>_<blad med fire sifre>.jpg:
   https://iiif.archive.org/image/iiif/3/<bok>%2F<bok>_jp2.zip%2F<bok>_jp2%2F<bok>_NNNN.jp2/full/max/0/default.jpg
 Bøkene: historyofbritish00forb_0 (Edward Forbes: «A History of British Starfishes», 1841) og
-seasidebookbeing00harv_0 (William Henry Harvey: «The Sea-side Book», 1849). Begge er fri for opphavsrett.
+seasidebookbeing00harv_0 (William Henry Harvey: «The Sea-side Book», 1849) og skjoldkrebs00step
+(K. Stephensen: «Skjoldkrebs», Danmarks Fauna 9, 1910). Alle er fri for opphavsrett.
 
 Innstillinger per motiv (MOTIFS):
   thr   blekkgrense mot papiret rundt          minlen  korteste løse strek (piksler i skanningen)
@@ -112,7 +113,7 @@ def trace(im, thr=0.2, minlen=8, Z=4, T=0.5, S=30, H=6, G=0.8, passes=3, pen=0, 
     lines.sort(key=len, reverse=True)
     return lines, pw / Z
 
-FORBES, HARVEY = 'historyofbritish00forb_0', 'seasidebookbeing00harv_0'
+FORBES, HARVEY, STEPHENSEN = 'historyofbritish00forb_0', 'seasidebookbeing00harv_0', 'skjoldkrebs00step'
 COMMON = dict(thr=0.22, minlen=1.5, Z=4, T=0.6, S=14, H=6, G=0.8, passes=4, far=14)
 FINE = dict(Z=5, thr=0.18, far=0, S=10)  # de små, tynne figurene hos Harvey
 # id: (bok, blad, utsnitt x0 y0 x1 y1, egne innstillinger)
@@ -128,6 +129,16 @@ MOTIFS = {
     'thyone': (HARVEY, 161, (70, 330, 1530, 1350), FINE),
     'virgularia': (HARVEY, 164, (110, 280, 800, 2470), FINE),
     'serpula': (HARVEY, 140, (110, 640, 800, 2150), {**FINE, 'skips': [(110, 1390, 180, 1460)]}),
+    # Krepsdyrene: rene strektegninger i teksten hos Stephensen. «skips» er figurnummer og delfigurer som står inntil dyret.
+    'cancer': (STEPHENSEN, 61, (1080, 470, 1840, 1085), FINE),
+    'liocarcinus': (STEPHENSEN, 58, (347, 769, 1334, 1499), {**FINE, 'skips': [(1149, 892, 1171, 914), (621, 987, 643, 1019), (375, 1170, 397, 1193), (803, 1309, 1017, 1485), (639, 1336, 696, 1407), (782, 1359, 820, 1389), (908, 1440, 933, 1465)]}),
+    'corystes': (STEPHENSEN, 56, (330, 870, 970, 1770), FINE),
+    'hyas': (STEPHENSEN, 71, (853, 1542, 1660, 2184), {**FINE, 'skips': [(1353, 1894, 1375, 1916), (1261, 2078, 1310, 2137)]}),
+    'macropodia': (STEPHENSEN, 69, (386, 752, 1654, 1383), {**FINE, 'skips': [(943, 817, 1116, 912), (995, 1205, 1033, 1251), (688, 1308, 714, 1328)]}),
+    'pagurus': (STEPHENSEN, 93, (1166, 1452, 1877, 2330), {**FINE, 'skips': [(1785, 1618, 1902, 2016), (1753, 1700, 1785, 2016), (1723, 1995, 1897, 2271), (1152, 1672, 1279, 1895), (1152, 1643, 1235, 1672), (1262, 1842, 1335, 1909), (1137, 1903, 1281, 2330), (1344, 2226, 1403, 2292), (1792, 2278, 1841, 2330)]}),
+    'galathea': (STEPHENSEN, 88, (380, 700, 1200, 1622), {**FINE, 'skips': [(380, 700, 501, 1065), (1072, 700, 1200, 1031), (1124, 1013, 1200, 1089), (380, 1067, 436, 1137), (380, 1264, 503, 1604), (1075, 1295, 1200, 1600), (896, 1392, 1037, 1473), (1022, 1525, 1088, 1596), (474, 1529, 545, 1604)]}),
+    'nephrops': (STEPHENSEN, 74, (360, 1230, 1050, 2530), {**FINE, 'skips': [(650, 1420, 720, 1480), (460, 2150, 610, 2380), (780, 2150, 945, 2385)]}),
+    'pandalus': (STEPHENSEN, 113, (940, 540, 1930, 1085), {**FINE, 'skips': [(1100, 740, 1172, 785), (1192, 726, 1240, 760), (1150, 868, 1214, 908), (1222, 996, 1294, 1042), (1420, 980, 1494, 1030), (1500, 836, 1570, 876), (940, 1040, 1720, 1085)]}),
     'bryopsis': (HARVEY, 73, (880, 1420, 1530, 2410), FINE),
     'cladophora': (HARVEY, 74, (320, 1380, 930, 2190), FINE),
     'corallina': (HARVEY, 88, (330, 460, 940, 1290), FINE),

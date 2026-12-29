@@ -1,15 +1,16 @@
 // core/seaPlates.js
-// Sjøstjerner, andre havdyr og alger sporet strek for strek fra gamle tresnitt som er fri for opphavsrett
+// Sjøstjerner, krepsdyr, andre havdyr og alger sporet strek for strek fra gamle tresnitt og strektegninger som er fri for opphavsrett
 // (Urtica 27. des. 2026: dyr skal tegnes etter en ekte original og ikke være stilisert). Ingenting regnes ut her:
 // strekene ligger der blekket ligger i skanningen. Dataene lages av tools/trace_sea_plates.py og ligger i
 // core/seaPlates/, pakket som tekst (se unpack). Filen til et motiv hentes først når det velges. DOM-fri.
 
 import { tracedData } from './tracedData.js';
 
-/** Rekkefølgen i menyen: sjøstjerner, slangestjerner og andre pigghuder, andre dyr, så algene. */
+/** Rekkefølgen i menyen: sjøstjerner, slangestjerner og andre pigghuder, andre dyr, krepsdyrene, så algene. */
 export const SEA_KINDS = [
   'asterias', 'crossaster', 'astropecten', 'luidia', 'ophiothrix', 'gorgonocephalus', 'antedonYoung', 'echinus', 'thyone',
   'virgularia', 'serpula',
+  'cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus',
   'bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria',
 ];
 export const SEA_ALGAE = ['bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria'];
