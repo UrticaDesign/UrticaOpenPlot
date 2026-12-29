@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { withCsp } from '../tools/csp.mjs';
 import { inflateRaw } from '../tools/offline-unpack.js';
+import { offlineFile as file, noOffline } from './offlineFile.js';
 
-const file = fileURLToPath(new URL('../offline/UrticaOpenPlot.html', import.meta.url));
 let chromium = null;
 try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* ikke installert */ }
 
@@ -31,7 +31,13 @@ test('en skadet fil gir en feil og ikke halv kode', () => {
   assert.throws(() => inflateRaw(packed.subarray(0, packed.length >> 1), data.length));
 });
 
-test('blokkene i offline-filen pakkes ut til hele programmet', () => {
+test('størrelsen som står på nedlastingsknappen, stemmer', { skip: noOffline }, () => {
+  const mb = fs.statSync(file).size / 1e6;
+  const said = +/offline-versjonen \(omtrent (\d+) MB\)/.exec(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
+  assert.ok(Math.abs(mb - said) <= said * 0.1, `filen er ${mb.toFixed(1)} MB, men index.html sier ${said} MB`);
+});
+
+test('blokkene i offline-filen pakkes ut til hele programmet', { skip: noOffline }, () => {
   const blocks = [...fs.readFileSync(file, 'utf8').matchAll(/<script type="application\/x-deflate" id="([^"]+)" data-size="(\d+)">([^<]*)</g)];
   assert.deepEqual(blocks.map((b) => b[1]), ['pp-p5', 'pp-app']);
   for (const [, id, size, text] of blocks) {
@@ -40,7 +46,12 @@ test('blokkene i offline-filen pakkes ut til hele programmet', () => {
   }
 });
 
-test('offline-filen starter uten nett og tegner', { skip: chromium ? false : 'Playwright er ikke installert' }, async () => {
+test('innholdsregelen i offline-filen passer til skriptene', { skip: noOffline }, () => {
+  const off = fs.readFileSync(file, 'utf8');
+  assert.ok(off === withCsp(off, { offline: true }));
+});
+
+test('offline-filen starter uten nett og tegner', { skip: noOffline || (chromium ? false : 'Playwright er ikke installert') }, async () => {
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ offline: true });

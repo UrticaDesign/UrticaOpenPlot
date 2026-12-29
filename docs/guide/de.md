@@ -846,7 +846,7 @@ An manchen Stellen muss der Stift über einen schon gezeichneten Strich zurückf
 
 {{shot:sim}}
 
-Drücke auf [[▶ Simuler]]. Der Punkt zeigt den Stift: rot, wenn er zeichnet, und weiß, wenn er gehoben ist. Unter [[Simulering av plottet]] wählst du Geschwindigkeit, Ebene und Ansicht:
+Drücke auf [[▶ Simuler]]. Der Punkt zeigt den Stift: rot, wenn er zeichnet, und weiß, wenn er gehoben ist. Was der Stift gerade gezeichnet hat, leuchtet orange. Der Rest ist abgeschwächt, und die Knotenpunkte sind ausgeblendet, bis du auf [[⏹ Ferdig]] drückst. Die Zeile unter der Zeichnung hat [[⏸ Pause]], [[⏮ Til start]], das Tempo und einen Regler zum Vor- und Zurückspulen. Unter [[Simulering av plottet]] wählst du Geschwindigkeit, Ebene und Ansicht:
 
 - **Luftbewegungen** zeigen, wo sich der Stift bewegt, ohne zu zeichnen.
 - **Tinte auf Papier** zeigt ungefähr, wie der Stift aussehen wird.

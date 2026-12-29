@@ -846,7 +846,7 @@ In some places the pen has to go back over a stroke it has drawn. [[Plotter-opti
 
 {{shot:sim}}
 
-Press [[▶ Simuler]]. The dot shows the pen: red when it is drawing and white when it is lifted. Under [[Simulering av plottet]] you choose speed, layer and view:
+Press [[▶ Simuler]]. The dot shows the pen: red when it is drawing and white when it is lifted. What the pen has just drawn glows orange. What remains is toned down, and the nodes are hidden until you press [[⏹ Ferdig]]. The row below the drawing has [[⏸ Pause]], [[⏮ Til start]], the speed and a slider for moving forwards and backwards. Under [[Simulering av plottet]] you choose speed, layer and view:
 
 - **Air movements** show where the pen moves without drawing.
 - **Ink on paper** shows roughly what the pen will look like.
