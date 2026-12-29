@@ -54,10 +54,10 @@ export const VARIANTS = {
  */
 export const VARIANT_GROUPS = {
   wildPlants: [
-    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'geraniumSylvaticumFD', 'veronicaChamaedrysFD']],
-    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD']],
-    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD']],
-    ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD']],
+    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'geraniumSylvaticumFD', 'veronicaChamaedrysFD', 'leucanthemumLindman', 'primulaVerisLindman', 'ranunculusAcrisLindman', 'trolliusLindman', 'lotusLindman', 'trifoliumPratenseLindman']],
+    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD', 'jacobaeaLindman']],
+    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD', 'vacciniumMyrtillusLindman', 'anemoneNemorosaLindman', 'solidagoLindman', 'viburnumLindman', 'hepaticaLindman', 'aquilegiaLindman', 'oxalisLindman', 'rubusIdaeusLindman', 'rubusSaxatilisLindman', 'convallariaLindman', 'cypripediumLindman']],
+    ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD', 'calthaLindman', 'lythrumLindman', 'nartheciumLindman']],
   ],
   birds: [
     ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],

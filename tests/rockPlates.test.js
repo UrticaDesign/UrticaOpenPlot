@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { ROCK_PLATES, plateRegions } from '../core/rockPlates.js';
 import * as rockArt from '../generators/rockArt.js';
 import { GENERATORS } from '../generators/index.js';

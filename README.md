@@ -82,7 +82,7 @@ Bildene og innstillingene dine blir på din egen maskin; de sendes ikke til noen
 ## Bruk uten nett (offline-versjon)
 
 Hele programmet finnes i én fil: [`UrticaOpenPlot.html`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot.html)
-(omtrent 65 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
+(omtrent 67 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
 
 Med ikon på skrivebordet: last ned [`UrticaOpenPlot-offline.zip`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot-offline.zip),
 pakk den ut og kjør installasjonsfilen for maskinen din (`installer-windows.bat`, `installer-mac.command`

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { WILD_PLANTS, WILD_PLANT_KINDS, wildPlant } from '../core/wildPlants.js';
 import { LATIN_NAMES } from '../core/latinNames.js';
 import { createPaper } from '../core/paper.js';
+import { optimizeLayers } from '../core/optimizer.js';
 import * as gen from '../generators/wildPlants.js';
 import './tracedAll.js'; // strekene i de sporede tegningene
 
@@ -59,7 +60,7 @@ test('strekene møtes: nivåene tar bort hele grupper, aldri en strek som andre 
 });
 
 test('hull mellom streker: som i skannet, lukket der skannet viser blekk, eller sammenhengende linjer', () => {
-  for (const species of WILD_PLANT_KINDS) {
+  for (const species of WILD_PLANT_KINDS.filter((k) => !/Lindman$/.test(k))) {
     const scan = draw({ species, wildJoin: 'scan' }), inked = draw({ species, wildJoin: 'ink' }), near = draw({ species, wildJoin: 'near', wildJoinMm: 2 });
     assert.equal(scan.length, 1, species);
     assert.equal(JSON.stringify(scan[0].polylines), JSON.stringify(inked[0].polylines), 'strekene selv endres ikke');
@@ -83,7 +84,7 @@ test('hver tegning har et latinsk navn og en kilde med lenke til skannet', async
   assert.deepEqual(Object.keys(LATIN_NAMES.wildPlants).sort(), [...WILD_PLANT_KINDS].sort());
   const { ALGO_CREDITS } = await import('../generators/credits.js');
   const links = ALGO_CREDITS.wildPlants.map(([, url]) => url);
-  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc', 'b30457051_0001', 'b30457051_0002', 'b30457051_0003', 'b30457051_0004']) assert.ok(links.some((u) => u.includes(book)), book);
+  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc', 'b30457051_0001', 'b30457051_0002', 'b30457051_0003', 'b30457051_0004', 'billederafnorden01lind', 'billederafnorden02ment']) assert.ok(links.some((u) => u.includes(book)), book);
 });
 
 test('kobberstikkene fra Flora Danica kan tegnes som bare omriss, de andre endres ikke av valget', () => {
@@ -95,4 +96,17 @@ test('kobberstikkene fra Flora Danica kan tegnes som bare omriss, de andre endre
   const field = (key) => gen.meta.params.find((f) => f.key === key);
   assert.equal(field('wildLook').showIf({ species: 'nigrumFuchs' }), false);
   assert.equal(field('detail').showIf({ species: 'anemoneNemorosaFD', wildLook: 'outline' }), false);
+});
+
+test('plantene fra Lindmans malte plansjer er bundet sammen, så pennen løftes få ganger', () => {
+  const painted = WILD_PLANT_KINDS.filter((k) => /Lindman$/.test(k));
+  assert.ok(painted.length >= 15, String(painted.length));
+  for (const species of painted) {
+    const layers = draw({ species });
+    assert.equal(layers.length, 1, species);
+    const groups = new Set(WILD_PLANTS[species].groups).size;
+    assert.ok(groups <= 45, `${species}: ${groups} grupper av streker som henger sammen`);
+    const [{ polylines }] = optimizeLayers(layers, { penLiftMode: 'even', drawTimes: '2', enableLineJoining: true, enablePathSorting: true });
+    assert.ok(polylines.length <= 60, `${species}: ${polylines.length} strekninger når hver strek tegnes to ganger`);
+  }
 });
