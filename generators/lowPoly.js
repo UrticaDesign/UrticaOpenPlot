@@ -17,7 +17,7 @@ export const meta = {
     { key: 'pointCount', label: 'Antall punkter', type: 'range', min: 30, max: 4000, step: 10, default: 700 },
     { key: 'edgeFocus', label: 'Punkter samles på kanter', type: 'range', min: 0, max: 1, step: 0.01, default: 0.75 },
     { key: 'edgeBlurMm', label: 'Kantdeteksjon, utjevning (mm)', type: 'range', min: 0.3, max: 6, step: 0.1, default: 1.2 },
-    { key: 'fillStyle', label: 'Fyll i trekantene', type: 'select', options: ['none', 'hatch', 'cross-hatch', 'shrink', ...EXTRA_FILLS], labels: { none: 'Ingen (bare omriss)', hatch: 'Skravering', 'cross-hatch': 'Kryss-skravering', shrink: 'Krympende trekanter', ...EXTRA_FILL_LABELS }, default: 'hatch' },
+    { key: 'fillStyle', label: 'Fyll i trekantene', type: 'select', options: ['none', 'hatch', 'cross-hatch', 'shrink', ...EXTRA_FILLS], labels: { none: 'Ingen (bare omriss)', hatch: 'Skravering', 'cross-hatch': 'Kryss-skravering', shrink: 'Krympende trekanter', ...EXTRA_FILL_LABELS }, default: 'hand' },
     { key: 'drawEdges', label: 'Tegn trekantenes kanter', type: 'checkbox', default: true },
     { key: 'edgeMinDarkness', label: 'Bare kanter rundt trekanter mørkere enn', type: 'range', min: 0, max: 1, step: 0.01, default: 0.08, showIf: { drawEdges: true } },
     { type: 'heading', label: 'Fyll' },

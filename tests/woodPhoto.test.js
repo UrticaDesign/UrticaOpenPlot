@@ -5,10 +5,13 @@ import { endgrainDemo, ENDGRAIN_DEMOS } from '../core/endgrainDemo.js';
 import { findOuter, findPith, outerThrough, traceRings, woodMask } from '../core/ringTrace.js';
 import { toChannel, toLuminance } from '../core/imageFilters.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { defaultParams } from '../generators/index.js';
 import * as woodPhoto from '../generators/woodPhoto.js';
 import { formatPoints, parsePoints } from '../generators/woodPhoto.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const TAU = Math.PI * 2;
 const gen = woodPhoto; // fotodelen av «Treverk og årringer»

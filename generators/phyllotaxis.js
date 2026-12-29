@@ -41,7 +41,7 @@ export const meta = {
     { key: 'sizePct', label: 'Størrelse (% av arket)', type: 'range', min: 10, max: 100, step: 1, default: 92 },
     { key: 'holeFrac', label: 'Hull i midten', type: 'range', min: 0, max: 0.8, step: 0.01, default: 0 },
     { type: 'heading', label: 'Frøene' },
-    { key: 'element', label: 'Form på hvert frø', type: 'select', options: ['circle', 'drop', 'petal', 'scale', 'spiral', 'polygon', 'line', 'cross', 'none'], labels: { circle: 'Sirkel', drop: 'Dråpe', petal: 'Kronblad', scale: 'Skjell (kongle)', spiral: 'Liten spiral', polygon: 'Mangekant', line: 'Strek mot midten', cross: 'Kryss', none: 'Ingen (bare spiraler)' }, default: 'circle' },
+    { key: 'element', label: 'Form på hvert frø', type: 'select', options: ['circle', 'drop', 'petal', 'scale', 'spiral', 'polygon', 'line', 'cross', 'none'], labels: { circle: 'Sirkel', drop: 'Dråpe', petal: 'Kronblad', scale: 'Skjell (kongle)', spiral: 'Liten spiral', polygon: 'Mangekant', line: 'Strek mot midten', cross: 'Kryss', none: 'Ingen (bare spiraler)' }, default: 'circle', onPick: { none: { spirals: 'both' } } },
     { key: 'elementSize', label: 'Frøstørrelse (andel av avstanden)', type: 'range', min: 0.1, max: 1.5, step: 0.01, default: 0.8, showIf: (p) => p.element !== 'none' },
     { key: 'sizeMode', label: 'Størrelse utover', type: 'select', options: ['equal', 'grow', 'shrink'], labels: { equal: 'Like store', grow: 'Større utover', shrink: 'Mindre utover' }, default: 'grow', showIf: (p) => p.element !== 'none' },
     { key: 'polygonSides', label: 'Antall hjørner', type: 'range', min: 3, max: 10, step: 1, default: 6, showIf: { element: 'polygon' } },

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,12 +16,15 @@ const MAPS = ['https://s3.us-west-2.amazonaws.com', 'https://overturemaps-extras
 /** Offline-filen henter kartutsnitt og demobilde fra GitHub og ser etter ny utgave på nettadressen. */
 const OFFLINE = ['https://raw.githubusercontent.com', 'https://urticadesign.github.io'];
 
-/** Hasher for alle innebygde skript i en HTML-fil (nettleseren regner med \n som linjeskift). */
+/** Hasher for alle innebygde skript i en HTML-fil (nettleseren regner med \n som linjeskift), også de pakkede i
+ * offline-filen: der gjelder hashen den utpakkede koden, så bare nøyaktig den koden får kjøre. */
 export function inlineHashes(html) {
   const out = [];
+  const add = (code) => out.push(`'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`);
   for (const m of html.replace(/\r\n?/g, '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-    out.push(`'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+    add(m[1]);
   }
+  for (const m of html.matchAll(/<script type="application\/x-deflate"[^>]*>([^<]*)<\/script>/g)) add(zlib.inflateRawSync(Buffer.from(m[1], 'base64')));
   return out;
 }
 

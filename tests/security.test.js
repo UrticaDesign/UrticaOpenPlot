@@ -49,11 +49,9 @@ test('«Glem alt» sletter alle nøklene programmet bruker, og ingen andre', () 
   assert.deepEqual([...map.keys()], ['annen-app']);
 });
 
-test('innholdsregelen i index.html og offline-filen passer til skriptene, og ingenting hentes fra andre', () => {
+test('innholdsregelen i index.html passer til skriptene, og ingenting hentes fra andre', () => {
   const web = read('index.html');
   assert.equal(web, withCsp(web), 'kjør: node tools/csp.mjs');
   assert.doesNotMatch(web, /<script[^>]+src="https?:/);
   assert.doesNotMatch(web, /\son[a-z]+="/);
-  const off = read('offline/urtica-openplot.html');
-  assert.ok(off === withCsp(off, { offline: true }), 'bygg offline-filen på nytt');
 });

@@ -1,6 +1,7 @@
 // Avansert skyggelegging (core/advShade.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { ADV_EXTRAS, LOOK_KEYS, SHADE_LOOKS, applyAdvShade, linkShade, lookChanges, shadeMoreOf } from '../core/advShade.js';
 import { SHADE_STYLES } from '../core/light.js';
 import { runPipeline } from '../core/pipeline.js';
@@ -97,10 +98,10 @@ test('tre lag deler den samme skyggen, og «samme lag» gir ingen nye', () => {
 });
 
 test('mønstre med egen skygge: uten ekstra valg er tegningen nøyaktig som før, og skyggen tegnes ikke to ganger', () => {
-  for (const [id, shade] of [['cobbles', 'form'], ['shells', 'scribble'], ['skeletons', 'cross']]) {
-    const before = draw(id, {}, { shade });
-    assert.deepEqual(paths(draw(id, { advSource: 'auto' }, { shade })), paths(before), id);
-    const more = draw(id, { advSource: 'auto', advMidPct: 50, advLayer: 'tones' }, { shade });
+  for (const [id, own] of [['cobbles', { shade: 'form' }], ['shells', { shade: 'scribble' }], ['skeletons', { shade: 'cross', plateTone: 'light' }]]) {
+    const before = draw(id, {}, own);
+    assert.deepEqual(paths(draw(id, { advSource: 'auto' }, own)), paths(before), id);
+    const more = draw(id, { advSource: 'auto', advMidPct: 50, advLayer: 'tones' }, own);
     assert.ok(more.layers.filter((l) => l.name?.startsWith('Skygge: ')).length === 3, id);
     assert.ok(!more.layers.some((l) => l.name === 'Lys og skygge'), id);
     // Resten av tegningen er urørt
@@ -138,6 +139,10 @@ test('skyggen her og skyggen i mønsteret er den samme, begge veier', () => {
   assert.deepEqual([linkShade(g({ advSource: 'auto' }), [c]).globals.advStyle, linkShade(g({ advSource: 'auto' }), [c]).globals.advLightDeg], ['cross', 10]);
   assert.equal(linkShade(g({ advSource: 'none' }), [c]).params.size, 0);
   assert.equal(linkShade(g({ advSource: 'auto', advStyle: 'loops' }), [c], 'globals').params.get(c).shade, 'loops');
+  // Skyggen fra en gammel plansje byttes ut når noe endres her, men ikke bare fordi mønsteret åpnes
+  const plate = entry('skeletons', { plateTone: 'plate' });
+  assert.equal(linkShade(g({ advSource: 'auto' }), [plate], 'globals').params.get(plate).plateTone, 'light');
+  assert.equal(linkShade(g({ advSource: 'auto' }), [plate]).params.get(plate)?.plateTone, undefined);
   // Andre kilder deler bare lyset, og mønstre uten egen skygge røres ikke
   const only = linkShade(g({ advSource: 'image', advLightDeg: 200 }), [c, entry('truchet', {}, false)], 'globals').params;
   assert.deepEqual([...only.values()], [{ lightDeg: 200, lightHeightDeg: 40 }].map((o) => (c.params.lightHeightDeg === 40 ? { lightDeg: 200 } : o)));

@@ -10,6 +10,7 @@ import { insideRings } from '../core/fillEngine.js';
 import { applyEraseMarks } from '../core/lineEraser.js';
 import { compactPreset, expandPreset } from '../core/shareCode.js';
 import { OWN_FILLS } from '../core/ownFill.js';
+import './tracedAll.js';
 import { t } from '../core/i18n.js';
 import { STAGE_ITEMS, areaFillsOf, itemsOfLayer, removedLayersOf, smallestAt, stageItemsNow, withAreaFill, withRemovedLayer } from '../core/stageEdits.js';
 

@@ -6,6 +6,9 @@
 
 export const AUDIO_RATE = 11025; // nok for form og spekter opp til ~5,5 kHz, og lite å sende
 
+/** Bruker verktøyet lyd med disse innstillingene? usesAudio er true, eller en funksjon når lyden er et valg. */
+export const needsAudio = (meta, params) => (typeof meta.usesAudio === 'function' ? !!meta.usesAudio(params || {}) : !!meta.usesAudio);
+
 /** Utsnitt [startSec, startSec + durationSec), klippet til lydens lengde. */
 export function audioSlice(audio, startSec, durationSec) {
   const sr = audio.sampleRate;

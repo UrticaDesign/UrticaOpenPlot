@@ -4,9 +4,12 @@
 //   - et objekt { nøkkel: verdi | [verdier] | (v) => boolean }, der alle må stemme.
 //     En verdi som begynner med '!' betyr «ikke lik».
 
-export function isRelevant(def, params) {
+import { wholeLevel } from './gradualDetail.js';
+
+export function isRelevant(def, values) {
   const cond = def?.showIf;
   if (!cond) return true;
+  const params = wholeLevel(values);
   if (typeof cond === 'function') {
     try {
       return !!cond(params || {});
@@ -41,6 +44,8 @@ export function relevantKeys(defs, params) {
  * En overskrift skjules når alle feltene under den (til neste overskrift) er skjult.
  * Relevante felt som `hide` tar bort (enkel visning), får klassen level-hidden i stedet for `hidden`,
  * så søket i innstillingene fortsatt kan finne dem.
+ * Er overskriften merket `fold`, er feltene under den foldet sammen til den åpnes (el._open). De får klassen folded, og
+ * vises også i enkel visning, siden de ikke tar plass.
  * @returns {number} antall innstillinger som `hide` skjuler
  */
 export function refreshRelevance(root, params, hide = null) {
@@ -56,14 +61,16 @@ export function refreshRelevance(root, params, hide = null) {
     if (el._def.type === 'heading') {
       closeHeading();
       heading = el;
-      headingHidden = !!hide?.(el._def);
+      headingHidden = !el._def.fold && !!hide?.(el._def);
       any = false;
       continue;
     }
     const relevant = isRelevant(el._def, params);
-    const level = relevant && (headingHidden || !!hide?.(el._def));
+    const fold = heading?._def.fold;
+    const level = relevant && !fold && (headingHidden || !!hide?.(el._def));
     el.hidden = !relevant;
     el.classList.toggle('level-hidden', level);
+    el.classList.toggle('folded', !!fold && !heading._open);
     if (level) levelHidden++;
     else if (relevant) any = true;
   }

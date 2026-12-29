@@ -6,9 +6,10 @@ import { GENERATORS, getGenerator, defaultParams } from '../generators/index.js'
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { MAP_SECTION } from '../core/mapContext.js';
 import { compactPreset, decodeCode, encodeCode, expandPreset } from '../core/shareCode.js';
-import { EXTRA_GLOBAL_KEYS, MAX_LAYERS, cleanSetup } from '../core/safePreset.js';
+import { EXTRA_GLOBAL_KEYS, MAX_LAYERS, cleanSetup, layerLook } from '../core/safePreset.js';
 import { makePreset } from '../core/presetManager.js';
 import { HAND_STYLES } from '../core/handDrawn.js';
+import { HALO_MM } from '../core/halo.js';
 import { TECHNICAL_TEXT, prepareShare, privateFields } from '../core/shareInfo.js';
 
 const defaults = (id) => defaultParams(getGenerator(id));
@@ -155,13 +156,14 @@ test('alt sketch.js legger i de felles innstillingene, er kjent for kontrollen',
   // En ny nøkkel uten felt i panelet må inn i EXTRA_GLOBALS i core/safePreset.js, ellers forsvinner den ved deling
   const sketch = readFileSync(new URL('../sketch.js', import.meta.url), 'utf8');
   const keys = new Set([...sketch.matchAll(/\bstate\.globals\.([A-Za-z]\w*)/g)].map((m) => m[1]));
-  const known = new Set([...Object.keys(defaultGlobals()), ...EXTRA_GLOBAL_KEYS]);
+  // handFrames deles ikke med vilje: den sier bare hvor motivet ligger akkurat nå (core/followDesign.js)
+  const known = new Set([...Object.keys(defaultGlobals()), ...EXTRA_GLOBAL_KEYS, 'handFrames']);
   assert.deepEqual([...keys].filter((k) => !known.has(k)), []);
 });
 
 test('alt et lag i stabelen har, overlever kontrollen', () => {
   // makePreset() bestemmer hva et lag består av. Får det et nytt felt, må cleanSetup() kjenne det
-  const e = { generatorId: 'schotter', params: {}, enabled: false, shapeArea: 'inside', color: '#00ff00', hand: HAND_STYLES.at(-1) };
+  const e = { generatorId: 'schotter', params: {}, enabled: false, shapeArea: 'inside', color: '#00ff00', hand: HAND_STYLES.at(-1), haloMm: 2 };
   const made = makePreset({ generatorId: 'schotter', params: {}, globals: {}, stack: [e, e] });
   assert.deepEqual(Object.keys(made.stack[0]).filter((k) => !(k in e)), [], 'legg det nye feltet i testen');
   assert.deepEqual(cleanSetup(made, getGenerator).stack[0], e);
@@ -177,4 +179,30 @@ test('det som er tatt bort og endret i designvinduet, følger med når tegningen
   assert.deepEqual(bad.globals.eraseMarks, [[1, 2, 3, 1]]);
   for (const k of ['areaFills', 'removedPens', 'handGuidesOff']) assert.equal(bad.globals[k], undefined, k);
   assert.equal(bad.params.removedLayers, undefined);
+});
+
+test('luft rundt et lag følger med, og eldre koder med skjelett tegner det samme dyret', () => {
+  const layer = (over) => ({ generatorId: 'skeletons', params: defaults('skeletons'), ...over });
+  const preset = { generatorId: 'skeletons', params: defaults('skeletons'), globals: {}, stack: [layer({ haloMm: 2 }), layer({ haloMm: 9999 })] };
+  const back = cleanSetup(expandPreset(compactPreset(preset, defaults, {}), defaults, {}), getGenerator);
+  assert.deepEqual(back.stack.map((e) => e.haloMm), [2, 20]);
+  assert.equal(back.params.species, defaults('skeletons').species);
+  assert.equal(back.params.look, 'plate');
+  const old = cleanSetup(expandPreset({ g: 'skeletons', p: {}, G: {} }, defaults, {}), getGenerator);
+  assert.equal(old.params.species, 'trex');
+  assert.equal(old.params.look, 'built');
+});
+
+test('område på kartet, hånd og luft rundt et lag overlever deling', async () => {
+  const hand = HAND_STYLES.find((h) => h !== 'none');
+  const stack = [{ generatorId: 'streetMap', params: defaults('streetMap') }, { generatorId: 'schotter', params: defaults('schotter'), shapeArea: 'map:sea', hand, haloMm: HALO_MM.at(-1) }];
+  const { shapeArea, hand: h, haloMm } = (await roundTrip(setup('streetMap', {}, {}, { stack }))).stack[1];
+  assert.deepEqual({ shapeArea, h, haloMm }, { shapeArea: 'map:sea', h: hand, haloMm: HALO_MM.at(-1) });
+  assert.equal(layerLook({ shapeArea: 'map:<img>', hand: 'x', color: 'red' }).shapeArea, 'global');
+});
+
+test('oppsett fra da kart og bilde delte nøkkelen scaleMode, beholder målestokken', () => {
+  const { globals } = cleanSetup({ generatorId: 'streetMap', params: {}, globals: { scaleMode: 'scale' } }, getGenerator);
+  assert.equal(globals.mapScaleMode, 'scale');
+  assert.equal(globals.scaleMode, 'cover');
 });

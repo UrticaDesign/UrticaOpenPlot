@@ -14,8 +14,11 @@ import { isClosed, length, resample } from '../core/polyline.js';
 import { createRng } from '../core/prng.js';
 import { runPipeline } from '../core/pipeline.js';
 import { movedDesign } from '../core/safePreset.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const draw = (id, params = {}, image = null) => runPipeline({ generator: getGenerator(id), params: { ...defaultParams(getGenerator(id)), ...params }, globals: defaultGlobals(), inputs: { image } });
 const lines = (r, i) => r.layers.find((l) => l.layerIndex === i)?.polylines ?? [];
@@ -40,7 +43,7 @@ test('blader: nervene holder seg innenfor kanten hos alle artene', () => {
 });
 
 test('blader: hvert detaljnivå legger til nerver, og arten bestemmer hvor mange', () => {
-  const at = (detail, i) => total(lines(draw('leafVeins', { detail }), i));
+  const at = (detail, i) => total(lines(draw('leafVeins', { species: 'birch', detail }), i));
   assert.equal(at('1', 1), 0);
   assert.ok(at('2', 1) > 100 && at('2', 2) === 0);
   assert.ok(at('3', 2) > 100 && at('4', 2) > at('3', 2) * 1.5);
