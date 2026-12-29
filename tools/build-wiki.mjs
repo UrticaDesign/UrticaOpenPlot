@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'https://github.com/UrticaDesign/UrticaOpenPlot';
 const RAW = 'https://raw.githubusercontent.com/UrticaDesign/UrticaOpenPlot/main';
 const APP = 'https://urticadesign.github.io/UrticaOpenPlot/';
-const ZIP = `${REPO}/raw/main/offline/UrticaOpenPlot-offline.zip`;
+const ZIP = `${APP}offline/UrticaOpenPlot-offline.zip`;
 
 /** Språkets navn og startside. Home er siden GitHub åpner først. Språkene vises i denne rekkefølgen. */
 export const WIKI = {
