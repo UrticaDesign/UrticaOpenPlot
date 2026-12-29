@@ -24,8 +24,8 @@ export const withOldFill = (id, params) => (Object.hasOwn(OLD_FILLS, id) ? { ...
  * Det nettleseren husker fra forrige økt: verktøy som ikke er i tegningen nå, får det nye fyllet når brukeren ikke har
  * valgt fyll selv. inUse: verktøyene i tegningen, som blir stående. userSet: { id: [nøkler brukeren har endret] }.
  */
-export function renewFills(paramsByGenerator, userSet, inUse, defaultsOf) {
-  for (const [id, old] of Object.entries(OLD_FILLS)) {
+export function renewFills(paramsByGenerator, userSet, inUse, defaultsOf, table = OLD_FILLS) {
+  for (const [id, old] of Object.entries(table)) {
     const p = paramsByGenerator[id];
     if (!p || inUse.has(id) || Object.keys(old).some((k) => userSet?.[id]?.includes(k))) continue;
     if (Object.entries(old).every(([k, v]) => (p[k] ?? v) === v)) for (const k of Object.keys(old)) p[k] = defaultsOf(id)[k];

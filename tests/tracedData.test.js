@@ -76,7 +76,7 @@ test('planter og blader hentes på samme måte, og et utregnet blad eller et fot
   missing('leafPlates', 'birch');
   assert.ok(count(await run(leaves, defaultParams(leaves))) > 10);
   missing('leafPlates', 'oak');
-  assert.ok(count(await run(nettles, defaultParams(nettles))) > 100);
+  assert.ok(count(await run(nettles, defaultParams(nettles))) > 0); // strekene henger sammen i få, lange linjer
   missing('plantPlates', 'hairs');
 });
 

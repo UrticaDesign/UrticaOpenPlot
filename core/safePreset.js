@@ -14,6 +14,7 @@ import { HAND_STYLES } from './handDrawn.js';
 import { areaFillsOf, removedLayersOf, removedPensOf } from './stageEdits.js';
 import { cleanLineEdits } from './lineEdits.js';
 import { withOldFill } from './oldFill.js';
+import { withOldGaps } from './closeGaps.js';
 import { haloOf } from './halo.js';
 import { hasLevels, storedLevel } from './gradualDetail.js';
 import { mapPlaceOf } from './mapAreas.js';
@@ -147,7 +148,7 @@ const OLD_KNOT_DEFS = [
 function cleanParams(gen, params) {
   const { meta } = gen;
   const own = withOldFill(meta.id, isObject(params) ? params : {});
-  const values = knownPlaces({ ...(gen.upgradeParams ? gen.upgradeParams(own) : own) }, meta.params);
+  const values = knownPlaces({ ...withOldGaps(meta.id, gen.upgradeParams ? gen.upgradeParams(own) : own) }, meta.params);
   const out = cleanValues(meta.id === 'celticKnot' ? [...meta.params, ...OLD_KNOT_DEFS] : meta.params, values);
   if (isObject(values.layerFills)) {
     const fills = Object.entries(values.layerFills)
