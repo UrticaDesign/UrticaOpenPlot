@@ -10787,4 +10787,8 @@ export const SV = [
   "Bilden av Cornu aspersum i Internet Archive.",
   "Bilden av Lymnaea stagnalis i Internet Archive.",
   "Bilden av Planorbarius corneus i Internet Archive.",
+"Alla streck från kopparsticket",
+"Bara kontur: få linjer, snabb att rita",
+"Ett kopparstick tecknar bladen med tät skraffering och har många tusen streck. «Bara kontur» följer kanten av den form strecken fyller i originalet. Det ger få linjer, men nerverna och skuggorna är inte med.",
+"Kontur av formen i teckningen",
 ];

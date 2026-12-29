@@ -42,6 +42,9 @@ const LABELS = {
   lychnisFD: 'Hanekam: kobberstikk fra Flora Danica, 1771',
 };
 const GREEN = '#2f5d34';
+// Kobberstikkene fra Flora Danica har også omrisset av formen (laget av tools/clean_plate.py)
+const hasOutline = (p) => /FD$/.test(p.species ?? '');
+const outlineOnly = (p) => hasOutline(p) && p.wildLook === 'outline';
 
 export const meta = {
   id: 'wildPlants',
@@ -66,18 +69,23 @@ export const meta = {
   params: [
     { key: 'species', label: 'Plante', type: 'select', options: WILD_PLANT_KINDS, labels: withLatin('wildPlants', LABELS), default: 'nigrumFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk: Leonhart Fuchs (1542), Flora Danica (1761–1771) og W. H. Fitch (1880). Ingenting er regnet ut eller pyntet på. Kobberstikkene har svært mange fine streker og trenger en tynn penn. Lenke til hver original står under «Om algoritmen».' },
     {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
+      key: 'wildLook', label: 'Streker', type: 'select', options: ['all', 'outline'], default: 'all', noRandom: true, showIf: hasOutline,
+      labels: { all: 'Alle strekene fra kobberstikket', outline: 'Bare omriss: få linjer, rask å tegne' },
+      help: 'Et kobberstikk tegner bladene med tett skravering og har mange tusen streker. «Bare omriss» følger kanten av formen strekene fyller i originalen. Det gir få linjer, men nervene og skyggene er ikke med.',
+    },
+    {
+      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'], showIf: (p) => !outlineOnly(p),
       labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra tegningen' }, default: '3', noRandom: true,
       help: 'Nivået tar bort små, løse grupper av streker, aldri en strek som andre henger i. Nivå 3 trenger en tynn penn.',
     },
     { key: 'wildSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 96 },
     { key: 'wildTurnDeg', label: 'Drei tegningen (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },
     {
-      key: 'wildJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink',
+      key: 'wildJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink', showIf: (p) => !outlineOnly(p),
       labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Sammenhengende linjer: lukk også der en ende peker mot en strek like ved' },
       help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan ses for seg.',
     },
-    { key: 'wildJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 1, showIf: (p) => p.wildJoin === 'near' },
+    { key: 'wildJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 1, showIf: (p) => p.wildJoin === 'near' && !outlineOnly(p) },
   ],
 };
 
@@ -90,14 +98,17 @@ export function generate({ boundsMm: b, params: p }) {
   const turn = (((Number(p.wildTurnDeg) || 0) * Math.PI) / 180), cos = Math.cos(turn), sin = Math.sin(turn);
   const wide = Math.abs(frame.w * cos) + Math.abs(frame.h * sin), high = Math.abs(frame.w * sin) + Math.abs(frame.h * cos);
   const k = Math.min(b.w / wide, b.h / high) * size; // mm per bildepunkt
-  const d = wildPlant(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.wildJoinMm ?? 1) / k });
+  const whole = outlineOnly({ ...p, species: kind }) && frame.outline;
+  const d = whole
+    ? { w: frame.w, h: frame.h, joins: [], lines: frame.outline.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[2 * i], s[2 * i + 1]])) }
+    : wildPlant(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.wildJoinMm ?? 1) / k });
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const place = (line) => line.map(([x, y]) => {
     const u = (x - d.w / 2) * k, v = (y - d.h / 2) * k;
     return [cx + u * cos - v * sin, cy + u * sin + v * cos];
   });
   return [
-    { layerIndex: 0, name: 'Streker fra tegningen', color: GREEN, polylines: d.lines.map(place) },
+    { layerIndex: 0, name: whole ? 'Omriss av formen i tegningen' : 'Streker fra tegningen', color: GREEN, polylines: d.lines.map(place) },
     { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: d.joins.map(place) },
   ].filter((l) => l.polylines.length);
 }

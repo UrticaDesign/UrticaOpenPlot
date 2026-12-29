@@ -10788,4 +10788,8 @@ export const KEYS = [
   "Bildet av Cornu aspersum i Internet Archive.",
   "Bildet av Lymnaea stagnalis i Internet Archive.",
   "Bildet av Planorbarius corneus i Internet Archive.",
+"Alle strekene fra kobberstikket",
+"Bare omriss: få linjer, rask å tegne",
+"Et kobberstikk tegner bladene med tett skravering og har mange tusen streker. «Bare omriss» følger kanten av formen strekene fyller i originalen. Det gir få linjer, men nervene og skyggene er ikke med.",
+"Omriss av formen i tegningen",
 ];

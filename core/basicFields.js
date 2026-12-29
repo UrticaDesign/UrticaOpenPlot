@@ -94,7 +94,7 @@ export const BASIC_FIELDS = {
   leafVeins: F('source species detail tracedCoarsePct tracedSizePct tracedTurnDeg count layout leafVariation skewPct localPct fiction photoPct sensitivity leafFill'),
   bark: F('source species detail sizeMm deepPct barkVariation fantasy fiction photoPct sensitivity barkFill'),
   nettles: F('species detail nettleSizePct nettleTurnDeg nettleJoin nettleJoinMm'),
-  wildPlants: F('species detail wildSizePct wildTurnDeg wildJoin wildJoinMm'),
+  wildPlants: F('species wildLook detail wildSizePct wildTurnDeg wildJoin wildJoinMm'),
   succulents: F('source species detail arrange count bedMm tiltDeg flowerPct fiction photoPct sensitivity succulentFill'),
   gills: F('source species detail densePct arrange count capMm tiltDeg fiction photoPct sensitivity gillFill'),
   ferns: F('source species detail tracedCoarsePct tracedSizePct tracedTurnDeg count layout leafVariation unfold sori fiction photoPct sensitivity leafFill'),

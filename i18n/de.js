@@ -10787,4 +10787,8 @@ export const DE = [
   "Das Bild von Cornu aspersum im Internet Archive.",
   "Das Bild von Lymnaea stagnalis im Internet Archive.",
   "Das Bild von Planorbarius corneus im Internet Archive.",
+"Alle Striche des Kupferstichs",
+"Nur Umriss: wenige Linien, schnell zu zeichnen",
+"Ein Kupferstich zeichnet die Blätter mit dichter Schraffur und hat viele tausend Striche. «Nur Umriss» folgt dem Rand der Form, die die Striche im Original füllen. Das ergibt wenige Linien, aber Adern und Schatten fehlen.",
+"Umriss der Form in der Zeichnung",
 ];

@@ -10787,4 +10787,8 @@ export const EN = [
   "The picture of Cornu aspersum in the Internet Archive.",
   "The picture of Lymnaea stagnalis in the Internet Archive.",
   "The picture of Planorbarius corneus in the Internet Archive.",
+"All the lines of the copper engraving",
+"Outline only: few lines, quick to draw",
+"A copper engraving draws the leaves with dense hatching and has many thousands of lines. “Outline only” follows the edge of the shape the lines fill in the original. It gives few lines, but the veins and shadows are left out.",
+"Outline of the shape in the drawing",
 ];

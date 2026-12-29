@@ -10787,4 +10787,8 @@ export const DA = [
   "Billedet af Cornu aspersum i Internet Archive.",
   "Billedet af Lymnaea stagnalis i Internet Archive.",
   "Billedet af Planorbarius corneus i Internet Archive.",
+"Alle stregerne fra kobberstikket",
+"Kun omrids: få linjer, hurtig at tegne",
+"Et kobberstik tegner bladene med tæt skravering og har mange tusind streger. «Kun omrids» følger kanten af den form stregerne fylder i originalen. Det giver få linjer, men nerverne og skyggerne er ikke med.",
+"Omrids af formen i tegningen",
 ];
