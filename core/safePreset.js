@@ -11,6 +11,7 @@ import { SHAPES } from './shapes.js';
 import { cleanWidth } from './penInfo.js';
 import { oldStrokes } from './penTypes.js';
 import { HAND_STYLES } from './handDrawn.js';
+import { cleanLineEdits } from './lineEdits.js';
 import { withOldFill } from './oldFill.js';
 import { haloOf } from './halo.js';
 import { hasLevels, storedLevel } from './gradualDetail.js';
@@ -106,6 +107,8 @@ const EXTRA_GLOBALS = {
   penColors: (v) => (Array.isArray(v) ? v.slice(0, 200).map((c) => (isHexColor(c) ? c : '')) : undefined),
   penWidths: (v) => (Array.isArray(v) ? v.slice(0, 200).map((w) => cleanWidth(w)) : undefined),
   eraseMarks: (v) => (Array.isArray(v) ? v.slice(0, 50_000).filter((m) => point(m, 5000) && m[2] > 0 && m[2] <= 200).map((m) => [Number(m[0]), Number(m[1]), Number(m[2]), m[3] ? 1 : 0]) : undefined),
+  lineEdits: (v) => (Array.isArray(v) ? cleanLineEdits(v) : undefined),
+  tidyReachMm: (v) => number(v, 0.2, 3),
   customShape: (v) => {
     const rings = cleanLines(v?.rings, 10_000);
     return rings.length ? { name: text(v.name, 200) ?? '', source: text(v.source, 20) ?? '', rings } : undefined;

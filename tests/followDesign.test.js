@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
-import { followFrames, followMarks, pointsOf } from '../core/followDesign.js';
+import { followFrames, followLineEdits, followMarks, pointsOf } from '../core/followDesign.js';
+import { applyDrawingEdits, makeEdit } from '../core/lineEdits.js';
 import { makeMapView } from '../core/geoProjection.js';
 import { makePreset } from '../core/presetManager.js';
 
@@ -28,6 +29,22 @@ test('et punkt på motivet følger med til nytt format, snudd ark og nye marger'
     assert.ok(followFrames(a.fit.frames, b.fit.frames), name);
     followsLines(a, b, 0.6, name);
   }
+});
+
+test('flyttede noder følger med til nytt ark, og fram og tilbake gir samme endring', () => {
+  const stack = [entry('spirograph')];
+  const [a, b] = [run(stack), run(stack, { paperFormat: 'A5', orientation: 'landscape' })];
+  const { layerIndex, polylines: [pl] } = a.layers[0];
+  const edits = [makeEdit('move', layerIndex, [], { p: pl[40], q: [pl[40][0] + 90, pl[40][1] - 4], by: pl[41] }), makeEdit('tidy', layerIndex, [], { p: pl[9], r: 0.6, R: 0.6 }), makeEdit('tidy', -1, [], { r: 0.6 })];
+  const there = followLineEdits(edits, followFrames(a.fit.frames, b.fit.frames));
+  assert.equal(applyDrawingEdits(b.layers, [], there.slice(0, 1), b.redraw).waiting.length, 0);
+  assert.ok(there[1].R < 0.6);
+  assert.deepEqual(there[2], edits[2]);
+  // Dit noden er flyttet, kan ligge utenfor motivet, men følger motivet noden kom fra
+  const scale = there[1].R / 0.6;
+  close([there[0].q[0] - there[0].p[0], there[0].q[1] - there[0].p[1]], [90 * scale, -4 * scale], 0.2, 'like langt i forhold til motivet');
+  const back = followLineEdits(there, followFrames(b.fit.frames, a.fit.frames));
+  for (const k of ['p', 'q', 'by']) close(back[0][k], edits[0][k], 0.02, k);
 });
 
 test('et punkt følger med når designet flyttes, skaleres og dreies', () => {

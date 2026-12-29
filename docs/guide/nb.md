@@ -344,6 +344,16 @@ Trykk [[Viskelær]] under tegningen og mal over det som skal bort. [[Gjenopprett
 
 Vil du fjerne streker i selve tegningen, bruk [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritme uten bilde. Det du har visket bort, følger motivet når du bytter papirformat, snur arket, eller flytter, skalerer og dreier designet.
 
+### Flytt noder {#noder}
+
+Møtes ikke linjene som de skal, trykk [[✥ Flytt noder]] under tegningen og zoom inn. Det virker i alle algoritmer.
+
+- **For hånd:** Dra en node dit den skal. Den fester seg til noder og linjer i nærheten når [[🧲 Fest]] er på. Med [[🔗 Flytt sammen]] følger alle linjene som møtes der, med. Trykk på en node eller linje for å bruke [[＋ Ny node]], [[✕ Slett node]] og [[✂ Del linjen]].
+- **Halvautomatisk:** [[✨ Finn feil]] setter en ring rundt ender som ikke når fram, spredte kryss, kroker og stumper. Trykk på en ring for å rette den.
+- **Automatisk:** [[Rett alle]] retter alle ringene på én gang. [[Rekkevidde]] sier hvor nær noe må ligge for å høre sammen.
+
+Endringene følger med i lagrede oppsett. Bestem størrelse og plassering først: finnes ikke noden lenger når du endrer en innstilling, venter endringen til linjen er der igjen. I knuter og vev er åpningene laget med vilje, så der bør du ikke rette alle.
+
 ### Få fram eller demp et område {#tone}
 
 Blir et område nesten tomt, eller for tett, kan du male på det:

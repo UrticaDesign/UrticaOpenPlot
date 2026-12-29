@@ -416,7 +416,7 @@
         <p class="muted">Hele programmet i én fil som kan lagres på din egen datamaskin, med Windows, macOS eller Linux. Åpne filen med et dobbeltklikk (Chrome, Edge, Firefox, Safari eller Chromium). Den virker uten internett, og ingenting sendes noe sted.</p>
         <p class="muted">Linux: lagre filen i hjemmemappen (for eksempel Nedlastinger), fordi Firefox og Chromium installert som Snap eller Flatpak bare åpner filer der. Fra terminalen: xdg-open UrticaOpenPlot.html</p>
         <p class="muted">Uten nett virker ikke kartdata, steder på kart og demobildet, men alt annet virker, også egne bilder.</p>
-        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 46 MB)</a></p>
+        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 51 MB)</a></p>
         <p class="offline-online"><a id="offline-zip-link" class="btn-link" href="offline/UrticaOpenPlot-offline.zip" download="UrticaOpenPlot-offline.zip">⬇ Med ikon på skrivebordet (zip for Windows, macOS og Linux)</a></p>
         <p class="muted offline-online">Zip-filen har programmet, ikonet og en liten installasjonsfil for hver maskin. Pakk ut og les LES-MEG.txt. Installasjonen kopierer bare filer til din egen brukermappe og krever ikke administrator.</p>
         <details class="sub" id="icon-help"><summary>Ikonet på skrivebordet viser nettleserens logo</summary>
@@ -561,7 +561,24 @@
           <button type="button" data-tool="view" class="on line-view" title="Dra for å flytte visningen, knip for å zoome">✋ Visning</button>
           <button type="button" data-tool="erase-lines" title="Mal over linjer som skal bort (virker i alle algoritmer)">Visk linjer</button>
           <button type="button" data-tool="erase-whole" title="Klikk eller trykk på en linje for å fjerne hele linja">Fjern hele linjer</button>
+          <button type="button" data-tool="nodes" title="Dra i nodene for å rette linjene for hånd, eller la programmet finne og rette ender og kryss som ikke møtes riktig">✥ Flytt noder</button>
           <button type="button" class="done line-done" data-tool="view" title="Avslutt verktøyet og gå tilbake til visning">✓ Ferdig</button>
+        </div>
+        <div class="tool-row node-tools">
+          <span id="node-info" class="node-info" aria-live="polite"></span>
+          <span class="node-btns">
+          <button id="btn-node-together" type="button" class="view-toggle" title="På: alle linjer som møtes i noden, følger med. Av: bare én linje flyttes eller slettes. Trykk på noden igjen for å velge hvilken.">🔗 Flytt sammen</button>
+          <button id="btn-node-snap" type="button" class="view-toggle" title="Noden fester seg til en node eller linje i nærheten når den slippes, så linjene møtes nøyaktig">🧲 Fest</button>
+          <button id="btn-node-add" type="button" title="Setter inn en ny node der du har trykket på en linje">＋ Ny node</button>
+          <button id="btn-node-delete" type="button" title="Sletter den valgte noden. Linjen går rett mellom naboene. Tasten Delete gjør det samme.">✕ Slett node</button>
+          <button id="btn-node-cut" type="button" title="Deler linjen i to der du har trykket, så endene kan flyttes hver for seg">✂ Del linjen</button>
+          <button id="btn-node-find" type="button" class="view-toggle" title="Setter en ring rundt ender som ikke når fram, spredte kryss, små kroker og stumper. Trykk på en ring for å rette den. I knuter og vev er åpningene laget med vilje.">✨ Finn feil</button>
+          <button id="btn-node-fix" type="button" title="Retter alle stedene med ring rundt på én gang">Rett alle</button>
+          <label id="node-reach-box">Rekkevidde <input id="node-reach" type="range" min="0.2" max="3" step="0.1" /> <output id="node-reach-out"></output></label>
+          <button id="btn-node-undo" type="button" title="Angre siste endring av noder">Angre</button>
+          <button id="btn-node-clear" type="button" title="Tar bort alle endringer av noder, så tegningen blir som den ble regnet ut">Nullstill</button>
+          </span>
+          <button type="button" class="done" data-tool="view" title="Avslutt og gå tilbake til visning">✓ Ferdig</button>
         </div>
         <div class="tool-row fill-layer-tools">
           <span>Valgt lag:</span> <b id="fill-layer-name"></b>
