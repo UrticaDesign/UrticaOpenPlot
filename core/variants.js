@@ -91,7 +91,7 @@ export const VARIANT_GROUPS = {
     ['Blekkspruter', ['nautilus']],
   ],
   seaUrchins: [
-    ['Kråkeboller', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
+    ['Sjøpiggsvin', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
     ['Sjøstjerner og fjærstjerner', ['asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'stars']],
     ['Fossiler', ['tylocidaris', 'micraster', 'echinocorys', 'encrinus', 'pentacrinites', 'fossils']],
   ],

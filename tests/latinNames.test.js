@@ -7,7 +7,7 @@ import { variantSlug } from '../core/moduleName.js';
 import { LANGS, t } from '../core/i18n.js';
 import { KEYS } from '../i18n/keys.js';
 
-const choice = (id) => GENERATORS.find((g) => g.meta.id === id).meta.params.find((d) => ['species', 'kind'].includes(d.key) && d.labels);
+const choice = (id) => GENERATORS.find((g) => g.meta.id === id).meta.params.find((d) => ['species', 'kind', 'motif'].includes(d.key) && d.labels);
 
 test('hvert navn hører til et valg som finnes, og står likt på alle fem språk', () => {
   for (const [id, names] of Object.entries(LATIN_NAMES)) {
@@ -42,10 +42,16 @@ const LATIN_ONLY = {
   'seaUrchins.pencil': ['da'],
   'seaUrchins.diadema': ['nb', 'da', 'sv'],
   'seaUrchins.slate': ['nb', 'da', 'sv'],
+  'skeletons.draco': ['da', 'sv'],
+  'skeletons.moonfish': ['nb', 'sv', 'de'],
+  'oldPlates.megalops': ['nb', 'da', 'sv'],
+  'oldPlates.caranx': ['nb', 'da', 'sv'],
+  'oldPlates.mugil': ['sv'],
+  'oldPlates.bagre': ['nb', 'da', 'sv', 'de'],
 };
-const OWN_LABELS = ['wood', 'shells', 'feathers', 'skeletons', 'seaUrchins'];
+const OWN_LABELS = ['wood', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'oldPlates'];
 // «Tyrannosaurus rex (Dinosaurier)»: utdødde arter har bare det latinske navnet, og parentesen er dyregruppen på tysk
-const GROUP = /^(Dinosaurier|Urvogel|Fischsaurier|Fossil)$/;
+const GROUP = /^(Dinosaurier|Urvogel|Fischsaurier|Fossil|Fisch|Tafel)$/;
 const LATIN_IN_LABEL = /\(([A-Z][a-z]+(?: (?:× )?[a-z]+)*)\)/;
 
 /** Alle artsvalgene som har et latinsk navn: { where, label, latin } */
@@ -70,8 +76,9 @@ test('hver art har et navn på alle fem språk, eller står med latin der det er
   const all = speciesChoices();
   assert.ok(all.length > 170, `bare ${all.length} arter`);
   const known = new Set(KEYS);
+  const key = (text) => text.replace(/\d+(?:[.,]\d+)?/g, '#'); // tall er skrevet «#» i språkfilene
   for (const { where, label, latin } of all) {
-    assert.ok(known.has(label) || known.has(splitLatin(label)?.text), `${where} mangler i språkfilene`);
+    assert.ok(known.has(key(label)) || known.has(key(splitLatin(label)?.text ?? '')), `${where} mangler i språkfilene`);
     for (const l of LANGS) {
       const text = t(label, l);
       const latinOnly = latin.includes(' ') && text.startsWith(latin); // en slekt kan hete det samme i dagligtale (python)
