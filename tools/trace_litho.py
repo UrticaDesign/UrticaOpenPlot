@@ -2,7 +2,8 @@
 
 Omrisset er kanten mellom knokkel og papir, og linjene inni er der tonen skifter brått.
 Et litografi har korn og ikke streker i skyggen, så skyggen spores ikke. Skannene: https://archive.org/details/osteographieoude02blai_0 (side 0160) og
-https://archive.org/details/OsteologiaaviumIIEyto (side 0091).
+https://archive.org/details/OsteologiaaviumIIEyto (side 0091),
+og Diplodocus (Hatcher 1901): https://archive.org/details/diplodocusmarshi11hatc (side 0094).
 Bruk: python3 tools/trace_litho.py side.jpg lynx core/skeletonPlates/lynx.js   (trenger numpy, scipy, scikit-image og Pillow)
 """
 import sys,json
@@ -50,7 +51,10 @@ PLATES={
   tail=[(20,130),(196,122),(196,141),(110,150),(40,208),(20,208)]).items()}),
 'capercaillie':dict(head='Storfugl (Tetrao urogallus), tegnet av J. Erxleben, i T. C. Eyton: «Osteologia avium» (1867, fri for opphavsrett).',turn=0,box=(60,450,2800,3730),
  opts=dict(lo=11,hi=30,close=3,size=4000,canny=(12,28),only=(2750,FEET),skip=[L(2.74,q) for q in([(592,1062),(1000,1062),(1000,1197),(495,1197),(500,1160),(590,1152)],[(0,1147),(375,1147),(410,1167),(465,1192),(465,1197),(0,1197)])]),
- parts={a:L(2.74,q) for a,q in dict(skull=[(663,15),(960,15),(960,165),(700,160),(663,112)]).items()})}
+ parts={a:L(2.74,q) for a,q in dict(skull=[(663,15),(960,15),(960,165),(700,160),(663,112)]).items()}),
+'diplodocus':dict(head='Diplodocus carnegii, plansje XIII i J. B. Hatcher: «Diplodocus (Marsh)» (1901, fri for opphavsrett).',turn=0,box=(0,440,4600,1520),
+ opts=dict(lo=9,hi=22,close=2,size=700,canny=(12,28),skip=[[(3195,890),(3300,890),(3300,975),(3195,975)],[(4560,0),(4600,0),(4600,700),(4560,700)]]),parts={}),
+}
 def run(f,k,out):
     P=PLATES[k];im=Image.open(f).convert('RGB').rotate(P['turn'],expand=True).crop(P['box']);w,h=im.size
     m,d,rings,inner=bones(im,**P['opts']);size=lambda q:-np.hypot(*np.diff(np.asarray(q,float),axis=0).T).sum()

@@ -10,7 +10,7 @@
 
 const DEG = 180 / Math.PI;
 
-const plain = (onKey, spacing, angle, { off = 'none', special = {}, map = {}, on = 'parallel', avail = null, max = null } = {}) => {
+const plain = (onKey, spacing, angle, { off = 'none', special = {}, map = {}, on = 'hand', avail = null, max = null } = {}) => {
   // Fyllet velges med én nøkkel som både er av/på og mønster
   const back = Object.fromEntries(Object.entries(map).map(([a, b]) => [b, a]));
   return {
@@ -51,10 +51,10 @@ export const OWN_FILLS = {
     setAngle: (v) => ({ fillAngleDeg: v }),
   },
   schotter: plain('fillStyle', 'fillSpacingMm', 'fillAngleDeg', { special: set('mixed') }),
-  mondrian: plain('fillMode', 'hatchSpacingMinMm', 'fillTurnDeg', { on: 'hatch', map: { hatch: 'parallel', 'cross-hatch': 'cross', 'concentric-rects': 'concentric' }, special: set('mixed', 'mixed-all', 'diagonals'), max: 'hatchSpacingMaxMm' }),
+  mondrian: plain('fillMode', 'hatchSpacingMinMm', 'fillTurnDeg', { map: { hatch: 'parallel', 'cross-hatch': 'cross', 'concentric-rects': 'concentric' }, special: set('mixed', 'mixed-all', 'diagonals'), max: 'hatchSpacingMaxMm' }),
   voronoi: checkbox('cellHatching', 'cellFillPattern', 'hatchSpacingMm', 'hatchAngleDeg', (v) => ({ hatchAngleDeg: v, hatchAngleMode: 'fixed' })),
-  circlePacking: plain('innerStyle', 'ringSpacingMm', 'innerTurnDeg', { off: 'empty', on: 'parallel-hatch', map: { 'parallel-hatch': 'parallel', 'concentric-rings': 'concentric' }, special: set('eccentric-rings', 'arcs', 'petals', 'polygon-rings', 'radial-spokes', 'mixed') }),
-  lowPoly: { ...plain('fillStyle', 'spacingMinMm', 'fixedAngleDeg', { on: 'hatch', map: { hatch: 'parallel', 'cross-hatch': 'cross' }, special: set('shrink'), max: 'spacingMaxMm' }), setAngle: (v) => ({ fixedAngleDeg: v, hatchAngle: 'fixed' }) },
+  circlePacking: plain('innerStyle', 'ringSpacingMm', 'innerTurnDeg', { off: 'empty', map: { 'parallel-hatch': 'parallel', 'concentric-rings': 'concentric' }, special: set('eccentric-rings', 'arcs', 'petals', 'polygon-rings', 'radial-spokes', 'mixed') }),
+  lowPoly: { ...plain('fillStyle', 'spacingMinMm', 'fixedAngleDeg', { map: { hatch: 'parallel', 'cross-hatch': 'cross' }, special: set('shrink'), max: 'spacingMaxMm' }), setAngle: (v) => ({ fixedAngleDeg: v, hatchAngle: 'fixed' }) },
   figureGround: checkbox('fillBuildingsWithHatch', 'buildingFillPattern', 'hatchSpacingMm', 'hatchAngleDeg', (v) => ({ hatchAngleDeg: v, hatchAngleMode: 'fixed' })),
   spaceColonization: plain('crownFill', 'crownFillSpacingMm', 'crownFillAngleDeg'),
   textFrame: plain('fontFill', 'fontFillSpacingMm', 'fontFillAngleDeg', { avail: (p) => p.fontStyle === 'uploaded' }),
@@ -62,7 +62,7 @@ export const OWN_FILLS = {
   vectorize: {
     avail: (p) => p.mode !== 'edges',
     on: (p) => !!p.fillMode && p.fillMode !== 'none',
-    turnOn: () => ({ fillMode: 'hatch' }),
+    turnOn: () => ({ fillMode: 'pattern', fillPattern: 'hand' }),
     turnOff: () => ({ fillMode: 'none' }),
     pattern: (p) => (p.fillMode === 'pattern' ? p.fillPattern : p.fillMode === 'cross-hatch' ? 'cross' : 'parallel'),
     setPattern: (v) => (v === 'parallel' ? { fillMode: 'hatch' } : v === 'cross' ? { fillMode: 'cross-hatch' } : { fillMode: 'pattern', fillPattern: v }),
@@ -78,7 +78,7 @@ export const OWN_FILLS = {
   succulents: plain('succulentFill', 'succulentFillSpacingMm', 'succulentFillAngleDeg'),
   gills: plain('gillFill', 'gillFillSpacingMm', 'gillFillAngleDeg'),
   // Fargelag i et bilde: strøkene er fyllet. «Frem og tilbake» finnes bare der, og «Bare omriss» er uten fyll
-  colorLayer: plain('strokeStyle', 'spacingMm', 'angleDeg', { off: 'outline', on: 'hatch', map: { hatch: 'parallel', follow: 'concentric', zigzagLine: 'zigzag' }, special: set('zigzag') }),
+  colorLayer: plain('strokeStyle', 'spacingMm', 'angleDeg', { off: 'outline', map: { hatch: 'parallel', follow: 'concentric', zigzagLine: 'zigzag' }, special: set('zigzag') }),
   bulbCut: plain('cutFill', 'cutFillSpacingMm', 'cutFillAngleDeg'),
   cracks: plain('flakeFill', 'flakeFillSpacingMm', 'flakeFillAngleDeg'),
   cobbles: plain('stoneFill', 'stoneFillSpacingMm', 'stoneFillAngleDeg'),
@@ -104,6 +104,9 @@ export const OWN_FILLS = {
   rockArt: plain('rockFill', 'rockFillSpacingMm', 'rockFillAngleDeg'),
   coins: plain('coinFill', 'coinFillSpacingMm', 'coinFillAngleDeg'),
   woodCarving: plain('carvingFill', 'carvingFillSpacingMm', 'carvingFillAngleDeg'),
+  statues: plain('statueFill', 'statueFillSpacingMm', 'statueFillAngleDeg'),
+  paintings: plain('paintingFill', 'paintingFillSpacingMm', 'paintingFillAngleDeg'),
+  latticework: plain('latticeFill', 'latticeFillSpacingMm', 'latticeFillAngleDeg'),
   seaUrchins: plain('seaFill', 'seaFillSpacingMm', 'seaFillAngleDeg'),
   skeletons: plain('boneFill', 'boneFillSpacingMm', 'boneFillAngleDeg'),
   cones: plain('coneFill', 'coneFillSpacingMm', 'coneFillAngleDeg'),
@@ -129,10 +132,12 @@ export const ownFillOf = (id, p) => {
 export const ownFillOn = (id, p) => !!ownFillOf(id, p)?.on(p);
 
 /** Valgene i «Fyll og skravering» som legges oppå mønsterets eget fyll. */
-const EXTRA_DEFAULTS = { fillWhich: 'all', fillSharePct: 50, fillAngleCount: 1, fillCrossAngleDeg: 90, fillAngleMode: 'fixed', fillAngleStepDeg: 90, fillSpacingJitter: 0, fillStitchMm: 1.5, fillContourMax: 0, fillInsetMm: 0, fillDensityVariation: 'none', fillToneSteps: 4, fillDensityRange: 0.6 };
+const EXTRA_DEFAULTS = { fillWhich: 'all', fillSharePct: 50, fillAngleCount: 1, fillCrossAngleDeg: 90, fillAngleMode: 'fixed', fillAngleStepDeg: 90, fillSpacingJitter: 0, fillStitchMm: 1.5, fillContourMax: 0, fillInsetMm: 0, fillDensityVariation: 'none', fillToneSteps: 4, fillDensityRange: 0.6, fillHandStyle: 'hand', fillHandLengthPct: 100, fillHandUneven: 1, fillHandTwicePct: 0, fillHandVariant: 1 };
 const EXTRA_KEYS = Object.keys(EXTRA_DEFAULTS);
 /** Mål som følger avstanden så lenge de ikke er endret. Nøklene til høyre er navnene i fyllmotoren. */
 const AUTO_KEYS = { fillWaveAmpMm: 'waveAmpMm', fillWaveLenMm: 'waveLenMm', fillDotSizeMm: 'dotSizeMm', fillTileMm: 'tileMm' };
+/** Strøkene i «Håndtegnet». */
+const HAND_KEYS = { fillHandStyle: 'handStyle', fillHandLengthPct: 'handLengthPct', fillHandUneven: 'handUneven', fillHandTwicePct: 'handTwicePct', fillHandVariant: 'handVariant' };
 const round = (v) => Math.round(v * 100) / 100;
 export const autoSizes = (sp, pattern) => ({ fillWaveAmpMm: round(sp * 0.45), fillWaveLenMm: round(sp * 4), fillDotSizeMm: round(pattern === 'circles' ? sp * 0.6 : Math.min(0.5, sp * 0.35)), fillTileMm: round(sp * 5) });
 const near = (a, b) => Math.abs(a - b) < 1e-6;
@@ -160,11 +165,12 @@ function ownFillOverrides(g, region) {
   if ((g.fillStitchMm ?? 1.5) !== 1.5) o.stitchMm = g.fillStitchMm;
   if (g.fillContourMax) o.contourMax = g.fillContourMax;
   if (g.fillInsetMm) o.insetMm = (region.extra.insetMm || 0) + g.fillInsetMm;
+  for (const [key, name] of Object.entries(HAND_KEYS)) if (g[key] !== undefined && g[key] !== EXTRA_DEFAULTS[key]) o[name] = g[key];
   return o;
 }
 
 /** Standardverdiene i «Fyll og skravering» (testen passer på at de er like dem i settings.js). */
-export const FILL_DEFAULTS = { fillShow: 'design', fillSource: 'faces', fillPattern: 'parallel', fillSpacingMm: 1.5, fillAngleDeg: 45, ...EXTRA_DEFAULTS, fillWaveAmpMm: 0.8, fillWaveLenMm: 5, fillDotSizeMm: 0.4, fillTileMm: 6 };
+export const FILL_DEFAULTS = { fillShow: 'design', fillSource: 'faces', fillPattern: 'hand', fillSpacingMm: 1.5, fillAngleDeg: 45, ...EXTRA_DEFAULTS, fillWaveAmpMm: 0.8, fillWaveLenMm: 5, fillDotSizeMm: 0.4, fillTileMm: 6 };
 
 /**
  * Endringene som får «Fyll og skravering» til å vise fyllet i mønsteret (eller i et av lagene i stabelen).
@@ -207,7 +213,7 @@ export function ownFillFromShared(key, value, was, g, entries, current, all = fa
   const spec = ownFillOf(current.generatorId, current.params);
   const none = { globals: {}, params: () => null };
   // «Mønsterets eget» finnes bare for mønsterets egne felt
-  const plainPattern = g.fillPattern === 'own' ? { fillPattern: 'parallel' } : {};
+  const plainPattern = g.fillPattern === 'own' ? { fillPattern: 'hand' } : {};
   const turnOff = (e) => (ownFillOn(e.generatorId, e.params) ? ownFillOf(e.generatorId, e.params).turnOff() : null);
   const turnOn = (e) => (e === current && spec && !spec.on(e.params) ? spec.turnOn() : null);
   if (key === 'fillShow') {

@@ -3,10 +3,27 @@
 // Bregnene har sin egen algoritme (generators/ferns.js).
 
 import { withLatin } from '../core/latinNames.js';
-import { leafMeta, leafSheet, isDrawn } from '../core/leafSheet.js';
+import { leafMeta, leafSheet, isDrawn, isPhoto } from '../core/leafSheet.js';
 import { LEAVES } from '../core/leafVeins.js';
+import { LEAF_FILES } from '../core/tracedLeaves.js';
 
 const LABELS = {
+  // Sporet fra avtrykk av ekte blader (core/tracedLeaves.js)
+  tracedBirch: 'Hengebjørk: ekte blad, sporet fra et avtrykk',
+  tracedDownyBirch: 'Bjørk: ekte blad, sporet fra et avtrykk',
+  tracedOak: 'Sommereik: ekte blad, sporet fra et avtrykk',
+  tracedBeech: 'Bøk: ekte blad, sporet fra et avtrykk',
+  tracedHazel: 'Hassel: ekte blad, sporet fra et avtrykk',
+  tracedAlder: 'Svartor: ekte blad, sporet fra et avtrykk',
+  tracedGoatWillow: 'Selje: ekte blad, sporet fra et avtrykk',
+  tracedAspen: 'Osp: ekte blad, sporet fra et avtrykk',
+  tracedLime: 'Lind: ekte blad, sporet fra et avtrykk',
+  tracedElm: 'Alm: ekte blad, sporet fra et avtrykk',
+  tracedMaple: 'Spisslønn: ekte blad, sporet fra et avtrykk',
+  tracedAsh: 'Ask: ekte blad, sporet fra et avtrykk',
+  tracedRowan: 'Rogn: ekte blad, sporet fra et avtrykk',
+  tracedChestnut: 'Hestekastanje: ett ekte småblad, sporet fra et avtrykk',
+  // Regnet ut etter bladform og nervetype (core/leafVeins.js)
   birch: 'Hengebjørk: spisst blad med doble tenner',
   beech: 'Bøk: ovalt blad med bølget kant',
   oak: 'Sommereik: blad med runde fliker',
@@ -31,15 +48,15 @@ export const meta = leafMeta({
   id: 'leafVeins',
   name: 'Blader',
   starts: [
-    { name: 'Bjørkeblad', params: {} },
+    { name: 'Ekte bjørkeblad', params: {} },
+    { name: 'Ekte eikeblad med hele nervenettet', params: { species: 'tracedOak', tracedCoarsePct: 0 } },
     { name: 'Eikeblad med skjeve fliker', params: { species: 'oak', skewPct: 150, localPct: 150 } },
     { name: 'Lønneblad med fint nett', params: { species: 'maple', detail: '4' } },
     { name: 'Kvist med bøkeblader', params: { species: 'beech', count: 9, layout: 'twig' } },
     { name: 'Krans av blader', params: { species: 'mixed', count: 12, layout: 'wreath', detail: '2' } },
-    { name: 'Blad med ornamenter', params: { species: 'lime', detail: '2', fantasy: 100 } },
     { name: 'Eget foto av et blad', params: { source: 'photo' } },
   ],
-  species: { key: 'species', label: 'Art', type: 'select', options: Object.keys(LABELS), labels: withLatin('leafVeins', LABELS), default: 'birch', onPick: { mixed: { count: { min: 9 } } }, showIf: isDrawn, help: 'Formen på bladet og antall nerver er anslag ut fra beskrivelser, ikke målinger.' },
+  species: { key: 'species', label: 'Art', type: 'select', options: Object.keys(LABELS), labels: withLatin('leafVeins', LABELS), default: 'tracedBirch', onPick: { mixed: { count: { min: 9 } } }, showIf: (p) => !isPhoto(p), help: 'De første bladene er sporet fra avtrykk av ekte blader: omriss og nerver er bladets egne. I de andre er formen og antall nerver anslag ut fra beskrivelser, og de kan formes med valgene under.' },
   detail: { 1: 'Nivå 1: omriss og hovednerve', 2: 'Nivå 2: også sidenervene', 3: 'Nivå 3: også tverrnervene', 4: 'Nivå 4: også det fine nettet' },
   own: [
     { key: 'skewPct', label: 'Ulikhet mellom de to halvdelene (% av det vanlige for arten)', type: 'range', min: 0, max: 200, step: 5, default: 100, showIf: isDrawn, help: '0 gir to like halvdeler. Hver art har sin egen skjevhet: alm og lind er skjeve ved stilken, og hos eik sitter flikene annenhver gang.' },
@@ -51,5 +68,8 @@ export const meta = leafMeta({
   fieldLabel: 'Annethvert felt mellom sidenervene',
   net: true,
 });
+
+// De sporede bladene hentes når de velges (core/tracedData.js)
+meta.traced = { folder: 'leafPlates', key: 'species', files: LEAF_FILES, when: (p) => !isPhoto(p) };
 
 export const generate = leafSheet(Object.keys(LEAVES));

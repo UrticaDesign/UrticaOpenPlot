@@ -111,7 +111,7 @@ export function exportSVG({ layers, paper, penWidthMm = 0.5, meta = null, decima
       : `  <sodipodi:namedview inkscape:document-units="mm" units="mm"/>`
   );
   if (meta) {
-    lines.push(`  <title>${escapeXml(meta.title || 'penplotter')}</title>`);
+    lines.push(`  <title>${escapeXml(meta.title || 'UrticaOpenPlot')}</title>`);
     lines.push(`  <metadata><![CDATA[${JSON.stringify(meta).replace(/]]>/g, ']] >')}]]></metadata>`);
   }
 

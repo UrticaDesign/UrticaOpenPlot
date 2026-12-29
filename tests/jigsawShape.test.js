@@ -3,10 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { runPipeline } from '../core/pipeline.js';
-import { defaultGlobals } from '../core/settings.js';
+import { defaultGlobals as newGlobals } from '../core/settings.js';
 import { createRng } from '../core/prng.js';
 import { SHAPES, shapeRings, shapeTester } from '../core/shapes.js';
 import { cutPieces, shapeParts, bboxOf } from '../core/shapePieces.js';
+
+// Testene måler strekene i mønsteret, så de holdes hver for seg i stedet for å bindes til lange linjer
+const defaultGlobals = () => ({ ...newGlobals(), penLiftMode: 'ends' });
 
 const gen = getGenerator('jigsaw');
 const run = (params = {}, globals = {}, stack = null) =>

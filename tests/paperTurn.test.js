@@ -1,6 +1,7 @@
 // tests/paperTurn.test.js – «Snu papiret etter tegningen»
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { paperTurn, turnSettingsOf } from '../core/paperTurn.js';
 import { runPipeline } from '../core/pipeline.js';
 import { cleanSetup } from '../core/safePreset.js';

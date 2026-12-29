@@ -83,7 +83,7 @@ export function splitClosedOpen(layers, tol = 0.05) {
 // ---------------------------------------------------------------- felles skrivere
 
 /** Enkel SVG med navngitte Inkscape-lag, strekfarge og tynn strek (hårstrek for laser). */
-export function groupsToSVG(groups, paper, { strokeMm = 0.025, title = 'Urtica OpenPlot' } = {}) {
+export function groupsToSVG(groups, paper, { strokeMm = 0.025, title = 'UrticaOpenPlot' } = {}) {
   const W = f3(paper.widthMm);
   const H = f3(paper.heightMm);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -438,7 +438,7 @@ export function exportCncGcode(layers, paper, opts = {}) {
   const Y = (y) => (o.origin === 'topLeft' ? -y : o.origin === 'center' ? H / 2 - y : H - y);
   const list = usable(layers);
   const out = [
-    '; Urtica OpenPlot – G-code for CNC-fres (EKSPERIMENTELT: test i luft eller skrapmateriale først)',
+    '; UrticaOpenPlot – G-code for CNC-fres (EKSPERIMENTELT: test i luft eller skrapmateriale først)',
     `; Arbeidsflate ${f3(W)} x ${f3(H)} mm, origo ${{ bottomLeft: 'nede til venstre', topLeft: 'oppe til venstre', center: 'i midten' }[o.origin] || 'nede til venstre'}, Z=0 på overflaten`,
     'G21 ; millimeter',
     'G90 ; absolutte koordinater',
@@ -798,7 +798,7 @@ function dstRecord(dx, dy, kind) {
 const ascii = (s) => Array.from(s, (c) => c.charCodeAt(0) & 0x7f);
 
 /** Tajima DST: 512 byte topptekst + 3 byte per sting, 0,1 mm, trådkutt som tre korte hopp. */
-export function exportDST(pattern, name = 'Penplotter') {
+export function exportDST(pattern, name = 'UrticaOpenPlot') {
   const st = expand(pattern.stitches, 121);
   const recs = [];
   let cx = 0;
@@ -980,7 +980,7 @@ function pecBlock(pattern, name) {
 }
 
 /** Brother PES versjon 1 (kort form: PES-hode som peker rett til PEC-delen, slik maskinene leser). */
-export function exportPES(pattern, name = 'Penplotter') {
+export function exportPES(pattern, name = 'UrticaOpenPlot') {
   const head = [...ascii('#PES0001'), 0x16, 0, 0, 0, ...new Array(10).fill(0)];
   return new Uint8Array([...head, ...pecBlock(pattern, name)]);
 }

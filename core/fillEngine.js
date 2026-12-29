@@ -4,6 +4,8 @@
 // Brukes av den globale «Fyll»-seksjonen og av algoritmer som skraverer.
 
 import { LOOSE_GAP, LOOSE_LABELS, LOOSE_STYLES, isLoose, loosen } from './looseStrokes.js';
+import { shadeFace } from './handShade.js';
+import { HAND_STYLES } from './handHatch.js';
 import { append, simplify } from './polyline.js';
 import { clipToShape, shapeTester } from './shapes.js';
 import { isolines } from './marchingSquares.js';
@@ -12,10 +14,11 @@ import { SASHIKO, SASHIKO_LABELS, isSashiko, sashikoLines } from './sashiko.js';
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 
-export const FILL_PATTERNS = ['parallel', 'cross', 'wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO, ...LOOSE_STYLES];
+export const FILL_PATTERNS = ['hand', 'parallel', 'cross', 'wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO, ...LOOSE_STYLES];
 /** Mønstre som bruker «Mønsterstørrelse» (tileMm). */
 export const TILE_PATTERNS = ['herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO];
 export const FILL_LABELS = {
+  hand: 'Håndtegnet (ekte pennestrøk)',
   parallel: 'Parallelle linjer',
   cross: 'Kryss-skravering (flere vinkler)',
   wavy: 'Bølgete linjer',
@@ -63,6 +66,7 @@ export function insideRings(rings, x, y) {
  * Fyller ringene. o:
  *   pattern, angleDeg, angleCount (1–4), crossAngleDeg, spacingMm, spacingJitter (0–1),
  *   stitchMm (lengden på stingene i sashiko, 0 = hele streker), turnDeg (dreier sashikomønsteret),
+ *   handStyle, handVariant, handLengthPct, handUneven, handTwicePct (strøkene i «Håndtegnet», se core/handHatch.js),
  *   waveAmpMm, waveLenMm, dotSizeMm, insetMm, density (1 = normal, høyere = tettere), phase (0–1)
  * rng (valgfri) gir variasjon; noise (valgfri) trengs for «grain».
  */
@@ -92,6 +96,8 @@ export function fillRings(rings, o = {}, rng = null, noise = null) {
       for (let k = 0; k < n; k++) append(lines, lineField(b, angle + k * step, sp, o, pattern, rand));
       break;
     }
+    case 'hand':
+      return handFill(region, b, sp, angle, o, rand);
     case 'concentric':
       return concentric(region, b, sp, o);
     case 'herringbone':
@@ -127,6 +133,21 @@ export function fillRings(rings, o = {}, rng = null, noise = null) {
       append(lines, lineField(b, angle, sp, o, 'parallel', rand));
   }
   return clipToShape(lines, region, 'inside');
+}
+
+/** Hele flaten i én tone med ekte pennestrøk. Strøkene begynner og slutter i kanten. */
+function handFill(region, b, sp, angle, o, rand) {
+  const face = shapeTester(region);
+  const style = o.handStyle ?? 'hand';
+  const uneven = o.handUneven ?? 1;
+  const turn = (rand() - 0.5) * 0.22 * uneven; // hånden holder ikke helt samme vinkel fra flate til flate
+  return shadeFace((x, y) => (face(x, y) ? 1 : -1), {
+    box: b, face, spacingMm: sp, angle: angle + turn, style, whole: true,
+    levels: HAND_STYLES[style]?.cross ? 2 : 1,
+    tone: 0.2 / 0.35, // gir akkurat den valgte avstanden
+    seed: Math.floor(rand() * 2 ** 30), variant: o.handVariant ?? 1,
+    lengthPct: o.handLengthPct ?? 100, uneven, twicePct: o.handTwicePct ?? 0,
+  }).map((pl) => simplify(pl, 0.02));
 }
 
 // ---------------------------------------------------------------- klassiske mønstre (sildebein, skjell, fletting)
@@ -473,13 +494,13 @@ export function insetRings(region, d) {
 // ---------------------------------------------------------------- for algoritmer med egen skravering
 
 /** Mønstre algoritmene kan bruke i tillegg til sin egen skravering. */
-export const EXTRA_FILLS = ['wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO, ...LOOSE_STYLES];
+export const EXTRA_FILLS = ['hand', 'wavy', 'zigzag', 'concentric', 'spiral', 'grain', 'dots', 'circles', 'truchet', 'stipple', 'herringbone', 'fishscale', 'seigaiha', 'basketweave', ...SASHIKO, ...LOOSE_STYLES];
 export const EXTRA_FILL_LABELS = Object.fromEntries(EXTRA_FILLS.map((k) => [k, FILL_LABELS[k]]));
 
 /** Mønstrene «Blandet» velger blant. Listen er fast, så lagrede tegninger ikke endres når det kommer nye mønstre. */
-export const MIXED_FILLS = FILL_PATTERNS.filter((k) => !isSashiko(k) && !isLoose(k));
+export const MIXED_FILLS = FILL_PATTERNS.filter((k) => k !== 'hand' && !isSashiko(k) && !isLoose(k));
 /** Som MIXED_FILLS, uten de rette linjene. */
-export const MIXED_EXTRA_FILLS = EXTRA_FILLS.filter((k) => !isSashiko(k) && !isLoose(k));
+export const MIXED_EXTRA_FILLS = EXTRA_FILLS.filter((k) => k !== 'hand' && !isSashiko(k) && !isLoose(k));
 
 /** Fyller én lukket form (polygon) med et mønster. Avstand i mm, vinkel i radianer. */
 export function patternFill(poly, pattern, spacing, angleRad = 0, rng = null, noise = null, extra = {}) {
