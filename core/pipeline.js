@@ -40,7 +40,7 @@ import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, pr
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
 import { layTiles, tileEdges, tilePlan } from './tiles.js';
 import { applyFixClip, applyPlotFixes } from './plotFix.js';
-import { applyEraseMarks } from './lineEraser.js';
+import { applyDrawingEdits } from './lineEdits.js';
 import { allDesigns, fieldGlobals, PLAIN_GLOBALS } from './placedDesign.js';
 import { maskPolygon, clipToConvex, mapArea, mapDecorations } from './mapGeometry.js';
 import { placeLabels, labelPolylines, clearBoxes } from './mapLabels.js';
@@ -500,10 +500,16 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   }
   const t2 = now();
 
+  // Endres streker for hånd, kan ruten lages på nytt etterpå, når ingenting annet er lagt inn i den (core/lineEdits.js)
+  const redraw = even?.passes > 1 && !globals.dipEnabled && !globals.penTestStroke && !(globals.resumePct > 0) && !(globals.penStartFlourishMm > 0)
+    ? { joinToleranceMm: globals.joinToleranceMm, enablePathSorting: globals.enablePathSorting, sortQuality: globals.sortQuality, penDownGapMm: globals.penDownGapMm }
+    : null;
+
   return {
     paper,
     layers,
     stats,
+    ...(redraw && { redraw }),
     fillLayers,
     notes: pen.notes,
     noShade,
@@ -804,7 +810,7 @@ function setupRenderer({ designData: data, fontData = null }, getGenerator, uiLa
     const globals = { ...(w && h ? fieldGlobals(preset.globals, w * up, h * up) : { ...preset.globals, ...PLAIN_GLOBALS }), uiLang };
     const stack = preset.stack?.filter((e) => e.enabled !== false).map((e) => ({ generator: getGenerator(e.generatorId), params: e.params, shapeArea: e.shapeArea, haloMm: e.haloMm, color: e.color, hand: e.hand }));
     let { layers } = runPipeline({ generator: getGenerator(preset.generatorId), params: preset.params, stack, globals, inputs: { fontData } });
-    if (!w && preset.globals.eraseMarks?.length) layers = applyEraseMarks(layers, preset.globals.eraseMarks);
+    if (!w && (preset.globals.eraseMarks?.length || preset.globals.lineEdits?.length)) layers = applyDrawingEdits(layers, preset.globals.eraseMarks, preset.globals.lineEdits).layers;
     layers = layers.filter((l) => !l.screenOnly).map((l) => ({
       layerIndex: l.layerIndex,
       name: l.name,
