@@ -11,7 +11,7 @@ export const BIRD_KINDS = [
   'blackbird', 'starling', 'robin', 'wren', 'bluetit', 'greattit', 'wagtail', 'swallow', 'sparrow', 'chaffinch', 'bullfinch',
 ];
 
-const region = (raw, w, h) => {
+export const region = (raw, w, h) => {
   const lines = unpackLines(raw.lines);
   const groups = unpackLines(raw.groups).flat().slice(0, lines.length);
   const ends = unpackLines(raw.ends).flat();

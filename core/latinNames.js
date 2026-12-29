@@ -6,6 +6,7 @@
 
 /** Verktøy → { valg: latinsk navn } */
 export const LATIN_NAMES = {
+  mammals: { fox: 'Vulpes vulpes', badger: 'Meles meles', hedgehog: 'Erinaceus europaeus', squirrel: 'Sciurus vulgaris', hare: 'Lepus europaeus', mhare: 'Lepus timidus', seal: 'Phoca vitulina' },
   birds: {
     tufted: 'Aythya fuligula', eagleowl: 'Bubo bubo', robin: 'Erithacus rubecula', bluetit: 'Cyanistes caeruleus', greattit: 'Parus major', muteswan: 'Cygnus olor',
     wren: 'Troglodytes troglodytes', raven: 'Corvus corax', lapwing: 'Vanellus vanellus', woodpigeon: 'Columba palumbus', stockdove: 'Columba oenas',
