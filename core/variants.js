@@ -96,7 +96,7 @@ export const VARIANT_GROUPS = {
     ['Alger', ['bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria']],
   ],
   seaUrchins: [
-    ['Kråkeboller', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
+    ['Sjøpiggsvin', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
     ['Fossiler', ['tylocidaris', 'micraster', 'echinocorys', 'encrinus', 'pentacrinites', 'fossils']],
   ],
   skeletons: [
