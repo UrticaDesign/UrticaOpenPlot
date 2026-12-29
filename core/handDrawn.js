@@ -70,7 +70,7 @@ function handOf(g, own) {
     corners: mm('handCornersMm'), round: mm('handCornerRoundMm'), ends: mm('handEndsMm'), past: mm('handClosePastMm'), hook: mm('handHookMm'),
     lift: v('handLiftMm') > 0 ? v('handLiftMm') : Infinity, gap: v('handGapMm') * Math.sqrt(all), skip: v('handSkipPct') / 100,
     again: Math.min(1, mm('handAgainPct') / 100), times: v('handAgainCount'), apart: mm('handAgainMm'),
-    curl: v('handCurls'), curlStyle: v('handCurlStyle'), curlMm: v('handCurlMm'), guides: v('handGuides') ? v('handGuideMm') : 0, dots: v('handDotsPct') / 100,
+    curl: v('handCurls'), curlStyle: v('handCurlStyle'), curlMm: v('handCurlMm'), guides: v('handGuides') && !(own && g.handGuidesOff) ? v('handGuideMm') : 0, dots: v('handDotsPct') / 100,
   };
 }
 
@@ -90,8 +90,9 @@ function fadeOf(g, b, noise) {
 /**
  * Lagene, tegnet for hånd. g: globale innstillinger.
  * bounds: tegneområdet, til «Hvor det er løsest». hands: egen hånd for hver algoritme på arket ('global', 'none' eller navnet på en hånd).
+ * follow: { id, polylines }-lister med streker fra lagene. De får strekene slik hånden tegnet dem.
  */
-export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [] } = {}) {
+export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [], follow = [] } = {}) {
   const own = (l) => (hands[l.stackIndex] && hands[l.stackIndex] !== 'global' ? hands[l.stackIndex] : null);
   if (!amountOf(g) || (!handOn(g) && !hands.some((h) => HANDS[h]))) return layers;
   const skip = layerSkipper(g.handLayers);
@@ -123,12 +124,19 @@ export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [] 
     }
     return tools.get(key);
   };
+  // Lagene er ofte kopiert på veien hit, så strekene kjennes igjen på punktene
+  const mark = (pl) => `${pl.length}:${pl[0]}:${pl[pl.length >> 1]}`;
+  const followed = follow.map((it) => ({ it, marks: new Set(it.polylines.map(mark)) }));
   const out = layers.map((l, i) => {
     if (!styles[i]) return l;
     const t = toolsFor(styles[i], l);
+    const follow = (pl, drawn) => {
+      for (const { it, marks } of followed) if (marks.has(mark(pl))) it.polylines = it.polylines.concat(drawn);
+      return drawn;
+    };
     // Ekte pennestrøk (core/handHatch.js) er håndtegnet fra før. De følger bare med når resten av tegningen forskyves
-    if (l.handMade) return { ...l, polylines: l.polylines.map((pl) => pl.map(drifted(t))) };
-    return { ...l, polylines: l.polylines.flatMap((pl) => (pl.length < 2 ? [pl] : byHand(pl, t))) };
+    if (l.handMade) return { ...l, polylines: l.polylines.map((pl) => follow(pl, [pl.map(drifted(t))])[0]) };
+    return { ...l, polylines: l.polylines.flatMap((pl) => (pl.length < 2 ? [pl] : follow(pl, byHand(pl, t)))) };
   });
   if (guides.length) out.push({ layerIndex: Math.min(11, Math.max(...layers.map((l) => l.layerIndex)) + 1), name: 'Hjelpestreker', color: '#9a9a9a', polylines: guides });
   return out;

@@ -163,6 +163,30 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
       await page.mouse.click(...at);
       await press('btn-node-delete');
     });
+    await open('schotter');
+    // Velger det som ligger midt i tegningen (core/stageEdits.js)
+    const pick = async (scope) => {
+      await page.evaluate(() => document.querySelector('#stage-tools [data-tool="view"]').click());
+      const at = await page.evaluate(() => {
+        const r = document.getElementById('canvas-holder').getBoundingClientRect(), b = window.penplotter.result.paper.boundsMm;
+        const pts = window.penplotter.result.layers.flatMap((l) => l.polylines).flat();
+        const mid = [b.x + b.w / 2, b.y + b.h / 2];
+        const p = pts.sort((q, w) => Math.hypot(q[0] - mid[0], q[1] - mid[1]) - Math.hypot(w[0] - mid[0], w[1] - mid[1]))[0];
+        const [x, y] = window.penplotter.mmToScreen(...p);
+        return [x + r.left, y + r.top];
+      });
+      await page.mouse.click(...at);
+      if (scope) await page.evaluate((s) => document.querySelector(`#sel-scope [data-scope="${s}"]`).click(), scope);
+      await settled();
+    };
+    const removeAt = async (scope) => { await pick(scope); await press('btn-sel-remove'); };
+    await roundTrip('Ta bort en strek', () => removeAt('line'));
+    await roundTrip('Ta bort et lag', () => removeAt());
+    await page.evaluate(() => { const s = document.querySelector('[data-key="fillShow"] select'); s.value = 'both'; s.dispatchEvent(new Event('change')); });
+    await settled();
+    await pick('area'); // når felt kan velges, tegnes strekene i en annen rekkefølge, så det gjøres først
+    await roundTrip('Ta bort fyllet i ett felt', () => press('btn-sel-remove'));
+    await open('halftone');
     await t.test('Viskede linjer følger motivet, og papiret angres med ett trykk', async () => {
       await stroke('erase-lines');
       await settled();

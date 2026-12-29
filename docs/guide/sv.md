@@ -781,6 +781,18 @@ Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp unde
 
 [[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
 
+### Ta bort och ändra det du ser {#endrealt}
+
+Tryck på något i ritningen för att välja det. Raden under ritningen visar vad som är valt:
+
+- [[Laget]] är allt som ritas med samma penna. Byt färg med färgrutan, tryck på [[▨ Endre fyllet]] eller [[⚙ Innstillinger]], eller tryck på [[🗑 Ta bort]].
+- [[Feltet]] är bara ytan du tryckte i. Där kan fyllningen tas bort eller få ett annat mönster, ett annat avstånd eller en annan vinkel.
+- [[Streken]] är bara strecket du tryckte på.
+
+[[☰ Alt på tegningen]] visar allt i en lista, även det som är svårt att träffa: ram, signatur, märken, text på kartor, pappersfärg och hjälplinjer. Varje sak har [[✎ Endre]] och [[🗑 Ta bort]]. Det du har tagit bort står längst ner med [[↺ Hent tilbake]]. [[↶ Angre]] fungerar också.
+
+Enstaka fält kan inte väljas när ritningen upprepas på arket som kopior eller plattor. En låst karta måste låsas upp innan delar av den kan tas bort.
+
 ## Ram, märken, signatur och kopior {#ramme}
 
 - **Ram:** Slå på [[Vis ramme]] under [[Ramme & merker]] och välj [[Rammestil]]. Ramen kan ligga runt motivet eller längs arkets kant.
