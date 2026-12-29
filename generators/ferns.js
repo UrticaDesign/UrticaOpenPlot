@@ -11,9 +11,12 @@ import newman207 from '../core/carvingPlates/newman207.js';
 import newman41 from '../core/carvingPlates/newman41.js';
 import newman17 from '../core/carvingPlates/newman17.js';
 import newman249 from '../core/carvingPlates/newman249.js';
+import { tracedData } from '../core/tracedData.js';
 
 // Sporet etter Edward Newman, «A History of British Ferns» (1854)
 const TRACED = { tracedMaleFern: newman193, tracedBracken: newman23, tracedLadyFern: newman207, tracedPolypody: newman41, tracedHardFern: newman17, tracedSpleenwort: newman249 };
+// Omtolket fra malte plansjer: Lindman, «Billeder af Nordens Flora», bind 2 (1917). Strekene hentes når bregnen velges
+const PAINTED = { tracedBeechFern: 'phegopterisLindman', tracedHartsTongue: 'scolopendriumLindman', tracedRoyalFern: 'osmundaLindman', tracedWallRue: 'rutaMurariaLindman' };
 
 const LABELS = {
   tracedMaleFern: 'Ormetelg: blad med sporehoper, sporet etter Newman (1854)',
@@ -22,6 +25,10 @@ const LABELS = {
   tracedPolypody: 'Sisselrot: blader, jordstengel og sporehoper, sporet etter Newman (1854)',
   tracedHardFern: 'Bjønnkam: hele planten, sporet etter Newman (1854)',
   tracedSpleenwort: 'Svartburkne: hele planten og småblader med sporehoper, sporet etter Newman (1854)',
+  tracedBeechFern: 'Hengeving: omtolket fra malt plansje hos Lindman, 1917',
+  tracedHartsTongue: 'Hjortetunge: omtolket fra malt plansje hos Lindman, 1917',
+  tracedRoyalFern: 'Kongsbregne: omtolket fra malt plansje hos Lindman, 1917',
+  tracedWallRue: 'Murburkne: omtolket fra malt plansje hos Lindman, 1917',
   bracken: 'Einstape: stor, trekantet bregne',
   maleFern: 'Ormetelg: smal bregne med butte småfinner',
   ladyFern: 'Skogburkne: fint delt bregne med spisse småfinner',
@@ -35,9 +42,9 @@ const LABELS = {
 };
 
 // Bygde arter som er tatt ut av valgene fordi arten er sporet. Gamle oppsett og lenker tegner dem fortsatt.
-const BUILT_OUT = ['bracken', 'maleFern', 'ladyFern', 'polypody', 'hardFern', 'spleenwort', 'mixedFerns'];
+const BUILT_OUT = ['bracken', 'maleFern', 'ladyFern', 'polypody', 'hardFern', 'spleenwort', 'hartsTongue', 'mixedFerns'];
 
-export const meta = leafMeta({
+export const meta = { traced: { folder: 'plantPlates', key: 'species', files: PAINTED }, ...leafMeta({
   id: 'ferns',
   name: 'Bregner',
   starts: [
@@ -67,7 +74,7 @@ export const meta = leafMeta({
   toothLabel: 'Tenner og bukter i kanten (%)',
   fieldLabel: 'Annenhver finne',
   net: false,
-});
+}) };
 
 const built = leafSheet(FERN_KINDS);
 
@@ -76,7 +83,7 @@ export function generate(ctx) {
   if (!isTraced(p)) return built(ctx);
   const b = ctx.boundsMm;
   // Glidebryteren tar bare bort de korteste løse strekene. Ingen strek flyttes.
-  let lines = plateLines(TRACED[p.species] ?? newman193, b, { fill: (p.tracedSizePct ?? 96) / 100, mirror: !!p.tracedMirror, shortest: ((p.tracedCoarsePct ?? 0) / 100) * 0.02 });
+  let lines = plateLines(PAINTED[p.species] ? tracedData('plantPlates', PAINTED[p.species]) : TRACED[p.species] ?? newman193, b, { fill: (p.tracedSizePct ?? 96) / 100, mirror: !!p.tracedMirror, shortest: ((p.tracedCoarsePct ?? 0) / 100) * 0.02 });
   const turn = ((p.tracedTurnDeg ?? 0) * Math.PI) / 180;
   if (turn) {
     // Dreid om midten av arket, og gjort mindre hvis den ellers går utenfor
