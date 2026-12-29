@@ -866,6 +866,14 @@ Wenn das Design fertig ist, kann alles, was zusammenhängt oder sich berührt, a
 
 An manchen Stellen muss der Stift über einen schon gezeichneten Strich zurückfahren. Unter [[Plotter-optimalisering]] steht, wie viel zweimal gezeichnet wird. Dort bestimmst du auch, was mit [[Lag med samme farge]] geschieht.
 
+### Weniger Stifthübe: kleine Lücken schließen {#glipper}
+
+Endet ein Strich kurz vor einem Strich, den er treffen sollte, muss der Stift ohne Grund abheben. Das kostet Zeit und nutzt den Plotter ab. [[Lukk små glipper (mm, av ← → store glipper)]] führt den Strich ganz heran. Die Zahl ist die größte Lücke, die geschlossen wird.
+
+Die Einstellung gibt es in allen Werkzeugen unter [[🛠 Alle innstillinger]]. Sie ist von Anfang an eingeschaltet, wo die Lücken Fehler sind, zum Beispiel in [[gen:fantasyMap]] und [[gen:scales]]. Bei Fliesen, gestrichelten Linien und Sashiko ist sie aus, denn dort gehören die Lücken zum Muster.
+
+Nachgezeichnete Bilder wie [[gen:birds]] verwenden stattdessen [[Sammenheng (som originalen ← → mest sammenhengende)]]. Zieh den Regler auf 20 oder niedriger, um die Striche wie im Original zu bekommen.
+
 ### Den Plot vor dem Start ansehen {#simuler}
 
 {{shot:sim}}

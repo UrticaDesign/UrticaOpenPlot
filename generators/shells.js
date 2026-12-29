@@ -9,7 +9,7 @@ import { lightFields } from '../core/light.js';
 import { createNoise } from '../core/noise.js';
 import { surfaceGrows } from '../core/photoSurface.js';
 import { createRng } from '../core/prng.js';
-import { tracedParams } from '../core/tracedPlate.js';
+import { joinedTraces, tracedGapMm, tracedParams } from '../core/tracedPlate.js';
 import { SHELL_FILES, TRACED_SHELLS, shellsOnSheet, tracedShells } from '../core/tracedShells.js';
 import { SHELL_FANTASIES, SHELL_KINDS, SHELL_MARKS, SHELL_VIEWS, placeShell, shell } from '../core/shells.js';
 
@@ -58,6 +58,8 @@ export const meta = {
     { name: 'Nautil med kamre', params: { species: 'nautilus' } },
     { name: 'Eget foto av et skjell', params: { source: 'photo' } },
   ],
+  // Er det valgt luft mellom strekene, skal de ikke møtes
+  closeGaps: (p) => (isTraced(p) && !(p.shellGapMm > 0) ? tracedGapMm(p) : 0),
   params: [
     { key: 'source', label: 'Skjellene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Velges etter art', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
     { key: 'species', label: 'Slags skjell', type: 'select', options: [...TRACED_SHELLS, 'tracedMixed', 'nautilus'], legacy: BUILT_OUT, labels: LABELS, default: 'tracedScallop', onPick: { tracedMixed: { count: { min: 12 }, shellGapMm: { min: 0.5 } } }, showIf: isShaped, help: 'Skjellene er sporet strek for strek fra kobberstikk i en bok fra 1777. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til boken står under «Om algoritmen». Nautilen er ikke med i boken, så den regnes ut. Små snegler tegnes mindre enn arket, så de mørke partiene blir like mørke som i stikket. De kan gjøres større under «Størrelse».' },
@@ -181,7 +183,8 @@ const built = naturePattern({
 export function generate(ctx) {
   const p = ctx.params;
   if (!isTraced(p)) return built(ctx);
-  const { outline, lines, dark, joins, plate } = tracedShells(p, ctx.boundsMm);
+  const { outline, lines: traced, dark, joins: over, plate } = tracedShells(p, ctx.boundsMm);
+  const { lines, joins } = joinedTraces(p, traced, over);
   return [
     { layerIndex: 0, name: 'Streker i skjellet', color: '#111111', polylines: lines, ...(plate && { plate }) },
     { layerIndex: 1, name: 'Svarte flater', color: '#111111', polylines: dark },

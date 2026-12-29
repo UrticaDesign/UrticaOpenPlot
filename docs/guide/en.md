@@ -866,6 +866,14 @@ When the design is finished, everything that is connected or touches can be draw
 
 In some places the pen has to go back over a stroke it has drawn. [[Plotter-optimalisering]] shows how much is drawn twice. There you also decide what happens to [[Lag med samme farge]].
 
+### Fewer pen lifts: close small gaps {#glipper}
+
+When a stroke stops just before a stroke it should have met, the pen has to lift for no reason. That takes time and wears the plotter. [[Lukk små glipper (mm, av ← → store glipper)]] carries the stroke all the way. The number is the largest gap that is closed.
+
+The setting is in every tool under [[🛠 Alle innstillinger]]. It is on from the start where the gaps are mistakes, for example in [[gen:fantasyMap]] and [[gen:scales]]. In tiles, dashed lines and sashiko it is off, because there the gaps belong to the pattern.
+
+Traced drawings such as [[gen:birds]] use [[Sammenheng (som originalen ← → mest sammenhengende)]] instead. Drag it to 20 or lower to get the strokes as they are in the original.
+
 ### See the plot before you start {#simuler}
 
 {{shot:sim}}

@@ -21,7 +21,7 @@ const bones = (kind, o = {}) => skeleton(kind, { part: 'whole', fantasy: 0, form
 
 function onSheet(r, what) {
   const all = lines(r);
-  assert.ok(all.length > 3, what);
+  assert.ok(total(all) > 200, what); // streker som henger sammen, kan være én lang linje
   for (const pl of all) for (const [x, y] of pl) assert.ok(Number.isFinite(x) && Number.isFinite(y) && x > 9.9 && y > 9.9 && x < 200.1 && y < 287.1, `${what}: ${x},${y}`);
 }
 

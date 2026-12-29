@@ -36,7 +36,10 @@ test('dataene er hele: en gruppe per strek, og forbindelsene viser til streker s
 
 test('fra start er alle strekene med, bare skalert', () => {
   const d = birdPlate('tufted'), lines = layer(run(), 'Fuglen');
-  assert.equal(lines.length, d.bird.lines.length);
+  // Forbindelsene over hull ligger sist i samme lag, så pennen slipper å løfte. Opp til 20 har de sitt eget lag
+  const own = run({ traceJoin: 20 }), joins = layer(own, 'Forbindelser over hull');
+  assert.equal(layer(own, 'Fuglen').length, d.bird.lines.length);
+  assert.ok(joins.length > 0 && lines.length >= d.bird.lines.length && layer(run(), 'Forbindelser over hull').length === 0);
   const k = Math.min(b.w / d.w, b.h / d.h), from = d.bird.lines[0];
   lines[0].forEach(([x, y], i) => {
     assert.ok(Math.abs((x - lines[0][0][0]) / k - (from[2 * i] - from[0])) < 1e-6);

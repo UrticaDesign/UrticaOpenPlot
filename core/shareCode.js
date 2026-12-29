@@ -3,6 +3,7 @@
 // base64url. Brukes i PDF-en, i delingslenker og i QR-koder, og kan limes inn igjen i generatoren.
 
 import { OLD_GLOBAL_FILL, withOldFill } from './oldFill.js';
+import { OLD_GAPS } from './closeGaps.js';
 import { oldStrokes } from './penTypes.js';
 
 const PREFIX = 'PPG1-';
@@ -23,10 +24,11 @@ const MAX_CODE_LAYERS = 60;
 // så en lenke fra før nevner ikke disse feltene og skal få den gamle verdien. Nye lenker nevner dem alltid.
 // Endres en standard senere, føres den gamle verdien opp her.
 export const OLD_DEFAULTS = {
+  ...OLD_GAPS,
   rockArt: { figure: 'farmers', count: 19 },
   seedHeads: { species: 'umbel' },
-  ferns: { species: 'maleFern' },
-  shells: { species: 'scallop' },
+  ferns: { ...OLD_GAPS.ferns, species: 'maleFern' },
+  shells: { ...OLD_GAPS.shells, species: 'scallop' },
   boids: { count: 140, trailSteps: 260 },
   guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
   rhythm: { repeatRows: 1, echo: 1 },
