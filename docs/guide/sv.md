@@ -844,7 +844,7 @@ På vissa ställen måste pennan gå tillbaka över ett streck den har ritat. Un
 
 {{shot:sim}}
 
-Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit när den är lyft. Under [[Simulering av plottet]] väljer du fart, lager och vy:
+Tryck på [[▶ Simuler]]. Pricken visar pennan: röd när den ritar och vit när den är lyft. Det som pennan nyss har ritat lyser orange. Det som återstår är nedtonat, och noderna är dolda tills du trycker på [[⏹ Ferdig]]. Raden under teckningen har [[⏸ Pause]], [[⏮ Til start]], fart och ett reglage för att spola framåt och bakåt. Under [[Simulering av plottet]] väljer du fart, lager och vy:
 
 - **Luftrörelser** visar var pennan flyttar sig utan att rita.
 - **Bläck på papper** visar ungefär hur pennan kommer att se ut.

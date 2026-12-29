@@ -10465,4 +10465,9 @@ export const KEYS = [
 "Tegningen kunne ikke hentes. Sjekk nettforbindelsen. Den hentes igjen når nettet er tilbake, eller når noe velges på nytt.",
 "Detaljnivå (alle detaljene ← → bare hovedformen, %)",
 "På vei mot:",
+"Fart",
+"⏮ Til start",
+"Stopp simuleringen midlertidig, eller spill videre",
+"Begynn simuleringen på nytt fra første strek",
+"Dra for å spole fram eller tilbake",
 ];

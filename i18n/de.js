@@ -10464,4 +10464,9 @@ export const DE = [
 "Die Zeichnung konnte nicht geladen werden. Prüfe die Internetverbindung. Sie wird erneut geladen, wenn das Netz wieder da ist oder wenn etwas neu gewählt wird.",
   "Detailstufe (alle Details ← → nur die Hauptform, %)",
   "Auf dem Weg zu:",
+"Tempo",
+"⏮ Zum Anfang",
+"Simulation anhalten oder weiterlaufen lassen",
+"Simulation ab dem ersten Strich neu beginnen",
+"Ziehen, um vor- oder zurückzuspulen",
 ];

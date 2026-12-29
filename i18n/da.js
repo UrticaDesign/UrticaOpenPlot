@@ -10464,4 +10464,9 @@ export const DA = [
 "Tegningen kunne ikke hentes. Tjek netforbindelsen. Den hentes igen, når nettet er tilbage, eller når noget vælges på ny.",
   "Detaljeniveau (alle detaljer ← → kun hovedformen, %)",
   "På vej mod:",
+"Hastighed",
+"⏮ Til start",
+"Sæt simuleringen på pause, eller afspil videre",
+"Begynd simuleringen forfra fra første streg",
+"Træk for at spole frem eller tilbage",
 ];

@@ -10464,4 +10464,9 @@ export const SV = [
 "Teckningen kunde inte hämtas. Kontrollera nätanslutningen. Den hämtas igen när nätet är tillbaka, eller när något väljs på nytt.",
   "Detaljnivå (alla detaljer ← → bara huvudformen, %)",
   "På väg mot:",
+"Fart",
+"⏮ Till start",
+"Pausa simuleringen eller spela vidare",
+"Börja om simuleringen från första strecket",
+"Dra för att spola framåt eller bakåt",
 ];

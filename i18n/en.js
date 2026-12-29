@@ -10464,4 +10464,9 @@ export const EN = [
 "The drawing could not be fetched. Check your internet connection. It is fetched again when you are back online, or when you choose something again.",
   "Level of detail (all details ← → only the main shape, %)",
   "On the way to:",
+"Speed",
+"⏮ To start",
+"Pause the simulation, or continue playing",
+"Start the simulation again from the first line",
+"Drag to move forwards or backwards",
 ];

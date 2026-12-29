@@ -1148,6 +1148,10 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 #stage-tools.has-coal .coal-tools { display: flex; order: -1; }
 #stage-tools .coal-view { display: inline-flex; gap: 2px; }
 #stage-tools .coal-info { min-width: 14em; text-align: center; color: var(--muted); }
+#stage-tools .sim-tools { display: none; }
+#stage-tools.has-sim .sim-tools { display: flex; order: -1; }
+#stage-tools .sim-tools input[type='range'] { flex: 1 1 110px; }
+#stage-tools .sim-tools .zoom-level { min-width: 7.5em; }
 #stage-tools .thread-tools { display: none; }
 #stage-tools.has-threads .thread-tools { display: flex; }
 #stage-tools .thread-tools button:not([data-tool]) { display: none; }
@@ -1279,6 +1283,7 @@ body.compact:not(.sheet-tools) #stage-tools[data-tool='knot'] .knot-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='threads'] .thread-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='light'] .light-tools,
 body.compact:not(.sheet-tools) #stage-tools:is([data-tool='pith'], [data-tool='bark']) .wood-tools,
+body.compact:not(.sheet-tools) #stage-tools.has-sim .sim-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-image.has-cut[data-tool='view'] .cut-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-coal[data-tool='view'] .coal-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-fill-layer[data-tool='view'] .fill-layer-tools { display: flex; }
