@@ -2,6 +2,7 @@
 // Register over alle generatorer. Nye generatorer legges til her.
 
 import { NAMES } from './catalog.js';
+import { CLOSE_GAPS_PARAM, GAP_MM, GAP_TOOLS } from '../core/closeGaps.js';
 import * as joyPlot from './joyPlot.js';
 import * as flowField from './flowField.js';
 import * as brushStrokes from './brushStrokes.js';
@@ -190,6 +191,12 @@ export const PLACEMENT_PARAMS = [
   { key: 'designOffsetYPct', basic: true, label: 'Flytt opp/ned (% av høyden)', type: 'range', min: -100, max: 100, step: 1, default: 0, noRandom: true },
 ];
 for (const g of GENERATORS) if (!g.meta.params.some((d) => d.key === 'designRotateDeg')) g.meta.params.push(...PLACEMENT_PARAMS);
+// Færre penneløft: alle verktøy kan lukke små glipper. De som har en egen innstilling for det, får ikke en til
+for (const g of GENERATORS) {
+  if (g.meta.closeGaps || g.meta.params.some((d) => d.key === 'closeGapsMm')) continue;
+  const at = g.meta.params.findIndex((d) => d === PLACEMENT_PARAMS[0]);
+  g.meta.params.splice(at < 0 ? g.meta.params.length : at, 0, GAP_TOOLS.includes(g.meta.id) ? { ...CLOSE_GAPS_PARAM, default: GAP_MM } : CLOSE_GAPS_PARAM);
+}
 
 export function getGenerator(id) {
   return GENERATORS.find((g) => g.meta.id === id) || GENERATORS[0];

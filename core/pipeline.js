@@ -30,6 +30,7 @@ import { applyLayerSpeeds, addPenTestStrokes, resumeFrom, markWetness, addDryTim
 import { exhibitBounds, exhibitPanels, applyPanels } from './exhibit.js';
 import { proportionBounds, proportionGuides } from './proportions.js';
 import { applyHandDrawn, handOn } from './handDrawn.js';
+import { closeLayerGaps, gapOf } from './closeGaps.js';
 import { optimizeLayers, computeStats } from './optimizer.js';
 import { mergeLayersByColor, mergesColors, oneLineOn } from './oneLine.js';
 import { applyPenBefore, applyPenAfter, penPassesOf, drawTimesOf, penAllowsReverse, strokeDirectionOf } from './penTypes.js';
@@ -245,6 +246,11 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     // Lag som er tatt bort i designvinduet
     layers = dropRemovedLayers(layers, now2);
     if (ownFill || plan || byArea) layers = applyOwnFill(layers, areaGlobals, drawBounds, runSeed, colors, fillImage ? toneSampler : null, plan, fillAreas);
+    // Små glipper lukkes når både mønsteret og fyllet i det er på plass. Et låst kart røres ikke
+    layers = closeLayerGaps(layers, (l) => {
+      const e = l.stackIndex === undefined ? null : (step ? step.entries : entries)[l.stackIndex];
+      return !e || (mapCtx && globals.mapLocked && e.generator.meta.usesMap) ? 0 : gapOf(e.generator.meta, e.params);
+    });
     // Symmetri: én sektor kopieres rundt midten (speiling, rotasjon eller kalejdoskop)
     layers = aroundMap(layers, (ls) => applySymmetry(ls, drawBounds, globals));
     // Lag som er lagt i et kartområde («bare i havet»)

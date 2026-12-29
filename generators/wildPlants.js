@@ -66,6 +66,7 @@ export const meta = {
     { name: 'Hvitveis', params: { species: 'anemoneNemorosaFD' } },
     { name: 'Tyttebær', params: { species: 'vacciniumVitisIdaeaFD' } },
   ],
+  closeGaps: (p) => (p.wildJoin === 'near' ? p.wildJoinMm ?? 0.6 : 0),
   params: [
     { key: 'species', label: 'Plante', type: 'select', options: WILD_PLANT_KINDS, labels: withLatin('wildPlants', LABELS), default: 'nigrumFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk: Leonhart Fuchs (1542), Flora Danica (1761–1771) og W. H. Fitch (1880). Ingenting er regnet ut eller pyntet på. Kobberstikkene har svært mange fine streker og trenger en tynn penn. Lenke til hver original står under «Om algoritmen».' },
     {
@@ -81,18 +82,18 @@ export const meta = {
     { key: 'wildSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 96 },
     { key: 'wildTurnDeg', label: 'Drei tegningen (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },
     {
-      key: 'wildJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink', showIf: (p) => !outlineOnly(p),
+      key: 'wildJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'near', showIf: (p) => !outlineOnly(p),
       labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Sammenhengende linjer: lukk også der en ende peker mot en strek like ved' },
-      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan ses for seg.',
+      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget lukker også små hull der en strek peker mot en annen, så pennen løfter sjeldnere. I de to første valgene ligger forbindelsene i sitt eget lag med egen farge.',
     },
-    { key: 'wildJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 1, showIf: (p) => p.wildJoin === 'near' && !outlineOnly(p) },
+    { key: 'wildJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 0.6, showIf: (p) => p.wildJoin === 'near' && !outlineOnly(p) },
   ],
 };
 
 export function generate({ boundsMm: b, params: p }) {
   const kind = WILD_PLANT_KINDS.includes(p.species) ? p.species : 'nigrumFuchs';
   const size = Math.max(0.05, Math.min(1, (p.wildSizePct ?? 96) / 100));
-  const mode = ['scan', 'ink', 'near'].includes(p.wildJoin) ? p.wildJoin : 'ink';
+  const mode = ['scan', 'ink', 'near'].includes(p.wildJoin) ? p.wildJoin : 'near';
   const frame = WILD_PLANTS[kind];
   // Tegningen kan dreies som den er: rammen rundt den dreide tegningen skal fortsatt få plass på arket
   const turn = (((Number(p.wildTurnDeg) || 0) * Math.PI) / 180), cos = Math.cos(turn), sin = Math.sin(turn);
@@ -101,14 +102,14 @@ export function generate({ boundsMm: b, params: p }) {
   const whole = outlineOnly({ ...p, species: kind }) && frame.outline;
   const d = whole
     ? { w: frame.w, h: frame.h, joins: [], lines: frame.outline.map((s) => Array.from({ length: s.length / 2 }, (_, i) => [s[2 * i], s[2 * i + 1]])) }
-    : wildPlant(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.wildJoinMm ?? 1) / k });
+    : wildPlant(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.wildJoinMm ?? 0.6) / k });
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const place = (line) => line.map(([x, y]) => {
     const u = (x - d.w / 2) * k, v = (y - d.h / 2) * k;
     return [cx + u * cos - v * sin, cy + u * sin + v * cos];
   });
   return [
-    { layerIndex: 0, name: whole ? 'Omriss av formen i tegningen' : 'Streker fra tegningen', color: GREEN, polylines: d.lines.map(place) },
-    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: d.joins.map(place) },
+    { layerIndex: 0, name: whole ? 'Omriss av formen i tegningen' : 'Streker fra tegningen', color: GREEN, polylines: (mode === 'near' ? [...d.lines, ...d.joins] : d.lines).map(place) },
+    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: mode === 'near' ? [] : d.joins.map(place) },
   ].filter((l) => l.polylines.length);
 }

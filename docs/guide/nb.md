@@ -866,6 +866,14 @@ Når designet er ferdig, kan alt som henger sammen eller berører hverandre, teg
 
 Noen steder må pennen gå tilbake over en strek den har tegnet. Under [[Plotter-optimalisering]] står det hvor mye som tegnes to ganger. Der bestemmer du også hva som skjer med [[Lag med samme farge]].
 
+### Færre penneløft: lukk små glipper {#glipper}
+
+Når en strek stopper like før en strek den skulle møtt, må pennen løftes uten grunn. Det tar tid og sliter på plotteren. [[Lukk små glipper (mm, av ← → store glipper)]] fører streken helt fram. Tallet er den største glippen som lukkes.
+
+Innstillingen finnes i alle verktøy under [[🛠 Alle innstillinger]]. Den er på fra start der glippene er feil, for eksempel i [[gen:fantasyMap]] og [[gen:scales]]. I fliser, stiplede linjer og sashiko er den av, for der hører mellomrommene til mønsteret.
+
+Sporede tegninger som [[gen:birds]] bruker [[Sammenheng (som originalen ← → mest sammenhengende)]] i stedet. Dra den til 20 eller lavere for å få strekene slik de står på originalen.
+
 ### Se plottet før du starter {#simuler}
 
 {{shot:sim}}

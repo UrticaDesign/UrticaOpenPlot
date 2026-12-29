@@ -6,7 +6,7 @@
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
 import { tracedData } from '../core/tracedData.js';
-import { lazyPlate, shadeLines, tracedParams, tracedStrokes } from '../core/tracedPlate.js';
+import { lazyPlate, shadeLines, tracedParams, tracedStrokes, joinedTraces, tracedGapMm } from '../core/tracedPlate.js';
 
 // Urtica 27. des. 21:55 UTC om skyggene: «Nei, de er ikke håndtegnet, de er fortsatt stiliserte». Skyggelaget tilbys
 // ikke før en skygge er god nok ved siden av originalen. Koden og tonen i plansjedataene står, så et nytt forsøk kan prøves.
@@ -84,6 +84,7 @@ export const meta = {
     { name: 'Lomre', params: { motif: 'rayKitt', traceDetail: 0 } },
     { name: 'Lappspove', params: { motif: 'limosa', traceDetail: 0 } },
   ],
+  closeGaps: tracedGapMm,
   params: [
     { key: 'motif', label: 'Motiv fra plansjen', type: 'select', options: PLATE_MOTIFS, labels: LABELS, default: 'anarhichas', help: 'Strekene er sporet fra skannet av originalen, strek for strek. Trykk «🖼 Vis bildet» over arket for å se originalen bak tegningen. Lenke til hele plansjen står under «Om algoritmen». Et håndtegnet preg velges under «Håndtegnet uttrykk» lenger ned i panelet. Det er av fra start, så tegningen følger originalen.' },
     ...tracedParams({ onPick: { faithful: { plateStrokes: true }, sketch: { plateStrokes: true }, outline: { plateStrokes: true } } }),
@@ -123,7 +124,8 @@ export function generate({ boundsMm: b, params: p }) {
   };
   // Strekene velges og bindes sammen av de felles glidebryterne for sporede tegninger (core/tracedPlate.js)
   const hasOutline = p.plateOutline !== false && d.outline.length > 0;
-  const traced = tracedStrokes(d, p, k);
+  const all = tracedStrokes(d, p, k);
+  const traced = joinedTraces(p, all.lines, all.joins.map((j) => j.slice(0, 4)));
   const lines = hasOutline && p.plateStrokes === false ? [] : traced.lines.map(place);
   const joins = lines.length ? traced.joins.map((j) => [[x0 + j[0] * k, y0 + j[1] * k], [x0 + j[2] * k, y0 + j[3] * k]]) : [];
   const dots = [];

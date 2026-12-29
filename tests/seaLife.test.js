@@ -44,13 +44,15 @@ test('ingenting er regnet ut: helt til venstre er hver strek på arket en strek 
   }
 });
 
-test('de felles glidebryterne virker: færre detaljer gir færre streker, og sammenheng gir forbindelser i et eget lag', () => {
+test('de felles glidebryterne virker: færre detaljer gir færre streker, og forbindelsene over hull tegnes med samme penn', () => {
   for (const species of ['asterias', 'virgularia', 'corallina']) {
     const all = draw({ species })[0].polylines.length;
     const some = draw({ species, traceDetail: 55 })[0].polylines.length, few = draw({ species, traceDetail: 100 })[0].polylines.length;
     assert.ok(all > some && some > few && few > 0, species);
     const joined = draw({ species, traceJoin: 60 });
-    assert.ok(joined.length > 1 && joined[joined.length - 1].polylines.every((pl) => pl.length === 2), species);
+    const own = draw({ species, traceJoin: 0 });
+    assert.equal(joined.length, own.length, species);
+    assert.ok(joined[0].polylines.slice(-5).every((pl) => pl.length === 2), species);
   }
 });
 

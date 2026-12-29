@@ -63,8 +63,11 @@ test('hull mellom streker: som i skannet, lukket der skannet viser blekk, eller 
     const scan = draw({ species, nettleJoin: 'scan' }), inked = draw({ species, nettleJoin: 'ink' }), near = draw({ species, nettleJoin: 'near', nettleJoinMm: 2 });
     assert.equal(scan.length, 1, species);
     assert.equal(JSON.stringify(scan[0].polylines), JSON.stringify(inked[0].polylines), 'strekene selv endres ikke');
-    assert.ok(inked[1].polylines.length > 0 && near[1].polylines.length >= inked[1].polylines.length, species);
-    if (/Fuchs/.test(species)) assert.ok(near[1].polylines.length > inked[1].polylines.length, species);
+    // Sammenhengende linjer tegnes med én penn, så forbindelsene ligger i samme lag som strekene
+    assert.equal(near.length, 1, species);
+    const added = near[0].polylines.length - scan[0].polylines.length;
+    assert.ok(inked[1].polylines.length > 0 && added >= inked[1].polylines.length, species);
+    if (/Fuchs/.test(species)) assert.ok(added > inked[1].polylines.length, species);
   }
   assert.ok(ink(draw({ nettleJoin: 'near', nettleJoinMm: 4 })) > ink(draw({ nettleJoin: 'near', nettleJoinMm: 0.5 })));
 });

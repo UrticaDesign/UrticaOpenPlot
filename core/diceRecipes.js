@@ -1129,11 +1129,11 @@ export const DICE_RECIPES = {
   ] },
   birds: { sets: [
     { species: of('tufted', 'mallard', 'heron', 'eagleowl', 'robin', 'starling', 'magpie', 'lapwing'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
-    { species: of('tufted', 'heron', 'eagleowl', 'crow', 'blackbird', 'bullfinch', 'wren', 'swallow', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('tufted', 'heron', 'eagleowl', 'crow', 'bullfinch', 'wren', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('tufted', 'eagleowl', 'woodpigeon', 'stockdove', 'muteswan'), birdGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
   ] },
   oldPlates: { sets: [
-    { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
+    { motif: of('clupea', 'esox', 'gadus', 'exocoetus', 'sphyraena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 60, traceDark: 90 },
     { motif: of('rayGoldsinny', 'rayComber', 'rayPoorCod', 'rayShanny', 'rayTadpoleFish'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 55, traceDark: 70 },
     { motif: 'limosa', traceDetail: of(0, 40) },
     { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
