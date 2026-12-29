@@ -29,7 +29,8 @@ test('alle algoritmer kommer uendret gjennom kontrollen', () => {
 
 test('det brukeren har laget, overlever deling', async () => {
   const extra = {
-    seed: 7, penColors: ['#ff0000', ''], penWidths: [0.5, null], eraseMarks: [[10, 20, 1.5, 0], [30, 40, 2, 1]], designName: 'Hytta',
+    seed: 7, penColors: ['#ff0000', ''], penWidths: [0.5, null], eraseMarks: [[10, 20, 1.5, 0], [30, 40, 2, 1]], tidyReachMm: 0.9,
+    lineEdits: [{ k: 'move', n: 1, l: 0, p: [5, 5], q: [6, 7], by: [1, 1], to: 0 }, { k: 'tidy', n: 2, l: -1, r: 0.6 }], designName: 'Hytta',
     shapeType: 'custom', customShape: { name: 'fugl.svg', source: 'svg', rings: [[[0, 0], [1, 0], [1, 1]]] },
     showSignature: true, signatureSource: 'svg', signatureSvg: { name: 'meg', aspect: 3, lines: [[[0, 0], [1, 1]]] },
   };
@@ -47,13 +48,15 @@ test('det brukeren har laget, overlever deling', async () => {
 
 test('ugyldige og ukjente verdier fra en lenke slippes ikke inn', () => {
   const evil = JSON.parse('{"generatorId":"schotter","params":{"cols":1e308,"rows":"<img src=x>","cellPaddingMm":null,"__proto__":{"polluted":1},"constructor":{"prototype":{"polluted":1}},"ukjent":5,"layerFills":{"__proto__":{"fillShow":"both"},"0":{"fillSpacingMm":0,"fillShow":"<b>"}}},'
-    + '"globals":{"penColors":["red\\"/><script>",3],"penWidths":[1e9,"x"],"eraseMarks":[[1,2,1e9,0],["a",1,1,0],null],"seed":"abc","shapeType":"nei","penWidthMm":-5,"customShape":{"rings":[[[1e300,0],[null,2]]]},"signatureSvg":{"lines":"x"},"designName":{"a":1},"fillSpacingMm":-1,"__proto__":{"polluted":1}}}');
+    + '"globals":{"penColors":["red\\"/><script>",3],"penWidths":[1e9,"x"],"eraseMarks":[[1,2,1e9,0],["a",1,1,0],null],"lineEdits":[null,{"k":"move","l":0,"p":["x",1],"q":[1,2]},{"k":"<b>","l":0,"p":[1,2]},{"k":"del","l":0,"n":-4,"p":[1,2],"evil":"x"}],"tidyReachMm":1e9,"seed":"abc","shapeType":"nei","penWidthMm":-5,"customShape":{"rings":[[[1e300,0],[null,2]]]},"signatureSvg":{"lines":"x"},"designName":{"a":1},"fillSpacingMm":-1,"__proto__":{"polluted":1}}}');
   const c = cleanSetup(evil, getGenerator);
   const cols = getGenerator('schotter').meta.params.find((d) => d.key === 'cols');
   same(c.params, { cols: 2 * cols.max - cols.min, layerFills: { 0: { fillSpacingMm: 0.1 } } });
   assert.deepEqual(c.globals.penColors, ['', '']);
   assert.deepEqual(c.globals.penWidths, [100, null]);
   assert.deepEqual(c.globals.eraseMarks, []);
+  assert.deepEqual(c.globals.lineEdits, [{ k: 'del', n: 0, l: 0, p: [1, 2] }]);
+  assert.equal(c.globals.tidyReachMm, 3);
   for (const k of ['seed', 'shapeType', 'customShape', 'signatureSvg', 'designName']) assert.ok(!Object.hasOwn(c.globals, k), k);
   assert.ok(c.globals.penWidthMm > 0 && c.globals.fillSpacingMm > 0);
   assert.equal({}.polluted, undefined);

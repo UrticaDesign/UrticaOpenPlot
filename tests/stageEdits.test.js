@@ -8,6 +8,7 @@ import { GLOBAL_SECTIONS, defaultGlobals } from '../core/settings.js';
 import { MAP_SECTION } from '../core/mapContext.js';
 import { insideRings } from '../core/fillEngine.js';
 import { applyEraseMarks } from '../core/lineEraser.js';
+import { applyDrawingEdits, singleLayer } from '../core/lineEdits.js';
 import { compactPreset, expandPreset } from '../core/shareCode.js';
 import { OWN_FILLS } from '../core/ownFill.js';
 import './tracedAll.js';
@@ -145,4 +146,16 @@ test('avansert skygge kan tas bort for seg, og et lag som er tatt bort, får ing
   const off = STAGE_ITEMS.find((it) => it.id === 'advShade').off();
   assert.deepEqual(lines(run([squares()], { ...g, ...off })), lines(run([squares()])));
   assert.equal(lines(run([squares({ removedLayers: ['0'] })], g)).length, 0);
+});
+
+test('en valgt strek kan tas bort alene også når pennen går over alt to ganger i én rute', () => {
+  const redraw = { joinToleranceMm: 0.1, enablePathSorting: true };
+  // En T: ruten går fram og tilbake i ett strøk over alle tre armene
+  const route = [[0, 0], [10, 0], [10, 10], [10, 0], [20, 0], [10, 0], [0, 0]];
+  const layers = [{ layerIndex: 0, passes: 2, polylines: [route] }];
+  const arms = singleLayer(layers[0], redraw).polylines;
+  const pl = arms.find((q) => q.length === 2 && q.some((p) => p[1] === 10)) || arms.find((q) => q.some((p) => p[1] === 10));
+  const { singles } = applyDrawingEdits(layers, [[10, 8, 0.03, 1, 0]], [], redraw);
+  assert.equal(singles[0].polylines.length, arms.length - 1);
+  assert.ok(!singles[0].polylines.some((q) => q === pl || q.some((p) => p[1] === 10)));
 });

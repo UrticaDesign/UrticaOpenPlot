@@ -33,8 +33,8 @@ test('mønstre som fyller arket, snur det ikke noen av veiene', () => {
     for (const orientation of ['portrait', 'landscape']) assert.equal(turn(id, {}, { orientation }), null, `${id} ${orientation}`);
 });
 
-test('former, symmetri, kopier, utstilling og viskede linjer lar papiret ligge', () => {
-  for (const g of [{ shapeType: 'circle' }, { symMode: 'mirrorX' }, { multiUpCols: 2 }, { exhibitLayout: 'optical' }, { eraseMarks: [[50, 50, 3]] }, { areaFills: [{ key: 'all', x: 50, y: 50, off: true }] }])
+test('former, symmetri, kopier, utstilling, viskede linjer, flyttede noder og felt med eget fyll lar papiret ligge', () => {
+  for (const g of [{ shapeType: 'circle' }, { symMode: 'mirrorX' }, { multiUpCols: 2 }, { exhibitLayout: 'optical' }, { eraseMarks: [[50, 50, 3]] }, { lineEdits: [{ k: 'del', n: 0, l: 0, p: [50, 50] }] }, { areaFills: [{ key: 'all', x: 50, y: 50, off: true }] }])
     assert.equal(paperTurn(run('skeletons')[0], { ...defaultGlobals(), ...g }), null, JSON.stringify(g));
 });
 

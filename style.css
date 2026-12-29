@@ -346,6 +346,12 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 .fill-layer-list button.on { background: var(--accent); color: var(--on-accent); }
 .fill-layer-list .swatch { flex: none; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--line); }
 body:not(.searching) .one-layer > :not(summary):not(#fill-layers) { display: none !important; }
+#stage-tools .node-tools { display: none; }
+#stage-tools[data-tool='nodes'] .node-tools { display: flex; }
+#stage-tools[data-tool='nodes'] .line-tools .line-done { display: none; }
+#stage-tools .node-tools [hidden] { display: none; }
+#stage-tools .node-btns { display: contents; }
+#stage-tools .node-info { flex: 1 0 100%; padding: 2px 6px; font-size: 13px; }
 #stage-tools .knot-tools { display: none; }
 #stage-tools.has-knot .knot-tools { display: flex; }
 #stage-tools[data-tool='knot'] .line-tools .line-done { display: none; }
@@ -1295,6 +1301,7 @@ body.compact:not(.sheet-tools) #stage-tools:is([data-tool='erase'], [data-tool='
 body.compact:not(.sheet-tools) #stage-tools[data-tool^='tone-'] .tone-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='knot'] .knot-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='threads'] .thread-tools,
+body.compact:not(.sheet-tools) #stage-tools[data-tool='nodes'] .node-tools,
 body.compact:not(.sheet-tools) #stage-tools[data-tool='light'] .light-tools,
 body.compact:not(.sheet-tools) #stage-tools:is([data-tool='pith'], [data-tool='bark']) .wood-tools,
 body.compact:not(.sheet-tools) #stage-tools.has-sim .sim-tools,
@@ -1305,6 +1312,9 @@ body.compact #fill-layer-name { flex: 1 1 50%; max-width: none; order: -2; }
 body.compact #stage-tools .fill-layer-tools > span:first-child { order: -3; }
 body.compact #stage-tools #btn-fill-all { order: -1; }
 body.compact:not(.sheet-tools) #stage-tools .fill-layer-tools { max-height: 140px; }
+body.compact:not(.sheet-tools) #stage-tools[data-tool='nodes'] .node-tools { max-height: 176px; }
+body.stacked #stage-tools .node-btns { display: flex; flex: 1 0 100%; width: 100%; gap: 6px; overflow-x: auto; }
+body.stacked #stage-tools .node-btns > * { flex: none; }
 body.compact.sheet-tools #stage-tools,
 body.compact.sheet-layers #layer-legend {
   position: absolute; top: 100%; bottom: auto; left: 0; right: 0; z-index: 8;

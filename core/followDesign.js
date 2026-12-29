@@ -37,6 +37,7 @@ const outside = ([c, a, b], [u, v]) => [c[0] + (a[0] - c[0]) * u + (b[0] - c[0])
  * Hvor punkter på arket har flyttet seg, eller null når ingenting er flyttet.
  * Gir en funksjon ([x, y]) => { at: [x, y], scale }. Et punkt følger det minste motivet det ligger i.
  * raw: nøkkelen til én algoritme, når punktene er i algoritmens eget område.
+ * Med et punkt til følger det første punktet motivet som det andre ligger i.
  */
 export function followFrames(before, after, raw = null) {
   if (!Array.isArray(before) || !Array.isArray(after)) return null;
@@ -50,8 +51,8 @@ export function followFrames(before, after, raw = null) {
   if (!pairs.some((p) => p.moved)) return null;
   const sheetMoved = pairs.some((p) => p.from.base && p.moved);
   const order = pairs.filter((p) => sheetMoved || !p.from.shape).sort((p, q) => !!p.from.base - !!q.from.base || area(p.seen) - area(q.seen));
-  return (pt) => {
-    const has = (p) => inside(p.seen, pt).every((v) => Math.abs(v) <= EDGE);
+  return (pt, along = pt) => {
+    const has = (p) => inside(p.seen, along).every((v) => Math.abs(v) <= EDGE);
     const p = order.find(has) ?? order.at(-1);
     if (!p.moved) return { at: pt, scale: 1 };
     return { at: outside(p.to.box, inside(p.from.box, pt)), scale: Math.sqrt(area(p.to.box) / area(p.from.box)) };
@@ -75,5 +76,15 @@ export function followMarks(marks, follow) {
     // Én strek som er tatt bort: punktet lå midt på den, men den nye streken går sjelden helt nøyaktig samme vei
     if (rest.length > 1 && (at[0] !== x || at[1] !== y)) size = Math.max(size, 0.2);
     return [round(at[0]), round(at[1]), round(Math.min(200, Math.max(0.05, size))), ...rest];
+  });
+}
+
+/** Endringer av noder (core/lineEdits.js) flyttet dit motivet er nå. Alt i en endring følger det motivet noden lå i. */
+export function followLineEdits(edits, follow) {
+  return edits.map((e) => {
+    if (!e.p) return e;
+    const to = (p) => follow(p, e.p).at.map(round);
+    const { scale } = follow(e.p);
+    return { ...e, p: to(e.p), ...(e.q && { q: to(e.q) }), ...(e.by && { by: to(e.by) }), ...(e.R && { r: round(e.r * scale), R: round(e.R * scale) }) };
   });
 }

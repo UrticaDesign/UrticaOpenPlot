@@ -241,15 +241,9 @@ function evenLayers(layers, opts) {
     return (opts.before ? opts.before(clean, passes) : clean).map((layer) => {
       if (layer.screenOnly) return layer;
       if (!routers.has(layer.polylines)) routers.set(layer.polylines, evenRouter(layer.polylines, { toleranceMm: tol }));
-      let pls = routers.get(layer.polylines)(passes);
-      if (opts.enablePathSorting) {
-        pls = sortPolylines(pls, pos, true);
-        if (opts.sortQuality === 'better') pls = improveOrder(pls, { start: pos });
-        pls = turnRings(pls, pos);
-      }
-      if ((opts.penDownGapMm ?? 0) > 0) pls = bridgeGaps(pls, opts.penDownGapMm);
-      if (pls.length) pos = pls[pls.length - 1][pls[pls.length - 1].length - 1];
-      return { ...layer, polylines: pls, passes, joinedLines: layer.polylines.length };
+      const polylines = orderRoute(routers.get(layer.polylines)(passes), pos, opts);
+      if (polylines.length) pos = polylines.at(-1).at(-1);
+      return { ...layer, polylines, passes, joinedLines: layer.polylines.length };
     });
   };
   const wanted = Number(opts.drawTimes);
@@ -259,6 +253,23 @@ function evenLayers(layers, opts) {
   const twice = draw(2);
   return seconds(twice) <= seconds(once) ? twice : once;
 }
+
+/** Rekkefølgen på linjene i en rute, fra der pennen står. */
+function orderRoute(lines, pos, opts) {
+  let pls = lines;
+  if (opts.enablePathSorting) {
+    pls = sortPolylines(pls, pos, true);
+    if (opts.sortQuality === 'better') pls = improveOrder(pls, { start: pos });
+    pls = turnRings(pls, pos);
+  }
+  return (opts.penDownGapMm ?? 0) > 0 ? bridgeGaps(pls, opts.penDownGapMm) : pls;
+}
+
+/** Ruten på nytt for strekene i ett lag som er endret for hånd, like mange ganger som før (se core/lineEdits.js). */
+export const routeAgain = (polylines, passes, opts, pos = [0, 0]) => orderRoute(evenRouter(polylines, { toleranceMm: opts.joinToleranceMm ?? 0.1 })(passes), pos, opts);
+
+/** Strekene i en rute som går flere ganger, hver av dem én gang og så rett fram som mulig. */
+export const strokesOnce = (polylines) => evenRouter(dedupePolylines(polylines, 0.001), { toleranceMm: 0.001 })(1);
 
 /** Lukkede ruter kan begynne hvor som helst: hver av dem begynner der den er nærmest det pennen kommer fra. */
 function turnRings(pls, start) {
