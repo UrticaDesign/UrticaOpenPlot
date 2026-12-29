@@ -3,6 +3,7 @@
 // Hver statue har omriss, trekk, fine trekk og et lite kart over lys og skygge. Kilde og lisens: generators/credits.js. DOM-fri.
 
 import { gaussianBlur } from './imageFilters.js';
+import { tracedData } from './tracedData.js';
 import bust from './statueData/bust.js';
 import column from './statueData/column.js';
 import head from './statueData/head.js';
@@ -11,7 +12,10 @@ import kouros from './statueData/kouros.js';
 import owl from './statueData/owl.js';
 
 const DATA = { bust, head, kouros, horse, owl, column };
-export const REAL_STATUES = Object.keys(DATA);
+// Kjente statuer. Dataene ligger i core/statues/ og hentes først når statuen velges (core/tracedData.js)
+export const FAMOUS_STATUES = ['dancer', 'dancerSide', 'rhino', 'thinker'];
+// De kjente står sist her, så «Alle på samme ark» i eldre oppsett begynner med de samme som før
+export const REAL_STATUES = [...Object.keys(DATA), ...FAMOUS_STATUES];
 const CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 const made = new Map();
 
@@ -21,7 +25,7 @@ const made = new Map();
  */
 export function realStatue(id) {
   if (made.has(id)) return made.get(id);
-  const d = DATA[id] ?? DATA.bust;
+  const d = DATA[id] ?? (FAMOUS_STATUES.includes(id) ? tracedData('statues', id) : DATA.bust);
   const open = (lists) => lists.map((l) => {
     const out = [];
     let [x, y] = [0, 0];
