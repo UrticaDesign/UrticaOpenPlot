@@ -21,6 +21,8 @@ from trace_lines import trace
 FUCHS = 'Dehistoriastirp00Fuch'  # Leonhart Fuchs: De historia stirpium (Basel 1542), Smithsonian Libraries
 FITCH = 'illustrationsofb00fitc'  # W. H. Fitch og W. G. Smith: Illustrations of the British Flora (1880)
 LEMAOUT = 'generalsystemofb00lema'  # Le Maout og Decaisne: A General System of Botany (1876)
+# Flora Danica (Icones plantarum …), bind 1–4, 1761–1777, uten farge. Wellcome Library, Public Domain Mark
+FD1, FD2, FD3, FD4 = 'b30457051_0001', 'b30457051_0002', 'b30457051_0003', 'b30457051_0004'
 KERNER = 'naturalhistoryof01kernrich'  # Kerner von Marilaun: The Natural History of Plants, bind 1 (1895)
 
 # scan: (Internet Archive-id, blad) · crop: figuren i skannet · up: forstørrelse før sporingen · low/high: hvor mørkt
@@ -56,6 +58,21 @@ PLATES = {
     'thapsusFuchs': dict(scan=(FUCHS, 880), crop=(250, 200, 2751, 4700), up=2, reach=5, lonely=(40, 25), skip=[(0, 400, 90, 560), (0, 3365, 690, 3560), (1740, 3380, 2501, 3540)]),
     'verbascumNigrumFuchs': dict(scan=(FUCHS, 882), crop=(100, 300, 2806, 4680), up=2, reach=5, lonely=(30, 25), skip=[(370, 150, 520, 230), (2100, 1610, 2706, 1950)]),
     # Flere vanlige planter: tresnitt hos Fuchs
+    # Flora Danica: kobberstikk med tett skravering. Små figurer forstørres tre ganger, store to
+    'rubusChamaemorusFD': dict(scan=(FD1, 23), crop=(428, 320, 2708, 4576), up=2, skip=[(1620, 0, 2280, 140)], lonely=(30, 25), **FINE),
+    'cornusSuecicaFD': dict(scan=(FD1, 31), crop=(384, 1164, 2656, 3996), up=3, lonely=(30, 25), **FINE),
+    'vacciniumVitisIdaeaFD': dict(scan=(FD1, 101), crop=(216, 1188, 2208, 3548), up=3, lonely=(30, 25), **FINE),
+    'geraniumSylvaticumFD': dict(scan=(FD1, 291), crop=(176, 1372, 2468, 3604), up=3, lonely=(30, 25), **FINE),
+    'parisQuadrifoliaFD': dict(scan=(FD1, 321), crop=(256, 832, 2408, 4112), up=2, lonely=(30, 25), **FINE),
+    'vacciniumUliginosumFD': dict(scan=(FD2, 121), crop=(132, 1332, 2312, 3532), up=3, lonely=(30, 25), **FINE),
+    'epilobiumFD': dict(scan=(FD2, 247), crop=(152, 828, 2436, 4232), up=2, lonely=(30, 25), **FINE),
+    'maianthemumFD': dict(scan=(FD2, 251), crop=(708, 1172, 1872, 3932), up=3, lonely=(30, 25), **FINE),
+    'callaFD': dict(scan=(FD3, 151), crop=(200, 1076, 2356, 4064), up=3, skip=[(1206, 0, 2214, 24)], lonely=(30, 25), **FINE),
+    'veronicaChamaedrysFD': dict(scan=(FD3, 203), crop=(292, 288, 2280, 4524), up=2, lonely=(30, 25), **FINE),
+    'irisPseudacorusFD': dict(scan=(FD3, 303), crop=(40, 240, 2588, 4624), up=2, skip=[(1734, 0, 2548, 4)], lonely=(30, 25), **FINE),
+    'anemoneNemorosaFD': dict(scan=(FD4, 33), crop=(112, 1016, 2332, 3996), up=2, lonely=(30, 25), **FINE),
+    'rosaCaninaFD': dict(scan=(FD4, 45), crop=(392, 872, 2432, 3968), up=3, lonely=(30, 25), **FINE),
+    'lychnisFD': dict(scan=(FD4, 115), crop=(852, 528, 1944, 4436), up=3, lonely=(30, 25), **FINE),
     'taraxacumFuchs': dict(scan=(FUCHS, 714), crop=(40, 150, 2780, 4550), up=2, reach=5, lonely=(40, 25), skip=[(220, 3200, 840, 3370), (1620, 3200, 2120, 3370), (360, 330, 540, 430)]),
     'plantagoMajorFuchs': dict(scan=(FUCHS, 71), crop=(0, 250, 2700, 4330), up=2, reach=5, lonely=(40, 25), skip=[(2120, 0, 2260, 110), (90, 2810, 670, 3040), (1820, 2810, 2340, 2975), (2200, 3370, 2320, 3490)]),
     'plantagoLanceolataFuchs': dict(scan=(FUCHS, 72), crop=(250, 300, 2650, 4260), up=2, reach=5, lonely=(40, 25), skip=[(70, 1920, 680, 2170), (2000, 1940, 2400, 2170)]),

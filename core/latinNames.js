@@ -31,6 +31,11 @@ export const LATIN_NAMES = {
     // Løvetann er en stor gruppe småarter: slekten
     taraxacumFuchs: 'Taraxacum', plantagoMajorFuchs: 'Plantago major', plantagoLanceolataFuchs: 'Plantago lanceolata', bellisFuchs: 'Bellis perennis',
     callunaFuchs: 'Calluna vulgaris', fragariaFuchs: 'Fragaria vesca', papaverFuchs: 'Papaver rhoeas', cyanusFuchs: 'Centaurea cyanus',
+    // Flora Danica (1761–1771): «Epilobium angustifolium», «Convallaria bifolia» og «Lychnis flos-cuculi» har nye navn i dag
+    rubusChamaemorusFD: 'Rubus chamaemorus', cornusSuecicaFD: 'Cornus suecica', vacciniumVitisIdaeaFD: 'Vaccinium vitis-idaea', geraniumSylvaticumFD: 'Geranium sylvaticum',
+    parisQuadrifoliaFD: 'Paris quadrifolia', vacciniumUliginosumFD: 'Vaccinium uliginosum', epilobiumFD: 'Chamaenerion angustifolium', maianthemumFD: 'Maianthemum bifolium',
+    callaFD: 'Calla palustris', veronicaChamaedrysFD: 'Veronica chamaedrys', irisPseudacorusFD: 'Iris pseudacorus', anemoneNemorosaFD: 'Anemone nemorosa',
+    rosaCaninaFD: 'Rosa canina', lychnisFD: 'Silene flos-cuculi',
   },
   ferns: {
     tracedMaleFern: 'Dryopteris filix-mas', tracedBracken: 'Pteridium aquilinum', tracedLadyFern: 'Athyrium filix-femina', tracedPolypody: 'Polypodium vulgare', tracedHardFern: 'Struthiopteris spicant', tracedSpleenwort: 'Asplenium trichomanes',

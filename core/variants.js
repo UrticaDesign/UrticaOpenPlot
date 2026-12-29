@@ -54,9 +54,10 @@ export const VARIANTS = {
  */
 export const VARIANT_GROUPS = {
   wildPlants: [
-    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs']],
-    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs']],
-    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs']],
+    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'geraniumSylvaticumFD', 'veronicaChamaedrysFD']],
+    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD']],
+    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD']],
+    ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD']],
   ],
   birds: [
     ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],

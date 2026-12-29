@@ -80,5 +80,5 @@ test('hver tegning har et latinsk navn og en kilde med lenke til skannet', async
   assert.deepEqual(Object.keys(LATIN_NAMES.wildPlants).sort(), [...WILD_PLANT_KINDS].sort());
   const { ALGO_CREDITS } = await import('../generators/credits.js');
   const links = ALGO_CREDITS.wildPlants.map(([, url]) => url);
-  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc']) assert.ok(links.some((u) => u.includes(book)), book);
+  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc', 'b30457051_0001', 'b30457051_0002', 'b30457051_0003', 'b30457051_0004']) assert.ok(links.some((u) => u.includes(book)), book);
 });

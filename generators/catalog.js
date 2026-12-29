@@ -340,7 +340,7 @@ export const DESCRIPTIONS = {
   paintings: 'Bilder i penselstrøk, eller konturer og felt som på en vegg. Hver farge får sitt lag. Regnes ut, eller fra foto.',
   latticework: 'Porter i smijern, blyglass, rosevinduer og blonder, med farger i feltene. Regnes ut, eller fra et foto.',
   cones: 'Kongler fra gran, furu og andre trær, lukket eller åpne, sett fra siden eller fra enden.',
-  wildPlants: 'Femten vanlige planter som søtvier, hestehov, løvetann og røsslyng, sporet strek for strek fra gamle tresnitt.',
+  wildPlants: '29 vanlige planter som hestehov, løvetann, tyttebær og hvitveis, sporet strek for strek fra tresnitt og kobberstikk.',
   nettles: 'Stornesle og smånesle med rot, skudd, blomster, frukt og brennhår, sporet strek for strek fra gamle tresnitt og trestikk.',
   leafVeins: 'Blader fra trær: ekte blader sporet fra avtrykk, og utregnede blader som kan formes. Kan også tegnes etter et foto.',
   bark: 'Bark med ribber, plater, flak eller korkporer, slik den sprekker hos hvert tre. Kan også tegnes etter et foto.',

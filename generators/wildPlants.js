@@ -1,7 +1,7 @@
 // generators/wildPlants.js
 // Vanlige ville planter: svartsøtvier, slyngsøtvier, hestehov, kongslys, svarthyll, løvetann, groblad, smalkjempe,
-// tusenfryd, røsslyng, markjordbær, kornvalmue og kornblom.
-// Hver tegning er sporet strek for strek fra et gammelt tresnitt eller trestikk som er fri for opphavsrett
+// tusenfryd, røsslyng, markjordbær, kornvalmue og kornblom, og fjorten nordiske planter fra Flora Danica (1761–1771).
+// Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk som er fri for opphavsrett
 // (Urtica 27. des. 2026: «Skal alltid være trofast mot originalen og ikke stilisert»).
 // Kildene med lenker står i generators/credits.js og vises under «Om algoritmen».
 
@@ -26,6 +26,20 @@ const LABELS = {
   fragariaFuchs: 'Markjordbær: hele planten med blomster og bær, tresnitt fra 1542',
   papaverFuchs: 'Kornvalmue: hele planten med rot, tresnitt fra 1542',
   cyanusFuchs: 'Kornblom: hele planten med rot, tresnitt fra 1542',
+  rubusChamaemorusFD: 'Molte: kobberstikk fra Flora Danica, 1761',
+  cornusSuecicaFD: 'Skrubbær: kobberstikk fra Flora Danica, 1761',
+  vacciniumVitisIdaeaFD: 'Tyttebær: kobberstikk fra Flora Danica, 1761',
+  geraniumSylvaticumFD: 'Skogstorkenebb: kobberstikk fra Flora Danica, 1764',
+  parisQuadrifoliaFD: 'Firblad: kobberstikk fra Flora Danica, 1764',
+  vacciniumUliginosumFD: 'Blokkebær: kobberstikk fra Flora Danica, 1765',
+  epilobiumFD: 'Geitrams: kobberstikk fra Flora Danica, 1766',
+  maianthemumFD: 'Maiblom: kobberstikk fra Flora Danica, 1766',
+  callaFD: 'Myrkongle: kobberstikk fra Flora Danica, 1769',
+  veronicaChamaedrysFD: 'Tveskjeggveronika: kobberstikk fra Flora Danica, 1769',
+  irisPseudacorusFD: 'Sverdlilje: kobberstikk fra Flora Danica, 1770',
+  anemoneNemorosaFD: 'Hvitveis: kobberstikk fra Flora Danica, 1771',
+  rosaCaninaFD: 'Steinnype: kobberstikk fra Flora Danica, 1771',
+  lychnisFD: 'Hanekam: kobberstikk fra Flora Danica, 1771',
 };
 const GREEN = '#2f5d34';
 
@@ -46,9 +60,11 @@ export const meta = {
     { name: 'Hestehov', params: { species: 'tussilagoFuchs' } },
     { name: 'Filtkongslys', params: { species: 'thapsusFuchs' } },
     { name: 'Svarthyll', params: { species: 'sambucusFuchs' } },
+    { name: 'Hvitveis', params: { species: 'anemoneNemorosaFD' } },
+    { name: 'Tyttebær', params: { species: 'vacciniumVitisIdaeaFD' } },
   ],
   params: [
-    { key: 'species', label: 'Plante', type: 'select', options: WILD_PLANT_KINDS, labels: withLatin('wildPlants', LABELS), default: 'nigrumFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt eller trestikk: Leonhart Fuchs (1542) og W. H. Fitch (1880). Ingenting er regnet ut eller pyntet på. Lenke til hver original står under «Om algoritmen».' },
+    { key: 'species', label: 'Plante', type: 'select', options: WILD_PLANT_KINDS, labels: withLatin('wildPlants', LABELS), default: 'nigrumFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt, trestikk eller kobberstikk: Leonhart Fuchs (1542), Flora Danica (1761–1771) og W. H. Fitch (1880). Ingenting er regnet ut eller pyntet på. Kobberstikkene har svært mange fine streker og trenger en tynn penn. Lenke til hver original står under «Om algoritmen».' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
       labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra tegningen' }, default: '3', noRandom: true,
