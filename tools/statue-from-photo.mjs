@@ -186,7 +186,21 @@ if (zones.length) for (const set of [main, extra]) {
   set.length = 0;
   set.push(...left);
 }
-const byHand = (O.hand ?? []).map((l) => chaikin(scaled(l).map(([x, y]) => [x * mm, y * mm]), 2));
+// Håndtrekkene går gjennom alle punktene som er lest av fotoet, med myke buer mellom dem (Catmull-Rom)
+const through = (l) => {
+  if (l.length < 3) return l;
+  const out = [];
+  for (let i = 0; i < l.length - 1; i++) {
+    const [a, b, c, d] = [l[Math.max(0, i - 1)], l[i], l[i + 1], l[Math.min(l.length - 1, i + 2)]];
+    for (let j = 0; j < 8; j++) {
+      const t = j / 8;
+      out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)));
+    }
+  }
+  out.push(l[l.length - 1]);
+  return out;
+};
+const byHand = (O.hand ?? []).map((l) => through(scaled(l).map(([x, y]) => [x * mm, y * mm])));
 
 // smooth (mm): streker som hakker seg langs en ru flate, jevnes ut. Endene blir stående.
 const smoothLine = (l, r) => {
