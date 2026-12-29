@@ -2,13 +2,14 @@
 // «Slik bruker du den» i «Om algoritmen». Trinnene regnes ut fra det algoritmen selv oppgir (bilde, kart, lyd …)
 // og feltene i core/basicFields.js, så også nye algoritmer får en forklaring. DOM-fritt.
 
+import { needsAudio } from './audioSampler.js';
 import { BASIC_FIELDS } from './basicFields.js';
 import { isRelevant } from './relevance.js';
 
 const SOURCES = [
   [(m) => m.needs?.includes('gpx'), 'Last opp turen din som GPX-fil i kartdelen.'],
   [(m) => m.usesMap, 'Velg et sted i kartdelen, og hent kartdata.'],
-  [(m) => m.usesAudio, 'Velg en lydfil, ta opp lyd, eller bruk demolyden.'],
+  [needsAudio, 'Velg en lydfil, ta opp lyd, eller bruk demolyden.'],
   [(m) => m.usesVector, 'Last opp filen fra den andre maskinen.'],
   [(m, p) => m.usesSeismic && p.source === 'date', 'Velg dag og seismograf under «Seismograf», og trykk «Hent målinger».'],
   [(m) => m.usesModel, 'Velg en ferdig figur, eller last opp din egen modell.'],

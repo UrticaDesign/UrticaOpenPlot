@@ -9,7 +9,7 @@ export const KNOT_SOURCES = ['band', 'holes', 'bandholes'];
 export const isKnotSource = (s) => KNOT_SOURCES.includes(s);
 
 /** Innstillingene som finnes både i knutens panel og i «Fyll og skravering». */
-export const SHARED_FILL_KEYS = ['fillShow', 'fillSource', 'fillPattern', 'fillSpacingMm', 'fillAngleDeg'];
+export const SHARED_FILL_KEYS = ['fillShow', 'fillSource', 'fillPattern', 'fillSpacingMm', 'fillAngleDeg', 'fillHandStyle', 'fillHandLengthPct', 'fillHandUneven', 'fillHandTwicePct', 'fillHandVariant'];
 
 const KNOT_SPACING_MM = 0.8; // båndene er smale: tettere enn standarden for hele flater
 

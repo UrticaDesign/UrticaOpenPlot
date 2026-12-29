@@ -30,7 +30,7 @@ export const meta = {
   params: [
     { key: 'layout', label: 'Oppsett', type: 'select', options: ['below', 'above', 'side', 'behind', 'text'], labels: { below: 'Motivet øverst, teksten under', above: 'Overskriften øverst, motivet under', side: 'Overskriften på høykant langs siden', behind: 'Motivet på hele arket, teksten oppå', text: 'Bare tekst' }, default: 'below' },
     { type: 'heading', label: 'Tekst på plakaten' },
-    { key: 'title', label: 'Overskrift (flere linjer går fint)', type: 'text', default: 'URTICA\nOPENPLOT', speech: true, drafts: true },
+    { key: 'title', label: 'Overskrift (flere linjer går fint)', type: 'text', default: 'URTICAOPENPLOT', speech: true, drafts: true },
     { key: 'subtitle', label: 'Undertittel', type: 'text', default: '', singleLine: true },
     { key: 'details', label: 'Tekst (for eksempel dato, tid og sted)', type: 'text', default: '', speech: true, drafts: true },
     { key: 'small', label: 'Liten skrift nederst', type: 'text', default: '', singleLine: true },
@@ -43,7 +43,7 @@ export const meta = {
     { key: 'textScale', label: 'Størrelse på resten av teksten', type: 'range', min: 0.5, max: 2, step: 0.05, default: 1 },
     { key: 'titleThickPct', label: 'Tykkelse på bokstavene i overskriften (%)', type: 'range', min: 0, max: 24, step: 1, default: 16, showIf: { fontStyle: STYLES.filter((s) => s !== 'uploaded') }, help: 'Helt til venstre er bokstavene én enkel strek. Lenger til høyre blir de tykke, med omriss og fyll.' },
     { key: 'titleOutline', label: 'Kant rundt bokstavene', type: 'checkbox', default: true, showIf: blockTitle },
-    { key: 'titleFill', label: 'Fyll i overskriften', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen fyll', ...FILL_LABELS }, default: 'parallel', showIf: blockTitle },
+    { key: 'titleFill', label: 'Fyll i overskriften', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen fyll', ...FILL_LABELS }, default: 'hand', showIf: blockTitle },
     { key: 'titleFillSpacingMm', label: 'Avstand i fyllet (mm)', type: 'range', min: 0.2, max: 6, step: 0.05, default: 0.8, showIf: filledTitle },
     { key: 'titleFillAngleDeg', label: 'Vinkel på fyllet (°)', type: 'range', min: 0, max: 180, step: 1, default: 45, showIf: filledTitle },
     { key: 'titleSpacingPct', label: 'Bokstavavstand i overskriften (%)', type: 'range', min: 0, max: 80, step: 1, default: 4 },

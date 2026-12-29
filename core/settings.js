@@ -8,13 +8,14 @@ import { PAPER_FORMAT_IDS, PAPER_FORMAT_LABELS, PAPER_TYPE_IDS, PAPER_TYPE_LABEL
 import { FRAME_STYLES, FRAME_STYLE_LABELS, REG_STYLES, REG_STYLE_LABELS } from './frame.js';
 import { DEFAULT_FILENAME_TEMPLATE, FILENAME_PRESETS, FILENAME_PRESET_LABELS } from './svgExporter.js';
 import { SYMMETRY_MODES, SYMMETRY_LABELS } from './symmetry.js';
+import { STROKE_NAMES } from './handHatch.js';
 import { FILL_PATTERNS, FILL_LABELS, TILE_PATTERNS } from './fillEngine.js';
 import { INWARD } from './gradualCopies.js';
 import { isSashiko } from './sashiko.js';
 import { KNOT_SOURCES, isKnotSource } from './knotFill.js';
 import { EXHIBIT_LAYOUTS, EXHIBIT_LABELS } from './exhibit.js';
 import { PROPORTION_IDS, PROPORTION_LABELS } from './proportions.js';
-import { PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
+import { DRAW_TIMES, DRAW_TIMES_LABELS, PEN_TYPE_IDS, PEN_TYPE_LABELS, PEN_TYPE_HELP } from './penTypes.js';
 import { HAND_CURLS, HAND_LABELS, HAND_STYLES, handOn } from './handDrawn.js';
 import { LOOK_LABELS, SHADE_LOOKS, advOn } from './advShade.js';
 import { SHADE_LABELS, SHADE_STYLES } from './light.js';
@@ -46,6 +47,17 @@ const advFlats = (g) => advLight(g) && !g.advOwn;
 const manyCopies = (g) => g.multiUpCols > 1 || g.multiUpRows > 1 || (!!g.multiUpLayout && ['random', 'circle', 'cascade', ...INWARD].includes(g.multiUpLayout)) || (!!g.series && g.series !== 'none');
 
 // type 'part' deler en stor seksjon i underdeler som åpnes hver for seg (open: åpen fra start).
+const handFill = { fillShow: '!design', fillPattern: 'hand' };
+const handLines = { ...handFill, fillHandStyle: '!dots' };
+/** Strøkene i fyllet «Håndtegnet». Vises i «Fyll og skravering» og rett under fyllet i panelet til verktøyet. */
+export const HAND_FILL_DEFS = [
+  { key: 'fillHandStyle', label: 'Strøkene', type: 'select', pictures: true, options: Object.keys(STROKE_NAMES), labels: STROKE_NAMES, default: 'hand', showIf: handFill },
+  { key: 'fillHandLengthPct', label: 'Lengde på strøkene (korte ← → lange; %)', type: 'range', min: 40, max: 250, step: 5, default: 100, showIf: handLines },
+  { key: 'fillHandUneven', label: 'Ujevn hånd (0 = jevn, 1 = som på originalen)', type: 'range', min: 0, max: 2, step: 0.1, default: 1, showIf: handFill },
+  { key: 'fillHandTwicePct', label: 'Trykk: strøk som tegnes to ganger (%)', type: 'range', min: 0, max: 100, step: 5, default: 0, showIf: handLines },
+  { key: 'fillHandVariant', label: 'Variant av strøkene', type: 'range', min: 1, max: 40, step: 1, default: 1, showIf: handFill },
+];
+
 export const GLOBAL_SECTIONS = [
   {
     title: 'Form (avgrens mønsteret)',
@@ -214,9 +226,10 @@ export const GLOBAL_SECTIONS = [
       { key: 'fillBackground', label: 'Fyll også rommet rundt alt (bakgrunnen)', type: 'checkbox', default: false, showIf: { fillShow: '!design', fillSource: 'faces' } },
       { key: 'fillFaceResolutionMm', label: 'Nøyaktighet for rommene (fin ← → grov)', type: 'range', min: 0.2, max: 1.5, step: 0.05, default: 0.35, showIf: { fillShow: '!design', fillSource: 'faces' } },
       { type: 'heading', label: 'Mønster', showIf: { fillShow: '!design' } },
-      { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'parallel', showIf: { fillShow: '!design' } },
+      { key: 'fillPattern', label: 'Fyllmønster', type: 'select', options: [...FILL_PATTERNS, 'own'], labels: { ...FILL_LABELS, own: 'Mønsterets eget (valgt i panelet for mønsteret)' }, default: 'hand', showIf: { fillShow: '!design' } },
       { key: 'fillSpacingMm', label: 'Avstand (mm)', type: 'range', min: 0.2, max: 15, step: 0.05, default: 1.5, showIf: { fillShow: '!design' } },
-      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
+      { key: 'fillAngleDeg', label: 'Vinkel (°)', type: 'range', min: -180, max: 180, step: 1, default: 45, showIf: { fillShow: '!design', fillPattern: ['hand', 'parallel', 'cross', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 'loose', 'scribble', 'loops', 'own'] } },
+      ...HAND_FILL_DEFS,
       { key: 'fillAngleCount', label: 'Antall retninger', type: 'range', min: 1, max: 4, step: 1, default: 1, showIf: { fillShow: '!design', fillPattern: ['cross', 'parallel', 'wavy', 'zigzag'] } },
       { key: 'fillCrossAngleDeg', label: 'Vinkel mellom retningene (°)', type: 'range', min: 5, max: 175, step: 1, default: 90, showIf: (g) => g.fillShow !== 'design' && (g.fillPattern === 'cross' || (['parallel', 'wavy', 'zigzag'].includes(g.fillPattern) && g.fillAngleCount > 1)) },
       { key: 'fillAngleMode', label: 'Vinkel per form', type: 'select', options: ['fixed', 'alternate', 'jitter', 'random'], labels: { fixed: 'Lik for alle', alternate: 'Annenhver dreid', jitter: 'Litt variasjon', random: 'Helt tilfeldig' }, default: 'fixed', showIf: (g) => g.fillShow !== 'design' && g.fillPattern !== 'concentric' && !TILE_PATTERNS.includes(g.fillPattern) },
@@ -354,7 +367,7 @@ export const GLOBAL_SECTIONS = [
       { key: 'penWidthMm', label: 'Pennetykkelse (mm)', type: 'number', min: PEN_WIDTH_MIN, max: PEN_WIDTH_MAX, decimals: 3, quick: [0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1, 2, 5, 10], default: 0.4, help: 'Skriv bredden selv, fra 0,001 til 100 mm med opptil tre desimaler, eller trykk på en vanlig bredde. Gjelder alle pennene som ikke har fått sin egen bredde under «Farge og bredde for hver penn».' },
       { key: 'penTypeAffects', label: 'La pennens egenskaper påvirke designet', type: 'checkbox', default: true, showIf: { penType: '!none' }, help: 'Slå av for å bare få rådene, uten at tegningen endres.' },
       { key: 'penMinStrokeMm', label: 'Fjern strøk kortere enn (mm)', type: 'range', min: 0, max: 5, step: 0.05, default: 0.3, showIf: { penType: '!none', penTypeAffects: true } },
-      { key: 'penPasses', label: 'Antall ganger hver linje tegnes', type: 'range', min: 1, max: 5, step: 1, default: 1, showIf: { penType: '!none', penTypeAffects: true }, help: 'To eller tre ganger gir mørkere blyant og sterkere akvarell.' },
+      { key: 'drawTimes', label: 'Hvor mange ganger hver strek tegnes', type: 'select', options: DRAW_TIMES, labels: DRAW_TIMES_LABELS, default: 'auto', help: 'Alle strekene tegnes like mange ganger. Med et partall kan alt som henger sammen, tegnes uten å løfte pennen. Med et oddetall må pennen løftes der strekene ender. Flere ganger gir mørkere strek, og passer til blyant og evighetsblyant.', helpByValue: { auto: 'Strekene tegnes to ganger når det gir så mange færre løft at plottet ikke tar lengre tid. Ellers tegnes de én gang. Med penner som blør, blir det alltid én gang.' } },
       { key: 'penStrokeDirection', label: 'Retning på strøkene', type: 'select', options: ['any', 'down', 'right', 'down-right', 'up'], labels: { any: 'Valgfri (kortest vei)', down: 'Ovenfra og ned', right: 'Fra venstre mot høyre', 'down-right': 'Skrått ned mot høyre', up: 'Nedenfra og opp' }, default: 'any', showIf: { penType: '!none', penTypeAffects: true }, help: 'Pensel og dyppepenn bør trekkes mot deg. Med plotteren foran deg betyr det ofte ovenfra og ned.' },
       { key: 'allowReverse', advanced: true, label: 'Pennen kan tegne linjer baklengs', type: 'checkbox', default: true, help: 'Slå av for pensel, dyppepenn og skrå penner der retningen på strøket betyr noe.' },
       { key: 'penStartFlourishMm', label: 'Startsløyfe for kulepenn (mm, 0 = av)', type: 'range', min: 0, max: 3, step: 0.1, default: 0, showIf: { penType: 'ballpoint', penTypeAffects: true }, help: 'En bitte liten sirkel der streken starter, så blekket flyter før streken begynner.' },
@@ -530,8 +543,8 @@ export const GLOBAL_SECTIONS = [
       { key: 'dedupeToleranceMm', advanced: true, label: 'Duplikat-toleranse (mm)', type: 'range', min: 0.01, max: 0.5, step: 0.01, default: 0.05, showIf: { enableDeduplication: true } },
       { key: 'enableLineJoining', label: 'Slå sammen linjer', type: 'checkbox', default: true },
       { key: 'joinToleranceMm', advanced: true, label: 'Samle linjer: største mellomrom som lukkes (mm)', type: 'range', min: 0.05, max: 5, step: 0.05, default: 0.15, showIf: { enableLineJoining: true }, help: 'Linjebiter med ender nærmere enn dette, blir én linje. Større tall samler oppdelte linjer (for eksempel fra vektorisering), men kan binde sammen linjer som skulle vært adskilt.' },
-      { key: 'penLiftMode', label: 'Linjer som henger sammen', type: 'select', options: ['ends', 'network', 'network-cross', 'one-line'], labels: { ends: 'Slå sammen der endene møtes', network: 'Tegn i ett strøk gjennom knutepunkter (også T-kryss)', 'network-cross': 'Tegn i ett strøk, også gjennom kryss', 'one-line': 'Én lang linje av alt som berører hverandre' }, default: 'ends', showIf: { enableLineJoining: true },
-        helpByValue: { ends: 'Linjer som slutter der en annen begynner, tegnes uten løft. Rask og trygg.', network: 'Linjer som berører hverandre blir et nett, og pennen følger linjene gjennom møtepunktene. Gir mye færre løft i mønstre som rutenett, Truchet, labyrinter og trær.', 'network-cross': 'Som over, men pennen kan også svinge der linjer krysser. Færre løft. Kan ta litt lenger tid å beregne.', 'one-line': 'Alt som henger sammen eller berører hverandre, tegnes uten å løfte pennen. Der det trengs, går pennen tilbake over en strek som allerede er tegnet, så den streken kan bli litt mørkere. Deler som ikke berører noe, får hver sin linje.' } },
+      { key: 'penLiftMode', label: 'Linjer som henger sammen', type: 'select', options: ['even', 'ends', 'network', 'network-cross', 'one-line'], labels: { even: 'Lange linjer med færrest løft', ends: 'Slå sammen der endene møtes', network: 'Tegn i ett strøk gjennom knutepunkter (også T-kryss)', 'network-cross': 'Tegn i ett strøk, også gjennom kryss', 'one-line': 'Én lang linje av alt som berører hverandre' }, default: 'even', showIf: { enableLineJoining: true },
+        helpByValue: { even: 'Strekene beholdes slik de er. De som berører hverandre, tegnes som lange linjer, og alle tegnes like mange ganger. Antallet velges i «Penner og lag».', ends: 'Linjer som slutter der en annen begynner, tegnes uten løft. Rask og trygg.', network: 'Linjer som berører hverandre blir et nett, og pennen følger linjene gjennom møtepunktene. Gir mye færre løft i mønstre som rutenett, Truchet, labyrinter og trær.', 'network-cross': 'Som over, men pennen kan også svinge der linjer krysser. Færre løft. Kan ta litt lenger tid å beregne.', 'one-line': 'Alt som henger sammen eller berører hverandre, tegnes uten å løfte pennen. Der det trengs, går pennen tilbake over en strek som allerede er tegnet, så den streken kan bli litt mørkere. Deler som ikke berører noe, får hver sin linje.' } },
       { key: 'mergeSameColor', label: 'Lag med samme farge', type: 'select', options: ['auto', 'on', 'off'], labels: { auto: 'Samles når «Én lang linje» er valgt', on: 'Samles alltid til ett lag', off: 'Beholdes hver for seg' }, default: 'auto', help: 'Når lag med samme farge samles, kan linjene henge sammen på tvers av lagene, og de plottes med samme penn uten stopp mellom.' },
       { key: 'enablePathSorting', label: 'Sorter rekkefølgen (kortest vei mellom linjene)', type: 'checkbox', default: true, help: 'Skjer automatisk. Plotteren tar nærmeste linje hver gang, så pennen flyttes kortest mulig i luften.' },
       { key: 'sortQuality', label: 'Sortering', type: 'select', options: ['nearest', 'better'], labels: { nearest: 'Rask (nærmeste nabo)', better: 'Grundigere (2-opt, kortere luftvei)' }, default: 'nearest', showIf: { enablePathSorting: true } },
@@ -567,14 +580,20 @@ GLOBAL_SECTIONS.push({
   ],
 });
 
-// Kontroll før nedlasting (core/plotCheck.js). Endrer aldri tegningen.
+// Kontroll før nedlasting (core/plotCheck.js), og rettelsene den tilbyr (core/plotFix.js).
 GLOBAL_SECTIONS.push({
   title: 'Kontroll før nedlasting',
-  about: 'Ser etter linjer utenfor arket, hakking, slitasje, tid og penneløft. Tegningen endres ikke.',
+  about: 'Sier hva som er greit å vite før du plotter, og kan rette det. Ingen streker fjernes før du slår på en rettelse.',
   params: [
     { key: 'checkAsk', label: 'Spør før nedlasting når noe bør sjekkes', type: 'checkbox', default: false, previewOnly: true, help: 'Gjelder filer til plotteren: SVG, G-code, HPGL og DXF. Knappen «Kontroll» over tegningen viser funnene uansett.' },
     { key: 'checkMaxMinutes', label: 'Si fra når plottet tar lengre tid enn (minutter, 0 = av)', type: 'range', min: 0, max: 600, step: 10, default: 180, previewOnly: true },
     { key: 'checkMaxLifts', label: 'Si fra når det blir flere penneløft enn (0 = av)', type: 'range', min: 0, max: 30000, step: 250, default: 6000, previewOnly: true },
+    { type: 'heading', label: 'Rettelser' },
+    { key: 'fixSpecks', label: 'Fjern streker som er kortere enn en tredels millimeter', type: 'checkbox', default: false, help: 'De blir bare prikker på papiret. Rettelsene slås av når du bytter algoritme.' },
+    { key: 'fixThin', label: 'Fjern streker som ligger tettere enn pennen er bred', type: 'checkbox', default: false, help: 'Den lengste av to streker blir stående, så omrisset er med. Bare streker med samme penn og omtrent samme retning regnes med.' },
+    { key: 'fixHacks', label: 'Rett ut steder der pennen går fram og tilbake', type: 'checkbox', default: false },
+    { key: 'fixWorn', label: 'Fjern strek der det blir mer enn tre lag blekk', type: 'checkbox', default: false },
+    { key: 'fixClip', label: 'Klipp alle streker ved', type: 'select', options: ['none', 'sheet', 'margin'], labels: { none: 'Ingen klipping', sheet: 'Kanten av arket', margin: 'Margen' }, default: 'none' },
   ],
 });
 

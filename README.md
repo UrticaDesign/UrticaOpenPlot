@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/icon/urtica-openplot-256.png" alt="Ikonet til Urtica OpenPlot" width="128"> <img src="assets/urtica-design-logo.png" alt="Urtica design" width="180"></p>
+<p align="center"><img src="assets/icon/UrticaOpenPlot-256.png" alt="Ikonet til UrticaOpenPlot" width="128"> <img src="assets/urtica-design-logo.png" alt="Urtica design" width="180"></p>
 
-# Urtica OpenPlot
+# UrticaOpenPlot
 
 Et program i nettleseren som lager plotteklare SVG-filer for penplottere, i  millimeter
 (1 SVG-enhet = 1 mm). Det er laget for iDraw med Inkscape, men filene passer for de fleste plottere
@@ -25,9 +25,9 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 
 ## Hva programmet gjør
 
-- **161 algoritmer i 37 grupper og 9 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
+- **165 algoritmer i 41 grupper og 9 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
   fliser (blant annet Schotter, Truchet, keltiske knuter og labyrinter), optiske effekter, støy og flyt,
-  vekst og naturprosesser, naturmønstre (treverk, blader, bregner, skjell, dyremønstre, stein, vann og mer), kulturmønstre (helleristninger, mynter og treskjæring), fysikk, 3D-former, bilde til strek (konturer, skravering, punkter, én
+  vekst og naturprosesser, naturmønstre (treverk, blader, bregner, skjell, dyremønstre, stein, vann og mer), kulturmønstre (helleristninger, mynter, treskjæring, statuer, malerier og blyglass), fysikk, 3D-former, bilde til strek (konturer, skravering, punkter, én
   sammenhengende linje, sammenhengende skisse der hver farge er én linje), kart og stjernehimmel fra ekte data (blant annet verdenskart, orienteringskart,
   sjøkart, relieffkart, elver og «by i sirkel»), fiktive verdener, pensel og maling, tekst og lyd
   (også plakat, kalender og puslespill), og en eksperimentell gruppe for andre makerspace-maskiner.
@@ -59,7 +59,7 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 ## Bruk på nett
 
 Programmet er en vanlig nettside og ligger på
-<https://urticadesign.github.io/Urtica_OpenPlot/>.
+<https://urticadesign.github.io/UrticaOpenPlot/>.
 
 ### Installer som app
 
@@ -81,10 +81,10 @@ Bildene og innstillingene dine blir på din egen maskin; de sendes ikke til noen
 
 ## Bruk uten nett (offline-versjon)
 
-Hele programmet finnes i én fil: [`offline/urtica-openplot.html`](offline/urtica-openplot.html)
-(omtrent 5 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
+Hele programmet finnes i én fil: [`offline/UrticaOpenPlot.html`](offline/UrticaOpenPlot.html)
+(omtrent 10 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
 
-Med ikon på skrivebordet: last ned [`offline/urtica-openplot-offline.zip`](offline/urtica-openplot-offline.zip),
+Med ikon på skrivebordet: last ned [`offline/UrticaOpenPlot-offline.zip`](offline/UrticaOpenPlot-offline.zip),
 pakk den ut og kjør installasjonsfilen for maskinen din (`installer-windows.bat`, `installer-mac.command`
 eller `sh installer-linux.sh`). Den kopierer bare programmet og ikonet til din egen brukermappe, lager
 et ikon på skrivebordet og i programmenyen, og krever ikke administrator. Se `LES-MEG.txt` i zip-filen.
@@ -96,7 +96,7 @@ et ikon på skrivebordet og i programmenyen, og krever ikke administrator. Se `L
 |---|---|
 | **Windows** | Dobbeltklikk, eller høyreklikk → *Åpne med* → Chrome, Edge eller Firefox. |
 | **macOS** | Dobbeltklikk, eller høyreklikk → *Åpne med* → Safari, Chrome eller Firefox. |
-| **Linux** | Dobbeltklikk i filbehandleren, eller høyreklikk → *Åpne med* → Firefox eller Chromium. Fra terminalen: `xdg-open urtica-openplot.html`, eller `firefox urtica-openplot.html`. |
+| **Linux** | Dobbeltklikk i filbehandleren, eller høyreklikk → *Åpne med* → Firefox eller Chromium. Fra terminalen: `xdg-open UrticaOpenPlot.html`, eller `firefox UrticaOpenPlot.html`. |
 
 Tips for Linux: Firefox og Chromium installert som *Snap* eller *Flatpak* kan bare åpne filer i
 hjemmemappen. Lagre derfor filen et sted under `~/` (for eksempel `~/Nedlastinger`), ikke i `/tmp` eller
@@ -111,8 +111,8 @@ Koden har ingen byggesteg: bare HTML, CSS og ES-moduler. Den må serveres over H
 ES-moduler ikke lastes fra `file://` (offline-filen over er unntaket).
 
 ```bash
-git clone https://github.com/UrticaDesign/Urtica_OpenPlot.git
-cd Urtica_OpenPlot
+git clone https://github.com/UrticaDesign/UrticaOpenPlot.git
+cd UrticaOpenPlot
 python3 -m http.server 8000
 # åpne http://localhost:8000 i nettleseren
 ```
@@ -152,7 +152,7 @@ Data og kode fra andre (p5.js, OpenStreetMap, høydedata, stjernedata, QR-kode o
 **Lisens for dette prosjektet:** [GNU General Public License v3.0](LICENSE) © 2026 Urtica design. Koden kan
 brukes, endres og deles fritt, også kommersielt, men den som deler en endret versjon, må også dele kildekoden
 under samme lisens. Data og kode fra andre
-har sine egne lisenser, se over. Logoen «Urtica design» og ikonet til Urtica OpenPlot er ikke en del av GPL-lisensen. Tegningene du lager
+har sine egne lisenser, se over. Logoen «Urtica design» og ikonet til UrticaOpenPlot er ikke en del av GPL-lisensen. Tegningene du lager
 med programmet, er dine.
 
 ## For utviklere
@@ -225,24 +225,32 @@ npm install --no-save esbuild
 ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs
 ```
 
+Filen bygges slank: programkoden ligger der én gang, pakket uten tap, og pakkes ut når filen åpnes.
+Den gamle, fulle byggemåten er beholdt. Legg til `--full` for å gå tilbake til den, og `--out=<mappe>` for å
+skrive til en annen mappe enn `offline/`:
+
+```bash
+ESBUILD_MODULE=node_modules/esbuild/lib/main.js node tools/build-offline.mjs --full
+```
+
 ## English summary
 
-**Urtica OpenPlot** is a browser app that makes plot-ready SVG files for pen plotters in real
-millimetres. It has 161 algorithms in 37 groups and 9 areas (mathematical curves, drawing machines, tiles and Celtic
+**UrticaOpenPlot** is a browser app that makes plot-ready SVG files for pen plotters in real
+millimetres. It has 165 algorithms in 41 groups and 9 areas (mathematical curves, drawing machines, tiles and Celtic
 knots, op art, flow fields, growth, 3D, image to line art (including a connected sketch where each colour is one line), maps from real data (world, orienteering, sea charts, relief, rivers, city in a circle) and star maps, calendars and jigsaw puzzles, brush and
 paint, text and sound) and shared tools for shapes, fills, stroke effects, frames, proportions and colour.
 The interface is in Norwegian, Danish and English (🌐 menu at the top).
 
-- **Online:** <https://urticadesign.github.io/Urtica_OpenPlot/>.
-- **Offline:** download [`offline/urtica-openplot.html`](offline/urtica-openplot.html) and open it
-  in a browser on Windows, macOS or Linux (on Linux: `xdg-open urtica-openplot.html`; Snap/Flatpak
+- **Online:** <https://urticadesign.github.io/UrticaOpenPlot/>.
+- **Offline:** download [`offline/UrticaOpenPlot.html`](offline/UrticaOpenPlot.html) and open it
+  in a browser on Windows, macOS or Linux (on Linux: `xdg-open UrticaOpenPlot.html`; Snap/Flatpak
   browsers can only open files in your home folder). For a desktop icon, download
-  [`offline/urtica-openplot-offline.zip`](offline/urtica-openplot-offline.zip) and run the installer for your system.
+  [`offline/UrticaOpenPlot-offline.zip`](offline/UrticaOpenPlot-offline.zip) and run the installer for your system.
 - **Run the code:** `python3 -m http.server 8000` in the repository, then open <http://localhost:8000>.
 - **Privacy:** everything runs in your browser; nothing is uploaded.
 - **Credits:** every artist, paper and data source is credited with links in the app and in
   [`LICENSES/README.md`](LICENSES/README.md).
-- **License:** [GNU GPL v3.0](LICENSE) © 2026 Urtica design (the Urtica design logo and the Urtica OpenPlot icon are not covered). Third-party data
+- **License:** [GNU GPL v3.0](LICENSE) © 2026 Urtica design (the Urtica design logo and the UrticaOpenPlot icon are not covered). Third-party data
   and code keep their own licenses. The drawings you make are yours.
 
 *Made by Urtica design.*

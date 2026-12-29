@@ -1,19 +1,60 @@
 // core/skeletonPlates.js
 // Skjeletter sporet strek for strek fra gamle plansjer som er fri for opphavsrett. DOM-fri.
 
-import archaeopteryx from './skeletonPlates/archaeopteryx.js';
-import capercaillie from './skeletonPlates/capercaillie.js';
-import lynx from './skeletonPlates/lynx.js';
-import stegosaurus from './skeletonPlates/stegosaurus.js';
-import triceratops from './skeletonPlates/triceratops.js';
+import { tracedSet } from './tracedData.js';
 
-/* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene har streker (main), korte kvister med en løs ende (twigs) og flatene mellom dem (cells).
+/* Fossilet har omriss rundt hver knokkel (bones) og enkle ribbein (ribs). Kobberstikkene og pennetegningene har streker (main), streker langs ytterkanten (edge),
+   ytterkanten som hele ringer (whole), korte kvister med en løs ende (twigs) og flatene mellom dem (cells).
    Litografiene har ett omriss rundt alt som henger sammen, og egne omriss for hver del (cut). */
-const PLATES = { archaeopteryx, triceratops, stegosaurus, capercaillie, lynx };
-export const PLATE_KINDS = Object.keys(PLATES);
-const LAYERS = ['bones', 'ribs', 'main', 'cells', 'inner', 'twigs', 'shade', 'plume', 'stone'];
+const LEGS = ['skull', 'fore', 'hind', 'tail'];
+/** Delene hver plansje er delt i. Strekene hentes først når arten velges (core/tracedData.js), så dette må stå her. */
+const PARTS = {
+  archaeopteryx: ['skull', 'tail', 'hind', 'fore'], triceratops: LEGS, stegosaurus: LEGS, trex: LEGS, brontosaurus: LEGS, iguanodon: LEGS, compsognathus: LEGS, scelidosaurus: LEGS,
+  hypsilophodon: LEGS, ichthyosaur: ['skull'], capercaillie: ['skull'], pigeon: ['skull'], cat: ['skull'], lynx: [...LEGS, 'chest'], cobra: ['skull'], adder: ['skull'], draco: ['skull'],
+  frog: ['skull'], moonfish: ['skull', 'tail'], barbel: ['skull', 'tail'], haddock: ['skull'],
+};
+const PLATES = tracedSet('skeletonPlates', Object.keys(PARTS));
+/** Litografier med toner har ingen streker å spore. De finnes bare for oppsett fra før, og kan ikke velges lenger. */
+export const TONE_KINDS = ['lynx', 'capercaillie'];
+export const PLATE_KINDS = Object.keys(PARTS).filter((k) => !TONE_KINDS.includes(k));
+const LAYERS = ['bones', 'ribs', 'main', 'edge', 'whole', 'cells', 'inner', 'twigs', 'shade', 'plume', 'stone'];
 
 const points = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i], flat[2 * i + 1]]);
+// De 88 tegnene tools/pack.py pakker tallene med: de 44 første avslutter et tall, de andre betyr at det kommer flere siffer
+const SIGNS = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).filter((c) => !'\'"\\`$<'.includes(c)).slice(0, 88).join('');
+/** Linjene i en pakket tekst. Hvert punkt er lagret som avstanden fra punktet før. */
+function unpack(text) {
+  const lines = [];
+  let [x, y] = [0, 0];
+  for (const word of text ? text.split(' ') : []) {
+    const line = [];
+    let [v, unit, across] = [0, 1, null];
+    for (const c of word) {
+      const n = SIGNS.indexOf(c);
+      v += (n % 44) * unit;
+      unit *= 44;
+      if (n >= 44) continue;
+      const step = v % 2 ? -(v + 1) / 2 : v / 2;
+      [v, unit] = [0, 1];
+      if (across === null) across = step;
+      else {
+        line.push([(x += across), (y += step)]);
+        across = null;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+const opened = new Map();
+/** Strekene i ett lag av en plansje. Punktene endres aldri, så de pakkes ut én gang. */
+function layerOf(kind, key) {
+  const raw = PLATES[kind][key];
+  if (typeof raw !== 'string') return (raw ?? []).map(points);
+  const id = `${kind} ${key}`;
+  if (!opened.has(id)) opened.set(id, unpack(raw));
+  return [...opened.get(id)];
+}
 export function insideRing(ring, [x, y]) {
   let hit = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if ((ring[i][1] > y) !== (ring[j][1] > y) && x < ((ring[j][0] - ring[i][0]) * (y - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit;
@@ -30,7 +71,7 @@ const middle = (l) => l[l.length >> 1];
 
 /** Småbiter av naboknoklene som ble med i utsnittet: klynger av streker som ligger for seg selv og er under to prosent av tegningen. */
 function dropStrays(plate) {
-  const items = ['main', 'inner', 'twigs', 'shade'].flatMap((key) => plate[key].map((line) => {
+  const items = ['main', 'edge', 'inner', 'twigs', 'shade'].flatMap((key) => plate[key].map((line) => {
     const [xs, ys] = [line.map((q) => q[0]), line.map((q) => q[1])];
     const size = line.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) : 0), 0);
     return { key, line, size, box: [Math.min(...xs) - 8, Math.min(...ys) - 8, Math.max(...xs) + 8, Math.max(...ys) + 8], group: -1 };
@@ -49,13 +90,20 @@ function dropStrays(plate) {
     sizes.push(sum);
   }
   const least = sizes.reduce((s, v) => s + v, 0) * 0.02;
-  for (const key of ['main', 'inner', 'twigs', 'shade']) plate[key] = items.filter((q) => q.key === key && sizes[q.group] >= least).map((q) => q.line);
+  for (const key of ['main', 'edge', 'inner', 'twigs', 'shade']) plate[key] = items.filter((q) => q.key === key && sizes[q.group] >= least).map((q) => q.line);
 }
+
+const NO_WHOLE = ['archaeopteryx', ...TONE_KINDS];
+/** Om ytterkanten finnes som hele ringer, så brudd i originalen kan lukkes. */
+export const hasWhole = (kind, part = 'whole') => part === 'whole' && Object.hasOwn(PARTS, kind) && !NO_WHOLE.includes(kind);
+
+/** Delene plansjen er delt i. */
+export const platePartsOf = (kind) => PARTS[kind];
 
 /** Plansjen som punktlister, hele eller én del. Fjær og stein hører bare til hele skjelettet. Deler som mangler, gir hele skjelettet. */
 export function skeletonPlate(kind, part = 'whole') {
   const src = PLATES[kind];
-  const all = Object.fromEntries(LAYERS.map((key) => [key, (src[key] ?? []).map(points)]));
+  const all = Object.fromEntries(LAYERS.map((key) => [key, layerOf(kind, key)]));
   if (part === 'whole' || (src.cut && !src.cut[part])) return all;
   const areas = Object.fromEntries(Object.entries(src.parts).map(([key, flat]) => [key, points(flat)]));
   // Det som ikke ligger i en av de andre delene, er ryggvirvler og ribbein
@@ -64,7 +112,7 @@ export function skeletonPlate(kind, part = 'whole') {
   const mine = src.cut
     ? areas[part] ? (l) => every(areas[part], l) : (l) => l.every((q) => !Object.values(areas).some((a) => insideRing(a, q)) && src.cut[part].some((r) => near(r, q)))
     : areas[part] ? (l) => within(areas[part], l) : (l) => !Object.values(areas).some((a) => within(a, l));
-  const some = Object.fromEntries(LAYERS.map((key) => [key, key === 'plume' || key === 'stone' ? [] : all[key].filter(mine)]));
+  const some = Object.fromEntries(LAYERS.map((key) => [key, key === 'plume' || key === 'stone' || key === 'whole' ? [] : all[key].filter(mine)]));
   if (src.cut) some.bones = src.cut[part].map(points);
   if (some.main.length) dropStrays(some);
   else if (!src.cut) {

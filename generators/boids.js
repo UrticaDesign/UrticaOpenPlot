@@ -7,11 +7,11 @@
 import { simplify, chaikin, length } from '../core/polyline.js';
 
 const PRESETS = {
-  flock: { separationMm: 3, viewMm: 10, wind: 0.3, count: 140, steps: 420, separation: 1.4, alignment: 1, cohesion: 0.8, drawMode: 'trails', startMode: 'random' },
+  flock: { separationMm: 3, viewMm: 10, wind: 0.3, count: 90, trailSteps: 40, steps: 420, separation: 1.4, alignment: 1, cohesion: 0.8, drawMode: 'trails', startMode: 'random' },
   murmuration: { count: 420, steps: 320, separation: 1.8, separationMm: 4.5, viewMm: 14, alignment: 1.4, cohesion: 0.5, wind: 0.9, drawMode: 'snapshots', startMode: 'cluster', birdSizeMm: 1.6, snapshotCount: 4 },
   school: { count: 120, steps: 300, separation: 2, separationMm: 8, viewMm: 18, alignment: 1.8, cohesion: 0.5, wind: 0.2, drawMode: 'birds', startMode: 'cluster', birdShape: 'fish', birdSizeMm: 4 },
-  river: { separationMm: 3, viewMm: 10, wind: 0.3, count: 200, steps: 500, separation: 1.2, alignment: 1.8, cohesion: 0.4, drawMode: 'trails', startMode: 'stream' },
-  swirl: { separationMm: 3, viewMm: 10, wind: 0.3, count: 120, steps: 600, separation: 1.5, alignment: 0.8, cohesion: 1.6, drawMode: 'trails', startMode: 'cluster' },
+  river: { separationMm: 3, viewMm: 10, wind: 0.3, count: 70, trailSteps: 70, steps: 500, separation: 1.2, alignment: 1.8, cohesion: 0.4, drawMode: 'trails', startMode: 'stream' },
+  swirl: { separationMm: 3, viewMm: 10, wind: 0.3, count: 50, trailSteps: 90, steps: 600, separation: 1.5, alignment: 0.8, cohesion: 1.6, drawMode: 'trails', startMode: 'cluster' },
 };
 const PRESET_LABELS = {
   flock: 'Flokk (spor)',
@@ -28,7 +28,7 @@ export const meta = {
   presets: PRESETS,
   params: [
     { key: 'style', label: 'Stil', type: 'select', options: Object.keys(PRESETS), labels: PRESET_LABELS, default: 'flock', preset: true },
-    { key: 'count', label: 'Antall fugler', type: 'range', min: 5, max: 800, step: 5, default: 140 },
+    { key: 'count', label: 'Antall fugler', type: 'range', min: 5, max: 800, step: 5, default: 90 },
     { key: 'steps', label: 'Antall steg', type: 'range', min: 20, max: 2000, step: 10, default: 420 },
     { key: 'startMode', label: 'Start', type: 'select', options: ['random', 'cluster', 'stream'], labels: { random: 'Spredt', cluster: 'Samlet i midten', stream: 'Fra venstre kant' }, default: 'random' },
     { key: 'speedMm', label: 'Fart (mm per steg)', type: 'range', min: 0.2, max: 4, step: 0.05, default: 1 },
@@ -42,7 +42,7 @@ export const meta = {
     { key: 'edgeMm', label: 'Snur før kanten (mm)', type: 'range', min: 0, max: 60, step: 1, default: 20 },
     { type: 'heading', label: 'Tegning' },
     { key: 'drawMode', label: 'Tegnes som', type: 'select', options: ['trails', 'birds', 'snapshots', 'both'], labels: { trails: 'Spor', birds: 'Fugler der de er til slutt', snapshots: 'Øyeblikksbilder', both: 'Spor og fugler' }, default: 'trails' },
-    { key: 'trailSteps', label: 'Sporlengde (steg)', type: 'range', min: 5, max: 2000, step: 5, default: 260, showIf: (p) => p.drawMode === 'trails' || p.drawMode === 'both' },
+    { key: 'trailSteps', label: 'Sporlengde (steg)', type: 'range', min: 5, max: 2000, step: 5, default: 40, showIf: (p) => p.drawMode === 'trails' || p.drawMode === 'both' },
     { key: 'snapshotCount', label: 'Antall øyeblikksbilder', type: 'range', min: 2, max: 20, step: 1, default: 6, showIf: { drawMode: 'snapshots' } },
     { key: 'birdShape', label: 'Figur', type: 'select', options: ['chevron', 'bird', 'fish', 'arrow', 'dot'], labels: { chevron: 'Vinkel (V)', bird: 'Fugl (m-form)', fish: 'Fisk', arrow: 'Pil', dot: 'Prikk' }, default: 'bird', showIf: (p) => p.drawMode !== 'trails' },
     { key: 'birdSizeMm', label: 'Figurstørrelse (mm)', type: 'range', min: 0.5, max: 12, step: 0.1, default: 2.5, showIf: (p) => p.drawMode !== 'trails' },
