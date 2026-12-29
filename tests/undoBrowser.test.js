@@ -151,6 +151,18 @@ test('Angre og gjør om virker på bildet, maskene og filene', { skip: chromium 
     await roundTrip('Viskelær på bildet', () => stroke('erase'));
     await roundTrip('Forsterk med penselen', () => stroke('tone-up'));
     await roundTrip('Viskelær på linjene', () => stroke('erase-lines'));
+    await roundTrip('Flytt noder: slett en node', async () => {
+      await page.evaluate(() => document.querySelector('[data-tool=nodes]').click());
+      const at = await page.evaluate(() => {
+        const p = window.penplotter;
+        const r = document.getElementById('canvas-holder').getBoundingClientRect();
+        const near = p.result.layers.filter((l) => !l.screenOnly).flatMap((l) => l.polylines).filter((pl) => pl.length > 3).map((pl) => p.mmToScreen(...pl[1]))
+          .sort((a, b) => Math.hypot(a[0] - r.width / 2, a[1] - r.height / 2) - Math.hypot(b[0] - r.width / 2, b[1] - r.height / 2))[0];
+        return [near[0] + r.left, near[1] + r.top];
+      });
+      await page.mouse.click(...at);
+      await press('btn-node-delete');
+    });
     await t.test('Viskede linjer følger motivet, og papiret angres med ett trykk', async () => {
       await stroke('erase-lines');
       await settled();

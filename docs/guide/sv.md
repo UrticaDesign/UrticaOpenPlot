@@ -342,6 +342,16 @@ Tryck på [[Viskelær]] under teckningen och måla över det som ska bort. [[Gje
 
 Vill du ta bort streck i själva teckningen, använd [[Visk linjer]] eller [[Fjern hele linjer]] i en algoritm utan bild. Det du har suddat bort följer motivet när du byter pappersformat, vänder arket eller flyttar, skalar och roterar designen.
 
+### Flytta noder {#noder}
+
+Möts linjerna inte som de ska, tryck på [[✥ Flytt noder]] under teckningen och zooma in. Det fungerar i alla algoritmer.
+
+- **För hand:** Dra en nod dit den ska. Den fäster vid noder och linjer i närheten när [[🧲 Fest]] är på. Med [[🔗 Flytt sammen]] följer alla linjer som möts där med. Tryck på en nod eller linje för att använda [[＋ Ny node]], [[✕ Slett node]] och [[✂ Del linjen]].
+- **Halvautomatiskt:** [[✨ Finn feil]] sätter en ring runt ändar som inte når fram, spridda korsningar, krokar och stumpar. Tryck på en ring för att rätta den.
+- **Automatiskt:** [[Rett alle]] rättar alla ringar på en gång. [[Rekkevidde]] anger hur nära något måste ligga för att höra ihop.
+
+Ändringarna följer med i sparade uppsättningar. Bestäm storlek och placering först: finns noden inte längre när du ändrar en inställning, väntar ändringen tills linjen finns där igen. I knutar och vävar är öppningarna gjorda med avsikt, så där bör du inte rätta alla.
+
 ### Lyft fram eller dämpa ett område {#tone}
 
 Blir ett område nästan tomt, eller för tätt, kan du måla på det:

@@ -342,6 +342,16 @@ Press [[Viskelær]] below the drawing and paint over what should go. [[Gjenoppre
 
 To remove lines in the drawing itself, use [[Visk linjer]] or [[Fjern hele linjer]] in an algorithm without an image. What you have erased follows the subject when you change the paper size, turn the sheet, or move, scale and rotate the design.
 
+### Move nodes {#noder}
+
+If the lines do not meet as they should, press [[✥ Flytt noder]] below the drawing and zoom in. It works in every algorithm.
+
+- **By hand:** Drag a node to where it should be. It snaps to nearby nodes and lines when [[🧲 Fest]] is on. With [[🔗 Flytt sammen]], all lines that meet there come along. Tap a node or line to use [[＋ Ny node]], [[✕ Slett node]] and [[✂ Del linjen]].
+- **Semi-automatic:** [[✨ Finn feil]] puts a ring around ends that stop short, scattered junctions, hooks and stubs. Tap a ring to fix it.
+- **Automatic:** [[Rett alle]] fixes all the rings at once. [[Rekkevidde]] sets how close things must be to belong together.
+
+The changes are kept in saved setups. Decide size and placement first: if the node no longer exists when you change a setting, the change waits until the line is there again. In knots and weaves the gaps are there on purpose, so do not fix all of them.
+
 ### Bring out or soften an area {#tone}
 
 If an area turns out almost empty, or too dense, you can paint on it:

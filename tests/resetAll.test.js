@@ -10,12 +10,12 @@ const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('nullstill: form, ramme, symmetri og effekter går tilbake, papiret, stedet og utstyret blir stående', () => {
   const changed = {
     ...defaultGlobals(), seed: 77, designName: 'Ugle', shapeType: 'circle', showFrame: true, symMode: 'mirror', fx1Type: 'waves', fillShow: 'both',
-    handStyle: 'calm', multiUpCols: 3, customShape: { rings: [] }, eraseMarks: [[1, 2, 3, 0]], penColors: ['#ff0000'], singleColor: true, showSignature: true,
+    handStyle: 'calm', multiUpCols: 3, customShape: { rings: [] }, eraseMarks: [[1, 2, 3, 0]], lineEdits: [{ k: 'del', n: 0, l: 0, p: [1, 2] }], penColors: ['#ff0000'], singleColor: true, showSignature: true,
     paperFormat: 'A3', orientation: 'landscape', marginTopMm: 25, penWidthMm: 0.7, plotMachine: 'x', mapLat: 56.9, gcodePenDownS: 40, signatureText: 'Urtica',
   };
   const fresh = defaultGlobals();
   const g = resetGlobals(changed, fresh);
-  for (const k of ['shapeType', 'showFrame', 'symMode', 'fx1Type', 'fillShow', 'handStyle', 'multiUpCols', 'customShape', 'eraseMarks', 'penColors', 'singleColor', 'showSignature']) assert.deepEqual(g[k], fresh[k], k);
+  for (const k of ['shapeType', 'showFrame', 'symMode', 'fx1Type', 'fillShow', 'handStyle', 'multiUpCols', 'customShape', 'eraseMarks', 'lineEdits', 'penColors', 'singleColor', 'showSignature']) assert.deepEqual(g[k], fresh[k], k);
   for (const k of ['seed', 'designName', 'paperFormat', 'orientation', 'marginTopMm', 'penWidthMm', 'plotMachine', 'mapLat', 'gcodePenDownS', 'signatureText']) assert.equal(g[k], changed[k], k);
 });
 
