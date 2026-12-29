@@ -1,6 +1,7 @@
 // Avansert skyggelegging (core/advShade.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { ADV_EXTRAS, LOOK_KEYS, SHADE_LOOKS, applyAdvShade, linkShade, lookChanges, shadeMoreOf } from '../core/advShade.js';
 import { SHADE_STYLES } from '../core/light.js';
 import { runPipeline } from '../core/pipeline.js';

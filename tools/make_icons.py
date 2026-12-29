@@ -1,7 +1,7 @@
 """Lager app-ikonene fra Urtica sitt ikonbilde (hvit bakgrunn blir gjennomsiktig).
 
 Bruk: python3 -I tools/make_icons.py <kildebilde> assets/icon
-Lager PNG i flere størrelser, favicon.ico (Windows) og urtica-openplot.icns (macOS).
+Lager PNG i flere størrelser, favicon.ico (Windows) og UrticaOpenPlot.icns (macOS).
 """
 import io
 import struct
@@ -65,9 +65,9 @@ def main(src, outdir):
     sizes = [16, 32, 48, 64, 128, 180, 192, 256, 512]
     imgs = {s: base.resize((s, s), Image.LANCZOS) for s in sizes}
     for s in [32, 180, 192, 256, 512]:
-        imgs[s].save(out / f'urtica-openplot-{s}.png', optimize=False)
-    imgs[256].save(out / 'urtica-openplot.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    (out / 'urtica-openplot.icns').write_bytes(icns(imgs))
+        imgs[s].save(out / f'UrticaOpenPlot-{s}.png', optimize=False)
+    imgs[256].save(out / 'UrticaOpenPlot.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    (out / 'UrticaOpenPlot.icns').write_bytes(icns(imgs))
 
 
 if __name__ == '__main__':

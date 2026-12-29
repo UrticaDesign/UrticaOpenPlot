@@ -18,6 +18,7 @@ export const PEN_TYPES = {
   marker: { label: 'Tusj / sprittusj', width: 0.8, minStroke: 0.8, passes: 1, reverse: true, bleed: 0.35, help: 'Blør og flyter ut. Linjene bør ligge minst én pennebredde fra hverandre. Rask fart gir jevnere strek.' },
   brushpen: { label: 'Penselpenn', width: 1.5, minStroke: 1.2, passes: 1, reverse: false, bleed: 0.15, help: 'Strøket blir bredere jo lenger ned pennen går. Trekk strøkene i én retning. Senk pennen litt mer i iDraw for bredere strek.' },
   pencil: { label: 'Blyant / fargeblyant', width: 0.4, minStroke: 0.2, passes: 2, reverse: true, bleed: 0, help: 'Svak strek: tegn hver linje to eller tre ganger. Spiss blyanten mellom lagene.' },
+  metalpoint: { label: 'Evighetsblyant (metallspiss)', width: 0.4, minStroke: 0.2, passes: 4, reverse: true, bleed: 0, help: 'Svært svak strek som blir mørkere for hver gang. Fire ganger er et sted å begynne. Prøv på et testark med papiret du skal bruke.' },
   fountain: { label: 'Fyllepenn', width: 0.5, minStroke: 0.5, passes: 1, reverse: false, bleed: 0.15, help: 'Spissen må gå forover. Tegn ikke baklengs, og hold farten jevn.' },
   dip: { label: 'Dyppepenn (stålpenn med blekk)', width: 0.5, minStroke: 0.6, passes: 1, reverse: false, bleed: 0.15, dip: true, dipEvery: 60, help: 'Må dyppes ofte (ca. 4–8 cm strek). Trekk pennen mot deg, ikke skyv. Slå på dypping under.' },
   brush: { label: 'Pensel med akvarell eller blekk', width: 3, minStroke: 2, passes: 1, reverse: false, bleed: 0.4, dip: true, dipEvery: 150, help: 'Dypp i vann og maling. Senk pennen bare litt, så penselen ikke presses flat. Bruk tykt akvarellpapir som er tapet fast.' },
@@ -40,6 +41,28 @@ export function penAllowsReverse(g) {
   if (strokeDirectionOf(g) !== 'any') return false;
   if (!penOn(g)) return g.allowReverse !== false;
   return g.allowReverse !== false && PEN_TYPES[g.penType]?.reverse !== false;
+}
+
+/** Hvor mange ganger pennen går over hver strek. */
+export const penPassesOf = (g) => Math.max(1, Math.round(Number(g.drawTimes)) || 1);
+
+/** Valgene i «Hvor mange ganger hver strek tegnes». */
+export const DRAW_TIMES = ['auto', '1', '2', '3', '4', '5', '6', '8', '10'];
+export const DRAW_TIMES_LABELS = { auto: 'Automatisk', 1: 'Én gang', 2: 'To ganger', 3: 'Tre ganger', 4: 'Fire ganger', 5: 'Fem ganger', 6: 'Seks ganger', 8: 'Åtte ganger', 10: 'Ti ganger' };
+
+/** Antallet til optimaliseringen: et tall, eller 'auto'. Penner som blør, går aldri to ganger av seg selv. */
+export const drawTimesOf = (g) => (Number(g.drawTimes) >= 1 ? penPassesOf(g) : penOn(g) && PEN_TYPES[g.penType]?.bleed > 0.1 ? 1 : 'auto');
+
+/**
+ * Oppsett fra før 28. desember 2026 har penPasses, som bare gjaldt med en valgt penntype, og mangler drawTimes.
+ * De skal tegnes som før. Endrer g.
+ */
+export function oldStrokes(g) {
+  if (!g || 'drawTimes' in g) return g;
+  g.drawTimes = penOn(g) && g.penPasses > 1 ? String(Math.min(5, Math.round(g.penPasses))) : '1';
+  g.penLiftMode ??= 'ends';
+  delete g.penPasses;
+  return g;
 }
 
 /** Før optimaliseringen: fjern for korte strøk og legg strøkene i valgt retning. */
@@ -79,14 +102,14 @@ function orient(pl, dir) {
 export function applyPenAfter(layers, g, paper) {
   const notes = [];
   let dips = 0;
-  if (!penOn(g) && !g.dipEnabled) return { layers, dips, notes };
+  if (!penOn(g) && !g.dipEnabled && penPassesOf(g) === 1) return { layers, dips, notes };
   const type = PEN_TYPES[g.penType] || {};
-  const passes = penOn(g) ? Math.max(1, Math.round(g.penPasses ?? type.passes ?? 1)) : 1;
+  const passes = penPassesOf(g);
   const flourish = penOn(g) ? Math.max(0, g.penStartFlourishMm ?? 0) : 0;
   const rev = penAllowsReverse(g);
   let out = layers.map((l) => {
     let pls = l.polylines;
-    if (passes > 1) {
+    if (passes > 1 && !l.passes && !l.screenOnly) {
       const next = [];
       for (const pl of pls) {
         for (let k = 0; k < passes; k++) next.push(rev && k % 2 === 1 ? pl.slice().reverse() : pl);
@@ -95,7 +118,7 @@ export function applyPenAfter(layers, g, paper) {
       pls = rev ? mergeTouching(next) : next;
     }
     if (flourish > 0) pls = pls.map((pl) => addFlourish(pl, flourish));
-    return { ...l, polylines: pls };
+    return { ...l, polylines: pls, ...(passes > 1 && !l.screenOnly && { passes }) };
   });
 
   if (penOn(g) && (type.bleed ?? 0) > 0 && g.penType !== 'brush' && g.penType !== 'brushpen') {

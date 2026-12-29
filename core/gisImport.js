@@ -213,13 +213,13 @@ function layerBuilder(name, crs, color = null) {
         const a = l[0];
         const z = l[l.length - 1];
         const closed = l.length > 3 && a[0] === z[0] && a[1] === z[1];
-        const own = layer.role === 'kartdata'; // kartdata fra Urtica OpenPlot har naturtypen ferdig bestemt
+        const own = layer.role === 'kartdata'; // kartdata fra UrticaOpenPlot har naturtypen ferdig bestemt
         const land = landClass(tags) || (own && tags.land ? String(tags.land) : null);
         const cover = own && tags.natur ? String(tags.natur) : null;
         layer.ways.push({ kind: kindOf(tags, name, closed), closed, coords, name: label ? String(label) : undefined, ...(land ? { land } : {}), ...(cover ? { cover } : {}), ...(layer.role === 'kartramme' ? { tags } : {}) });
       }
       for (const pt of points) {
-        // Stedsnavnene fra Urtica OpenPlot kommer tilbake som navn, ikke som punktmerker
+        // Stedsnavnene fra UrticaOpenPlot kommer tilbake som navn, ikke som punktmerker
         if (layer.role === 'kartdata') {
           if (label) layer.names.push([...conv(pt), String(label), String(tags.type || 'place'), Math.min(3, Math.max(1, Math.round(+tags.viktighet) || 2))]);
         } else layer.points.push([...conv(pt), String(label ?? '')]);
@@ -721,7 +721,7 @@ export async function readGisFiles(files) {
     if (all.some((f) => ['dbf', 'prj', 'shx', 'cpg'].includes(ext(f.name)))) throw new Error('Velg .shp-filen sammen med .dbf og .prj, eller legg dem i en zip-fil.');
     throw new Error('Ukjent filtype. Bruk GeoPackage, GeoJSON, Shapefile, GeoTIFF, GPX eller OSM.');
   }
-  // Rammen fra Urtica OpenPlot sier hvor kartet lå på arket; den tegnes ikke
+  // Rammen fra UrticaOpenPlot sier hvor kartet lå på arket; den tegnes ikke
   const frameLayer = out.layers.find((l) => l.role === 'kartramme' && l.ways.length);
   if (frameLayer) out.frame = frameFromWay(frameLayer.ways[0]);
   out.layers = out.layers.filter((l) => l.role !== 'kartramme' && (l.ways.length || l.points.length || l.names?.length));

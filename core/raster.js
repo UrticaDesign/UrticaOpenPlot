@@ -14,7 +14,7 @@ export function createDepthBuffer(bounds, cellMm = 0.3) {
 }
 
 /** Fyller en trekant; punktene er [x, y, w] med w = 1/dybde (større = nærmere). */
-export function fillTriangle(buf, A, B, C, shade) {
+export function fillTriangle(buf, A, B, C, shade, id = 0) {
   const { W, H, cell, x0, y0 } = buf;
   const ax = (A[0] - x0) / cell, ay = (A[1] - y0) / cell;
   const bx = (B[0] - x0) / cell, by = (B[1] - y0) / cell;
@@ -26,6 +26,9 @@ export function fillTriangle(buf, A, B, C, shade) {
   const minY = Math.max(0, Math.floor(Math.min(ay, by, cy)));
   const maxY = Math.min(H - 1, Math.ceil(Math.max(ay, by, cy)));
   const inv = 1 / area;
+  // Litt raus kant (en femtidels celle) slik at sømmer mellom trekanter ikke lekker. Den må være like smal på store flater
+  const slack = (p, q) => -0.02 * Math.hypot(q[0] - p[0], q[1] - p[1]) * Math.abs(inv) / cell;
+  const [e0, e1, e2] = [slack(B, C), slack(C, A), slack(A, B)];
   for (let j = minY; j <= maxY; j++) {
     const py = j + 0.5;
     for (let i = minX; i <= maxX; i++) {
@@ -33,14 +36,13 @@ export function fillTriangle(buf, A, B, C, shade) {
       let l0 = ((bx - px) * (cy - py) - (by - py) * (cx - px)) * inv;
       let l1 = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) * inv;
       let l2 = 1 - l0 - l1;
-      // Litt raus kant slik at sømmer mellom trekanter ikke lekker
-      const e = -0.02;
-      if (l0 < e || l1 < e || l2 < e) continue;
+      if (l0 < e0 || l1 < e1 || l2 < e2) continue;
       const v = l0 * A[2] + l1 * B[2] + l2 * C[2];
       const k = j * W + i;
       if (v > buf.w[k]) {
         buf.w[k] = v;
         if (shade !== undefined && buf.shade) buf.shade[k] = typeof shade === 'number' ? shade : l0 * shade[0] + l1 * shade[1] + l2 * shade[2];
+        if (buf.id) buf.id[k] = id;
       }
     }
   }

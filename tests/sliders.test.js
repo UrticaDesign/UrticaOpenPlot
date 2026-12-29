@@ -1,6 +1,7 @@
 // Skyverne: samme retning overalt, og lagrede verdier som ikke endres av visningen. Detaljnivåene: hvert nivå har en virkning.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './tracedAll.js'; // strekene i de sporede tegningene
 import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js';
 import { GLOBAL_PARAMS, defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';
@@ -49,6 +50,8 @@ for (const [id, key, kinds] of [
   ['succulents', 'species', ['echeveria', 'agave', 'barrel', 'pear']],
   ['gills', 'species', ['field', 'bolete', 'hedgehog', 'chanterelle']],
   ['ferns', 'species', ['bracken', 'maleFern', 'ostrichFern', 'hartsTongue']],
+  ['wildPlants', 'species', ['nigrumFuchs', 'nigrumFitch', 'dulcamaraFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'sambucusFuchs', 'taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'callunaFuchs', 'fragariaFuchs', 'papaverFuchs', 'cyanusFuchs']],
+  ['nettles', 'species', ['dioicaFuchs', 'urensFuchs', 'urensFitch', 'urensLemaout', 'flowerMale', 'flowerFemale', 'raceme', 'fruit', 'hairs', 'hairTip']],
   ['shells', 'species', ['wentletrap', 'pelican', 'snail', 'nautilus']],
   ['seaUrchins', 'species', ['echinocorys', 'asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'encrinus', 'pentacrinites']],
   ['skeletons', 'part', ['whole', 'chest', 'fore', 'tail']],
@@ -61,7 +64,6 @@ for (const [id, key, kinds] of [
   ['turtleShell', 'species', ['hermann', 'radiated', 'slider', 'green', 'loggerhead', 'leatherback']],
   ['combs', 'kind', ['bee', 'waspcomb', 'waspnest', 'waspcut', 'bumble']],
   ['corals', 'kind', ['brain', 'star', 'mushroom', 'staghorn', 'seafan', 'lophelia']],
-  ['jellyfish', 'species', ['aurelia', 'aureliaUnder', 'cyanea', 'rhizostoma', 'periphylla', 'pleurobrachia']],
 ])
   test(`${id}: hvert detaljnivå gir en egen tegning`, () => {
     for (const kind of kinds) {

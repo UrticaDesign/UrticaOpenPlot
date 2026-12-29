@@ -4,7 +4,8 @@
 // (Urtica 27. des. 2026: «Skal alltid være trofast mot originalen og ikke stilisert»). Kildene med lenker står i
 // generators/credits.js og vises under «Om algoritmen».
 
-import { JELLY_KINDS, jellyfish } from '../core/jellyfish.js';
+import { JELLY_KINDS, jellyPlate } from '../core/jellyfish.js';
+import { tracedParams, tracedStrokes } from '../core/tracedPlate.js';
 
 // Navnet som er gyldig i dag (GBIF, slått opp 27. og 28. des. 2026). Navnet i den gamle boka står bare i kildene.
 const LABELS = {
@@ -27,6 +28,7 @@ export const meta = {
   fileVariant: 'species',
   // En serie viser én manet i hver kopi, siden ingenting er tilfeldig
   series: () => ['species', JELLY_KINDS],
+  traced: { folder: 'jellyfishPlates', key: 'species' }, // strekene hentes når maneten velges (core/tracedData.js)
   maxLayers: 2,
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
@@ -39,48 +41,46 @@ export const meta = {
   ],
   params: [
     { key: 'species', label: 'Manet', type: 'select', options: JELLY_KINDS, labels: LABELS, default: 'aurelia', help: 'Hver manet er sporet strek for strek fra en gammel pennetegning i «Nordisches Plankton» (1903 og 1906). Ingenting er regnet ut eller pyntet på. Glassmanet heter også vannmann, og på dansk vandmand eller øregople. Lenke til hver original står under «Om algoritmen».' },
-    {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3'],
-      labels: { 1: 'Nivå 1: bare strekene som henger sammen i store grupper', 2: 'Nivå 2: også de mindre gruppene', 3: 'Nivå 3: alle strekene fra tegningen' }, default: '3', noRandom: true,
-      help: 'Nivået tar bort små, løse grupper av streker, aldri en strek som andre henger i. Nivå 3 trenger en tynn penn.',
-    },
+    ...tracedParams(),
     { key: 'jellySizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 92 },
     { key: 'jellyTurnDeg', label: 'Drei maneten (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },
-    {
-      key: 'jellyJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink',
-      labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Sammenhengende linjer: lukk også der en ende peker mot en strek like ved' },
-      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan ses for seg.',
-    },
-    { key: 'jellyJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 1, showIf: (p) => p.jellyJoin === 'near' },
   ],
 };
 
-/** Oppsett fra den beregnede utgaven får maneten som svarer til det gamle valget. */
+// Oppsett fra før de felles glidebryterne: nivå 1–3 og valget for hull svarer omtrent til disse
+const OLD_DETAIL = { 1: 70, 2: 35, 3: 0 };
+const OLD_JOIN = { scan: 0, ink: 20, near: 60 };
+
+/** Eldre oppsett får maneten og glidebryterne som svarer til de gamle valgene. */
 export function upgradeParams(p) {
-  if (!OLD_NAMES[p.species]) return p;
-  const species = p.species === 'moon' && p.view === 'top' ? 'aureliaUnder' : OLD_NAMES[p.species];
-  return { ...p, species, detail: ['1', '2', '3'].includes(p.detail) ? p.detail : '3' };
+  let out = p;
+  if (OLD_NAMES[p.species]) out = { ...out, species: p.species === 'moon' && p.view === 'top' ? 'aureliaUnder' : OLD_NAMES[p.species] };
+  if (out.traceDetail === undefined && out.detail !== undefined) out = { ...out, traceDetail: OLD_DETAIL[Math.round(Number(out.detail))] ?? 0 };
+  if (out.traceJoin === undefined && out.jellyJoin !== undefined) out = { ...out, traceJoin: OLD_JOIN[out.jellyJoin] ?? 20 };
+  return out;
 }
 
 export function generate({ boundsMm: b, params: raw }) {
   const p = upgradeParams(raw);
   const kind = JELLY_KINDS.includes(p.species) ? p.species : 'aurelia';
+  const d = jellyPlate(kind);
   const size = Math.max(0.05, Math.min(1, (p.jellySizePct ?? 92) / 100));
-  const mode = ['scan', 'ink', 'near'].includes(p.jellyJoin) ? p.jellyJoin : 'ink';
-  // Først bare målene, så forbindelsenes største lengde kan gis i bildepunkter
-  const frame = jellyfish(kind, { detail: 1, join: 'scan' });
   // Tegningen kan dreies som den er: rammen rundt den dreide tegningen skal fortsatt få plass på arket
   const turn = (((Number(p.jellyTurnDeg) || 0) * Math.PI) / 180), cos = Math.cos(turn), sin = Math.sin(turn);
-  const wide = Math.abs(frame.w * cos) + Math.abs(frame.h * sin), high = Math.abs(frame.w * sin) + Math.abs(frame.h * cos);
+  const wide = Math.abs(d.w * cos) + Math.abs(d.h * sin), high = Math.abs(d.w * sin) + Math.abs(d.h * cos);
   const k = Math.min(b.w / wide, b.h / high) * size; // mm per bildepunkt
-  const d = jellyfish(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.jellyJoinMm ?? 1) / k });
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  const place = (line) => line.map(([x, y]) => {
-    const u = (x - d.w / 2) * k, v = (y - d.h / 2) * k;
-    return [cx + u * cos - v * sin, cy + u * sin + v * cos];
-  });
+  const place = (s) => {
+    const pl = new Array(s.length / 2);
+    for (let i = 0; i < pl.length; i++) {
+      const u = (s[2 * i] - d.w / 2) * k, v = (s[2 * i + 1] - d.h / 2) * k;
+      pl[i] = [cx + u * cos - v * sin, cy + u * sin + v * cos];
+    }
+    return pl;
+  };
+  const drawn = tracedStrokes(d, p, k);
   return [
-    { layerIndex: 0, name: 'Streker fra tegningen', color: COLOR[kind], polylines: d.lines.map(place) },
-    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: d.joins.map(place) },
+    { layerIndex: 0, name: 'Streker fra tegningen', color: COLOR[kind], polylines: drawn.lines.map(place) },
+    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: drawn.joins.map(place) },
   ].filter((l) => l.polylines.length);
 }
