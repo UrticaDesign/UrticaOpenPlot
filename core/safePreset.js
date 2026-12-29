@@ -11,6 +11,7 @@ import { SHAPES } from './shapes.js';
 import { cleanWidth } from './penInfo.js';
 import { oldStrokes } from './penTypes.js';
 import { HAND_STYLES } from './handDrawn.js';
+import { areaFillsOf, removedLayersOf, removedPensOf } from './stageEdits.js';
 import { cleanLineEdits } from './lineEdits.js';
 import { withOldFill } from './oldFill.js';
 import { haloOf } from './halo.js';
@@ -100,13 +101,19 @@ function cleanLines(lines, max) {
   }).filter((l) => l.length > 1);
 }
 
+const filled = (list) => (list.length ? list : undefined);
+
 /** Det som ligger i de felles innstillingene uten et vanlig felt i panelet. */
 const EXTRA_GLOBALS = {
   seed: (v) => number(v, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
   singleColorHex: (v) => (isHexColor(v) ? v : undefined),
   penColors: (v) => (Array.isArray(v) ? v.slice(0, 200).map((c) => (isHexColor(c) ? c : '')) : undefined),
   penWidths: (v) => (Array.isArray(v) ? v.slice(0, 200).map((w) => cleanWidth(w)) : undefined),
-  eraseMarks: (v) => (Array.isArray(v) ? v.slice(0, 50_000).filter((m) => point(m, 5000) && m[2] > 0 && m[2] <= 200).map((m) => [Number(m[0]), Number(m[1]), Number(m[2]), m[3] ? 1 : 0]) : undefined),
+  eraseMarks: (v) => (Array.isArray(v) ? v.slice(0, 50_000).filter((m) => point(m, 5000) && m[2] > 0 && m[2] <= 200).map((m) => [Number(m[0]), Number(m[1]), Number(m[2]), m[3] ? 1 : 0, ...(Number.isInteger(m[4]) && m[4] >= 0 && m[4] < MAX_LAYERS ? [m[4]] : [])]) : undefined),
+  // Det som er tatt bort eller endret for hånd i designvinduet
+  areaFills: (v) => filled(areaFillsOf({ areaFills: v })),
+  removedPens: (v) => filled(removedPensOf({ removedPens: v })),
+  handGuidesOff: (v) => (v === true ? true : undefined),
   lineEdits: (v) => (Array.isArray(v) ? cleanLineEdits(v) : undefined),
   tidyReachMm: (v) => number(v, 0.2, 3),
   customShape: (v) => {
@@ -149,6 +156,8 @@ function cleanParams(gen, params) {
       .filter(([, fill]) => Object.keys(fill).length);
     if (fills.length) out.layerFills = Object.fromEntries(fills);
   }
+  const removed = filled(removedLayersOf(values));
+  if (removed) out.removedLayers = removed;
   return out;
 }
 

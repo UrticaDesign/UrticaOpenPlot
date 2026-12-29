@@ -76,12 +76,31 @@ function touches(pl, grid) {
   return false;
 }
 
+/** Er linja innenfor merket noe sted? Regnes nøyaktig, for et lite merke på én valgt strek. */
+function reaches(pl, [x, y, r]) {
+  for (let i = pl.length > 1 ? 1 : 0; i < pl.length; i++) {
+    const a = pl[Math.max(0, i - 1)], b = pl[i];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0;
+    if (Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y) <= r) return true;
+  }
+  return false;
+}
+
 /**
- * marks: [[xMm, yMm, rMm, whole?], ...]. whole = fjern hele linjer som berøres; ellers klipp.
+ * marks: [[xMm, yMm, rMm, whole?, layer?], ...]. whole = fjern hele linjer som berøres; ellers klipp.
+ * layer = nummeret på laget merket gjelder, når én bestemt strek er valgt og tatt bort.
  * Returnerer nye lag (de opprinnelige endres ikke).
  */
-export function applyEraseMarks(layers, marks) {
-  if (!marks?.length) return layers;
+export function applyEraseMarks(layers, all) {
+  if (!all?.length) return layers;
+  const single = all.filter((m) => m[4] != null);
+  if (single.length) layers = layers.map((l) => {
+    const mine = single.filter((m) => m[4] === l.layerIndex);
+    return mine.length ? { ...l, polylines: l.polylines.filter((pl) => !mine.some((m) => reaches(pl, m))) } : l;
+  });
+  const marks = all.filter((m) => m[4] == null);
+  if (!marks.length) return layers;
   const grid = markGrid(marks);
   const anyWhole = marks.some((m) => m[3]);
   const anyCut = marks.some((m) => !m[3]);

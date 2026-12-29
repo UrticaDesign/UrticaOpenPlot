@@ -173,6 +173,17 @@ test('alt et lag i stabelen har, overlever kontrollen', () => {
   assert.equal(cleanSetup({ ...made, stack: [{ ...e, hand: '<b>' }, e] }, getGenerator).stack[0].hand, undefined);
 });
 
+test('det som er tatt bort og endret i designvinduet, følger med når tegningen deles', async () => {
+  const extra = { areaFills: [{ key: '0:0', x: 20, y: 30, off: true }, { key: 'all', x: 50, y: 60, fillPattern: 'wavy', fillSpacingMm: 2 }], removedPens: [1], handGuidesOff: true, eraseMarks: [[10, 20, 0.05, 1, 3], [30, 40, 2, 1]] };
+  const got = await roundTrip(setup('schotter', { removedLayers: ['0'] }, extra));
+  for (const [k, v] of Object.entries(extra)) assert.deepEqual(got.globals[k], v, k);
+  assert.deepEqual(got.params.removedLayers, ['0']);
+  const bad = cleanSetup(setup('schotter', { removedLayers: ['<b>', {}, 1e9] }, { areaFills: [{ key: '__proto__', x: 1, y: 1, off: true }, { key: '0:0', x: 'a', y: 1, off: true }], removedPens: ['x', -1, 99], handGuidesOff: 'ja', eraseMarks: [[1, 2, 3, 1, 'x']] }), getGenerator);
+  assert.deepEqual(bad.globals.eraseMarks, [[1, 2, 3, 1]]);
+  for (const k of ['areaFills', 'removedPens', 'handGuidesOff']) assert.equal(bad.globals[k], undefined, k);
+  assert.equal(bad.params.removedLayers, undefined);
+});
+
 test('luft rundt et lag følger med, og eldre koder med skjelett tegner det samme dyret', () => {
   const layer = (over) => ({ generatorId: 'skeletons', params: defaults('skeletons'), ...over });
   const preset = { generatorId: 'skeletons', params: defaults('skeletons'), globals: {}, stack: [layer({ haloMm: 2 }), layer({ haloMm: 9999 })] };

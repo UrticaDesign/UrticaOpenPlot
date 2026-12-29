@@ -1064,6 +1064,13 @@ export const DICE_RECIPES = {
     { kind: 'seafan', form: 'whole', sizeMm: [4, 6] },
     { kind: 'lophelia', form: 'whole', sizeMm: [15, 21], strokeMm: [0.9, 1.1] },
   ] },
+  jellyfish: { sets: [
+    { species: of('aurelia', 'aureliaUnder') },
+    { species: 'cyanea' },
+    { species: 'rhizostoma' },
+    { species: 'periphylla' },
+    { species: 'pleurobrachia' },
+  ] },
   rockArt: { base: { rockVariation: [1, 99] }, sets: [
     { figure: 'tegneby', look: of('peck', 'outline', 'paint'), detail: of('1', '2') },
     { figure: 'tegneby', look: 'peck', detail: '2' },
@@ -1125,13 +1132,17 @@ export const DICE_RECIPES = {
     { motif: 'limosa', traceDetail: of(0, 40) },
     { motif: 'limosa', traceDetail: 20, traceJoin: 0 },
   ] },
+  seaLife: { sets: [
+    { species: of('asterias', 'crossaster', 'astropecten', 'luidia'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('ophiothrix', 'gorgonocephalus', 'antedonYoung', 'echinus', 'thyone', 'virgularia', 'serpula'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('asterias', 'astropecten', 'echinus', 'corallina'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
+  ] },
   seaUrchins: { base: { seaVariation: [1, 99] }, sets: [
     { species: of('green', 'edible', 'pencil', 'diadema'), spines: 'species', count: 1 },
     { species: 'edible', spines: 'bare', count: 1, shade: 'form', ...LIGHT },
     { species: of('dollar', 'heart', 'micraster'), count: 1 },
-    { species: of('asterias', 'crossaster', 'ophiothrix', 'medusa'), count: 1 },
-    { species: of('stars', 'urchins'), count: of(6, 9), detail: '2' },
-    { species: 'asterias', count: [7, 9], naturalPct: [90, 120], detail: '2' },
+    { species: 'urchins', count: of(6, 9), detail: '2' },
     ...PHOTO,
   ] },  // Med egen dato er dagen, stasjonen og utsnittet brukerens valg, så da byttes bare måten den tegnes på
   seismograph: { sets: [

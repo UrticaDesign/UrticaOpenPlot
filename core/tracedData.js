@@ -21,10 +21,12 @@ export const TRACED_FAILED = 'Tegningen kunne ikke hentes. Sjekk nettforbindelse
 
 const FOLDERS = {
   birds: (id) => import(`./birds/${id}.js`),
+  jellyfishPlates: (id) => import(`./jellyfishPlates/${id}.js`),
   leafPlates: (id) => import(`./leafPlates/${id}.js`),
   plantPlates: (id) => import(`./plantPlates/${id}.js`),
   shellPlates: (id) => import(`./shellPlates/${id}.js`),
   plates: (id) => import(`./plates/${id}.js`),
+  seaPlates: (id) => import(`./seaPlates/${id}.js`),
   skeletonPlates: (id) => import(`./skeletonPlates/${id}.js`),
 };
 

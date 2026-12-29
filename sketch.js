@@ -82,6 +82,8 @@ import { parsePoints, formatPoints } from './generators/woodPhoto.js';
 import { refreshRelevance, isRelevant } from './core/relevance.js';
 import { hatchPicture, PICTURE_BOX } from './core/hatchPicture.js';
 import { getUiLevel, setUiLevel, isAdvanced, advancedKeys } from './core/uiLevel.js';
+import { STAGE_ITEMS, areaFillsOf, itemsOfLayer, removedLayersOf, removedPensOf, smallestAt, stageItemsNow, withAreaFill, withRemovedLayer } from './core/stageEdits.js';
+import { FILL_LABELS, FILL_PATTERNS, insideRings } from './core/fillEngine.js';
 import { cleanLineEdits, createEditCache, singleLayer } from './core/lineEdits.js';
 import { createNodeTool } from './core/nodeTool.js';
 import { computeStats, singleLines } from './core/optimizer.js';
@@ -111,7 +113,7 @@ import { prepareShare } from './core/shareInfo.js';
 import { createMask, paintSegment, applyMask, recount, mmToImagePx } from './core/imageEraser.js';
 import { findBackground } from './core/backgroundCut.js';
 import { createToneMask, paintTone, applyTone, countTone, toneOverlayPixels } from './core/toneBrush.js';
-import { followFrames, followLineEdits, followMarks } from './core/followDesign.js';
+import { followAreas, followFrames, followLineEdits, followMarks } from './core/followDesign.js';
 import { paperTurn, turnSettingsOf } from './core/paperTurn.js';
 import { MAP_SECTION, splitScaleMode, mapTextFor } from './core/mapContext.js';
 import { mapPlaceOf, PLACE_AREAS, PLACE_LABELS } from './core/mapAreas.js';
@@ -633,9 +635,7 @@ async function buildImageLayers() {
   // Fargene og lagene skal være de som bygges her
   state.globals.penColors = [];
   state.globals.penWidths = [];
-  state.globals.eraseMarks = [];
-  state.globals.lineEdits = [];
-  forgetLineErase();
+  clearStageEdits();
   forgetCheckFixes();
   setGlobal('layerDistribution', 'generator');
   document.getElementById('generator-select').value = state.generatorId;
@@ -706,7 +706,7 @@ function restPaper() {
     setGlobal('autoPaper', true);
     state.globals.paperTurnWait = false;
   }
-  if (state.globals.autoPaper && !stackUsesImage() && !state.globals.eraseMarks?.length && !state.globals.lineEdits?.length) setGlobal('orientation', 'portrait');
+  if (state.globals.autoPaper && !stackUsesImage() && !state.globals.eraseMarks?.length && !state.globals.lineEdits?.length && !state.globals.areaFills?.length) setGlobal('orientation', 'portrait');
 }
 
 let lastRequest = null; // det siste oppdraget til workeren, som forslagene til skygge bygger på
@@ -733,7 +733,7 @@ async function recompute() {
           return { generatorId: g.meta.id, params: { ...defaultParams(g), ...e.params }, label: g.meta.name, shapeArea: e.shapeArea || 'global', color: e.color, hand: e.hand, haloMm: haloOf(e.haloMm) };
         })
       : null,
-    globals: { ...state.globals, uiLang: getLang() },
+    globals: { ...state.globals, uiLang: getLang(), ...(pickAreas ? { pickAreas } : {}) },
     image: needsImage && currentImage ? effectiveImage() : null,
     mapData: needsMap ? mapData : null,
     audioData: withAudio ? currentAudio : null,
@@ -771,6 +771,7 @@ async function recompute() {
   schedulePlotCheck();
   updateLegend();
   followOwnFill();
+  refreshStageSel();
   renderFillLayers();
   updateFilenamePreview();
   if (needsMap) updateMapStatus();
@@ -1053,7 +1054,7 @@ const WOOD_TESTS = [
   { cut: 'feather', name: 'Testbilde av påfuglfjær', make: () => naturalDemo('peacockFeather') },
   { cut: 'bones', name: 'Testbilde av dinosaurskalle', make: () => naturalDemo('dinoSkull') },
   { cut: 'bones', name: 'Testbilde av froskeskjelett', make: () => naturalDemo('frogBones') },
-  { cut: 'urchin', name: 'Testbilde av et kråkebolleskall', make: () => naturalDemo('urchinTest') },
+  { cut: 'urchin', name: 'Testbilde av skallet til et sjøpiggsvin', make: () => naturalDemo('urchinTest') },
   { cut: 'urchin', name: 'Testbilde av en sanddollar', make: () => naturalDemo('sandDollar') },
   { cut: 'bark', name: 'Testbilde av eikebark', make: () => naturalDemo('oakBark') },
   { cut: 'bark', name: 'Testbilde av furubark', make: () => naturalDemo('pineBark') },
@@ -1715,7 +1716,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || (tracedFailed ? TRACED_FAILED : '') || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (empty ? (stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (tracedFailed ? TRACED_FAILED : '') || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (empty ? (rawResult.fillLayers?.some((it) => removedLayersOf(entryAt(it.key)?.params).includes(it.sub)) ? 'Alt i tegningen er tatt bort. Hent det tilbake i «☰ Alt på tegningen».' : stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -3368,6 +3369,9 @@ function rollDice(retries = 3) {
   const res = harmonize(gen.meta, currentParams(), { keep, hidden, rule, avoid });
   lastRoll = { id, recipe: res.recipe };
   diceCheck = { params: res.params, left: retries };
+  // Et nytt design viser alle lagene sine, med likt fyll i alle feltene
+  delete res.params.removedLayers;
+  delete state.globals.areaFills;
   state.paramsByGenerator[id] = res.params;
   forgetCheckFixes();
   buildGeneratorPanel();
@@ -4134,6 +4138,7 @@ function fillItems() {
     const index = state.stack.indexOf(stack[it.stackIndex]);
     if (index < 0) continue;
     const e = entries[index];
+    if (removedLayersOf(e.params).includes(it.sub)) continue;
     out.push({ ...it, index });
     // Keltisk knute: båndet og rommene mellom kan ha hvert sitt fyll
     if (e.generatorId !== 'celticKnot') continue;
@@ -4158,34 +4163,17 @@ function openFillSection() {
   det.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function selectFillLayer(it) {
+/** sel: det som ble valgt på tegningen (stageSel), når det er mer enn laget med fyllet. */
+function selectFillLayer(it, sel = null) {
   if (it && it.index !== state.activeLayer) activateLayer(it.index);
   fillSub = it ? it.sub : null;
+  const layer = it && !sel ? result?.layers.find((l) => l.fillKey === it.key) || result?.layers.find((l) => l.fillKey === `${it.stackIndex}:0`) : null;
+  stageSel = sel || (layer ? selectLayer(layer, { fill: true }) : null);
   clearTimeout(fillFlash);
-  fillFlash = it ? setTimeout(() => { fillFlash = 0; requestRedraw(); }, 1400) : 0;
+  fillFlash = stageSel?.layerIndex != null ? setTimeout(() => { fillFlash = 0; requestRedraw(); }, 1400) : 0;
   renderFillLayers();
-  if (it) document.getElementById('stage-tools').scrollLeft = 0; // på mobil ligger verktøyene på én rad
+  if (stageSel) document.getElementById('stage-tools').scrollLeft = 0; // på mobil ligger verktøyene på én rad
   requestRedraw();
-}
-
-/** Trykk på tegningen: laget med den nærmeste streken velges. Et trykk utenfor tegningen velger alle lag. */
-function pickFillLayer(mm) {
-  const items = fillItems();
-  if (!result || items.length < 2 || simActive()) return;
-  const { s } = viewTransform();
-  let best = null, bd = 30 / s;
-  for (const l of result.layers) {
-    if (l.screenOnly || hiddenLayers.has(l.layerIndex)) continue;
-    for (const pl of l.polylines) {
-      for (let i = pl.length > 1 ? 1 : 0; i < pl.length; i++) {
-        const d = segDist(mm, pl[Math.max(0, i - 1)], pl[i]);
-        // Like nær: laget som ligger øverst
-        if (d < bd || (best && d < 2 / s && d <= bd + 1 / s && l !== best)) { bd = Math.min(d, bd); best = l; }
-      }
-    }
-  }
-  if (best && !best.fillKey) setStageNotice('Pennene er fordelt på nytt, så laget kan ikke finnes i tegningen. Velg det i «Fyll og skravering».');
-  selectFillLayer(best ? items.find((it) => it.key === best.fillKey) || null : null);
 }
 
 /** Mønsteret la fyllet sitt i et annet lag enn strekene: valget flyttes dit fyllet er. */
@@ -4304,9 +4292,12 @@ function renderFillLayers() {
   fillBox._list.replaceChildren(button('Alle lag', !it, null, false, () => selectFillLayer(null)), ...items.map((q) => button(label(q), q.key === it?.key, fillLayerColor(q), hasOwnChoice(q), () => selectFillLayer(q))));
   if (focus >= 0) fillBox._list.children[focus]?.focus();
   // Merket på tegningen
-  const tools = document.getElementById('stage-tools');
-  tools?.classList.toggle('has-fill-layer', !!it);
-  if (it) document.getElementById('fill-layer-name').textContent = label(it);
+  if (stageSel?.fill && !it) stageSel = null;
+  else if (it && !stageSel?.label && stageSel?.key !== it.key && !isPart(it.sub)) {
+    const l = result?.layers.find((q) => q.fillKey === it.key);
+    stageSel = l ? selectLayer(l, { fill: true }) : null;
+  }
+  renderStageSel();
 
   fillBox._back.hidden = !it || !hasOwnChoice(it);
   if (!it) {
@@ -4335,6 +4326,511 @@ function renderFillLayers() {
   for (const k of ['band', 'holes', 'bandholes']) option('fillSource', k, entry.generatorId === 'celticKnot');
   option('fillPattern', 'own', values.fillPattern === 'own' || (values.fillSource === 'own' && it.ownCount > 1 && ownFillOf(entry.generatorId, entry.params)?.pattern(entry.params) === 'own'));
   refreshRelevance(fillBox._fields, values, beginner() && !revealed.has(fillBox.closest('details')) ? (d) => isAdvanced(d) : null);
+}
+
+// ---------------------------------------------------------------- ta bort og endre alt i designvinduet (core/stageEdits.js)
+// Et trykk på tegningen velger laget. I linjen «Valgt» kan valget snevres inn til feltet eller streken
+// som ble truffet. «☰ Alt på tegningen» viser resten: det som ikke kan treffes, og det som er tatt bort.
+let stageSel = null; // { scope: 'layer' | 'area' | 'line', layerIndex, key, name, fill, mm, line, area } eller { label }
+let pickAreas = false; // feltene må regnes ut for å kunne velges
+
+const isPatternKey = (key) => /^\d+:\d+$/.test(key || '');
+/** Fyll med egen penn i et lag har samme nøkkel som laget, men er ikke selve laget. */
+const isFillOf = (l) => isPatternKey(l.fillKey) && /^Fyll \d+$/.test(l.name || '');
+const layerTitle = (l) => tr(l.name || (l.stackIndex != null && enabledStack()[l.stackIndex] ? getGenerator(enabledStack()[l.stackIndex].generatorId).meta.name : `Lag ${l.layerIndex + 1}`)).replace(/ \([^)]*\)/g, '');
+const selectLayer = (l, more = {}) => ({ scope: 'layer', layerIndex: l.layerIndex, key: l.fillKey, name: l.name, ...more });
+const entryAt = (key) => {
+  const e = enabledStack()[Number(String(key).split(':')[0])];
+  const index = state.stack.indexOf(e);
+  return index < 0 ? null : { index, sub: String(key).split(':')[1], generatorId: index === state.activeLayer ? state.generatorId : e.generatorId, params: index === state.activeLayer ? currentParams() : e.params };
+};
+
+/** Lagene i tegningen med hver strek for seg, også når pennen går over alt flere ganger (core/lineEdits.js). */
+const strokeLayers = () => (result?.layers || []).map((l) => singleLayer(result.singles?.find((q) => q.layerIndex === l.layerIndex && q.name === l.name) || l, result.redraw));
+
+/** Streken nærmest punktet. Like nær: laget som ligger øverst. */
+function nearestStroke(mm, s) {
+  let best = null, bd = 30 / s;
+  for (const l of strokeLayers()) {
+    if (hiddenLayers.has(l.layerIndex)) continue;
+    for (const pl of l.polylines) {
+      for (let i = pl.length > 1 ? 1 : 0; i < pl.length; i++) {
+        const d = segDist(mm, pl[Math.max(0, i - 1)], pl[i]);
+        if (d < bd || (best && d < 2 / s && d <= bd + 1 / s && l !== best.layer)) { bd = Math.min(d, bd); best = { layer: l, pl }; }
+      }
+    }
+  }
+  return best && { ...best, d: bd };
+}
+
+/** Ramme, signatur og merker som deler lag med mønsteret, når det er dem som ble truffet. */
+function itemAt(mm, d) {
+  const tol = d + 0.05;
+  return (rawResult?.itemLines || []).find((it) => it.polylines.some((pl) => pl.some((q, i) => segDist(mm, pl[Math.max(0, i - 1)], q) <= tol)))?.id || null;
+}
+
+/** Trykk på tegningen: laget med den nærmeste streken velges. Et trykk utenfor tegningen velger ikke noe. */
+function pickOnStage(mm) {
+  if (!result || simActive()) return;
+  const hit = nearestStroke(mm, viewTransform().s);
+  if (!hit) return selectFillLayer(null);
+  const l = hit.layer;
+  const id = itemAt(mm, hit.d);
+  if (id) return selectFillLayer(null, selectLayer(l, { mm, line: hit.pl, item: id }));
+  const items = fillItems();
+  const it = items.length > 1 ? items.find((q) => q.key === l.fillKey) || null : null;
+  selectFillLayer(it, selectLayer(l, { mm, line: hit.pl, fill: !!it }));
+}
+
+function pickLabel(label) {
+  selectFillLayer(null, { label });
+}
+
+/** Etter en ny beregning: finner det valgte igjen, eller slipper det hvis det er borte. */
+function refreshStageSel() {
+  if (!stageSel) return;
+  if (stageSel.label) {
+    const l = (result?.mapLabels || []).find((q) => q.id === stageSel.label.id);
+    stageSel = l ? { label: l } : null;
+    return;
+  }
+  const l = result?.layers.find((q) => q.fillKey === stageSel.key && q.name === stageSel.name) || (isPatternKey(stageSel.key) ? result?.layers.find((q) => q.fillKey === stageSel.key) : null);
+  // Et felt kan være det siste i laget sitt: da står valget, så fyllet kan hentes tilbake
+  if (!l && stageSel.scope !== 'area') { stageSel = null; return; }
+  if (stageSel.item && !STAGE_ITEMS.find((it) => it.id === stageSel.item).on(state.globals)) { stageSel = null; return; }
+  if (l) Object.assign(stageSel, { layerIndex: l.layerIndex, name: l.name });
+  if (stageSel.line && !strokeLayers().some((q) => q.polylines.includes(stageSel.line))) stageSel.line = null;
+  if (stageSel.scope === 'line' && !stageSel.line) stageSel.scope = 'layer';
+  if (stageSel.scope === 'area') findArea();
+}
+
+function findArea() {
+  const all = rawResult?.fillAreas;
+  if (!all) return;
+  const [x, y] = stageSel.mm;
+  const mine = all.filter((a) => a.key === stageSel.key || a.key === 'all' || a.key.split(':')[0] === String(stageSel.key || '').split(':')[0]);
+  stageSel.area = smallestAt(mine, x, y) || smallestAt(all, x, y);
+  if (stageSel.area) return;
+  stageSel.scope = 'layer';
+  flashStage('Her er det ikke noe fylt felt. Trykk inni et felt med fyll, og velg «Feltet» på nytt.');
+}
+
+function setSelScope(scope) {
+  if (!stageSel || stageSel.label) return;
+  if (scope === 'line' && !stageSel.line) return flashStage('Trykk på streken du vil velge.');
+  if (scope === 'area') {
+    if (!stageSel.mm) return flashStage('Trykk på feltet du vil velge.');
+    if (rawResult && !rawResult.fillAreas && pickAreas) return flashStage('Enkeltfelt kan ikke velges når tegningen gjentas på arket (kopier eller fliser).');
+  }
+  stageSel.scope = scope;
+  if (scope === 'area') {
+    if (rawResult?.fillAreas) findArea();
+    else {
+      pickAreas = true;
+      scheduleRecompute();
+    }
+  }
+  renderStageSel();
+  requestRedraw();
+}
+
+const areaEditNow = () => (stageSel?.area ? areaFillsOf(state.globals).find((a) => a.key === stageSel.area.key && insideRings(stageSel.area.rings, a.x, a.y)) || null : null);
+/** Endrer fyllet i det valgte feltet. null: tilbake til fyllet i resten av tegningen. */
+function setAreaFill(change) {
+  if (!stageSel?.area) return;
+  const { area, mm } = stageSel;
+  let next = change;
+  if (change && !change.off) {
+    const old = areaEditNow();
+    next = Object.fromEntries(Object.entries({ fillPattern: old?.fillPattern, fillSpacingMm: old?.fillSpacingMm, fillAngleDeg: old?.fillAngleDeg, ...change }).filter(([, v]) => v !== undefined && v !== ''));
+    if (!Object.keys(next).length) next = null;
+  }
+  state.globals.areaFills = withAreaFill(state.globals, area, area.key, mm, next);
+  state.globals.handFrames ||= rawResult?.fit?.frames;
+  if (!state.globals.areaFills.length) delete state.globals.areaFills;
+  saveState();
+  renderStageSel();
+  scheduleRecompute();
+}
+
+/** Slår av en innstilling på samme måte som i panelet. */
+function changeSettings(values) {
+  for (const [k, v] of Object.entries(values)) {
+    if (state.globals[k] === v) continue;
+    onGlobalChange(k, v);
+    setGlobal(k, v);
+  }
+  linkFill();
+  saveState();
+  renderFillLayers();
+  requestRedraw();
+  refreshStageList();
+}
+
+const REMOVED_HINT = 'Tatt bort. Trykk «Angre», eller hent det tilbake i «☰ Alt på tegningen».';
+/** Er dette laget en del av et låst kart? */
+const isLockedMap = (e) => !!state.globals.mapLocked && !!getGenerator(e.generatorId).meta.usesMap;
+
+function setLayerRemoved(key, on) {
+  const e = entryAt(key);
+  if (!e) return false;
+  if (on && isLockedMap(e)) {
+    flashStage('Kartet er låst. Ta bort haken ved «Lås kartet som grunnlag» for å ta bort deler av det.');
+    return false;
+  }
+  const list = withRemovedLayer(e.params, e.sub, on);
+  if (list) e.params.removedLayers = list;
+  else delete e.params.removedLayers;
+  saveState();
+  scheduleRecompute();
+  return true;
+}
+
+/** Tar bort et helt lag i tegningen, uansett hvor det kommer fra. */
+function removeLayer(l) {
+  if (l.removed || l.mergedFrom?.length > 1) return openStageList(); // flere lag er samlet i én farge: velg hvilket i listen
+  if (isFillOf(l)) {
+    const it = fillItems().find((q) => q.key === l.fillKey);
+    if (!it) return;
+    selectFillLayer(it);
+    setLayerFill('fillShow', 'design');
+    return selectFillLayer(null);
+  }
+  if (isPatternKey(l.fillKey)) {
+    if (!setLayerRemoved(l.fillKey, true)) return;
+  } else {
+    const items = itemsOfLayer(l, state.globals);
+    if (items.length > 1) return openStageList(); // for eksempel overskrift, målestokk og nordpil i samme lag
+    if (items.length) changeSettings(items[0].off());
+    else {
+      state.globals.removedPens = [...removedPensOf(state.globals), l.layerIndex];
+      saveState();
+      scheduleRecompute();
+    }
+  }
+  selectFillLayer(null);
+  flashStage(REMOVED_HINT);
+}
+
+/** Et punkt på streken som ligger lengst mulig fra de andre strekene i laget, så bare denne blir truffet. */
+function lonelyPoint(pl, layer) {
+  const others = layer.polylines.filter((q) => q !== pl);
+  const pts = [];
+  const step = Math.max(1, Math.floor(pl.length / 12));
+  for (let i = pl.length > 1 ? 1 : 0; i < pl.length; i += step) for (const t of [0.31, 0.68]) {
+    const a = pl[Math.max(0, i - 1)], b = pl[i];
+    pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+  }
+  let best = pts[0], far = -1;
+  for (const p of pts) {
+    let d = Infinity;
+    for (const q of others) for (let i = q.length > 1 ? 1 : 0; i < q.length && d > far; i++) d = Math.min(d, segDist(p, q[Math.max(0, i - 1)], q[i]));
+    if (d > far) { far = d; best = p; }
+  }
+  return best;
+}
+
+function removeStroke() {
+  const layer = strokeLayers().find((l) => l.layerIndex === stageSel.layerIndex);
+  if (!layer || !stageSel.line) return;
+  if (stageSel.line.mapFixed && state.globals.mapLocked) return flashStage('Kartet er låst. Ta bort haken ved «Lås kartet som grunnlag» for å ta bort deler av det.');
+  const p = lonelyPoint(stageSel.line, layer);
+  const marks = state.globals.eraseMarks || [];
+  lineEraseHistory.push(erasedNow());
+  state.globals.handFrames ||= rawResult?.fit?.frames;
+  state.globals.eraseMarks = [...marks, [Number(p[0].toFixed(3)), Number(p[1].toFixed(3)), 0.03, 1, layer.layerIndex]];
+  selectFillLayer(null);
+  refreshAfterErase();
+  updateLegend();
+  saveState();
+  flashStage(REMOVED_HINT);
+}
+
+function removeSelected() {
+  if (!stageSel) return;
+  if (stageSel.label) {
+    const l = stageSel.label;
+    if (l.own != null) changeLabels((s) => s.own.splice(l.own, 1));
+    else editLabel(l, { h: 1 });
+    selectFillLayer(null);
+    return flashStage('Navnet er tatt bort. Trykk «Angre», eller hent det tilbake under «Stedsnavn på kartet».');
+  }
+  if (stageSel.scope === 'area') return stageSel.area ? setAreaFill(areaEditNow()?.off ? null : { off: true }) : undefined;
+  if (stageSel.scope === 'line') return removeStroke();
+  if (stageSel.item) {
+    changeSettings(STAGE_ITEMS.find((it) => it.id === stageSel.item).off());
+    selectFillLayer(null);
+    return flashStage(REMOVED_HINT);
+  }
+  const l = result?.layers.find((q) => q.layerIndex === stageSel.layerIndex);
+  if (l) removeLayer(l);
+}
+
+/** Ruller til noe i panelet. På mobil ligger tegningen og snarveiene fast øverst og ville dekket det. */
+function scrollInPanel(el) {
+  if (!document.body.classList.contains('compact')) return el.scrollIntoView({ block: el.matches('details') ? 'start' : 'center' });
+  const fixed = ['stage', 'panel-tabs'].map((id) => document.getElementById(id)).filter((q) => getComputedStyle(q).position === 'sticky');
+  el.style.scrollMarginTop = `${fixed.reduce((h, q) => h + q.offsetHeight, 0) + 16}px`;
+  el.scrollIntoView({ block: 'start' });
+}
+
+/** Åpner feltet i panelet der noe endres, også når det er skjult i «Enkel» visning. */
+function openSetting(key) {
+  const wrap = globalControls.get(key);
+  if (!wrap) return;
+  const section = globalSections.find((d) => d.contains(wrap));
+  if (section) {
+    revealed.add(section);
+    revealed.add(section.parentElement);
+    refreshGlobalRelevance();
+  }
+  for (let d = wrap.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+  scrollInPanel(wrap);
+  wrap.classList.add('found');
+  setTimeout(() => wrap.classList.remove('found'), 2500);
+  wrap.querySelector('select, input')?.focus({ preventScroll: true });
+}
+
+/** Innstillingene til det valgte: mønsteret laget kommer fra, eller feltet som styrer det. */
+function openSelected() {
+  if (!stageSel) return;
+  if (stageSel.label) {
+    const root = document.getElementById('map-names');
+    for (let d = root.querySelector('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    const input = [...root.querySelectorAll('input')].find((i) => i.dataset.label === stageSel.label.id);
+    if (input) scrollInPanel(input);
+    input?.focus({ preventScroll: true });
+    return;
+  }
+  if (stageSel.item) return openSetting(STAGE_ITEMS.find((it) => it.id === stageSel.item).open);
+  const e = isPatternKey(stageSel.key) ? entryAt(stageSel.key) : null;
+  if (!e) {
+    const items = itemsOfLayer({ name: stageSel.name, fillKey: stageSel.key }, state.globals);
+    if (items.length === 1) return openSetting(items[0].open);
+    if (items.length) return openStageList();
+    return openSetting('layerDistribution');
+  }
+  if (e.index !== state.activeLayer) activateLayer(e.index);
+  const det = document.getElementById('gen-title').closest('details');
+  if (det) det.open = true;
+  scrollInPanel(det || document.getElementById('gen-title'));
+}
+
+/** Linjen «Valgt» på tegningen. */
+function renderStageSel() {
+  const tools = document.getElementById('stage-tools');
+  if (!tools) return;
+  const $ = (id) => document.getElementById(id);
+  const sel = stageSel;
+  tools.classList.toggle('has-fill-layer', !!sel);
+  if (!sel) return;
+  const layer = sel.label ? null : result?.layers.find((l) => l.layerIndex === sel.layerIndex);
+  const item = selectedFillItem();
+  $('fill-layer-name').textContent = sel.label ? sel.label.text : sel.item && sel.scope !== 'line' ? tr(STAGE_ITEMS.find((it) => it.id === sel.item).name) : item && isPart(item.sub) ? tr(item.name) : layer ? `${layer.layerIndex + 1}. ${layerTitle(layer)}` : '';
+  $('fill-layer-name').classList.toggle('no-i18n', !!sel.label);
+  $('sel-scope').hidden = !!sel.label || (!sel.mm && !sel.line);
+  for (const b of $('sel-scope').children) {
+    b.classList.toggle('on', b.dataset.scope === sel.scope);
+    b.setAttribute('aria-pressed', String(b.dataset.scope === sel.scope));
+  }
+  const whole = !sel.label && sel.scope === 'layer';
+  $('sel-color').hidden = !whole || !layer;
+  if (layer && document.activeElement !== $('sel-color')) $('sel-color').value = hex6(layer.color);
+  $('sel-scope').querySelector('[data-scope="area"]').hidden = !!sel.item;
+  $('btn-fill-layer').hidden = !whole || !!sel.item || !isPatternKey(sel.key);
+  $('btn-sel-open').hidden = !(whole || sel.label);
+  const area = sel.scope === 'area' ? sel.area : null;
+  $('area-fields').hidden = !area;
+  const edit = area && areaEditNow();
+  if (area) {
+    const set = (id, v) => { if (document.activeElement !== $(id) || $(id).matches('select')) $(id).value = v; };
+    set('area-pattern', edit?.fillPattern || '');
+    set('area-spacing', Math.round((edit?.fillSpacingMm ?? area.fill.fillSpacingMm ?? 1.5) * 100) / 100);
+    set('area-angle', Math.round(edit?.fillAngleDeg ?? area.fill.fillAngleDeg ?? 0));
+    for (const id of ['area-pattern', 'area-spacing', 'area-angle']) $(id).disabled = !!edit?.off;
+  }
+  $('btn-sel-remove').textContent = edit?.off ? '↺ Fyll igjen' : '🗑 Ta bort';
+  $('btn-sel-remove').disabled = sel.scope === 'area' && !area;
+}
+
+const hex6 = (c) => (/^#[0-9a-f]{3}$/i.test(c || '') ? `#${[...c.slice(1)].map((x) => x + x).join('')}` : /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#111111');
+
+/** Omrisset av det valgte feltet, eller den valgte streken, tydelig oppå tegningen. */
+function drawStageSel(ctx, s) {
+  if (!stageSel) return;
+  const { scope, line, area, label } = stageSel;
+  ctx.save();
+  ctx.strokeStyle = '#1c6ed6';
+  ctx.lineJoin = ctx.lineCap = 'round';
+  const path = (pts) => pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+  if (label) {
+    ctx.lineWidth = 1.5 / s;
+    ctx.strokeRect(label.box.x, label.box.y, label.box.w, label.box.h);
+  } else if (scope === 'line' && line) {
+    ctx.lineWidth = 4 / s;
+    ctx.beginPath();
+    path(line);
+    ctx.stroke();
+  } else if (scope === 'area' && area) {
+    ctx.beginPath();
+    for (const r of area.rings) { path(r); ctx.closePath(); }
+    ctx.fillStyle = 'rgba(28,110,214,0.14)';
+    ctx.fill('evenodd');
+    ctx.lineWidth = 2 / s;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function bindStageSel() {
+  const $ = (id) => document.getElementById(id);
+  $('area-pattern').append(new Option('Som resten', ''), ...FILL_PATTERNS.map((k) => new Option(FILL_LABELS[k], k)));
+  for (const b of $('sel-scope').children) b.addEventListener('click', () => setSelScope(b.dataset.scope));
+  $('sel-color').addEventListener('input', (e) => stageSel?.layerIndex != null && setPenColor(stageSel.layerIndex, e.target.value));
+  $('btn-sel-open').addEventListener('click', openSelected);
+  $('btn-sel-remove').addEventListener('click', removeSelected);
+  $('area-pattern').addEventListener('change', (e) => setAreaFill({ fillPattern: e.target.value }));
+  for (const [id, key] of [['area-spacing', 'fillSpacingMm'], ['area-angle', 'fillAngleDeg']]) {
+    $(id).addEventListener('change', (e) => {
+      const v = parseFloat(e.target.value);
+      if (Number.isFinite(v)) setAreaFill({ [key]: Math.max(Number(e.target.min), Math.min(Number(e.target.max), v)) });
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!stageSel || !['Delete', 'Backspace', 'Escape'].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = e.target instanceof Element ? e.target : null;
+    if (el && (el.matches('textarea, select, input') || el.isContentEditable || document.querySelector('dialog[open], .compare-modal:not([hidden])'))) return;
+    if (tool !== 'view') return;
+    e.preventDefault();
+    if (e.key === 'Escape') selectFillLayer(null);
+    else removeSelected();
+  });
+  $('btn-stage-list').addEventListener('click', openStageList);
+  $('btn-stage-list-close').addEventListener('click', () => $('stage-list').close());
+  $('stage-list').addEventListener('click', (e) => { if (e.target === $('stage-list')) $('stage-list').close(); });
+}
+
+// ---------------------------------------------------------------- «☰ Alt på tegningen»
+function openStageList() {
+  // På mobil ligger knappen i «Verktøy», som ellers blir stående foran tegningen
+  const sheet = document.getElementById('btn-phone-tools');
+  if (sheet?.getAttribute('aria-expanded') === 'true') sheet.click();
+  renderStageList();
+  const dlg = document.getElementById('stage-list');
+  if (!dlg.open) dlg.showModal();
+}
+
+function refreshStageList() {
+  if (document.getElementById('stage-list')?.open) renderStageList();
+}
+function renderStageList() {
+  const root = document.getElementById('stage-list-items');
+  if (!root) return;
+  const dlg = document.getElementById('stage-list');
+  const layers = layerSources();
+  const row = ({ name, color, onColor, edit, remove, removeText = '🗑 Ta bort', back, plain }) => {
+    const li = document.createElement('li');
+    if (color) {
+      const c = document.createElement('input');
+      c.type = 'color';
+      c.value = hex6(color);
+      c.title = 'Fargen på pennen til laget';
+      c.setAttribute('aria-label', 'Fargen på pennen til laget');
+      c.addEventListener('change', () => onColor(c.value));
+      li.append(c);
+    }
+    const span = document.createElement('span');
+    span.className = `stage-list-name${plain ? ' no-i18n' : ''}`;
+    span.textContent = name;
+    li.append(span);
+    const button = (text, fn, cls = '') => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = text;
+      b.setAttribute('aria-label', `${tr(text.replace(/^\S+ /, ''))}: ${tr(name)}`);
+      b.addEventListener('click', fn);
+      li.append(b);
+    };
+    if (edit) button('✎ Endre', () => { dlg.close(); edit(); });
+    if (remove) button(removeText, remove);
+    if (back) button('↺ Hent tilbake', back);
+    return li;
+  };
+  const groups = [];
+  const group = (title, rows) => { if (rows.length) groups.push([title, rows]); };
+
+  // Lagene fra mønstrene
+  group('Tegningen', layers.filter((l) => !l.removed && l.polylines?.length !== 0 && !itemsOfLayer(l, state.globals).length).map((l) => row({
+    name: `${l.layerIndex + 1}. ${layerTitle(l)}`,
+    color: state.globals.singleColor ? null : penColors()[l.layerIndex] || l.color || layerColor(l.layerIndex),
+    onColor: (c) => setPenColor(l.layerIndex, c),
+    edit: () => {
+      const it = fillItems().find((q) => q.key === l.fillKey);
+      const drawn = result.layers.find((q) => q.layerIndex === l.layerIndex) || l;
+      selectFillLayer(it && fillItems().length > 1 ? it : null, selectLayer(drawn.fillKey === l.fillKey ? drawn : l, { fill: fillItems().length > 1 && !!it }));
+      openSelected();
+    },
+    remove: () => removeLayer({ ...l, mergedFrom: null }),
+  })));
+  // Det som er lagt til gjennom innstillinger
+  const now = stageItemsNow(state.globals, result?.layers, stackUsesMap());
+  // Har tingen sin egen penn, kan fargen endres her
+  const setting = (it) => {
+    const own = it.screen || state.globals.singleColor ? null : layers.find((l) => it.layer?.includes(l.name) && !isPatternKey(l.fillKey));
+    return row({ name: it.name, color: own && (penColors()[own.layerIndex] || own.color), onColor: (c) => setPenColor(own.layerIndex, c), edit: () => openSetting(it.open), remove: () => changeSettings(it.off()) });
+  };
+  group('Lagt til på arket', now.filter((it) => !it.screen).map(setting));
+  const screen = now.filter((it) => it.screen).map(setting);
+  if (stackUsesImage() && currentImage && imageShown()) screen.unshift(row({ name: 'Bildet bak strekene', edit: () => setTool('image'), remove: () => { toggleImageShown(); renderStageList(); } }));
+  if (coalData() && coalRun.view !== 'lines') screen.unshift(row({ name: 'Kullstrekene', remove: () => { document.querySelector('[data-coal-view="lines"]').click(); renderStageList(); } }));
+  group('Vises bare på skjermen', screen);
+
+  // Det som er tatt bort
+  const gone = [];
+  for (const it of rawResult?.fillLayers || []) {
+    const e = entryAt(it.key);
+    if (e && removedLayersOf(e.params).includes(it.sub)) gone.push(row({ name: `${it.layerIndex + 1}. ${layerTitle({ ...it, stackIndex: it.stackIndex })}`, back: () => setLayerRemoved(it.key, false) }));
+  }
+  if (state.globals.layerDistribution && state.globals.layerDistribution !== 'generator') for (const n of removedPensOf(state.globals)) gone.push(row({ name: `Lag ${n + 1}`, back: () => {
+    state.globals.removedPens = removedPensOf(state.globals).filter((q) => q !== n);
+    saveState();
+    scheduleRecompute();
+  } }));
+  // Hjelpestrekene til en algoritme med sin egen hånd har ikke noe eget felt i panelet
+  if (state.globals.handGuidesOff && state.stack.some((e) => e.hand && !['global', 'none'].includes(e.hand))) gone.push(row({ name: 'Hjelpestreker', back: () => {
+    delete state.globals.handGuidesOff;
+    saveState();
+    scheduleRecompute();
+  } }));
+  const areas = areaFillsOf(state.globals).length;
+  if (areas) gone.push(row({ name: areas === 1 ? '1 felt med eget fyll' : `${areas} felt med eget fyll`, back: () => {
+    delete state.globals.areaFills;
+    saveState();
+    scheduleRecompute();
+  } }));
+  if (state.globals.lineEdits?.length) gone.push(row({ name: 'Endringer av noder', back: () => { document.getElementById('btn-node-clear').click(); renderStageList(); } }));
+  if (state.globals.eraseMarks?.length) gone.push(row({ name: 'Viskede streker', back: () => { lineEraseClear(); updateLegend(); } }));
+  group('Tatt bort eller endret for hånd', gone);
+
+  const top = root.scrollTop;
+  root.replaceChildren(...groups.flatMap(([title, rows]) => {
+    const h = document.createElement('h3');
+    h.textContent = title;
+    const ul = document.createElement('ul');
+    ul.append(...rows);
+    return [h, ul];
+  }));
+  if (!groups.length) root.textContent = 'Arket er tomt.';
+  root.scrollTop = top;
+}
+
+/** En ny tegning starter uten det som var tatt bort for hånd i den forrige. */
+function clearStageEdits() {
+  for (const k of ['areaFills', 'removedPens', 'handGuidesOff']) delete state.globals[k];
+  for (const k of ['eraseMarks', 'lineEdits']) if (state.globals[k]?.length) state.globals[k] = [];
+  forgetLineErase();
+  stageSel = null;
 }
 
 /** Fyllet i hvert lag til PDF-en med innstillinger. */
@@ -4394,9 +4890,7 @@ function switchGenerator(newId) {
     if (mine && (!cur || !keySet(state.userSet, g.meta.id).size)) state.paramsByGenerator[g.meta.id] = startParams(g);
   }
   // Viskede linjer hører til tegningen som var; ny algoritme starter uten
-  if (state.globals.eraseMarks?.length) state.globals.eraseMarks = [];
-  if (state.globals.lineEdits?.length) state.globals.lineEdits = [];
-  forgetLineErase();
+  clearStageEdits();
   forgetCheckFixes();
   for (const [k, v] of Object.entries(mapTextFor(currentGenerator().meta, state.globals))) setGlobal(k, v);
   syncActiveLayer();
@@ -6424,6 +6918,7 @@ const hiddenLayers = new Set();
 const isOwnLayerName = (name) => !!name && stackUsesVector() && !!currentVector && (name === currentVector.name || currentVector.layers.some((l) => l.name === name));
 
 function updateLegend() {
+  refreshStageList();
   buildPenColorRows();
   updateColorAdvice();
   updatePaintKey();
@@ -7218,7 +7713,7 @@ function setCalendarDesign(design) {
 }
 
 /** Innstillinger som hører til tegningen og ikke til arket, pennen eller filene. De settes tilbake når tegningen blir en plakat. */
-const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|lineEdits|handFrames|fix[A-Z]|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
+const DRAWING_GLOBALS = /^(shape|fx|fill|knotFill|sym|prop|harmony|exhibit|multiUp|tile|series|frame|showFrame|cornerTick|registrationMarks|regMark|cropMark|centerMarks|fold|hole|cutLine|cutMarks|qr|showSignature|dipEnabled|layerCount|layerDistribution|eraseMarks|lineEdits|areaFills|removedPens|handFrames|fix[A-Z]|penColors|penWidths|hand[A-Z]|adv[A-Z]|penLiftMode|resumePct)/;
 const SHEET_LAYERS = new Set(['Signatur', 'Skjæremerker', 'Merker']);
 
 /** «Lag plakat av tegningen»: strekene slik de står på arket blir et design i plakaten, også når de kommer fra foto eller kart. */
@@ -8631,9 +9126,9 @@ function applyPreset(saved, opts = {}) {
   const own = defaultParams(gen);
   fillSub = null;
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
+  clearStageEdits(); // oppsettet har sine egne
   // Viskede partier i tegningen som var, hører ikke til oppsettet som hentes
   state.globals = { ...state.globals, eraseMarks: [], handFrames: undefined, ...FIX_OFF, ...splitScaleMode(oldStrokes(safeColors(preset.globals, defaultGlobals()))), ...turnSettingsOf(preset.globals) };
-  forgetLineErase();
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
@@ -9167,14 +9662,14 @@ function createSketch(holder) {
       p.strokeJoin(p.ROUND);
       if (simActive()) drawSimulation(p, ctx, layers, g, s);
       else {
-        const lit = fillFlash && selectedFillItem()?.key;
+        const lit = fillFlash && stageSel ? stageSel.layerIndex : null;
         const shown = drawCharcoal(ctx, paper);
         for (const layer of layers) {
           // Støttet kulltegning, tur for tur: gruppene plotteren ikke har kommet til, er skjult
           if (layer.turn > shown.lines || shown.own || shown.hide) continue;
           const c = p.color(layerColor(layer.layerIndex));
           // Laget som nettopp er valgt, vises tydelig et øyeblikk
-          c.setAlpha(lit && layer.fillKey !== lit ? 40 : shown.dim(layer) ? 90 : 225);
+          c.setAlpha(lit != null && layer.layerIndex !== lit ? 40 : shown.dim(layer) ? 90 : 225);
           p.stroke(c);
           p.strokeWeight(screenWidth(layer, g, s));
           for (const pl of layer.polylines) {
@@ -9271,6 +9766,7 @@ function createSketch(holder) {
         p.line(fx, fy - arm, fx, fy + arm);
       }
 
+      drawStageSel(p.drawingContext, s);
       drawLabelDrag(p.drawingContext, s);
       drawWoodPhoto(p.drawingContext, s);
       if (tool === 'light') drawLight(p.drawingContext, s);
@@ -10395,7 +10891,7 @@ function restoreErased({ marks, frames }) {
 }
 
 /**
- * Viskede partier og egne tråder følger motivet: er papiret byttet eller snudd, eller designet flyttet, dreid
+ * Viskede partier, felt med eget fyll og egne tråder følger motivet: er papiret byttet eller snudd, eller designet flyttet, dreid
  * eller skalert siden sist, flyttes de etter. handFrames sier hvor motivet lå, og lagres sammen med dem, så
  * «Angre» får med begge. Gir true når tegningen må regnes ut på nytt.
  */
@@ -10404,7 +10900,7 @@ function followDesign() {
   const frames = rawResult?.fit?.frames;
   if (!frames) return false;
   const threaded = enabledStack().map((e, k) => [e, k]).filter(([e]) => e.generatorId === 'connectedSketch' && e.params?.threadEdits);
-  if (!g.eraseMarks?.length && !g.lineEdits?.length && !threaded.length) {
+  if (!g.eraseMarks?.length && !g.lineEdits?.length && !g.areaFills?.length && !threaded.length) {
     delete g.handFrames;
     return false;
   }
@@ -10415,6 +10911,12 @@ function followDesign() {
   if (follow && g.eraseMarks?.length) g.eraseMarks = followMarks(g.eraseMarks, follow);
   if (follow && g.lineEdits?.length) g.lineEdits = followLineEdits(g.lineEdits, follow);
   let again = false;
+  if (follow && stageSel?.mm) stageSel.mm = follow(stageSel.mm).at;
+  if (follow && g.areaFills?.length) {
+    // Feltene finnes igjen med et punkt inni dem, og fylles i pipelinen
+    g.areaFills = followAreas(g.areaFills, follow);
+    again = true;
+  }
   for (const [e, k] of threaded) {
     const move = followFrames(was, frames, `raw:${k}:connectedSketch`);
     if (!move) continue;
@@ -11369,7 +11871,7 @@ function bindStageTools() {
       return;
     }
     if (tool === 'view' || panButton) {
-      // Et kort trykk uten å dra velger laget (se pickFillLayer)
+      // Et kort trykk uten å dra velger laget (se pickOnStage)
       gesture = { type: 'pan', last: pt, start: pt, tap: !panButton };
     } else if (tool === 'nodes') {
       // Dra i en node flytter den. Ellers flyttes visningen, og et kort trykk velger et sted på en linje.
@@ -11622,10 +12124,11 @@ function bindStageTools() {
     }
     if (gesture?.type === 'label-drag') {
       if (labelDrag && e.type === 'pointerup') moveLabel(labelDrag.label, labelDrag.mm);
+      else if (!gesture.moved && e.type === 'pointerup') pickLabel(gesture.label);
       labelDrag = null;
       requestRedraw();
     }
-    if (gesture?.type === 'pan' && gesture.tap && e.type === 'pointerup') pickFillLayer(screenToMm(gesture.start[0], gesture.start[1]));
+    if (gesture?.type === 'pan' && gesture.tap && e.type === 'pointerup') pickOnStage(screenToMm(gesture.start[0], gesture.start[1]));
     if (gesture?.type === 'light') endLight();
     if (gesture?.type === 'wood-point') {
       if (woodDrag) woodMove(woodDrag.mm, woodDrag.i);
@@ -11816,6 +12319,7 @@ function bindStageTools() {
   });
   document.getElementById('btn-fill-layer')?.addEventListener('click', openFillSection);
   document.getElementById('btn-fill-all')?.addEventListener('click', () => selectFillLayer(null));
+  bindStageSel();
   updateZoomLabel();
   updateEraserButtons();
   updateStageToolsVisibility();
