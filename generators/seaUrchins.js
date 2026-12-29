@@ -22,11 +22,11 @@ const MIXES = { urchins: Object.keys(URCHINS), stars: Object.keys(STARS), fossil
 /** Rekkefølgen i menyen: de som lever nå, så blandingene, og alle fossilene samlet nederst. */
 const MENU = [...SEA_KINDS.filter((k) => !FOSSILS.includes(k)), 'urchins', 'stars', 'mixed', ...FOSSILS, 'fossils'];
 const LABELS = {
-  green: 'Grønn kråkebolle (Strongylocentrotus droebachiensis)', edible: 'Rød kråkebolle (Echinus esculentus)', diadema: 'Diademkråkebolle med lange pigger (Diadema setosum)', pencil: 'Piggkråkebolle med få, lange pigger (Cidaris cidaris)', slate: 'Griffelkråkebolle med tykke pigger (Heterocentrotus mamillatus)',
-  tylocidaris: 'Tylocidaris clavigera, med klubbepigger (fossil)', heart: 'Sjømus (Echinocardium cordatum)', micraster: 'Micraster coranguinum, en sjømus (fossil)', echinocorys: 'Echinocorys scutata, høy som en hjelm (fossil)', dollar: 'Sanddollar med hull (Mellita quinquiesperforata)',
-  asterias: 'Vanlig korstroll (Asterias rubens)', crossaster: 'Piggsolstjerne (Crossaster papposus)', ophiothrix: 'Slangestjerne (Ophiothrix fragilis)', medusa: 'Medusahode (Gorgonocephalus caputmedusae)', antedon: 'Fjærstjerne (Antedon bifida)',
+  green: 'Drøbaksjøpiggsvin (Strongylocentrotus droebachiensis)', edible: 'Svabergsjøpiggsvin (Echinus esculentus)', diadema: 'Diadema setosum, med lange pigger', pencil: 'Sjøpiggsvinkonge med få, lange pigger (Cidaris cidaris)', slate: 'Heterocentrotus mamillatus, med tykke pigger',
+  tylocidaris: 'Tylocidaris clavigera, med klubbepigger (fossil)', heart: 'Sandsjømus (Echinocardium cordatum)', micraster: 'Micraster coranguinum, en sjømus (fossil)', echinocorys: 'Echinocorys scutata, høy som en hjelm (fossil)', dollar: 'Sanddollar med hull (Mellita quinquiesperforata)',
+  asterias: 'Vanlig korstroll (Asterias rubens)', crossaster: 'Piggsolstjerne (Crossaster papposus)', ophiothrix: 'Skjørslangestjerne (Ophiothrix fragilis)', medusa: 'Medusahode (Gorgonocephalus caputmedusae)', antedon: 'Fjærstjerne (Antedon bifida)',
   encrinus: 'Encrinus liliiformis, en sjølilje (fossil)', pentacrinites: 'Pentacrinites fossilis, en sjølilje (fossil)',
-  urchins: 'Ulike kråkeboller på samme ark', stars: 'Ulike stjerner og sjøliljer på samme ark', fossils: 'Ulike fossiler på samme ark', mixed: 'Alle artene på samme ark',
+  urchins: 'Ulike sjøpiggsvin på samme ark', stars: 'Ulike stjerner og sjøliljer på samme ark', fossils: 'Ulike fossiler på samme ark', mixed: 'Alle artene på samme ark',
 };
 // Sjøstjernene, slangestjernene og fjærstjerna er bygd av enkle former. De er tatt ut av lista fordi «Sjøstjerner, havdyr og
 // alger» (generators/seaLife.js) har dem sporet fra ekte tegninger. Gamle oppsett og lenker tegnes som før.
@@ -39,7 +39,7 @@ const hasTest = (p) => isShaped(p) && !STARS[p.species] && p.species !== 'stars'
 
 export const meta = {
   id: 'seaUrchins',
-  name: 'Kråkeboller og sjøstjerner',
+  name: 'Sjøpiggsvin og sjøstjerner',
   category: 'Natur',
   seedless: true, // «Variant av dyret» bestemmer i stedet
   usesImage: isPhoto,
@@ -49,12 +49,12 @@ export const meta = {
   // «Kom i gang»-knappene (core/starts.js)
   starts: [
     { name: 'Skall uten pigger', params: {} },
-    { name: 'Kråkebolle med pigger', params: { spines: 'full' } },
+    { name: 'Sjøpiggsvin med pigger', params: { spines: 'full' } },
     { name: 'Sanddollar', params: { species: 'dollar' } },
     { name: 'Sjømus', params: { species: 'heart' } },
-    { name: 'Kråkeboller på rekke', params: { species: 'urchins', count: 9, detail: '2' } },
+    { name: 'Sjøpiggsvin på rekke', params: { species: 'urchins', count: 9, detail: '2' } },
     { name: 'Fossiler i stein', params: { species: 'fossils', count: 6, stone: true } },
-    { name: 'Eget foto av en kråkebolle', params: { source: 'photo' } },
+    { name: 'Eget foto av et sjøpiggsvin', params: { source: 'photo' } },
   ],
   params: [
     { key: 'source', label: 'Dyrene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },

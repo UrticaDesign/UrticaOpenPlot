@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'af12f521847a';
+const VERSION = '385e06b5a5e6';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-0935f57cd99e';
+const GUIDE = 'urtica-openplot-guide-fd92c0b7f907';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -132,6 +132,7 @@ const FILES = ["./",
   "core/imageStore.js",
   "core/inkBlot.js",
   "core/inkLines.js",
+  "core/jellyfish.js",
   "core/keyProfiles.js",
   "core/knockout.js",
   "core/knotFill.js",
@@ -420,6 +421,7 @@ const FILES = ["./",
   "generators/index.js",
   "generators/inkBlot.js",
   "generators/isometric.js",
+  "generators/jellyfish.js",
   "generators/jigsaw.js",
   "generators/joyPlot.js",
   "generators/lSystem.js",
@@ -605,6 +607,7 @@ const FILES = ["./",
   "docs/guide/thumbs/imageTopography.jpg",
   "docs/guide/thumbs/inkBlot.jpg",
   "docs/guide/thumbs/isometric.jpg",
+  "docs/guide/thumbs/jellyfish.jpg",
   "docs/guide/thumbs/jigsaw.jpg",
   "docs/guide/thumbs/joyPlot.jpg",
   "docs/guide/thumbs/lSystem.jpg",
@@ -756,6 +759,7 @@ const FILES = ["./",
   "assets/variants/hootNanny.webp",
   "assets/variants/inkBlot.webp",
   "assets/variants/isometric.webp",
+  "assets/variants/jellyfish.webp",
   "assets/variants/jigsaw.webp",
   "assets/variants/lSystem.webp",
   "assets/variants/landscape.webp",
@@ -893,6 +897,12 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/birds/woodpecker.js":"af099a5897a3",
   "core/birds/woodpigeon.js":"1ea1ea02fe8f",
   "core/birds/wren.js":"120fb9c75f88",
+  "core/jellyfishPlates/aurelia.js":"3d772425816d",
+  "core/jellyfishPlates/aureliaUnder.js":"6793860193ad",
+  "core/jellyfishPlates/cyanea.js":"14711427ecfc",
+  "core/jellyfishPlates/periphylla.js":"e7c6a7c07c89",
+  "core/jellyfishPlates/pleurobrachia.js":"1a19b05aefa9",
+  "core/jellyfishPlates/rhizostoma.js":"c7e129df4b17",
   "core/leafPlates/alder.js":"8375cc29fe69",
   "core/leafPlates/ash.js":"8092d0150a0d",
   "core/leafPlates/aspen.js":"7c604a62beab",
@@ -1069,7 +1079,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=0935f57cd99e', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=fd92c0b7f907', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

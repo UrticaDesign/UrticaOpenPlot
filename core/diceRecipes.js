@@ -1063,6 +1063,13 @@ export const DICE_RECIPES = {
     { kind: 'seafan', form: 'whole', sizeMm: [4, 6] },
     { kind: 'lophelia', form: 'whole', sizeMm: [15, 21], strokeMm: [0.9, 1.1] },
   ] },
+  jellyfish: { sets: [
+    { species: of('aurelia', 'aureliaUnder') },
+    { species: 'cyanea' },
+    { species: 'rhizostoma' },
+    { species: 'periphylla' },
+    { species: 'pleurobrachia' },
+  ] },
   rockArt: { base: { rockVariation: [1, 99] }, sets: [
     { figure: 'tegneby', look: of('peck', 'outline', 'paint'), detail: of('1', '2') },
     { figure: 'tegneby', look: 'peck', detail: '2' },
