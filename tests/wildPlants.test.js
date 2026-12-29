@@ -83,5 +83,16 @@ test('hver tegning har et latinsk navn og en kilde med lenke til skannet', async
   assert.deepEqual(Object.keys(LATIN_NAMES.wildPlants).sort(), [...WILD_PLANT_KINDS].sort());
   const { ALGO_CREDITS } = await import('../generators/credits.js');
   const links = ALGO_CREDITS.wildPlants.map(([, url]) => url);
-  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc']) assert.ok(links.some((u) => u.includes(book)), book);
+  for (const book of ['Dehistoriastirp00Fuch', 'illustrationsofb00fitc', 'b30457051_0001', 'b30457051_0002', 'b30457051_0003', 'b30457051_0004']) assert.ok(links.some((u) => u.includes(book)), book);
+});
+
+test('kobberstikkene fra Flora Danica kan tegnes som bare omriss, de andre endres ikke av valget', () => {
+  const all = draw({ species: 'anemoneNemorosaFD' }), outline = draw({ species: 'anemoneNemorosaFD', wildLook: 'outline' });
+  assert.equal(outline.length, 1, 'omrisset har ingen forbindelser');
+  assert.ok(outline[0].polylines.length > 5 && outline[0].polylines.length < all[0].polylines.length / 20);
+  for (const line of outline[0].polylines) assert.deepEqual(line[0], line[line.length - 1], 'hvert omriss er lukket');
+  assert.equal(JSON.stringify(draw({ wildLook: 'outline' })), JSON.stringify(draw({})));
+  const field = (key) => gen.meta.params.find((f) => f.key === key);
+  assert.equal(field('wildLook').showIf({ species: 'nigrumFuchs' }), false);
+  assert.equal(field('detail').showIf({ species: 'anemoneNemorosaFD', wildLook: 'outline' }), false);
 });

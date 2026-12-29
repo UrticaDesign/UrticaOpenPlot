@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'c2a05ac1149b';
+const VERSION = '1ea4d259f8a4';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-1773c6048dd9';
+const GUIDE = 'urtica-openplot-guide-5ef10100fbb0';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -919,23 +919,34 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/leafPlates/maple.js":"24c7045d4640",
   "core/leafPlates/oak.js":"845a127b57c0",
   "core/leafPlates/rowan.js":"da88420ca0ea",
+  "core/plantPlates/anemoneNemorosaFD.js":"e53f8eafadc5",
   "core/plantPlates/bellisFuchs.js":"d7e1cd9ff60c",
+  "core/plantPlates/callaFD.js":"571b5b69ee64",
   "core/plantPlates/callunaFuchs.js":"28ca9d8a6637",
+  "core/plantPlates/cornusSuecicaFD.js":"0a795d8d56a2",
   "core/plantPlates/cyanusFuchs.js":"f9f8a486d6bc",
   "core/plantPlates/dioicaFuchs.js":"af5ab44bb675",
   "core/plantPlates/dulcamaraFitch.js":"5935abf4eac8",
+  "core/plantPlates/epilobiumFD.js":"ce62d4078b48",
   "core/plantPlates/flowerFemale.js":"97484e98f005",
   "core/plantPlates/flowerMale.js":"03a5968f9b19",
   "core/plantPlates/fragariaFuchs.js":"dff2054956da",
   "core/plantPlates/fruit.js":"89540dc8644d",
+  "core/plantPlates/geraniumSylvaticumFD.js":"ec0e5928ae7e",
   "core/plantPlates/hairTip.js":"1f8b578fc0d3",
   "core/plantPlates/hairs.js":"c0535433d272",
+  "core/plantPlates/irisPseudacorusFD.js":"12027435639c",
+  "core/plantPlates/lychnisFD.js":"cc3570bc6b23",
+  "core/plantPlates/maianthemumFD.js":"ce80c9aaeb59",
   "core/plantPlates/nigrumFitch.js":"d4bb0cf0c743",
   "core/plantPlates/nigrumFuchs.js":"d45b37700903",
   "core/plantPlates/papaverFuchs.js":"230ddb3d62f8",
+  "core/plantPlates/parisQuadrifoliaFD.js":"a4bd276cbe2c",
   "core/plantPlates/plantagoLanceolataFuchs.js":"4594c1d938b7",
   "core/plantPlates/plantagoMajorFuchs.js":"ac3756a331f7",
   "core/plantPlates/raceme.js":"9c18926bd02b",
+  "core/plantPlates/rosaCaninaFD.js":"8494ed8da325",
+  "core/plantPlates/rubusChamaemorusFD.js":"ec3dc7a99d5e",
   "core/plantPlates/sambucusFuchs.js":"c74600c0aab1",
   "core/plantPlates/taraxacumFuchs.js":"78a25aeedefe",
   "core/plantPlates/thapsusFuchs.js":"8aaeb84bb91b",
@@ -943,7 +954,10 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/plantPlates/urensFitch.js":"d63cd0398158",
   "core/plantPlates/urensFuchs.js":"c0fa35c74961",
   "core/plantPlates/urensLemaout.js":"6d0b3c57bfc1",
+  "core/plantPlates/vacciniumUliginosumFD.js":"d008434c292e",
+  "core/plantPlates/vacciniumVitisIdaeaFD.js":"b1a6b3ffaf8e",
   "core/plantPlates/verbascumNigrumFuchs.js":"c0e456e4fa75",
+  "core/plantPlates/veronicaChamaedrysFD.js":"fab9db7be4dc",
   "core/plates/anarhichas.js":"378234134790",
   "core/plates/bagre.js":"6ccb1b648bcf",
   "core/plates/caranx.js":"e5d4d58e3480",
@@ -1113,7 +1127,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=1773c6048dd9', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=5ef10100fbb0', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
