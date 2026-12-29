@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { createPaper } from '../core/paper.js';
 import { createRng } from '../core/prng.js';
 import { createNoise } from '../core/noise.js';
+import './tracedAll.js'; // strekene i de sporede tegningene
 
 const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
-for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'cones', 'beetleTracks', 'lichen', 'shells', 'treeCrown', 'feathers', 'skeletons', 'seaUrchins', 'seaLife', 'wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals', 'bark', 'succulents', 'gills'])
+for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'nettles', 'wildPlants', 'birds', 'seedHeads', 'bulbCut', 'cones', 'beetleTracks', 'lichen', 'shells', 'treeCrown', 'feathers', 'skeletons', 'seaUrchins', 'seaLife', 'wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals', 'bark', 'succulents', 'gills'])
   test(`${id}: hvert valg gir sin egen tegning`, async () => {
     const gen = await import(`../generators/${id}.js`);
     const def = gen.meta.params.find((d) => d.options?.some((o) => /^mixed(Ferns)?$/.test(o))) ?? gen.meta.params.find((d) => ['species', 'kind'].includes(d.key));
@@ -14,7 +15,7 @@ for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'seedHeads', 'bulbCut', 'co
     const seen = new Map();
     for (const v of def.options) {
       const params = { ...base, detail: '1', [def.key]: v };
-      for (const [k, x] of Object.entries(def.onPick?.[v] ?? {})) params[k] = Math.max(params[k], x.min);
+      for (const [k, x] of Object.entries(def.onPick?.[v] ?? {})) params[k] = x?.min === undefined ? x : Math.max(params[k], x.min); // et valg kan også sette en fast verdi
       const out = JSON.stringify(gen.generate({ params, rng: createRng(1), noise: createNoise(1), paper, boundsMm: paper.boundsMm, widthMm: paper.widthMm, heightMm: paper.heightMm }).map((l) => l.polylines));
       assert.ok(!seen.has(out), `${v} er lik ${seen.get(out)}`);
       seen.set(out, v);

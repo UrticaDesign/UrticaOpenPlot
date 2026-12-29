@@ -102,3 +102,44 @@ test('maling etter tall og mal fra bilde: lag og fargenøkkel', async () => {
     for (const l of out) for (const pl of l.polylines) for (const [x, y] of pl) assert.ok(Number.isFinite(x) && Number.isFinite(y));
   }
 });
+
+test('fargenøkler: harmoniene holder lys og mørke, og tåler ugyldige verdier', async () => {
+  const { KEY_IDS, buildKey, keyColors, relationOf, parseColors, parseNumbers, parsePaints, formatPaints, wheelSvg, toRyb, fromRyb, DEFAULT_OWN } = await import('../core/paintKeys.js');
+  const { toLab } = await import('../core/colorHelp.js');
+  const frog = ['#ffffff', '#e6d9a8', '#dcd765', '#a0a236', '#c17f2f', '#6b6518', '#33280f', '#050505'].map((hex) => ({ hex, count: 10 }));
+  const same = ['#808080', '#808080', '#808080'].map((hex) => ({ hex }));
+  for (const id of KEY_IDS) {
+    const c = keyColors(frog, { keyPalette: id });
+    assert.equal(c.length, 8, id);
+    for (const k of c) assert.match(k.hex, /^#[0-9a-f]{6}$/, id);
+    const L = c.map((k) => toLab(k.hex)[0]);
+    for (let i = 1; i < 8; i++) assert.ok(L[i] <= L[i - 1] + 5, `${id}: tall ${i + 1} er lysere enn tall ${i}`);
+    assert.equal(keyColors(same, { keyPalette: id }).length, 3);
+    assert.equal(keyColors([{ hex: '#ffffff' }], { keyPalette: id }).length, 1);
+  }
+  const rel = (keyPalette, p) => relationOf(keyColors(frog, { keyPalette, ...p }));
+  assert.deepEqual([rel('mono'), rel('analogous'), rel('complementary'), rel('triad')], ['one', 'near', 'opposite', 'spread']);
+  assert.notEqual(keyColors(frog, { keyPalette: 'mono', keyTurnDeg: 90 })[3].hex, keyColors(frog, { keyPalette: 'mono' })[3].hex);
+  for (const h of [0, 45, 100, 200, 359]) assert.ok(Math.abs(fromRyb(toRyb(h)) - h) < 1e-6);
+  // Egne farger for tall, og bare malingene man har
+  const own = buildKey(frog, { keyPalette: 'earth', keyNumbers: '3:#ff0000,x,99:#00ff00' });
+  assert.deepEqual([own[2].hex, own[2].own, own[3].own], ['#ff0000', true, false]);
+  for (const k of buildKey(frog, { keyPaints: '0,1,9' })) assert.doesNotMatch(k.mix, /Ultramarin|Kadmium|Sitrongul|Brent/);
+  assert.match(buildKey([{ hex: '#ff00ff' }], { keyPaints: '#ff00ff' })[0].mix, /Egen maling 1/);
+  // Tekst fra en delt lenke kan være hva som helst
+  assert.deepEqual(parseColors('"><script>,#12'), DEFAULT_OWN);
+  assert.equal(parseNumbers('1:"><b>,2:#12345').size, 0);
+  assert.equal(parsePaints('99,<b>').std.size, 12);
+  assert.equal(formatPaints(parsePaints('')), '');
+  assert.doesNotMatch(wheelSvg(own).svg, /NaN|undefined/);
+});
+
+test('fargenøkler: alle tekstene er oversatt', async () => {
+  const { KEYS } = await import('../i18n/keys.js');
+  const { KEY_PALETTES, RELATIONS, HUE_NAMES } = await import('../core/paintKeys.js');
+  const src = (await import('node:fs')).readFileSync(new URL('../core/paintKeyBox.js', import.meta.url), 'utf8');
+  const known = new Set(KEYS);
+  const box = [...src.matchAll(/(?:\bel\('[a-z]+', '[^']*', |\bbutton\(|\bfoldable\('\w+', )'([^']{2,})'/g)].map((m) => m[1]);
+  assert.ok(box.length > 8);
+  for (const s of [...Object.values(KEY_PALETTES).flatMap((p) => [p.label, p.why]), ...Object.values(RELATIONS), ...HUE_NAMES, ...box, 'Egen maling #', 'Noen av tallene har fått en farge du har valgt selv.', 'Tall # er lysere enn tall #. Da kan motivet bli vanskeligere å kjenne igjen.']) assert.ok(known.has(s), s);
+});

@@ -12,6 +12,9 @@ import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
 import { exportQgis } from '../core/gisExport.js';
 import { readGisFiles } from '../core/gisImport.js';
+import { placeFromNominatim, searchPlace } from '../core/mapFetcher.js';
+import { mapTextFor } from '../core/mapContext.js';
+import { meta as circleMap } from '../generators/circleMap.js';
 import { GENERATORS, defaultParams } from '../generators/index.js';
 
 const read = (id, part) => parseOverpassJson(JSON.parse(fs.readFileSync(new URL(`../assets/maps/${id}.${part}.json`, import.meta.url), 'utf8')));
@@ -105,4 +108,52 @@ test('stedsnavn og naturtyper overlever turen til QGIS og tilbake', async () => 
   assert.deepEqual(back.names.find((n) => n[2] === 'Livø').slice(2), livo.slice(2));
   assert.equal(back.points.length, 0, 'navnene blir ikke til punktmerker');
   assert.ok(back.ways.some((w) => w.cover === 'forest'));
+});
+
+// ---- søk etter et annet sted (Urtica 28. des.: «Hvordan søker jeg? Jeg vil søke på ålborg»)
+test('treff i stedssøket: et tettsted får et utsnitt der gatene synes, en øy får hele øya', () => {
+  const box = ['56.90', '57.20', '9.65', '10.35'];
+  const by = placeFromNominatim({ display_name: 'Aalborg, Aalborg Kommune, Region Nordjylland, Danmark', lat: '57.0482', lon: '9.9194', addresstype: 'city', boundingbox: box });
+  assert.deepEqual([by.name, by.radiusKm], ['Aalborg, Aalborg Kommune', 4]);
+  assert.ok(placeFromNominatim({ display_name: 'Fur, Danmark', lat: '56.82', lon: '9.0', addresstype: 'island', boundingbox: box }).radiusKm > 15);
+});
+
+test('søket prøver aa når å ikke gir treff, og omvendt, og viser hvert sted én gang', async () => {
+  const asked = [];
+  const real = globalThis.fetch;
+  const hit = { display_name: 'Aalborg, Danmark', lat: '57.0482', lon: '9.9194', type: 'city' };
+  globalThis.fetch = async (url) => {
+    const q = new URL(url).searchParams.get('q');
+    asked.push(q);
+    return new Response(JSON.stringify(q === 'aalborg' || q === 'Ålesund' ? [hit, { ...hit, lat: '57.05' }] : []));
+  };
+  try {
+    assert.equal((await searchPlace('ålborg')).length, 1);
+    assert.equal((await searchPlace('Aalesund')).length, 1);
+    assert.deepEqual(asked, ['ålborg', 'aalborg', 'Aalesund', 'Ålesund']);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test('verktøy som skriver stedsnavnet selv, får ikke den samme teksten under kartet', () => {
+  const circle = { usesMap: true, writesPlace: true };
+  const other = { usesMap: true };
+  const g = { showTitle: true, showCoordinates: true, mapTitleText: '', mapSubtitleText: '', mapTextAuto: false };
+  Object.assign(g, mapTextFor(circle, g));
+  assert.deepEqual([g.showTitle, g.showCoordinates], [false, false]);
+  Object.assign(g, mapTextFor({}, g)); // en tur innom noe som ikke er et kart
+  Object.assign(g, mapTextFor(other, g));
+  assert.deepEqual([g.showTitle, g.showCoordinates, g.mapTextAuto], [true, true, false]);
+  // Egne valg røres ikke
+  assert.deepEqual(mapTextFor(circle, { ...g, mapTitleText: 'Hjemme' }), {});
+  assert.deepEqual(mapTextFor(circle, { ...g, showTitle: false }), {});
+  assert.deepEqual(mapTextFor(other, { ...g, showTitle: false }), {});
+  assert.equal(circleMap.writesPlace, true);
+});
+
+test('søkefeltet står utenfor de sammenfoldede delene i kartdelen', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const before = html.slice(html.indexOf('id="map-section"'), html.indexOf('id="map-search"'));
+  assert.equal(before.split('<details').length, before.split('</details>').length);
 });

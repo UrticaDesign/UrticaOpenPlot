@@ -18,7 +18,7 @@ import { KEYS } from '../i18n/keys.js';
 import { t } from '../core/i18n.js';
 import { GROUPS, NAMES, DESCRIPTIONS } from '../generators/catalog.js';
 import { getGenerator } from '../generators/index.js';
-import { ALGO_CREDITS, DATA_CREDITS } from '../generators/credits.js';
+import { ALGO_CREDITS, DATA_CREDITS, EXAMPLES_INTRO, MOTIF_EXAMPLES } from '../generators/credits.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'docs/guide');
@@ -82,7 +82,7 @@ export function resolveGuide(lang, src = readGuide(lang)) {
     algorithms: () =>
       GROUPS.map(([name, ids]) => `### ${t(name, lang)}\n\n| {{thumb}} ${g.algo} | ${g.what} |\n|---|---|\n` + ids.map((id) => `| {{thumb:${id}}} **${t(algoName(id), lang)}** | ${t(DESCRIPTIONS[id], lang)} |`).join('\n')).join('\n\n'),
     datacredits: () => DATA_CREDITS.map((c) => `- ${credit(c)}`).join('\n'),
-    credits: () => GROUPS.flatMap((x) => x[1]).filter((id) => ALGO_CREDITS[id]?.length).map((id) => `- **${t(algoName(id), lang)}:** ${ALGO_CREDITS[id].map(credit).join(' · ')}`).join('\n'),
+    credits: () => GROUPS.flatMap((x) => x[1]).filter((id) => ALGO_CREDITS[id]?.length).map((id) => `- **${t(algoName(id), lang)}:** ${ALGO_CREDITS[id].map(credit).join(' · ')}${MOTIF_EXAMPLES[id] ? ` ${t(EXAMPLES_INTRO, lang)} ${MOTIF_EXAMPLES[id].map(credit).join(' · ')}` : ''}`).join('\n'),
     literature: () => fs.readFileSync(path.join(SRC, 'literature.md'), 'utf8').trim(),
   };
   return src
@@ -157,8 +157,8 @@ export function guideHtml(lang, pages = null) {
   }
   const firstH2 = out.findIndex((x) => x.startsWith('<h2'));
   const row = (e) => `<li class="${e.top ? 'top' : ''}"><a href="#${e.id}"><span class="no">${e.no}</span><span class="tx">${inline(e.text, lang)}</span><span class="dots"></span><span class="pg">${pages?.[e.id] ?? '00'}</span></a></li>`;
-  return `<!doctype html><html lang="${g.html}"><head><meta charset="utf-8"><title>Urtica OpenPlot: ${title}</title><style>${CSS}</style></head><body>
-<section class="cover"><img class="icon" src="${dataUri(path.join(root, 'assets/icon/urtica-openplot-256.png'), 'png')}" alt=""><h1>Urtica OpenPlot<small>${title}</small></h1><div class="intro">${out.slice(0, firstH2).join('\n')}</div></section>
+  return `<!doctype html><html lang="${g.html}"><head><meta charset="utf-8"><title>UrticaOpenPlot: ${title}</title><style>${CSS}</style></head><body>
+<section class="cover"><img class="icon" src="${dataUri(path.join(root, 'assets/icon/UrticaOpenPlot-256.png'), 'png')}" alt=""><h1>UrticaOpenPlot<small>${title}</small></h1><div class="intro">${out.slice(0, firstH2).join('\n')}</div></section>
 <nav class="toc"><p class="toc-h">${g.toc}</p><ol>${toc.map(row).join('')}</ol></nav>
 <main>${out.slice(firstH2).join('\n')}</main></body></html>`;
 }
@@ -243,8 +243,8 @@ async function buildPdfs(langs) {
     const bar = 'width:100%;margin:0 18mm;font:8pt Inter,sans-serif;color:#555;display:flex;justify-content:space-between;align-items:center';
     const opts = {
       path: out, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, outline: true, tagged: true,
-      headerTemplate: `<div style="${bar}"><span>Urtica OpenPlot · ${title}</span><img src="${logo}" style="height:13mm"></div>`,
-      footerTemplate: `<div style="${bar}"><span>urticadesign.github.io/Urtica_OpenPlot</span><span>${g.page} <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+      headerTemplate: `<div style="${bar}"><span>UrticaOpenPlot · ${title}</span><img src="${logo}" style="height:13mm"></div>`,
+      footerTemplate: `<div style="${bar}"><span>urticadesign.github.io/UrticaOpenPlot</span><span>${g.page} <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     };
     // To runder: først finnes sidetallene, så skrives de inn i innholdsfortegnelsen
     let pages = null;

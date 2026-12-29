@@ -10,7 +10,7 @@ export const WIDER_RANGES = {
   vectorize: { resolutionMm: [0.1, 3], thresholdLevel: [0.01, 0.99], levels: [2, 16], minLevel: [0, 0.9], maxLevel: [0.1, 1], colorCount: [2, 12], hatchSpacingMm: [0.15, 10], smoothingPasses: [0, 8], simplifyToleranceMm: [0.005, 3], minAreaMm2: [0, 300], minLengthMm: [0, 80] },
   centerline: { resolutionMm: [0.05, 1.5], presmoothing: [0, 12], paperRadiusMm: [0.5, 50], maxLineWidthMm: [0.1, 15], threshold: [0.01, 0.99], hysteresis: [0, 0.98], lineDetailMm: [0.1, 16], cornerAngleDeg: [5, 170], snapGapMm: [0, 10], spurLengthMm: [0, 15], minSpeckMm2: [0, 50], fillHolesMm2: [0, 30], simplifyToleranceMm: [0.005, 2], smoothCurves: [0, 6], minLengthMm: [0, 40], penSpacingMm: [0.1, 3] },
   squiggleCam: { lineCount: [5, 500], minFreq: [0, 20], maxFreq: [0.5, 40], maxAmplitudeMm: [0.2, 20], minAmplitudeMm: [0, 8], lineFill: [0.1, 3], toneCurve: [0.1, 6], smoothingMm: [0, 15], stepXMm: [0.05, 5], whiteThreshold: [0, 0.6], minSegmentMm: [0.1, 10] },
-  image: { cropLeftPct: [0, 49], cropRightPct: [0, 49], cropTopPct: [0, 49], cropBottomPct: [0, 49], brightness: [-200, 200], contrast: [0.1, 6], gamma: [0.1, 6], whiteCutoff: [0.5, 1], blackClip: [0, 0.5], blurRadiusPx: [0, 50], sharpenAmount: [0, 5] },
+  image: { cropLeftPct: [0, 49], cropRightPct: [0, 49], cropTopPct: [0, 49], cropBottomPct: [0, 49], brightness: [-200, 200], contrast: [0.1, 6], gamma: [0.1, 6], whiteCutoff: [0.5, 1], blackClip: [0, 0.5], blurRadiusPx: [0, 50], sharpenAmount: [0, 5], localContrast: [0, 1] },
   globals: { frameOffsetMm: [0, 40], frameDoubleGapMm: [0.2, 15], cornerTickMm: [1, 80], dedupeToleranceMm: [0.005, 2], joinToleranceMm: [0.01, 3], plotSpeedMmPerSec: [5, 300] },
 };
 

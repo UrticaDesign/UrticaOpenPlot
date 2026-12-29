@@ -5,6 +5,7 @@ import { BASIC_FIELDS } from './basicFields.js';
 import { isRelevant } from './relevance.js';
 import { formatShown, sliderScale } from './sliderScale.js';
 import { t } from './i18n.js';
+import { hasLevels, levelSlider } from './gradualDetail.js';
 import { textPolylines, textWidth } from './strokeFont.js';
 
 const KINDS = ['species', 'kind', 'laying'];
@@ -36,7 +37,7 @@ const stepIn = (defs, mode) => {
 // Størrelse og dreining av hele designet (design…) styres heller av «Litt etter litt»
 export function changeable({ generator: g, params: own }) {
   const params = { ...Object.fromEntries(g.meta.params.filter((d) => d.key).map((d) => [d.key, d.default])), ...own };
-  return g.meta.params.filter((d) => d.key && d.type === 'range' && !d.key.startsWith('design') && isRelevant(d, params));
+  return g.meta.params.map((d) => (hasLevels(d) ? levelSlider(d) : d)).filter((d) => d.key && d.type === 'range' && !d.key.startsWith('design') && isRelevant(d, params));
 }
 /** Innstillingen brukeren har valgt, eller den første av hovedinnstillingene når den ikke finnes i verktøyet. */
 export function changeField(entries, key, fallback = true) {
@@ -45,7 +46,7 @@ export function changeField(entries, key, fallback = true) {
     if (def) return { at, def };
   }
   if (!fallback) return null;
-  const defs = changeable(entries[0]);
+  const defs = changeable(entries[0]).filter((d) => d.flip !== 'percent'); // detaljnivået bare når det er valgt
   const def = (BASIC_FIELDS[entries[0].generator.meta.id] || []).map((k) => defs.find((d) => d.key === k)).find(Boolean) || defs[0];
   return def ? { at: 0, def } : null;
 }
@@ -91,7 +92,7 @@ function changeStep(g, entries, k, n, progress) {
 export const seriesOn = (g) => !!g.series && g.series !== 'none';
 
 // «Ulike arter på samme ark» er ikke en egen art
-const choices = (def) => def.options.filter((o) => o !== 'mixed' && !def.retired?.includes(o));
+const choices = (def) => def.options.filter((o) => o !== 'mixed');
 
 /** Hvor mange kopier serien trenger, og rutenettet når brukeren ikke har valgt kolonner og rader selv. */
 export function seriesGrid(g, entries, b) {

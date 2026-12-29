@@ -81,7 +81,7 @@ export const meta = {
     circlePanel: { layout: 'panel', panelShape: 'circle', cols: 10, breaks: 'random', breakChance: 0.2, symmetry: 'mirror-both', bandWidth: 0.38, linesInBand: 2, curvature: 0.62 },
     cross: { layout: 'panel', panelShape: 'cross', cols: 12, breaks: 'random', breakChance: 0.2, symmetry: 'mirror-h', bandWidth: 0.38, linesInBand: 2, curvature: 0.62 },
     celticCross: { layout: 'panel', panelShape: 'celticCross', cols: 24, breaks: 'none', symmetry: 'mirror-h', bandWidth: 0.38, linesInBand: 2, curvature: 0.62 },
-    heart: { layout: 'panel', panelShape: 'heart', cols: 12, breaks: 'random', breakChance: 0.18, symmetry: 'mirror-h', bandWidth: 0.38, linesInBand: 2, curvature: 0.62 },
+    heart: { layout: 'panel', panelShape: 'heart', cols: 8, breaks: 'random', breakChance: 0.1, symmetry: 'mirror-h', bandWidth: 0.38, linesInBand: 2, curvature: 0.62 },
     diamondPanel: { layout: 'panel', panelShape: 'diamond', cols: 12, breaks: 'none', bandWidth: 0.38, linesInBand: 2, curvature: 0.62 },
     doubleBand: { layout: 'panel', panelShape: 'rect', breaks: 'random', breakChance: 0.25, symmetry: 'mirror-both', cols: 6, linesInBand: 3, bandWidth: 0.5, curvature: 0.62 },
     triskele: { layout: 'spiral', spiralArms: 3, spiralTurns: 2.5, spiralSwirl: 0.5, spiralRing: true, bandWidth: 0.4, linesInBand: 2 },

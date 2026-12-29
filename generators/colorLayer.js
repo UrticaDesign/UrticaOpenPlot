@@ -8,11 +8,14 @@ import { gaussianBlur } from '../core/imageFilters.js';
 import { FILL_LABELS, FILL_PATTERNS, fillRings } from '../core/fillEngine.js';
 import { hatchRegion } from '../core/hatching.js';
 import { isolines } from '../core/marchingSquares.js';
-import { withHoles } from '../core/naturePattern.js';
 import { ownFiller } from '../core/ownFill.js';
+import { insideRings } from '../core/fillEngine.js';
 import { distanceInside } from '../core/paintSegment.js';
 import { length, resample, simplify } from '../core/polyline.js';
 import { backgroundMask, findBackground, findPalette, paletteIndex, toLab } from '../core/imagePalette.js';
+import { otsu, traceCenterlines } from '../core/centerline.js';
+import { buildLineInk } from '../core/lineInk.js';
+import { drawingKind, splitByWidth } from '../core/inkLines.js';
 
 // Strøkene med håndpreg er laget her; resten av mønstrene kommer fra fyllmotoren
 const HAND = ['zigzag', 'hatch', 'cross', 'follow'];
@@ -43,6 +46,7 @@ export const meta = {
     { key: 'highlights', label: 'La gjenskinn stå åpne', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5 },
     { key: 'shade', label: 'Ekstra strøk i skyggene', type: 'range', min: 0, max: 1, step: 0.01, default: 0.4, showIf: { strokeStyle: '!outline' } },
     { key: 'minPatchMm2', label: 'Minste fargeklatt (mm²)', type: 'range', min: 0, max: 200, step: 1, default: 6 },
+    { key: 'thinStrokes', label: 'Tynne streker i bildet', type: 'select', options: ['auto', 'on', 'off'], labels: { auto: 'Automatisk (ett strøk i tegninger)', on: 'Ett strøk langs streken', off: 'Fylles som flater' }, default: 'auto', noRandom: true, help: 'En strek som er smalere enn avstanden mellom strøkene, kan ikke fylles. Da tegnes den med ett strøk langs midten. Automatisk gjør det når bildet er en tegning.' },
   ],
 };
 
@@ -50,7 +54,9 @@ export function generate(ctx) {
   const { boundsMm, params: p, imageSampler: img, rng, noise, progress } = ctx;
   const own = ownFiller(ctx);
   const loose = Math.max(0, Math.min(1, p.looseness));
-  const res = 0.5;
+  // En tegning har tynne streker: finere ruter, og strekene tegnes med ett strøk
+  const drawn = p.thinStrokes === 'on' || (p.thinStrokes !== 'off' && drawingKind(img) !== null);
+  const res = drawn ? 0.25 : 0.5;
   const ch = (c) => sampleGrid(boundsMm, res, (x, y) => img.sampleChannel(x, y, c));
   const g0 = ch('r');
   const { cols: W, rows: H, x0, y0 } = g0;
@@ -69,8 +75,18 @@ export function generate(ctx) {
   // Masken for fargen, og lyset inne i den
   const mask = new Float32Array(n);
   const light = [];
+  // Én farge i en tegning er blekket: papiret jevnes ut først, så grått papir, skygger og gulnet papir
+  // ikke blir med (Urtica 28. des.: et foto av en bokside ga brede, hakkete felt rundt strekene)
+  let inkAt = null;
+  if (drawn && p.colorCount <= 1) {
+    const dark = new Float32Array(n);
+    for (let i = 0; i < n; i++) dark[i] = 1 - lab[i * 3] / 100;
+    const { ink } = buildLineInk(dark, W, H, null, { cellMm: res, flattenPaper: true, paperRadiusMm: 6, fillHandling: 'keep' });
+    const thr = Math.max(0.2, Math.min(0.6, otsu(ink)));
+    inkAt = (i) => ink[i] > thr;
+  }
   for (let i = 0; i < n; i++) {
-    if (skip[i] || paletteIndex(lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2], palette) !== mine) continue;
+    if (inkAt ? !inkAt(i) : skip[i] || paletteIndex(lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2], palette) !== mine) continue;
     mask[i] = 1;
     light.push(lab[i * 3]);
   }
@@ -78,6 +94,30 @@ export function generate(ctx) {
   const q = (f) => light[Math.min(light.length - 1, Math.floor(light.length * f))] ?? 0;
   const mid = q(0.5);
   progress?.(0.5);
+
+  const colour = Uint8Array.from(mask);
+  const dx = p.shiftXMm, dy = p.shiftYMm;
+  const sp = Math.max(0.2, p.spacingMm);
+  // Tynne streker tas ut av flaten og tegnes for seg, langs midten
+  let thinLines = [];
+  if (drawn) {
+    const bin = Uint8Array.from(mask);
+    const { thick } = splitByWidth(bin, W, H, Math.max(1.2, Math.max(0.45, sp * 0.6) / res));
+    const thin = new Float32Array(n);
+    let any = false;
+    for (let i = 0; i < n; i++) {
+      if (!mask[i] || thick[i]) continue;
+      thin[i] = 1;
+      mask[i] = 0;
+      any = true;
+    }
+    if (any && p.strokeStyle !== 'outline')
+      thinLines = traceCenterlines({ cols: W, rows: H, cellMm: res, x0: x0 + dx, y0: y0 + dy, data: gaussianBlur(thin, W, H, 0.6) }, {
+        autoThreshold: false, threshold: 0.4, hysteresis: 0, invertLines: false, junctionRefine: true, cornerRecovery: true, cornerAngleDeg: 35,
+        snapGapMm: 0.6, spurLengthMm: 0.8, minSpeckMm2: Math.min(1, p.minPatchMm2), fillHolesMm2: 0.2, simplifyToleranceMm: 0.06 + 0.1 * loose,
+        smoothCurves: 2, minLengthMm: 1.2, keepShort: false, thickLines: 'single',
+      }).lines;
+  }
 
   // Løse kanter: masken glattes, og grensen flyttes ut eller inn
   const soft = gaussianBlur(mask, W, H, 0.7 + (loose * 1.6) / res);
@@ -95,13 +135,21 @@ export function generate(ctx) {
   for (let i = 0; i < n; i++) dist[i] = (solid[i] ? dIn[i] - 0.5 : 0.5 - dOut(i)) * res;
   const L = new Float32Array(n);
   for (let i = 0; i < n; i++) L[i] = lab[i * 3];
-  const softL = gaussianBlur(L, W, H, 1 + loose * 2);
+  // Lyset måles bare inne i fargen. Ellers teller papiret rundt en smal, mørk strek som gjenskinn,
+  // og streken blir stående tom
+  const mineAt = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    mineAt[i] = colour[i];
+    L[i] *= colour[i];
+  }
+  const sig = ((1 + loose * 2) * 0.5) / res;
+  const softL = gaussianBlur(L, W, H, sig), share = gaussianBlur(mineAt, W, H, sig);
+  for (let i = 0; i < n; i++) softL[i] = share[i] > 0.02 ? softL[i] / share[i] : lab[i * 3];
   const at = (buf, x, y) => {
     const i = Math.floor((x - x0) / res), j = Math.floor((y - y0) / res);
     return i < 0 || j < 0 || i >= W || j >= H ? null : buf[j * W + i];
   };
 
-  const dx = p.shiftXMm, dy = p.shiftYMm;
   const hiLimit = p.highlights > 0 ? Math.max(mid + 6, mid + 45 * (1 - p.highlights)) : Infinity;
   const inside = (x, y) => {
     const d = at(dist, x - dx, y - dy);
@@ -110,7 +158,6 @@ export function generate(ctx) {
     return d > -p.spillMm + wave && at(softL, x - dx, y - dy) < hiLimit;
   };
   const rad = (p.angleDeg * Math.PI) / 180;
-  const sp = Math.max(0.2, p.spacingMm);
   // Feltene fargen dekker, som lukkede ringer: til omrisset, fyllmotoren og «Fyll og skravering»
   const patches = (limit) => {
     const data = new Float32Array(n);
@@ -120,7 +167,7 @@ export function generate(ctx) {
         data[k] = Math.max(-2, Math.min(2, dist[k] + p.spillMm - wave, (hiLimit - softL[k]) * 0.25, (limit - softL[k]) * 0.25 - 0.02));
       }
     const rings = isolines({ cols: W, rows: H, cellMm: res, x0: x0 + dx, y0: y0 + dy, data }, 0, { padValue: -2 }).map((r) => simplify(r, 0.06)).filter((r) => r.length >= 4);
-    return withHoles(rings);
+    return nested(rings);
   };
   // Helt svart betyr «standardfarge» i lagstabelen, derfor nesten svart
   const color = palette[mine].hex === '#000000' ? '#010101' : palette[mine].hex;
@@ -152,8 +199,32 @@ export function generate(ctx) {
       lay(limit, turn, sp * 1.1, () => hatch(boundsMm, turn, sp * 1.1, dark, loose, rng, noise, p.strokeStyle === 'zigzag'));
     }
   }
+  out.push(...thinLines);
   progress?.(1);
   return [{ layerIndex: 0, name, color, polylines: out }, ...own.guides];
+}
+
+/**
+ * Feltene med hullene sine: [[omriss, ...hull], …]. Konturene kommer uten fast retning, så det er
+ * hvor dypt en ring ligger inne i de andre som avgjør: annenhver er felt og hull. Papiret inne i en
+ * figur (Urtica 28. des.) blir da stående åpent, og en øy i hullet blir et eget felt.
+ */
+function nested(rings) {
+  const area = (r) => Math.abs(r.reduce((s, [x, y], i) => s + x * r[(i + 1) % r.length][1] - y * r[(i + 1) % r.length][0], 0) / 2);
+  const box = (r) => r.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
+  const list = rings.map((ring) => ({ ring, area: area(ring), box: box(ring), parent: -1, depth: 0 })).sort((a, b) => b.area - a.area);
+  list.forEach((q, i) => {
+    const [x, y] = q.ring[0];
+    // Den minste ringen rundt er den nærmeste
+    for (let k = i - 1; k >= 0; k--) {
+      const o = list[k];
+      if (x < o.box[0] || x > o.box[2] || y < o.box[1] || y > o.box[3] || !insideRings([o.ring], x, y)) continue;
+      q.parent = k;
+      q.depth = o.depth + 1;
+      break;
+    }
+  });
+  return list.flatMap((q, i) => (q.depth % 2 ? [] : [[q.ring, ...list.filter((h) => h.parent === i).map((h) => h.ring)]]));
 }
 
 /** Skravering med håndpreg; zigzag kobler nabostrøk til én strek uten løft. */

@@ -30,7 +30,7 @@ const LABELS = {
 };
 // Sjøstjernene, slangestjernene og fjærstjerna er bygd av enkle former. De er tatt ut av lista fordi «Sjøstjerner, havdyr og
 // alger» (generators/seaLife.js) har dem sporet fra ekte tegninger. Gamle oppsett og lenker tegnes som før.
-const RETIRED = ['asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'stars', 'mixed'];
+const BUILT_OUT = ['asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'stars', 'mixed'];
 const FORMS = { rays: 'Et annet antall stråler enn fem', twist: 'Vridd som en spiral', twigs: 'Piggene og armene får kvister', curls: 'Piggene og armene ender i spiraler' };
 const drawnMany = (p) => !isPhoto(p) && p.count > 1;
 /** Et skall uten pigger har ingenting som kan bli lengre eller mangle. */
@@ -58,7 +58,7 @@ export const meta = {
   ],
   params: [
     { key: 'source', label: 'Dyrene kommer fra', type: 'select', options: ['drawn', 'photo'], labels: { drawn: 'Regnes ut', photo: 'Leses fra et foto' }, default: 'drawn', noRandom: true },
-    { key: 'species', label: 'Art', type: 'select', options: MENU, labels: LABELS, default: 'green', retired: RETIRED, onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
+    { key: 'species', label: 'Art', type: 'select', options: MENU.filter((k) => !BUILT_OUT.includes(k)), legacy: BUILT_OUT, labels: LABELS, default: 'green', onPick: { urchins: { count: { min: 9 } }, stars: { count: { min: 6 } }, fossils: { count: { min: 6 } }, mixed: { count: { min: 12 } } }, showIf: isShaped, help: 'Alle er pigghuder, og nesten alle har fem stråler. Antall armer, blader og hull følger kildene. Formene er tegnet for programmet, og er anslag.' },
     { key: 'spines', label: 'Pigger på skallet', type: 'select', options: ['species', 'full', 'some', 'bare'], labels: { species: 'Slik arten kjennes best igjen', full: 'Med pigger', some: 'Pigger på den ene siden', bare: 'Uten pigger' }, default: 'bare', showIf: hasTest, help: 'Tomme skall på stranda har mistet piggene. Da synes platene, knutene og porene.' },
     {
       key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'],

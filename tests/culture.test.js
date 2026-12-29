@@ -15,6 +15,7 @@ import { formField, formRegions } from '../core/strokeForm.js';
 import { weave } from '../core/weave.js';
 import { COIN_FANTASIES } from '../generators/coins.js';
 import { defaultParams, getGenerator } from '../generators/index.js';
+import { MOTIF_EXAMPLES } from '../generators/credits.js';
 import { ROCK_FANTASIES } from '../generators/rockArt.js';
 import { CARVINGS, CARVING_FANTASIES } from '../generators/woodCarving.js';
 
@@ -94,9 +95,11 @@ test('alle slags skjæring kan tegnes på hvert nivå, og nivåene gir flere str
 
 test('fantasien endrer tegningen, og holder den på arket', () => {
   for (const [id, forms] of [['rockArt', ROCK_FANTASIES], ['coins', COIN_FANTASIES], ['woodCarving', CARVING_FANTASIES]]) {
-    const plain = JSON.stringify(lines(draw(id)));
+    // Det sporede feltet på Tegneby har ingen fantasi, så helleristningene prøves med de bygde figurene.
+    const built = id === 'rockArt' ? { figure: 'farmers' } : {};
+    const plain = JSON.stringify(lines(draw(id, built)));
     const seen = forms.map((fantasyForm) => {
-      const r = draw(id, { fantasy: 100, fantasyForm });
+      const r = draw(id, { ...built, fantasy: 100, fantasyForm });
       onSheet(r, `${id} ${fantasyForm}`);
       return JSON.stringify(lines(r));
     });
@@ -164,4 +167,11 @@ test('foto av mynt og utskjæring gir omriss av de hevede formene', () => {
   const wood = draw('woodCarving', { source: 'photo', shade: 'form' }, cultureDemo('carvedVine'));
   assert.ok(wood.layers[0].photo.veins >= 3 && wood.layers[0].photo.veins < 12);
   assert.ok(named(wood, 'Lys og skygge').length > 50);
+});
+
+test('hvert motiv har minst ett navngitt sted eller funn med lenke, og ingen eksempler viser til motiver som ikke finnes', () => {
+  for (const [id, kinds] of [['rockArt', ROCK_FIGURES], ['coins', COIN_KINDS]]) {
+    const shown = new Set(MOTIF_EXAMPLES[id].flatMap(([, url, motifs]) => (assert.match(url, /^https:/), motifs)));
+    assert.deepEqual([...shown].sort(), [...kinds].sort(), id);
+  }
 });
