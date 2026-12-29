@@ -26,7 +26,12 @@ test('23 skjell, hvert med egne streker, omriss og bilde av originalen, og alle 
     assert.equal(d.groups.length, d.lines.length, species);
     for (const j of d.joins) assert.ok(j.length === 6 && d.lines[j[4]] && d.lines[j[5]], species);
     assert.ok(d.outline.length > 40 && d.dark.length > 0, species);
-    assert.equal(layer(layers, 'Streker i skjellet').length, d.lines.length, species);
+    // «Sammenheng» på 20 gir bare strekene fra stikket. Fra start kommer korte forbindelser etter dem, i samme lag.
+    const own = layer(run({ species, traceJoin: 20 }), 'Streker i skjellet'), joined = layer(layers, 'Streker i skjellet');
+    assert.equal(own.length, d.lines.length, species);
+    assert.deepEqual(joined.slice(0, own.length), own, species);
+    assert.equal(layer(layers, 'Forbindelser over hull').length, 0, species);
+    assert.ok(ink(joined.slice(own.length)) < ink(own) * 0.05, `${species}: forbindelsene er ${ink(joined.slice(own.length)) / ink(own)}`);
     assert.equal(layer(layers, 'Omriss').length, 0, 'originalen har sin egen kant');
     assert.equal(layers[0].plate.src, shellImage(species));
     assert.ok(fs.existsSync(new URL('../' + shellImage(species), import.meta.url)), species);
@@ -54,6 +59,13 @@ test('mer luft gir færre streker, og alltid et omriss', () => {
     amounts.slice(1).forEach((v, i) => assert.ok(v < amounts[i] * 0.9, `${species} ${amounts}`));
   }
   assert.equal(layer(run({ traceDetail: 100 }), 'Omriss').length, 1);
+});
+
+test('glipper lukkes ikke når det er valgt luft mellom strekene', () => {
+  const p = { ...defaultParams(gen), species: 'tracedWhelk' };
+  assert.ok(meta.closeGaps(p) > 0);
+  assert.equal(meta.closeGaps({ ...p, shellGapMm: 0.5 }), 0);
+  assert.equal(meta.closeGaps({ ...p, species: 'nautilus' }), 0);
 });
 
 test('strekene ligger ikke tettere enn valgt, og hver av dem finnes i stikket', () => {
@@ -89,6 +101,7 @@ test('de utregnede skjellene er ute av valgene, men gamle oppsett og lenker tegn
   // En lenke fra før sporingen sier ikke hvilket skjell den har når det var kamskjellet
   const old = expandPreset({ g: 'shells', p: {}, s: {} }, defaults, {});
   assert.equal(old.params.species, 'scallop');
+  assert.equal(old.params.traceJoin, 20, 'og beholder «Sammenheng» fra den gang');
   for (const species of ['whelk', 'tracedWhelk', 'tracedScallop']) {
     const code = compactPreset({ generatorId: 'shells', params: { ...defaults(), species }, globals: {} }, defaults, {});
     assert.equal(expandPreset(JSON.parse(JSON.stringify(code)), defaults, {}).params.species, species);

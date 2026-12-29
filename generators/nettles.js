@@ -41,6 +41,7 @@ export const meta = {
     { name: 'Hannblomst', params: { species: 'flowerMale' } },
     { name: 'Brennhår', params: { species: 'hairs' } },
   ],
+  closeGaps: (p) => (p.nettleJoin === 'near' ? p.nettleJoinMm ?? 0.6 : 0),
   params: [
     { key: 'species', label: 'Brennesle', type: 'select', options: NETTLE_KINDS, labels: withLatin('nettles', LABELS), default: 'dioicaFuchs', help: 'Hver tegning er sporet strek for strek fra et gammelt tresnitt eller trestikk: Leonhart Fuchs (1542), W. H. Fitch (1880), Le Maout og Decaisne (1876) og Kerner von Marilaun (1895). Ingenting er regnet ut eller pyntet på. Lenke til hver original står under «Om algoritmen».' },
     {
@@ -51,31 +52,31 @@ export const meta = {
     { key: 'nettleSizePct', label: 'Størrelse (% av arket)', type: 'range', min: 20, max: 100, step: 1, default: 96 },
     { key: 'nettleTurnDeg', label: 'Drei tegningen (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, help: 'Tegningen dreies som den er, og fyller fortsatt arket.' },
     {
-      key: 'nettleJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'ink',
+      key: 'nettleJoin', label: 'Hull mellom streker', type: 'select', options: ['scan', 'ink', 'near'], default: 'near',
       labels: { scan: 'Som i skannet: ingen hull lukkes', ink: 'Lukk der skannet viser blekk i hullet', near: 'Sammenhengende linjer: lukk også der en ende peker mot en strek like ved' },
-      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget gjetter mer. Forbindelsene ligger i sitt eget lag med egen farge, så de kan ses for seg.',
+      help: 'Gamle trykk har små brudd i strekene. Det midterste valget lukker bare brudd der skannet viser svakt blekk, så det er tryggest mot originalen. Det siste valget lukker også små hull der en strek peker mot en annen, så pennen løfter sjeldnere. I de to første valgene ligger forbindelsene i sitt eget lag med egen farge.',
     },
-    { key: 'nettleJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 1, showIf: (p) => p.nettleJoin === 'near' },
+    { key: 'nettleJoinMm', label: 'Største hull som lukkes (mm, små ← → store)', type: 'range', min: 0.2, max: 6, step: 0.1, default: 0.6, showIf: (p) => p.nettleJoin === 'near' },
   ],
 };
 
 export function generate({ boundsMm: b, params: p }) {
   const kind = NETTLE_KINDS.includes(p.species) ? p.species : 'dioicaFuchs';
   const size = Math.max(0.05, Math.min(1, (p.nettleSizePct ?? 96) / 100));
-  const mode = ['scan', 'ink', 'near'].includes(p.nettleJoin) ? p.nettleJoin : 'ink';
+  const mode = ['scan', 'ink', 'near'].includes(p.nettleJoin) ? p.nettleJoin : 'near';
   const frame = NETTLES[kind];
   // Tegningen kan dreies som den er: rammen rundt den dreide tegningen skal fortsatt få plass på arket
   const turn = (((Number(p.nettleTurnDeg) || 0) * Math.PI) / 180), cos = Math.cos(turn), sin = Math.sin(turn);
   const wide = Math.abs(frame.w * cos) + Math.abs(frame.h * sin), high = Math.abs(frame.w * sin) + Math.abs(frame.h * cos);
   const k = Math.min(b.w / wide, b.h / high) * size; // mm per bildepunkt
-  const d = nettle(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.nettleJoinMm ?? 1) / k });
+  const d = nettle(kind, { detail: Number(p.detail) || 3, join: mode, maxPx: (p.nettleJoinMm ?? 0.6) / k });
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const place = (line) => line.map(([x, y]) => {
     const u = (x - d.w / 2) * k, v = (y - d.h / 2) * k;
     return [cx + u * cos - v * sin, cy + u * sin + v * cos];
   });
   return [
-    { layerIndex: 0, name: 'Streker fra tegningen', color: GREEN, polylines: d.lines.map(place) },
-    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: d.joins.map(place) },
+    { layerIndex: 0, name: 'Streker fra tegningen', color: GREEN, polylines: (mode === 'near' ? [...d.lines, ...d.joins] : d.lines).map(place) },
+    { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: mode === 'near' ? [] : d.joins.map(place) },
   ].filter((l) => l.polylines.length);
 }

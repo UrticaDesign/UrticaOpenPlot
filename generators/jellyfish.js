@@ -6,7 +6,7 @@
 
 import { JELLY_KINDS, jellyPlate } from '../core/jellyfish.js';
 import { withLatin } from '../core/latinNames.js';
-import { tracedParams, tracedStrokes } from '../core/tracedPlate.js';
+import { tracedParams, tracedStrokes, joinedTraces, tracedGapMm } from '../core/tracedPlate.js';
 
 // Navnet som er gyldig i dag (GBIF, slått opp 27. og 28. des. 2026). Navnet i den gamle boka står bare i kildene.
 const LABELS = {
@@ -40,6 +40,7 @@ export const meta = {
     { name: 'Kronemanet', params: { species: 'periphylla' } },
     { name: 'Sjøstikkelsbær', params: { species: 'pleurobrachia' } },
   ],
+  closeGaps: tracedGapMm,
   params: [
     { key: 'species', label: 'Manet', type: 'select', options: JELLY_KINDS, labels: withLatin('jellyfish', LABELS), default: 'aurelia', help: 'Hver manet er sporet strek for strek fra en gammel pennetegning i «Nordisches Plankton» (1903 og 1906). Ingenting er regnet ut eller pyntet på. Glassmanet heter også vannmann, og på dansk vandmand eller øregople. Lenke til hver original står under «Om algoritmen».' },
     ...tracedParams(),
@@ -79,7 +80,8 @@ export function generate({ boundsMm: b, params: raw }) {
     }
     return pl;
   };
-  const drawn = tracedStrokes(d, p, k);
+  const traced = tracedStrokes(d, p, k);
+  const drawn = { ...traced, ...joinedTraces(p, traced.lines, traced.joins) };
   return [
     { layerIndex: 0, name: 'Streker fra tegningen', color: COLOR[kind], polylines: drawn.lines.map(place) },
     { layerIndex: 1, name: 'Forbindelser over hull', color: '#c0392b', polylines: drawn.joins.map(place) },

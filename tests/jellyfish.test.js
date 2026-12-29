@@ -45,13 +45,14 @@ test('alle strekene fra originalen er med: tegningene har også de svake streken
   for (const species of JELLY_KINDS) assert.ok(jellyPlate(species).lines.length >= least[species], species);
 });
 
-test('detaljer mot høyre gir mindre blekk, og sammenheng mot høyre gir forbindelser i sitt eget lag', () => {
+test('detaljer mot høyre gir mindre blekk, og forbindelsene over hull får samme penn når sammenhengen er over 20', () => {
   for (const species of JELLY_KINDS) {
     const all = ink(draw({ species, traceDetail: 0 })), some = ink(draw({ species, traceDetail: 60 })), few = ink(draw({ species, traceDetail: 100 }));
     assert.ok(all > some && some > few && few > 0, `${species}: ${all} ${some} ${few}`);
     assert.equal(draw({ species, traceJoin: 0 }).length, 1, species);
     const joined = draw({ species, traceJoin: 60 });
-    assert.equal(joined[1]?.name, 'Forbindelser over hull', species);
+    assert.equal(joined.length, 1, species);
+    assert.ok(joined[0].polylines.length > draw({ species, traceJoin: 0 })[0].polylines.length, species);
   }
 });
 
