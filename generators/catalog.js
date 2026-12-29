@@ -314,7 +314,7 @@ export const DESCRIPTIONS = {
   water: 'Ringer etter dråper, små bølger og lys som speiles i vannet. Kan også tegnes etter et foto.',
   beetleTracks: 'Gangene som barkbiller og larvene deres gnager under barken, tegnet eller lest fra et foto.',
   lichen: 'Kartlav, ringlav og bladlav som vokser over en stein, tegnet eller lest fra et foto.',
-  shells: 'Skjell og sneglehus med ribber og striper. Kan også tegnes etter et foto.',
+  shells: '23 skjell og snegler, sporet strek for strek fra kobberstikk fra 1777. Kan også tegnes etter et foto.',
   suminagashi: 'Japansk marmorering: ringer av blekk på vann, formet av pust og drag. Ringene kan også tegne et foto.',
   marbling: 'Farge på vann dras med kam og pinne til bølger, vifter og snirkler. Regnes ut, eller leses fra et foto.',
   pastePaper: 'Kammer, fingre og stempler trukket gjennom vått, farget klister, slik gammelt bokbinderpapir ble laget.',

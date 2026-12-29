@@ -19,9 +19,11 @@ scallop=(301,(8,28,215,212)),queen=(303,(30,250,205,414)),mussel=(309,(45,80,182
 razor=(273,(22,40,238,402)),limpet=(361,(80,42,170,140)),whelk=(329,(66,114,170,308)),periwinkle=(345,(160,60,220,118)),dogwhelk=(327,(148,70,202,152)),
 tower=(345,(86,122,130,246)),wentletrap=(345,(22,218,66,292)),pelican=(333,(60,245,180,325)),topshell=(343,(80,95,170,185)),snail=(351,(48,180,162,290)),
 gardensnail=(351,(66,302,148,378)),ormer=(359,(0,52,230,202)),pearlmussel=(269,(12,68,240,170)),redwhelk=(339,(58,84,220,368)),pondsnail=(355,(82,142,156,278)),
-ramshorn=(349,(92,176,160,258)),pricklycockle=(283,(0,72,205,256)),cockle=(283,(2.2,308,92,412)),gaper=(267,(22,90,224,214)),pen=(321,(15,45,225,370))).items()}
+ramshorn=(349,(92,176,160,258)),pricklycockle=(283,(0,72,205,256)),gaper=(267,(22,90,224,214)),pen=(321,(15,45,225,370))).items()}
+# Hjerteskjellet er kuttet av bokryggen i 1777-utgaven. Den hele figuren er fra utgaven fra 1812 (b29333647_0004, side 320, målt i full størrelse)
+B['cockle'] = ('w320', [13, 2763, 940, 3582])
 # Lyse ytterkanter (paper) og skyggen i bokryggen (skip)
-OPT = {'oyster': {'paper': 0.07}, 'pelican': {'paper': 0.08}, 'wentletrap': {'paper': 0.08}, 'cockle': {'skip': [[0, 0, 8, 933]]}}
+OPT = {'oyster': {'paper': 0.07}, 'pelican': {'paper': 0.08}, 'wentletrap': {'paper': 0.08}}
 
 
 def build(scans, out, key):

@@ -68,6 +68,13 @@ async function thumbs() {
       const id = ids.shift();
       await page.selectOption('#generator-select', id, { force: true });
       await settled(page);
+      if (THUMB_PARAMS[id]) {
+        await page.evaluate((more) => {
+          Object.assign(penplotter.state.paramsByGenerator[penplotter.state.generatorId], more);
+          penplotter.pickVariant(penplotter.variants()[0]);
+        }, THUMB_PARAMS[id]);
+        await settled(page);
+      }
       const [d] = await Promise.all([page.waitForEvent('download'), page.click('#btn-svg')]);
       const svg = fs.readFileSync(await d.path(), 'utf8').replace(/viewBox="[^"]*"/, 'viewBox="18 18 174 261"');
       await view.setContent(`<style>body{margin:0;background:#fff}svg{display:block;width:252px;height:324px}</style>${svg.slice(svg.indexOf('<svg'))}`);
@@ -82,6 +89,9 @@ async function thumbs() {
 // Varianter (nivå fire i velgeren): ett ark med små bilder per tegning, og rekkefølgen i core/variantThumbs.js
 const CELL = [112, 140];
 const VARIANT_FILE = path.join(root, 'core/variantThumbs.js');
+
+// I et lite bilde blir et stikk med alle strekene svart. Disse innstillingene gjelder bare de små bildene.
+const THUMB_PARAMS = { shells: { shellGapMm: 0.35 } };
 
 async function variantSheets() {
   const dir = path.join(root, 'assets/variants');
@@ -102,11 +112,11 @@ async function variantSheets() {
       const items = await page.evaluate(() => penplotter.variants().map((v) => v.id));
       const first = await page.evaluate(() => JSON.stringify(penplotter.state.paramsByGenerator[penplotter.state.generatorId]));
       for (let i = 0; i < items.length; i++) {
-        await page.evaluate(([n, start]) => {
+        await page.evaluate(([n, start, more]) => {
           // Hver variant tegnes fra standardinnstillingene, ikke fra det varianten før satte
-          Object.assign(penplotter.state.paramsByGenerator[penplotter.state.generatorId], JSON.parse(start));
+          Object.assign(penplotter.state.paramsByGenerator[penplotter.state.generatorId], JSON.parse(start), more);
           penplotter.pickVariant(penplotter.variants()[n]);
-        }, [i, first]);
+        }, [i, first, THUMB_PARAMS[id] ?? {}]);
         await settled(page);
         const svg = await page.evaluate(() => penplotter.buildSVG());
         await view.setContent(`<style>body{margin:0;background:#fff}svg{display:block;width:100vw;height:100vh}</style>${svg.slice(svg.indexOf('<svg'))}`);

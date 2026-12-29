@@ -26,6 +26,7 @@ export const OLD_DEFAULTS = {
   rockArt: { figure: 'farmers', count: 19 },
   seedHeads: { species: 'umbel' },
   ferns: { species: 'maleFern' },
+  shells: { species: 'scallop' },
   boids: { count: 140, trailSteps: 260 },
   guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
   rhythm: { repeatRows: 1, echo: 1 },

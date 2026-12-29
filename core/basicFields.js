@@ -63,7 +63,7 @@ export const BASIC_FIELDS = {
   seismograph: F('source quake style component plane rows turns innerPct amplitudeMm fromPct toPct'),
   beetleTracks: F('source species detail count reachPct trackVariation fantasy fiction photoPct sensitivity trackFill'),
   lichen: F('source kind detail patchMm coverPct lichenVariation fantasy fiction photoPct sensitivity lichenFill'),
-  shells: F('source species detail count arrange shellVariation fantasy fantasyForm shade fiction photoPct sensitivity shellFill'),
+  shells: F('source species tracePreset traceJoin traceDetail traceDark shellGapMm detail count arrange fantasy fantasyForm shade fiction photoPct sensitivity shellFill'),
   cones: F('source species detail count openPct tiltDeg naturalPct fantasy fiction photoPct sensitivity'),
   suminagashi: F('source places rings ringMm unrestPct drag sumiVariation fantasy'),
   marbling: F('source pattern strokes dropMm combMm deepPct colors marbleVariation readAs detail sensitivity'),
