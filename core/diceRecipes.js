@@ -859,6 +859,9 @@ export const DICE_RECIPES = {
     { species: of('sambucusFuchs', 'callunaFuchs', 'fragariaFuchs'), detail: '3' },
     { species: of('taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs'), detail: '3' },
     { species: of('papaverFuchs', 'cyanusFuchs'), detail: '3' },
+    { species: of('anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD'), detail: '3' },
+    { species: of('rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD'), detail: '3' },
+    { species: of('geraniumSylvaticumFD', 'veronicaChamaedrysFD', 'epilobiumFD', 'rosaCaninaFD'), detail: '3' },
   ] },
   nettles: { sets: [
     { species: 'dioicaFuchs', detail: '3' },
