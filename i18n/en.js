@@ -6729,7 +6729,7 @@ export const EN = [
 "Axe",
 "Elk",
 "Reindeer",
-"Deer",
+"Red deer",
 "Bear",
 "Whale",
 "Halibut",

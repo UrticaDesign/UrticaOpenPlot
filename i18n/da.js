@@ -6729,7 +6729,7 @@ export const DA = [
 "Økse",
 "Elg",
 "Rensdyr",
-"Hjort",
+"Krondyr",
 "Bjørn",
 "Hval",
 "Helleflynder",

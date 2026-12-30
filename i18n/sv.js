@@ -6729,7 +6729,7 @@ export const SV = [
 "Yxa",
 "Älg",
 "Ren",
-"Hjort",
+"Kronhjort",
 "Björn",
 "Val",
 "Hälleflundra",

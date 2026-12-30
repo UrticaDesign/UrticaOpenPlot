@@ -6729,7 +6729,7 @@ export const DE = [
 "Axt",
 "Elch",
 "Rentier",
-"Hirsch",
+"Rothirsch",
 "Bär",
 "Wal",
 "Heilbutt",
