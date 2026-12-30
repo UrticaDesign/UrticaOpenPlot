@@ -83,7 +83,11 @@ def rims(k, lines, Z):
     if not box:
         return [] if box is None else lines
     x0, y0, x1, y1 = np.array(box) * Z
-    return [q for q in lines if (q >= (x0, y0)).all() and (q <= (x1, y1)).all()]
+    out = []
+    for q in lines:
+        lab, n = ndi.label(((q >= (x0, y0)) & (q <= (x1, y1))).all(1))
+        out += [q[lab == i] for i in range(1, n + 1) if (lab == i).sum() > 1]
+    return out
 
 
 def part(m, d, Z, w, clean):
@@ -111,8 +115,8 @@ def part(m, d, Z, w, clean):
 def build(k, scans, Z=3):
     t0 = time.time()
     im, e, fine = cutout(k, scans)
-    w = pen_width(*im.size)
-    M, d = mask(im, Z, deep=0, line=3.5)
+    w = P[k].get('pen') or pen_width(*im.size)
+    M, d = mask(im, Z, **{'deep': 0, 'line': 3.5, **P[k].get('ink', {})})
     big = lambda a: np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize(M.shape[::-1], Image.BICUBIC)) > 127
     pm, hairs = big(e), whiskers(M, k, big(fine), Z)
     # Omgivelsenes streker som bare streifer kanten, hører ikke til dyret
@@ -126,6 +130,10 @@ def build(k, scans, Z=3):
     bad[0] = False
     bm &= ~bad[lab]
     bm |= hairs
+    if P[k].get('keep'):
+        free = np.zeros(M.shape, np.uint8)
+        cv2.fillPoly(free, [np.array(P[k]['keep']) * Z], 1)
+        bm |= M & (free > 0)
     D = dict(w=im.width * Z, h=im.height * Z, penPx=round(w * Z, 2), outline=rims(k, edges(pm, bm, M & ~bm, Z), Z), animal=part(bm, d, Z, w, (9, 25)), ground=part(M & ~bm, d, Z, w, (9, 70)))
     pickle.dump((im.size, Z, D), open(f'{scans}/{k}.pk3', 'wb'))
     fl = lambda x: [np.asarray(q) / Z for q in x['lines'] + [q for r in x['dark'] for q in r]]

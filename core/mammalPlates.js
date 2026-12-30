@@ -6,7 +6,7 @@
 import { region } from './birdPlates.js';
 import { tracedData } from './tracedData.js';
 
-export const MAMMAL_KINDS = ['fox', 'badger', 'hedgehog', 'squirrel', 'hare', 'mhare', 'seal'];
+export const MAMMAL_KINDS = ['fox', 'badger', 'otter', 'hedgehog', 'squirrel', 'hare', 'mhare', 'seal', 'elk', 'reddeer', 'reindeer', 'roedeer'];
 
 const ready = new Map();
 /** Dyret og omgivelsene det er tegnet i: { w, h, penPx, outline, animal, ground }. */

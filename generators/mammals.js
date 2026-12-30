@@ -1,5 +1,6 @@
 // generators/mammals.js
-// «Pattedyr»: hele dyr sporet strek for strek fra tresnittene i Thomas Bells «A History of British Quadrupeds» (1874).
+// «Pattedyr»: hele dyr sporet strek for strek fra tresnittene i Thomas Bells «A History of British Quadrupeds» (1874)
+// og Brehms «Thierleben» (rein 1877, elg 1891).
 // Ingenting regnes ut og ingenting er tegnet om: hver strek ligger der den er i originalen. Dyret og omgivelsene er skilt
 // fra hverandre, og fra start tegnes dyret alene på ren bunn. Dataene lages av tools/mammals/ og ligger i core/mammals/.
 // Et lite bilde av originalen (assets/plates/) kan vises bak tegningen med «🖼 Vis bildet».
@@ -14,11 +15,16 @@ export const mammalImage = (species) => `assets/plates/mammal-${species}.jpg`;
 const LABELS = {
   fox: 'Rødrev',
   badger: 'Grevling',
+  otter: 'Oter',
   hedgehog: 'Piggsvin',
   squirrel: 'Ekorn',
   hare: 'Sørhare',
   mhare: 'Fjellhare',
   seal: 'Steinkobbe',
+  elk: 'Elg',
+  reddeer: 'Hjort',
+  reindeer: 'Rein',
+  roedeer: 'Rådyr',
 };
 
 export const meta = {
@@ -35,8 +41,9 @@ export const meta = {
   starts: [
     { name: 'Rødrev', params: { species: 'fox' } },
     { name: 'Rødrev med omgivelser', params: { species: 'fox', mammalGround: true } },
-    { name: 'Piggsvin', params: { species: 'hedgehog' } },
-    { name: 'Ekorn', params: { species: 'squirrel' } },
+    { name: 'Elg', params: { species: 'elk' } },
+    { name: 'Hjort', params: { species: 'reddeer' } },
+    { name: 'Rein', params: { species: 'reindeer' } },
     { name: 'Fjellhare', params: { species: 'mhare' } },
     { name: 'Steinkobbe', params: { species: 'seal' } },
   ],
