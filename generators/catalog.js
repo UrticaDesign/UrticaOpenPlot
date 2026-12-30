@@ -337,7 +337,7 @@ export const DESCRIPTIONS = {
   jellyfish: 'Vannmenn og andre maneter (gopler), sporet strek for strek fra gamle pennetegninger.',
   seaLife: 'Sjøstjerner, krabber, sjøkreps, reke og alger fra nordiske farvann, sporet strek for strek fra gamle tegninger.',
   seaUrchins: 'Sjøpiggsvin (kråkeboller), sjøstjerner og slektninger av dem, nålevende og fossile. Regnes ut, eller leses fra et foto.',
-  mammals: 'Rev, grevling, piggsvin, ekorn, harer og sel, sporet strek for strek fra tresnitt fra 1874.',
+  mammals: 'Elg, hjort, rev, ekorn, harer og andre pattedyr, sporet strek for strek fra gamle tresnitt.',
   birds: 'Fugler sporet strek for strek fra tresnittene i Yarrells fuglebok, med eller uten omgivelsene.',
   oldPlates: 'Motiver sporet strek for strek fra gamle naturplansjer: Blochs fisker, fiskene fra Cornwall hos Ray og Eytons fugleskjelett.',
   rockArt: 'Skip, dyr, hjul og mennesker hugget eller malt på berg. Regnes ut, eller leses fra et foto.',

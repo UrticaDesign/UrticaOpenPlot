@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = '67d4c120b433';
+const VERSION = 'a52e3c0bd0d2';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-dfedb78a5d1b';
+const GUIDE = 'urtica-openplot-guide-4b1c3cf47412';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -924,10 +924,15 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/leafPlates/oak.js":"845a127b57c0",
   "core/leafPlates/rowan.js":"da88420ca0ea",
   "core/mammals/badger.js":"ac05248d9894",
+  "core/mammals/elk.js":"f8492064ece5",
   "core/mammals/fox.js":"2da80955eb25",
   "core/mammals/hare.js":"4ce6f2c934db",
   "core/mammals/hedgehog.js":"2446fdf63721",
   "core/mammals/mhare.js":"0815cee1dfbe",
+  "core/mammals/otter.js":"c8dbb3da8374",
+  "core/mammals/reddeer.js":"e1d991ad4254",
+  "core/mammals/reindeer.js":"818043afc6f0",
+  "core/mammals/roedeer.js":"967de896f570",
   "core/mammals/seal.js":"ac2e32b40ee3",
   "core/mammals/squirrel.js":"eb259fdf059b",
   "core/plantPlates/anemoneNemorosaFD.js":"e53f8eafadc5",
@@ -1164,7 +1169,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=dfedb78a5d1b', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=4b1c3cf47412', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

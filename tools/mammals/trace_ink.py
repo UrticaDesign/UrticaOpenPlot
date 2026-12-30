@@ -14,13 +14,14 @@ WAYS = 16
 BLOCK = np.ones((3, 3))
 
 
-def darkness(rgb, zoom):
-    """0 = papir, 1 = svart, målt mot papiret rundt. Forstørret `zoom` ganger."""
+def darkness(rgb, zoom, floor=0, gamma=1):
+    """0 = papir, 1 = svart, målt mot papiret rundt. Forstørret `zoom` ganger.
+    floor = hvor mørkt papiret får være målt mot arkets lyseste; hindrer at svart pels selv regnes som papir. gamma under 1 henter fram svake riss i svart."""
     a = np.asarray(rgb).astype(np.float32).mean(2)
     paper = ndi.percentile_filter(a[::4, ::4], 80, size=25)
-    paper = ndi.gaussian_filter(np.maximum(paper, np.percentile(a, 40)), 4)
+    paper = ndi.gaussian_filter(np.maximum(paper, max(np.percentile(a, 40), floor * np.percentile(a, 97))), 4)
     paper = np.asarray(Image.fromarray(paper).resize((a.shape[1], a.shape[0]), Image.BILINEAR))
-    d = np.clip(1 - a / paper, -0.3, 1)
+    d = np.clip(1 - (a / paper) ** gamma, -0.3, 1)
     return np.asarray(Image.fromarray(d).resize((a.shape[1] * zoom, a.shape[0] * zoom), Image.BICUBIC))
 
 
