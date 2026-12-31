@@ -3546,13 +3546,16 @@ function buildStartRow(gen) {
   head.textContent = 'Kom i gang';
   const row = document.createElement('div');
   row.className = 'brush-row';
-  for (const start of gen.meta.starts) {
+  // Har tegningen mange utgangspunkt (meta.startsShown), ligger resten i en lukket boks
+  const shown = gen.meta.startsShown ?? gen.meta.starts.length;
+  const moreRow = row.cloneNode();
+  gen.meta.starts.forEach((start, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = start.name;
     b.addEventListener('click', () => pickStart(gen, start));
-    row.append(b);
-  }
+    (i < shown ? row : moreRow).append(b);
+  });
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'back-btn template-back';
@@ -3562,7 +3565,7 @@ function buildStartRow(gen) {
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent = 'Velg et utgangspunkt, og endre det du vil i feltene under. «Alle innstillinger» har de samme feltene og alle de andre.';
-  box.append(head, row, back, explainBox(hint));
+  box.append(head, row, ...(moreRow.childElementCount ? [explainBox(moreRow, 'Flere ferdige oppsett')] : []), back, explainBox(hint));
   return box;
 }
 

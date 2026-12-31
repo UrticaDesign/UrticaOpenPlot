@@ -299,7 +299,7 @@ export const DESCRIPTIONS = {
   tessellation: 'Penrose-fliser og islamske stjernemønstre.',
   celticKnot: 'Flettverk og knuter der båndene går over og under hverandre.',
   opArt: 'Linjer som bukter seg og gir optiske bevegelser.',
-  moire: 'To eller flere linjemønstre oppå hverandre, så nye mønstre ser ut til å oppstå.',
+  moire: 'To til fire mønstre oppå hverandre, like eller ulike, så nye mønstre ser ut til å oppstå.',
   spaceFilling: 'Én lang linje som fyller hele flaten uten å krysse seg selv, for eksempel Hilbert og Peano.',
   voronoi: 'Arket deles i celler, omtrent som såpebobler eller mønsteret på en giraff.',
   circlePacking: 'Sirkler som fyller flaten uten å overlappe, med fyll i hver sirkel.',

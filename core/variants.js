@@ -3,7 +3,7 @@
 // VARIANTS sier hvilken innstilling som er valget. Navnene hentes fra innstillingen selv, så de alltid er like i velger og panel.
 //   'species'                         én innstilling
 //   [{ key, with: { … } }, …]         flere lister under hverandre; «with» settes samtidig
-//   'starts'                          utgangspunktene i «Kom i gang» (meta.starts)
+//   'starts'                          utgangspunktene i «Kom i gang» (meta.starts), alene eller som en av listene
 //   null                              ingen naturlige varianter: tegningen velges rett fra gruppen
 // Slik legges en ny art til, med bilde i velgeren:
 //   1. valget og navnet i innstillingen i generators/<id>.js (norsk og latinsk navn, se core/latinNames.js)
@@ -22,7 +22,7 @@ export const VARIANTS = {
   hootNanny: 'starts', meccanograph: 'starts', cycloidotrope: 'starts', ellipsograph: 'starts', eidophone: 'starts', heleShaw: 'starts',
   guilloche: 'baseShape', roseEngine: 'cam', geometricChuck: 'machine', pantograph: 'motif', curveTracer: 'starts', harmonicSynth: 'wave', tideMachine: 'tide',
   chladni: null, faraday: 'pattern', sandTable: 'form', ferrofluid: 'magnets',
-  opArt: 'style', moire: 'patternType', wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
+  opArt: 'style', moire: [{ key: 'patternType' }, 'starts'], wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
   // Mønstre
   schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', wallpaper: 'group', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
   voronoi: 'mode', circlePacking: 'innerStyle', starNet: 'spread', cellularAutomaton: null,
@@ -135,9 +135,10 @@ export function variantLists(meta) {
   if (cache.has(meta.id)) return cache.get(meta.id);
   const spec = VARIANTS[meta.id];
   let lists = [];
-  if (spec === 'starts') lists = [{ label: 'Kom i gang', items: meta.starts.map((start) => ({ id: `start:${start.name}`, name: start.name, start })) }];
-  else if (spec)
-    lists = (Array.isArray(spec) ? spec : [{ key: spec }]).map(({ key, with: also = {} }) => {
+  if (spec)
+    lists = (Array.isArray(spec) ? spec : [spec === 'starts' ? spec : { key: spec }]).map((part) => {
+      if (part === 'starts') return { label: 'Kom i gang', items: meta.starts.map((start) => ({ id: `start:${start.name}`, name: start.name, start })) };
+      const { key, with: also = {} } = part;
       const def = meta.params.find((d) => d.key === key);
       return { label: def.label, items: def.options.map((value) => ({ id: `${key}:${value}`, name: String(def.labels?.[value] ?? value), key, value, with: also })) };
     });
