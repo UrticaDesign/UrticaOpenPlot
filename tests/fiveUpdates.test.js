@@ -209,7 +209,7 @@ test('tapet og navnesashiko fortsetter på den andre siden av en flis', () => {
   for (const [id, params] of [...Object.keys(WALLPAPER).map((group) => ['wallpaper', { group, motif: 'fan', motifPct: 170, clip: false }]), ['nameSashiko', { showWord: false, word: 'Urtica' }]]) {
     const generator = getGenerator(id);
     assert.ok(generator.meta.tiles({ ...defaultParams(generator), ...params }), id);
-    const g = { tileMode: 'auto', tileAcross: 1, tileShape: 'square', enableLineJoining: false, enableDeduplication: false, simplifyToleranceMm: 0 };
+    const g = { tileMode: 'auto', tileAcross: 1, tileShape: 'square', tileFill: false, enableLineJoining: false, enableDeduplication: false, simplifyToleranceMm: 0 };
     const res = draw(id, params, g);
     const { area } = tilePlan(res.paper.boundsMm, g, true);
     const ends = lines(res).flatMap((pl) => [pl[0], pl.at(-1)]);

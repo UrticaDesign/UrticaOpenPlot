@@ -10597,4 +10597,5 @@ export const DA = [
 "Flisen kunne ikke laves. Prøv igen.",
 "flise",
 "Ens",
+"Luft mellem stregerne (mm, alle stregerne ← → færre)",
 ];

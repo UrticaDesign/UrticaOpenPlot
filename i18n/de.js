@@ -10597,4 +10597,5 @@ export const DE = [
 "Die Kachel konnte nicht erstellt werden. Versuch es noch einmal.",
 "kachel",
 "Gleich",
+"Abstand zwischen den Strichen (mm, alle Striche ← → weniger)",
 ];

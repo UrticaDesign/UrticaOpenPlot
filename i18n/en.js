@@ -10597,4 +10597,5 @@ export const EN = [
 "The tile could not be made. Try again.",
 "tile",
 "The same",
+"Space between the strokes (mm, all strokes ← → fewer)",
 ];

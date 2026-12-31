@@ -10597,4 +10597,5 @@ export const SV = [
 "Plattan kunde inte skapas. Försök igen.",
 "platta",
 "Likadant",
+"Luft mellan strecken (mm, alla strecken ← → färre)",
 ];

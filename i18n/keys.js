@@ -10598,4 +10598,5 @@ export const KEYS = [
 "Flisen kunne ikke lages. Prøv igjen.",
 "flis",
 "Likt",
+"Luft mellom strekene (mm, alle strekene ← → færre)",
 ];
