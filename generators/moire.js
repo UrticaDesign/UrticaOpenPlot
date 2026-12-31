@@ -123,6 +123,10 @@ export const meta = {
     { key: 'arcStepMm', label: 'Punktavstand (mm)', type: 'range', min: 0.3, max: 3, step: 0.1, default: 1 },
   ],
   seedless: true,
+  // Hele sirkler ser like ut når de dreies, så der flyttes lagene i stedet
+  series: (p) => (['circles', 'fresnel'].includes(p.patternType) && ['circles', 'fresnel', 'same'].includes(p.l2PatternType ?? 'same')
+    ? ['offsetXMm', [2, 4, 6, 8, 10, 12, 15, 18, 22, 26, 32, 40]]
+    : ['angleOffsetDeg', [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 45]]),
 };
 
 const isSpiral = (o) => o.patternType === 'spiral' || o.patternType === 'log-spiral';

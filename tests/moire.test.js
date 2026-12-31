@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { getGenerator, defaultParams } from '../generators/index.js';
 import { PATTERNS, patternLines } from '../core/moirePatterns.js';
 import { applyStart } from '../core/starts.js';
+import { seriesStep } from '../core/series.js';
 
 const g = getGenerator('moire');
 const b = { x: 10, y: 10, w: 190, h: 277 };
@@ -87,4 +88,12 @@ test('de ferdige oppsettene har gyldige verdier og gir hver sin tegning', () => 
     return hash(g.generate({ boundsMm: b, params: applyStart(g.meta, defaultParams(g), s) }));
   });
   assert.equal(new Set(made).size, made.length);
+});
+
+test('en serie på arket gir ulike kopier, også med sirkler som ikke endres når de dreies', () => {
+  for (const patternType of ['lines', 'circles', 'fresnel']) {
+    const params = { ...defaultParams(g), patternType };
+    const seen = new Set([0, 1, 2, 3].map((k) => JSON.stringify(g.generate({ boundsMm: b, params: seriesStep({ series: 'variation' }, [{ generator: g, params }], k, 6).entries[0].params }))));
+    assert.equal(seen.size, 4, patternType);
+  }
 });
