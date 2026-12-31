@@ -30,6 +30,7 @@ import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
 import { renderPaintKey, paintKeySheet, translateMix } from './core/paintKeyBox.js';
 import { HARMONY_IDS, HARMONY_LABELS, COLOR_PALETTES, harmonyColors, analyzeColors, rgbToHsl, hexToRgb } from './core/colorHelp.js';
+import { oneTileGlobals, oldTiles, tileMethod } from './core/tiles.js';
 import { oldStrokes, penAllowsReverse, PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
 import { normalizeSignature } from './core/signature.js';
 import { randomSeed } from './core/prng.js';
@@ -189,7 +190,7 @@ function loadState() {
         delete base.paramsByGenerator.leafVeins;
       }
       const old = saved.globals && !('drawTimes' in saved.globals);
-      base.globals = { ...base.globals, ...splitScaleMode(oldStrokes({ ...(saved.globals || {}) })) };
+      base.globals = { ...base.globals, ...splitScaleMode(oldTiles(oldStrokes({ ...(saved.globals || {}) }), saved.generatorId)) };
       // Lagret før lange linjer ble standard: det som sto urørt, får den nye standarden
       if (old && base.globals.penLiftMode === 'ends') base.globals.penLiftMode = 'even';
       if (old && base.globals.drawTimes === '1') base.globals.drawTimes = 'auto';
@@ -2762,6 +2763,7 @@ function buildGlobalPanel() {
       det.append(all);
       det.append(series);
     }
+    if (section.title === 'Sømløst mønster') det.insertBefore(buildTileRow(), rs);
     if (section === MAKER_SECTION) buildMakerControls(det);
     if (section.title === 'Plotter-optimalisering') {
       const ns = document.createElement('p');
@@ -2786,6 +2788,7 @@ const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penner og lag', 'Harmoniske proporsjoner'] },
   { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering', 'Avansert skyggelegging'] },
   { id: 'hand', title: 'Håndtegnet uttrykk', sections: ['Velg hånd', 'Hånden: strekens liv', 'Hånden: hjørner og ender', 'Hånden: luft og gjentakelser', 'Hånden: krøller og påfunn'] },
+  { id: 'seamless', title: 'Sømløse mønstre', sections: ['Sømløst mønster'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Kontroll før nedlasting', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
@@ -3091,6 +3094,7 @@ function onGlobalChange(key, value) {
   favControls.get(key)?._set?.(value);
   zoomControls.get(key)?._set?.(value);
   if (key === 'handStyle') useHand(handPreset(value));
+  if (key === 'tileMode') tidyForMotif();
   if (key === 'fileNamePreset' && value !== 'custom' && FILENAME_PRESETS[value]) setGlobal('fileNameTemplate', FILENAME_PRESETS[value]);
   if (key === 'fileNameTemplate' || key === 'fileNamePreset' || key === 'fileTitle' || key === 'designVersions') updateFilenamePreview();
   if (key === 'layerCount') refreshGenRelevance();
@@ -4904,6 +4908,7 @@ function switchGenerator(newId) {
   for (const [k, v] of Object.entries(mapTextFor(currentGenerator().meta, state.globals))) setGlobal(k, v);
   syncActiveLayer();
   buildGeneratorPanel();
+  tidyForMotif();
   renderStack();
   updateImagePanelVisibility();
   restPaper();
@@ -5388,6 +5393,7 @@ function updateStats() {
   }
   const sn = $('shade-note');
   if (sn) sn.hidden = !result?.noShade;
+  updateTileInfo();
   updateOneLineInfo();
   sentenceStatus($('travel-status'), [`Pennen flytter seg ${numText((t.travelMm / 1000).toFixed(1))} m i luften og løftes ${t.penLifts} ganger.`]);
   updatePenUsage();
@@ -5398,6 +5404,115 @@ function updateStats() {
     pn.textContent = notes.join(' ');
     pn.hidden = !notes.length;
   }
+}
+
+// ---------------------------------------------------------------- sømløse mønstre
+const TILE_TEXTS = {
+  wrap: 'Mønsteret fortsetter rett over kanten, så skjøten ikke finnes.',
+  motif: 'Tegningen gjentas som motiv.',
+  mirror: 'Tegningen er speilet i kantene, så linjene møtes.',
+  off: 'Dette verktøyet kan ikke gjøres sømløst, fordi tegningen hører til hele arket.',
+};
+/** Som små motiver blir noen tegninger utydelige med alt som er i originalen (meta.motifParams). Det tas bort, men ikke det brukeren har valgt selv. */
+function tidyForMotif() {
+  const generator = currentGenerator(), params = currentParams();
+  if (!generator.meta.motifParams || tileMethod([{ generator, params }], state.globals) !== 'motif') return;
+  const mine = keySet(state.userSet, state.generatorId);
+  const change = Object.entries(generator.meta.motifParams).filter(([k, v]) => params[k] !== v && !mine.has(k));
+  if (!change.length) return;
+  for (const [k, v] of change) {
+    params[k] = v;
+    genControls.get(k)?._set?.(v);
+  }
+  flashStage('Omgivelsene i bildet er tatt bort, så motivet blir tydelig. De kan slås på igjen.');
+}
+
+/** Under innstillingene: hvordan mønsteret ble sømløst, og flisen som filer. */
+function buildTileRow() {
+  const box = document.createElement('div');
+  box.id = 'tile-row';
+  const status = document.createElement('p');
+  status.id = 'tile-status';
+  status.className = 'muted node-status';
+  status.setAttribute('aria-live', 'polite');
+  box.append(status);
+  for (const [id, fmt, text, title] of [
+    ['btn-tile-svg', 'svg', '⬇ Last ned flisen som SVG', 'Én flis i riktig størrelse, uten marg. Til plotter, Inkscape og Affinity'],
+    ['btn-tile-png', 'png', '⬇ Last ned flisen som PNG', 'Én flis som bilde, klar til å gjentas på stoff, papir og skjerm'],
+  ]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = id;
+    btn.className = 'export-other';
+    btn.textContent = text;
+    btn.title = title;
+    btn.addEventListener('click', () => downloadTile(fmt));
+    box.append(btn);
+  }
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = 'Flisen har ingen marg, ramme eller signatur. Det som er visket ut eller flyttet for hånd på arket, er ikke med i den.';
+  box.append(explainBox(note));
+  return box;
+}
+
+function updateTileInfo() {
+  const status = document.getElementById('tile-status');
+  if (!status) return;
+  const tile = result?.tile;
+  const mm = (v) => numText(v.toFixed(1).replace('.0', ''));
+  sentenceStatus(status, tile ? [TILE_TEXTS[tile.method], ...(tile.w ? [`Flisen er ${mm(tile.w)} × ${mm(tile.h)} mm.`] : [])] : []);
+  document.getElementById('tile-row').hidden = !tile;
+  for (const id of ['btn-tile-svg', 'btn-tile-png']) document.getElementById(id).hidden = !tile?.w;
+  // Bare feltene som gjelder måten som er i bruk
+  const show = (keys, on) => keys.forEach((k) => globalControls.get(k)?.classList.toggle('not-this-tile', !!tile && !on));
+  show(['motifAcross', 'motifLayout', 'motifTurn', 'motifGapMm'], tile?.method === 'motif');
+  show(['motifAirMm'], tile?.method === 'motif' && (state.stack.length > 1 ? enabledStack().map((e) => getGenerator(e.generatorId)) : [currentGenerator()]).some((g) => g.meta.traced));
+  show(['tileAcross', 'tileShape'], tile?.method === 'mirror' || tile?.method === 'wrap');
+  show(['tileFill', 'tileEdges'], tile?.method !== 'off');
+}
+
+/** Én flis som fil. Den regnes ut for seg, med de samme innstillingene som arket. */
+async function downloadTile(fmt) {
+  if (!result?.tile?.w || !lastRequest) return;
+  const g = lastRequest.globals;
+  // Bildet får litt ekstra rundt, så halve pennestreken fra naboflisen også kommer med. Det skjæres bort igjen
+  const bleed = fmt === 'png' ? 3 : 0;
+  let made;
+  try {
+    setBusy(true, 0);
+    made = await client.run({ ...lastRequest, globals: oneTileGlobals(g, bleed) }, (v) => setBusy(true, v));
+  } catch (err) {
+    if (err?.cancelled) return;
+    console.error('[penplotter] Feil i flisen:', err);
+    return flashStage('Flisen kunne ikke lages. Prøv igjen.');
+  } finally {
+    setBusy(false);
+  }
+  colorLayers(made.layers);
+  const layers = exportLayers(made.layers).filter((l) => l.baseName !== 'Fokuspunkt');
+  const [w, h] = [made.tile.w, made.tile.h];
+  const name = filename(fmt).replace(/(\.[^.]+)$/, `_${tr('flis')}$1`);
+  if (fmt === 'svg') {
+    const svg = exportSVG({ layers, paper: made.paper, penWidthMm: g.penWidthMm, meta: exportMeta(), background: exportBackground(), nodeType: g.svgNodeType });
+    return saveFile(name, new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
+  }
+  const dpi = Math.max(72, Math.min(600, Number(g.pngDpi) || 300));
+  const px = Math.min(dpi / 25.4, 12000 / Math.max(w, h));
+  // Hele piksler, ellers blir det en tynn stripe i skjøten
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [Math.max(1, Math.round(w * px)), Math.max(1, Math.round(h * px))];
+  const ctx = canvas.getContext('2d');
+  if (!g.pngTransparent) {
+    ctx.fillStyle = paperHex();
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.scale(canvas.width / w, canvas.height / h);
+  ctx.translate(-bleed, -bleed);
+  const seen = g.monochromePreview ? layers.map((l) => ({ ...l, color: isDarkPaper() ? '#ffffff' : '#111111' })) : layers;
+  paintLayers(ctx, seen, px, Number(g.penWidthMm) || 0.4);
+  const blob = await canvasToPng(canvas, px * 25.4);
+  if (blob) return saveFile(name, blob, 'image/png');
 }
 
 /** «Én lang linje»: hva det ga, både ved knappen på tegningen og under innstillingen. */
@@ -8675,6 +8790,11 @@ function renderLayersCanvas(layers, paper, pxPerMm, background, penWidthMm) {
     ctx.fillRect(0, 0, c.width, c.height);
   }
   ctx.scale(pxPerMm, pxPerMm);
+  paintLayers(ctx, layers, pxPerMm, penWidthMm);
+  return c;
+}
+/** Tegner lagene i mm på en flate som allerede er skalert. */
+function paintLayers(ctx, layers, pxPerMm, penWidthMm) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const l of layers) {
@@ -8688,7 +8808,6 @@ function renderLayersCanvas(layers, paper, pxPerMm, background, penWidthMm) {
     }
     ctx.stroke();
   }
-  return c;
 }
 
 /** Lite forhåndsbilde (JPEG data-URL) av tegningen, til galleriet. */
@@ -9137,7 +9256,7 @@ function applyPreset(saved, opts = {}) {
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
   clearStageEdits(); // oppsettet har sine egne
   // Viskede partier i tegningen som var, hører ikke til oppsettet som hentes
-  state.globals = { ...state.globals, eraseMarks: [], handFrames: undefined, ...FIX_OFF, ...splitScaleMode(oldStrokes(safeColors(preset.globals, defaultGlobals()))), ...turnSettingsOf(preset.globals) };
+  state.globals = { ...state.globals, eraseMarks: [], handFrames: undefined, ...FIX_OFF, ...splitScaleMode(oldTiles(oldStrokes(safeColors(preset.globals, defaultGlobals())), preset.generatorId)), ...turnSettingsOf(preset.globals) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));

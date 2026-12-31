@@ -787,6 +787,27 @@ Vill du att skuggan ska se graverad eller handritad ut väljer du strecktyp unde
 
 [[Skjelving i strekene (%)]] gör skuggan ojämnare, oavsett strecktyp. Tät skugga tar lång tid att plotta. Öka [[Tetteste avstand i skyggen (mm)]] när det är bråttom.
 
+### Gör ett sömlöst mönster {#somlost}
+
+Ett sömlöst mönster kan upprepas åt alla håll utan att skarven syns, som på tyg, tapet och presentpapper. Det görs av en platta: en ruta som passar ihop med sig själv på alla sidor.
+
+1. Gör en teckning du tycker om.
+2. Öppna [[Sømløst mønster]] och välj [[Ja, på måten som passer verktøyet]] i [[Gjør mønsteret sømløst]].
+3. Se på arket hur mönstret ser ut när det upprepas.
+4. Tryck på [[⬇ Last ned flisen som SVG]] eller [[⬇ Last ned flisen som PNG]] för att få en platta för sig. Plattan kan upprepas i till exempel Affinity, Inkscape eller hos ett tygtryckeri.
+
+Programmet väljer mellan tre sätt och skriver under inställningarna vilket som används:
+
+- **Rakt över kanten:** mönstret fortsätter på motsatt sida, så att det inte finns någon skarv. Det gäller till exempel [[gen:voronoi]], [[gen:truchet]], [[gen:flowField]] och [[gen:cracks]].
+- **Motiv:** en enda figur, som en fågel, ett blad eller en rosett, upprepas. Välj antal i [[Motiver i bredden]], och hur de står i [[Motivene står]] och [[Annethvert motiv er]]. [[Luft mellom motivene (mm)]] flyttar dem närmare varandra eller längre isär.
+- **Spegling:** teckningen speglas i kanterna, så att linjerna möts. Det fungerar för alla mönster, men speglingen kan synas.
+
+Välj [[Ja, gjenta tegningen som motiv]] eller [[Ja, speil tegningen i kantene]] för att bestämma själv. [[Fyll hele tegneområdet]] låter mönstret gå ända ut till marginalen.
+
+Teckningar från gamla planscher har väldigt många streck. När de blir små tas en del av strecken bort, så att motivet inte blir en svart fläck. Justera det med [[Luft mellom strekene (mm, alle strekene ← → færre)]].
+
+Kartor, kalendern, affischen och några få andra verktyg hör till hela arket och kan inte göras sömlösa.
+
 ### Ta bort och ändra det du ser {#endrealt}
 
 Tryck på något i ritningen för att välja det. Raden under ritningen visar vad som är valt:
@@ -809,7 +830,7 @@ Enstaka fält kan inte väljas när ritningen upprepas på arket som kopior elle
 - **Lite i taget:** kopiorna i [[Flere kopier på arket]] kan bli gradvis mindre och vridas lite mer för varje gång. Välj [[Størrelse på den siste kopien (%)]] och [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] finns också [[Spiral inn mot midten]] och [[Inni hverandre]], där varje kopia ligger i en öppning i den förra.
 - **Provark med inställningar:** välj [[En innstilling som endres gradvis]] i [[Serie: hver kopi viser]]. Arket visar då samma design med olika värden, och värdet står under varje teckning. Välj också [[Enda en innstilling som endres]] för att se alla blandningar av två.
 - **Harmonisera teckningen:** [[Harmonisering]] i [[Harmoniske proporsjoner]] ger mjukare kurvor, jämnare tyngd och tydliga huvudlinjer. Slå på [[Vis den rå tegningen bak (bare på skjermen)]] för att jämföra. Med [[Rå tegning, uendret]] är allt som förut.
-- **Plattor:** [[Lag en flis]] i [[Flere kopier på arket]] gör mönstret till en platta som kan upprepas utan att skarven syns. Välj antal i [[Fliser i bredden]]: en för att använda plattan i ett annat program, fler för att se dem tillsammans.
+- **Plattor:** se [Gör ett sömlöst mönster](#somlost).
 - **Tjocka och tunna streck:** [[Tykkelsen langs streken]] i [[Streker: forstyrrelser, hjørner og noder]] kan ge tjocka huvudlinjer och tunna småstreck, eller ett streck som varierar som om det är ritat för hand. Ställ in [[Strektykkelse (mm, 0 = pennens egen)]] först.
 - **Utställning:** [[Utstilling og vegg]] under [[Papir & layout]] ger passepartout, optisk mitt och flera paneler på samma ark.
 

@@ -3,8 +3,9 @@
 // mønsteret (korall, celledeling, labyrint, flekker, ormer, fingeravtrykk) har satt seg, trekker
 // Marching Squares skarpe, lukkede konturer ut av B-feltet.
 
+import { tileContours } from '../core/tiles.js';
 import { isolines } from '../core/marchingSquares.js';
-import { chaikin, simplify, length } from '../core/polyline.js';
+import { chaikin, isClosed, simplify, length } from '../core/polyline.js';
 import { clipPolyline } from '../core/clipper.js';
 
 const PRESETS = {
@@ -21,6 +22,8 @@ const presets = Object.fromEntries(Object.entries(PRESETS).map(([k, [f, kk]]) =>
 export const meta = {
   id: 'reactionDiffusion',
   name: 'Reaksjon–diffusjon (Turing-mønstre)',
+  // Kan lages som en flis uten synlig skjøt (core/tiles.js)
+  tiles: () => true,
   category: 'Organisk vekst',
   presets,
   params: [
@@ -48,7 +51,7 @@ function dead(B) {
   return max < 0.05;
 }
 
-export function generate({ boundsMm: b, params: p, rng, noise, progress }) {
+export function generate({ boundsMm: b, params: p, rng, noise, progress, tile }) {
   const W = Math.round(p.gridWidth);
   const cell = b.w / W;
   const H = Math.max(10, Math.round(b.h / cell));
@@ -127,10 +130,10 @@ export function generate({ boundsMm: b, params: p, rng, noise, progress }) {
   const out = Array.from({ length: Math.min(levels, 4) }, () => []);
   for (let l = 0; l < levels; l++) {
     const t = levels === 1 ? (lo + hi) / 2 : lo + ((hi - lo) * l) / (levels - 1);
-    for (const pl of isolines(grid, t, { padValue: 0 }))
-      for (const q of clipPolyline(pl, b)) {
+    for (const pl of tile ? tileContours(grid, b, t) : isolines(grid, t, { padValue: 0 }))
+      for (const q of tile ? [pl] : clipPolyline(pl, b)) {
         const s = simplify(p.smoothingPasses > 0 && q.length > 3 ? chaikin(q, Math.round(p.smoothingPasses)) : q, cell * 0.1);
-        if (s.length >= 2 && length(s) >= p.minContourLengthMm) out[Math.min(l, 3)].push(s);
+        if (s.length >= 2 && (length(s) >= p.minContourLengthMm || (tile && !isClosed(s)))) out[Math.min(l, 3)].push(s);
       }
   }
   return out.map((pls, i) => ({ layerIndex: i, name: `Kontur ${i + 1}`, polylines: pls })).filter((x) => x.polylines.length);

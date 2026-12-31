@@ -5,6 +5,7 @@
 import { OLD_GLOBAL_FILL, withOldFill } from './oldFill.js';
 import { OLD_GAPS } from './closeGaps.js';
 import { oldStrokes } from './penTypes.js';
+import { oldTiles } from './tiles.js';
 
 const PREFIX = 'PPG1-';
 // Store tekstverdier (bilder, opplastede former, håndskrevne signaturer) tas ikke med i koden
@@ -43,7 +44,8 @@ const always = (id, p) => ({
 });
 
 // Lange linjer ble standard 28. desember 2026: nye koder sier alltid hvor mange ganger strekene tegnes (se oldStrokes)
-const alwaysGlobals = (g) => (g?.drawTimes ? { drawTimes: g.drawTimes } : {});
+// og sømløse mønstre sier alltid om de går helt ut til margen (se oldTiles)
+const alwaysGlobals = (g) => ({ ...(g?.drawTimes ? { drawTimes: g.drawTimes } : {}), ...(g?.tileMode && g.tileMode !== 'none' ? { tileFill: !!g.tileFill } : {}) });
 
 /** Koder uten dette merket er fra før «Håndtegnet» ble standardfyllet, og får fyllet de hadde. */
 const HAND_FILL = 1;
@@ -93,7 +95,7 @@ export function expandPreset(c, getDefaults, globalDefaults) {
     app: 'UrticaOpenPlot',
     generatorId: c.g,
     params: { ...getDefaults(c.g), ...oldDefaults(c.g, c.p), ...filled(c.g, c.p || {}) },
-    globals: { ...globalDefaults, ...(c.f ? {} : OLD_GLOBAL_FILL), ...oldStrokes({ ...(c.G || {}) }) },
+    globals: { ...globalDefaults, ...(c.f ? {} : OLD_GLOBAL_FILL), ...oldTiles(oldStrokes({ ...(c.G || {}) }), c.g) },
   };
   if (Array.isArray(c.s) && c.s.length > 1) {
     preset.stack = c.s.map((e) => ({ generatorId: e.g, params: { ...getDefaults(e.g), ...oldDefaults(e.g, e.p), ...filled(e.g, e.p || {}) }, enabled: !e.off, shapeArea: e.a || 'global', color: e.c, hand: e.h, haloMm: e.l || undefined }));

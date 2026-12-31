@@ -48,6 +48,7 @@ export const meta = {
   fileVariant: 'species',
   // En serie viser en ny fugl i hver kopi, siden ingenting er tilfeldig
   series: () => ['species', BIRD_KINDS],
+  motifParams: { birdGround: false }, // som gjentatt motiv er bare fuglen tydelig
   traced: { folder: 'birds', key: 'species' }, // strekene hentes når fuglen velges (core/tracedData.js)
   maxLayers: 5,
   plateBehind: true, // originalen kan vises bak tegningen med «🖼 Vis bildet» (sketch.js)

@@ -787,6 +787,27 @@ Vil du at skyggen skal se gravert eller håndtegnet ut, velger du strekmåten un
 
 [[Skjelving i strekene (%)]] gjør skyggen mer ujevn, uansett strekmåte. Tett skygge tar lang tid å plotte. Øk [[Tetteste avstand i skyggen (mm)]] når det haster.
 
+### Lag et sømløst mønster {#somlost}
+
+Et sømløst mønster kan gjentas i alle retninger uten at skjøten vises, som på stoff, tapet og gavepapir. Det lages av en flis: en rute som passer til seg selv på alle kanter.
+
+1. Lag en tegning du liker.
+2. Åpne [[Sømløst mønster]] og velg [[Ja, på måten som passer verktøyet]] i [[Gjør mønsteret sømløst]].
+3. Se på arket hvordan mønsteret ser ut når det gjentas.
+4. Trykk [[⬇ Last ned flisen som SVG]] eller [[⬇ Last ned flisen som PNG]] for å få én flis alene. Flisen kan gjentas i for eksempel Affinity, Inkscape eller hos et stofftrykkeri.
+
+Programmet velger mellom tre måter, og skriver under innstillingene hvilken som er brukt:
+
+- **Rett over kanten:** mønsteret fortsetter på motsatt side, så skjøten ikke finnes. Det gjelder for eksempel [[gen:voronoi]], [[gen:truchet]], [[gen:flowField]] og [[gen:cracks]].
+- **Motiv:** en enkelt figur, som en fugl, et blad eller en rosett, gjentas. Velg antall i [[Motiver i bredden]], og hvordan de står i [[Motivene står]] og [[Annethvert motiv er]]. [[Luft mellom motivene (mm)]] flytter dem tettere sammen eller lenger fra hverandre.
+- **Speiling:** tegningen speiles i kantene, så linjene møtes. Det virker for alle mønstre, men speilingen kan synes.
+
+Velg [[Ja, gjenta tegningen som motiv]] eller [[Ja, speil tegningen i kantene]] for å bestemme selv. [[Fyll hele tegneområdet]] lar mønsteret gå helt ut til margen.
+
+Tegninger fra gamle plansjer har svært mange streker. Når de blir små, tas noen av strekene bort, så motivet ikke blir en svart flekk. Juster det med [[Luft mellom strekene (mm, alle strekene ← → færre)]].
+
+Kart, kalender, plakat og noen få andre verktøy hører til hele arket og kan ikke gjøres sømløse.
+
 ### Ta bort og endre det du ser {#endrealt}
 
 Trykk på noe i tegningen for å velge det. Raden under tegningen viser hva som er valgt:
@@ -809,7 +830,7 @@ Enkeltfelt kan ikke velges når tegningen gjentas på arket som kopier eller fli
 - **Litt etter litt:** kopiene i [[Flere kopier på arket]] kan bli gradvis mindre og dreies litt mer for hver gang. Velg [[Størrelse på den siste kopien (%)]] og [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] finnes også [[Spiral inn mot midten]] og [[Inni hverandre]], der hver kopi ligger i en åpning i den forrige.
 - **Prøveark med innstillinger:** velg [[En innstilling som endres gradvis]] i [[Serie: hver kopi viser]]. Arket viser da det samme designet med ulike verdier, og verdien står under hver tegning. Velg også [[Enda en innstilling som endres]] for å se alle blandingene av to.
 - **Harmoniser tegningen:** [[Harmonisering]] i [[Harmoniske proporsjoner]] gir mykere kurver, jevnere tyngde og tydelige hovedlinjer. Slå på [[Vis den rå tegningen bak (bare på skjermen)]] for å sammenligne. Med [[Rå tegning, uendret]] er alt som før.
-- **Fliser:** [[Lag en flis]] i [[Flere kopier på arket]] gjør mønsteret om til en flis som kan gjentas uten at skjøten vises. Velg antall i [[Fliser i bredden]]: én for å bruke flisen i et annet program, flere for å se dem sammen.
+- **Fliser:** se [Lag et sømløst mønster](#somlost).
 - **Tykke og tynne streker:** [[Tykkelsen langs streken]] i [[Streker: forstyrrelser, hjørner og noder]] kan gi tykke hovedlinjer og tynne småstreker, eller en strek som varierer som om den er tegnet for hånd. Sett [[Strektykkelse (mm, 0 = pennens egen)]] først.
 - **Utstilling:** [[Utstilling og vegg]] under [[Papir & layout]] gir passepartout, optisk midte og flere paneler på samme ark.
 

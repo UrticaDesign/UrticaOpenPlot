@@ -787,6 +787,27 @@ Soll der Schatten graviert oder handgezeichnet aussehen, wähle die Strichart un
 
 [[Skjelving i strekene (%)]] macht den Schatten bei jeder Strichart ungleichmäßiger. Dichte Schatten brauchen beim Plotten viel Zeit. Erhöhe [[Tetteste avstand i skyggen (mm)]], wenn es schnell gehen soll.
 
+### Ein nahtloses Muster machen {#somlost}
+
+Ein nahtloses Muster lässt sich in alle Richtungen wiederholen, ohne dass man die Naht sieht, wie auf Stoff, Tapete und Geschenkpapier. Es entsteht aus einer Kachel: einem Feld, das an allen Seiten zu sich selbst passt.
+
+1. Mach eine Zeichnung, die dir gefällt.
+2. Öffne [[Sømløst mønster]] und wähle [[Ja, på måten som passer verktøyet]] in [[Gjør mønsteret sømløst]].
+3. Sieh dir auf dem Blatt an, wie das Muster in der Wiederholung aussieht.
+4. Drücke [[⬇ Last ned flisen som SVG]] oder [[⬇ Last ned flisen som PNG]], um eine einzelne Kachel zu bekommen. Sie lässt sich zum Beispiel in Affinity, in Inkscape oder bei einer Stoffdruckerei wiederholen.
+
+Das Programm wählt zwischen drei Wegen und schreibt unter die Einstellungen, welcher verwendet wird:
+
+- **Direkt über die Kante:** Das Muster läuft auf der gegenüberliegenden Seite weiter, es gibt also keine Naht. Das gilt zum Beispiel für [[gen:voronoi]], [[gen:truchet]], [[gen:flowField]] und [[gen:cracks]].
+- **Motiv:** Eine einzelne Figur, etwa ein Vogel, ein Blatt oder eine Rosette, wird wiederholt. Wähle die Anzahl in [[Motiver i bredden]] und die Anordnung in [[Motivene står]] und [[Annethvert motiv er]]. [[Luft mellom motivene (mm)]] rückt sie dichter zusammen oder weiter auseinander.
+- **Spiegelung:** Die Zeichnung wird an den Kanten gespiegelt, damit sich die Linien treffen. Das geht mit jedem Muster, aber die Spiegelung kann auffallen.
+
+Wähle [[Ja, gjenta tegningen som motiv]] oder [[Ja, speil tegningen i kantene]], um selbst zu entscheiden. Mit [[Fyll hele tegneområdet]] reicht das Muster bis zum Rand.
+
+Zeichnungen aus alten Tafeln haben sehr viele Striche. Werden sie klein, fallen einige Striche weg, damit das Motiv nicht zu einem schwarzen Fleck wird. Das lässt sich mit [[Luft mellom strekene (mm, alle strekene ← → færre)]] anpassen.
+
+Karten, der Kalender, das Plakat und einige wenige andere Werkzeuge gehören zum ganzen Blatt und lassen sich nicht nahtlos machen.
+
 ### Entfernen und ändern, was du siehst {#endrealt}
 
 Tippe etwas in der Zeichnung an, um es auszuwählen. Die Zeile unter der Zeichnung zeigt die Auswahl:
@@ -809,7 +830,7 @@ Einzelne Felder lassen sich nicht auswählen, wenn die Zeichnung auf dem Blatt a
 - **Nach und nach:** Die Kopien in [[Flere kopier på arket]] können allmählich kleiner werden und sich jedes Mal etwas mehr drehen. Wähle [[Størrelse på den siste kopien (%)]] und [[Den siste kopien er dreid (°)]]. Unter [[Oppstilling]] gibt es auch [[Spiral inn mot midten]] und [[Inni hverandre]], wobei jede Kopie in einer Öffnung der vorigen liegt.
 - **Probeblatt mit Einstellungen:** Wähle [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. Das Blatt zeigt dann dasselbe Design mit verschiedenen Werten, und der Wert steht unter jeder Zeichnung. Wähle auch [[Enda en innstilling som endres]], um alle Mischungen von zweien zu sehen.
 - **Zeichnung harmonisieren:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gibt weichere Kurven, gleichmäßigeres Gewicht und klare Hauptlinien. Zum Vergleichen [[Vis den rå tegningen bak (bare på skjermen)]] einschalten. Mit [[Rå tegning, uendret]] ist alles wie vorher.
-- **Kacheln:** [[Lag en flis]] in [[Flere kopier på arket]] macht aus dem Muster eine Kachel, die sich ohne sichtbare Naht wiederholen lässt. Die Anzahl steht in [[Fliser i bredden]]: eine, um die Kachel in einem anderen Programm zu verwenden, mehrere, um sie zusammen zu sehen.
+- **Kacheln:** siehe [Ein nahtloses Muster machen](#somlost).
 - **Dicke und dünne Striche:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] kann dicke Hauptlinien und dünne kleine Striche geben, oder einen Strich, der wie von Hand gezeichnet schwankt. Zuerst [[Strektykkelse (mm, 0 = pennens egen)]] einstellen.
 - **Ausstellung:** [[Utstilling og vegg]] unter [[Papir & layout]] bietet Passepartout, optische Mitte und mehrere Tafeln auf demselben Blatt.
 
