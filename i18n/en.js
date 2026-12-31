@@ -2795,7 +2795,7 @@ export const EN = [
 "Example: lyd-bolgeform-spektrum-rytme_A#-staende_seed#_#-#-#_#.svg",
 "Test sheet for new pens and paper.",
 "Test",
-"Full sheet (all tests)",
+"Full sheet (choose tests)",
 "Hatch density",
 "Circles and backlash",
 "Ink start (lines and dots)",

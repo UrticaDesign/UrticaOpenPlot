@@ -2796,7 +2796,7 @@ export const KEYS = [
 "Eksempel: lyd-bolgeform-spektrum-rytme_A#-staende_seed#_#-#-#_#.svg",
 "Testark for nye penner og papir.",
 "Test",
-"Helt ark (alle testene)",
+"Helt ark (velg tester)",
 "Skraveringstetthet",
 "Sirkler og slark",
 "Blekkstart (streker og prikker)",

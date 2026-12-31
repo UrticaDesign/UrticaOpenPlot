@@ -2795,7 +2795,7 @@ export const SV = [
 "Exempel: lyd-bolgeform-spektrum-rytme_A#-staende_seed#_#-#-#_#.svg",
 "Testark för nya pennor och papper.",
 "Test",
-"Helt ark (alla testerna)",
+"Helt ark (välj tester)",
 "Skrafferingstäthet",
 "Cirklar och glapp",
 "Bläckstart (streck och prickar)",

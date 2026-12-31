@@ -2795,7 +2795,7 @@ export const DA = [
 "Eksempel: lyd-bolgeform-spektrum-rytme_A#-staende_seed#_#-#-#_#.svg",
 "Testark til nye penne og papir.",
 "Test",
-"Helt ark (alle testene)",
+"Helt ark (vælg tests)",
 "Skraveringstæthed",
 "Cirkler og slør",
 "Blækstart (streger og prikker)",

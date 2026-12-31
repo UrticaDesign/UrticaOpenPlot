@@ -2795,7 +2795,7 @@ export const DE = [
 "Beispiel: lyd-bolgeform-spektrum-rytme_A#-staende_seed#_#-#-#_#.svg",
 "Testblatt für neue Stifte und Papiere.",
 "Test",
-"Ganzes Blatt (alle Tests)",
+"Ganzes Blatt (Tests wählen)",
 "Schraffurdichte",
 "Kreise und Spiel",
 "Tintenstart (Striche und Punkte)",
