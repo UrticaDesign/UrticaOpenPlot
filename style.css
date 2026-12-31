@@ -1279,7 +1279,7 @@ body.compact .stage-head button { min-height: 34px; padding: 4px 9px; font-size:
 body.stacked .stage-size { display: block; flex: none; }
 body.compact #canvas-holder { flex: 1 1 0; min-height: 0; height: auto; overflow: hidden; }
 body.compact .busy, body.compact .stage-notice { top: 48px; }
-.stage-notice.moved-note { z-index: 7; pointer-events: auto; }
+.stage-notice.moved-note { z-index: 7; pointer-events: auto; width: min(520px, calc(100% - 24px)); }
 
 /* Linjen under tegningen: zoom, lag og verktøy */
 body.compact .phone-bar { display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 8px; background: var(--panel); border-top: 1px solid var(--line); }
