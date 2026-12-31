@@ -221,6 +221,13 @@ export const DICE_RECIPES = {
     { patternType: 'wave-lines', lineSpacingMm: [2, 2.6], waveAmplitudeMm: [4, 7], waveFreq: [0.03, 0.05], angleOffsetDeg: [3, 6], offsetXMm: [2, 6], offsetYMm: 0 },
     { patternType: 'spiral', spiralArms: of(1, 3, 5), lineSpacingMm: [2, 2.6], offsetXMm: [6, 12], offsetYMm: [3, 9], angleOffsetDeg: 0 },
     { patternType: 'lines', lineSpacingMm: [1.8, 2.4], angleOffsetDeg: [3, 6], scaleStepRatio: [1.02, 1.05] },
+    { patternType: 'radial', radialSpokes: of(180, 200, 240), radialHoleMm: [12, 18], l2PatternType: 'circles', l2LineSpacingMm: [2.2, 2.8], offsetXMm: [4, 9], offsetYMm: [-8, -3], angleOffsetDeg: 0 },
+    { patternType: 'spiral', spiralArms: of(1, 3), lineSpacingMm: [2.2, 2.6], l2PatternType: 'lines', l2LineSpacingMm: [2.2, 2.6], angleOffsetDeg: [15, 40], offsetXMm: 0, offsetYMm: 0 },
+    { patternType: 'swirl', radialSpokes: of(72, 90, 100), twistDeg: [40, 58], radialHoleMm: [14, 20], l2Mirror: true, angleOffsetDeg: 0, offsetXMm: 0, offsetYMm: 0 },
+    { patternType: 'petals', petalCount: of(6, 8, 12), waveAmplitudeMm: [4, 7], lineSpacingMm: [2.4, 3], angleOffsetDeg: [6, 14], offsetXMm: 0, offsetYMm: 0 },
+    { patternType: 'eyes', lineSpacingMm: [2.4, 3], eyeCount: of(5, 7, 9), eyeSizeMm: [20, 32], eyeVariant: [1, 50], angleOffsetDeg: [3, 5], offsetXMm: 0, offsetYMm: 0 },
+    { patternType: 'bulge', lineSpacingMm: [2.4, 3], bulgePct: [80, 100], bulgeRadiusMm: [50, 75], angleOffsetDeg: 0, l2AngleDeg: of(60, 90), offsetXMm: 0, offsetYMm: 0 },
+    { patternType: of('hex', 'penrose'), lineSpacingMm: [5, 6], angleOffsetDeg: [5, 8], offsetXMm: 0, offsetYMm: 0 },
   ] },
   truchet: { base: { separateLayers: false }, sets: [
     { style: 'concentric-arcs', tileSizeMm: [12, 18], concentricCount: of(3, 4, 5) },
@@ -823,6 +830,7 @@ export const DICE_RECIPES = {
     { testType: 'full-sheet', steps: [7, 9], minSpacingMm: [0.25, 0.35], maxSpacingMm: [1.8, 2.2] },
     { testType: 'full-sheet', steps: [6, 8], penCount: of(2, 3), maxSpacingMm: [2, 2.4] },
     { testType: 'color-swatch', swatchPens: of(4, 6) },
+    { testType: 'line-width', widthRange: 'normal', widthPens: [4, 6] },
   ] },
   vectorImport: { sets: [
     { sizePct: [94, 100] },

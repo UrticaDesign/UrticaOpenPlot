@@ -54,6 +54,7 @@ export function mergeLayersByColor(layers, g) {
     to.polylines = to.polylines.concat(l.polylines);
     to.mergedFrom.push(source(l));
     if (l.keepRetrace) to.keepRetrace = true;
+    if (l.exactLines) to.exactLines = true;
     for (const k of ['threads', 'patches', 'droppedPatches']) if (l[k]) to[k] = (to[k] || []).concat(l[k]);
   }
   return out;

@@ -41,7 +41,7 @@ export const BASIC_FIELDS = {
 
   // Mønstre
   schotter: F('cols rows shapeType chaosFactor maxRotationDeg maxShiftMm concentricInners fillStyle fillSpacingMm fillAngleDeg'),
-  moire: F('patternType spiralArms moireLayers lineSpacingMm offsetXMm offsetYMm angleOffsetDeg waveAmplitudeMm waveFreq radialSpokes separatePenLayers'),
+  moire: F('patternType spiralArms waveAmplitudeMm waveFreq radialSpokes twistDeg bulgePct bulgeRadiusMm polySides petalCount firstRingMm eyeCount eyeSizeMm swingsX swingsY figureShape figureSizeMm lineSpacingMm moireLayers l2PatternType l3PatternType l4PatternType offsetXMm offsetYMm angleOffsetDeg separatePenLayers'),
   truchet: F('tileSizeMm style concentricCount multiScaleLevels crossShare orientationBias noiseControlled fillMode fillPattern fillSpacingMm fillAngleDeg'),
   tenPrint: F('cellSizeMm patternSet probability noiseControlled doubleStroke rotationDeg borderFrame'),
   voronoi: F('pointCount distribution mode insetMm nestedRings cornerRounding cellHatching cellFillPattern hatchSpacingMm hatchAngleDeg'),
@@ -193,6 +193,6 @@ export const BASIC_FIELDS = {
   wordPattern: F('words pattern shape fontStyle maxMm angles repeat sizeMm lineSpacing wordVariation'),
   morseCode: F('source text layout markStyle markGap autoSize unitMm repeat'),
   audioWave: F('audioMode bandCount startTimeSec durationSec amplitudeMm waveformStyle rows barCount circularStyle turns radialCount ringCount densityRows scopeCopies pitchStyle rhythmLayout dotMaxMm lineCount'),
-  penTest: F('testType swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),
+  penTest: F('testType widthRange widthPens swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),
   vectorImport: F('fit sizePct scalePct rotateDeg mirror layerMode'),
 };
