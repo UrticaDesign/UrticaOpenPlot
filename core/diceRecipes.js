@@ -49,6 +49,13 @@ export const DICE_RECIPES = {
     { intervalPreset: of('octave', 'fifth'), pendulumType: 'rotary-4', rotaryTableSpeed: of(0.2, 0.25, 0.5), ampX2: [0.3, 0.5], ampY2: [0.3, 0.5] },
     { pendulumType: 'twin-elliptic', against: 'opposite', swingsBig: of(1, 2, 3), swingsSmall: of(4, 5, 7), smallSize: [0.4, 0.65], ellipseBig: [0.75, 0.95], ellipseSmall: [0.8, 1], durationSec: [90, 130] },
     { pendulumType: 'twin-elliptic', against: 'same', swingsBig: of(1, 2), swingsSmall: of(5, 7, 9), smallSize: [0.45, 0.7], ellipseBig: [0.8, 0.95], ellipseSmall: [0.85, 1], durationSec: [90, 130] },
+    { pendulumType: 'lateral-2', intervalPreset: 'unison', waveDepthPct: [45, 65], waveRate: of(3.03, 4.03, 5.03, 6.03), detune: 0, durationSec: [170, 210] },
+    { pendulumType: 'lateral-2', intervalPreset: of('octave', 'fourth'), skewDeg: of(50, 60, 120, 130), phaseX1: of(0, 30) },
+    { pendulumType: 'lateral-2', intervalPreset: of('unison', 'octave', 'fifth'), glide: of(-2, -1.5, -1, 1, 1.5, 2), detune: 0 },
+    { pendulumType: 'lateral-2', intervalPreset: 'unison', planeTurns: of(-0.5, 0.5, 1), ampY1: [0.25, 0.5], detune: 0 },
+    { pendulumType: 'lateral-2', intervalPreset: 'unison', swaps: 1, detune: 0 },
+    { pendulumType: 'lateral-2', intervalPreset: of('unison', 'octave'), slidePct: [110, 170] },
+    { pendulumType: 'lateral-2', intervalPreset: of('unison', 'fifth'), brake: 'friction', damping: [0.012, 0.016], detune: [0, 0.001] },
   ] },
   pintograph: { base: { damping: [0.001, 0.0025] }, sets: [
     { speedRatio: 1.502, paperTurns: [0.4, 0.6], rotations: [60, 75], radius1Mm: [20, 24], radius2Mm: [14, 18] },

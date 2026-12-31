@@ -197,3 +197,35 @@ test('hvert sted har sitt eget tidevann, og samme målestokk viser hvor stort de
   assert.ok(high('lofoten', true) > 5 * high('oslo', true));
   assert.ok(high('oslo', false) > 60);
 });
+
+test('harmonografen: de nye bevegelsene er av som standard, og hver av dem endrer tegningen', () => {
+  const plain = { pendulumType: 'lateral-2', intervalPreset: 'unison', freqX1: 2, freqY1: 2, detune: 0, endsOnLine: false };
+  const base = lines(draw('harmonograph', plain))[0];
+  const size = (pl, k) => Math.max(...pl.map((q) => q[k])) - Math.min(...pl.map((q) => q[k]));
+  for (const pendulumType of ['lateral-2', 'lateral-3', 'rotary-4', 'twin-elliptic']) {
+    const still = lines(draw('harmonograph', { ...plain, pendulumType }))[0];
+    for (const move of [{ waveDepthPct: 50 }, { skewDeg: 50 }, { glide: 2 }, { planeTurns: 0.5 }, { swaps: 2 }, { slidePct: 150 }, { brake: 'friction' }]) {
+      const pl = lines(draw('harmonograph', { ...plain, pendulumType, ...move }))[0];
+      assert.ok(pl.every((q) => q.every(Number.isFinite)));
+      assert.ok(pl.some((q, i) => Math.hypot(q[0] - still[i][0], q[1] - still[i][1]) > 3), `${pendulumType} ${JSON.stringify(move)}`);
+    }
+  }
+  // Glir arket halvannen figurbredde nedover, blir tegningen mye høyere enn den er bred
+  const slid = lines(draw('harmonograph', { ...plain, slidePct: 150 }))[0];
+  assert.ok(size(slid, 1) > 1.7 * size(slid, 0));
+  assert.ok(Math.abs(size(base, 1) / size(base, 0) - 1) < 0.05);
+  // Fem bølger per svingning gir fem blader
+  const petals = lines(draw('harmonograph', { ...plain, damping: 0, durationSec: 5, waveDepthPct: 60, waveRate: 5 }))[0];
+  const mid = [0, 1].map((k) => petals.reduce((s, q) => s + q[k], 0) / petals.length);
+  const r = petals.slice(0, -1).map((q) => Math.hypot(q[0] - mid[0], q[1] - mid[1]));
+  assert.equal(r.filter((v, i) => v > r.at(i - 1) && v >= r[(i + 1) % r.length]).length, 5);
+  // Tørr friksjon: like stort tap i hver runde. Luft: mindre og mindre tap
+  const loss = (brake) => {
+    const pl = lines(draw('harmonograph', { ...plain, brake, damping: 0.015 }))[0];
+    const at = (n) => pl[n * 500];
+    const steps = [at(0), at(1), at(30), at(31)].map((q) => q[1]);
+    return Math.abs(steps[0] - steps[1]) / Math.abs(steps[2] - steps[3]);
+  };
+  assert.ok(Math.abs(loss('friction') - 1) < 0.02);
+  assert.ok(loss('air') > 1.5);
+});
