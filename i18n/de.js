@@ -10881,7 +10881,7 @@ export const DE = [
 "Das Bild vom Reh im Internet Archive.",
 "Das Bild vom Fischotter im Internet Archive.",
 "Ganze Insekten und Spinnen",
-"Hummeln, Käfer, Feuerwanze, Libelle und Spinnen wie Zebraspringspinne und Hausspinne, Strich für Strich aus alten Büchern abgepaust.",
+"Hummeln, Käfer, Wanze, Libelle und Spinnen (Zebraspringspinne, Hausspinnen), Strich für Strich aus alten Büchern abgepaust.",
 "Hummeln",
 "Käfer",
 "Wanzen und Libellen",

@@ -10881,7 +10881,7 @@ export const SV = [
 "Bilden av rådjur i Internet Archive.",
 "Bilden av utter i Internet Archive.",
 "Hela insekter och spindlar",
-"Humlor, skalbaggar, eldlus, trollslända och spindlar som zebraspindel och husspindel, kalkerade streck för streck från gamla böcker.",
+"Humlor, skalbaggar, skinnbagge, trollslända och spindlar (zebraspindel, husspindel), kalkerade streck för streck från gamla böcker.",
 "Humlor",
 "Skalbaggar",
 "Skinnbaggar och trollsländor",

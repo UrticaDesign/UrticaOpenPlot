@@ -10882,7 +10882,7 @@ export const KEYS = [
 "Bildet av rådyr i Internet Archive.",
 "Bildet av oter i Internet Archive.",
 "Hele insekter og edderkopper",
-"Humler, biller, ildtege, øyenstikker og edderkopper som zebraedderkopp (sebrahopper) og husedderkopp, sporet strek for strek fra gamle bøker.",
+"Humler, biller, tege, øyenstikker og edderkopper (zebraedderkopp, husedderkopp), sporet strek for strek fra gamle bøker.",
 "Humler",
 "Biller",
 "Teger og øyenstikkere",

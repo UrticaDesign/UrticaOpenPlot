@@ -10881,7 +10881,7 @@ export const DA = [
 "Billedet af rådyr i Internet Archive.",
 "Billedet af odder i Internet Archive.",
 "Hele insekter og edderkopper",
-"Humler, biller, ildtæge, guldsmed og edderkopper som zebraedderkop og husedderkop, sporet streg for streg fra gamle bøger.",
+"Humler, biller, tæge, guldsmed og edderkopper (zebraedderkop, husedderkop), sporet streg for streg fra gamle bøger.",
 "Humler",
 "Biller",
 "Tæger og guldsmede",

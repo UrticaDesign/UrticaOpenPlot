@@ -10881,7 +10881,7 @@ export const EN = [
 "The picture of the roe deer in the Internet Archive.",
 "The picture of the Eurasian otter in the Internet Archive.",
 "Whole insects and spiders",
-"Bumblebees, beetles, firebug, dragonfly and spiders such as the zebra spider and house spiders, traced stroke by stroke from old books.",
+"Bumblebees, beetles, a bug, a dragonfly and spiders (zebra spider, house spiders), traced stroke by stroke from old books.",
 "Bumblebees",
 "Beetles",
 "True bugs and dragonflies",
