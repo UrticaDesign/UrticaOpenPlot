@@ -23,7 +23,7 @@ Er du ny, så læs kapitel 1 og lav den første tegning. Resten af kapitlerne ka
 
 | Nr. | Del | Hvad du gør der |
 |---|---|---|
-| 1 | Start her | Tryk på [[Velg hva du vil tegne]] for at vælge, hvad der skal tegnes. 🔍 går direkte til søgningen, og ☆ gør algoritmen til favorit. |
+| 1 | Start her | Tryk på [[Velg hva du vil tegne]] for at vælge, hvad der skal tegnes. [[🔍 Søk]] går direkte til søgningen, [[☁ Ordsky]] viser alle værktøjerne som ord, og ☆ gør algoritmen til favorit. |
 | 2 | Indstillinger | Alt, der kan justeres. Tryk på en overskrift for at åbne en sektion. |
 | 3 | Arket | Viser tegningen, som den bliver på papiret. Den stiplede linje er margenen. |
 | 4 | Værktøjer på arket | Zoom, simulering, sammenligning og viskelæder. Knapperne skifter efter, hvilken algoritme du bruger. |
@@ -50,7 +50,7 @@ Boksen [[Om algoritmen]] fortæller også, hvordan algoritmen bruges, og hvilke 
 
 ### Find den rigtige algoritme {#finn}
 
-Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Vælg så en gruppe, så en tegning og til sidst en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uden varianter åbnes med det samme. [[Åpne uten å velge]] beholder de indstillinger, tegningen havde. Hvor der er meget at vælge imellem, er der flere niveauer på vejen, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Rækken øverst viser, hvor du er, og [[Bytt]] fører dig tilbage til et niveau. [[‹ Tilbake]] går ét trin tilbage, både i oversigten og over tegningen. [[Vis alle i området]] viser alle grupperne samlet. Tryk på billedet af den valgte tegning for at se andre i samme gruppe. Søgningen finder algoritmer efter navn eller efter det, de gør, grupper efter navn, og varianter og arter efter navn på dit sprog, på norsk eller på latin. Favoritterne og de senest brugte ligger under områderne. Under [[Sist brukt]] fjerner ✕ én tegning, og [[Fjern alle]] tømmer listen. [[Angre]] henter den tilbage. Knappen [[🏠 Hovedside]] øverst over tegningen fører dig altid tilbage til oversigten. [Alle algoritmerne](#alle) vises samlet, med eksempelbilleder.
+Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Vælg så en gruppe, så en tegning og til sidst en variant, for eksempel arten i [[gen:skeletons]]. Tegninger uden varianter åbnes med det samme. [[Åpne uten å velge]] beholder de indstillinger, tegningen havde. Hvor der er meget at vælge imellem, er der flere niveauer på vejen, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Rækken øverst viser, hvor du er, og [[Bytt]] fører dig tilbage til et niveau. [[‹ Tilbake]] går ét trin tilbage, både i oversigten og over tegningen. [[Vis alle i området]] viser alle grupperne samlet. Tryk på billedet af den valgte tegning for at se andre i samme gruppe. Søgningen finder algoritmer efter navn eller efter det, de gør, grupper efter navn, og varianter og arter efter navn på dit sprog, på norsk eller på latin. Favoritterne og de senest brugte ligger under områderne. [[☁ Ordsky]] viser alle værktøjerne på én gang, som ord du kan trykke på. Store ord har flest varianter, og [[🖼 Bilder]] går tilbage til områderne. Er et ord i søgningen stavet forkert, foreslås ord, der ligner. Under [[Sist brukt]] fjerner ✕ én tegning, og [[Fjern alle]] tømmer listen. [[Angre]] henter den tilbage. Knappen [[🏠 Hovedside]] øverst over tegningen fører dig altid tilbage til oversigten. [Alle algoritmerne](#alle) vises samlet, med eksempelbilleder.
 
 | Du vil have | Prøv |
 |---|---|
@@ -903,7 +903,7 @@ På iPad og iPhone finder du filerne i appen Arkiver. Har du installeret program
 
 Skriv et navn i feltet [[Designnavn]] under algoritmevalget. Tegner du en keltisk fletning og kalder den «Fugl i skov», hedder filerne `Fugl-i-skov_keltiske-knuder-og-fletvaerk_enkel-fletning_v01.svg`, `.pdf` og `.png`. Når du ændrer designet, får næste download `v02`. Under [[Versjoner]] kan du hente en tidligere version frem. Billedet gemmes ikke i versionen og skal indlæses igen.
 
-Algoritmen er altid med i filnavnet, og arten eller typen, når den er valgt. Bliver navnet langt, forkortes alt andet først. Indsæt et filnavn i [[Søk etter algoritme]] for at finde algoritmen igen.
+Algoritmen er altid med i filnavnet, og arten eller typen, når den er valgt. Bliver navnet langt, forkortes alt andet først. Indsæt et filnavn i søgefeltet på [[🏠 Hovedside]] for at finde algoritmen igen.
 
 Uden designnavn bruges algoritme, type, format, seed, dato og tid. Du kan lave din egen skabelon under [[Filnavn]].
 

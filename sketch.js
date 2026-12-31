@@ -2677,7 +2677,7 @@ function buildGlobalPanel() {
       prev.className = 'filename-preview';
       const mod = document.createElement('p');
       mod.className = 'muted';
-      mod.textContent = 'Algoritmen er alltid med i filnavnet, og arten eller typen når den er valgt. Blir navnet langt, forkortes alt annet først. Lim inn et filnavn i «Søk etter algoritme» for å finne algoritmen igjen.';
+      mod.textContent = 'Algoritmen er alltid med i filnavnet, og arten eller typen når den er valgt. Blir navnet langt, forkortes alt annet først. Lim inn et filnavn i søkefeltet på hovedsiden for å finne algoritmen igjen.';
       const text = document.createElement('div');
       text.append(mod, help);
       det.insertBefore(explainBox(text), rs);
@@ -5168,6 +5168,7 @@ function paintGenFav() {
 let algoPicker = null;
 let mobile = null; // mobilvisningen (core/mobileLayout.js)
 /** Første gang programmet åpnes på en enhet, vises velgeren som startside. Ikke når en lenke åpner en ferdig tegning. */
+const CLOUD_KEY = 'penplotter-generator:overview-cloud:v1';
 const START_KEY = 'penplotter-generator:start-shown:v1';
 function showStartPage() {
   if (/[#&]k=/.test(location.hash)) return;
@@ -5199,6 +5200,20 @@ function buildGeneratorSelect() {
     findNamed: modulesInFilename,
     image: imageForPicker,
     pickImage: () => document.getElementById('image-input').click(),
+    startCloud: () => {
+      try {
+        return localStorage.getItem(CLOUD_KEY) === '1';
+      } catch {
+        return false;
+      }
+    },
+    keepCloud: (on) => {
+      try {
+        localStorage.setItem(CLOUD_KEY, on ? '1' : '0');
+      } catch {
+        /* lagring er av */
+      }
+    },
     chosen: () => currentVariant(currentGenerator().meta, currentParams())?.id || '',
     choose: (id, variant) => {
       sel.value = id;
@@ -5218,6 +5233,7 @@ function buildGeneratorSelect() {
   document.getElementById('btn-home').addEventListener('click', () => algoPicker.open());
   document.getElementById('btn-stage-back').addEventListener('click', () => algoPicker.open({ atCurrent: true }));
   document.getElementById('btn-algo-search').addEventListener('click', () => algoPicker.open({ withSearch: true }));
+  document.getElementById('btn-algo-cloud').addEventListener('click', () => algoPicker.open({ asCloud: true }));
   const keep = document.getElementById('keep-on-switch');
   showKeepOnSwitch();
   keep.addEventListener('change', () => {

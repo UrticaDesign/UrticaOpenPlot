@@ -23,7 +23,7 @@ If you are new, read chapter 1 and make your first drawing. The other chapters c
 
 | No. | Part | What you do there |
 |---|---|---|
-| 1 | Start here | Press [[Velg hva du vil tegne]] to choose what to draw. 🔍 goes straight to the search, and ☆ makes the algorithm a favourite. |
+| 1 | Start here | Press [[Velg hva du vil tegne]] to choose what to draw. [[🔍 Søk]] goes straight to the search, [[☁ Ordsky]] shows all the tools as words, and ☆ makes the algorithm a favourite. |
 | 2 | Settings | Everything that can be adjusted. Press a heading to open a section. |
 | 3 | The sheet | Shows the drawing as it will be on paper. The dashed line is the margin. |
 | 4 | Tools on the sheet | Zoom, simulation, comparison and eraser. The buttons change with the algorithm you use. |
@@ -50,7 +50,7 @@ The [[Om algoritmen]] box also tells you how to use the algorithm and which sett
 
 ### Find the right algorithm {#finn}
 
-Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. Where there is a lot to choose from, there are more levels on the way, for example [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], and then the species. The row at the top shows where you are, and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, groups by name, and variants and species by their name in your language, in Norwegian or in Latin. Your favourites and the ones you used recently are below the areas. Under [[Sist brukt]], ✕ removes one drawing and [[Fjern alle]] empties the list. [[Angre]] brings it back. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
+Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] or [[Tekst, kalender og lyd]]. Then choose a group, then a drawing, and finally a variant, for example the species in [[gen:skeletons]]. Drawings without variants open right away. [[Åpne uten å velge]] keeps the settings the drawing had. Where there is a lot to choose from, there are more levels on the way, for example [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], and then the species. The row at the top shows where you are, and [[Bytt]] takes you back to a level. [[‹ Tilbake]] goes one step back, both in the overview and above the drawing. [[Vis alle i området]] shows all the groups together. Press the picture of the current drawing to see others in the same group. The search finds algorithms by name or by what they do, groups by name, and variants and species by their name in your language, in Norwegian or in Latin. Your favourites and the ones you used recently are below the areas. [[☁ Ordsky]] shows all the tools at once, as words you can tap. Large words have the most variants, and [[🖼 Bilder]] goes back to the areas. If a search word is misspelt, similar words are suggested. Under [[Sist brukt]], ✕ removes one drawing and [[Fjern alle]] empties the list. [[Angre]] brings it back. The button [[🏠 Hovedside]] above the drawing always takes you back to the overview. [All the algorithms](#alle) are shown together, with example pictures.
 
 | You want | Try |
 |---|---|
@@ -903,7 +903,7 @@ On iPad and iPhone you find the files in the Files app. If you have installed th
 
 Type a name in the [[Designnavn]] field below the algorithm list. If you draw a Celtic plait and call it «Bird in forest», the files are named `Bird-in-forest_celtic-knots-and-interlace_simple-plait_v01.svg`, `.pdf` and `.png`. When you change the design, the next download gets `v02`. Under [[Versjoner]] you can bring back an earlier version. The image is not saved in the version and must be loaded again.
 
-The algorithm is always part of the file name, and so is the species or type when one is chosen. If the name gets long, everything else is shortened first. Paste a file name into [[Søk etter algoritme]] to find the algorithm again.
+The algorithm is always part of the file name, and so is the species or type when one is chosen. If the name gets long, everything else is shortened first. Paste a file name into the search field on the [[🏠 Hovedside]] to find the algorithm again.
 
 Without a design name, the algorithm, type, format, seed, date and time are used. You can make your own template under [[Filnavn]].
 
