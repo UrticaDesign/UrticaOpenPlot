@@ -159,3 +159,14 @@ test('testarket: oppsett fra før valgene kom, har alle testene', async () => {
   const old = Object.fromEntries(PARTS.map((k) => [k, undefined]));
   assert.deepEqual((await testSheet(old)).layers, (await testSheet({})).layers);
 });
+
+test('innretting: to til seks penner holder seg på arket, også på små ark', async () => {
+  for (const [w, h] of [[85, 128], [128, 85], [128, 190], [190, 128], [190, 277], [277, 190]])
+    for (const testType of ['full-sheet', 'multi-pen-alignment'])
+      for (let penCount = 2; penCount <= 6; penCount++) {
+        const { layers } = await testSheet({ testType, penCount }, { x: 10, y: 10, w, h });
+        for (const [x, y] of layers.flatMap((l) => l.polylines.flat())) assert.ok(x >= 9.99 && y >= 9.99 && x <= w + 10.01 && y <= h + 10.01, `${testType} ${penCount} ${w}×${h}: ${x}, ${y}`);
+        // Bare det aller trangeste arket mangler innrettingen når alle testene er på
+        if (h > 128 || testType !== 'full-sheet') assert.equal(layers.length, penCount, `${testType} ${penCount} ${w}×${h}`);
+      }
+});
