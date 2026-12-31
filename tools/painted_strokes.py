@@ -96,17 +96,38 @@ dk=ndi.gaussian_filter(r.mean(2),5)<.925
 m=lines(bl2,5,.016,.035,inner&~vd,flow=K.get('flow',0),strict=K.get('strict',.72))|lines(mix,9,K.get('vlo',.010),K.get('vhi',.021),vd,rel=.4,flow=9,strict=.88)
 m|=lines(black,4,.007,.017,near&~inner)|lines(tone,3.2,.012,.035,R&~inner&~f)
 m|=lines(mix,2.8,.016,.036,fine)
+Z3=3
+def centre(d,lo,hi,where,blob,least=5):
+    """Midtlinjene i alt som er mørkt nok innenfor where, i tre ganger oppløsning og uten utretting: korte, buktede linjer
+    (kronblad) beholder formen. Mørke klatter (blomstermidter, prikker) tegnes som en ring langs kanten."""
+    if not where.any(): return []
+    ys,xs=np.nonzero(where); y0,y1,x0,x1=max(0,ys.min()-6),min(H,ys.max()+7),max(0,xs.min()-6),min(W,xs.max()+7)
+    big=lambda a,how: np.asarray(Image.fromarray(a).resize(((x1-x0)*Z3,(y1-y0)*Z3),how))
+    D=ndi.gaussian_filter(big(d[y0:y1,x0:x1],Image.BICUBIC),.9); mk=filters.apply_hysteresis_threshold(D,lo,hi)&big(where[y0:y1,x0:x1],Image.NEAREST)
+    if K.get('drel'): mk&=D>K['drel']*ndi.maximum_filter(D,size=4*Z3+1)  # bare ryggen av hver linje: to linjer tett ved hverandre flyter ikke sammen
+    mk=morphology.remove_small_objects(mk,max_size=6*Z3*Z3)
+    mk=ndi.binary_closing(mk,structure=morphology.disk(K.get('dclose',2)))  # små brudd i en linje lukkes
+    if blob:
+        b=morphology.remove_small_objects(ndi.binary_opening(mk,structure=morphology.disk(int(blob*Z3))),max_size=20*Z3*Z3); lb_,n_=ndi.label(b)
+        if n_:  # bare virkelig mørke klatter får ring. Brede, svake felt (grå skygge) får bare midtlinjen
+            dark=np.r_[False,ndi.mean(D,lb_,np.arange(1,n_+1))>=K.get('bdark',.12)]; b=dark[lb_]
+            g=ndi.binary_dilation(b,iterations=2); mk=(mk&~g)|(g&~b)
+    sk=prune(morphology.skeletonize(mk),2*Z3); out=[]
+    for p in skeleton_paths(sk):
+        a=np.array([(x,y) for y,x in p],float)
+        if len(a)>6: k=np.ones(5)/5; b2=np.pad(a,((2,2),(0,0)),'edge'); closed=np.hypot(*(a[0]-a[-1]))<2; a2=np.stack([np.convolve(b2[:,i],k,'valid') for i in (0,1)],1); a2[0],a2[-1]=(a2[0],a2[0]) if closed else (a[0],a[-1]); a=a2
+        a=a/Z3+[x0,y0]
+        if len(a)>=2 and np.hypot(*np.diff(a,axis=0).T).sum()>=least: out.append(a)
+    return out
+DIRECT=[]; OWN=np.zeros((H,W),bool)  # OWN: der blomster og prikker tegnes for seg, tegner resten av løypa ingenting
 # direct: lyse deler (hvite blomster) der de trykte linjene er korte og buktet. Der tas alt som er mørkt nok, uten krav om rett strek,
 # men bare der det står tett med linjer, så flekker i papiret ikke kommer med.
 if 'direct' in K:
     lo,hi=K['direct']; dd=np.maximum(black,.8*tone); lite=~inner&~DR&~fine; lite[:25]=lite[-6:]=False; lite[:,:25]=lite[:,-25:]=False
-    d0=morphology.remove_small_objects(filters.apply_hysteresis_threshold(dd,lo,hi)&lite,max_size=K.get('dmin',10))
-    zone=(ndi.uniform_filter(d0.astype('f4'),K.get('dzone',61))>K.get('dfill',.05))|ndi.binary_dilation(col,iterations=6)|box('pale')
-    D2=np.asarray(Image.fromarray(dd).resize((W*Z,H*Z),Image.BICUBIC))
-    d2=filters.apply_hysteresis_threshold(D2,lo,hi)&up(lite&zone&ndi.binary_dilation(d0,iterations=2))
-    blob=ndi.binary_opening(d2,structure=morphology.disk(int(K.get('blob',4)*Z)))  # mørke klatter (blomstermidter): kanten tegnes, ikke en prikk
-    blob=morphology.remove_small_objects(blob,max_size=30*Z*Z); d2=(d2&~ndi.binary_dilation(blob,iterations=2))|(ndi.binary_dilation(blob,iterations=2)&~blob)
-    m|=d2; fineP=fine|(lite&zone&ndi.binary_dilation(d0,iterations=12)); print('direct',round(float(d2.mean()),4))
+    d0=morphology.remove_small_objects(filters.apply_hysteresis_threshold(dd,lo*.5,hi*.55)&lite,max_size=K.get('dmin',10))
+    zone=(ndi.uniform_filter(d0.astype('f4'),K.get('dzone',61))>K.get('dfill',.05))|(ndi.binary_dilation(col,iterations=6) if K.get('dcol') else False)|box('pale')
+    zoneP=lite&zone&ndi.binary_dilation(d0,iterations=K.get('dgrow',6)); fineP=fine|zoneP
+    DIRECT+=centre(dd,lo,hi,zoneP,K.get('blob',4)); OWN|=zoneP; print('direct',len(DIRECT))
 else: fineP=fine
 # garn: der strekene krysser hverandre tett, beholdes bare de som følger en felles retning
 def knots(m):
@@ -126,7 +147,7 @@ if 'deep' in K:
     dp=morphology.remove_small_objects(filters.apply_hysteresis_threshold(B2,lo,hi)&up(inner&~gulz&~DR),max_size=40*Z)
     dlo,dhi=K.get('dots',(.08,.15)); dt2=morphology.remove_small_objects(filters.apply_hysteresis_threshold(B2,dlo,dhi)&up(gulz),max_size=6*Z)
     bl=ndi.binary_opening(dt2,structure=morphology.disk(3)); dt2=(dt2&~ndi.binary_dilation(bl,iterations=2))|(ndi.binary_dilation(bl,iterations=2)&~bl)
-    fineP=fineP|gulz; m|=dp|dt2; print('deep',round(float(dp.mean()),4),'dots',round(float(dt2.mean()),4))
+    fineP=fineP|gulz; m|=dp; DIRECT+=centre(black,dlo,dhi,gulz&inner,1.5,least=3); OWN|=gulz&inner; print('deep',round(float(dp.mean()),4),'dots',round(float(dt2.mean()),4))
 extra=[]; ctr=np.zeros((H,W),bool); anth=None
 if 'knob' in K:
     cx,cy,rx,ry=K['knob']; yy0,xx0=np.mgrid[:H,:W]; ctr=((xx0-cx)/rx)**2+((yy0-cy)/ry)**2<1
@@ -141,14 +162,14 @@ m|=lines(black,9,.0030,.0066,f&~ctr&~dk)|lines(black,5,.004,.0105,f&~ctr&~dk)|li
 s7=morphology.skeletonize(lines(np.clip(tone,0,.35),13,K.get('mlo',.016),K.get('mhi',.034),inner&~vd,rel=.5,flow=10,strict=.93,wide=2.0))
 lb3,_=ndi.label(s7,np.ones((3,3))); z3=np.bincount(lb3.ravel()); k3=z3>=70*Z; k3[0]=False; s7=k3[lb3]
 have=ndi.binary_dilation(m,iterations=9*Z); m|=ndi.binary_dilation(s7&~have,iterations=1)
-free=~inner&~DR&~f&~fine
+free=~inner&~DR&~f&~fine&~OWN
 free[:25]=free[-6:]=False; free[:,:25]=free[:,-25:]=False
 fl=lines(np.maximum(black,.8*tone),6,K.get('flo',.009),K.get('fhi',.021),free,rel=.45)
 fb=box('faint')  # svært svake linjer på rent papir: lavere terskel bare her
 if fb.any(): fl|=lines(np.maximum(black,.8*tone),6,.0015,.005,free&fb,rel=.45)
 fs=morphology.skeletonize(fl); lb2,_=ndi.label(fs,np.ones((3,3))); sz=np.bincount(lb2.ravel()); keep=sz>=K.get('flen',40)*Z; keep[0]=False
 free=keep[lb2]; m|=ndi.binary_dilation(free,iterations=1); free=ndi.binary_dilation(free[::Z,::Z]|free[1::Z,1::Z]|free[1::Z,::Z]|free[::Z,1::Z],iterations=5)
-sk0=morphology.skeletonize(m); sk=np.where(up(box('hair')|fineP),prune(sk0,3*Z),np.where(up(inner&(ndi.gaussian_filter(r.max(2),3)<K.get('calm',.8))),prune(sk0,K.get('spur',9)*Z),prune(sk0,5*Z)))
+m&=~up(OWN); sk0=morphology.skeletonize(m); sk=np.where(up(box('hair')|fineP),prune(sk0,3*Z),np.where(up(inner&(ndi.gaussian_filter(r.max(2),3)<K.get('calm',.8))),prune(sk0,K.get('spur',9)*Z),prune(sk0,5*Z)))
 lb4,_=ndi.label(sk,np.ones((3,3))); z4=np.bincount(lb4.ravel()); k4=z4>=K.get('least',14)*Z; k4[0]=False; sk&=k4[lb4]|up(fineP)
 def rungs(raw,mx):  # små tverrstykker mellom to streker som begge går rett videre
     at={}
@@ -194,5 +215,5 @@ for p in join_straight(raw):
 
 import pickle; os.makedirs(WORK,exist_ok=True)
 outer=(np.asarray(Image.fromarray(((lines(black,4,.006,.015,(near|f)&~inner)|(m&up(f)))*255).astype('u1')).resize((W,H),Image.BOX))>60)
-pickle.dump(dict(out=out,anth=anth,col=col,f=f,R=R,fine=fineP,ctr=ctr,black=black,tone=tone,mix=mix,r=r,vd=vd,inner=inner,outer=outer,free=free,K=K,W=W,H=H),open(WORK+'/s1.pkl','wb'))
+pickle.dump(dict(direct=DIRECT,out=out,anth=anth,col=col,f=f,R=R,fine=fineP,ctr=ctr,black=black,tone=tone,mix=mix,r=r,vd=vd,inner=inner,outer=outer,free=free,K=K,W=W,H=H),open(WORK+'/s1.pkl','wb'))
 im.save(WORK+'/crop.png'); print(name,len(out))

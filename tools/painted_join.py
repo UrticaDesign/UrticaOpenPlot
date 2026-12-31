@@ -224,6 +224,10 @@ def weld(tol=2.6):
             for t,q in sorted(ins_at.get((i,k),[]),key=lambda z:z[0]): new.append(q)
         S[i]=np.array(new)
 S=[np.round(s,1) for s in S]; weld()
+if D.get('direct'):
+    T0=cKDTree(np.vstack([even(s_) for s_ in S if len(s_)>1])) if S else None
+    twice=lambda a: T0 is not None and (T0.query(a)[0]<2.2).mean()>.6  # samme strek er alt tegnet av omrisset
+    S+=[np.round(measure.approximate_polygon(a,.12),1) for a in D['direct'] if not at(drop,a[len(a)//2]) and not twice(a)]  # blomster og prikker, tatt rett fra trykket
 S.sort(key=lambda a:-L(a)); print('hull i flaten',n,int(body[60:120,370:480].mean()*100)); print(name,'streker',len(S),'grupper',len(set(comps())),'hull lukket',n1,n2,'lengde',round(sum(map(L,S))))
 sc=20
 json.dump(dict(w=W*10,h=H*10,lines=[[int(round(v*10)) for v in s.ravel()] for s in S]),open(WORK+'/plate.json','w'))
