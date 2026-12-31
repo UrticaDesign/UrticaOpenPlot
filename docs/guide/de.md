@@ -948,6 +948,8 @@ Die Ebenen heißen zum Beispiel `1 Lag 1`. Verwendest du Pause oder Geschwindigk
 
 ### Das Testblatt lesen {#testark}
 
+- **Strichbreite:** Suche das breiteste Feld ohne Weiß zwischen den Strichen. Die Zahl darunter ist die Breite des Strichs. Wähle die Zahl unter [[Les av strekbredden]], dann gilt sie als Stiftstärke in allen Designs. Hast du mehrere Stifte, wähle den Test [[Strekbredde (hvor bred streken er)]] und die Anzahl der Stifte. Dann bekommt jeder Stift eine eigene Reihe.
+- **Die Lineale:** Miss sie mit einem normalen Lineal nach. Sind 100 mm nicht 100 mm, wurde die Zeichnung in Inkscape skaliert, oder der Plotter muss justiert werden. Der Test [[Mål og rette vinkler]] zeigt auch, ob die Achsen rechtwinklig zueinander stehen.
 - **Die Schraffur** zeigt, wie dicht die Linien liegen können, bevor das Papier gesättigt ist. Verwende diesen Abstand in deinen Designs.
 - **Die Kreise** sollen rund und geschlossen sein.
 - **Spiel:** Striche, die von beiden Seiten kommen, sollen sich auf der Mittellinie treffen.

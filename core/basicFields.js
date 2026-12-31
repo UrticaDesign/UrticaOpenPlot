@@ -193,6 +193,6 @@ export const BASIC_FIELDS = {
   wordPattern: F('words pattern shape fontStyle maxMm angles repeat sizeMm lineSpacing wordVariation'),
   morseCode: F('source text layout markStyle markGap autoSize unitMm repeat'),
   audioWave: F('audioMode bandCount startTimeSec durationSec amplitudeMm waveformStyle rows barCount circularStyle turns radialCount ringCount densityRows scopeCopies pitchStyle rhythmLayout dotMaxMm lineCount'),
-  penTest: F('testType swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),
+  penTest: F('testType widthRange widthPens swatchPens minSpacingMm maxSpacingMm steps penCount includeLabels'),
   vectorImport: F('fit sizePct scalePct rotateDeg mirror layerMode'),
 };
