@@ -7,10 +7,10 @@ from skimage import measure,morphology
 import trace_plate as T
 from trace_ink import darkness,prune,bars
 L=lambda q:np.hypot(*np.diff(q,axis=0).T).sum()
-def mask(im,Z,c0=.9,R=2.6,mid=.42,sharp=.4,line=2.,deepk=0.,deep=.34,speck=3,hole=2,cut=.115):
-    d=darkness(im,Z);g=ndi.gaussian_filter(d,.35*Z);f=g+sharp*(g-ndi.gaussian_filter(g,1.3*Z))
+def mask(im,Z,c0=.9,R=2.6,mid=.42,sharp=.4,line=2.,deepk=0.,deep=.34,speck=3,hole=2,cut=.115,floor=0,gamma=1):
+    d=darkness(im,Z,floor,gamma);g=ndi.gaussian_filter(d,.35*Z);f=g+sharp*(g-ndi.gaussian_filter(g,1.3*Z))
     # Avlange filtre i 16 retninger skiller streker og riss fra korn: sammenhengende streker blir tydeligere, korn ikke
-    e=darkness(im,2);up=lambda a:np.asarray(Image.fromarray(a.astype(np.float32)).resize((d.shape[1],d.shape[0]),Image.BICUBIC))
+    e=darkness(im,2,floor,gamma);up=lambda a:np.asarray(Image.fromarray(a.astype(np.float32)).resize((d.shape[1],d.shape[0]),Image.BICUBIC))
     f=f+line*(up(bars(e,1.7,5.)[0])-up(bars(-e,1.5,5.)[0]))
     n=int(2*R*Z)+1;hi=ndi.gaussian_filter(ndi.maximum_filter(f,size=n),Z);lo=ndi.gaussian_filter(ndi.minimum_filter(f,size=n),Z);C=np.maximum(hi-lo,0)
     # I mørke partier skal et riss være tydelig for å bli hvitt, ellers er det korn i papiret. I lyse teller også svake streker
