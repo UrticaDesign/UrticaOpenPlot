@@ -24,8 +24,8 @@ export const VARIANTS = {
   chladni: null, faraday: 'pattern', sandTable: 'form', ferrofluid: 'magnets',
   opArt: 'style', moire: [{ key: 'patternType' }, 'starts'], wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
   // Mønstre
-  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
-  voronoi: 'mode', circlePacking: 'innerStyle', cellularAutomaton: null,
+  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', wallpaper: 'group', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
+  voronoi: 'mode', circlePacking: 'innerStyle', starNet: 'spread', cellularAutomaton: null,
   flowField: 'fieldType', joyPlot: null, noiseTopo: 'noiseType', sandLines: 'style', differentialGrowth: 'startShape', spaceColonization: 'attractorMask', lSystem: 'preset',
   reactionDiffusion: 'preset', phyllotaxis: 'style', substrate: 'style', physarum: 'style', dla: 'style', attractors: 'type', fieldLines: 'layout', boids: 'style',
   // Natur, kultur og håndverk
@@ -33,14 +33,14 @@ export const VARIANTS = {
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
   spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', insects: 'species', jellyfish: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
-  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
+  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind', nameSashiko: 'code',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
   photoSketch: 'sketchPreset', vectorize: 'mode', stippling: 'dotStyle', halftone: 'colorMode', spiralPortrait: 'spiralType', concentricRings: 'mode', shortStrokes: 'direction',
   centerline: null, scribbleSketch: null, greedyLines: null, imageTopography: null, charcoalGuide: null, crossHatching: null, flowHatching: null, imageFlow: null, lowPoly: null,
-  crossStitch: null, tspArt: null, squiggleCam: null, stringArt: null, connectedSketch: null, preciseLines: null, colorLayer: null, paintFromImage: 'strokeStyle', paintByNumber: null, photoTiles: null, textImage: 'look',
+  crossStitch: null, tspArt: null, squiggleCam: 'lineLook', stringArt: null, connectedSketch: null, preciseLines: null, colorLayer: null, paintFromImage: 'strokeStyle', paintByNumber: null, photoTiles: null, textImage: 'look',
   // Kart og landskap
   topoContours: null, terrainJoy: null, coastline: null, streetMap: null, figureGround: null, gpxTrack: null, qgisMap: null, mapFromImage: null, orienteeringMap: null, seaChart: null,
-  riverMap: null, circleMap: null, metroMap: null, mapFill: null, worldMap: 'region', reliefMap: 'style', starMap: 'place',
+  riverMap: null, circleMap: null, metroMap: null, mapFill: null, worldMap: 'region', reliefMap: 'style', starMap: 'place', planetLoops: 'planet',
   landscape: [{ key: 'terrainType', with: { landStyle: 'terrain' } }], fantasyMap: 'islandShape', skyline: 'style', cityMap: 'cityStyle',
   // Pensel, tekst og lyd
   brushStrokes: 'arrangement', enso: 'layout', watercolorWash: 'shape', brushDabs: 'pattern', inkBlot: 'blot',
@@ -53,6 +53,11 @@ export const VARIANTS = {
  * Rekkefølgen her er rekkefølgen i velgeren. Nye arter må inn her, ellers sier tests/variants.test.js fra.
  */
 export const VARIANT_GROUPS = {
+  wallpaper: [
+    ['Flyttet, dreid en halv omgang eller speilet', ['p1', 'p2', 'pm', 'pg', 'cm', 'pmm', 'pmg', 'pgg', 'cmm']],
+    ['Dreid en kvart omgang', ['p4', 'p4m', 'p4g']],
+    ['Tre og seks rundt et punkt', ['p3', 'p3m1', 'p31m', 'p6', 'p6m']],
+  ],
   wildPlants: [
     ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'geraniumSylvaticumFD', 'veronicaChamaedrysFD', 'leucanthemumLindman', 'primulaVerisLindman', 'ranunculusAcrisLindman', 'trolliusLindman', 'lotusLindman', 'trifoliumPratenseLindman']],
     ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD', 'jacobaeaLindman']],

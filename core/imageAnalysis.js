@@ -407,6 +407,11 @@ export function suggestSettings(gen, analysis, b = { w: 170, h: 257 }) {
       p.toneCurve = toneCurve;
       p.penLiftOnWhite = liftOnWhite;
       p.whiteThreshold = whiteThr;
+      // Rette linjer tåler å ligge tettere enn bølger, og grensen følger hvor lyst motivet er
+      p.lineSpacingMm = round(clamp(spacing * 0.6, 0.7, 2), 0.05);
+      p.drawFrom = st.highKey ? 0.1 : st.lineArt ? 0.35 : 0.2;
+      p.fullFrom = st.highKey ? 0.55 : 0.75;
+      p.crossFrom = st.highKey ? 0.45 : 0.65;
       notes.push(`${p.lineCount} linjer med ${num(spacing)} mm avstand.`);
       break;
     case 'spiralPortrait':

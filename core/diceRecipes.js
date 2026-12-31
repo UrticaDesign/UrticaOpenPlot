@@ -497,6 +497,33 @@ export const DICE_RECIPES = {
     { lineCount: [60, 75], lineAngleDeg: of(0, -45), maxFreq: [7, 9], lineFill: [0.9, 1.05], maxAmplitudeMm: 3 },
     { lineCount: [95, 115], lineAngleDeg: of(0, 90), maxFreq: [8, 10], lineFill: [0.85, 1], maxAmplitudeMm: 2 },
     { lineCount: [70, 90], modulation: 'amplitude', maxFreq: [7, 9], minFreq: 7, lineFill: [0.9, 1.05] },
+    { lineLook: 'straight', lineSpacingMm: [0.9, 1.3], toneSteps: of('4', '8'), lineAngleDeg: of(0, 45, -45, 90), drawFrom: [0.15, 0.25], fullFrom: [0.7, 0.85] },
+    { lineLook: 'cross', lineSpacingMm: [1, 1.4], toneSteps: '4', lineAngleDeg: of(45, -45, 30), drawFrom: [0.15, 0.25], crossFrom: [0.6, 0.72], crossAngleDeg: of(60, 90) },
+  ] },
+  starNet: { sets: [
+    { spread: 'clusters', pointCount: [180, 320], neighbours: 2, spreadPct: [50, 70], clusterCount: [6, 12], starStyle: 'mixed', starMm: [3, 4.5] },
+    { spread: 'galaxy', pointCount: [600, 900], neighbours: of(2, 3), spreadPct: [75, 88], arms: of(2, 3, 4), windings: [0.6, 1.1], starStyle: of('none', 'dot'), starMm: 1 },
+    { spread: 'even', pointCount: [180, 300], neighbours: of(2, 3), starStyle: of('circle', 'mixed'), starMm: [3, 5] },
+    { spread: 'halo', pointCount: [350, 550], neighbours: of(3, 4), spreadPct: [55, 80], starStyle: 'none' },
+    { spread: 'center', pointCount: [350, 500], neighbours: of(3, 4), spreadPct: [50, 75], starStyle: of('none', 'dot'), starMm: 1 },
+    { spread: 'band', pointCount: [350, 500], neighbours: 2, spreadPct: [60, 80], starStyle: 'mixed', starMm: [2.5, 3.5] },
+  ] },
+  nameSashiko: { base: { frame: true }, sets: [
+    { cellMm: [5, 7], airPct: 0, roundPct: 0, code: of('vowels', 'alphabet', 'five') },
+    { cellMm: [7, 10], airPct: 0, roundPct: of(60, 100), code: of('vowels', 'alphabet', 'five') },
+    { cellMm: [5, 7], airPct: [20, 35], colors: of('one', 'two'), code: of('vowels', 'alphabet', 'five') },
+    { cellMm: [7, 10], airPct: 0, mirror: true, code: 'five', nameFill: of('hand', 'parallel'), nameFillSpacingMm: [1, 1.4] },
+  ] },
+  planetLoops: { sets: [
+    { planet: of('venus', 'mars', 'mercury'), view: 'above', sunPath: of(true, false) },
+    { planet: of('jupiter', 'saturn'), view: 'above', earthMm: [3, 6] },
+    { planet: of('mars', 'venus', 'mercury'), view: 'sky', skyStretch: [2.5, 4] },
+  ] },
+  wallpaper: { base: { motifTurnDeg: 0, net: 'none' }, sets: [
+    { group: of('p6m', 'p6', 'p31m', 'p3m1'), cellMm: [55, 80] },
+    { group: of('p4g', 'p4', 'p4m'), cellMm: [50, 75], colors: of('one', 'mirror') },
+    { group: of('pmg', 'pgg', 'cmm'), cellMm: [55, 80], motifPct: [140, 190] },
+    { group: of('pg', 'cm', 'p2', 'pm'), cellMm: [40, 60] },
   ] },
   spiralPortrait: { base: { centerXRatio: 0.5, centerYRatio: 0.5, spiralHoleMm: 0, waveShape: 'sine', lineFill: [0.85, 1] }, sets: [
     { spiralType: 'archimedean', spiralSpacingMm: [2, 2.4], maxFreq: [7, 10] },

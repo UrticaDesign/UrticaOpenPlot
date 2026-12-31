@@ -106,6 +106,7 @@ export const OWN_FILLS = {
   woodCarving: plain('carvingFill', 'carvingFillSpacingMm', 'carvingFillAngleDeg'),
   statues: plain('statueFill', 'statueFillSpacingMm', 'statueFillAngleDeg'),
   paintings: plain('paintingFill', 'paintingFillSpacingMm', 'paintingFillAngleDeg'),
+  nameSashiko: plain('nameFill', 'nameFillSpacingMm', 'nameFillAngleDeg'),
   latticework: plain('latticeFill', 'latticeFillSpacingMm', 'latticeFillAngleDeg'),
   seaUrchins: plain('seaFill', 'seaFillSpacingMm', 'seaFillAngleDeg'),
   skeletons: plain('boneFill', 'boneFillSpacingMm', 'boneFillAngleDeg'),

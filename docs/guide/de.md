@@ -59,6 +59,8 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Ein Motiv als Tapete wiederholt, auch dein eigenes | [[gen:wallpaper]] |
+| Punkte, verbunden wie Sternbilder | [[gen:starNet]] |
 | Dicke Bänder, die über- und untereinander verlaufen | [[gen:noodles]] |
 | Etwas Organisches | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Jahresringe in einem Baumstamm oder einem Brett | [[gen:wood]] |
@@ -90,6 +92,7 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Risse in der Glasur von Vasen und Tellern und im Wachs von Batik | [[gen:crazing]] |
 | Kleisterpapier mit Kamm, Fingern und Stempeln | [[gen:pastePaper]] |
 | Shibori: Stoff, der gefaltet, gebunden und gefärbt wird | [[gen:shibori]] |
+| Ein Muster aus einem Namen, für Karten und Geschenke | [[gen:nameSashiko]] |
 | Tintenkleckse, Spritzer, Tropfen und gefaltete Kleckse | [[gen:inkBlot]] |
 | Federn von Vögeln und gefiederten Dinosauriern | [[gen:feathers]] |
 | Skelette, Schädel und Fossilien | [[gen:skeletons]] |
@@ -113,7 +116,9 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Gemälde und Wandmalereien | [[gen:paintings]] |
 | Schmiedeeiserne Tore, Bleiglas und Spitze | [[gen:latticework]] |
 | Ein Foto als Zeichnung | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
+| Ein Foto aus geraden Linien | [[gen:squiggleCam]] |
 | Eine Karte von einem Ort, den du kennst | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
+| Die Bahn eines Planeten von der Erde aus gesehen | [[gen:planetLoops]] |
 | Text, Brief oder Karte | [[gen:textFrame]] |
 | Ein Plakat mit Überschrift und eigenen Designs | [[gen:poster]] |
 | Eine Wortwolke oder ein Muster aus Wörtern | [[gen:wordPattern]] |
@@ -189,6 +194,10 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:crazing]]:** Unter [[Slags]] wählt man Glasur mit großen und kleinen Rissen, Raku, Schneeflocken oder Batik. Die Glasur liegt mit [[Glasuren ligger på]] auf einem Teller, einer Schale, einem Topf, einer Vase oder dem ganzen Blatt. [[Avstand mellom sprekkene (mm)]] und [[Fine sprekker mellom de store (%)]] bestimmen, wie dicht es wird. Bei Batik wählt man [[Figurer på stoffet]], und [[Krøllet i én retning (%)]] legt die Risse längs der Falten. Unter [[Sprekkene kommer fra]] lassen sich die Risse aus einem Foto lesen.
 - **[[gen:pastePaper]]:** [[Mønster]] wählen, zum Beispiel Wellen, Flechtwerk, Fächer oder Abzug. [[Tenner på kammen]] und [[Avstand mellom tennene (mm)]] bestimmen, wie breit der Kamm ist, und wenige breite Zähne sehen aus wie Finger. [[Stempel]] setzt Figuren darauf, und sie wischen aus, was darunter lag. [[Penselstrøk i bunnen]] zeigt den Kleister dort, wo der Kamm nicht war. Unter [[Mønsteret kommer fra]] lassen sich die Spuren aus einem Foto lesen, oder ein eigenes Foto wird im Muster gezeichnet.
 - **[[gen:shibori]]:** [[Måte]] wählen: gefaltet, um eine Stange gewickelt, gebunden oder genäht. [[Størrelse på mønsteret (mm)]] ist die Breite der Faltungen oder der Abstand zwischen den Ringen, und [[Hvor langt fargen trekker inn (%)]] bestimmt, wie viel weiß bleibt. Beim Falten lässt sich der Stoff unter [[Klemt med]] mit einem Klotz klemmen, und [[Tegn brettene]] zeigt, wo gefaltet wird. Unter [[Mønsteret kommer fra]] lässt sich das Muster aus einem Foto von gefärbtem Stoff lesen, oder ein eigenes Foto steuert, wo die Farbe eindringt.
+- **[[gen:wallpaper]]:** Wähle [[Slik gjentas motivet]]: Es gibt genau siebzehn Möglichkeiten, und jede hat einen Namen, der sagt, wem sie ähnelt. Wähle [[Flagg (viser best hva som skjer)]] unter [[Motiv]], um zu sehen, wie das Motiv verschoben und gespiegelt wird, und wechsle dann zu einem anderen Motiv, zu [[Egne bokstaver]] oder [[Eget design fra en fil]]. Motive über hundert Prozent werden am Rand ihres Feldes beschnitten, sodass sich die Striche in den Spiegeln treffen.
+- **[[gen:starNet]]:** [[Naboer hvert punkt bindes til]] bestimmt, ob ein offenes Sternbild oder ein dichtes Netz entsteht. Wähle, wo [[Punktene ligger]], und schalte [[Bind sammen alle gruppene]] ein, wenn alles zusammenhängen soll.
+- **[[gen:nameSashiko]]:** Gib einen [[Navn eller ord]] ein. Vokale und Konsonanten bestimmen, ob jede Reihe mit einem Stich oder einer Lücke beginnt, so wird der Name zum Muster. Namen mit gleichem Rhythmus bekommen dasselbe Muster. Wähle [[Fem sting for hver bokstav (helt eget mønster)]] unter [[Bokstavene leses som]], wenn der Name sein eigenes haben soll. Mit [[Eget ord på langs]] werden zwei Namen zu einem Muster.
+- **[[gen:squiggleCam]]:** Unter [[Linjene]] wählst du [[Rette linjer der bildet er mørkt nok]] für ein klares Bild, das gut zum Kugelschreiber passt. [[Tegn der bildet er mørkere enn]] bestimmt, wie viel vom Bild mitkommt, und [[Gråtoner]], wie viele Stufen es von hell bis dunkel gibt.
 - **[[gen:inkBlot]]:** [[Slags klatt]] wählen, zum Beispiel Tropfen, laufende Tinte oder gefaltetes Papier. [[Fyll i klatten]] kann der Tiefe der Tinte folgen, mit den meisten Strichen dort, wo sie dunkel ist. [[Ringer rundt klatten]] und [[Mønster i bakgrunnen]] ergeben den Rest des Bildes, auch um einen ganz weißen Klecks. Unter [[Klatten kommer fra]] wird eine eigene Form aus Krita, Procreate, von Papier oder aus einem Foto gelesen, und [[Grense mellom blekk og papir]] bestimmt, wie viel dazugehört. [[Bruk klatten som form for et annet mønster]] macht den Klecks zum Rahmen für alles andere.
 - **[[gen:feathers]]:** Wähle [[Art]], von Eichelhäher und Waldkauz bis Pfau und Microraptor. [[Tegnemåte]] wechselt zwischen einer naturgetreuen Feder, mit Fahne in kleinen Büscheln und weichen Daunen, und einer einfachen mit geschlossenem Umriss. [[Plassering]] legt mehrere Federn in Reihen, als Fächer, als Kranz oder verstreut. [[Slitasje og glipper i fanen (%)]] lässt die Feder gebrauchter wirken. Unter [[Slags fantasi]] können sich die Enden zu Spiralen rollen, oder die Fahne bekommt Pfauenaugen.
 - **[[gen:skeletons]]:** Wähle [[Art]], und das ganze Skelett oder einen Teil unter [[Vis]]. Alle Arten sind Strich für Strich nach alten Tafeln gezeichnet: acht Dinosaurier, der Urvogel Archaeopteryx, ein Fischsaurier, Felsentaube, Katze, Brillenschlange, Kreuzotter, Gewöhnlicher Flugdrache, Frosch und drei Fische. [[Detaljnivå]] bestimmt, ob nur die Kanten gezeichnet werden oder auch die Schattenstriche und die kürzesten Striche. [[Ytterkanten av skjelettet]] lässt sich als durchgehende Linie zeichnen. Wähle verschiedene Arten auf demselben Blatt für ein Blatt mit Schädeln. Der Schatten besteht aus den Strichen der Tafel, kann unter [[Skyggen på knoklene]] aber auch dem Licht folgen, das mit „☀ Licht“ auf der Zeichnung verschoben wird. Unter [[🛠 Alle innstillinger]] lässt sich das Skelett in eine Steinplatte legen, wie ein Fund. [[Avtrykk av fjærene]] zeigt Archaeopteryx wie im bekannten Berliner Fossil, mit ausgebreiteten Flügeln und Federn am Schwanz. Zeichnungen, die mit den älteren, aufgebauten Skeletten gespeichert wurden, öffnen sich wie zuvor.
@@ -559,6 +568,10 @@ Veröffentliche keine genauen Fundorte seltener Arten. Prüfe die Lizenz jedes D
 ### Der Sternenhimmel an einem bestimmten Tag {#stjernekart}
 
 Wähle [[gen:starMap]] und gib Ort, Datum, Uhrzeit und Zeitzone an. Die Karte zeigt den Himmel so, wie du ihn auf dem Rücken liegend siehst, mit Norden oben und Osten links. Ort und Datum stehen unter der Karte. Alles wird ohne Internet berechnet.
+
+### Planetenschleifen für einen Zeitraum {#planetlokker}
+
+Wähle [[gen:planetLoops]] und einen [[Planet]]. Die Erde kreist selbst um die Sonne, deshalb laufen die Planeten von hier aus gesehen in Schleifen. Unter [[Hvor lenge]] wählst du [[Til mønsteret går opp]], [[Fra en dato til i dag]] oder [[Mellom to datoer]], zum Beispiel ab deiner Geburt. [[Løkkene på himmelen, én om gangen]] zeigt jedes Mal, wenn der Planet am Himmel umkehrt, mit Datum. Alles wird ohne Internet berechnet.
 
 ### Einen Klang zeichnen {#lyd}
 
