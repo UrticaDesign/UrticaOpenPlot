@@ -9,10 +9,10 @@ import { length, simplify } from './polyline.js';
 export const MOTIF_TOOLS = new Set([
   // Kurver og maskiner
   'mathCurves', 'lissajous', 'spirograph', 'epicycles', 'modularCircle', 'fractals', 'torusKnot', 'harmonograph', 'pintograph', 'cycloidMachine', 'hootNanny', 'meccanograph',
-  'cycloidotrope', 'chaosPendulum', 'guilloche', 'roseEngine', 'geometricChuck', 'ellipsograph', 'pantograph', 'celticKnot', 'attractors', 'chladni', 'eidophone', 'sandTable', 'faraday', 'heleShaw', 'ferrofluid',
+  'cycloidotrope', 'chaosPendulum', 'guilloche', 'roseEngine', 'geometricChuck', 'planetLoops', 'starNet', 'ellipsograph', 'pantograph', 'celticKnot', 'attractors', 'chladni', 'eidophone', 'sandTable', 'faraday', 'heleShaw', 'ferrofluid',
   // Vekst og natur
-  'phyllotaxis', 'dla', 'lSystem', 'spaceColonization', 'differentialGrowth', 'nettles', 'wildPlants', 'treeCrown', 'cones', 'leafVeins', 'ferns', 'seedHeads', 'succulents', 'bulbCut', 'gills',
-  'seaLife', 'shells', 'seaUrchins', 'jellyfish', 'oldPlates', 'birds', 'mammals', 'skeletons', 'feathers', 'wings', 'spiderWeb', 'turtleShell', 'beetleTracks', 'combs', 'corals', 'scales',
+  'phyllotaxis', 'dla', 'lSystem', 'spaceColonization', 'differentialGrowth', 'treeCrown', 'cones', 'leafVeins', 'ferns', 'seedHeads', 'succulents', 'bulbCut', 'gills',
+  'shells', 'seaUrchins', 'skeletons', 'feathers', 'wings', 'spiderWeb', 'turtleShell', 'beetleTracks', 'combs', 'corals', 'scales',
   // Kultur, form og tekst
   'rockArt', 'coins', 'statues', 'paintings', 'latticework', 'wireframe3d', 'meshModel', 'isometric', 'worldMap', 'skyline', 'landscape', 'enso', 'inkBlot', 'textImage', 'textFrame', 'wordPattern', 'morseCode', 'vectorImport',
 ]);

@@ -13,6 +13,7 @@
 - Prusinkiewicz, P., & Lindenmayer, A. (1990). *The algorithmic beauty of plants*. Springer. [PDF](https://algorithmicbotany.org/papers/abop/abop.pdf)
 - Runions, A., Lane, B., & Prusinkiewicz, P. (2007). Modeling trees with a space colonization algorithm. *Eurographics Workshop on Natural Phenomena*, 63–70. [PDF](https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf)
 - Salisbury, M. P., Anderson, S. E., Barzel, R., & Salesin, D. H. (1994). Interactive pen-and-ink illustration. *SIGGRAPH ’94*, 101–108. [grail.cs.washington.edu](https://grail.cs.washington.edu/projects/int-illus)
+- Seaton, K. A., & Hayes, C. (2022). Mathematical specification of hitomezashi designs. *arXiv*. [doi.org/10.48550/arXiv.2208.12580](https://doi.org/10.48550/arXiv.2208.12580)
 - Secord, A. (2002). Weighted Voronoi stippling. *NPAR ’02*, 37–43. [PDF](https://www.cs.ubc.ca/labs/imager/tr/2002/secord2002b/secord.2002b.pdf)
 - Smith, C. S. (1987). The tiling patterns of Sebastien Truchet and the topology of structural hierarchy. *Leonardo, 20*(4), 373–385. [doi.org/10.2307/1578535](https://doi.org/10.2307/1578535)
 - Wendt, A. E. (2025). Halftoning with layered CMYK color Truchet tile mosaics. *Bridges 2025*, 357–364. [PDF](https://archive.bridgesmathart.org/2025/bridges2025-357.pdf)

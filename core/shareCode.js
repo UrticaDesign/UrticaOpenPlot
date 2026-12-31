@@ -29,6 +29,8 @@ export const OLD_DEFAULTS = {
   rockArt: { figure: 'farmers', count: 19 },
   seedHeads: { species: 'umbel' },
   ferns: { ...OLD_GAPS.ferns, species: 'maleFern' },
+  leafVeins: { ...OLD_GAPS.leafVeins, species: 'tracedBirch' }, // sporet, se core/moved.js
+  skeletons: { ...OLD_GAPS.skeletons, source: 'drawn' },
   shells: { ...OLD_GAPS.shells, species: 'scallop' },
   boids: { count: 140, trailSteps: 260 },
   guilloche: { strandCount: 9, waveFrequency: 48, loopSize: 0.6 },
