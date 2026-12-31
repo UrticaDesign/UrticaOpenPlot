@@ -113,8 +113,25 @@ def centre(d,lo,hi,where,blob,least=5):
             dark=np.r_[False,ndi.mean(D,lb_,np.arange(1,n_+1))>=K.get('bdark',.12)]; b=dark[lb_]
             g=ndi.binary_dilation(b,iterations=2); mk=(mk&~g)|(g&~b)
     sk=prune(morphology.skeletonize(mk),2*Z3); out=[]
-    for p in skeleton_paths(sk):
-        a=np.array([(x,y) for y,x in p],float)
+    raw=[np.array([(x,y) for y,x in p],float) for p in skeleton_paths(sk)]
+    # en løs ende føres fram til streken den peker mot, når trykket går sammenhengende dit: færre penneløft, ingen ny strek
+    if raw and K.get('dreach',5):
+        P_=np.vstack(raw); O_=np.concatenate([np.full(len(a),i) for i,a in enumerate(raw)]); T_=cKDTree(P_); n1=0
+        for i,a in enumerate(raw):
+            if len(a)<4: continue
+            for e in (0,-1):
+                p=a[e]; nb=[j for j in T_.query_ball_point(p,K.get('dreach',5)*Z3) if O_[j]!=i]
+                if not nb: continue
+                dist=np.hypot(*(P_[nb]-p).T)
+                if dist.min()<1.6: continue  # henger alt sammen
+                h=p-a[min(6,len(a)-1)] if e==0 else p-a[max(-7,-len(a))]; h=h/(np.hypot(*h)+1e-9); al=((P_[nb]-p)@h)/np.maximum(dist,1e-9)
+                for j in np.argsort(dist/np.maximum(al,.05)**2)[:3]:
+                    if al[j]<.3: break
+                    q=P_[nb[j]]; n=max(2,int(dist[j])); ln=p+(q-p)*(np.arange(n+1)/n)[:,None]
+                    if ndi.map_coordinates(D,[ln[:,1],ln[:,0]],order=1).min()>=lo*K.get('dink',.6):
+                        raw[i]=np.vstack([q[None],raw[i]]) if e==0 else np.vstack([raw[i],q[None]]); n1+=1; break
+        print('ender ført sammen',n1,'av',2*len(raw))
+    for a in raw:
         if len(a)>6: k=np.ones(5)/5; b2=np.pad(a,((2,2),(0,0)),'edge'); closed=np.hypot(*(a[0]-a[-1]))<2; a2=np.stack([np.convolve(b2[:,i],k,'valid') for i in (0,1)],1); a2[0],a2[-1]=(a2[0],a2[0]) if closed else (a[0],a[-1]); a=a2
         a=a/Z3+[x0,y0]
         if len(a)>=2 and np.hypot(*np.diff(a,axis=0).T).sum()>=least: out.append(a)
