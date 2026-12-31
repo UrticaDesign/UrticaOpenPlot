@@ -6,6 +6,7 @@ import { KEY_PALETTES, KEY_IDS, MAIN_KEYS, MAX_OWN, canTurn, buildKey, keyColors
 import { PIGMENTS } from './paintSegment.js';
 import { hexToRgb } from './colorHelp.js';
 import { t as tr } from './i18n.js';
+import { documentTitle } from './documentTitle.js';
 
 /** Blandingsrådet på valgt språk: «2 deler Ultramarin + 1 del Titanhvit». */
 export function translateMix(text) {
@@ -252,5 +253,5 @@ export function paintKeySheet(items, info) {
     h += Math.max((72 * pic.height) / pic.width, lines.length * 5.6 + 8) + 10;
   }
   const title = info ? `${tr('Fargenøkkel')}: ${tr(info.label)}` : tr('Fargenøkkel');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h.toFixed(1)}mm" viewBox="0 0 ${w} ${h.toFixed(1)}"><rect width="${w}" height="${h.toFixed(1)}" fill="#fff"/><text x="12" y="${top}" font-size="7" font-family="sans-serif" font-weight="bold">${esc(title)}</text>${rows}${wheel}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h.toFixed(1)}mm" viewBox="0 0 ${w} ${h.toFixed(1)}"><title>${esc(documentTitle(title))}</title><rect width="${w}" height="${h.toFixed(1)}" fill="#fff"/><text x="12" y="${top}" font-size="7" font-family="sans-serif" font-weight="bold">${esc(title)}</text>${rows}${wheel}</svg>`;
 }
