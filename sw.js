@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'cc14b2aadc3d';
+const VERSION = 'd73162094e30';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-4b1c3cf47412';
+const GUIDE = 'urtica-openplot-guide-6923b5ba9bc2';
 const GUIDES = ["assets/guide/veiledning-nb.pdf",
   "assets/guide/vejledning-da.pdf",
   "assets/guide/guide-en.pdf",
@@ -133,6 +133,7 @@ const FILES = ["./",
   "core/imageStore.js",
   "core/inkBlot.js",
   "core/inkLines.js",
+  "core/insectPlates.js",
   "core/jellyfish.js",
   "core/keyProfiles.js",
   "core/knockout.js",
@@ -423,6 +424,7 @@ const FILES = ["./",
   "generators/imageTopography.js",
   "generators/index.js",
   "generators/inkBlot.js",
+  "generators/insects.js",
   "generators/isometric.js",
   "generators/jellyfish.js",
   "generators/jigsaw.js",
@@ -610,6 +612,7 @@ const FILES = ["./",
   "docs/guide/thumbs/imageFlow.jpg",
   "docs/guide/thumbs/imageTopography.jpg",
   "docs/guide/thumbs/inkBlot.jpg",
+  "docs/guide/thumbs/insects.jpg",
   "docs/guide/thumbs/isometric.jpg",
   "docs/guide/thumbs/jellyfish.jpg",
   "docs/guide/thumbs/jigsaw.jpg",
@@ -763,6 +766,7 @@ const FILES = ["./",
   "assets/variants/heleShaw.webp",
   "assets/variants/hootNanny.webp",
   "assets/variants/inkBlot.webp",
+  "assets/variants/insects.webp",
   "assets/variants/isometric.webp",
   "assets/variants/jellyfish.webp",
   "assets/variants/jigsaw.webp",
@@ -903,6 +907,21 @@ const TRACED = {"core/birds/blackbird.js":"27d7ce288363",
   "core/birds/woodpecker.js":"af099a5897a3",
   "core/birds/woodpigeon.js":"1ea1ea02fe8f",
   "core/birds/wren.js":"120fb9c75f88",
+  "core/insects/anatis.js":"e5697cf9795d",
+  "core/insects/araneus.js":"4318cf77168a",
+  "core/insects/bombusLapidarius.js":"c6762b3507f0",
+  "core/insects/bombusSylvarum.js":"0e4705443a20",
+  "core/insects/bombusTerrestris.js":"c40d3940ab39",
+  "core/insects/cetonia.js":"e78020732c75",
+  "core/insects/eratigena.js":"3b055eaed459",
+  "core/insects/geotrupes.js":"9f1151543282",
+  "core/insects/libellula.js":"9e31a8c6671c",
+  "core/insects/lucanus.js":"645c2fc0bea5",
+  "core/insects/melolontha.js":"71d97f40a83d",
+  "core/insects/pyrrhocoris.js":"de8ecb77439c",
+  "core/insects/salticus.js":"e1b8614a587b",
+  "core/insects/tegenaria.js":"b98cbfdba541",
+  "core/insects/trichius.js":"433822a3c694",
   "core/jellyfishPlates/aurelia.js":"3d772425816d",
   "core/jellyfishPlates/aureliaUnder.js":"6793860193ad",
   "core/jellyfishPlates/cyanea.js":"14711427ecfc",
@@ -1169,7 +1188,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=4b1c3cf47412', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=6923b5ba9bc2', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */
