@@ -167,15 +167,22 @@ function estimateExtent(polylines) {
 }
 
 /**
+ * Testarket skal måle pennen, så strekene må stå nøyaktig der de er tegnet (layer.exactLines). Ellers ble streker som
+ * lå tettere enn «Samle linjer», slått sammen, og de fineste feltene ble feil. Bare ender som virkelig møtes, samles.
+ */
+const lineOpts = (layer, opts) => (layer.exactLines ? { ...opts, joinToleranceMm: 0.001, dedupeToleranceMm: 0.001, penDownGapMm: 0, nodeReduce: 'exact' } : opts);
+
+/**
  * Kjører valgte optimaliseringer på alle lag.
  * opts: { enableDeduplication, dedupeToleranceMm, enableLineJoining, joinToleranceMm, enablePathSorting }
  */
-export function optimizeLayers(layers, opts = {}) {
+export function optimizeLayers(layers, all = {}) {
   let pos = [0, 0];
-  const allowReverse = opts.allowReverse !== false;
-  if (allowReverse && evenOn(opts)) return evenLayers(layers, opts);
-  const mode = opts.penLiftMode || 'ends';
+  const allowReverse = all.allowReverse !== false;
+  if (allowReverse && evenOn(all)) return evenLayers(layers, all);
+  const mode = all.penLiftMode || 'ends';
   return layers.map((layer) => {
+    const opts = lineOpts(layer, all);
     let pls = cleanPolylines(layer.polylines);
     let oneLine = null;
     // Lag der linjen med vilje går tilbake over seg selv (Sammenhengende skisse), skal ikke deles opp
@@ -227,28 +234,29 @@ function fewerNodes(pls, opts) {
  * to ganger når det ikke tar lengre tid enn én, fordi løftene som forsvinner, tar mer tid enn de ekstra strekene.
  * Hele tegningen får samme antall. opts.before(layers, passes) kan rette på strekene før ruten lages.
  */
-function evenLayers(layers, opts) {
-  const tol = opts.joinToleranceMm ?? 0.1;
+function evenLayers(layers, all) {
   // Nodene fjernes før ruten lages. Da er hver runde over en strek helt lik, punkt for punkt (se singleLines)
   const clean = layers.map((layer) => {
+    const opts = lineOpts(layer, all);
     let pls = cleanPolylines(layer.polylines);
     if (opts.enableDeduplication && !layer.keepRetrace) pls = dedupePolylines(pls, opts.dedupeToleranceMm ?? 0.05);
-    return { ...layer, polylines: fewerNodes(joinPolylines(pls, tol), opts) };
+    return { ...layer, polylines: fewerNodes(joinPolylines(pls, opts.joinToleranceMm ?? 0.1), opts) };
   });
   const routers = new Map();
   const draw = (passes) => {
     let pos = [0, 0];
-    return (opts.before ? opts.before(clean, passes) : clean).map((layer) => {
+    return (all.before ? all.before(clean, passes) : clean).map((layer) => {
       if (layer.screenOnly) return layer;
-      if (!routers.has(layer.polylines)) routers.set(layer.polylines, evenRouter(layer.polylines, { toleranceMm: tol }));
+      const opts = lineOpts(layer, all);
+      if (!routers.has(layer.polylines)) routers.set(layer.polylines, evenRouter(layer.polylines, { toleranceMm: opts.joinToleranceMm ?? 0.1 }));
       const polylines = orderRoute(routers.get(layer.polylines)(passes), pos, opts);
       if (polylines.length) pos = polylines.at(-1).at(-1);
       return { ...layer, polylines, passes, joinedLines: layer.polylines.length };
     });
   };
-  const wanted = Number(opts.drawTimes);
+  const wanted = Number(all.drawTimes);
   if (wanted >= 1) return draw(wanted);
-  const seconds = (ls) => computeStats(ls.filter((l) => !l.screenOnly), opts.plotSpeedMmPerSec ?? 50).total.seconds;
+  const seconds = (ls) => computeStats(ls.filter((l) => !l.screenOnly), all.plotSpeedMmPerSec ?? 50).total.seconds;
   const once = draw(1);
   const twice = draw(2);
   return seconds(twice) <= seconds(once) ? twice : once;
