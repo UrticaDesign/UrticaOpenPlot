@@ -11131,7 +11131,6 @@ export const KEYS = [
 "Filen med motivet. Send den ved siden av.",
 "En SVG-fil eller et lagret oppsett (JSON) blir motivet som gjentas. Enkle tegninger med få streker passer best, siden hver strek tegnes mange ganger. Filen blir i nettleseren og sendes ikke noe sted. Den følger ikke med når tegningen lagres som oppsett eller deles.",
   "Kryss og ruter",
-  "Myke bølger",
   "Som sydd, i to farger",
   "Helt eget mønster, med fyll",
 ];

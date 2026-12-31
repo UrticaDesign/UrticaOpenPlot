@@ -11130,7 +11130,6 @@ export const EN = [
 "The file with the motif. Send it separately.",
 "An SVG file or a saved setup (JSON) becomes the motif that is repeated. Simple drawings with few lines work best, since each line is drawn many times. The file stays in the browser and is not sent anywhere. It is not included when the drawing is saved as a setup or shared.",
   "Crosses and squares",
-  "Soft waves",
   "As if sewn, in two colours",
   "A pattern of its own, with fill",
 ];

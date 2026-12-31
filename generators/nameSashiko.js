@@ -22,9 +22,15 @@ export const meta = {
   seedless: true,
   fileVariant: false, // navnet er brukerens eget
   tiles: (p) => !p.mirror && !p.showWord && p.code !== 'five' && letters(p.word).length <= 12 && letters(p.wordDown).length <= 12,
+  starts: [
+    { name: 'Kryss og ruter', params: {} },
+    { name: 'Myke bølger', params: { cellMm: 8, roundPct: 100 } },
+    { name: 'Som sydd, i to farger', params: { cellMm: 6, airPct: 28, colors: 'two', frame: false } },
+    { name: 'Helt eget mønster, med fyll', params: { cellMm: 8, code: 'five', mirror: true, nameFill: 'hand', nameFillSpacingMm: 1.2 } },
+  ],
   params: [
-    { key: 'word', label: 'Navn eller ord', type: 'text', default: 'Brennesle', noRandom: true, help: 'Hver linje i rutenettet er en rad med annethvert sting. Bokstavene bestemmer etter tur om raden begynner med et sting eller et mellomrom, og så gjentas ordet.' },
-    { key: 'wordDown', label: 'Eget ord på langs', type: 'text', default: '', noRandom: true, help: 'For to navn i samme mønster: Det første styrer de vannrette radene, det andre de loddrette. Er feltet tomt, brukes det samme ordet begge veier.' },
+    { key: 'word', label: 'Navn eller ord', type: 'text', default: 'Brennesle', noRandom: true, keepOnStart: true, help: 'Hver linje i rutenettet er en rad med annethvert sting. Bokstavene bestemmer etter tur om raden begynner med et sting eller et mellomrom, og så gjentas ordet.' },
+    { key: 'wordDown', label: 'Eget ord på langs', type: 'text', default: '', noRandom: true, keepOnStart: true, help: 'For to navn i samme mønster: Det første styrer de vannrette radene, det andre de loddrette. Er feltet tomt, brukes det samme ordet begge veier.' },
     { key: 'code', label: 'Bokstavene leses som', type: 'select', options: Object.keys(CODES), labels: CODES, default: 'vowels', help: 'Med vokaler og konsonanter får navn med samme rytme, som Kari og Nora, samme mønster. Med fem sting for hver bokstav får to ulike navn aldri det samme.' },
     { key: 'cellMm', label: 'Lengde på stingene (mm)', type: 'range', min: 2, max: 20, step: 0.1, default: 6 },
     { key: 'airPct', label: 'Luft mellom stingene (%)', type: 'range', min: 0, max: 60, step: 1, default: 0, help: 'Uten luft møtes stingene, og pennen tegner lange linjer. Med luft ser det ut som sying.' },

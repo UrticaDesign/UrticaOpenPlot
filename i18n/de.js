@@ -11130,7 +11130,6 @@ export const DE = [
 "Die Datei mit dem Motiv. Schicke sie separat mit.",
 "Eine SVG-Datei oder eine gespeicherte Einstellung (JSON) wird zum Motiv, das sich wiederholt. Einfache Zeichnungen mit wenigen Strichen eignen sich am besten, da jeder Strich viele Male gezeichnet wird. Die Datei bleibt im Browser und wird nirgendwohin gesendet. Sie ist nicht dabei, wenn die Zeichnung als Einstellung gespeichert oder geteilt wird.",
   "Kreuze und Karos",
-  "Weiche Wellen",
   "Wie genäht, in zwei Farben",
   "Ganz eigenes Muster, mit Füllung",
 ];

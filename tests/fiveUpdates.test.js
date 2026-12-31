@@ -5,6 +5,7 @@ import { defaultParams, getGenerator } from '../generators/index.js';
 import { fields, isVowel, letters, stitches, threads, wordBits } from '../core/hitomezashi.js';
 import { runPipeline } from '../core/pipeline.js';
 import { backwards, dateOf, dayNumber, fromEarth, onSky, turned } from '../core/planets.js';
+import { applyStart } from '../core/starts.js';
 import { defaultGlobals } from '../core/settings.js';
 import { tilePlan } from '../core/tiles.js';
 import { WALLPAPER, applyMove, bestFit, clipToField } from '../core/wallpaperGroups.js';
@@ -83,6 +84,12 @@ test('speilet navnemønster er likt på begge sider, og navnet står under', () 
   const named = draw('nameSashiko');
   const text = named.layers.find((l) => l.name === 'Navn').polylines.flat().map((q) => q[1]);
   assert.ok(Math.min(...text) > Math.max(...named.layers[0].polylines.flat().map((q) => q[1])));
+});
+
+test('et utgangspunkt beholder navnet som er skrevet', () => {
+  const { meta } = getGenerator('nameSashiko');
+  const next = applyStart(meta, { ...defaultParams({ meta }), word: 'Livø', wordDown: 'Mai' }, meta.starts[1]);
+  assert.deepEqual([next.word, next.wordDown, next.roundPct], ['Livø', 'Mai', 100]);
 });
 
 // ---- Stjernenett

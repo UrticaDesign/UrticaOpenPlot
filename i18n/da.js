@@ -11130,7 +11130,6 @@ export const DA = [
 "Filen med motivet. Send den ved siden af.",
 "En SVG-fil eller en gemt opsætning (JSON) bliver motivet, der gentages. Enkle tegninger med få streger passer bedst, fordi hver streg tegnes mange gange. Filen bliver i browseren og sendes ingen steder hen. Den følger ikke med, når tegningen gemmes som opsætning eller deles.",
   "Kryds og ruder",
-  "Bløde bølger",
   "Som syet, i to farver",
   "Helt eget mønster, med udfyldning",
 ];

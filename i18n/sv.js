@@ -11130,7 +11130,6 @@ export const SV = [
 "Filen med motivet. Skicka den vid sidan av.",
 "En SVG-fil eller en sparad inställning (JSON) blir motivet som upprepas. Enkla teckningar med få streck passar bäst, eftersom varje streck ritas många gånger. Filen stannar i webbläsaren och skickas ingenstans. Den följer inte med när teckningen sparas som inställning eller delas.",
   "Kors och rutor",
-  "Mjuka vågor",
   "Som sytt, i två färger",
   "Helt eget mönster, med fyllning",
 ];
