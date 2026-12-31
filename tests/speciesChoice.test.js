@@ -7,7 +7,7 @@ import { createNoise } from '../core/noise.js';
 import './tracedAll.js'; // strekene i de sporede tegningene
 
 const paper = createPaper({ format: 'A4', orientation: 'portrait', marginMm: 15 });
-for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'nettles', 'wildPlants', 'birds', 'mammals', 'seedHeads', 'bulbCut', 'cones', 'beetleTracks', 'lichen', 'shells', 'treeCrown', 'feathers', 'skeletons', 'seaUrchins', 'seaLife', 'wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals', 'jellyfish', 'bark', 'succulents', 'gills'])
+for (const id of ['spiderWeb', 'leafVeins', 'ferns', 'nettles', 'wildPlants', 'birds', 'mammals', 'insects', 'seedHeads', 'bulbCut', 'cones', 'beetleTracks', 'lichen', 'shells', 'treeCrown', 'feathers', 'skeletons', 'seaUrchins', 'seaLife', 'wings', 'coats', 'scales', 'turtleShell', 'combs', 'corals', 'jellyfish', 'bark', 'succulents', 'gills'])
   test(`${id}: hvert valg gir sin egen tegning`, async () => {
     const gen = await import(`../generators/${id}.js`);
     const def = gen.meta.params.find((d) => d.options?.some((o) => /^(mixed(Ferns)?|tracedMixed)$/.test(o))) ?? gen.meta.params.find((d) => ['species', 'kind'].includes(d.key));

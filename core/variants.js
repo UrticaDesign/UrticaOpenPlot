@@ -3,7 +3,7 @@
 // VARIANTS sier hvilken innstilling som er valget. Navnene hentes fra innstillingen selv, så de alltid er like i velger og panel.
 //   'species'                         én innstilling
 //   [{ key, with: { … } }, …]         flere lister under hverandre; «with» settes samtidig
-//   'starts'                          utgangspunktene i «Kom i gang» (meta.starts)
+//   'starts'                          utgangspunktene i «Kom i gang» (meta.starts), alene eller som en av listene
 //   null                              ingen naturlige varianter: tegningen velges rett fra gruppen
 // Slik legges en ny art til, med bilde i velgeren:
 //   1. valget og navnet i innstillingen i generators/<id>.js (norsk og latinsk navn, se core/latinNames.js)
@@ -22,7 +22,7 @@ export const VARIANTS = {
   hootNanny: 'starts', meccanograph: 'starts', cycloidotrope: 'starts', ellipsograph: 'starts', eidophone: 'starts', heleShaw: 'starts',
   guilloche: 'baseShape', roseEngine: 'cam', geometricChuck: 'machine', pantograph: 'motif', curveTracer: 'starts', harmonicSynth: 'wave', tideMachine: 'tide',
   chladni: null, faraday: 'pattern', sandTable: 'form', ferrofluid: 'magnets',
-  opArt: 'style', moire: 'patternType', wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
+  opArt: 'style', moire: [{ key: 'patternType' }, 'starts'], wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
   // Mønstre
   schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
   voronoi: 'mode', circlePacking: 'innerStyle', cellularAutomaton: null,
@@ -31,7 +31,7 @@ export const VARIANTS = {
   // Natur, kultur og håndverk
   nettles: 'species', wildPlants: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
-  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', jellyfish: 'species',
+  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', insects: 'species', jellyfish: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
   rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
@@ -58,6 +58,12 @@ export const VARIANT_GROUPS = {
     ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD', 'jacobaeaLindman']],
     ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD', 'vacciniumMyrtillusLindman', 'anemoneNemorosaLindman', 'solidagoLindman', 'viburnumLindman', 'hepaticaLindman', 'aquilegiaLindman', 'oxalisLindman', 'rubusIdaeusLindman', 'rubusSaxatilisLindman', 'convallariaLindman', 'cypripediumLindman']],
     ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD', 'calthaLindman', 'lythrumLindman', 'nartheciumLindman']],
+  ],
+  insects: [
+    ['Humler', ['bombusTerrestris', 'bombusLapidarius', 'bombusSylvarum']],
+    ['Biller', ['geotrupes', 'melolontha', 'lucanus', 'cetonia', 'trichius', 'anatis']],
+    ['Teger og øyenstikkere', ['pyrrhocoris', 'libellula']],
+    ['Edderkopper', ['araneus', 'salticus', 'eratigena', 'tegenaria']],
   ],
   birds: [
     ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],
@@ -130,9 +136,10 @@ export function variantLists(meta) {
   if (cache.has(meta.id)) return cache.get(meta.id);
   const spec = VARIANTS[meta.id];
   let lists = [];
-  if (spec === 'starts') lists = [{ label: 'Kom i gang', items: meta.starts.map((start) => ({ id: `start:${start.name}`, name: start.name, start })) }];
-  else if (spec)
-    lists = (Array.isArray(spec) ? spec : [{ key: spec }]).map(({ key, with: also = {} }) => {
+  if (spec)
+    lists = (Array.isArray(spec) ? spec : [spec === 'starts' ? spec : { key: spec }]).map((part) => {
+      if (part === 'starts') return { label: 'Kom i gang', items: meta.starts.map((start) => ({ id: `start:${start.name}`, name: start.name, start })) };
+      const { key, with: also = {} } = part;
       const def = meta.params.find((d) => d.key === key);
       return { label: def.label, items: def.options.map((value) => ({ id: `${key}:${value}`, name: String(def.labels?.[value] ?? value), key, value, with: also })) };
     });
