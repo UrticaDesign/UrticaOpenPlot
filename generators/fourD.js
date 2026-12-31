@@ -81,6 +81,8 @@ export function generate({ boundsMm: b, params: p }) {
   let size = 1e-9;
   for (const s of strands4) {
     const w = s.pts.reduce((sum, q) => sum + q[3], 0) / s.pts.length;
+    // En kant som går for langt ut, tas helt bort, så ingen ender blir hengende løse
+    if (stereo && !form.curves.length && s.pts.some((q) => Math.hypot(...to3(q)) > FAR)) continue;
     let run = [];
     const flush = () => { if (run.length > 1) pieces.push({ pts: run, ends: s.ends, w, group: s.group }); run = []; };
     for (const q of s.pts) {

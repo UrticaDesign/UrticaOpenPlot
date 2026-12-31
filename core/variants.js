@@ -22,9 +22,9 @@ export const VARIANTS = {
   hootNanny: 'starts', meccanograph: 'starts', cycloidotrope: 'starts', ellipsograph: 'starts', eidophone: 'starts', heleShaw: 'starts',
   guilloche: 'baseShape', roseEngine: 'cam', geometricChuck: 'machine', pantograph: 'motif', curveTracer: 'starts', harmonicSynth: 'wave', tideMachine: 'tide',
   chladni: null, faraday: 'pattern', sandTable: 'form', ferrofluid: 'magnets',
-  opArt: 'style', moire: 'patternType', wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
+  opArt: 'style', moire: 'patternType', wireframe3d: 'shape', fourD: 'shape', minimalSurface: 'surface', meshModel: 'model', isometric: 'mode',
   // Mønstre
-  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
+  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', hyperbolic: 'pattern', hatTile: 'shape', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
   voronoi: 'mode', circlePacking: 'innerStyle', cellularAutomaton: null,
   flowField: 'fieldType', joyPlot: null, noiseTopo: 'noiseType', sandLines: 'style', differentialGrowth: 'startShape', spaceColonization: 'attractorMask', lSystem: 'preset',
   reactionDiffusion: 'preset', phyllotaxis: 'style', substrate: 'style', physarum: 'style', dla: 'style', attractors: 'type', fieldLines: 'layout', boids: 'style',

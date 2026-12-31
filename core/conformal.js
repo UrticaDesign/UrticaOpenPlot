@@ -67,7 +67,7 @@ function boxToDisk(h) {
 export function bendMaps(g, a, b) {
   const type = g.bendType;
   const size = (g.bendSizePct ?? 100) / 100;
-  const hole = Math.max(0.01, (g.bendHolePct ?? 12) / 100);
+  const hole = Math.max(0.01, (g.bendHolePct ?? 25) / 100);
   const turn = ((g.bendTurnDeg ?? 0) * Math.PI) / 180;
   const spin = [Math.cos(turn), Math.sin(turn)];
   const R = (Math.min(b.w, b.h) / 2) * size;
@@ -80,7 +80,7 @@ export function bendMaps(g, a, b) {
   if (BEND_REPEATS.includes(type)) {
     const mirror = g.bendMirror !== false;
     const even = (n) => (mirror ? 2 * Math.ceil(n / 2) : n);
-    const n = Math.max(1, even(Math.round(g.bendCopies ?? 6)));
+    const n = Math.max(1, even(Math.round(g.bendCopies ?? 4)));
     const s = type === 'ring' ? 0 : even(Math.round(g.bendShift ?? 2));
     // n fliser bortover og s fliser oppover skal gå nøyaktig én gang rundt
     const c = div([0, -TAU], [n * a.w, s * a.h]);
@@ -133,7 +133,7 @@ export function bendMaps(g, a, b) {
     const power = (g.bendFanDeg ?? 300) / 180;
     f = (z) => { const [x, y] = [z[0] / half, (z[1] + a.h / 2) / half]; const r = Math.hypot(x, y); if (r < hole) return null; const t = (Math.atan2(y, x) - Math.PI / 2) * power + Math.PI / 2; const s = r ** power; return [s * Math.cos(t), s * Math.sin(t)]; };
   } else if (type === 'flow') {
-    const r = Math.max(0.02, (g.bendHolePct ?? 12) / 100) * half;
+    const r = Math.max(0.02, (g.bendHolePct ?? 25) / 100) * half;
     f = (z) => { const u = sqrt([z[0] - 2 * r, z[1]]); const v = sqrt([z[0] + 2 * r, z[1]]); const s = mul(u, v); return [(z[0] + s[0]) / 2, (z[1] + s[1]) / 2]; };
     const edge = half - (r * r) / half;
     const k = (Math.min(b.w, b.h) / 2 / edge) * size;
@@ -220,14 +220,27 @@ export function bendLine(pl, f, { tol = 0.03, longest = 8, window: b = null } = 
   return out;
 }
 
+/** Så liten at pennen bare setter en prikk. */
+const isSpeck = (pl) => { let sum = 0; for (let i = 1; i < pl.length; i++) if ((sum += Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1])) > 0.25) return false; return true; };
+
+/** Mønstre med hele ruter fyller ikke alltid feltet helt ut. Da brukes mønsterets egen kant, så skjøtene møtes. */
+function drawnArea(layers, a) {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const l of layers) for (const pl of l.polylines) for (const [x, y] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const wide = x1 - x0 > a.w * 0.85;
+  const tall = y1 - y0 > a.h * 0.85;
+  return { x: wide ? x0 : a.x, w: wide ? x1 - x0 : a.w, y: tall ? y0 : a.y, h: tall ? y1 - y0 : a.h };
+}
+
 /** Bøyer alle lagene. a: feltet tegningen ligger i (en flis eller hele arket). b: feltet den skal fylle. */
 export function applyBend(layers, g, a, b) {
   if (!bendOn(g)) return layers;
+  if (g.bendMirror !== false && BEND_REPEATS.includes(g.bendType)) a = drawnArea(layers, a);
   const { copies } = bendMaps(g, a, b);
   const longest = Math.max(a.w, a.h) / 24;
   return layers.map((l) => {
     const polylines = [];
-    for (const f of copies) for (const pl of l.polylines) for (const q of bendLine(pl, f, { longest, window: b })) polylines.push(q);
+    for (const f of copies) for (const pl of l.polylines) for (const q of bendLine(pl, f, { longest, window: b })) if (!isSpeck(q)) polylines.push(q);
     return { ...l, polylines };
   });
 }

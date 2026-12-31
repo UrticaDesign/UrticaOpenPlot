@@ -59,6 +59,10 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Tiles that get smaller and smaller towards the edge of a circle | [[gen:hyperbolic]] |
+| A pattern that never repeats | [[gen:hatTile]], [[gen:tessellation]] |
+| The hypercube and other shapes in four dimensions | [[gen:fourD]] |
+| Surfaces like soap films | [[gen:minimalSurface]] |
 | Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
@@ -159,6 +163,10 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:noodles]]:** Choose a [[Stil]], such as [[Slanger]] or [[Tau]]. [[Rutestørrelse (mm)]] sets how big the bands are, and [[Lengste bånd (ruter)]] how far they can grow. Choose a shape under [[Form]], and the bands stay inside it. [[Antall linjer inni båndene]] fills them with lines along the band, and [[Avstand fra kanten til det som er inni (mm)]] keeps lines, pattern and fill away from the edge. [[Støy i kantene (%)]] makes the bands uneven. The other choices are in groups that open with a tap.
 - **[[gen:maze]]:** Choose [[Sekskantede ruter]] or [[Trekantede ruter]] under [[Form]] in the panel for the maze. If a shape such as a heart or circle is chosen for the whole drawing, the maze is built inside it. [[Tegn løsningen på eget lag]] shows the way in a colour of its own.
 - **[[gen:spaceFilling]]:** Start with few levels. Each level makes the line much longer.
+- **[[gen:hyperbolic]]:** Choose a [[Mønster]] first. Increase [[Kanter på hver flis]] or [[Fliser som møtes i hvert hjørne]], and the tiles get larger in the middle and shrink faster outwards. With [[Gli sideveis i mønsteret (%)]] you travel along in the pattern. If the edge gets too dense for the pen, increase [[Minste flis (fin ← → grov; mm)]].
+- **[[gen:hatTile]]:** The tile was found in 2022 and covers the whole sheet without the pattern repeating. With [[Hvilke fliser]] you can colour the mirrored tiles, the families or the directions. [[Bølge i kantene (%)]] makes the edges soft.
+- **[[gen:fourD]]:** We cannot see four dimensions, only their shadow. Drag [[Dreiing innover, sideveis (°)]], and the shape turns inside out through itself. [[Rør]] shows best what is in front. The 120-cell and the 600-cell have so many edges that they need a large sheet.
+- **[[gen:minimalSurface]]:** These are surfaces that pull themselves as tight as possible, the way a soap film does. Choose [[Flate]], and decide with [[Linjene følger]] whether the lines lie as contour lines or vertical sections. [[Tettere linjer i skyggen (%)]] gives the surface shape.
 - **[[gen:wood]]:** Choose [[Treslag]] and [[Detaljgrad]] first. With [[Kreativt: fyll valgte deler med mønster]] you can fill only the heartwood, for example. Increase [[Minste avstand mellom linjene (mm)]] if the ink runs together. Use [[Snitt]] to choose end grain or a board. In a board, [[Lengde på buene]] and [[Avstand fra margen]] control the cathedral pattern, and the rings bend around the knots. [[Stående årringer (skåret gjennom margen)]] gives straight lines, with ray flecks in oak and beech. Under [[Tørkesprekker]] you can let the rings break, and [[Etikett med latinsk navn og antall årringer]] writes the name at the bottom of the sheet.
 - **[[gen:wood]] from a photo:** Choose [[Leses fra et foto]] under [[Årringene kommer fra]], and upload a photo of end grain, taken straight from above in even light. The program finds the pith, the bark and the rings, and tells you how clear they are. If the pith is in the wrong place, press [[◎ Marg]] on the drawing and tap the middle of it. With [[◌ Bark]] you set points just inside the bark. Drag [[Foto / tegning]] to compare the image with the drawing. Choose the blue channel under [[Les årringene i]] if the rings are faint. If the image shows a board, choose that under [[Bildet viser]]. The rings are then followed along the grain, also around knots. [[Jevne linjer langs fibrene]] makes faint woods look good too. Under [[Tegningen viser]] you choose whether only the photo is drawn, or whether the wood continues in a fictional part. The fictional part uses the ring widths from the photo and lies in its own layers. Drag [[Fra virkelighet til fantasi (%)]] to make it wilder.
 - **[[gen:treeCrown]]:** Choose [[Art]], and a tree grows with the crown shape and branches of that species. [[Variant av trærne]] gives a new tree of the same species, and [[Fra virkelighet til fantasi (%)]] gives curls, angles or a twisting trunk. With [[Legg til]] the tree gets leaves, roots or rings in their own layer. Choose [[Leses fra et foto]] under [[Treet kommer fra]] to use your own picture of a tree against a bright sky. With [[Tegn treet som]], branches give one line per branch and an outline for the trunk, which suits trees without leaves. A silhouette gives a closed outline with openings for the light, which suits trees with leaves and cutting machines. Fill the silhouette with [[Fyll i treet]]. [[Detaljnivå]] goes from only the main shape to every twig. Under [[Tegningen viser]] the twigs can keep growing, or the tree can get leaves, roots or rings in their own layers.
@@ -690,6 +698,16 @@ Under [[Harmoniske proporsjoner]] you can place and shape the drawing by the gol
 You can use your own shape from an SVG file or an image. A black shape on a white background works best. [[Mange former på arket]] gives a grid or a scatter of shapes.
 
 The shape stays on when you choose another drawing. That is why it is shown at the top by the drawing, for example as “Shape: Circle ✕”. Press it to remove the shape.
+
+### Bend the whole drawing {#konform}
+
+[[Konform bøyning]] bends everything that is drawn into, for example, a ring, a spiral or a fan. The angles are kept, so small shapes look like themselves even where they get much smaller. It works for all tools except maps.
+
+1. Choose a drawing that fills the sheet, for example [[gen:truchet]] or [[gen:hatTile]].
+2. Open [[Konform bøyning]], and choose [[Spiral]] under [[Bøy tegningen]].
+3. Adjust [[Ganger rundt]] and [[Åpning i midten (%)]]. Fewer times around gives a larger pattern and more space.
+
+If the lines get too dense near the middle, increase the opening or make the pattern coarser. With [[Speil annenhver]] the lines meet at the joins. Choose [[Ingen]] to get the drawing back as it was.
 
 ### Make it look hand-drawn {#handtegnet}
 

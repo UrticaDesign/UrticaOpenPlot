@@ -1,3 +1,4 @@
+import { BENDS, BEND_LABELS, BEND_REPEATS } from './conformal.js';
 import { IMAGE_SECTION } from './imageSampler.js';
 import { MAP_SECTION } from './mapContext.js';
 import { WIDER_RANGES, widen } from './ranges.js';
@@ -158,6 +159,22 @@ export const GLOBAL_SECTIONS = [
       { key: 'handGuides', label: 'Hjelpestreker gjennom rette sider (eget lag)', type: 'checkbox', default: false, showIf: handOn },
       { key: 'handGuideMm', advanced: true, label: 'Hvor langt hjelpestrekene går forbi (mm)', type: 'range', min: 1, max: 60, step: 0.5, default: 10, showIf: (g) => handOn(g) && g.handGuides },
       { key: 'handDotsPct', advanced: true, label: 'Blekkprikk der pennen settes ned (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: handOn },
+    ],
+  },
+  {
+    title: 'Konform bøyning',
+    about: 'Bøyer hele tegningen til en ring, en spiral eller en vifte. Små former ligner fortsatt på seg selv, men blir større og mindre. Virker for alle verktøy unntatt kart.',
+    params: [
+      { key: 'bendType', label: 'Bøy tegningen', type: 'select', options: BENDS, labels: BEND_LABELS, default: 'none', help: 'Alle vinkler i tegningen beholdes når den bøyes. Prøv med fliser, bokstaver eller et rutenett. Sømløse fliser går helt opp i ring og spiral.' },
+      { key: 'bendCopies', label: 'Ganger rundt', type: 'range', min: 1, max: 24, step: 1, default: 4, showIf: { bendType: BEND_REPEATS } },
+      { key: 'bendShift', label: 'Vridning på spiralen', type: 'range', min: 0, max: 12, step: 1, default: 2, showIf: { bendType: ['spiral', 'whirl'] }, help: 'Hvor mange rader spiralen flytter seg på én runde. 0 gir rette ringer.' },
+      { key: 'bendMirror', label: 'Speil annenhver', type: 'checkbox', default: true, showIf: { bendType: BEND_REPEATS }, help: 'Da møtes linjene i skjøtene. Med sømløse fliser trengs det ikke.' },
+      { key: 'bendHolePct', label: 'Åpning i midten (%)', type: 'range', min: 2, max: 80, step: 1, default: 25, showIf: { bendType: [...BEND_REPEATS, 'fan', 'flow'] }, help: 'Med en liten åpning blir linjene svært tette innerst.' },
+      { key: 'bendFanDeg', label: 'Hvor bred viften er (°)', type: 'range', min: 40, max: 360, step: 1, default: 300, showIf: { bendType: 'fan' } },
+      { key: 'bendXPct', label: 'Flytt midten sideveis (%)', type: 'range', min: -90, max: 90, step: 1, default: 40, showIf: { bendType: 'lens' } },
+      { key: 'bendYPct', label: 'Flytt midten opp/ned (%)', type: 'range', min: -90, max: 90, step: 1, default: 20, showIf: { bendType: 'lens' } },
+      { key: 'bendTurnDeg', label: 'Drei det bøyde (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, showIf: { bendType: '!none' } },
+      { key: 'bendSizePct', label: 'Størrelse på det bøyde (%)', type: 'range', min: 30, max: 250, step: 1, default: 100, showIf: { bendType: '!none' }, help: 'Over 100 fyller tegningen hjørnene på arket, og kantene klippes.' },
     ],
   },
   {
