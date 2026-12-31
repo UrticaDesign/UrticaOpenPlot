@@ -20,16 +20,12 @@ import { cutAway } from './woodDetails.js';
 import { FERNS, fernHeight, isFern, makeFern } from './ferns.js';
 import { lightFields } from './light.js';
 import { relief } from './relief.js';
-import { isTracedLeaf, tracedLeaf } from './tracedLeaves.js';
 import { shadeLayer } from './shade.js';
 
 const TAU = Math.PI * 2;
 const KINDS = { ...LEAVES, ...FERNS };
 export const isPhoto = (p) => p.source === 'photo';
-/** Sporet strek for strek: et blad fra et avtrykk (core/tracedLeaves.js) eller en art som heter traced… (bregnene). Ingen av valgene til de utregnede bladene gjelder. */
-const tracedKind = (s) => isTracedLeaf(s) || String(s ?? '').startsWith('traced');
-export const isTraced = (p) => p.source !== 'photo' && tracedKind(p.species);
-export const isDrawn = (p) => p.source !== 'photo' && !tracedKind(p.species);
+export const isDrawn = (p) => p.source !== 'photo';
 const many = (p) => isDrawn(p) && p.count > 1;
 const grows = (p) => isPhoto(p) && (p.fiction ?? 'none') !== 'none';
 
@@ -38,8 +34,7 @@ const grows = (p) => isPhoto(p) && (p.fiction ?? 'none') !== 'none';
  * @param {object} o  id, name, starts, species: feltet for arten, detail: navnene på nivåene, own: egne felt etter
  *   «Naturlige ulikheter», sideLabel, toothLabel, fieldLabel: ord som er ulike, net: har arten et fint nett?
  */
-// traced: egne navn på feltene for sporede tegninger, der de ikke er enkeltblader (bregnene er hele planter)
-export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, toothLabel, fieldLabel, net, traced = {} }) => ({
+export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, toothLabel, fieldLabel, net }) => ({
   id,
   name,
   category: 'Natur',
@@ -54,13 +49,9 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
     { key: 'source', label: 'Bladet kommer fra', type: 'select', options: ['species', 'photo'], labels: { species: 'Velges etter art', photo: 'Leses fra et foto' }, default: 'species', noRandom: true },
     species,
     {
-      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: detail, default: '3', noRandom: true, showIf: (p) => !isTraced(p),
+      key: 'detail', label: 'Detaljnivå', type: 'select', options: ['1', '2', '3', '4'], labels: detail, default: '3', noRandom: true,
       help: 'Nivå 1 passer til tykk tusj og kutting. Nivå 4 passer til en tynn penn og store blader.',
     },
-    { key: 'tracedCoarsePct', label: traced.coarseLabel ?? 'Nerver (alle ← → bare de bredeste)', type: 'range', min: 0, max: 100, step: 1, default: traced.coarseDefault ?? 30, showIf: isTraced, help: traced.coarseHelp ?? 'Nervene kommer gradvis til, fra de bredeste til det fineste nettet. Helt til venstre er hele nervenettet med: det passer til en tynn penn og et stort blad.' },
-    { key: 'tracedSizePct', label: traced.sizeLabel ?? 'Størrelse på bladet (% av arket)', type: 'range', min: 10, max: 100, step: 1, default: 96, showIf: isTraced },
-    { key: 'tracedTurnDeg', label: traced.turnLabel ?? 'Drei bladet (°)', type: 'range', min: -180, max: 180, step: 1, default: 0, showIf: isTraced },
-    { key: 'tracedMirror', label: traced.mirrorLabel ?? 'Speilvend bladet', type: 'checkbox', default: false, showIf: isTraced },
     { key: 'count', label: 'Antall blader', type: 'range', min: 1, max: 24, step: 1, default: 1, showIf: isDrawn },
     { key: 'layout', label: 'Bladene ligger', type: 'select', options: ['plate', 'scatter', 'wreath', 'twig', 'rosette'], labels: { rosette: 'I en rosett fra samme rot', plate: 'I rader', scatter: 'Spredt over arket', wreath: 'I en krans', twig: 'På en kvist' }, default: 'plate', showIf: many },
     { key: 'leafVariation', label: 'Variant av bladet', type: 'range', min: 1, max: 99, step: 1, default: 1, showIf: (p) => isDrawn(p) || p.fiction === 'grow' },
@@ -71,7 +62,7 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
     { key: 'damage', label: 'Gnag og hull (%)', type: 'range', min: 0, max: 100, step: 1, default: 0, showIf: isDrawn, help: 'Biter fra kanten og hull i bladet. Bregner mister finner i stedet.' },
 
     { type: 'heading', label: 'Form og nerver' },
-    { key: 'rim', label: 'Tegn omrisset', type: 'checkbox', default: true, showIf: (p) => !isTraced(p), help: 'Uten omriss blir det et bladskjelett.' },
+    { key: 'rim', label: 'Tegn omrisset', type: 'checkbox', default: true, help: 'Uten omriss blir det et bladskjelett.' },
     { key: 'sidePct', label: sideLabel, type: 'range', min: 30, max: 300, step: 5, default: 100, showIf: isDrawn },
     { key: 'toothPct', label: toothLabel, type: 'range', min: 0, max: 220, step: 5, default: 100, showIf: isDrawn },
     ...(net ? [{ key: 'netMm', label: 'Avstand i det fine nettet (mm)', type: 'range', min: 0.8, max: 12, step: 0.1, default: 3, showIf: (p) => isDrawn(p) && Number(p.detail) > 2 }] : []),
@@ -94,7 +85,7 @@ export const leafMeta = ({ id, name, starts, species, detail, own, sideLabel, to
     { key: 'echoMm', label: 'Avstand mellom ringene (mm)', type: 'range', min: 0.8, max: 20, step: 0.1, default: 3, showIf: (p) => isPhoto(p) && p.fiction === 'echo' },
     { key: 'echoCount', label: 'Antall ringer', type: 'range', min: 1, max: 80, step: 1, default: 14, showIf: (p) => isPhoto(p) && p.fiction === 'echo' },
 
-    ...lightFields((p) => !String(p.species ?? '').startsWith('traced') || p.source === 'photo'), // en sporet bregne har originalens egne streker og ingen utregnet skygge
+    ...lightFields(),
 
     { type: 'heading', label: 'Fyll' },
     { key: 'leafFill', label: 'Fyll i bladet', type: 'select', options: ['none', ...FILL_PATTERNS], labels: { none: 'Ingen', ...FILL_LABELS }, default: 'none' },
@@ -291,8 +282,7 @@ export const leafSheet = (all) => function generate(ctx) {
   let part;
   let info;
   let fiction = [];
-  if (isTraced(p)) part = { ...tracedLeaf(p.species, b, { coarsePct: p.tracedCoarsePct, sizePct: p.tracedSizePct, turnDeg: p.tracedTurnDeg, mirror: p.tracedMirror }), fields: [], spores: [] };
-  else if (isDrawn(p)) part = drawLeaves(p, b, all);
+  if (isDrawn(p)) part = drawLeaves(p, b, all);
   else {
     part = readLines(p, b, ctx.imageSampler, { share: grows(p) ? p.photoPct / 100 : null, kind: 'leaf', progress: ctx.progress });
     info = part.info;

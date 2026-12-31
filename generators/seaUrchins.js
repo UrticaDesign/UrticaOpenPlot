@@ -29,7 +29,7 @@ const LABELS = {
   urchins: 'Ulike sjøpiggsvin på samme ark', stars: 'Ulike stjerner og sjøliljer på samme ark', fossils: 'Ulike fossiler på samme ark', mixed: 'Alle artene på samme ark',
 };
 // Sjøstjernene, slangestjernene og fjærstjerna er bygd av enkle former. De er tatt ut av lista fordi «Sjøstjerner, havdyr og
-// alger» (generators/seaLife.js) har dem sporet fra ekte tegninger. Gamle oppsett og lenker tegnes som før.
+// alger» i UrticaOpenDrawing har dem sporet fra ekte tegninger. Gamle oppsett og lenker tegnes som før.
 const BUILT_OUT = ['asterias', 'crossaster', 'ophiothrix', 'medusa', 'antedon', 'stars', 'mixed'];
 const FORMS = { rays: 'Et annet antall stråler enn fem', twist: 'Vridd som en spiral', twigs: 'Piggene og armene får kvister', curls: 'Piggene og armene ender i spiraler' };
 const drawnMany = (p) => !isPhoto(p) && p.count > 1;

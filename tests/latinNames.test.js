@@ -24,9 +24,9 @@ test('hvert navn hører til et valg som finnes, og står likt på alle fem språ
 });
 
 test('valgene uten navn er de som er for vide, og blandingene', () => {
-  // Kornbunten er fire kornslag (navnene står i forklaringen). Kuppelnettet har bare latinsk navn, og det står i selve valget.
+  // Echeveria, Aeonium og Agave heter det samme på latin.
   const without = Object.entries(LATIN_NAMES).flatMap(([id, names]) => choice(id).options.filter((o) => !names[o] && !/^mixed/.test(o)).map((o) => `${id}.${o}`));
-  assert.deepEqual(without.sort(), ['corals.brain', 'corals.star', 'lichen.leafy', 'seedHeads.sheaf', 'seedHeads.thistle', 'spiderWeb.dome', 'succulents.aeonium', 'succulents.agave', 'succulents.barrel', 'succulents.echeveria', 'wings.dione']);
+  assert.deepEqual(without.sort(), ['corals.brain', 'corals.star', 'lichen.leafy', 'seedHeads.thistle', 'succulents.aeonium', 'succulents.agave', 'succulents.barrel', 'succulents.echeveria']);
 });
 
 test('det latinske navnet gjør ikke filnavnet lengre', () => {
@@ -42,17 +42,8 @@ const LATIN_ONLY = {
   'seaUrchins.pencil': ['da'],
   'seaUrchins.diadema': ['nb', 'da', 'sv'],
   'seaUrchins.slate': ['nb', 'da', 'sv'],
-  'jellyfish.periphylla': ['da', 'sv'],
-  'shells.tracedRedwhelk': ['nb'],
-  'shells.tracedOrmer': ['sv'],
-  'skeletons.draco': ['da', 'sv'],
-  'skeletons.moonfish': ['nb', 'sv', 'de'],
-  'oldPlates.megalops': ['nb', 'da', 'sv'],
-  'oldPlates.caranx': ['nb', 'da', 'sv'],
-  'oldPlates.mugil': ['sv'],
-  'oldPlates.bagre': ['nb', 'da', 'sv', 'de'],
 };
-const OWN_LABELS = ['wood', 'shells', 'feathers', 'skeletons', 'seaUrchins', 'oldPlates'];
+const OWN_LABELS = ['wood', 'shells', 'feathers', 'skeletons', 'seaUrchins'];
 // «Tyrannosaurus rex (Dinosaurier)»: utdødde arter har bare det latinske navnet, og parentesen er dyregruppen på tysk
 const GROUP = /^(Dinosaurier|Urvogel|Fischsaurier|Fossil|Fisch|Tafel)$/;
 const LATIN_IN_LABEL = /\(([A-Z][a-z]+(?: (?:× )?[a-z]+)*)\)/;
@@ -77,7 +68,7 @@ function speciesChoices() {
 
 test('hver art har et navn på alle fem språk, eller står med latin der det er ført opp', () => {
   const all = speciesChoices();
-  assert.ok(all.length > 170, `bare ${all.length} arter`);
+  assert.ok(all.length > 100, `bare ${all.length} arter`);
   const known = new Set(KEYS);
   const key = (text) => text.replace(/\d+(?:[.,]\d+)?/g, '#'); // tall er skrevet «#» i språkfilene
   for (const { where, label, latin } of all) {

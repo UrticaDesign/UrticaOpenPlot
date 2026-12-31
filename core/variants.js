@@ -29,9 +29,9 @@ export const VARIANTS = {
   flowField: 'fieldType', joyPlot: null, noiseTopo: 'noiseType', sandLines: 'style', differentialGrowth: 'startShape', spaceColonization: 'attractorMask', lSystem: 'preset',
   reactionDiffusion: 'preset', phyllotaxis: 'style', substrate: 'style', physarum: 'style', dla: 'style', attractors: 'type', fieldLines: 'layout', boids: 'style',
   // Natur, kultur og håndverk
-  nettles: 'species', wildPlants: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
+  wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
-  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', insects: 'species', jellyfish: 'species',
+  spiderWeb: 'species', beetleTracks: 'species', shells: null, feathers: 'species', skeletons: null, seaUrchins: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
   rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind', nameSashiko: 'code',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
@@ -58,24 +58,6 @@ export const VARIANT_GROUPS = {
     ['Dreid en kvart omgang', ['p4', 'p4m', 'p4g']],
     ['Tre og seks rundt et punkt', ['p3', 'p3m1', 'p31m', 'p6', 'p6m']],
   ],
-  wildPlants: [
-    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'geraniumSylvaticumFD', 'veronicaChamaedrysFD', 'leucanthemumLindman', 'primulaVerisLindman', 'ranunculusAcrisLindman', 'trolliusLindman', 'lotusLindman', 'trifoliumPratenseLindman']],
-    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD', 'jacobaeaLindman']],
-    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD', 'vacciniumMyrtillusLindman', 'anemoneNemorosaLindman', 'solidagoLindman', 'viburnumLindman', 'hepaticaLindman', 'aquilegiaLindman', 'oxalisLindman', 'rubusIdaeusLindman', 'rubusSaxatilisLindman', 'convallariaLindman', 'cypripediumLindman']],
-    ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD', 'calthaLindman', 'lythrumLindman', 'nartheciumLindman']],
-  ],
-  insects: [
-    ['Humler', ['bombusTerrestris', 'bombusLapidarius', 'bombusSylvarum']],
-    ['Biller', ['geotrupes', 'melolontha', 'lucanus', 'cetonia', 'trichius', 'anatis']],
-    ['Teger og øyenstikkere', ['pyrrhocoris', 'libellula']],
-    ['Edderkopper', ['araneus', 'salticus', 'eratigena', 'tegenaria']],
-  ],
-  birds: [
-    ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],
-    ['Ugle og spett', ['eagleowl', 'woodpecker']],
-    ['Kråkefugler og duer', ['magpie', 'crow', 'raven', 'woodpigeon', 'stockdove']],
-    ['Småfugler', ['blackbird', 'starling', 'robin', 'wren', 'bluetit', 'greattit', 'wagtail', 'swallow', 'sparrow', 'chaffinch', 'bullfinch']],
-  ],
   treeCrown: [
     ['Løvtrær', ['oak', 'beech', 'birch', 'ash', 'elm', 'lime', 'maple', 'aspen', 'rowan', 'poplar', 'weepingWillow']],
     ['Bartrær', ['spruce', 'weepingSpruce', 'pine', 'larch']],
@@ -91,34 +73,14 @@ export const VARIANT_GROUPS = {
     ['Lerk og seder', ['larch', 'japlarch', 'cedar']],
   ],
   leafVeins: [
-    ['Ekte blader, sporet fra avtrykk', ['tracedBirch', 'tracedDownyBirch', 'tracedOak', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut']],
     ['Hele og tannede blader', ['birch', 'beech', 'hazel', 'alder', 'lime', 'willow', 'aspen', 'elm']],
     ['Blader med fliker', ['oak', 'maple', 'ginkgo', 'monstera']],
     ['Blader delt i småblader', ['rowan', 'ash', 'chestnut']],
     ['Blader fra urter og vann', ['waterlily', 'lily']],
   ],
-  shells: [
-    ['Muslinger', ['tracedScallop', 'tracedQueen', 'tracedCockle', 'tracedMussel', 'tracedOyster', 'tracedCyprine', 'tracedRazor', 'tracedGaper', 'tracedPearlmussel']],
-    ['Snegler i havet', ['tracedLimpet', 'tracedOrmer', 'tracedWhelk', 'tracedRedwhelk', 'tracedPeriwinkle', 'tracedDogwhelk', 'tracedTower', 'tracedWentletrap', 'tracedPelican', 'tracedTopshell']],
-    ['Snegler på land og i ferskvann', ['tracedSnail', 'tracedGardensnail', 'tracedPondsnail', 'tracedRamshorn']],
-    ['Blekkspruter', ['nautilus']],
-  ],
-  seaLife: [
-    ['Sjøstjerner og slangestjerner', ['asterias', 'crossaster', 'astropecten', 'luidia', 'ophiothrix', 'gorgonocephalus', 'antedonYoung']],
-    ['Andre dyr i havet', ['echinus', 'thyone', 'virgularia', 'serpula']],
-    ['Krepsdyr', ['cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus']],
-    ['Alger', ['bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria']],
-  ],
   seaUrchins: [
     ['Sjøpiggsvin', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
     ['Fossiler', ['tylocidaris', 'micraster', 'echinocorys', 'encrinus', 'pentacrinites', 'fossils']],
-  ],
-  skeletons: [
-    ['Dinosaurer og urtidsdyr', ['archaeopteryx', 'triceratops', 'stegosaurus', 'trex', 'brontosaurus', 'iguanodon', 'compsognathus', 'scelidosaurus', 'hypsilophodon', 'ichthyosaur']],
-    ['Fugler', ['pigeon']],
-    ['Fisk', ['moonfish', 'barbel', 'haddock']],
-    ['Pattedyr', ['cat']],
-    ['Krypdyr og frosker', ['cobra', 'adder', 'draco', 'frog']],
   ],
   feathers: [
     ['Skogsfugler', ['jay', 'magpie', 'woodpigeon', 'woodpecker', 'greenwoodpecker', 'goldfinch', 'pheasant']],
@@ -127,12 +89,12 @@ export const VARIANT_GROUPS = {
     ['Dinosaurer med fjær', ['microraptor', 'caudipteryx']],
   ],
   wings: [
-    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor', 'dione']],
+    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor']],
     ['Øyenstikkere', ['bluehawker', 'fourspot', 'demoiselle', 'banded', 'bluet']],
   ],
 };
 /** «Ulike arter på samme ark» hører ikke til noen gruppe. */
-export const MIXED = new Set(['mixed', 'tracedMixed']);
+export const MIXED = new Set(['mixed']);
 
 const cache = new Map();
 
