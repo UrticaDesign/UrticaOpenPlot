@@ -29,6 +29,12 @@ export const DICE_RECIPES = {
     { curve: 'archimedes', turns: [2, 3], copies: 1, spiralCopies: of(5, 8), morph: 0 },
     { curve: 'logarithmic', turns: [2, 3], logGrowth: [1.4, 1.8], copies: 1, spiralCopies: of(8, 13, 21), morph: 0 },
   ] },
+  gearSet: { base: { drawSize: 'real' }, sets: [
+    { side: 'inside', ringIn: 96, wheelNo: of(4, 5, 6), holeNo: [1, 4], figures: 1 },
+    { side: 'inside', ringIn: of(96, 100, 105), wheelNo: of(3, 4), holeNo: of(1, 2), figures: of(4, 5), holeSkip: 1, toothSkip: of(0, 1) },
+    { side: 'inside', ringIn: 96, wheelNo: of(3, 8), holeNo: 1, figures: of(6, 8), holeSkip: 1, toothSkip: of(1, 2) },
+    { side: 'outside', ringIn: 48, ringOut: of(72, 75, 80), wheelNo: of(1, 2, 4), holeNo: of(1, 2), figures: of(1, 3), holeSkip: 1, toothSkip: 0 },
+  ] },
   spirograph: { sets: [
     { sizing: 'free', mode: 'hypotrochoid', outerRadiusR: 96, innerRadiusr: of(35, 37, 41, 43, 55, 57), penOffsetD: [38, 60] },
     { sizing: 'free', mode: 'hypotrochoid', outerRadiusR: 100, innerRadiusr: of(28, 32, 36, 44, 64, 68), penOffsetD: [36, 58], layerCopies: 3, dStepPerLayer: [4, 7] },

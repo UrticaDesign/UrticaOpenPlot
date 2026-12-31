@@ -1,7 +1,7 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'cc14b2aadc3d';
+const VERSION = 'fc7dfdd637d1';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
@@ -100,6 +100,8 @@ const FILES = ["./",
   "core/formField.js",
   "core/formHatching.js",
   "core/frame.js",
+  "core/gearFiles.js",
+  "core/gearSet.js",
   "core/geoProjection.js",
   "core/gills.js",
   "core/gisExport.js",
@@ -408,6 +410,7 @@ const FILES = ["./",
   "generators/flowField.js",
   "generators/flowHatching.js",
   "generators/fractals.js",
+  "generators/gearSet.js",
   "generators/geometricChuck.js",
   "generators/gills.js",
   "generators/gpxTrack.js",
@@ -597,6 +600,7 @@ const FILES = ["./",
   "docs/guide/thumbs/flowField.jpg",
   "docs/guide/thumbs/flowHatching.jpg",
   "docs/guide/thumbs/fractals.jpg",
+  "docs/guide/thumbs/gearSet.jpg",
   "docs/guide/thumbs/geometricChuck.jpg",
   "docs/guide/thumbs/gills.jpg",
   "docs/guide/thumbs/graining.jpg",
@@ -753,6 +757,7 @@ const FILES = ["./",
   "assets/variants/fieldLines.webp",
   "assets/variants/flowField.webp",
   "assets/variants/fractals.webp",
+  "assets/variants/gearSet.webp",
   "assets/variants/geometricChuck.webp",
   "assets/variants/gills.webp",
   "assets/variants/graining.webp",

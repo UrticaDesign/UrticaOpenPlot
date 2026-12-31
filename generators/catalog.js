@@ -4,7 +4,7 @@
 // endre hver generatorfil.
 
 export const GROUPS = [
-  ['Kurver og spiraler', ['mathCurves', 'lissajous', 'spirograph', 'epicycles', 'modularCircle', 'spaceFilling', 'fractals', 'torusKnot']],
+  ['Kurver og spiraler', ['mathCurves', 'lissajous', 'spirograph', 'gearSet', 'epicycles', 'modularCircle', 'spaceFilling', 'fractals', 'torusKnot']],
   ['Tegnemaskiner og pendler', ['harmonograph', 'pintograph', 'cycloidMachine', 'hootNanny', 'meccanograph', 'cycloidotrope', 'chaosPendulum']],
   ['Dreiebenk og gravering', ['guilloche', 'roseEngine', 'geometricChuck']],
   ['Tegneinstrumenter og regnemaskiner', ['ellipsograph', 'pantograph', 'curveTracer', 'harmonicSynth', 'tideMachine']],
@@ -84,6 +84,7 @@ export const NAMES = {
   mathCurves: 'Matematiske kurver (superformel og spiraler)',
   lissajous: 'Lissajous-kurver',
   spirograph: 'Rosetter (hypotrokoider og epitrokoider)',
+  gearSet: 'Tannhjulsett til rosetter (laserkutting og 3D-print)',
   epicycles: 'Episykler og Maurer-roser',
   modularCircle: 'Gangetabell i sirkel og kurvesøm',
   spaceFilling: 'Romfyllende kurver (Hilbert, Peano, Gosper)',
@@ -296,6 +297,7 @@ export const DESCRIPTIONS = {
   voronoi: 'Arket deles i celler, omtrent som såpebobler eller mønsteret på en giraff.',
   circlePacking: 'Sirkler som fyller flaten uten å overlappe, med fyll i hver sirkel.',
   spirograph: 'Rosetter og rosekurver fra rullende hjul, slik som i tegneleken Spirograph®.',
+  gearSet: 'Ring og hjul med hull til pennen, klare for laserkutting og 3D-print, og rosetten de tegner som én lang linje.',
   lissajous: 'Myke sløyfer som oppstår når noe svinger fram og tilbake i to retninger samtidig.',
   harmonograph: 'Én lang strek, som tegnet av en pendel som svinger saktere og saktere.',
   pintograph: 'Tegnemaskin med to roterende skiver og stenger.',
