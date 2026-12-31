@@ -1147,6 +1147,11 @@ export const DICE_RECIPES = {
     { species: of('hedgehog', 'mhare', 'badger', 'seal'), mammalGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('fox', 'badger', 'hedgehog', 'mhare', 'seal', 'reddeer', 'reindeer', 'roedeer'), mammalGround: false, tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
   ] },
+  insects: { sets: [
+    { species: of('bombusTerrestris', 'bombusSylvarum', 'geotrupes', 'melolontha', 'cetonia', 'trichius', 'anatis', 'pyrrhocoris', 'libellula', 'araneus', 'salticus'), tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
+    { species: of('bombusLapidarius', 'lucanus', 'eratigena', 'tegenaria'), tracePreset: 'faithful', traceDetail: 0, traceDark: 50 },
+    { species: of('bombusTerrestris', 'melolontha', 'libellula', 'araneus', 'eratigena'), tracePreset: 'sketch', traceJoin: 60, traceDetail: 40, traceDark: 60 },
+  ] },
   birds: { sets: [
     { species: of('tufted', 'mallard', 'heron', 'eagleowl', 'robin', 'starling', 'magpie', 'lapwing'), birdGround: true, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
     { species: of('tufted', 'heron', 'eagleowl', 'crow', 'bullfinch', 'wren', 'lapwing'), birdGround: false, tracePreset: 'faithful', traceDetail: 0, traceDark: 0 },
