@@ -143,7 +143,9 @@ if 'direct' in K:
     lo,hi=K['direct']; dd=np.maximum(black,.8*tone); lite=~inner&~DR&~fine; lite[:25]=lite[-6:]=False; lite[:,:25]=lite[:,-25:]=False
     d0=morphology.remove_small_objects(filters.apply_hysteresis_threshold(dd,lo*.5,hi*.55)&lite,max_size=K.get('dmin',10))
     zone=(ndi.uniform_filter(d0.astype('f4'),K.get('dzone',61))>K.get('dfill',.05))|(ndi.binary_dilation(col,iterations=6) if K.get('dcol') else False)|box('pale')
-    zoneP=lite&zone&ndi.binary_dilation(d0,iterations=K.get('dgrow',6)); fineP=fine|zoneP
+    zoneP=lite&zone&ndi.binary_dilation(d0,iterations=K.get('dgrow',6))
+    # ikke inntil blader og stengler: der tegner den vanlige løypa kanten, og blomstermetoden ville laget små løkker i bladtaggene
+    zoneP&=~ndi.binary_dilation(morphology.remove_small_objects(col,max_size=K.get('dleaf',3000)),iterations=K.get('dfar',7)); fineP=fine|zoneP
     DIRECT+=centre(dd,lo,hi,zoneP,K.get('blob',4)); OWN|=zoneP; print('direct',len(DIRECT))
 else: fineP=fine
 # garn: der strekene krysser hverandre tett, beholdes bare de som følger en felles retning
@@ -155,16 +157,14 @@ if net.any():
     m&=~up(net); m|=lines(mix,6,.016,.036,net&~gul,rel=.4,flow=8,strict=.9)
     if (net&gul).any(): m|=lines(black,K.get('gl',2.6),K.get('glo',.022),K.get('ghi',.05),net&gul,rel=.5)
 print('garn',round(net.sum()/inner.sum(),3))
-# deep: i fargen tas også de mørke, trykte og malte strekene direkte (nerver og skygge i blader). I gule kurver er trykket prikker:
-# hver prikk tegnes som en liten ring.
+# dots: i gule kurver og frukter er trykket prikker og korte streker. De tas rett fra trykket, og hver prikk blir en liten ring.
+# deep: nerver og skyggestrøk i bladene tas på samme måte. Prøvd på ryllik, hundekjeks og reinfann: bladene ble ikke bedre av det,
+# for strøkene er omtrent en pennebredde brede, og den vanlige løypa tegner dem alt som streker. Derfor av som standard.
 gulz=np.zeros((H,W),bool)
-if 'deep' in K:
-    lo,hi=K['deep']; B2=np.asarray(Image.fromarray(black).resize((W*Z,H*Z),Image.BICUBIC))
-    gulz=ndi.binary_opening(ndi.uniform_filter(((s[...,2]<.62)&(s[...,0]>.72)).astype('f4'),15)>.5,iterations=3)&col
-    dp=morphology.remove_small_objects(filters.apply_hysteresis_threshold(B2,lo,hi)&up(inner&~gulz&~DR),max_size=40*Z)
-    dlo,dhi=K.get('dots',(.08,.15)); dt2=morphology.remove_small_objects(filters.apply_hysteresis_threshold(B2,dlo,dhi)&up(gulz),max_size=6*Z)
-    bl=ndi.binary_opening(dt2,structure=morphology.disk(3)); dt2=(dt2&~ndi.binary_dilation(bl,iterations=2))|(ndi.binary_dilation(bl,iterations=2)&~bl)
-    fineP=fineP|gulz; m|=dp; DIRECT+=centre(black,dlo,dhi,gulz&inner,1.5,least=3); OWN|=gulz&inner; print('deep',round(float(dp.mean()),4),'dots',round(float(dt2.mean()),4))
+if 'dots' in K:
+    dlo,dhi=K['dots']; gulz=ndi.binary_opening(ndi.uniform_filter(((s[...,2]<.62)&(s[...,0]>.72)).astype('f4'),15)>.5,iterations=3)&col
+    fineP=fineP|gulz; DIRECT+=centre(black,dlo,dhi,gulz&inner,1.5,least=3); OWN|=gulz&inner; print('dots',len(DIRECT))
+if 'deep' in K: DIRECT+=centre(black,*K['deep'],inner&~gulz&~DR,0,least=K.get('dleast',8)); print('deep',len(DIRECT))
 extra=[]; ctr=np.zeros((H,W),bool); anth=None
 if 'knob' in K:
     cx,cy,rx,ry=K['knob']; yy0,xx0=np.mgrid[:H,:W]; ctr=((xx0-cx)/rx)**2+((yy0-cy)/ry)**2<1
