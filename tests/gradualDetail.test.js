@@ -50,7 +50,7 @@ test('valg som hører til nivået over, vises på vei dit', () => {
   assert.equal(isRelevant(holes, { style: 'silhouette', detail: '1.2' }), true);
 });
 
-for (const [id, params] of [['leafVeins', { species: 'birch' }], ['seedHeads', {}], ['nettles', {}], ['coats', {}], ['spiderWeb', {}], ['bark', {}], ['corals', {}], ['wood', {}]])
+for (const [id, params] of [['leafVeins', { species: 'birch' }], ['seedHeads', {}], ['coats', {}], ['spiderWeb', {}], ['bark', {}], ['corals', {}], ['wood', {}]])
   test(`${id}: detaljene kommer gradvis, og ingen strek forsvinner på veien opp`, () => {
     const at = (detail) => draw(id, { ...params, detail });
     assert.deepEqual(at(2), at('2'), 'et helt tall er det samme som det hele nivået');

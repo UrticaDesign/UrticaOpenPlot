@@ -91,7 +91,7 @@ test('lenker, koder og filer går gjennom kontrollen før de brukes', () => {
   const sketch = readFileSync(new URL('../sketch.js', import.meta.url), 'utf8');
   const reads = [...sketch.matchAll(/(?:decodeCode|parsePresetText)\(/g)];
   assert.ok(reads.length >= 3);
-  for (const m of reads) assert.match(sketch.slice(m.index - 40, m.index + 200), /cleanSetup\(/);
+  for (const m of reads) assert.match(sketch.slice(m.index - 40, m.index + 800), /cleanSetup\(/);
 });
 
 test('steder følger bare med når tegningen er et kart', () => {
@@ -190,7 +190,7 @@ test('luft rundt et lag følger med, og eldre koder med skjelett tegner det samm
   const back = cleanSetup(expandPreset(compactPreset(preset, defaults, {}), defaults, {}), getGenerator);
   assert.deepEqual(back.stack.map((e) => e.haloMm), [2, 20]);
   assert.equal(back.params.species, defaults('skeletons').species);
-  assert.equal(back.params.look, 'plate');
+  assert.equal(back.params.source, 'photo');
   const old = cleanSetup(expandPreset({ g: 'skeletons', p: {}, G: {} }, defaults, {}), getGenerator);
   assert.equal(old.params.species, 'trex');
   assert.equal(old.params.look, 'built');

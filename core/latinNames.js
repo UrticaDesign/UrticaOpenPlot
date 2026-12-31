@@ -6,49 +6,15 @@
 
 /** Verktøy → { valg: latinsk navn } */
 export const LATIN_NAMES = {
-  mammals: { fox: 'Vulpes vulpes', badger: 'Meles meles', hedgehog: 'Erinaceus europaeus', squirrel: 'Sciurus vulgaris', hare: 'Lepus europaeus', mhare: 'Lepus timidus', seal: 'Phoca vitulina', otter: 'Lutra lutra', elk: 'Alces alces', reddeer: 'Cervus elaphus', reindeer: 'Rangifer tarandus', roedeer: 'Capreolus capreolus' },
-  birds: {
-    tufted: 'Aythya fuligula', eagleowl: 'Bubo bubo', robin: 'Erithacus rubecula', bluetit: 'Cyanistes caeruleus', greattit: 'Parus major', muteswan: 'Cygnus olor',
-    wren: 'Troglodytes troglodytes', raven: 'Corvus corax', lapwing: 'Vanellus vanellus', woodpigeon: 'Columba palumbus', stockdove: 'Columba oenas',
-    magpie: 'Pica pica', blackbird: 'Turdus merula', sparrow: 'Passer domesticus', chaffinch: 'Fringilla coelebs', bullfinch: 'Pyrrhula pyrrhula', starling: 'Sturnus vulgaris', wagtail: 'Motacilla alba',
-    swallow: 'Hirundo rustica', woodpecker: 'Dendrocopos major', crow: 'Corvus cornix', mallard: 'Anas platyrhynchos', heron: 'Ardea cinerea', gull: 'Larus canus', oystercatcher: 'Haematopus ostralegus',
-  },
   leafVeins: {
-    tracedBirch: 'Betula pendula', tracedDownyBirch: 'Betula pubescens', tracedOak: 'Quercus robur', tracedBeech: 'Fagus sylvatica', tracedHazel: 'Corylus avellana', tracedAlder: 'Alnus glutinosa',
-    tracedGoatWillow: 'Salix caprea', tracedAspen: 'Populus tremula', tracedLime: 'Tilia cordata', tracedElm: 'Ulmus glabra', tracedMaple: 'Acer platanoides', tracedAsh: 'Fraxinus excelsior', tracedRowan: 'Sorbus aucuparia', tracedChestnut: 'Aesculus hippocastanum',
     birch: 'Betula pendula', beech: 'Fagus sylvatica', oak: 'Quercus robur', hazel: 'Corylus avellana', alder: 'Alnus glutinosa', lime: 'Tilia cordata',
     maple: 'Acer platanoides', willow: 'Salix', aspen: 'Populus tremula', elm: 'Ulmus glabra', rowan: 'Sorbus aucuparia', ash: 'Fraxinus excelsior',
     chestnut: 'Aesculus hippocastanum', ginkgo: 'Ginkgo biloba', monstera: 'Monstera deliciosa', waterlily: 'Nymphaea alba', lily: 'Convallaria majalis',
   },
-  // Blomster, frukt og tuppen av brennhåret er tegnet av «nesle» uten art: slekten
-  nettles: {
-    dioicaFuchs: 'Urtica dioica', urensFuchs: 'Urtica urens', urensFitch: 'Urtica urens', urensLemaout: 'Urtica urens',
-    flowerMale: 'Urtica', flowerFemale: 'Urtica', raceme: 'Urtica', fruit: 'Urtica', hairs: 'Urtica dioica', hairTip: 'Urtica',
-  },
-  // «Solanum hortense» og «Verbascum candidum mas» hos Fuchs regnes i dag som Solanum nigrum og Verbascum thapsus
-  wildPlants: {
-    nigrumFuchs: 'Solanum nigrum', nigrumFitch: 'Solanum nigrum', dulcamaraFitch: 'Solanum dulcamara', tussilagoFuchs: 'Tussilago farfara',
-    thapsusFuchs: 'Verbascum thapsus', verbascumNigrumFuchs: 'Verbascum nigrum', sambucusFuchs: 'Sambucus nigra',
-    // Løvetann er en stor gruppe småarter: slekten
-    taraxacumFuchs: 'Taraxacum', plantagoMajorFuchs: 'Plantago major', plantagoLanceolataFuchs: 'Plantago lanceolata', bellisFuchs: 'Bellis perennis',
-    callunaFuchs: 'Calluna vulgaris', fragariaFuchs: 'Fragaria vesca', papaverFuchs: 'Papaver rhoeas', cyanusFuchs: 'Centaurea cyanus',
-    // Flora Danica (1761–1771): «Epilobium angustifolium», «Convallaria bifolia» og «Lychnis flos-cuculi» har nye navn i dag
-    rubusChamaemorusFD: 'Rubus chamaemorus', cornusSuecicaFD: 'Cornus suecica', vacciniumVitisIdaeaFD: 'Vaccinium vitis-idaea', geraniumSylvaticumFD: 'Geranium sylvaticum',
-    parisQuadrifoliaFD: 'Paris quadrifolia', vacciniumUliginosumFD: 'Vaccinium uliginosum', epilobiumFD: 'Chamaenerion angustifolium', maianthemumFD: 'Maianthemum bifolium',
-    callaFD: 'Calla palustris', veronicaChamaedrysFD: 'Veronica chamaedrys', irisPseudacorusFD: 'Iris pseudacorus', anemoneNemorosaFD: 'Anemone nemorosa',
-    rosaCaninaFD: 'Rosa canina', lychnisFD: 'Silene flos-cuculi',
-    // Lindman, «Billeder af Nordens Flora» (1901 og 1917)
-    leucanthemumLindman: 'Leucanthemum vulgare', vacciniumMyrtillusLindman: 'Vaccinium myrtillus', calthaLindman: 'Caltha palustris', anemoneNemorosaLindman: 'Anemone nemorosa', jacobaeaLindman: 'Jacobaea vulgaris',
-    solidagoLindman: 'Solidago virgaurea', viburnumLindman: 'Viburnum opulus', primulaVerisLindman: 'Primula veris', ranunculusAcrisLindman: 'Ranunculus acris', hepaticaLindman: 'Hepatica nobilis',
-    trolliusLindman: 'Trollius europaeus', aquilegiaLindman: 'Aquilegia vulgaris', oxalisLindman: 'Oxalis acetosella', lotusLindman: 'Lotus corniculatus', trifoliumPratenseLindman: 'Trifolium pratense',
-    rubusIdaeusLindman: 'Rubus idaeus', rubusSaxatilisLindman: 'Rubus saxatilis', lythrumLindman: 'Lythrum salicaria', convallariaLindman: 'Convallaria majalis', nartheciumLindman: 'Narthecium ossifragum',
-    cypripediumLindman: 'Cypripedium calceolus',
-  },
   ferns: {
-    tracedBeechFern: 'Phegopteris connectilis', tracedHartsTongue: 'Asplenium scolopendrium', tracedRoyalFern: 'Osmunda regalis', tracedWallRue: 'Asplenium ruta-muraria',
-    tracedMaleFern: 'Dryopteris filix-mas', tracedBracken: 'Pteridium aquilinum', tracedLadyFern: 'Athyrium filix-femina', tracedPolypody: 'Polypodium vulgare', tracedHardFern: 'Struthiopteris spicant', tracedSpleenwort: 'Asplenium trichomanes',
-    bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',
-    polypody: 'Polypodium vulgare', hardFern: 'Struthiopteris spicant', spleenwort: 'Asplenium trichomanes', hartsTongue: 'Asplenium scolopendrium',
+    ostrichFern: 'Matteuccia struthiopteris', oakFern: 'Gymnocarpium dryopteris',
+    // Tegnet av oppsett fra før desember 2026 (generators/ferns.js)
+    bracken: 'Pteridium aquilinum', maleFern: 'Dryopteris filix-mas', ladyFern: 'Athyrium filix-femina', polypody: 'Polypodium vulgare', hardFern: 'Struthiopteris spicant', spleenwort: 'Asplenium trichomanes', hartsTongue: 'Asplenium scolopendrium',
   },
   bark: {
     oak: 'Quercus', ash: 'Fraxinus excelsior', pine: 'Pinus sylvestris', spruce: 'Picea abies', plane: 'Platanus × hispanica', birch: 'Betula', cherry: 'Prunus', beech: 'Fagus sylvatica',
@@ -60,17 +26,6 @@ export const LATIN_NAMES = {
   cones: {
     pine: 'Pinus sylvestris', corsican: 'Pinus nigra subsp. laricio', lodgepole: 'Pinus contorta', spruce: 'Picea abies', sitka: 'Picea sitchensis', larch: 'Larix decidua', japlarch: 'Larix kaempferi',
     douglas: 'Pseudotsuga menziesii', noblefir: 'Abies procera', hemlock: 'Tsuga', cedar: 'Cedrus',
-  },
-  // Dagens navn (GBIF og WoRMS, 28. des. 2026). Navnene i de gamle bøkene står bare i kildelista.
-  jellyfish: { aurelia: 'Aurelia aurita', aureliaUnder: 'Aurelia aurita', cyanea: 'Cyanea capillata', rhizostoma: 'Rhizostoma octopus', periphylla: 'Periphylla periphylla', pleurobrachia: 'Pleurobrachia pileus' },
-  seaLife: {
-    asterias: 'Asterias rubens', crossaster: 'Crossaster papposus', astropecten: 'Astropecten irregularis', luidia: 'Luidia ciliaris', ophiothrix: 'Ophiothrix fragilis',
-    gorgonocephalus: 'Gorgonocephalus caputmedusae', antedonYoung: 'Antedon bifida', echinus: 'Echinus esculentus', thyone: 'Thyone fusus', virgularia: 'Virgularia mirabilis',
-    serpula: 'Serpula vermicularis', bryopsis: 'Bryopsis plumosa', cladophora: 'Cladophora hutchinsiae', corallina: 'Corallina officinalis', griffithsia: 'Griffithsia corallinoides',
-    deltalsia: 'Deltalsia parasitica', laminaria: 'Laminaria digitata',
-    // Krepsdyrene (GBIF 29. des. 2026)
-    cancer: 'Cancer pagurus', liocarcinus: 'Liocarcinus depurator', corystes: 'Corystes cassivelaunus', hyas: 'Hyas araneus', macropodia: 'Macropodia rostrata',
-    pagurus: 'Pagurus bernhardus', galathea: 'Galathea squamifera', nephrops: 'Nephrops norvegicus', pandalus: 'Pandalus borealis',
   },
   // «Tistel» er flere slekter
   seedHeads: { umbel: 'Anthriscus sylvestris', dandelion: 'Taraxacum', poppy: 'Papaver', oat: 'Avena sativa', wheat: 'Triticum aestivum', tansy: 'Tanacetum vulgare', honesty: 'Lunaria annua' },
@@ -127,4 +82,16 @@ export function splitLatin(label) {
 export function withLatin(tool, labels) {
   const names = LATIN_NAMES[tool];
   return Object.fromEntries(Object.entries(labels).map(([key, label]) => [key, names[key] ? addLatin(label, names[key]) : label]));
+}
+
+/** Navnet på et utgangspunkt i «Kom i gang» med det latinske navnet på arten: «Løvetann» → «Løvetann (Taraxacum)».
+ * Nevner ikke utgangspunktet arten, står det som det er. */
+export function startLatin(meta, start) {
+  const d = meta.params.find((x) => (x.key === 'species' || x.key === 'motif') && x.labels);
+  const m = d && /^(.+?) \(([A-Z][a-z]+(?: [a-z-]+)*)\)/.exec(d.labels[start.params[d.key] ?? d.default] ?? '');
+  if (!m || start.params.source === 'photo') return start.name;
+  const [name, own] = [start.name.toLowerCase(), m[1].split(',')[0].toLowerCase()];
+  if (!name.includes(own.split(' ')[0]) && !own.endsWith(name.split(/[ ,:]/)[0])) return start.name;
+  KNOWN.add(m[2]);
+  return addLatin(start.name, m[2]);
 }
