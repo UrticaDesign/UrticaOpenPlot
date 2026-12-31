@@ -317,8 +317,10 @@ function stackUsesVector() {
 }
 /** Har noe i stabelen (eller det aktive laget) plass til et innlastet design (kalenderen)? */
 function stackUsesDesign() {
-  return currentGenerator().meta.usesDesign || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesDesign);
+  return wantsDesign(currentGenerator().meta, currentParams()) || enabledStack().some((e) => wantsDesign(getGenerator(e.generatorId).meta, e.params));
 }
+/** Noen tegninger bruker bare et innlastet design når det er valgt i innstillingene (meta.designWhen, tapetmønstrene). */
+const wantsDesign = (meta, params) => !!meta.usesDesign && (!meta.designWhen || meta.designWhen(params || {}));
 function stackUsesModel() {
   return currentGenerator().meta.usesModel || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesModel);
 }
@@ -1495,6 +1497,9 @@ function showModelName() {
 
 const MODEL_MISSING = 'Ingen 3D-fil er lastet opp, så et innebygd legeme vises. Trykk «Last opp din egen 3D-fil» under «Modell» i panelet.';
 /** Et synlig lag skal tegne en opplastet 3D-fil, men det finnes ingen. */
+const DESIGN_MISSING = 'Ingen fil er valgt, så en ranke vises i stedet. Velg en fil under «Motiv» i panelet.';
+/** Et synlig lag skal bruke et eget design som motiv, men det er ikke lastet inn. */
+const designMissing = () => !calendarDesign && [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].some((e) => getGenerator(e.generatorId).meta.designWhen?.(e.params || {}));
 const modelMissing = () => !currentModel && [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].some((e) => getGenerator(e.generatorId).meta.usesModel && e.params?.source === 'upload');
 
 /** iPad og iPhone kan gjøre filer grå når typen er ukjent for systemet. Der vises alle filer, og innholdet kontrolleres når filen leses. */
@@ -1725,7 +1730,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || (tracedFailed ? TRACED_FAILED : '') || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (empty ? (rawResult.fillLayers?.some((it) => removedLayersOf(entryAt(it.key)?.params).includes(it.sub)) ? 'Alt i tegningen er tatt bort. Hent det tilbake i «☰ Alt på tegningen».' : stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (tracedFailed ? TRACED_FAILED : '') || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (designMissing() ? DESIGN_MISSING : '') || (empty ? (rawResult.fillLayers?.some((it) => removedLayersOf(entryAt(it.key)?.params).includes(it.sub)) ? 'Alt i tegningen er tatt bort. Hent det tilbake i «☰ Alt på tegningen».' : stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -3786,6 +3791,12 @@ function buildGeneratorPanel() {
           parkUploads();
           placeUploads();
         }
+        if (gen.meta.designWhen && def.key === 'motif') {
+          syncActiveLayer();
+          updateImagePanelVisibility();
+          renderStageNotice();
+          if (gen.meta.designWhen(params) && !calendarDesign) openUpload('design-section');
+        }
         if (gen.meta.usesModel && def.key === 'source') {
           renderStageNotice();
           if (v === 'upload' && !currentModel) openUpload('model-section');
@@ -3830,12 +3841,15 @@ const UPLOAD_SECTIONS = ['model-section', 'vector-section', 'font-section', 'aud
 /** Setter opplastingene tilbake under verktøyet. Må gjøres før panelet tømmes. */
 function parkUploads() {
   document.getElementById('gen-section').after(...UPLOAD_SECTIONS.map((s) => document.getElementById(s)));
+  // Kalenderen og plakaten har designet sitt øverst, over innstillingene
+  document.getElementById('theme-algo').before(document.getElementById('design-section'));
 }
 /** Flytter opplastingene til det aktive verktøyet opp til valget de hører til, eller øverst når verktøyet bare tegner filen. */
 function placeUploads() {
   const { meta } = currentGenerator();
   const top = document.getElementById('gen-params').querySelector(':scope > .field, :scope > .param-heading');
   const put = (section, before) => before?.parentElement.insertBefore(document.getElementById(section), before);
+  if (meta.designWhen) put('design-section', genControls.get('motif').nextElementSibling);
   if (meta.usesModel) put('model-section', genControls.get('source').nextElementSibling);
   if (meta.usesVector) put('vector-section', top);
   // Er lyden ett av flere valg, står den ved valget
@@ -7657,7 +7671,9 @@ function setupForField(preset) {
 
 const MAX_DESIGNS = 6;
 /** Gjelder designfeltet plakaten (flere design) eller kalenderen (ett design)? */
-const designForPoster = () => state.generatorId === 'poster' || (!currentGenerator().meta.usesDesign && enabledStack().some((e) => e.generatorId === 'poster'));
+const designForPoster = () => designHome() === 'poster';
+const designHome = () => (posterIsHome() ? 'poster' : currentGenerator().meta.designWhen || (!currentGenerator().meta.usesDesign && !enabledStack().some((e) => e.generatorId === 'calendar') && enabledStack().some((e) => getGenerator(e.generatorId).meta.designWhen)) ? 'wallpaper' : 'calendar');
+const posterIsHome = () => state.generatorId === 'poster' || (!currentGenerator().meta.usesDesign && enabledStack().some((e) => e.generatorId === 'poster'));
 
 function designTitle(d) {
   const n = d.layers?.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
@@ -7668,12 +7684,13 @@ function designTitle(d) {
 
 function showDesignFile() {
   const all = allDesigns(calendarDesign), poster = designForPoster();
-  for (const el of document.querySelectorAll('[data-design-for]')) el.hidden = (el.dataset.designFor === 'poster') !== poster;
+  for (const el of document.querySelectorAll('[data-design-for]')) el.hidden = el.dataset.designFor !== designHome();
   document.getElementById('design-input').multiple = poster;
   const name = document.getElementById('design-file-name');
   const named = !poster && all.length > 0;
   name.classList.toggle('no-i18n', named);
   name.textContent = named ? designTitle(all[0])
+    : designHome() === 'wallpaper' ? 'Ingen fil: en ranke vises i stedet'
     : !poster ? 'Ingen fil: kalenderen vises uten design'
     : all.length ? 'Legg til et design til' : 'Ingen fil: plakaten får et ferdig motiv';
   document.getElementById('btn-design-remove').hidden = poster || !all.length;
@@ -7700,6 +7717,7 @@ function storeDesigns(list, { forPoster = designForPoster() } = {}) {
   calendarDesign = first ? { ...first, id: `${first.name}:${Date.now()}:${designCount++}`, more, forPoster } : null;
   saveCalendarDesign(calendarDesign);
   showDesignFile();
+  renderStageNotice();
   scheduleRecompute();
 }
 
@@ -7710,7 +7728,7 @@ function setCalendarDesign(design) {
   const before = poster && calendarDesign?.forPoster ? allDesigns(calendarDesign).map(({ more, ...d }) => d) : [];
   if (before.length >= MAX_DESIGNS) throw new Error('Plakaten har plass til seks design. Fjern ett først.');
   syncActiveLayer();
-  if (!poster) {
+  if (designHome() === 'calendar') {
     const active = currentGenerator().meta.usesDesign;
     const params = active ? currentParams() : enabledStack().find((e) => getGenerator(e.generatorId).meta.usesDesign)?.params;
     if (params && (params.artPlace || 'none') === 'none') {
@@ -8477,7 +8495,7 @@ function notInLink(left) {
   if (stackUsesAudio() && currentAudio && currentAudio.name !== 'demo') out.push('Lyden. Send den ved siden av.');
   if (stackUsesModel() && currentModel) out.push('3D-modellen. Send den ved siden av.');
   if (stackUsesVector() && currentVector) out.push('Tegningen du har lastet opp. Send den ved siden av.');
-  if (stackUsesDesign() && calendarDesign) out.push('Designet i kalenderen. Send det ved siden av.');
+  if (stackUsesDesign() && calendarDesign) out.push(designHome() === 'wallpaper' ? 'Filen med motivet. Send den ved siden av.' : 'Designet i kalenderen. Send det ved siden av.');
   if (currentFontData() && [currentParams(), ...enabledStack().map((e) => e.params)].some((p) => ['uploaded', 'hand'].includes(p.fontStyle))) out.push('Din egen skrift. En innebygd skrift brukes i stedet.');
   if (left.length) out.push('Egne former, viskede streker eller tekster som er for store for en lenke. De blir med i filen.');
   return out;

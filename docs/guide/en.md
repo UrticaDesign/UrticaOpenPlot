@@ -59,6 +59,8 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Ellipses, enlarged copies and waves from old instruments | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Sound, vibration and liquids as patterns | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | A pattern that fills the sheet | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| A motif repeated as wallpaper, also your own | [[gen:wallpaper]] |
+| Points joined like constellations | [[gen:starNet]] |
 | Thick bands that pass over and under each other | [[gen:noodles]] |
 | Something organic | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Growth rings in a tree trunk or a board | [[gen:wood]] |
@@ -90,6 +92,7 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Cracks in the glaze on vases and plates, and in the wax on batik | [[gen:crazing]] |
 | Paste paper with comb, fingers and stamps | [[gen:pastePaper]] |
 | Shibori: cloth that is folded, bound and dyed | [[gen:shibori]] |
+| A pattern made from a name, for cards and gifts | [[gen:nameSashiko]] |
 | Ink blots, splashes, drips and folded blots | [[gen:inkBlot]] |
 | Feathers from birds and feathered dinosaurs | [[gen:feathers]] |
 | Skeletons, skulls and fossils | [[gen:skeletons]] |
@@ -112,7 +115,9 @@ Press [[Velg hva du vil tegne]] and choose an area: [[Spiraler, kurver og 3D]], 
 | Paintings and murals | [[gen:paintings]] |
 | Wrought-iron gates, leaded glass and lace | [[gen:latticework]] |
 | A photo as a drawing | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
+| A photo drawn with straight lines | [[gen:squiggleCam]] |
 | A map of a place you know | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
+| The path of a planet seen from Earth | [[gen:planetLoops]] |
 | Text, a letter or a card | [[gen:textFrame]] |
 | A poster with a heading and your own designs | [[gen:poster]] |
 | A word cloud or a pattern of words | [[gen:wordPattern]] |
@@ -188,6 +193,10 @@ Each layer gets its own layer number in the file and can be plotted with its own
 - **[[gen:crazing]]:** Under [[Slags]] you choose glaze with large and small cracks, raku, snowflakes or batik. The glaze is placed on a plate, a bowl, a jar, a vase or the whole sheet with [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] and [[Fine sprekker mellom de store (%)]] decide how dense it gets. For batik you choose [[Figurer på stoffet]], and [[Krøllet i én retning (%)]] lays the cracks along the creases. Under [[Sprekkene kommer fra]] the cracks can be read from a photo.
 - **[[gen:pastePaper]]:** Choose [[Mønster]], such as waves, basket weave, fans or pulled paper. [[Tenner på kammen]] and [[Avstand mellom tennene (mm)]] decide how wide the comb is, and a few wide teeth look like fingers. [[Stempel]] places figures on top, and they wipe out what was underneath. [[Penselstrøk i bunnen]] shows the paste where the comb has not been. Under [[Mønsteret kommer fra]] the tracks can be read from a photo, or your own photo can be drawn in the pattern.
 - **[[gen:shibori]]:** Choose [[Måte]]: folded, wrapped around a pole, bound or stitched. [[Størrelse på mønsteret (mm)]] is the width of the folds or the distance between the circles, and [[Hvor langt fargen trekker inn (%)]] decides how much stays white. When folding, the cloth can be clamped with a block under [[Klemt med]], and [[Tegn brettene]] shows where to fold. Under [[Mønsteret kommer fra]] the pattern can be read from a photo of dyed cloth, or your own photo can control where the dye gets in.
+- **[[gen:wallpaper]]:** Choose [[Slik gjentas motivet]]: There are exactly seventeen ways, and each has a name that says what it looks like. Choose [[Flagg (viser best hva som skjer)]] under [[Motiv]] to see how the motif is moved and mirrored, then change to another motif, [[Egne bokstaver]] or [[Eget design fra en fil]]. Motifs larger than a hundred per cent are cut at the edge of their area, so the lines meet in the mirrors.
+- **[[gen:starNet]]:** [[Naboer hvert punkt bindes til]] decides whether you get an open constellation or a dense web. Choose where [[Punktene ligger]], and turn on [[Bind sammen alle gruppene]] if everything should hang together.
+- **[[gen:nameSashiko]]:** Type a [[Navn eller ord]]. Vowels and consonants decide whether each row starts with a stitch or a gap, so the name becomes a pattern. Names with the same rhythm get the same pattern. Choose [[Fem sting for hver bokstav (helt eget mønster)]] under [[Bokstavene leses som]] if the name should have its own. With [[Eget ord på langs]] two names become one pattern.
+- **[[gen:squiggleCam]]:** Under [[Linjene]] you choose [[Rette linjer der bildet er mørkt nok]] for a clean look that suits a ballpoint pen. [[Tegn der bildet er mørkere enn]] decides how much of the picture is included, and [[Gråtoner]] how many steps there are from light to dark.
 - **[[gen:inkBlot]]:** Choose [[Slags klatt]], such as a drop, running ink or folded paper. [[Fyll i klatten]] can follow the depth of the ink, with most lines where it is dark. [[Ringer rundt klatten]] and [[Mønster i bakgrunnen]] make the rest of the picture, also around a completely white blot. Under [[Klatten kommer fra]] your own shape is read from Krita, Procreate, paper or a photo, and [[Grense mellom blekk og papir]] decides how much is included. [[Bruk klatten som form for et annet mønster]] turns the blot into a frame for anything else.
 - **[[gen:feathers]]:** Choose [[Art]], from jay and tawny owl to peacock and Microraptor. [[Tegnemåte]] switches between a lifelike feather, with the vane in small tufts and soft down, and a simple one with a closed outline. [[Plassering]] places several feathers in rows, in a fan, in a wreath or scattered. [[Slitasje og glipper i fanen (%)]] makes the feather look more used. Under [[Slags fantasi]], the ends can curl into spirals, or the vane can get peacock eyes.
 - **[[gen:skeletons]]:** Choose [[Art]], and the whole skeleton or a part under [[Vis]]. All the species are traced line by line from old plates: eight dinosaurs, the early bird Archaeopteryx, an ichthyosaur, rock dove, cat, cobra, adder, common flying dragon, frog and three fish. [[Detaljnivå]] decides whether only the edges are drawn, or the shading strokes and the shortest strokes too. [[Ytterkanten av skjelettet]] can be drawn as one continuous line. Choose different species on the same sheet for a sheet of skulls. The shadow is the strokes from the plate, but under [[Skyggen på knoklene]] it can also follow the light, which is moved with “☀ Light” on the drawing. Under [[🛠 Alle innstillinger]] the skeleton can be set in a stone slab, like a find. [[Avtrykk av fjærene]] shows Archaeopteryx as in the well-known Berlin fossil, with spread wings and feathers along the tail. Drawings saved with the older, built-up skeletons open as before.
@@ -556,6 +565,10 @@ Do not publish exact locations of rare species. Check the licence of each data s
 ### The night sky on a certain day {#stjernekart}
 
 Choose [[gen:starMap]] and set the place, date, time and time zone. The map shows the sky as you see it lying on your back, with north up and east to the left. The place and date are written below the map. Everything is calculated without internet.
+
+### Planet loops for a period {#planetlokker}
+
+Choose [[gen:planetLoops]] and a [[Planet]]. The Earth itself goes around the Sun, so seen from here the planets move in loops. Under [[Hvor lenge]] you choose [[Til mønsteret går opp]], [[Fra en dato til i dag]] or [[Mellom to datoer]], for example from the day you were born. [[Løkkene på himmelen, én om gangen]] shows each time the planet turns in the sky, with the date. Everything is calculated without internet.
 
 ### Draw a sound {#lyd}
 

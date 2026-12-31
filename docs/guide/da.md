@@ -59,6 +59,8 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Ellipser, forstørrede kopier og bølger fra gamle instrumenter | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Lyd, vibration og væsker som mønster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Et mønster, der fylder arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Et motiv gentaget som tapet, også dit eget | [[gen:wallpaper]] |
+| Punkter bundet sammen som stjernebilleder | [[gen:starNet]] |
 | Tykke bånd, der går over og under hinanden | [[gen:noodles]] |
 | Noget organisk | [[gen:flowField]], [[gen:differentialGrowth]], [[gen:phyllotaxis]] |
 | Årringe i en træstamme eller en planke | [[gen:wood]] |
@@ -90,6 +92,7 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Revner i glasuren på vaser og fade, og i voksen på batik | [[gen:crazing]] |
 | Klisterpapir med kam, fingre og stempler | [[gen:pastePaper]] |
 | Shibori: stof der foldes, bindes og farves | [[gen:shibori]] |
+| Et mønster lavet af et navn, til kort og gaver | [[gen:nameSashiko]] |
 | Blækklatter, sprøjt, dryp og foldede klatter | [[gen:inkBlot]] |
 | Fjer fra fugle og fjerklædte dinosaurer | [[gen:feathers]] |
 | Skeletter, kranier og fossiler | [[gen:skeletons]] |
@@ -112,7 +115,9 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Malerier og vægmalerier | [[gen:paintings]] |
 | Porte i smedejern, blyglas og blonder | [[gen:latticework]] |
 | Et foto som tegning | [[gen:photoSketch]], [[gen:stippling]], [[gen:crossHatching]] |
+| Et foto tegnet med lige linjer | [[gen:squiggleCam]] |
 | Et kort over et sted, du kender | [[gen:topoContours]], [[gen:streetMap]], [[gen:circleMap]] |
+| En planets bane set fra jorden | [[gen:planetLoops]] |
 | Tekst, brev eller kort | [[gen:textFrame]] |
 | Plakat med overskrift og egne design | [[gen:poster]] |
 | En ordsky eller et mønster af ord | [[gen:wordPattern]] |
@@ -188,6 +193,10 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:crazing]]:** Under [[Slags]] vælger du glasur med store og små revner, raku, snefnug eller batik. Glasuren lægges på et fad, en skål, en krukke, en vase eller hele arket med [[Glasuren ligger på]]. [[Avstand mellom sprekkene (mm)]] og [[Fine sprekker mellom de store (%)]] bestemmer, hvor tæt det bliver. I batik vælger du [[Figurer på stoffet]], og [[Krøllet i én retning (%)]] lægger revnerne på langs af krøllerne. Under [[Sprekkene kommer fra]] kan revnerne læses fra et foto.
 - **[[gen:pastePaper]]:** Vælg [[Mønster]], for eksempel bølger, fletværk, vifter eller aftræk. [[Tenner på kammen]] og [[Avstand mellom tennene (mm)]] bestemmer, hvor bred kammen er, og få, brede tænder ligner fingre. [[Stempel]] sætter figurer ovenpå, og de visker det ud, der lå under. [[Penselstrøk i bunnen]] viser klisteret, hvor kammen ikke har været. Under [[Mønsteret kommer fra]] kan sporene læses fra et foto, eller et eget foto tegnes i mønsteret.
 - **[[gen:shibori]]:** Vælg [[Måte]]: foldet, viklet om en stang, bundet eller syet. [[Størrelse på mønsteret (mm)]] er bredden på folderne eller afstanden mellem ringene, og [[Hvor langt fargen trekker inn (%)]] bestemmer, hvor meget der bliver hvidt. Ved foldning kan stoffet klemmes med en klods under [[Klemt med]], og [[Tegn brettene]] viser, hvor der skal foldes. Under [[Mønsteret kommer fra]] kan mønsteret læses fra et foto af farvet stof, eller et eget foto styre, hvor farven kommer ind.
+- **[[gen:wallpaper]]:** Vælg [[Slik gjentas motivet]]: Der findes præcis sytten måder, og hver af dem har et navn, der siger, hvad den ligner. Vælg [[Flagg (viser best hva som skjer)]] under [[Motiv]] for at se, hvordan motivet flyttes og spejles, og skift så til et andet motiv, [[Egne bokstaver]] eller [[Eget design fra en fil]]. Motiver større end hundrede procent klippes ved kanten af deres felt, så stregerne mødes i spejlene.
+- **[[gen:starNet]]:** [[Naboer hvert punkt bindes til]] bestemmer, om det bliver et åbent stjernebillede eller et tæt spind. Vælg, hvor [[Punktene ligger]], og slå [[Bind sammen alle gruppene]] til, hvis alt skal hænge sammen.
+- **[[gen:nameSashiko]]:** Skriv et [[Navn eller ord]]. Vokaler og konsonanter bestemmer, om hver række begynder med et sting eller et mellemrum, så navnet bliver til et mønster. Navne med samme rytme får samme mønster. Vælg [[Fem sting for hver bokstav (helt eget mønster)]] under [[Bokstavene leses som]], hvis navnet skal have sit eget. Med [[Eget ord på langs]] bliver to navne til ét mønster.
+- **[[gen:squiggleCam]]:** Under [[Linjene]] vælger du [[Rette linjer der bildet er mørkt nok]] for et rent udtryk, som passer godt til kuglepen. [[Tegn der bildet er mørkere enn]] bestemmer, hvor meget af billedet der kommer med, og [[Gråtoner]], hvor mange trin der er fra lyst til mørkt.
 - **[[gen:inkBlot]]:** Vælg [[Slags klatt]], for eksempel dråbe, rindende blæk eller foldet papir. [[Fyll i klatten]] kan følge blækkets dybde, med flest streger hvor det er mørkt. [[Ringer rundt klatten]] og [[Mønster i bakgrunnen]] laver resten af billedet, også rundt om en helt hvid klat. Under [[Klatten kommer fra]] læses en egen form fra Krita, Procreate, papir eller foto, og [[Grense mellom blekk og papir]] bestemmer, hvor meget der tages med. [[Bruk klatten som form for et annet mønster]] gør klatten til ramme for hvad som helst andet.
 - **[[gen:feathers]]:** Vælg [[Art]], fra skovskade og natugle til påfugl og Microraptor. [[Tegnemåte]] vælger mellem en naturtro fjer, med fane i små totter og bløde dun, og en enkel med helt omrids. [[Plassering]] lægger flere fjer på række, i vifte, i krans eller strøet ud. [[Slitasje og glipper i fanen (%)]] gør fjeren mere brugt. Under [[Slags fantasi]] kan enderne rulle sig til spiraler, eller fanen få påfugleøjne.
 - **[[gen:skeletons]]:** Vælg [[Art]], og hele skelettet eller en del under [[Vis]]. Alle arterne er sporet streg for streg fra gamle plancher: otte dinosaurer, urfuglen Archaeopteryx, en fiskeøgle, klippedue, kat, brilleslange, hugorm, Draco volans, frø og tre fisk. [[Detaljnivå]] bestemmer, om kun kanterne er med, eller også skyggestregerne og de korteste streger. [[Ytterkanten av skjelettet]] kan tegnes som en sammenhængende linje. Vælg blandede arter på samme ark for et ark med kranier. Skyggen er stregerne fra planchen, men under [[Skyggen på knoklene]] kan den også følge lyset, som flyttes med «☀ Lys» på tegningen. Under [[🛠 Alle innstillinger]] kan skelettet lægges i en stenplade, som et fund. [[Avtrykk av fjærene]] viser Archaeopteryx som i det kendte fossil fra Berlin, med spredte vinger og fjer langs halen. Tegninger, der er gemt med de ældre, opbyggede skeletter, åbnes som før.
@@ -556,6 +565,10 @@ Offentliggør ikke nøjagtige steder for sjældne arter. Tjek licensen for hvert
 ### Stjernehimlen på en bestemt dag {#stjernekart}
 
 Vælg [[gen:starMap]], og angiv sted, dato, klokkeslæt og tidszone. Kortet viser himlen, som du ser den, når du ligger på ryggen, med nord opad og øst til venstre. Sted og dato skrives under kortet. Alt beregnes uden net.
+
+### Planetsløjfer for en periode {#planetlokker}
+
+Vælg [[gen:planetLoops]] og en [[Planet]]. Jorden går selv rundt om solen, så set herfra går planeterne i sløjfer. Under [[Hvor lenge]] vælger du [[Til mønsteret går opp]], [[Fra en dato til i dag]] eller [[Mellom to datoer]], for eksempel fra du blev født. [[Løkkene på himmelen, én om gangen]] viser hver gang planeten vender på himlen, med dato. Alt beregnes uden net.
 
 ### Tegn en lyd {#lyd}
 
