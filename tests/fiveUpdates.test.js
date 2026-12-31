@@ -221,3 +221,12 @@ test('tapet og navnesashiko fortsetter på den andre siden av en flis', () => {
     }
   }
 });
+
+test('kopiene i en serie viser hver sin lesemåte, planet og symmetri', () => {
+  for (const id of ['nameSashiko', 'planetLoops', 'wallpaper']) {
+    const res = draw(id, {}, { series: 'variation', multiUpCols: 1, multiUpRows: 3 });
+    const { y, h } = res.paper.boundsMm;
+    const [a, b, c] = [0, 1, 2].map((k) => ink(lines(res).filter((pl) => Math.floor(((pl[0][1] - y) / h) * 3) === k)).toFixed(1));
+    assert.ok(+a > 50 && +c > 50 && a !== b && b !== c, `${id} ${a} ${b} ${c}`);
+  }
+});

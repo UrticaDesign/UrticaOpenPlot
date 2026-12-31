@@ -22,6 +22,7 @@ export const meta = {
   name: 'Planetløkker',
   category: 'Astronomi, lyd og verktøy',
   seedless: true,
+  series: () => ['planet', Object.keys(PLANETS)],
   fileVariant: 'planet',
   params: [
     { key: 'planet', label: 'Planet', type: 'select', options: Object.keys(PLANETS), labels: PLANETS, default: 'venus' },

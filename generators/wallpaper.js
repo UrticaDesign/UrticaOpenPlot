@@ -36,6 +36,7 @@ export const meta = {
   name: 'Tapetmønstre (17 symmetrier)',
   category: 'Mønstre',
   seedless: true,
+  series: () => ['group', Object.keys(WALLPAPER)],
   fileVariant: 'group',
   usesDesign: true,
   // Opplastingen vises bare når motivet skal komme fra en fil

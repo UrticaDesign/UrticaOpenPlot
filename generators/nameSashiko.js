@@ -20,6 +20,7 @@ export const meta = {
   name: 'Sashiko av et navn',
   category: 'Kultur og håndverk',
   seedless: true,
+  series: () => ['code', Object.keys(CODES)],
   fileVariant: false, // navnet er brukerens eget
   tiles: (p) => !p.mirror && !p.showWord && p.code !== 'five' && letters(p.word).length <= 12 && letters(p.wordDown).length <= 12,
   starts: [
