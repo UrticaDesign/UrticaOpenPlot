@@ -93,6 +93,7 @@
           <button type="button" data-uilevel="expert" title="Viser alle innstillinger">🛠 Alle innstillinger</button>
           <button type="button" id="btn-help-toggle" class="help-toggle" aria-pressed="false" title="Vis alle forklaringene">❔</button>
         </div>
+        <p class="muted sister-link">Tegninger av dyr og planter, sporet fra gamle bøker, finner du i <a href="https://urticadesign.github.io/UrticaOpenDrawing/" target="_blank" rel="noopener" class="no-i18n">UrticaOpenDrawing</a></p>
         <details class="explain" id="about-algo"><summary>Om algoritmen</summary><p id="generator-desc" class="gen-desc"></p><div id="generator-how" class="gen-how"></div><p id="generator-credits" class="muted gen-credits"></p></details>
         <button id="btn-make-poster" type="button" title="Setter tegningen du har på arket inn i en plakat med overskrift og tekst. Angre henter tegningen tilbake.">🖼 Lag plakat av tegningen</button>
         <div class="design-name-box" id="design-name-box">
@@ -206,6 +207,7 @@
       <section class="group image-first" id="design-section" hidden>
         <h2 data-design-for="calendar">Design i kalenderen</h2>
         <h2 data-design-for="poster" hidden>Design i plakaten</h2>
+        <h2 data-design-for="wallpaper" hidden>Eget motiv</h2>
         <label class="drop" id="design-drop">
           <span id="design-file-name">Ingen fil: kalenderen vises uten design</span>
           <span class="muted">Trykk for å velge et lagret oppsett (JSON) eller en SVG-fil, eller dra filen hit</span>
@@ -218,7 +220,7 @@
         <button id="btn-design-remove" type="button" class="link" hidden>Fjern designet</button>
         <button id="btn-poster-back" type="button" class="back-btn template-back" hidden>‹ Tilbake til det du hadde</button>
         <p id="design-file-status" class="muted status"></p>
-        <details class="explain"><summary>Forklaring</summary><p class="muted" data-design-for="calendar">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p><p class="muted" data-design-for="poster" hidden>Last inn opptil seks design: SVG-filer fra andre prosjekter, eller oppsett du har lagret. De står ved siden av hverandre på plakaten. Et oppsett (JSON) tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, åpner du det og trykker «Lag plakat av tegningen» øverst i panelet. Designene blir i nettleseren og sendes ikke noe sted. De følger ikke med når plakaten lagres som oppsett eller deles.</p></details>
+        <details class="explain"><summary>Forklaring</summary><p class="muted" data-design-for="calendar">Velg plasseringen med «Plass til et design» i innstillingene under. Et oppsett (JSON) lages med «Eksporter som fil» under «Lagrede oppsett» og tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, lagrer du det som SVG i stedet. Designet blir i nettleseren og sendes ikke noe sted. Det følger ikke med når kalenderen lagres som oppsett eller deles.</p><p class="muted" data-design-for="poster" hidden>Last inn opptil seks design: SVG-filer fra andre prosjekter, eller oppsett du har lagret. De står ved siden av hverandre på plakaten. Et oppsett (JSON) tegnes på nytt i feltet. Bygger designet på et foto, et kart, lyd eller en annen fil, åpner du det og trykker «Lag plakat av tegningen» øverst i panelet. Designene blir i nettleseren og sendes ikke noe sted. De følger ikke med når plakaten lagres som oppsett eller deles.</p><p class="muted" data-design-for="wallpaper" hidden>En SVG-fil eller et lagret oppsett (JSON) blir motivet som gjentas. Enkle tegninger med få streker passer best, siden hver strek tegnes mange ganger. Filen blir i nettleseren og sendes ikke noe sted. Den følger ikke med når tegningen lagres som oppsett eller deles.</p></details>
       </section>
 
       <section class="theme" id="theme-algo">
@@ -416,7 +418,7 @@
         <p class="muted">Hele programmet i én fil som kan lagres på din egen datamaskin, med Windows, macOS eller Linux. Åpne filen med et dobbeltklikk (Chrome, Edge, Firefox, Safari eller Chromium). Den virker uten internett, og ingenting sendes noe sted.</p>
         <p class="muted">Linux: lagre filen i hjemmemappen (for eksempel Nedlastinger), fordi Firefox og Chromium installert som Snap eller Flatpak bare åpner filer der. Fra terminalen: xdg-open UrticaOpenPlot.html</p>
         <p class="muted">Uten nett virker ikke kartdata, steder på kart og demobildet, men alt annet virker, også egne bilder.</p>
-        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 77 MB)</a></p>
+        <p class="offline-online"><a id="offline-link" class="btn-link" href="offline/UrticaOpenPlot.html" download="UrticaOpenPlot.html">⬇ Last ned offline-versjonen (omtrent 9 MB)</a></p>
         <p class="offline-online"><a id="offline-zip-link" class="btn-link" href="offline/UrticaOpenPlot-offline.zip" download="UrticaOpenPlot-offline.zip">⬇ Med ikon på skrivebordet (zip for Windows, macOS og Linux)</a></p>
         <p class="muted offline-online">Zip-filen har programmet, ikonet og en liten installasjonsfil for hver maskin. Pakk ut og les LES-MEG.txt. Installasjonen kopierer bare filer til din egen brukermappe og krever ikke administrator.</p>
         <details class="sub" id="icon-help"><summary>Ikonet på skrivebordet viser nettleserens logo</summary>
@@ -493,6 +495,7 @@
         <button id="btn-stage-size" type="button" class="stage-size" title="Endre høyden på tegningen">⇕ Middels</button>
       </div>
       <div id="stage-notice" class="stage-notice" role="status" hidden><span></span></div>
+      <div id="moved-note" class="stage-notice moved-note" role="status" hidden><span></span> <a href="https://urticadesign.github.io/UrticaOpenDrawing/" target="_blank" rel="noopener">Åpne tegningen der</a> <button type="button" class="link">Lukk</button></div>
         <div id="check-bar" class="check-bar" role="region" aria-label="Kontroll før nedlasting" hidden>
           <p></p>
           <div class="row"></div>

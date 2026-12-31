@@ -3,11 +3,14 @@
 // trekanter) etter en sannsynlighet eller støy. Diagonaler som ligger på linje slås sammen til
 // lange streker, så plottet får få penneløft.
 
+import { fitCells, stretchY } from '../core/tiles.js';
 import { clipPolyline } from '../core/clipper.js';
 
 export const meta = {
   id: 'tenPrint',
   name: 'Diagonal-labyrint (10 PRINT)',
+  // Kan lages som en flis uten synlig skjøt (core/tiles.js)
+  tiles: (p) => !p.rotationDeg && !p.borderFrame,
   category: 'Geometri og matte',
   params: [
     { key: 'cellSizeMm', label: 'Rutestørrelse (mm)', type: 'range', min: 2, max: 25, step: 0.5, default: 6 },
@@ -24,8 +27,9 @@ export const meta = {
   ],
 };
 
-export function generate({ boundsMm: b, params: p, rng, noise }) {
-  const s = p.cellSizeMm;
+export function generate({ boundsMm: b, params: p, rng, noise, tile }) {
+  const fit = tile ? fitCells(b, p.cellSizeMm) : null; // sømløs flis: et helt antall ruter
+  const s = fit?.s ?? p.cellSizeMm;
   const cx = b.x + b.w / 2;
   const cy = b.y + b.h / 2;
   const rot = (p.rotationDeg * Math.PI) / 180;
@@ -40,10 +44,10 @@ export function generate({ boundsMm: b, params: p, rng, noise }) {
   const pad = Math.min(p.paddingMm, s * 0.4);
   const segs = [];
   const slashes = new Map(); // diagonalnøkkel -> liste av celler
-  const x0 = p.rotationDeg ? -nx * s : ox;
-  const y0 = p.rotationDeg ? -ny * s : oy;
-  const C = 2 * nx;
-  const Rr = 2 * ny;
+  const x0 = fit ? -b.w / 2 : p.rotationDeg ? -nx * s : ox;
+  const y0 = fit ? -b.h / 2 : p.rotationDeg ? -ny * s : oy;
+  const C = fit?.cols ?? 2 * nx;
+  const Rr = fit?.rows ?? 2 * ny;
   for (let j = 0; j < Rr; j++)
     for (let i = 0; i < C; i++) {
       const x = x0 + i * s;
@@ -93,6 +97,7 @@ export function generate({ boundsMm: b, params: p, rng, noise }) {
     if (run) segs.push(run.pl);
   }
   const out = [];
+  const cut = (pl) => (fit ? [pl] : clipPolyline(pl, b));
   for (const sg of segs) {
     const w = sg.map(toW);
     if (p.doubleStroke) {
@@ -105,10 +110,11 @@ export function generate({ boundsMm: b, params: p, rng, noise }) {
           const l = Math.hypot(dx, dy) || 1;
           return [pt[0] - (dy / l) * o, pt[1] + (dx / l) * o];
         });
-        out.push(...clipPolyline(q, b));
+        out.push(...cut(q));
       }
-    } else out.push(...clipPolyline(w, b));
+    } else out.push(...cut(w));
   }
   if (p.borderFrame) out.push([[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h], [b.x, b.y]]);
-  return [{ layerIndex: 0, name: '10 PRINT', polylines: out }];
+  const layers = [{ layerIndex: 0, name: '10 PRINT', polylines: out }];
+  return fit ? stretchY(layers, b, fit.ky) : layers;
 }

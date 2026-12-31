@@ -25,12 +25,14 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
 
 ## Hva programmet gjør
 
-- **165 algoritmer i 41 grupper og 9 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
+- **168 algoritmer i 40 grupper og 9 områder:** matematiske kurver, tegnemaskiner, pendler og gamle tegneinstrumenter, geometriske mønstre og
   fliser (blant annet Schotter, Truchet, keltiske knuter og labyrinter), optiske effekter, støy og flyt,
   vekst og naturprosesser, naturmønstre (treverk, blader, bregner, skjell, dyremønstre, stein, vann og mer), kulturmønstre (helleristninger, mynter, treskjæring, statuer, malerier og blyglass), fysikk, 3D-former, bilde til strek (konturer, skravering, punkter, én
   sammenhengende linje, sammenhengende skisse der hver farge er én linje), kart og stjernehimmel fra ekte data (blant annet verdenskart, orienteringskart,
   sjøkart, relieffkart, elver og «by i sirkel»), fiktive verdener, pensel og maling, tekst og lyd
   (også plakat, kalender og puslespill), og en eksperimentell gruppe for andre makerspace-maskiner.
+- **Tegninger fra gamle bøker** (fugler, pattedyr, insekter, planter, skjell, havdyr og skjeletter, sporet strek for strek) ligger i
+  søsterprogrammet [UrticaOpenDrawing](https://urticadesign.github.io/UrticaOpenDrawing/).
 - **Bilde til tegning:** last opp et foto eller en tegning. Knappen «Foreslå innstillinger» tilpasser
   algoritmen til bildet.
 - **Felles verktøy for alle algoritmer:** former og maler, fyll og skravering, forstyrrelser og avrundede
@@ -45,8 +47,12 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
   «Maling etter tall» med fargenøkkel og blandingsråd.
 - **Simulering av plottet:** se pennen tegne i riktig rekkefølge og fart, med luftbevegelser, blekk etter
   penntype, rekkefølgen i farger og et varmekart over steder der pennen går over samme sted flere ganger.
-- **Veiledning som PDF:** hele brukerveiledningen på norsk, dansk, engelsk, svensk og tysk under «Veiledning (PDF)» i panelet
-  (assets/guide). PDF-ene ligger også i mappen «veiledning» i offline-zip-filen.
+- **Veiledning som PDF:** hele brukerveiledningen under «Veiledning (PDF)» i panelet, eller herfra:
+  [norsk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Brukerveiledning.pdf),
+  [dansk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Brugervejledning.pdf),
+  [svensk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Bruksanvisning.pdf),
+  [engelsk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-User-guide.pdf) og
+  [tysk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Benutzeranleitung.pdf). PDF-ene ligger også i mappen «veiledning» i offline-zip-filen.
 - **Plotter-optimalisering:** færre penneløft, kortere vei mellom strekene, sammenslåing av linjer og
   færre noder.
 - **Eksport:** SVG med Inkscape-lag, PDF med innstillinger, PNG, og filer for laserkutter, vinylkutter
@@ -82,7 +88,7 @@ Bildene og innstillingene dine blir på din egen maskin; de sendes ikke til noen
 ## Bruk uten nett (offline-versjon)
 
 Hele programmet finnes i én fil: [`UrticaOpenPlot.html`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot.html)
-(omtrent 67 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
+(omtrent 9 MB). Den kan også lastes ned fra seksjonen «Bruk uten nett» i selve programmet.
 
 Med ikon på skrivebordet: last ned [`UrticaOpenPlot-offline.zip`](https://urticadesign.github.io/UrticaOpenPlot/offline/UrticaOpenPlot-offline.zip),
 pakk den ut og kjør installasjonsfilen for maskinen din (`installer-windows.bat`, `installer-mac.command`
@@ -240,7 +246,7 @@ ESBUILD_MODULE=$PWD/node_modules/esbuild/lib/main.js node tools/build-offline.mj
 ## English summary
 
 **UrticaOpenPlot** is a browser app that makes plot-ready SVG files for pen plotters in real
-millimetres. It has 165 algorithms in 41 groups and 9 areas (mathematical curves, drawing machines, tiles and Celtic
+millimetres. It has 168 algorithms in 40 groups and 9 areas (mathematical curves, drawing machines, tiles and Celtic
 knots, op art, flow fields, growth, 3D, image to line art (including a connected sketch where each colour is one line), maps from real data (world, orienteering, sea charts, relief, rivers, city in a circle) and star maps, calendars and jigsaw puzzles, brush and
 paint, text and sound) and shared tools for shapes, fills, stroke effects, frames, proportions and colour.
 The interface is in Norwegian, Danish and English (🌐 menu at the top).

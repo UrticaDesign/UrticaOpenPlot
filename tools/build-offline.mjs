@@ -36,7 +36,7 @@ const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'assets/
 // Eksempelbildene i velgeren for algoritmer (core/algoPicker.js)
 // Originalbildene til «Gamle naturplansjer» (vises bak tegningen), lagt inn så de virker fra file://
 const plateDir = path.join(root, 'assets/plates');
-const plates = Object.fromEntries(fs.readdirSync(plateDir).sort().map((f) => ['assets/plates/' + f, 'data:image/jpeg;base64,' + fs.readFileSync(path.join(plateDir, f)).toString('base64')]));
+const plates = Object.fromEntries((fs.existsSync(plateDir) ? fs.readdirSync(plateDir) : []).sort().map((f) => ['assets/plates/' + f, 'data:image/jpeg;base64,' + fs.readFileSync(path.join(plateDir, f)).toString('base64')]));
 const thumbDir = path.join(root, 'docs/guide/thumbs');
 const thumbs = Object.fromEntries(fs.readdirSync(thumbDir).sort().map((f) => [f.replace(/\.jpg$/, ''), 'data:image/jpeg;base64,' + fs.readFileSync(path.join(thumbDir, f)).toString('base64')]));
 const sheetDir = path.join(root, 'assets/variants');

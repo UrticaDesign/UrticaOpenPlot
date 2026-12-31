@@ -87,6 +87,7 @@ const PHOTO = photoPart(woodPhoto.meta, 'photo', fromPhoto);
 export const meta = {
   id: 'wood',
   name: 'Treverk og årringer',
+  tileMotif: (p) => p.source !== 'photo' && p.cut === 'end', // en stammeskive gjentas, en planke speiles
   category: 'Naturmønstre',
   presets: PRESETS,
   usesImage: fromPhoto,

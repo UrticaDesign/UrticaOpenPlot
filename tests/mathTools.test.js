@@ -5,6 +5,7 @@ import { defaultParams, getGenerator } from '../generators/index.js';
 import { defaultGlobals } from '../core/settings.js';
 import { runPipeline } from '../core/pipeline.js';
 import { BENDS, bendLine, bendMaps, bendOn, jacobi } from '../core/conformal.js';
+import { wholeTiles } from '../core/tiles.js';
 import { hatPatch, reshapeHats } from '../core/hatTiles.js';
 import { shape4 } from '../core/polytopes4.js';
 import { hyperbolicTiles, isHyperbolic } from '../core/hyperbolic.js';
@@ -117,4 +118,12 @@ test('bøyningen er av fra start, og gjelder ikke kart', () => {
     const b = r.paper.boundsMm;
     for (const pl of lines(r)) for (const [x, y] of pl) assert.ok(x >= b.x - 0.01 && y >= b.y - 0.01 && x <= b.x + b.w + 0.01 && y <= b.y + b.h + 0.01, bendType);
   }
+});
+
+test('et sømløst mønster møtes i skjøtene når det bøyes, og én flis til nedlasting bøyes ikke', () => {
+  const whole = wholeTiles({ tile: { w: 60, h: 50 }, sheet: { ...box } });
+  assert.deepEqual(whole.sheet, { x: 20, y: 25, w: 120, h: 200 });
+  const count = (globals) => lines(run('fourD', { style: 'lines', layerMode: 'single' }, { tileMode: 'motif', motifAcross: 2, tileEdges: false, ...globals })).length;
+  assert.equal(count({ tileOnly: 0 }), count({ tileOnly: 0, bendType: 'spiral' }));
+  assert.ok(count({ bendType: 'spiral' }) > 20);
 });

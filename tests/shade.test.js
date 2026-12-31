@@ -57,7 +57,7 @@ test('alle naturmønstre med lys: av som standard, og skyggen følger lyset, hol
   // Statuene er tegnet av lyset selv, med streker i egne lag. Lyset der prøves i art.test.js.
   const on = GENERATORS.filter((g) => g.meta.id !== 'statues' && g.meta.params.some((d) => d.key === 'lightHeightDeg'));
   assert.ok(on.length >= 12, on.map((g) => g.meta.id).join());
-  const extra = { shells: { species: 'scallop' }, ferns: { species: 'ostrichFern' }, stone: { kind: 'pebbles' }, skeletons: { plateTone: 'light' } };
+  const extra = { shells: { species: 'scallop' }, ferns: { species: 'ostrichFern' }, stone: { kind: 'pebbles' }, skeletons: { source: 'drawn' } };
   for (const g of on) {
     // Skjelettene er nye og tegnes med skygge fra start. De andre må ligne på tegninger som er laget før.
     assert.equal(defaultParams(g).shade, g.meta.id === 'skeletons' ? 'form' : 'none');

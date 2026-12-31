@@ -1,4 +1,5 @@
 import { patternFill, EXTRA_FILL_LABELS } from '../core/fillEngine.js';
+import { aroundTile } from '../core/tiles.js';
 import { SASHIKO } from '../core/sashiko.js';
 import { ownFiller } from '../core/ownFill.js';
 // generators/circlePacking.js
@@ -10,6 +11,9 @@ const INNER_PATTERNS = ['hand', 'wavy', 'zigzag', 'grain', 'dots', 'circles', 't
 export const meta = {
   id: 'circlePacking',
   name: 'Sirkelpakking',
+  // Kan lages som en flis uten synlig skjøt (core/tiles.js)
+  tiles: (p) => (p.boundaryShape ?? 'rectangle') === 'rectangle' && ['uniform', 'noise', 'bimodal'].includes(p.sizeGradientMode),
+  tileMotif: (p) => !!p.boundaryShape && p.boundaryShape !== 'rectangle',
   category: 'Organisk og fraktal',
   params: [
     { key: 'minRadiusMm', label: 'Minste radius (mm)', type: 'range', min: 0.5, max: 8, step: 0.1, default: 1.2 },
@@ -64,6 +68,8 @@ export function generate(ctx) {
       }
       return m;
     }
+    // Sømløs flis: sirklene kan gå over kanten, men ikke møte seg selv på den andre siden
+    if (ctx.tile) return (Math.min(b.w, b.h) - p.paddingMm) / 2;
     return Math.min(x - b.x, b.x + b.w - x, y - b.y, b.y + b.h - y);
   };
   const k = p.sizeContrast ?? 0.85;
@@ -105,9 +111,11 @@ export function generate(ctx) {
     if (!ok || r < p.minRadiusMm) continue;
     const c = [x, y, r];
     circles.push(c);
-    const k = key(gi, gj);
-    if (!grid.has(k)) grid.set(k, []);
-    grid.get(k).push(c);
+    for (const [cx1, cy1] of ctx.tile ? aroundTile([[x, y]], b) : [[x, y]]) {
+      const k = key(Math.floor(cx1 / CELL), Math.floor(cy1 / CELL));
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push([cx1, cy1, r]);
+    }
   }
   const ring = (x, y, r) => {
     const n = Math.max(12, Math.ceil(r * 4));
