@@ -54,6 +54,7 @@ import { charcoalCanvas, turnCount, turnOf, shownAt } from './core/charcoalView.
 import { parseEdits as parseThreadEdits, formatEdit as formatThreadEdit } from './generators/connectedSketch.js';
 import { canvasToPng } from './core/pngDpi.js';
 import { variantSlug } from './core/moduleName.js';
+import { startLatin } from './core/latinNames.js';
 import { moduleNamesFor, modulesInFilename } from './generators/moduleIndex.js';
 import { designHash, peekVersion, registerVersion, listVersions, removeVersion, listDesigns, versionLabel } from './core/designVersions.js';
 import qrcode from './vendor/qrcode.mjs';
@@ -97,7 +98,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, variantName } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, speciesName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { testWidths } from './generators/penTest.js';
@@ -106,6 +107,7 @@ import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadC
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, MOTIF_EXAMPLES, EXAMPLES_INTRO, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
+import { DRAWING_URL, drawingLink, isMoved, splitMoved } from './core/moved.js';
 import { dropRecent, swapGone, useRecent } from './core/recentTools.js';
 import { addStroke, createKeeper, keptOf, packMask, settingsOf, unpackMask, withKept } from './core/undoKeeper.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
@@ -196,6 +198,15 @@ function loadState() {
       if (old && base.globals.drawTimes === '1') base.globals.drawTimes = 'auto';
       // Lagret før papiret kunne snu seg selv: liggende ark er valgt med vilje, og blir liggende
       if (saved.globals && !('autoPaper' in saved.globals)) base.globals.autoPaper = saved.globals.orientation !== 'landscape';
+      // Tegninger som er flyttet til UrticaOpenDrawing: resten av arket åpnes her, og en beskjed viser veien (core/moved.js)
+      const parts = splitMoved({ generatorId: base.generatorId, params: base.paramsByGenerator[base.generatorId], globals: base.globals, stack: Array.isArray(saved.stack) ? saved.stack.map(movedDesign) : undefined });
+      for (const [id, params] of Object.entries(base.paramsByGenerator)) if (isMoved({ generatorId: id, params })) delete base.paramsByGenerator[id];
+      if (parts.moved) {
+        base.moved = parts.moved;
+        saved.stack = parts.rest?.stack;
+        base.generatorId = parts.rest?.generatorId ?? GENERATORS[0].meta.id;
+        if (parts.rest) base.paramsByGenerator[base.generatorId] = parts.rest.params;
+      }
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -3552,7 +3563,7 @@ function buildStartRow(gen) {
   gen.meta.starts.forEach((start, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = start.name;
+    b.textContent = startLatin(gen.meta, start);
     b.addEventListener('click', () => pickStart(gen, start));
     (i < shown ? row : moreRow).append(b);
   });
@@ -5116,7 +5127,7 @@ const GEN_RECENT_KEY = 'penplotter-generator:recent-generators:v1';
 function readRecentGens() {
   try {
     const v = JSON.parse(localStorage.getItem(GEN_RECENT_KEY) || '[]');
-    return Array.isArray(v) ? v : [];
+    return Array.isArray(v) ? v.filter((id) => getGenerator(id).meta.id === id) : [];
   } catch {
     return [];
   }
@@ -5169,7 +5180,7 @@ function paintAlgoPlace() {
   const variant = currentVariant(meta, currentParams());
   document.getElementById('algo-current-place').textContent = nodePath(nodeOf(algoTree, meta.id)?.up)
     .map((n) => groupLabel(n.name, tr))
-    .concat(variant ? variantName(tr(variant.name))[0] : [])
+    .concat(variant ? speciesName(tr(variant.name)) : [])
     .join(' › ');
 }
 function paintGenFav() {
@@ -7181,7 +7192,9 @@ function renderVersionList() {
       load.textContent = tr('Hent fram');
       load.addEventListener('click', () => {
         recordNow();
-        applyPreset(expandPreset(x.setup, genDefaults, defaultGlobals()), { keepSeed: false, keepName: true });
+        const old = keepHere(expandPreset(x.setup, genDefaults, defaultGlobals()));
+        if (!old) return;
+        applyPreset(old, { keepSeed: false, keepName: true });
         const st = document.getElementById('design-status');
         if (st) st.textContent = tr(`${versionLabel(x.v)} er hentet fram. Har den et bilde, last det inn på nytt om tegningen ser feil ut.`);
       });
@@ -7845,7 +7858,12 @@ async function handleDesignFile(file) {
     if (/\.json$/i.test(file.name) || text.trimStart().startsWith('{')) {
       let preset;
       try {
-        preset = cleanSetup(parsePresetText(text), getGenerator);
+        const read = parsePresetText(text);
+        if (!keepHere(read)) {
+          status.textContent = '';
+          return false;
+        }
+        preset = cleanSetup(splitMoved(read).rest, getGenerator);
       } catch {
         throw new Error('Filen er ikke et gyldig oppsett');
       }
@@ -7895,7 +7913,7 @@ function buildDesignPanel() {
   });
   const sel = document.getElementById('design-saved');
   sel.addEventListener('change', () => {
-    const preset = sel.value && getPreset(sel.value);
+    const preset = sel.value && keepHere(getPreset(sel.value));
     if (!preset) return;
     const status = document.getElementById('design-file-status');
     status.textContent = '';
@@ -7919,6 +7937,12 @@ function buildDesignPanel() {
   // Designet fra forrige besøk
   loadCalendarDesign().then((d) => {
     if (!d || calendarDesign) return;
+    // Design i plakaten som er flyttet til UrticaOpenDrawing, kan ikke tegnes her lenger
+    const all = allDesigns(d);
+    const [first, ...more] = all.filter((x) => x.kind !== 'setup' || splitMoved(x.preset).rest);
+    if (1 + more.length < all.length) keepHere(all.find((x) => x.kind === 'setup' && !splitMoved(x.preset).rest).preset);
+    if (!first) return;
+    if (1 + more.length < all.length) d = { ...first, id: d.id, more, forPoster: d.forPoster };
     calendarDesign = d;
     settleHistory('design');
     showDesignFile();
@@ -8517,8 +8541,7 @@ function bindShareControls() {
   document.getElementById('btn-code-apply')?.addEventListener('click', async () => {
     if (!input.value.trim()) return status('Lim inn en kode først.');
     try {
-      await applyCode(input.value);
-      status('Koden er brukt.');
+      status((await applyCode(input.value)) ? 'Koden er brukt.' : '');
     } catch (err) {
       status(`Koden virket ikke: ${err.message}`);
     }
@@ -8669,12 +8692,40 @@ function bindShareDialog() {
   });
 }
 
+// ---------------------------------------------------------------- tegninger som er flyttet til UrticaOpenDrawing (core/moved.js)
+let movedTurn = 0;
+/** Beskjed øverst på tegneflaten med lenke til tegningen der den ligger nå. Den blir stående til den lukkes. */
+async function showMoved(moved, text) {
+  const turn = ++movedTurn;
+  const box = document.getElementById('moved-note');
+  const link = await drawingLink(moved, defaultGlobals()).catch(() => DRAWING_URL);
+  if (turn !== movedTurn) return;
+  box.querySelector('span').textContent = text;
+  box.querySelector('a').href = link;
+  box.hidden = false;
+}
+/** Det i et oppsett som kan åpnes her, eller null når hele tegningen er flyttet. Er noe flyttet, vises lenken dit. */
+function keepHere(preset) {
+  if (!preset) return null;
+  const { moved, rest } = splitMoved(movedDesign(preset));
+  if (moved) showMoved(moved, rest ? 'En del av tegningen er sporet fra en gammel bok, og ligger nå i UrticaOpenDrawing. Resten er åpnet her.' : 'Denne tegningen er sporet fra en gammel bok, og ligger nå i UrticaOpenDrawing.');
+  return rest;
+}
+function bindMovedNote() {
+  document.getElementById('moved-note').querySelector('button').addEventListener('click', () => {
+    movedTurn++;
+    document.getElementById('moved-note').hidden = true;
+  });
+  if (state.moved) showMoved(state.moved, 'Tegningen fra sist er sporet fra en gammel bok, og ligger nå i UrticaOpenDrawing.');
+  delete state.moved;
+}
+
 /** Lenke med #k=…: bruk innstillingene i lenken når siden åpnes. */
 async function applyCodeFromLink() {
   const m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash);
   if (!m) return;
   try {
-    await applyCode(m[1]);
+    if (!(await applyCode(m[1], { fromLink: true }))) return;
     presetStatus('Innstillingene fra lenken er brukt.');
   } catch (err) {
     console.warn(err);
@@ -8722,7 +8773,7 @@ function renderPresetGallery() {
     } else {
       const ph = document.createElement('span');
       ph.className = 'gallery-empty';
-      ph.textContent = getGenerator(p?.generatorId).meta.name;
+      ph.textContent = splitMoved(p).rest ? getGenerator(p?.generatorId).meta.name : 'UrticaOpenDrawing';
       b.append(ph);
     }
     const cap = document.createElement('span');
@@ -8730,9 +8781,10 @@ function renderPresetGallery() {
     cap.textContent = name;
     b.append(cap);
     b.addEventListener('click', () => {
-      if (!p) return;
+      const here = keepHere(p);
+      if (!here) return;
       document.getElementById('preset-select').value = name;
-      useTemplate('preset', () => applyPreset(p));
+      useTemplate('preset', () => applyPreset(here));
       presetStatus(`Bruker «${name}».`);
     });
     box.append(b);
@@ -8779,7 +8831,7 @@ function thumbnailDataUrl(maxPx = 140) {
   }
 }
 
-const genDefaults = (id) => defaultParams(getGenerator(id));
+const genDefaults = (id) => (getGenerator(id).meta.id === id ? defaultParams(getGenerator(id)) : {});
 
 /** Oppsettet slik det deles, før det private er tatt bort. */
 function sharedPreset() {
@@ -8802,15 +8854,24 @@ async function currentShareLink(drop = []) {
   return `${base}#k=${(await currentCode(drop)).slice(5)}`;
 }
 
-/** Bruker en innstillingskode (fra PDF, lenke eller QR-kode). */
-async function applyCode(text) {
+/** Bruker en innstillingskode (fra PDF, lenke eller QR-kode). false når hele tegningen er flyttet til UrticaOpenDrawing. */
+async function applyCode(text, { fromLink = false } = {}) {
   const c = await decodeCode(text);
-  const preset = cleanSetup(expandPreset(c, genDefaults, defaultGlobals()), getGenerator);
+  const read = expandPreset(c, genDefaults, defaultGlobals());
+  // En gammel lenke til en tegning som er flyttet, går rett dit. Uten nett vises en beskjed i stedet
+  if (fromLink && !splitMoved(movedDesign(read)).rest && location.protocol !== 'file:' && navigator.onLine) {
+    location.replace(`${DRAWING_URL}#k=${text}`);
+    return false;
+  }
+  const here = keepHere(read);
+  if (!here) return false;
+  const preset = cleanSetup(here, getGenerator);
   const keep = document.getElementById('preset-keep-seed');
   const was = keep?.checked;
   if (keep) keep.checked = false;
   applyPreset(preset);
   if (keep) keep.checked = was;
+  return true;
 }
 
 /** QR-kode som PNG (med hvit kant rundt), eller null hvis lenken er for lang. */
@@ -9275,8 +9336,9 @@ function bindPresetControls() {
     } else presetStatus('Kunne ikke lagre i nettleseren. Bruk «Eksporter som fil».');
   });
   document.getElementById('btn-preset-load').addEventListener('click', () => {
-    const p = sel.value && getPreset(sel.value);
-    if (!p) return presetStatus('Velg et oppsett i listen.');
+    if (!getPreset(sel.value)) return presetStatus('Velg et oppsett i listen.');
+    const p = keepHere(getPreset(sel.value));
+    if (!p) return presetStatus('');
     useTemplate('preset', () => applyPreset(p));
     presetStatus(`Bruker «${sel.value}».`);
   });
@@ -9310,17 +9372,24 @@ function bindPresetControls() {
       if (all) {
         const taken = new Set(listPresets());
         let count = 0;
+        let other = 0;
         for (const { name, preset, thumb } of all) {
+          const { moved, rest } = splitMoved(movedDesign(preset));
+          if (moved) other++;
+          if (!rest) continue;
           const free = freeName(name, taken);
-          if (!savePreset(free, { ...cleanSetup(preset, getGenerator), thumb })) break;
+          if (!savePreset(free, { ...cleanSetup(rest, getGenerator), thumb })) break;
           taken.add(free);
           count++;
         }
         refreshPresetList();
+        if (other) return presetStatus(`Importerte ${count} oppsett. ${other} av oppsettene i filen har tegninger som er sporet fra gamle bøker. De ligger nå i UrticaOpenDrawing.`);
         return presetStatus(count === all.length ? `Importerte ${count} oppsett.` : `Det ble fullt i nettleseren. Importerte ${count} av ${all.length} oppsett.`);
       }
       const read = parsePresetText(text);
-      const preset = cleanSetup(read, getGenerator);
+      const here = keepHere(read);
+      if (!here) return presetStatus('');
+      const preset = cleanSetup(here, getGenerator);
       const name = String(read.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 120);
       savePreset(name, preset);
       refreshPresetList(name);
@@ -12439,6 +12508,7 @@ function init() {
   bindPresetControls();
   bindFeedback();
   showStartPage();
+  bindMovedNote();
   applyCodeFromLink();
   bindHistoryControls();
   bindUiLevel();

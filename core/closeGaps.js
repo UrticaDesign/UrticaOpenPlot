@@ -12,13 +12,7 @@ export const GAP_MM = 0.6;
 export const GAP_TOOLS = ['fantasyMap', 'landscape', 'vectorize', 'corals', 'scales', 'feathers', 'figureGround', 'ferns', 'leafVeins', 'skeletons', 'seaUrchins'];
 
 // Oppsett, lenker og koder fra før 29. desember 2026 skal tegnes som da de ble laget
-const JOIN = { traceJoin: 20 };
-export const OLD_GAPS = {
-  ...Object.fromEntries(GAP_TOOLS.map((id) => [id, { closeGapsMm: 0 }])),
-  birds: JOIN, oldPlates: JOIN, seaLife: JOIN, jellyfish: JOIN, shells: JOIN,
-  nettles: { nettleJoin: 'ink', nettleJoinMm: 1 },
-  wildPlants: { wildJoin: 'ink', wildJoinMm: 1 },
-};
+export const OLD_GAPS = Object.fromEntries(GAP_TOOLS.map((id) => [id, { closeGapsMm: 0 }]));
 export const withOldGaps = (id, params) => (params && Object.hasOwn(OLD_GAPS, id) ? { ...OLD_GAPS[id], ...params } : params);
 
 export const CLOSE_GAPS_PARAM = {

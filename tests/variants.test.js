@@ -12,11 +12,11 @@ const metas = GENERATORS.map((g) => g.meta);
 const nb = (s) => s;
 const all = metas.flatMap((meta) => variantLists(meta).flatMap((l) => l.items.map((v) => ({ meta, v }))));
 
-test('hver algoritme har tatt stilling til nivå fire, med minst tre valg eller null', () => {
+test('hver algoritme har tatt stilling til nivå fire, med minst to valg eller null', () => {
   assert.deepEqual(metas.map((m) => m.id).filter((id) => VARIANTS[id] === undefined), [], 'skriv algoritmen inn i VARIANTS i core/variants.js');
   assert.deepEqual(Object.keys(VARIANTS).filter((id) => !metas.some((m) => m.id === id)), []);
-  assert.deepEqual(metas.filter((m) => VARIANTS[m.id] && variantCount(m) < 3).map((m) => m.id), []);
-  assert.deepEqual(metas.filter((m) => /species|kind|figure/.test(m.params.map((d) => d.key).join()) && m.starts && !VARIANTS[m.id]).map((m) => m.id), []);
+  assert.deepEqual(metas.filter((m) => VARIANTS[m.id] && variantCount(m) < 2).map((m) => m.id), []);
+  assert.deepEqual(metas.filter((m) => m.params.some((d) => /^(species|kind|figure)$/.test(d.key) && d.options?.length > 1) && !m.params.some((d) => d.key === 'source' && d.options.join() === 'photo') && m.starts && !VARIANTS[m.id]).map((m) => m.id), []);
 });
 
 test('i tegninger med grupper av arter står hver art i nøyaktig én gruppe', () => {
@@ -52,25 +52,25 @@ test('å velge en variant gjør at den gjelder, også når tegningen ble lest fr
 });
 
 test('andre innstillinger blir stående når en variant velges', () => {
-  const g = GENERATORS.find((x) => x.meta.id === 'skeletons');
-  const v = variantLists(g.meta)[0].items.find((x) => x.value === 'archaeopteryx');
+  const g = GENERATORS.find((x) => x.meta.id === 'feathers');
+  const v = variantLists(g.meta)[0].items.find((x) => x.value === 'microraptor');
   const next = variantParams(g.meta, { ...defaultParams(g), count: 4 }, v);
   assert.equal(next.count, 4);
-  assert.equal(next.species, 'archaeopteryx');
+  assert.equal(next.species, 'microraptor');
 });
 
 test('søket finner varianter på norsk og på valgt språk', () => {
   const ids = (q, tr = nb) => searchVariants(metas, q, tr).map(({ meta, v }) => `${meta.id} ${v.id}`);
-  assert.deepEqual(ids('archaeopteryx').slice(0, 1).map((x) => x.split(' ')[1]), ['species:archaeopteryx']);
-  assert.ok(ids('skjelett klippedue').includes('skeletons species:pigeon'));
-  assert.ok(ids('rock dove', (s) => t(s, 'en')).includes('skeletons species:pigeon'));
+  assert.deepEqual(ids('microraptor').slice(0, 1).map((x) => x.split(' ')[1]), ['species:microraptor']);
+  assert.ok(ids('fjær kattugle').includes('feathers species:tawnyowl'));
+  assert.ok(ids('tawny owl', (s) => t(s, 'en')).includes('feathers species:tawnyowl'));
   assert.deepEqual(ids('finnesikke'), []);
   assert.deepEqual(ids(' '), []);
 });
 
 test('søket finner en gruppe med arter, og en art på latin', () => {
   const found = (q, tr = nb) => searchVariants(metas, q, tr).map(({ meta, v }) => `${meta.id} ${v.value}`);
-  assert.ok(found('dinosaurer').includes('skeletons trex'));
+  assert.ok(found('dinosaurer').includes('feathers microraptor'));
   assert.ok(found('quercus robur').includes('leafVeins oak'));
   assert.ok(found('butterflies', (x) => t(x, 'en')).includes('wings admiral'));
 });

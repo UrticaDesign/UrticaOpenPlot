@@ -118,7 +118,7 @@ test('en kartfil lagres bare når innholdet er riktig, og andre filer hentes fri
 });
 
 test('strekene i de sporede tegningene lagres én gang og blir med til neste utgave', async () => {
-  const f = 'core/birds/wren.js', key = `${f}?v=${codeOf(f)}`;
+  const f = 'core/statues/thinker.js', key = `${f}?v=${codeOf(f)}`;
   let hits = 0, body = 'halv fil';
   const sw = runSw(() => (hits++, new Response(body)));
   const store = await sw.open('urtica-openplot-traced');
@@ -128,7 +128,7 @@ test('strekene i de sporede tegningene lagres én gang og blir med til neste utg
   await sw.get(f);
   await sw.get(f);
   assert.equal(hits, 2);
-  await store.put('core/birds/fjernet.js?v=1', new Response('fugl som er tatt ut'));
+  await store.put('core/statues/fjernet.js?v=1', new Response('statue som er tatt ut'));
   await sw.activate();
   assert.deepEqual((await store.keys()).map((k) => k.url), [`https://eksempel.test/app/${key}`]);
 });
