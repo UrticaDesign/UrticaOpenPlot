@@ -6,8 +6,6 @@ import { GENERATORS, defaultParams, getGenerator } from '../generators/index.js'
 import { compactPreset, expandPreset } from '../core/shareCode.js';
 import { runPipeline } from '../core/pipeline.js';
 import { defaultGlobals } from '../core/settings.js';
-import { tracedGapMm } from '../core/tracedPlate.js';
-import './tracedAll.js';
 
 test('en strek føres fram til streken den peker mot, og ender som møtes, trekkes bare én gang', () => {
   const wall = [[10, -5], [10, 5]];
@@ -47,17 +45,6 @@ test('oppsett og koder fra før tegnes som før', () => {
     // En ny kode beholder den nye standarden
     const code = compactPreset({ generatorId: id, params: defaults(id), globals: defaultGlobals() }, defaults, defaultGlobals());
     assert.ok(gapOf(meta, expandPreset(code, defaults, defaultGlobals()).params) > 0, id);
-  }
-});
-
-test('sporede tegninger: mer «Sammenheng» gir aldri flere løft, heller ikke med utjevning', () => {
-  assert.deepEqual([0, 20, 40, 100].map((traceJoin) => +tracedGapMm({ traceJoin }).toFixed(3)), [0, 0, 0.6, 1.5]);
-  for (const [id, more] of [['jellyfish', { species: 'aurelia' }], ['seaLife', { species: 'asterias' }]]) {
-    const generator = getGenerator(id);
-    for (const drawTimes of ['1', '2']) {
-      const lifts = [20, 40, 70, 100].map((traceJoin) => runPipeline({ generator, params: { ...defaultParams(generator), ...more, traceJoin }, globals: { ...defaultGlobals(), seed: 1, drawTimes } }).stats.total.penLifts);
-      for (let i = 1; i < lifts.length; i++) assert.ok(lifts[i] < lifts[i - 1], `${id}, ${drawTimes} gang: ${lifts}`);
-    }
   }
 });
 

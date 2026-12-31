@@ -7,6 +7,7 @@ import { createNoise } from './noise.js';
 import { chaikin, isClosed, length, simplify } from './polyline.js';
 import { createRng, hashSeed } from './prng.js';
 import { layerSkipper } from './strokeEffects.js';
+import { blendTile } from './tiles.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -90,9 +91,10 @@ function fadeOf(g, b, noise) {
 /**
  * Lagene, tegnet for hånd. g: globale innstillinger.
  * bounds: tegneområdet, til «Hvor det er løsest». hands: egen hånd for hver algoritme på arket ('global', 'none' eller navnet på en hånd).
+ * tile: flisen når mønsteret er sømløst. Driften blir da lik på motsatte sider av den.
  * follow: { id, polylines }-lister med streker fra lagene. De får strekene slik hånden tegnet dem.
  */
-export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [], follow = [] } = {}) {
+export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [], follow = [], tile = null } = {}) {
   const own = (l) => (hands[l.stackIndex] && hands[l.stackIndex] !== 'global' ? hands[l.stackIndex] : null);
   if (!amountOf(g) || (!handOn(g) && !hands.some((h) => HANDS[h]))) return layers;
   const skip = layerSkipper(g.handLayers);
@@ -120,7 +122,7 @@ export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [],
     if (!tools.has(key)) {
       const h = handOf(g, own(l));
       const step = Math.max(Math.min(0.7, h.shakeMm / 5), total / 350000);
-      tools.set(key, { h, rng, noise, fade, step, guides, next: () => ++id, curls: roomy ? h.curl / Math.max(roomy, h.curl * 45) : 0 });
+      tools.set(key, { h, rng, noise, fade, tile, step, guides, next: () => ++id, curls: roomy ? h.curl / Math.max(roomy, h.curl * 45) : 0 });
     }
     return tools.get(key);
   };
@@ -143,8 +145,12 @@ export function applyHandDrawn(layers, g, seed = 1, { bounds = null, hands = [],
 }
 
 /** Rolig drift. Den avhenger bare av stedet, så streker som ligger inntil hverandre, følger hverandre. */
-function drifted({ h, noise, fade }) {
+function drifted({ h, noise, fade, tile }) {
   const f = 1 / h.driftMm;
+  if (tile) {
+    const [dx, dy] = [[31.7, -4.3], [-12.9, 57.1]].map(([p, q]) => blendTile((x, y) => noise.simplex2(x * f + p, y * f + q), tile));
+    return ([x, y]) => [x + h.drift * dx(x, y), y + h.drift * dy(x, y)];
+  }
   return ([x, y]) => {
     const d = h.drift * (fade ? fade(x, y) : 1);
     return [x + d * noise.simplex2(x * f + 31.7, y * f - 4.3), y + d * noise.simplex2(x * f - 12.9, y * f + 57.1)];

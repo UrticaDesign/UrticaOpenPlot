@@ -68,7 +68,7 @@ async function thumbs() {
       const id = ids.shift();
       await page.selectOption('#generator-select', id, { force: true });
       await settled(page);
-      if (THUMB_PARAMS[id]) {
+      if (THUMB_PARAMS[id] && VARIANTS[id]) {
         await page.evaluate((more) => {
           Object.assign(penplotter.state.paramsByGenerator[penplotter.state.generatorId], more);
           penplotter.pickVariant(penplotter.variants()[0]);

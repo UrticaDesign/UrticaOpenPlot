@@ -3,7 +3,7 @@
 // VARIANTS sier hvilken innstilling som er valget. Navnene hentes fra innstillingen selv, så de alltid er like i velger og panel.
 //   'species'                         én innstilling
 //   [{ key, with: { … } }, …]         flere lister under hverandre; «with» settes samtidig
-//   'starts'                          utgangspunktene i «Kom i gang» (meta.starts)
+//   'starts'                          utgangspunktene i «Kom i gang» (meta.starts), alene eller som en av listene
 //   null                              ingen naturlige varianter: tegningen velges rett fra gruppen
 // Slik legges en ny art til, med bilde i velgeren:
 //   1. valget og navnet i innstillingen i generators/<id>.js (norsk og latinsk navn, se core/latinNames.js)
@@ -17,30 +17,30 @@ import { isRelevant } from './relevance.js';
 
 export const VARIANTS = {
   // Kurver, maskiner og 3D
-  mathCurves: 'curve', spirograph: 'mode', lissajous: null, epicycles: 'mode', modularCircle: 'mode', spaceFilling: 'curveType', fractals: 'kind', torusKnot: 'knot',
+  mathCurves: 'curve', spirograph: 'mode', gearSet: 'starts', lissajous: null, epicycles: 'mode', modularCircle: 'mode', spaceFilling: 'curveType', fractals: 'kind', torusKnot: 'knot',
   harmonograph: 'pendulumType', pintograph: null, cycloidMachine: null, chaosPendulum: 'pendulumMode',
   hootNanny: 'starts', meccanograph: 'starts', cycloidotrope: 'starts', ellipsograph: 'starts', eidophone: 'starts', heleShaw: 'starts',
   guilloche: 'baseShape', roseEngine: 'cam', geometricChuck: 'machine', pantograph: 'motif', curveTracer: 'starts', harmonicSynth: 'wave', tideMachine: 'tide',
   chladni: null, faraday: 'pattern', sandTable: 'form', ferrofluid: 'magnets',
-  opArt: 'style', moire: 'patternType', wireframe3d: 'shape', meshModel: 'model', isometric: 'mode',
+  opArt: 'style', moire: [{ key: 'patternType' }, 'starts'], wireframe3d: 'shape', fourD: 'shape', minimalSurface: 'surface', meshModel: 'model', isometric: 'mode',
   // Mønstre
-  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
-  voronoi: 'mode', circlePacking: 'innerStyle', cellularAutomaton: null,
+  schotter: 'shapeType', truchet: 'style', noodles: 'style', tenPrint: 'patternSet', tessellation: 'type', wallpaper: 'group', hyperbolic: 'pattern', hatTile: 'shape', mondrian: null, rhythm: 'rule', celticKnot: 'style', maze: null,
+  voronoi: 'mode', circlePacking: 'innerStyle', starNet: 'spread', cellularAutomaton: null,
   flowField: 'fieldType', joyPlot: null, noiseTopo: 'noiseType', sandLines: 'style', differentialGrowth: 'startShape', spaceColonization: 'attractorMask', lSystem: 'preset',
   reactionDiffusion: 'preset', phyllotaxis: 'style', substrate: 'style', physarum: 'style', dla: 'style', attractors: 'type', fieldLines: 'layout', boids: 'style',
   // Natur, kultur og håndverk
-  nettles: 'species', wildPlants: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
+  wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
-  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', jellyfish: 'species',
+  spiderWeb: 'species', beetleTracks: 'species', shells: null, feathers: 'species', skeletons: null, seaUrchins: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
-  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind',
+  rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind', nameSashiko: 'code',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
   photoSketch: 'sketchPreset', vectorize: 'mode', stippling: 'dotStyle', halftone: 'colorMode', spiralPortrait: 'spiralType', concentricRings: 'mode', shortStrokes: 'direction',
   centerline: null, scribbleSketch: null, greedyLines: null, imageTopography: null, charcoalGuide: null, crossHatching: null, flowHatching: null, imageFlow: null, lowPoly: null,
-  crossStitch: null, tspArt: null, squiggleCam: null, stringArt: null, connectedSketch: null, preciseLines: null, colorLayer: null, paintFromImage: 'strokeStyle', paintByNumber: null, photoTiles: null, textImage: 'look',
+  crossStitch: null, tspArt: null, squiggleCam: 'lineLook', stringArt: null, connectedSketch: null, preciseLines: null, colorLayer: null, paintFromImage: 'strokeStyle', paintByNumber: null, photoTiles: null, textImage: 'look',
   // Kart og landskap
   topoContours: null, terrainJoy: null, coastline: null, streetMap: null, figureGround: null, gpxTrack: null, qgisMap: null, mapFromImage: null, orienteeringMap: null, seaChart: null,
-  riverMap: null, circleMap: null, metroMap: null, mapFill: null, worldMap: 'region', reliefMap: 'style', starMap: 'place',
+  riverMap: null, circleMap: null, metroMap: null, mapFill: null, worldMap: 'region', reliefMap: 'style', starMap: 'place', planetLoops: 'planet',
   landscape: [{ key: 'terrainType', with: { landStyle: 'terrain' } }], fantasyMap: 'islandShape', skyline: 'style', cityMap: 'cityStyle',
   // Pensel, tekst og lyd
   brushStrokes: 'arrangement', enso: 'layout', watercolorWash: 'shape', brushDabs: 'pattern', inkBlot: 'blot',
@@ -53,17 +53,10 @@ export const VARIANTS = {
  * Rekkefølgen her er rekkefølgen i velgeren. Nye arter må inn her, ellers sier tests/variants.test.js fra.
  */
 export const VARIANT_GROUPS = {
-  wildPlants: [
-    ['Eng og plen', ['taraxacumFuchs', 'plantagoMajorFuchs', 'plantagoLanceolataFuchs', 'bellisFuchs', 'geraniumSylvaticumFD', 'veronicaChamaedrysFD', 'leucanthemumLindman', 'primulaVerisLindman', 'ranunculusAcrisLindman', 'trolliusLindman', 'lotusLindman', 'trifoliumPratenseLindman']],
-    ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD', 'jacobaeaLindman']],
-    ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD', 'vacciniumMyrtillusLindman', 'anemoneNemorosaLindman', 'solidagoLindman', 'viburnumLindman', 'hepaticaLindman', 'aquilegiaLindman', 'oxalisLindman', 'rubusIdaeusLindman', 'rubusSaxatilisLindman', 'convallariaLindman', 'cypripediumLindman']],
-    ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD', 'calthaLindman', 'lythrumLindman', 'nartheciumLindman']],
-  ],
-  birds: [
-    ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],
-    ['Ugle og spett', ['eagleowl', 'woodpecker']],
-    ['Kråkefugler og duer', ['magpie', 'crow', 'raven', 'woodpigeon', 'stockdove']],
-    ['Småfugler', ['blackbird', 'starling', 'robin', 'wren', 'bluetit', 'greattit', 'wagtail', 'swallow', 'sparrow', 'chaffinch', 'bullfinch']],
+  wallpaper: [
+    ['Flyttet, dreid en halv omgang eller speilet', ['p1', 'p2', 'pm', 'pg', 'cm', 'pmm', 'pmg', 'pgg', 'cmm']],
+    ['Dreid en kvart omgang', ['p4', 'p4m', 'p4g']],
+    ['Tre og seks rundt et punkt', ['p3', 'p3m1', 'p31m', 'p6', 'p6m']],
   ],
   treeCrown: [
     ['Løvtrær', ['oak', 'beech', 'birch', 'ash', 'elm', 'lime', 'maple', 'aspen', 'rowan', 'poplar', 'weepingWillow']],
@@ -80,34 +73,14 @@ export const VARIANT_GROUPS = {
     ['Lerk og seder', ['larch', 'japlarch', 'cedar']],
   ],
   leafVeins: [
-    ['Ekte blader, sporet fra avtrykk', ['tracedBirch', 'tracedDownyBirch', 'tracedOak', 'tracedBeech', 'tracedHazel', 'tracedAlder', 'tracedGoatWillow', 'tracedAspen', 'tracedLime', 'tracedElm', 'tracedMaple', 'tracedAsh', 'tracedRowan', 'tracedChestnut']],
     ['Hele og tannede blader', ['birch', 'beech', 'hazel', 'alder', 'lime', 'willow', 'aspen', 'elm']],
     ['Blader med fliker', ['oak', 'maple', 'ginkgo', 'monstera']],
     ['Blader delt i småblader', ['rowan', 'ash', 'chestnut']],
     ['Blader fra urter og vann', ['waterlily', 'lily']],
   ],
-  shells: [
-    ['Muslinger', ['tracedScallop', 'tracedQueen', 'tracedCockle', 'tracedMussel', 'tracedOyster', 'tracedCyprine', 'tracedRazor', 'tracedGaper', 'tracedPearlmussel']],
-    ['Snegler i havet', ['tracedLimpet', 'tracedOrmer', 'tracedWhelk', 'tracedRedwhelk', 'tracedPeriwinkle', 'tracedDogwhelk', 'tracedTower', 'tracedWentletrap', 'tracedPelican', 'tracedTopshell']],
-    ['Snegler på land og i ferskvann', ['tracedSnail', 'tracedGardensnail', 'tracedPondsnail', 'tracedRamshorn']],
-    ['Blekkspruter', ['nautilus']],
-  ],
-  seaLife: [
-    ['Sjøstjerner og slangestjerner', ['asterias', 'crossaster', 'astropecten', 'luidia', 'ophiothrix', 'gorgonocephalus', 'antedonYoung']],
-    ['Andre dyr i havet', ['echinus', 'thyone', 'virgularia', 'serpula']],
-    ['Krepsdyr', ['cancer', 'liocarcinus', 'corystes', 'hyas', 'macropodia', 'pagurus', 'galathea', 'nephrops', 'pandalus']],
-    ['Alger', ['bryopsis', 'cladophora', 'corallina', 'griffithsia', 'deltalsia', 'laminaria']],
-  ],
   seaUrchins: [
     ['Sjøpiggsvin', ['green', 'edible', 'diadema', 'pencil', 'slate', 'heart', 'dollar', 'urchins']],
     ['Fossiler', ['tylocidaris', 'micraster', 'echinocorys', 'encrinus', 'pentacrinites', 'fossils']],
-  ],
-  skeletons: [
-    ['Dinosaurer og urtidsdyr', ['archaeopteryx', 'triceratops', 'stegosaurus', 'trex', 'brontosaurus', 'iguanodon', 'compsognathus', 'scelidosaurus', 'hypsilophodon', 'ichthyosaur']],
-    ['Fugler', ['pigeon']],
-    ['Fisk', ['moonfish', 'barbel', 'haddock']],
-    ['Pattedyr', ['cat']],
-    ['Krypdyr og frosker', ['cobra', 'adder', 'draco', 'frog']],
   ],
   feathers: [
     ['Skogsfugler', ['jay', 'magpie', 'woodpigeon', 'woodpecker', 'greenwoodpecker', 'goldfinch', 'pheasant']],
@@ -116,12 +89,12 @@ export const VARIANT_GROUPS = {
     ['Dinosaurer med fjær', ['microraptor', 'caudipteryx']],
   ],
   wings: [
-    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor', 'dione']],
+    ['Sommerfugler', ['nettle', 'peacock', 'admiral', 'swallowtail', 'cloak', 'emperor']],
     ['Øyenstikkere', ['bluehawker', 'fourspot', 'demoiselle', 'banded', 'bluet']],
   ],
 };
 /** «Ulike arter på samme ark» hører ikke til noen gruppe. */
-export const MIXED = new Set(['mixed', 'tracedMixed']);
+export const MIXED = new Set(['mixed']);
 
 const cache = new Map();
 
@@ -130,9 +103,10 @@ export function variantLists(meta) {
   if (cache.has(meta.id)) return cache.get(meta.id);
   const spec = VARIANTS[meta.id];
   let lists = [];
-  if (spec === 'starts') lists = [{ label: 'Kom i gang', items: meta.starts.map((start) => ({ id: `start:${start.name}`, name: start.name, start })) }];
-  else if (spec)
-    lists = (Array.isArray(spec) ? spec : [{ key: spec }]).map(({ key, with: also = {} }) => {
+  if (spec)
+    lists = (Array.isArray(spec) ? spec : [spec === 'starts' ? spec : { key: spec }]).map((part) => {
+      if (part === 'starts') return { label: 'Kom i gang', items: meta.starts.map((start) => ({ id: `start:${start.name}`, name: start.name, start })) };
+      const { key, with: also = {} } = part;
       const def = meta.params.find((d) => d.key === key);
       return { label: def.label, items: def.options.map((value) => ({ id: `${key}:${value}`, name: String(def.labels?.[value] ?? value), key, value, with: also })) };
     });

@@ -10,6 +10,7 @@ import { LAYER_FILL_DEFS } from './layerFill.js';
 import { SHAPES } from './shapes.js';
 import { cleanWidth } from './penInfo.js';
 import { oldStrokes } from './penTypes.js';
+import { oldTiles } from './tiles.js';
 import { HAND_STYLES } from './handDrawn.js';
 import { areaFillsOf, removedLayersOf, removedPensOf } from './stageEdits.js';
 import { cleanLineEdits } from './lineEdits.js';
@@ -184,7 +185,7 @@ export function cleanSetup(preset, getGenerator) {
   const known = (id) => typeof id === 'string' && getGenerator(id).meta.id === id;
   const at = movedDesign(preset);
   if (!known(at?.generatorId)) throw new Error(`Ukjent algoritme: ${String(at?.generatorId).slice(0, 60)}`);
-  const g = isObject(preset.globals) ? knownPlaces(splitScaleMode(oldStrokes({ ...preset.globals })), MAP_SECTION.params) : {};
+  const g = isObject(preset.globals) ? knownPlaces(splitScaleMode(oldTiles(oldStrokes({ ...preset.globals }), preset.generatorId)), MAP_SECTION.params) : {};
   const globals = cleanValues(GLOBAL_DEFS, g);
   for (const [key, clean] of Object.entries(EXTRA_GLOBALS)) {
     const v = Object.hasOwn(g, key) ? clean(g[key]) : undefined;

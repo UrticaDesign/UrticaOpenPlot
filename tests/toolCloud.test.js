@@ -22,6 +22,7 @@ test('alle verktøyene står i ordskyen én gang, med hvert sitt ord på alle sp
 
 test('lange navn kortes ned, korte står som de er', () => {
   assert.equal(cloudWord('Sjøstjerner, havdyr og alger'), 'Sjøstjerner');
+  assert.equal(cloudWord('Skrånings- og relieffkart'), 'Skrånings- og relieffkart');
   assert.equal(cloudWord('Tekst og rammer'), 'Tekst og rammer');
   assert.equal(cloudWord('Harmonograf (pendeltegning)'), 'Harmonograf');
 });
@@ -43,6 +44,6 @@ test('skrivefeil i søket gir forslag som finner noe', () => {
 test('hverdagsord finner verktøy på alle språk, og tabellen peker bare på verktøy som finnes', () => {
   const ids = new Set(metas.map((m) => m.id));
   assert.deepEqual(extraWordIds().filter((id) => !ids.has(id)), []);
-  for (const [q, id] of [['mandala', 'spirograph'], ['ansikt', 'photoSketch'], ['gesicht', 'photoSketch'], ['musikk', 'audioWave'], ['flower', 'wildPlants']])
+  for (const [q, id] of [['mandala', 'spirograph'], ['ansikt', 'photoSketch'], ['gesicht', 'photoSketch'], ['musikk', 'audioWave'], ['flower', 'seedHeads']])
     assert.ok(searchAlgos(metas, q, nb).some((m) => m.id === id), q);
 });

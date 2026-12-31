@@ -9,7 +9,7 @@ import { variantCount, variantGroups, variantLists } from './variants.js';
 export function cloudWord(name, max = 20) {
   const short = name.replace(/\s*\(.*$/, '');
   if (short.length <= max) return short;
-  return short.split(/[,:]\s| (?:og|och|and|und|&|eller|or|oder) /)[0];
+  return short.split(/[,:]\s|(?<!-) (?:og|och|and|und|&|eller|or|oder) /)[0];
 }
 
 /** Størrelsen på et ord, 0–4, etter hvor mange varianter verktøyet har. */

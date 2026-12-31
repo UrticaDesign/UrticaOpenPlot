@@ -9,6 +9,7 @@
 import { append } from './polyline.js';
 import { createRng, hashSeed } from './prng.js';
 import { createNoise } from './noise.js';
+import { blendTile } from './tiles.js';
 import { shapeRings } from './shapes.js';
 import { joinPolylines } from './optimizer.js';
 
@@ -78,7 +79,7 @@ export function layerSkipper(v) {
   return (i) => i !== n;
 }
 
-export function applyStrokeEffects(layers, g, b, seed = 1, colors = [], { audio = null } = {}) {
+export function applyStrokeEffects(layers, g, b, seed = 1, colors = [], { audio = null, tile = false } = {}) {
   if (!hasStrokeEffects(g)) return layers;
   const tp = thickPlan(g);
   if (tp) g = { ...g, fxMultiCount: tp.count, fxMultiSpacingMm: tp.spacing, fxMultiEnds: 'continuous', fxMultiSide: 'center', fxMultiJitterMm: 0, fxMultiTrimMm: 0, fxMultiCrossings: 'overlap', fxMultiShape: g.fxThickShape || 'even' };
@@ -123,6 +124,7 @@ export function applyStrokeEffects(layers, g, b, seed = 1, colors = [], { audio 
         cx: b.x + b.w * ((g.fxCenterXPct ?? 50) / 100),
         cy: b.y + b.h * ((g.fxCenterYPct ?? 50) / 100),
         salt: k * 131,
+        tile: tile ? b : null,
       };
       if (type === 'audio') {
         if (!audio?.samples?.length) continue;
@@ -211,6 +213,9 @@ function densify(pl, step) {
   return out;
 }
 
+/** Samme sted i flisen for punkter som ligger en hel flis fra hverandre. */
+const tileSpot = (v, a, size) => { const u = (((v - a) % size) + size) % size; return a + (size - u < 1e-6 ? 0 : u); };
+
 function disturb(lines, o, rng, noise, weight) {
   if (o.type === 'breaks') return breakLines(lines, o, rng, weight);
   // Punktavstand: fin nok til å vise effekten, men med et tak på antall punkter
@@ -221,6 +226,14 @@ function disturb(lines, o, rng, noise, weight) {
   if (len / step > 350000) step = len / 350000;
   const S = o.strength;
   const out = [];
+  let move = ([x, y]) => displace(x, y, o, noise, weight);
+  if (o.tile) {
+    // Et sømløst mønster forskyves likt på motsatte sider av flisen
+    const t = o.tile;
+    const part = (k) => blendTile((x, y) => { const p = [t.x + x, t.y + y]; return displace(p[0], p[1], o, noise, weight)[k] - p[k]; }, t);
+    const [dx, dy] = [part(0), part(1)];
+    move = ([x, y]) => [x + dx(x, y), y + dy(x, y)];
+  }
   for (const raw of lines) {
     const pl = densify(raw, step);
     const closed = pl.length > 2 && Math.hypot(pl[0][0] - pl[pl.length - 1][0], pl[0][1] - pl[pl.length - 1][1]) < 1e-6;
@@ -229,11 +242,12 @@ function disturb(lines, o, rng, noise, weight) {
       // Tilfeldig per punkt, men samme punkt får alltid samme knekk, så streker som møtes, henger sammen
       moved = pl.map(([x, y]) => {
         const w = weight ? weight(x, y) : 1;
-        const h1 = hash2(x, y, o.salt);
-        const h2 = hash2(y, x, o.salt + 1);
+        const [u, v] = o.tile ? [tileSpot(x, o.tile.x, o.tile.w), tileSpot(y, o.tile.y, o.tile.h)] : [x, y];
+        const h1 = hash2(u, v, o.salt);
+        const h2 = hash2(v, u, o.salt + 1);
         return [x + (h1 * 2 - 1) * S * w, y + (h2 * 2 - 1) * S * w];
       });
-    } else moved = pl.map(([x, y]) => displace(x, y, o, noise, weight));
+    } else moved = pl.map(move);
     if (closed) moved[moved.length - 1] = moved[0].slice();
     out.push(moved);
   }

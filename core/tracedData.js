@@ -1,5 +1,6 @@
 // core/tracedData.js
-// Data for sporede tegninger (fugler, gamle plansjer …) som hentes først når de velges. DOM-fri.
+// Data for tegninger med mange streker (statuene her, og alle tegningene i UrticaOpenDrawing), som hentes først når de
+// velges. DOM-fri.
 // Hvert motiv er en egen fil på noen hundre kB. Ble alle lastet ved start, måtte et første besøk vente på alle sammen.
 //
 // Slik får et verktøy dette:
@@ -20,15 +21,6 @@ import { seriesOn } from './series.js';
 export const TRACED_FAILED = 'Tegningen kunne ikke hentes. Sjekk nettforbindelsen. Den hentes igjen når nettet er tilbake, eller når noe velges på nytt.';
 
 const FOLDERS = {
-  birds: (id) => import(`./birds/${id}.js`),
-  jellyfishPlates: (id) => import(`./jellyfishPlates/${id}.js`),
-  mammals: (id) => import(`./mammals/${id}.js`),
-  leafPlates: (id) => import(`./leafPlates/${id}.js`),
-  plantPlates: (id) => import(`./plantPlates/${id}.js`),
-  shellPlates: (id) => import(`./shellPlates/${id}.js`),
-  plates: (id) => import(`./plates/${id}.js`),
-  seaPlates: (id) => import(`./seaPlates/${id}.js`),
-  skeletonPlates: (id) => import(`./skeletonPlates/${id}.js`),
   statues: (id) => import(`./statues/${id}.js`),
 };
 

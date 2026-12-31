@@ -23,6 +23,7 @@ export const meta = {
   maxLayers: 7,
   seedless: true, // «Variant av sprekkene» bestemmer i stedet
   usesImage: isPhoto,
+  tileMotif: (p) => glaze(p) && !isPhoto(p) && p.object !== 'sheet', // en krukke gjentas, en glasur speiles
   wholeSheet: surfaceGrows,
   readsRawImage: true,
   // «Kom i gang»-knappene (core/starts.js)

@@ -143,6 +143,12 @@ export function variantName(name) {
   return m ? [m[1], m[2], m[3] || ''] : [name, '', ''];
 }
 
+/** «Hubro (Bubo bubo): sittende» → «Hubro (Bubo bubo)»: navnet på språket først, og det latinske i parentes. */
+export function speciesName(name) {
+  const [own, latin] = variantName(name);
+  return latin ? `${own} (${latin})` : own;
+}
+
 // Disse trenger egne kartdata og har ikke noe eksempelbilde, bare et enkelt symbol
 export const ICONS = {
   streetMap: 'M8 30 92 18M4 66 96 52M10 100 90 88M24 6 34 114M58 4 66 116M84 8 88 112M8 30 58 60 90 100',
@@ -306,8 +312,10 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     b.dataset.variant = v.id;
     b.dataset.of = meta.id;
     if (meta.id === current() && v.id === chosen()) b.setAttribute('aria-current', 'true');
-    const [name, ...more] = variantName(tr(v.name));
-    b.append(variantThumb(meta.id, v.id), el('strong', '', name));
+    const [name, latin, ...more] = variantName(tr(v.name));
+    const strong = el('strong', '', name);
+    if (latin) strong.append(' ', el('span', 'latin', `(${latin})`));
+    b.append(variantThumb(meta.id, v.id), strong);
     for (const text of more) if (text) b.append(el('small', '', text));
     if (showDrawing) b.append(el('small', '', splitName(tr(meta.name))[0]));
     b.addEventListener('click', () => done(meta, v));
@@ -376,7 +384,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   /** Navnet på et sted, på valgt språk. */
   const label = (n) => (n.kind === 'group' ? groupLabel(n.name, tr) : splitName(tr(n.name))[0]);
   /** Det som kan velges i et sted, i få ord. */
-  const listed = (n) => (n.kids.length ? n.kids.map(label) : (n.variants || []).map((v) => variantName(tr(v.name))[0])).join(', ');
+  const listed = (n) => (n.kids.length ? n.kids.map(label) : (n.variants || []).map((v) => speciesName(tr(v.name)))).join(', ');
 
   /** Tre små bilder som viser hva stedet inneholder: ett fra hvert sted under det, så lenge det rekker. */
   function pictures(n) {

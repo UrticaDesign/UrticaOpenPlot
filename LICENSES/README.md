@@ -25,6 +25,7 @@
 | Skrifter som brukeren laster opp | lagres bare i nettleseren (localStorage) | Skriftens egen lisens. Brukeren må selv ha lov til å bruke skriften. SIL Open Font License (OFL) tillater bruk i egne tegninger | https://openfontlicense.org/ |
 | Natural Earth (kyst, grenser, innsjøer, elver) | core/worldData.js (laget med tools/prep_world.py) | Public domain, se https://www.naturalearthdata.com/about/terms-of-use/ | «Made with Natural Earth», https://www.naturalearthdata.com |
 | Urtica design-logoen og UrticaOpenPlot-ikonet | assets/urtica-design-logo.png, assets/icon/ | Tilhører Urtica design, omfattes ikke av GPL-lisensen | Urtica design |
+| hatviz (reglene for hatteflisen) | core/hatTiles.js (skrevet om fra JavaScript-koden) | BSD-3-Clause, se hatviz-BSD-3-Clause.txt | Craig S. Kaplan, https://github.com/isohedral/hatviz |
 | Mulberry32 | core/prng.js | CC0 (Tommy Ettinger) | https://gist.github.com/tommyettinger/46a874533244883189143505d203312c |
 
 ## Algoritmene

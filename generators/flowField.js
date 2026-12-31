@@ -1,11 +1,14 @@
 // generators/flowField.js
 // Flow Field (Perlin / Curl / Vortex / Dipol / Sinus) med minimumsavstand via spatial hash.
 
+import { blendTile } from '../core/tiles.js';
 import { SpatialHash } from '../core/spatialHash.js';
 
 export const meta = {
   id: 'flowField',
   name: 'Flow Field',
+  // Kan lages som en flis uten synlig skjøt (core/tiles.js)
+  tiles: (p) => ['perlin', 'curl'].includes(p.fieldType) && !['edges', 'center-ring'].includes(p.spawnMode),
   category: 'Flyt og felter',
   params: [
     { key: 'fieldType', label: 'Felttype', type: 'select', options: ['perlin', 'curl', 'radial-vortex', 'dipole', 'sine-waves'], default: 'curl' },
@@ -26,7 +29,7 @@ export const meta = {
   ],
 };
 
-export function generate({ boundsMm, params: p, rng, noise, progress }) {
+export function generate({ boundsMm, params: p, rng, noise, progress, tile }) {
   const { x: bx, y: by, w: bw, h: bh } = boundsMm;
   const cx = bx + bw / 2;
   const cy = by + bh / 2;
@@ -34,6 +37,12 @@ export function generate({ boundsMm, params: p, rng, noise, progress }) {
   const offset = (p.angleOffsetDeg * Math.PI) / 180;
   const nopts = { type: 'simplex', octaves: p.octaves, persistence: 0.5, lacunarity: 2 };
   const s = p.noiseScale;
+  // Sømløs flis: feltet er likt på motsatte sider, og linjene måles mot nabolinjene i naboflisen også
+  const field = (f) => (tile ? blendTile((u, v) => f(bx + u, by + v), boundsMm) : f);
+  const main = field((x, y) => noise.fbm2(x * s, y * s, nopts));
+  const slow = field((x, y) => noise.fbm2(x * s * 0.5 + 50, y * s * 0.5, nopts));
+  const perlin = field((x, y) => noise.fbm2(x * s, y * s, { ...nopts, type: 'perlin' }));
+  const home = (v, a, size) => (tile ? a + ((((v - a) % size) + size) % size) : v);
 
   // Poler for dipolfelt
   const poles = [
@@ -46,10 +55,10 @@ export function generate({ boundsMm, params: p, rng, noise, progress }) {
     switch (p.fieldType) {
       case 'curl': {
         const e = 0.5; // mm
-        const psi = (xx, yy) => noise.fbm2(xx * s, yy * s, nopts);
+        const psi = main;
         const dPdx = (psi(x + e, y) - psi(x - e, y)) / (2 * e);
         const dPdy = (psi(x, y + e) - psi(x, y - e)) / (2 * e);
-        a = Math.atan2(-dPdx, dPdy) + noise.fbm2(x * s * 0.5 + 50, y * s * 0.5, nopts) * (p.turbulence - 0.5) * 0.3;
+        a = Math.atan2(-dPdx, dPdy) + slow(x, y) * (p.turbulence - 0.5) * 0.3;
         break;
       }
       case 'radial-vortex': {
@@ -78,7 +87,7 @@ export function generate({ boundsMm, params: p, rng, noise, progress }) {
       }
       case 'perlin':
       default:
-        a = noise.fbm2(x * s, y * s, { ...nopts, type: 'perlin' }) * Math.PI * p.turbulence;
+        a = perlin(x, y) * Math.PI * p.turbulence;
     }
     a += offset;
     const q = Number(p.angleQuantizeSteps) || 0;
@@ -144,25 +153,28 @@ export function generate({ boundsMm, params: p, rng, noise, progress }) {
   const spacing = p.minSpacingMm;
   const hash = spacing > 0 ? new SpatialHash(Math.max(spacing, 0.5)) : null;
   const pad = p.boundaryMode === 'clip' ? Math.max(bw, bh) * 0.1 : 0;
-  const inside = (x, y) => x >= bx - pad && x <= bx + bw + pad && y >= by - pad && y <= by + bh + pad;
+  const inside = (x, y) => tile || (x >= bx - pad && x <= bx + bw + pad && y >= by - pad && y <= by + bh + pad);
+  // Halve flisen hver vei, så en linje aldri møter seg selv
+  const maxSteps = tile ? Math.min(p.maxSteps, Math.floor((0.45 * Math.min(bw, bh)) / p.stepLengthMm)) : p.maxSteps;
+  const near = (x, y, other) => hash.hasNear(home(x, bx, bw), home(y, by, bh), spacing, other);
 
   const results = [];
   let lineId = 0;
   for (let si = 0; si < seeds.length; si++) {
     const [sx, sy] = seeds[si];
     if ((si & 31) === 0) progress?.(si / seeds.length);
-    if (hash && hash.hasNear(sx, sy, spacing)) continue;
+    if (hash && near(sx, sy)) continue;
     const id = lineId++;
     const trace = (dir) => {
       const pts = [];
       let x = sx;
       let y = sy;
-      for (let k = 0; k < p.maxSteps; k++) {
+      for (let k = 0; k < maxSteps; k++) {
         const a = angleAt(x, y);
         const nx = x + Math.cos(a) * p.stepLengthMm * dir;
         const ny = y + Math.sin(a) * p.stepLengthMm * dir;
         if (!inside(nx, ny)) break;
-        if (hash && hash.hasNear(nx, ny, spacing, (e) => e.item !== id)) break;
+        if (hash && near(nx, ny, (e) => e.item !== id)) break;
         pts.push([nx, ny]);
         x = nx;
         y = ny;
@@ -176,7 +188,15 @@ export function generate({ boundsMm, params: p, rng, noise, progress }) {
     let len = 0;
     for (let i = 1; i < pl.length; i++) len += Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]);
     if (len < p.minPathLengthMm) continue;
-    if (hash) for (const pt of pl) hash.insert(pt[0], pt[1], id);
+    if (hash) for (const pt of pl) {
+      const [x, y] = [home(pt[0], bx, bw), home(pt[1], by, bh)];
+      hash.insert(x, y, id);
+      if (!tile) continue;
+      const [ox, oy] = [x - bx < spacing ? bw : bx + bw - x < spacing ? -bw : 0, y - by < spacing ? bh : by + bh - y < spacing ? -bh : 0];
+      if (ox) hash.insert(x + ox, y, id);
+      if (oy) hash.insert(x, y + oy, id);
+      if (ox && oy) hash.insert(x + ox, y + oy, id);
+    }
     results.push({ pl, len });
   }
 

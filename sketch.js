@@ -30,10 +30,12 @@ import { fitPlacement, fitImage, fitShape } from './core/fitMargins.js';
 import { PAPER_BACKGROUNDS, PAPER_TYPES, DARK_PAPERS, defaultMargin } from './core/paper.js';
 import { renderPaintKey, paintKeySheet, translateMix } from './core/paintKeyBox.js';
 import { HARMONY_IDS, HARMONY_LABELS, COLOR_PALETTES, harmonyColors, analyzeColors, rgbToHsl, hexToRgb } from './core/colorHelp.js';
+import { oneTileGlobals, oldTiles } from './core/tiles.js';
 import { oldStrokes, penAllowsReverse, PEN_TYPES, dipWells, cleaningLayers } from './core/penTypes.js';
 import { normalizeSignature } from './core/signature.js';
 import { randomSeed } from './core/prng.js';
 import { saveFile } from './core/download.js';
+import { GUIDE_FILES, documentFile, documentTitle, drawingTitle } from './core/documentTitle.js';
 import { APP_VERSION, APP_BUILT } from './core/version.js';
 import { splitByTime } from './core/splitPlot.js';
 import { listPenSets, getPenSet, savePenSet, deletePenSet, makePenSet, parsePenSetText, penSetJson, snapToPens } from './core/penSets.js';
@@ -54,6 +56,8 @@ import { charcoalCanvas, turnCount, turnOf, shownAt } from './core/charcoalView.
 import { parseEdits as parseThreadEdits, formatEdit as formatThreadEdit } from './generators/connectedSketch.js';
 import { canvasToPng } from './core/pngDpi.js';
 import { variantSlug } from './core/moduleName.js';
+import { variantLabel } from './core/moduleName.js';
+import { startLatin } from './core/latinNames.js';
 import { moduleNamesFor, modulesInFilename } from './generators/moduleIndex.js';
 import { designHash, peekVersion, registerVersion, listVersions, removeVersion, listDesigns, versionLabel } from './core/designVersions.js';
 import qrcode from './vendor/qrcode.mjs';
@@ -97,7 +101,7 @@ import { harmonize, isHeavyValue } from './core/harmony.js';
 import { DESCRIPTIONS } from './generators/catalog.js';
 import { howToUse } from './core/toolHelp.js';
 import { setupMobileLayout } from './core/mobileLayout.js';
-import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, variantName } from './core/algoPicker.js';
+import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, speciesName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
 import { testWidths } from './generators/penTest.js';
@@ -106,6 +110,7 @@ import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadC
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, MOTIF_EXAMPLES, EXAMPLES_INTRO, creditsFor } from './generators/credits.js';
 import { analyzeImage, describeBits as describeImageBits, suggestSettings, rankAlgorithms, IMAGE_NEEDS } from './core/imageAnalysis.js';
 import { normalizeRings, ringsFromImage, ringsFromSvgText } from './core/customShape.js';
+import { DRAWING_URL, drawingLink, isMoved, splitMoved } from './core/moved.js';
 import { dropRecent, swapGone, useRecent } from './core/recentTools.js';
 import { addStroke, createKeeper, keptOf, packMask, settingsOf, unpackMask, withKept } from './core/undoKeeper.js';
 import { clearOwnKeys, clearRuntimeCache } from './core/localData.js';
@@ -128,6 +133,8 @@ import { createDemoAudio, needsAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { createSpeech } from './core/speech.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
+import { buildParts, chosenWheel, describeParts, packParts } from './core/gearSet.js';
+import { partSTL, sheetSVG, sheetsPDF } from './core/gearFiles.js';
 import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
 import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
 import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFiles } from './core/mapFetcher.js';
@@ -190,12 +197,21 @@ function loadState() {
         delete base.paramsByGenerator.leafVeins;
       }
       const old = saved.globals && !('drawTimes' in saved.globals);
-      base.globals = { ...base.globals, ...splitScaleMode(oldStrokes({ ...(saved.globals || {}) })) };
+      base.globals = { ...base.globals, ...splitScaleMode(oldTiles(oldStrokes({ ...(saved.globals || {}) }), saved.generatorId)) };
       // Lagret før lange linjer ble standard: det som sto urørt, får den nye standarden
       if (old && base.globals.penLiftMode === 'ends') base.globals.penLiftMode = 'even';
       if (old && base.globals.drawTimes === '1') base.globals.drawTimes = 'auto';
       // Lagret før papiret kunne snu seg selv: liggende ark er valgt med vilje, og blir liggende
       if (saved.globals && !('autoPaper' in saved.globals)) base.globals.autoPaper = saved.globals.orientation !== 'landscape';
+      // Tegninger som er flyttet til UrticaOpenDrawing: resten av arket åpnes her, og en beskjed viser veien (core/moved.js)
+      const parts = splitMoved({ generatorId: base.generatorId, params: base.paramsByGenerator[base.generatorId], globals: base.globals, stack: Array.isArray(saved.stack) ? saved.stack.map(movedDesign) : undefined });
+      for (const [id, params] of Object.entries(base.paramsByGenerator)) if (isMoved({ generatorId: id, params })) delete base.paramsByGenerator[id];
+      if (parts.moved) {
+        base.moved = parts.moved;
+        saved.stack = parts.rest?.stack;
+        base.generatorId = parts.rest?.generatorId ?? GENERATORS[0].meta.id;
+        if (parts.rest) base.paramsByGenerator[base.generatorId] = parts.rest.params;
+      }
       base.locks = saved.locks || {};
       base.userSet = saved.userSet || {};
       base.keepOnSwitch = !!saved.keepOnSwitch;
@@ -318,8 +334,10 @@ function stackUsesVector() {
 }
 /** Har noe i stabelen (eller det aktive laget) plass til et innlastet design (kalenderen)? */
 function stackUsesDesign() {
-  return currentGenerator().meta.usesDesign || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesDesign);
+  return wantsDesign(currentGenerator().meta, currentParams()) || enabledStack().some((e) => wantsDesign(getGenerator(e.generatorId).meta, e.params));
 }
+/** Noen tegninger bruker bare et innlastet design når det er valgt i innstillingene (meta.designWhen, tapetmønstrene). */
+const wantsDesign = (meta, params) => !!meta.usesDesign && (!meta.designWhen || meta.designWhen(params || {}));
 function stackUsesModel() {
   return currentGenerator().meta.usesModel || enabledStack().some((e) => getGenerator(e.generatorId).meta.usesModel);
 }
@@ -1199,6 +1217,7 @@ function updateImagePanelVisibility() {
   document.getElementById('audio-section').hidden = !stackUsesAudio();
   document.getElementById('seismic-section').hidden = !currentGenerator().meta.usesSeismic;
   if (currentGenerator().meta.usesSeismic) refreshSeismicPanel();
+  refreshGearPanel();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
   document.getElementById('design-section').hidden = !stackUsesDesign();
@@ -1496,6 +1515,9 @@ function showModelName() {
 
 const MODEL_MISSING = 'Ingen 3D-fil er lastet opp, så et innebygd legeme vises. Trykk «Last opp din egen 3D-fil» under «Modell» i panelet.';
 /** Et synlig lag skal tegne en opplastet 3D-fil, men det finnes ingen. */
+const DESIGN_MISSING = 'Ingen fil er valgt, så en ranke vises i stedet. Velg en fil under «Motiv» i panelet.';
+/** Et synlig lag skal bruke et eget design som motiv, men det er ikke lastet inn. */
+const designMissing = () => !calendarDesign && [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].some((e) => getGenerator(e.generatorId).meta.designWhen?.(e.params || {}));
 const modelMissing = () => !currentModel && [{ generatorId: state.generatorId, params: currentParams() }, ...enabledStack()].some((e) => getGenerator(e.generatorId).meta.usesModel && e.params?.source === 'upload');
 
 /** iPad og iPhone kan gjøre filer grå når typen er ukjent for systemet. Der vises alle filer, og innholdet kontrolleres når filen leses. */
@@ -1726,7 +1748,7 @@ function renderStageNotice() {
   if (!el) return;
   const empty = rawResult && !rawResult.missingImage && !rawResult.missingMap && !rawResult.layers.some((l) => l.polylines.length);
   const noImage = rawResult?.missingImage && imageRemoved ? 'Ingen bilde er valgt. Velg et bilde i panelet, eller bruk demobildet.' : '';
-  const text = stageFlash || stageNotice || (tracedFailed ? TRACED_FAILED : '') || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (empty ? (rawResult.fillLayers?.some((it) => removedLayersOf(entryAt(it.key)?.params).includes(it.sub)) ? 'Alt i tegningen er tatt bort. Hent det tilbake i «☰ Alt på tegningen».' : stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
+  const text = stageFlash || stageNotice || (tracedFailed ? TRACED_FAILED : '') || (seismicParams().some((p) => !seismicTraces.has(traceKey(p))) ? (seismicJob ? 'Henter målinger …' : SEISMIC_MISSING) : '') || noImage || (modelMissing() ? MODEL_MISSING : '') || (designMissing() ? DESIGN_MISSING : '') || (empty ? (rawResult.fillLayers?.some((it) => removedLayersOf(entryAt(it.key)?.params).includes(it.sub)) ? 'Alt i tegningen er tatt bort. Hent det tilbake i «☰ Alt på tegningen».' : stackUsesImage() ? 'Innstillingene ga ingen linjer. Bildet kan være for lyst: prøv et bilde med mer kontrast, eller trykk Angre.' : 'Innstillingene ga ingen linjer. Trykk Angre, eller nullstill algoritmen.') : '');
   el.querySelector('span').textContent = text;
   el.hidden = !text;
 }
@@ -2074,7 +2096,7 @@ async function downloadQgis() {
     own: new Set(mapFile?.ways || []),
     penWidthMm: state.globals.penWidthMm,
     baseName: base,
-    title: mapData?.name || '',
+    title: mapData?.name || titleNow(),
     tr,
   });
   say('');
@@ -2729,8 +2751,8 @@ function buildGlobalPanel() {
         if (!paper) return;
         const { layers } = cleaningLayers(state.globals, paper, state.globals.dipRepeats ?? 3);
         if (!layers.length) return;
-        const svg = exportSVG({ layers, paper, penWidthMm: state.globals.penWidthMm, background: null });
-        saveFile('rengjoring-pensel.svg', new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
+        const svg = exportSVG({ layers, paper, penWidthMm: state.globals.penWidthMm, background: null, meta: { title: documentTitle(tr('Rengjøring av penselen')), app: 'UrticaOpenPlot' } });
+        saveFile(documentFile(tr('Rengjøring av penselen'), '', 'svg'), new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
       });
       dip.append(clean);
       dip.append(buildKeyProfileBox({ store: brushStore, id: 'brush', title: 'Mine pensler og dyppepenner', placeholder: 'Navn på penselen', saveText: 'Lagre penselen', saveTitle: 'Lagrer penntype, bredde, dypping, bevegelse i karet og fart', filePrefix: 'pensel' }));
@@ -2763,6 +2785,7 @@ function buildGlobalPanel() {
       det.append(all);
       det.append(series);
     }
+    if (section.title === 'Sømløst mønster') det.insertBefore(buildTileRow(), rs);
     if (section === MAKER_SECTION) buildMakerControls(det);
     if (section.title === 'Plotter-optimalisering') {
       const ns = document.createElement('p');
@@ -2785,8 +2808,9 @@ function buildGlobalPanel() {
  *  Det viktigste står øverst; lagrede oppsett står nederst. */
 const PANEL_THEMES = [
   { id: 'paper', title: 'Papir og penn', sections: ['Papir & layout', 'Penner og lag', 'Harmoniske proporsjoner'] },
-  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering', 'Avansert skyggelegging'] },
+  { id: 'lines', title: 'Form, streker og fyll', sections: ['Form (avgrens mønsteret)', 'Konform bøyning', 'Streker: forstyrrelser, hjørner og noder', 'Fyll og skravering', 'Avansert skyggelegging'] },
   { id: 'hand', title: 'Håndtegnet uttrykk', sections: ['Velg hånd', 'Hånden: strekens liv', 'Hånden: hjørner og ender', 'Hånden: luft og gjentakelser', 'Hånden: krøller og påfunn'] },
+  { id: 'seamless', title: 'Sømløse mønstre', sections: ['Sømløst mønster'] },
   { id: 'frame', title: 'Ramme, signatur og kopier', sections: ['Ramme & merker', 'Signatur', 'Flere kopier på arket'] },
   { id: 'plot', title: 'Plotting og eksport', sections: ['Plotter-optimalisering', 'Kontroll før nedlasting', 'Filnavn', 'Eksport til andre formater', 'Eksperimentelt: andre makerspace-maskiner'] },
   { id: 'help', title: 'Hjelp og program', ids: ['faq-section', 'theme-section', 'privacy-section', 'feedback-section', 'offline-section', 'credits-section'] },
@@ -3541,13 +3565,16 @@ function buildStartRow(gen) {
   head.textContent = 'Kom i gang';
   const row = document.createElement('div');
   row.className = 'brush-row';
-  for (const start of gen.meta.starts) {
+  // Har tegningen mange utgangspunkt (meta.startsShown), ligger resten i en lukket boks
+  const shown = gen.meta.startsShown ?? gen.meta.starts.length;
+  const moreRow = row.cloneNode();
+  gen.meta.starts.forEach((start, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = start.name;
+    b.textContent = startLatin(gen.meta, start);
     b.addEventListener('click', () => pickStart(gen, start));
-    row.append(b);
-  }
+    (i < shown ? row : moreRow).append(b);
+  });
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'back-btn template-back';
@@ -3557,7 +3584,7 @@ function buildStartRow(gen) {
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent = 'Velg et utgangspunkt, og endre det du vil i feltene under. «Alle innstillinger» har de samme feltene og alle de andre.';
-  box.append(head, row, back, explainBox(hint));
+  box.append(head, row, ...(moreRow.childElementCount ? [explainBox(moreRow, 'Flere ferdige oppsett')] : []), back, explainBox(hint));
   return box;
 }
 
@@ -3788,6 +3815,12 @@ function buildGeneratorPanel() {
           parkUploads();
           placeUploads();
         }
+        if (gen.meta.designWhen && def.key === 'motif') {
+          syncActiveLayer();
+          updateImagePanelVisibility();
+          renderStageNotice();
+          if (gen.meta.designWhen(params) && !calendarDesign) openUpload('design-section');
+        }
         if (gen.meta.usesModel && def.key === 'source') {
           renderStageNotice();
           if (v === 'upload' && !currentModel) openUpload('model-section');
@@ -3829,16 +3862,20 @@ function buildGeneratorPanel() {
 }
 
 // Opplastingene som hører til verktøyet, står der filen velges, ikke nederst under alle innstillingene
-const UPLOAD_SECTIONS = ['model-section', 'vector-section', 'font-section', 'audio-section'];
+const UPLOAD_SECTIONS = ['gear-section', 'model-section', 'vector-section', 'font-section', 'audio-section'];
 /** Setter opplastingene tilbake under verktøyet. Må gjøres før panelet tømmes. */
 function parkUploads() {
   document.getElementById('gen-section').after(...UPLOAD_SECTIONS.map((s) => document.getElementById(s)));
+  // Kalenderen og plakaten har designet sitt øverst, over innstillingene
+  document.getElementById('theme-algo').before(document.getElementById('design-section'));
 }
 /** Flytter opplastingene til det aktive verktøyet opp til valget de hører til, eller øverst når verktøyet bare tegner filen. */
 function placeUploads() {
   const { meta } = currentGenerator();
   const top = document.getElementById('gen-params').querySelector(':scope > .field, :scope > .param-heading');
   const put = (section, before) => before?.parentElement.insertBefore(document.getElementById(section), before);
+  if (meta.usesGears) put('gear-section', genControls.get('show').nextElementSibling);
+  if (meta.designWhen) put('design-section', genControls.get('motif').nextElementSibling);
   if (meta.usesModel) put('model-section', genControls.get('source').nextElementSibling);
   if (meta.usesVector) put('vector-section', top);
   // Er lyden ett av flere valg, står den ved valget
@@ -3869,7 +3906,7 @@ function paintWidthRead() {
   const box = document.getElementById('width-read');
   if (!box) return;
   const p = currentParams();
-  box.hidden = !['full-sheet', 'line-width'].includes(p.testType);
+  box.hidden = p.testType === 'full-sheet' ? p.showWidth === false : p.testType !== 'line-width';
   const pens = p.testType === 'line-width' ? Math.round(p.widthPens) : 1;
   const root = document.getElementById('width-read-pens');
   const focus = root.contains(document.activeElement) ? document.activeElement.dataset.pen : null;
@@ -3986,7 +4023,7 @@ function updatePaintKey() {
       updatePaintKey();
       scheduleRecompute();
     },
-    onDownload: (list, info) => saveFile(`fargenokkel-${state.generatorId}.svg`, new Blob([paintKeySheet(list, info)], { type: 'image/svg+xml' }), 'image/svg+xml'),
+    onDownload: (list, info) => saveFile(documentFile(tr('Fargenøkkel'), moduleNamesFor(getLang()).get(state.generatorId)?.full || state.generatorId, 'svg'), new Blob([paintKeySheet(list, info)], { type: 'image/svg+xml' }), 'image/svg+xml'),
   });
 }
 
@@ -5099,7 +5136,7 @@ const GEN_RECENT_KEY = 'penplotter-generator:recent-generators:v1';
 function readRecentGens() {
   try {
     const v = JSON.parse(localStorage.getItem(GEN_RECENT_KEY) || '[]');
-    return Array.isArray(v) ? v : [];
+    return Array.isArray(v) ? v.filter((id) => getGenerator(id).meta.id === id) : [];
   } catch {
     return [];
   }
@@ -5152,7 +5189,7 @@ function paintAlgoPlace() {
   const variant = currentVariant(meta, currentParams());
   document.getElementById('algo-current-place').textContent = nodePath(nodeOf(algoTree, meta.id)?.up)
     .map((n) => groupLabel(n.name, tr))
-    .concat(variant ? variantName(tr(variant.name))[0] : [])
+    .concat(variant ? speciesName(tr(variant.name)) : [])
     .join(' › ');
 }
 function paintGenFav() {
@@ -5423,7 +5460,8 @@ function bindExportMenu() {
     if (!item) return;
     close();
     const k = item.dataset.export;
-    if (k === 'svg') checkFirst(downloadSVG);
+    if (k.startsWith('gear-')) downloadGears(k.slice(5));
+    else if (k === 'svg') checkFirst(downloadSVG);
     else if (k === 'pdfSettings') downloadPDF();
     else if (k === 'png') downloadPNG();
     else if (k === 'bundle') checkFirst(downloadBundle);
@@ -5441,6 +5479,7 @@ function updateStats() {
     $('stat-ms').textContent = 'feil – se konsollen';
     return;
   }
+  if (currentGenerator().meta.usesGears) refreshGearPanel();
   const t = result.stats.total;
   $('stat-lines').textContent = t.polylines.toLocaleString(LANG_LOCALES[getLang()]);
   $('stat-lifts').textContent = t.penLifts.toLocaleString(LANG_LOCALES[getLang()]);
@@ -5457,6 +5496,7 @@ function updateStats() {
   }
   const sn = $('shade-note');
   if (sn) sn.hidden = !result?.noShade;
+  updateTileInfo();
   updateOneLineInfo();
   sentenceStatus($('travel-status'), [`Pennen flytter seg ${numText((t.travelMm / 1000).toFixed(1))} m i luften og løftes ${t.penLifts} ganger.`]);
   updatePenUsage();
@@ -5467,6 +5507,101 @@ function updateStats() {
     pn.textContent = notes.join(' ');
     pn.hidden = !notes.length;
   }
+}
+
+// ---------------------------------------------------------------- sømløse mønstre
+const TILE_TEXTS = {
+  wrap: 'Mønsteret fortsetter rett over kanten, så skjøten ikke finnes.',
+  motif: 'Tegningen gjentas som motiv.',
+  mirror: 'Tegningen er speilet i kantene, så linjene møtes.',
+  off: 'Dette verktøyet kan ikke gjøres sømløst, fordi tegningen hører til hele arket.',
+};
+/** Under innstillingene: hvordan mønsteret ble sømløst, og flisen som filer. */
+function buildTileRow() {
+  const box = document.createElement('div');
+  box.id = 'tile-row';
+  const status = document.createElement('p');
+  status.id = 'tile-status';
+  status.className = 'muted node-status';
+  status.setAttribute('aria-live', 'polite');
+  box.append(status);
+  for (const [id, fmt, text, title] of [
+    ['btn-tile-svg', 'svg', '⬇ Last ned flisen som SVG', 'Én flis i riktig størrelse, uten marg. Til plotter, Inkscape og Affinity'],
+    ['btn-tile-png', 'png', '⬇ Last ned flisen som PNG', 'Én flis som bilde, klar til å gjentas på stoff, papir og skjerm'],
+  ]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = id;
+    btn.className = 'export-other';
+    btn.textContent = text;
+    btn.title = title;
+    btn.addEventListener('click', () => downloadTile(fmt));
+    box.append(btn);
+  }
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = 'Flisen har ingen marg, ramme eller signatur. Det som er visket ut eller flyttet for hånd på arket, er ikke med i den.';
+  box.append(explainBox(note));
+  return box;
+}
+
+function updateTileInfo() {
+  const status = document.getElementById('tile-status');
+  if (!status) return;
+  const tile = result?.tile;
+  const mm = (v) => numText(v.toFixed(1).replace('.0', ''));
+  sentenceStatus(status, tile ? [TILE_TEXTS[tile.method], ...(tile.w ? [`Flisen er ${mm(tile.w)} × ${mm(tile.h)} mm.`] : [])] : []);
+  document.getElementById('tile-row').hidden = !tile;
+  for (const id of ['btn-tile-svg', 'btn-tile-png']) document.getElementById(id).hidden = !tile?.w;
+  // Bare feltene som gjelder måten som er i bruk
+  const show = (keys, on) => keys.forEach((k) => globalControls.get(k)?.classList.toggle('not-this-tile', !!tile && !on));
+  show(['motifAcross', 'motifLayout', 'motifTurn', 'motifGapMm'], tile?.method === 'motif');
+  show(['motifAirMm'], tile?.method === 'motif' && (state.stack.length > 1 ? enabledStack().map((e) => getGenerator(e.generatorId)) : [currentGenerator()]).some((g) => g.meta.traced));
+  show(['tileAcross', 'tileShape'], tile?.method === 'mirror' || tile?.method === 'wrap');
+  show(['tileFill', 'tileEdges'], tile?.method !== 'off');
+}
+
+/** Én flis som fil. Den regnes ut for seg, med de samme innstillingene som arket. */
+async function downloadTile(fmt) {
+  if (!result?.tile?.w || !lastRequest) return;
+  const g = lastRequest.globals;
+  // Bildet får litt ekstra rundt, så halve pennestreken fra naboflisen også kommer med. Det skjæres bort igjen
+  const bleed = fmt === 'png' ? 3 : 0;
+  let made;
+  try {
+    setBusy(true, 0);
+    made = await client.run({ ...lastRequest, globals: oneTileGlobals(g, bleed) }, (v) => setBusy(true, v));
+  } catch (err) {
+    if (err?.cancelled) return;
+    console.error('[penplotter] Feil i flisen:', err);
+    return flashStage('Flisen kunne ikke lages. Prøv igjen.');
+  } finally {
+    setBusy(false);
+  }
+  colorLayers(made.layers);
+  const layers = exportLayers(made.layers).filter((l) => l.baseName !== 'Fokuspunkt');
+  const [w, h] = [made.tile.w, made.tile.h];
+  const name = filename(fmt).replace(/(\.[^.]+)$/, `_${tr('flis')}$1`);
+  if (fmt === 'svg') {
+    const svg = exportSVG({ layers, paper: made.paper, penWidthMm: g.penWidthMm, meta: exportMeta(), background: exportBackground(), nodeType: g.svgNodeType });
+    return saveFile(name, new Blob([svg], { type: 'image/svg+xml' }), 'image/svg+xml');
+  }
+  const dpi = Math.max(72, Math.min(600, Number(g.pngDpi) || 300));
+  const px = Math.min(dpi / 25.4, 12000 / Math.max(w, h));
+  // Hele piksler, ellers blir det en tynn stripe i skjøten
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [Math.max(1, Math.round(w * px)), Math.max(1, Math.round(h * px))];
+  const ctx = canvas.getContext('2d');
+  if (!g.pngTransparent) {
+    ctx.fillStyle = paperHex();
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.scale(canvas.width / w, canvas.height / h);
+  ctx.translate(-bleed, -bleed);
+  const seen = g.monochromePreview ? layers.map((l) => ({ ...l, color: isDarkPaper() ? '#ffffff' : '#111111' })) : layers;
+  paintLayers(ctx, seen, px, Number(g.penWidthMm) || 0.4);
+  const blob = await canvasToPng(canvas, px * 25.4);
+  if (blob) return saveFile(name, blob, 'image/png');
 }
 
 /** «Én lang linje»: hva det ga, både ved knappen på tegningen og under innstillingen. */
@@ -6118,8 +6253,7 @@ function openInstallSection() {
   if (how && !installPrompt) how.open = true;
   sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Brukerveiledningen som PDF (Urtica 25. des.): én fil per språk i assets/guide, lagret i appen for bruk uten nett
-const GUIDE_FILES = { nb: 'veiledning-nb.pdf', da: 'vejledning-da.pdf', en: 'guide-en.pdf', sv: 'vagledning-sv.pdf', de: 'anleitung-de.pdf' };
+// Brukerveiledningen som PDF (Urtica 25. des.): én fil per språk i assets/guide (core/documentTitle.js), lagret i appen for bruk uten nett
 function markGuideLang() {
   for (const b of document.querySelectorAll('[data-guide]')) b.setAttribute('aria-current', String(b.dataset.guide === getLang()));
 }
@@ -6205,7 +6339,7 @@ function bindGuide() {
         if (location.protocol === 'file:') throw new Error('file');
         const res = await fetch(rel);
         if (!res.ok) throw new Error(String(res.status));
-        await saveFile(`UrticaOpenPlot-${file}`, await res.blob(), 'application/pdf');
+        await saveFile(file, await res.blob(), 'application/pdf');
         if (status) status.textContent = tr('Veiledningen er lastet ned.');
       } catch {
         // Offline-filen på egen datamaskin: PDF-ene ligger i mappen «veiledning» i zip-filen, ellers hentes de fra nettadressen
@@ -6771,7 +6905,7 @@ function buildPenSetBox() {
   });
   down.addEventListener('click', () => {
     const set = (sel.value && getPenSet(sel.value)) || makePenSet(name.value.trim() || tr('Mine penner'), currentPenColors(), currentPenWidths(), names.value);
-    saveFile(`pennesett-${set.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([penSetJson(set)], { type: 'application/json' }), 'application/json');
+    saveFile(documentFile('pennesett', set.name, 'json'), new Blob([penSetJson(set)], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
     const file = up.files[0];
@@ -6897,7 +7031,7 @@ function buildKeyProfileBox({ store, id, title, placeholder, saveText, saveTitle
   });
   down.addEventListener('click', () => {
     const p = (sel.value && store.get(sel.value)) || store.capture(name.value.trim() || title, state.globals);
-    saveFile(`${filePrefix}-${p.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([store.toJson(p)], { type: 'application/json' }), 'application/json');
+    saveFile(documentFile(filePrefix, p.name, 'json'), new Blob([store.toJson(p)], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
     const file = up.files[0];
@@ -7082,7 +7216,7 @@ function exportMeta() {
   // Personvern: uten metadata får filen bare tittel og appnavn (ingen steder, tekster eller innstillinger).
   if (g.exportMetadata === false) return { title: 'UrticaOpenPlot', app: 'UrticaOpenPlot' };
   return {
-    title: `${state.generatorId} ${g.paperFormat} seed ${g.seed}`,
+    title: titleNow(),
     generator: state.generatorId,
     seed: g.seed,
     params: currentParams(),
@@ -7091,6 +7225,16 @@ function exportMeta() {
     created: new Date().toISOString(),
     app: 'UrticaOpenPlot',
   };
+}
+
+/** Tittelen på tegningen, på valgt språk: i SVG, i PDF og på forsiden av PDF-en. */
+function titleNow() {
+  const entries = state.stack.length > 1 ? state.stack.filter((e) => e.enabled !== false) : [];
+  const modules = (entries.length ? entries : [{ generatorId: state.generatorId, params: currentParams() }]).map((e) => {
+    const gen = getGenerator(e.generatorId);
+    return { name: tr(gen.meta.name), variant: tr(variantLabel(gen.meta, { ...defaultParams(gen), ...e.params })) };
+  });
+  return drawingTitle({ designName: designNameNow(), modules, seed: state.globals.seed });
 }
 
 function filenameFields() {
@@ -7180,7 +7324,9 @@ function renderVersionList() {
       load.textContent = tr('Hent fram');
       load.addEventListener('click', () => {
         recordNow();
-        applyPreset(expandPreset(x.setup, genDefaults, defaultGlobals()), { keepSeed: false, keepName: true });
+        const old = keepHere(expandPreset(x.setup, genDefaults, defaultGlobals()));
+        if (!old) return;
+        applyPreset(old, { keepSeed: false, keepName: true });
         const st = document.getElementById('design-status');
         if (st) st.textContent = tr(`${versionLabel(x.v)} er hentet fram. Har den et bilde, last det inn på nytt om tegningen ser feil ut.`);
       });
@@ -7342,8 +7488,8 @@ async function downloadSeries(n = 10, btn = null) {
     ctx.fillText(`seed ${t.seed}`, x + cell / 2, y + cell + 18);
   }
   const png = await new Promise((r) => sheet.toBlob(r, 'image/png'));
-  if (png) files.push({ name: 'oversikt.png', data: new Uint8Array(await png.arrayBuffer()) });
   const base = filename('x').replace(/\.x$/, '');
+  if (png) files.push({ name: `${base}_oversikt.png`, data: new Uint8Array(await png.arrayBuffer()) });
   await saveFile(`${base}_serie-${n}.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
 }
 
@@ -7399,7 +7545,7 @@ function downloadOther(fmt) {
     return save(`${base}.gcode`, new Blob([exportGcode(layers, paper, { ...opts, layerPause: true })], { type: 'text/plain' }), 'text/plain');
   }
   if (g.exportFormat === 'pdf') {
-    const bytes = exportPDF({ layers, paper, penWidthMm: g.penWidthMm, title: base, drawingOnly: true, background: exportBackground() });
+    const bytes = exportPDF({ layers, paper, penWidthMm: g.penWidthMm, title: titleNow(), drawingOnly: true, background: exportBackground() });
     return save(collector ? `${base}_bare-tegningen.pdf` : `${base}.pdf`, new Blob([bytes], { type: 'application/pdf' }), 'application/pdf');
   }
   if (g.exportFormat === 'hpgl') return save(`${base}.plt`, new Blob([exportHPGL(layers, paper)], { type: 'text/plain' }), 'text/plain');
@@ -7408,6 +7554,64 @@ function downloadOther(fmt) {
   if (files.length === 1) return save(files[0].name, new Blob([files[0].data], { type: 'image/svg+xml' }), 'image/svg+xml');
   return zip(files);
 }
+
+// ---------------------------------------------------------------- tannhjulsettet: delene i full størrelse
+function gearPlates(params, kerfMm) {
+  const [w, h] = params.plate === 'custom' ? [params.plateWmm, params.plateHmm] : params.plate.split('x').map(Number);
+  return { w, h, sheets: packParts(buildParts(params, { kerfMm }), w, h, params.partGapMm) };
+}
+const gearParams = () => ({ ...defaultParams(currentGenerator()), ...currentParams() });
+
+/** Listen over delene, og om de får plass på platen. */
+function refreshGearPanel() {
+  const on = !!currentGenerator().meta.usesGears;
+  document.getElementById('gear-section').hidden = !on;
+  for (const b of document.querySelectorAll('[data-export^="gear-"]')) b.hidden = !on;
+  if (!on) return;
+  const p = gearParams();
+  const d = describeParts(p);
+  const chosen = chosenWheel(p);
+  const { sheets } = gearPlates(p, p.kerfMm);
+  const big = sheets.filter((s) => s.tooBig).length;
+  const notes = [sheets.length === 1 ? 'Alle delene får plass på én plate.' : `Delene fordeles på ${sheets.length} plater.`];
+  if (big) notes.push('Minst én del er større enn platen. Velg en større plate, færre tenner eller mindre tenner.');
+  if (d.ringMoved) notes.push(`Ringen har fått ${d.ring.outerTeeth} tenner på utsiden, det laveste som holder.`);
+  if (!chosen) notes.push('Ingen av hjulene får plass inni ringen, så bare delene vises. Et hjul må ha minst 10 færre tenner enn ringen.');
+  document.getElementById('gear-status').replaceChildren(...notes.flatMap((n) => [Object.assign(document.createElement('span'), { textContent: n }), ' ']));
+  const mm = (v) => numText(Math.round(v * 10) / 10);
+  const row = (cells, now) => {
+    const tr2 = document.createElement('tr');
+    if (now) tr2.setAttribute('aria-current', 'true');
+    tr2.append(...cells.map((c) => Object.assign(document.createElement('td'), { textContent: c })));
+    return tr2;
+  };
+  const { ring } = d;
+  document.getElementById('gear-list').replaceChildren(
+    row([tr('Ring'), ring.outerTeeth ? `${ring.teeth} / ${ring.outerTeeth}` : ring.teeth, mm(ring.mm), '', '', '']),
+    ...d.wheels.map((w, i) => {
+      const fig = chosen?.outside ? w.outside : w.inside;
+      return row([tr(`Hjul ${i + 1}`), w.teeth, mm(w.mm), w.holes, fig?.points ?? '–', fig?.turns ?? '–'], chosen?.z === w.teeth);
+    })
+  );
+}
+
+/** Delene som filer: én SVG per plate, én PDF med en side per plate, eller én STL per del. */
+function downloadGears(kind) {
+  const p = gearParams();
+  const base = `${filename('x').replace(/\.x$/, '')}_deler`;
+  const title = [exportMeta().title, tr('Delene til laserkutting og 3D-print')].join(' – ');
+  const zip = (files) => saveFile(`${base}-${kind}.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
+  if (kind === 'stl') {
+    // Platen og laserstrålen gjelder ikke for 3D-print
+    return zip(buildParts(p).map((part) => ({ name: part.kind === 'ring' ? `ring-${part.teeth}${part.outerTeeth ? `-${part.outerTeeth}` : ''}.stl` : `hjul-${part.teeth}.stl`, data: partSTL(part, p.thickMm) })));
+  }
+  const { w, h, sheets } = gearPlates(p, p.kerfMm);
+  if (kind === 'pdf') return saveFile(`${base}.pdf`, new Blob([sheetsPDF(sheets, w, h, title)], { type: 'application/pdf' }), 'application/pdf');
+  const files = sheets.map((s, i) => ({ name: `plate-${i + 1}.svg`, data: sheetSVG(s, w, h, tr, sheets.length > 1 ? `${title} ${i + 1}/${sheets.length}` : title) }));
+  if (files.length === 1) return saveFile(`${base}.svg`, new Blob([files[0].data], { type: 'image/svg+xml' }), 'image/svg+xml');
+  return zip(files);
+}
+for (const b of document.querySelectorAll('[data-gear]')) b.addEventListener('click', () => downloadGears(b.dataset.gear));
 
 // ---------------------------------------------------------------- Eksperimentelt: makerspace-maskiner
 /** Statuslinje: hver setning i sitt eget element, så hver setning oversettes for seg. */
@@ -7523,7 +7727,7 @@ async function downloadMaker() {
     if (g.makerMachine === 'laser') {
       const { groups, stats } = Maker.laserGroups(layers, { assign: g.laserAssign, cutLayer: g.laserCutLayer });
       if (g.laserFormat === 'dxf') txt(`${base}_laser.dxf`, Maker.groupsToDXF(groups, paper), 'application/dxf');
-      else txt(`${base}_laser.svg`, Maker.groupsToSVG(groups, paper, { title: base }), 'image/svg+xml');
+      else txt(`${base}_laser.svg`, Maker.groupsToSVG(groups, paper, { title: titleNow() }), 'image/svg+xml');
       const msg = [`Laserfil: ${fmt(stats.cut)} kutt (rødt) og ${fmt(stats.score)} riller (blått).`];
       if (stats.openOnCut) msg.push(`${fmt(stats.openOnCut)} åpne linjer ligger på kuttlaget; de kutter bare et snitt, ikke en bit.`);
       if (!stats.cut && g.laserAssign !== 'all-score') msg.push('Ingen lukkede former ble funnet, så ingenting kuttes ut.');
@@ -7534,7 +7738,7 @@ async function downloadMaker() {
       const group = [{ name: 'Kutt', color: '#000000', dxfName: 'KUTT', aci: 7, polylines: paths }];
       if (g.vinylFormat === 'hpgl') txt(`${base}_vinyl.plt`, Maker.pathsToHPGL(paths, paper));
       else if (g.vinylFormat === 'dxf') txt(`${base}_vinyl.dxf`, Maker.groupsToDXF(group, paper), 'application/dxf');
-      else txt(`${base}_vinyl.svg`, Maker.groupsToSVG(group, paper, { strokeMm: 0.1, title: base }), 'image/svg+xml');
+      else txt(`${base}_vinyl.svg`, Maker.groupsToSVG(group, paper, { strokeMm: 0.1, title: titleNow() }), 'image/svg+xml');
       const msg = [`Vinylfil: ${fmt(stats.closed - stats.removedSmall)} lukkede former.`];
       if (stats.removedSmall) msg.push(`${fmt(stats.removedSmall)} små biter er fjernet.`);
       if (g.vinylSource === 'closed' && stats.open) msg.push(`${fmt(stats.open)} åpne linjer er utelatt.`);
@@ -7553,7 +7757,7 @@ async function downloadMaker() {
       const files = [
         { name: `${base}_trykk.png`, data: png },
         { name: `${base}_trykk.svg`, data: print },
-        { name: `${base}_kuttkontur.svg`, data: Maker.groupsToSVG(groups, paper, { title: base }) },
+        { name: `${base}_kuttkontur.svg`, data: Maker.groupsToSVG(groups, paper, { title: titleNow() }) },
       ];
       if (collector) files.forEach((f) => collector.push(f));
       else await saveFile(`${base}_print-and-cut.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
@@ -7570,7 +7774,7 @@ async function downloadMaker() {
     if (g.makerMachine === 'silhouette') {
       const asSvg = g.silFormat === 'svg';
       const ext = asSvg ? 'svg' : 'dxf';
-      const write = (groups) => (asSvg ? Maker.groupsToSVG(groups, paper, { strokeMm: 0.1, title: base }) : Maker.groupsToDXF(groups, paper));
+      const write = (groups) => (asSvg ? Maker.groupsToSVG(groups, paper, { strokeMm: 0.1, title: titleNow() }) : Maker.groupsToDXF(groups, paper));
       const mime = asSvg ? 'image/svg+xml' : 'application/dxf';
       const sizeNote = (b) => (b ? `Størrelse: ${fmt(b.w, 1)} × ${fmt(b.h, 1)} mm. Sjekk at målene stemmer i Silhouette Studio etter åpning.` : '');
       if (g.silUse === 'printcut') {
@@ -7623,7 +7827,7 @@ async function downloadMaker() {
       const { groups, stats: st } = g.embFormat === 'svgLines' ? threadLines(layers, opts) : threadShapes(layers, { ...opts, minAreaMm2: g.threadMinAreaMm2, withLines: g.threadOpen, cut: g.threadCut });
       if (g.embFormat === 'svgShapes' && !st.shapes) return makerStatus('Fant ingen lukkede former å fylle. Velg SVG med enkle linjer, eller en tegning med lukkede former.', true);
       if (!st.lines && !st.shapes) return makerStatus('Ingen linjer igjen. Velg mindre luft eller kortere linjer.', true);
-      txt(`${base}_broderi.svg`, threadSVG(groups, paper, { title: base }), 'image/svg+xml');
+      txt(`${base}_broderi.svg`, threadSVG(groups, paper, { title: titleNow() }), 'image/svg+xml');
       const msg = [`Broderi-SVG: ${fmt(st.shapes)} flater, ${fmt(st.lines)} linjer og ${fmt(st.threads)} trådfarger. Stingene lages i broderiprogrammet.`];
       if (st.removedMm >= 10) msg.push(`Fjernet ${fmt(st.removedMm / 1000, 2)} m linje som lå for tett eller var for kort.`);
       if (st.tiny) msg.push(`Fjernet ${fmt(st.tiny)} små flater og hull.`);
@@ -7727,7 +7931,9 @@ function setupForField(preset) {
 
 const MAX_DESIGNS = 6;
 /** Gjelder designfeltet plakaten (flere design) eller kalenderen (ett design)? */
-const designForPoster = () => state.generatorId === 'poster' || (!currentGenerator().meta.usesDesign && enabledStack().some((e) => e.generatorId === 'poster'));
+const designForPoster = () => designHome() === 'poster';
+const designHome = () => (posterIsHome() ? 'poster' : currentGenerator().meta.designWhen || (!currentGenerator().meta.usesDesign && !enabledStack().some((e) => e.generatorId === 'calendar') && enabledStack().some((e) => getGenerator(e.generatorId).meta.designWhen)) ? 'wallpaper' : 'calendar');
+const posterIsHome = () => state.generatorId === 'poster' || (!currentGenerator().meta.usesDesign && enabledStack().some((e) => e.generatorId === 'poster'));
 
 function designTitle(d) {
   const n = d.layers?.reduce((sum, l) => sum + (l.travel ? 0 : l.polylines.length), 0);
@@ -7738,12 +7944,13 @@ function designTitle(d) {
 
 function showDesignFile() {
   const all = allDesigns(calendarDesign), poster = designForPoster();
-  for (const el of document.querySelectorAll('[data-design-for]')) el.hidden = (el.dataset.designFor === 'poster') !== poster;
+  for (const el of document.querySelectorAll('[data-design-for]')) el.hidden = el.dataset.designFor !== designHome();
   document.getElementById('design-input').multiple = poster;
   const name = document.getElementById('design-file-name');
   const named = !poster && all.length > 0;
   name.classList.toggle('no-i18n', named);
   name.textContent = named ? designTitle(all[0])
+    : designHome() === 'wallpaper' ? 'Ingen fil: en ranke vises i stedet'
     : !poster ? 'Ingen fil: kalenderen vises uten design'
     : all.length ? 'Legg til et design til' : 'Ingen fil: plakaten får et ferdig motiv';
   document.getElementById('btn-design-remove').hidden = poster || !all.length;
@@ -7770,6 +7977,7 @@ function storeDesigns(list, { forPoster = designForPoster() } = {}) {
   calendarDesign = first ? { ...first, id: `${first.name}:${Date.now()}:${designCount++}`, more, forPoster } : null;
   saveCalendarDesign(calendarDesign);
   showDesignFile();
+  renderStageNotice();
   scheduleRecompute();
 }
 
@@ -7780,7 +7988,7 @@ function setCalendarDesign(design) {
   const before = poster && calendarDesign?.forPoster ? allDesigns(calendarDesign).map(({ more, ...d }) => d) : [];
   if (before.length >= MAX_DESIGNS) throw new Error('Plakaten har plass til seks design. Fjern ett først.');
   syncActiveLayer();
-  if (!poster) {
+  if (designHome() === 'calendar') {
     const active = currentGenerator().meta.usesDesign;
     const params = active ? currentParams() : enabledStack().find((e) => getGenerator(e.generatorId).meta.usesDesign)?.params;
     if (params && (params.artPlace || 'none') === 'none') {
@@ -7840,7 +8048,12 @@ async function handleDesignFile(file) {
     if (/\.json$/i.test(file.name) || text.trimStart().startsWith('{')) {
       let preset;
       try {
-        preset = cleanSetup(parsePresetText(text), getGenerator);
+        const read = parsePresetText(text);
+        if (!keepHere(read)) {
+          status.textContent = '';
+          return false;
+        }
+        preset = cleanSetup(splitMoved(read).rest, getGenerator);
       } catch {
         throw new Error('Filen er ikke et gyldig oppsett');
       }
@@ -7890,7 +8103,7 @@ function buildDesignPanel() {
   });
   const sel = document.getElementById('design-saved');
   sel.addEventListener('change', () => {
-    const preset = sel.value && getPreset(sel.value);
+    const preset = sel.value && keepHere(getPreset(sel.value));
     if (!preset) return;
     const status = document.getElementById('design-file-status');
     status.textContent = '';
@@ -7914,6 +8127,12 @@ function buildDesignPanel() {
   // Designet fra forrige besøk
   loadCalendarDesign().then((d) => {
     if (!d || calendarDesign) return;
+    // Design i plakaten som er flyttet til UrticaOpenDrawing, kan ikke tegnes her lenger
+    const all = allDesigns(d);
+    const [first, ...more] = all.filter((x) => x.kind !== 'setup' || splitMoved(x.preset).rest);
+    if (1 + more.length < all.length) keepHere(all.find((x) => x.kind === 'setup' && !splitMoved(x.preset).rest).preset);
+    if (!first) return;
+    if (1 + more.length < all.length) d = { ...first, id: d.id, more, forPoster: d.forPoster };
     calendarDesign = d;
     settleHistory('design');
     showDesignFile();
@@ -8069,7 +8288,7 @@ function buildFontPanel() {
   document.getElementById('btn-hand-close').addEventListener('click', () => (document.getElementById('hand-modal').hidden = true));
   document.getElementById('btn-hand-export').addEventListener('click', () => {
     const { rev, ...data } = handFont;
-    saveFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'UrticaOpenPlot-haandskrift.json');
+    saveFile('UrticaOpenPlot-haandskrift.json', new Blob([JSON.stringify(data)], { type: 'application/json' }), 'application/json');
   });
   document.getElementById('hand-import').addEventListener('change', async (e) => {
     const f = e.target.files[0];
@@ -8475,7 +8694,7 @@ async function downloadPDF() {
     layers: exportLayers(),
     paper: result.paper,
     penWidthMm: g.penWidthMm,
-    title: `${tr(gen.meta.name)} – seed ${g.seed}`,
+    title: titleNow(),
     subtitle: `${tr('Laget med UrticaOpenPlot.')} ${tr('Side 2 er vektortegningen.')} ${new Date().toLocaleString(LANG_LOCALES[getLang()])}`,
     sections,
     image,
@@ -8512,8 +8731,7 @@ function bindShareControls() {
   document.getElementById('btn-code-apply')?.addEventListener('click', async () => {
     if (!input.value.trim()) return status('Lim inn en kode først.');
     try {
-      await applyCode(input.value);
-      status('Koden er brukt.');
+      status((await applyCode(input.value)) ? 'Koden er brukt.' : '');
     } catch (err) {
       status(`Koden virket ikke: ${err.message}`);
     }
@@ -8547,7 +8765,7 @@ function notInLink(left) {
   if (stackUsesAudio() && currentAudio && currentAudio.name !== 'demo') out.push('Lyden. Send den ved siden av.');
   if (stackUsesModel() && currentModel) out.push('3D-modellen. Send den ved siden av.');
   if (stackUsesVector() && currentVector) out.push('Tegningen du har lastet opp. Send den ved siden av.');
-  if (stackUsesDesign() && calendarDesign) out.push('Designet i kalenderen. Send det ved siden av.');
+  if (stackUsesDesign() && calendarDesign) out.push(designHome() === 'wallpaper' ? 'Filen med motivet. Send den ved siden av.' : 'Designet i kalenderen. Send det ved siden av.');
   if (currentFontData() && [currentParams(), ...enabledStack().map((e) => e.params)].some((p) => ['uploaded', 'hand'].includes(p.fontStyle))) out.push('Din egen skrift. En innebygd skrift brukes i stedet.');
   if (left.length) out.push('Egne former, viskede streker eller tekster som er for store for en lenke. De blir med i filen.');
   return out;
@@ -8664,12 +8882,40 @@ function bindShareDialog() {
   });
 }
 
+// ---------------------------------------------------------------- tegninger som er flyttet til UrticaOpenDrawing (core/moved.js)
+let movedTurn = 0;
+/** Beskjed øverst på tegneflaten med lenke til tegningen der den ligger nå. Den blir stående til den lukkes. */
+async function showMoved(moved, text) {
+  const turn = ++movedTurn;
+  const box = document.getElementById('moved-note');
+  const link = await drawingLink(moved, defaultGlobals()).catch(() => DRAWING_URL);
+  if (turn !== movedTurn) return;
+  box.querySelector('span').textContent = text;
+  box.querySelector('a').href = link;
+  box.hidden = false;
+}
+/** Det i et oppsett som kan åpnes her, eller null når hele tegningen er flyttet. Er noe flyttet, vises lenken dit. */
+function keepHere(preset) {
+  if (!preset) return null;
+  const { moved, rest } = splitMoved(movedDesign(preset));
+  if (moved) showMoved(moved, rest ? 'En del av tegningen er sporet fra en gammel bok, og ligger nå i UrticaOpenDrawing. Resten er åpnet her.' : 'Denne tegningen er sporet fra en gammel bok, og ligger nå i UrticaOpenDrawing.');
+  return rest;
+}
+function bindMovedNote() {
+  document.getElementById('moved-note').querySelector('button').addEventListener('click', () => {
+    movedTurn++;
+    document.getElementById('moved-note').hidden = true;
+  });
+  if (state.moved) showMoved(state.moved, 'Tegningen fra sist er sporet fra en gammel bok, og ligger nå i UrticaOpenDrawing.');
+  delete state.moved;
+}
+
 /** Lenke med #k=…: bruk innstillingene i lenken når siden åpnes. */
 async function applyCodeFromLink() {
   const m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash);
   if (!m) return;
   try {
-    await applyCode(m[1]);
+    if (!(await applyCode(m[1], { fromLink: true }))) return;
     presetStatus('Innstillingene fra lenken er brukt.');
   } catch (err) {
     console.warn(err);
@@ -8717,7 +8963,7 @@ function renderPresetGallery() {
     } else {
       const ph = document.createElement('span');
       ph.className = 'gallery-empty';
-      ph.textContent = getGenerator(p?.generatorId).meta.name;
+      ph.textContent = splitMoved(p).rest ? getGenerator(p?.generatorId).meta.name : 'UrticaOpenDrawing';
       b.append(ph);
     }
     const cap = document.createElement('span');
@@ -8725,9 +8971,10 @@ function renderPresetGallery() {
     cap.textContent = name;
     b.append(cap);
     b.addEventListener('click', () => {
-      if (!p) return;
+      const here = keepHere(p);
+      if (!here) return;
       document.getElementById('preset-select').value = name;
-      useTemplate('preset', () => applyPreset(p));
+      useTemplate('preset', () => applyPreset(here));
       presetStatus(`Bruker «${name}».`);
     });
     box.append(b);
@@ -8745,6 +8992,11 @@ function renderLayersCanvas(layers, paper, pxPerMm, background, penWidthMm) {
     ctx.fillRect(0, 0, c.width, c.height);
   }
   ctx.scale(pxPerMm, pxPerMm);
+  paintLayers(ctx, layers, pxPerMm, penWidthMm);
+  return c;
+}
+/** Tegner lagene i mm på en flate som allerede er skalert. */
+function paintLayers(ctx, layers, pxPerMm, penWidthMm) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const l of layers) {
@@ -8758,7 +9010,6 @@ function renderLayersCanvas(layers, paper, pxPerMm, background, penWidthMm) {
     }
     ctx.stroke();
   }
-  return c;
 }
 
 /** Lite forhåndsbilde (JPEG data-URL) av tegningen, til galleriet. */
@@ -8774,7 +9025,7 @@ function thumbnailDataUrl(maxPx = 140) {
   }
 }
 
-const genDefaults = (id) => defaultParams(getGenerator(id));
+const genDefaults = (id) => (getGenerator(id).meta.id === id ? defaultParams(getGenerator(id)) : {});
 
 /** Oppsettet slik det deles, før det private er tatt bort. */
 function sharedPreset() {
@@ -8797,15 +9048,24 @@ async function currentShareLink(drop = []) {
   return `${base}#k=${(await currentCode(drop)).slice(5)}`;
 }
 
-/** Bruker en innstillingskode (fra PDF, lenke eller QR-kode). */
-async function applyCode(text) {
+/** Bruker en innstillingskode (fra PDF, lenke eller QR-kode). false når hele tegningen er flyttet til UrticaOpenDrawing. */
+async function applyCode(text, { fromLink = false } = {}) {
   const c = await decodeCode(text);
-  const preset = cleanSetup(expandPreset(c, genDefaults, defaultGlobals()), getGenerator);
+  const read = expandPreset(c, genDefaults, defaultGlobals());
+  // En gammel lenke til en tegning som er flyttet, går rett dit. Uten nett vises en beskjed i stedet
+  if (fromLink && !splitMoved(movedDesign(read)).rest && location.protocol !== 'file:' && navigator.onLine) {
+    location.replace(`${DRAWING_URL}#k=${text}`);
+    return false;
+  }
+  const here = keepHere(read);
+  if (!here) return false;
+  const preset = cleanSetup(here, getGenerator);
   const keep = document.getElementById('preset-keep-seed');
   const was = keep?.checked;
   if (keep) keep.checked = false;
   applyPreset(preset);
   if (keep) keep.checked = was;
+  return true;
 }
 
 /** QR-kode som PNG (med hvit kant rundt), eller null hvis lenken er for lang. */
@@ -9207,7 +9467,7 @@ function applyPreset(saved, opts = {}) {
   state.paramsByGenerator[gen.meta.id] = { ...own, ...safeColors(upgradeParams(gen, preset.params), own) };
   clearStageEdits(); // oppsettet har sine egne
   // Viskede partier i tegningen som var, hører ikke til oppsettet som hentes
-  state.globals = { ...state.globals, eraseMarks: [], handFrames: undefined, ...FIX_OFF, ...splitScaleMode(oldStrokes(safeColors(preset.globals, defaultGlobals()))), ...turnSettingsOf(preset.globals) };
+  state.globals = { ...state.globals, eraseMarks: [], handFrames: undefined, ...FIX_OFF, ...splitScaleMode(oldTiles(oldStrokes(safeColors(preset.globals, defaultGlobals())), preset.generatorId)), ...turnSettingsOf(preset.globals) };
   const stack = (preset.stack || []).map(movedDesign).filter((e) => getGenerator(e.generatorId).meta.id === e.generatorId);
   if (stack.length > 1) {
     state.stack = stack.map((e) => ({ generatorId: e.generatorId, params: safeColors(upgradeParams(getGenerator(e.generatorId), e.params), defaultParams(getGenerator(e.generatorId))), enabled: e.enabled !== false, ...layerLook(e) }));
@@ -9270,8 +9530,9 @@ function bindPresetControls() {
     } else presetStatus('Kunne ikke lagre i nettleseren. Bruk «Eksporter som fil».');
   });
   document.getElementById('btn-preset-load').addEventListener('click', () => {
-    const p = sel.value && getPreset(sel.value);
-    if (!p) return presetStatus('Velg et oppsett i listen.');
+    if (!getPreset(sel.value)) return presetStatus('Velg et oppsett i listen.');
+    const p = keepHere(getPreset(sel.value));
+    if (!p) return presetStatus('');
     useTemplate('preset', () => applyPreset(p));
     presetStatus(`Bruker «${sel.value}».`);
   });
@@ -9288,7 +9549,7 @@ function bindPresetControls() {
   document.getElementById('btn-preset-export').addEventListener('click', () => {
     const name = sel.value || nameInput.value.trim() || `${state.generatorId}-oppsett`;
     const data = JSON.stringify({ ...currentPreset(), name }, null, 2);
-    saveFile(`${name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([data], { type: 'application/json' }), 'application/json');
+    saveFile(documentFile('oppsett', sel.value || nameInput.value.trim() || moduleNamesFor(getLang()).get(state.generatorId)?.full || state.generatorId, 'json'), new Blob([data], { type: 'application/json' }), 'application/json');
   });
   document.getElementById('btn-preset-export-all').addEventListener('click', () => {
     if (!listPresets().length) return presetStatus('Ingen lagrede oppsett å eksportere.');
@@ -9305,17 +9566,24 @@ function bindPresetControls() {
       if (all) {
         const taken = new Set(listPresets());
         let count = 0;
+        let other = 0;
         for (const { name, preset, thumb } of all) {
+          const { moved, rest } = splitMoved(movedDesign(preset));
+          if (moved) other++;
+          if (!rest) continue;
           const free = freeName(name, taken);
-          if (!savePreset(free, { ...cleanSetup(preset, getGenerator), thumb })) break;
+          if (!savePreset(free, { ...cleanSetup(rest, getGenerator), thumb })) break;
           taken.add(free);
           count++;
         }
         refreshPresetList();
+        if (other) return presetStatus(`Importerte ${count} oppsett. ${other} av oppsettene i filen har tegninger som er sporet fra gamle bøker. De ligger nå i UrticaOpenDrawing.`);
         return presetStatus(count === all.length ? `Importerte ${count} oppsett.` : `Det ble fullt i nettleseren. Importerte ${count} av ${all.length} oppsett.`);
       }
       const read = parsePresetText(text);
-      const preset = cleanSetup(read, getGenerator);
+      const here = keepHere(read);
+      if (!here) return presetStatus('');
+      const preset = cleanSetup(here, getGenerator);
       const name = String(read.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 120);
       savePreset(name, preset);
       refreshPresetList(name);
@@ -9474,7 +9742,7 @@ function buildProfileSection() {
     const chosen = sel.value && getProfile(sel.value);
     const p = chosen || makeProfile(name.value.trim() || tr('Min profil'), state.globals);
     const data = JSON.stringify({ type: 'penplotter-profile', version: 1, name: p.name, values: p.values }, null, 2);
-    saveFile(`profil-${p.name.replace(/[^\w\-æøåÆØÅ ]+/g, '_')}.json`, new Blob([data], { type: 'application/json' }), 'application/json');
+    saveFile(documentFile('profil', p.name, 'json'), new Blob([data], { type: 'application/json' }), 'application/json');
   });
   up.addEventListener('change', async () => {
     const file = up.files[0];
@@ -12434,6 +12702,7 @@ function init() {
   bindPresetControls();
   bindFeedback();
   showStartPage();
+  bindMovedNote();
   applyCodeFromLink();
   bindHistoryControls();
   bindUiLevel();
@@ -12527,6 +12796,7 @@ function applyLanguage(lang) {
   renderStack();
   renderFillLayers();
   updateDesignVersionInfo();
+  if (currentGenerator().meta.usesGears) refreshGearPanel();
   algoPicker?.relabel();
   if (!document.getElementById('share-modal').hidden) refreshShare();
   if (document.getElementById('stage-help').open) fillStageHelp();
