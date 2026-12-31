@@ -227,7 +227,10 @@ S=[np.round(s,1) for s in S]; weld()
 if D.get('direct'):
     T0=cKDTree(np.vstack([even(s_) for s_ in S if len(s_)>1])) if S else None
     twice=lambda a: T0 is not None and (T0.query(a)[0]<2.2).mean()>.6  # samme strek er alt tegnet av omrisset
-    S+=[np.round(measure.approximate_polygon(a,.12),1) for a in D['direct'] if not at(drop,a[len(a)//2]) and not twice(a)]  # blomster og prikker, tatt rett fra trykket
+    def fresh(a):  # av en lang kant beholdes bare de delene som ikke alt er tegnet like ved
+        if T0 is None or L(a)<60: return [a]
+        a=even(a); far=T0.query(a)[0]>4.5; lab,n=ndi.label(far); return [a[lab==i] for i in range(1,n+1) if (lab==i).sum()>=12]
+    S+=[np.round(measure.approximate_polygon(b,.12),1) for a in D['direct'] if not at(drop,a[len(a)//2]) and not twice(a) for b in fresh(a)]  # blomster og prikker, tatt rett fra trykket
 S.sort(key=lambda a:-L(a)); print('hull i flaten',n,int(body[60:120,370:480].mean()*100)); print(name,'streker',len(S),'grupper',len(set(comps())),'hull lukket',n1,n2,'lengde',round(sum(map(L,S))))
 sc=20
 json.dump(dict(w=W*10,h=H*10,lines=[[int(round(v*10)) for v in s.ravel()] for s in S]),open(WORK+'/plate.json','w'))

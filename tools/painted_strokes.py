@@ -115,12 +115,12 @@ def centre(d,lo,hi,where,blob,least=5):
     sk=prune(morphology.skeletonize(mk),2*Z3); out=[]
     raw=[np.array([(x,y) for y,x in p],float) for p in skeleton_paths(sk)]
     # en løs ende føres fram til streken den peker mot, når trykket går sammenhengende dit: færre penneløft, ingen ny strek
-    if raw and K.get('dreach',5):
+    if raw and K.get('dreach',8):
         P_=np.vstack(raw); O_=np.concatenate([np.full(len(a),i) for i,a in enumerate(raw)]); T_=cKDTree(P_); n1=0
         for i,a in enumerate(raw):
             if len(a)<4: continue
             for e in (0,-1):
-                p=a[e]; nb=[j for j in T_.query_ball_point(p,K.get('dreach',5)*Z3) if O_[j]!=i]
+                p=a[e]; nb=[j for j in T_.query_ball_point(p,K.get('dreach',8)*Z3) if O_[j]!=i]
                 if not nb: continue
                 dist=np.hypot(*(P_[nb]-p).T)
                 if dist.min()<1.6: continue  # henger alt sammen
@@ -128,11 +128,11 @@ def centre(d,lo,hi,where,blob,least=5):
                 for j in np.argsort(dist/np.maximum(al,.05)**2)[:3]:
                     if al[j]<.3: break
                     q=P_[nb[j]]; n=max(2,int(dist[j])); ln=p+(q-p)*(np.arange(n+1)/n)[:,None]
-                    if ndi.map_coordinates(D,[ln[:,1],ln[:,0]],order=1).min()>=lo*K.get('dink',.6):
+                    if ndi.map_coordinates(D,[ln[:,1],ln[:,0]],order=1).min()>=lo*K.get('dink',.45):
                         raw[i]=np.vstack([q[None],raw[i]]) if e==0 else np.vstack([raw[i],q[None]]); n1+=1; break
         print('ender ført sammen',n1,'av',2*len(raw))
     for a in raw:
-        if len(a)>6: k=np.ones(5)/5; b2=np.pad(a,((2,2),(0,0)),'edge'); closed=np.hypot(*(a[0]-a[-1]))<2; a2=np.stack([np.convolve(b2[:,i],k,'valid') for i in (0,1)],1); a2[0],a2[-1]=(a2[0],a2[0]) if closed else (a[0],a[-1]); a=a2
+        if len(a)>12: nk=K.get('dsmooth',9); k=np.hanning(nk+2)[1:-1]; k/=k.sum(); b2=np.pad(a,((nk//2,nk//2),(0,0)),'edge'); closed=np.hypot(*(a[0]-a[-1]))<2; a2=np.stack([np.convolve(b2[:,i],k,'valid') for i in (0,1)],1); a2[0],a2[-1]=(a2[0],a2[0]) if closed else (a[0],a[-1]); a=a2
         a=a/Z3+[x0,y0]
         if len(a)>=2 and np.hypot(*np.diff(a,axis=0).T).sum()>=least: out.append(a)
     return out
@@ -164,6 +164,17 @@ gulz=np.zeros((H,W),bool)
 if 'dots' in K:
     dlo,dhi=K['dots']; gulz=ndi.binary_opening(ndi.uniform_filter(((s[...,2]<.62)&(s[...,0]>.72)).astype('f4'),15)>.5,iterations=3)&col
     fineP=fineP|gulz; DIRECT+=centre(black,dlo,dhi,gulz&inner,1.5,least=3); OWN|=gulz&inner; print('dots',len(DIRECT))
+# stipple: prikkene i en gul kurv er så små at pennen setter dem som prikker: én bitte liten strek i hver mørke topp.
+# Kanten av kurven tegnes der det gule slutter.
+if 'stipple' in K:
+    gulz=ndi.binary_opening(ndi.uniform_filter(((s[...,2]<.62)&(s[...,0]>.72)).astype('f4'),15)>.5,iterations=3)&col
+    G3=ndi.gaussian_filter(np.asarray(Image.fromarray(black).resize((W*Z3,H*Z3),Image.BICUBIC)),1.2)
+    lbz=np.asarray(Image.fromarray(gulz&inner).resize((W*Z3,H*Z3),Image.NEAREST)).astype(int)
+    pk=peak_local_max(G3,min_distance=K.get('sgap',4),threshold_abs=K['stipple'],labels=lbz,exclude_border=False)
+    DIRECT+=[np.array([[x/Z3-.35,y/Z3],[x/Z3+.35,y/Z3]]) for y,x in pk]
+    for c in measure.find_contours(ndi.gaussian_filter(gulz.astype('f4'),1.5),.5):
+        if len(c)>60: DIRECT.append(c[:,::-1])
+    fineP=fineP|gulz; OWN|=gulz&inner; print('stipple',len(pk))
 if 'deep' in K: DIRECT+=centre(black,*K['deep'],inner&~gulz&~DR,0,least=K.get('dleast',8)); print('deep',len(DIRECT))
 extra=[]; ctr=np.zeros((H,W),bool); anth=None
 if 'knob' in K:
