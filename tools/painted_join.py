@@ -1,7 +1,7 @@
 """Malt plansje til strektegning, del 2: ett helt omriss, små hull lukkes langs blekket, og ender festes til streken de møter.
 
 Bruk: python3 tools/painted_join.py <navn> <arbeidsmappe>   Skriver plate.json (linjene) og v.png (maleriet ved siden av strekene)."""
-import sys,pickle,json
+import sys,pickle,json,os
 import numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as ndi
@@ -9,6 +9,7 @@ from scipy.spatial import cKDTree
 from skimage import measure,morphology
 from skimage.graph import route_through_array
 name,WORK=sys.argv[1:3]; D=pickle.load(open(WORK+'/s1.pkl','rb')); globals().update(D)
+K.update({k:v for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'painted_plates.json')))[name].items() if k in ('loose','dust','ring','grad')})  # valg som bare gjelder dette steget, leses på nytt
 im=Image.open(WORK+'/crop.png')
 L=lambda a: float(np.hypot(*np.diff(a,axis=0).T).sum())
 at=lambda m,p: bool(m[min(max(int(round(p[1])),0),H-1),min(max(int(round(p[0])),0),W-1)])
@@ -165,9 +166,12 @@ def comps():
                 if O[j]!=i: par[fd(i)]=fd(int(O[j]))
     return np.array([fd(i) for i in range(len(S))])
 n1=n2=0
+# loose: i små blomster og prikkede flater bindes strekene ikke sammen. Formen blir som i originalen, og pennen løftes oftere.
+free_=lambda k: bool(K.get('loose')) and at(fine,S[k][len(S[k])//2])
 for _ in range(2):
     P,O,I=owners(); T=cKDTree(P)
     for k in [i for i in range(fixed) if i<len(rings) and np.hypot(*(S[i][0]-S[i][-1]))>2]+list(range(fixed+len(GV),len(S))):
+        if free_(k): continue
         for e in (0,-1):
             p=S[k][len(S[k])//2]; ln=L(S[k]); b=reachout(k,e,T,P,O,I,(60 if at(f,p) else 40) if ln>40 else 14,.93)
             if b: n1+=b[0]>0; attach(k,e,b)
@@ -178,7 +182,7 @@ def link():
         for i,s in enumerate(S): w[g[i]]=w.get(g[i],0)+L(s)
         P,O,I=owners(); done=set(); Gp=g[O]
         for c in sorted(w,key=w.get):
-            ks=[k for k in np.nonzero(g==c)[0] if k>=fixed]
+            ks=[k for k in np.nonzero(g==c)[0] if k>=fixed and not free_(k)]
             if c==max(w,key=w.get) or not ks: continue
             m=Gp!=c; T=cKDTree(P[m]); best=None
             for k in ks:
@@ -202,7 +206,7 @@ if kn and 'knob' in K:
 link()
 g=np.array(comps()); tot={}
 for i,s in enumerate(S): tot[g[i]]=tot.get(g[i],0)+L(s)
-S=[s for i,s in enumerate(S) if tot[g[i]]>=(60 if not (at(fine,s[len(s)//2]) or at(hb,s[len(s)//2])) else 16) or i<len(rings)+len(kn)]
+S=[s for i,s in enumerate(S) if tot[g[i]]>=(60 if not (at(fine,s[len(s)//2]) or at(hb,s[len(s)//2])) else (K.get('dust',6) if K.get('loose') else 16)) or i<len(rings)+len(kn)]
 # 6. eksakte møtepunkter: enden legges på streken, og streken får et knekkpunkt der
 S=[measure.approximate_polygon(s,.45) for i,s in enumerate(S) if i<fixed or L(s)>=(15 if at(f,s[len(s)//2]) and not at(ctr,s[len(s)//2]) else 5)]
 def weld(tol=2.6):
