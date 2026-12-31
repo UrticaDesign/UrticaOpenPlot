@@ -9,7 +9,7 @@ import { length, simplify } from './polyline.js';
 export const MOTIF_TOOLS = new Set([
   // Kurver og maskiner
   'mathCurves', 'lissajous', 'spirograph', 'epicycles', 'modularCircle', 'fractals', 'torusKnot', 'harmonograph', 'pintograph', 'cycloidMachine', 'hootNanny', 'meccanograph',
-  'cycloidotrope', 'chaosPendulum', 'guilloche', 'roseEngine', 'geometricChuck', 'planetLoops', 'ellipsograph', 'pantograph', 'celticKnot', 'attractors', 'chladni', 'eidophone', 'sandTable', 'faraday', 'heleShaw', 'ferrofluid',
+  'cycloidotrope', 'chaosPendulum', 'guilloche', 'roseEngine', 'geometricChuck', 'hyperbolic', 'fourD', 'minimalSurface', 'planetLoops', 'ellipsograph', 'pantograph', 'celticKnot', 'attractors', 'chladni', 'eidophone', 'sandTable', 'faraday', 'heleShaw', 'ferrofluid',
   // Vekst og natur
   'phyllotaxis', 'dla', 'lSystem', 'spaceColonization', 'differentialGrowth', 'treeCrown', 'cones', 'leafVeins', 'ferns', 'seedHeads', 'succulents', 'bulbCut', 'gills',
   'shells', 'seaUrchins', 'skeletons', 'feathers', 'wings', 'spiderWeb', 'turtleShell', 'beetleTracks', 'combs', 'corals', 'scales',
@@ -90,6 +90,13 @@ function place(out, pl, box, dx, dy, sheet) {
   const moved = shifted(pl, dx, dy);
   if (box[0] + dx >= sheet.x - e && box[1] + dy >= sheet.y - e && box[2] + dx <= sheet.x + sheet.w + e && box[3] + dy <= sheet.y + sheet.h + e) out.push(moved);
   else for (const part of clipPolyline(moved, sheet)) out.push(part);
+}
+
+/** Den samme planen, men feltet er et helt antall fliser. Da møtes også kantene av feltet når det bøyes til en ring. */
+export function wholeTiles(plan) {
+  if (!plan.tile) return plan;
+  const { tile: { w, h }, sheet = plan.area } = plan;
+  return { ...plan, sheet: { x: sheet.x, y: sheet.y, w: w * Math.max(1, Math.floor(sheet.w / w + 1e-6)), h: h * Math.max(1, Math.floor(sheet.h / h + 1e-6)) } };
 }
 
 /** Legger flisene ut. Med wrap kommer det som stikker ut på den ene siden, inn igjen på den motsatte. */

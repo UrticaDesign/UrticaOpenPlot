@@ -39,7 +39,8 @@ import { buildMapContext, mapName, mapSources, demSources, mapViewOptions, geore
 import { harmonize, harmonyOf } from './harmonize.js';
 import { INWARD, fillCircle, fitTurn, gradeOf, hullOf, nestedCopies, openFor, progressOf, spiralCopies } from './gradualCopies.js';
 import { seriesGrid, seriesLabel, seriesOn, seriesStep } from './series.js';
-import { airyLines, layTiles, motifPlan, reachEdges, tileEdges, tileMethod, tilePlan } from './tiles.js';
+import { airyLines, layTiles, motifPlan, reachEdges, tileEdges, tileMethod, tilePlan, wholeTiles } from './tiles.js';
+import { applyBend, bendOn } from './conformal.js';
 import { applyFixClip, applyPlotFixes } from './plotFix.js';
 import { applyDrawingEdits } from './lineEdits.js';
 import { areaFillsOf, dropRemovedLayers, removedPensOf } from './stageEdits.js';
@@ -139,6 +140,9 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const usesMap = entries.some((e) => e.generator.meta.usesMap || mapPlaceOf(e.shapeArea));
   // Fliser: tegningen lages i én flis (eller en firedel av den), og legges utover hele feltet etterpå
   let tiles = usesMap ? null : tilePlan(drawBounds, globals, method, byMotif && usesImage && inputs.image && globals.fitAreaToImage ? 1 / aspectOf(inputs.image, globals) : 0);
+  // Konform bøyning: den ferdige tegningen bøyes før den klippes. Et kart må ligge rett, så der er den av
+  const bends = !usesMap && globals.tileOnly == null && bendOn(globals);
+  const bend = (ls, b) => (bends ? clipLayers(applyBend(ls, tiles ? { ...globals, bendMirror: false } : globals, tiles?.sheet ?? b, b), b) : ls);
   // Kart: teksten (overskrift, koordinater, målestokk og kilder) står innenfor margene, og kartet får resten
   const usesDepths = entries.some((e) => e.generator.meta.usesDepths);
   const textBounds = drawBounds;
@@ -177,7 +181,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   }
 
   // Algoritmer som bygger seg nøyaktig etter formen (puslespill): formen de skal følge, eller null
-  const exactGlobals = entries.map((e) => exactShapeGlobals(e, globals));
+  const exactGlobals = entries.map((e) => (bends ? null : exactShapeGlobals(e, globals)));
 
   const ownFill = ownFillExtended(globals);
   const progress = progressOf(grid.cells, globals);
@@ -189,7 +193,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   const fit = { bounds: drawBounds, extents: [], growMm: 0, shapeBox: null };
   const shaped = !!globals.shapeType && globals.shapeType !== 'none';
   // Fliser og former kutter mønsteret med vilje, så der måles ikke lagene
-  const measure = !tiles && !shaped;
+  const measure = !tiles && !shaped && !bends;
   // Til «Snu papiret etter tegningen»: designets egne mål, også når en form kutter det etterpå
   fit.keepsSheet = entries.some((e) => e.generator.meta.keepsSheet);
   fit.designExtents = measure ? fit.extents : [];
@@ -201,7 +205,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   let noShade = false; // skyggen er på, men fant ingenting å legge seg på
   let fillLayers = [];
   // Felt som kan velges ett og ett i tegningen (core/stageEdits.js). Kopier og fliser ligger et annet sted enn feltene
-  const oneByOne = grid.cells.length === 1 && !tiles;
+  const oneByOne = grid.cells.length === 1 && !tiles && !bends;
   const areaEdits = oneByOne ? areaFillsOf(globals) : [];
   const fillAreas = oneByOne && globals.pickAreas ? [] : null;
   const areaLayers = new Set(areaEdits.map((a) => a.key));
@@ -242,7 +246,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
       collectOwnFill: byArea ? (k, layer) => (plan ? plan.collects(k, layer) : ownFill) || (fillAreas || areaLayers.has(`${k}:${layer}`) ? 'areas' : false) : plan ? plan.collects : ownFill,
       fillGuides: (fillActive(globals) && isKnotSource(globals.fillSource)) || !!plan?.knots || globals.advSource === 'auto',
       shapeWall: tiles ? null : shapeWallFor(globals, drawBounds, runSeed),
-      shapeOutline: !tiles && entries.some((e) => e.generator.meta.shapeAware) ? shapeWallFor(globals, drawBounds, runSeed, true) : null,
+      shapeOutline: !tiles && !bends && entries.some((e) => e.generator.meta.shapeAware) ? shapeWallFor(globals, drawBounds, runSeed, true) : null,
     });
     // Støttet kulltegning: kullstrekene følger med bare til visningen på skjermen, aldri i filene
     const coal = layers.filter((l) => l.guide === 'charcoal');
@@ -294,13 +298,16 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
         const air = entries.some((e) => e.generator.meta.traced) ? (globals.motifAirMm ?? 0) : 0;
         if (air > 0 && tiles.tile) layers = airyLines(layers, air, tiles.scale);
       }
+      // Bare hele fliser bøyes, så skjøtene går opp
+      if (bends) tiles = wholeTiles(tiles);
       layers = layTiles(tiles.mode === 'mirror' ? clipLayers(layers, drawBounds) : layers, tiles);
     }
     else if (globals.enableClipping !== false) {
       layers = clipLayers(layers, drawBounds);
       still = clipLayers(still, drawBounds);
     }
-    if (coal.length) charcoal.push(placeCharcoal(coal, globals, drawBounds, wholeBounds, tiles, runSeed, colors, exactWalls));
+    layers = bend(layers, wholeBounds);
+    if (coal.length) charcoal.push(placeCharcoal(coal, globals, drawBounds, wholeBounds, tiles, runSeed, colors, exactWalls, bend));
     // Kartmaske: sirkel eller sekskant
     const mask = mapCtx ? maskPolygon(globals.maskShape, wholeBounds) : null;
     const inMask = (l) => ({ ...l, polylines: clipToConvex(l.polylines, mask) });
@@ -310,7 +317,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
     const halos = entries.map((e) => haloOf(e.haloMm));
     // Fyll i formen eller hele området ligger under lagene; fyll i lukkede former kan høre til teksten selv
     const fillsBelow = new Set(['area', 'shape'].includes(globals.fillSource) ? layers.filter((l) => l.stackIndex === undefined).map((l) => l.layerIndex) : []);
-    const builtForShape = entries.length === 1 && entries[0].generator.meta.shapeAware && (!entries[0].shapeArea || entries[0].shapeArea === 'global') && entries[0].generator.meta.fitsShape?.(entries[0].params);
+    const builtForShape = !bends && entries.length === 1 && entries[0].generator.meta.shapeAware && (!entries[0].shapeArea || entries[0].shapeArea === 'global') && entries[0].generator.meta.fitsShape?.(entries[0].params);
     layers = applyShape(layers, globals, wholeBounds, runSeed, colors, { drawn: oneByOne ? itemLines : null, noClip: !!builtForShape, exact: exactWalls, ownEdge: entries.some((e, k) => exactWalls[k]?.replacesOutline && e.generator.meta.drawsShapeEdge?.(e.params || {})) });
     // Luft rundt lag i lagstabelen: linjene under klippes bort (av som standard)
     layers = applyHalo(layers, halos, (l) => fillsBelow.has(l.layerIndex));
@@ -373,7 +380,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
   // Etiketter og ramme tegnes med samme hånd
   const byHand = (polylines) => (handOn(globals) ? applyHandDrawn([{ layerIndex: 0, polylines }], { ...globals, handLayers: 'all', handParts: 'all', handFade: 'all', handGuides: false }, hashSeed(seed, 77))[0].polylines : polylines);
   if (labels.length) extraLayer(labels.map(byHand), { name: 'Etiketter' });
-  if (tiles && globals.tileEdges) extraLayer(copies.map(() => tileEdges(tiles)), { name: 'Kanten på flisene (bare på skjermen)', color: '#c9a227', screenOnly: true });
+  if (tiles && globals.tileEdges && !bends) extraLayer(copies.map(() => tileEdges(tiles)), { name: 'Kanten på flisene (bare på skjermen)', color: '#c9a227', screenOnly: true });
   if (raws.length) extraLayer(raws, { name: 'Rå tegning (bare på skjermen)', color: '#c4c4c4', screenOnly: true });
   const t1 = now();
 
@@ -578,10 +585,11 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
 }
 
 /** Kullstrekene gjennom samme symmetri, marg og form som blyantlinjene. Gir [{ group, level, widthMm, color, alpha, polylines }]. */
-function placeCharcoal(coal, globals, bounds, whole, tiles, seed, colors, exact) {
+function placeCharcoal(coal, globals, bounds, whole, tiles, seed, colors, exact, bend) {
   let out = applySymmetry(coal, bounds, globals);
   if (tiles) out = layTiles(tiles.mode === 'mirror' ? clipLayers(out, bounds) : out, tiles);
   else if (globals.enableClipping !== false) out = clipLayers(out, bounds);
+  out = bend(out, whole);
   out = applyShape(out, { ...globals, shapeOutline: 'none' }, whole, seed, colors, { exact });
   return out.filter((l) => l.charcoal && l.polylines.length).map((l) => ({ ...l.charcoal, polylines: l.polylines }));
 }

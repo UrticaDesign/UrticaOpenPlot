@@ -59,6 +59,10 @@ Tryk på [[Velg hva du vil tegne]], og vælg et område: [[Spiraler, kurver og 3
 | Ellipser, forstørrede kopier og bølger fra gamle instrumenter | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Lyd, vibration og væsker som mønster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Et mønster, der fylder arket | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Fliser, der bliver mindre og mindre mod kanten af en cirkel | [[gen:hyperbolic]] |
+| Et mønster, der aldrig gentager sig | [[gen:hatTile]], [[gen:tessellation]] |
+| Hyperkuben og andre former i fire dimensioner | [[gen:fourD]] |
+| Flader som sæbehinder | [[gen:minimalSurface]] |
 | Et motiv gentaget som tapet, også dit eget | [[gen:wallpaper]] |
 | Punkter bundet sammen som stjernebilleder | [[gen:starNet]] |
 | Tykke bånd, der går over og under hinanden | [[gen:noodles]] |
@@ -159,6 +163,10 @@ Hvert lag får sit eget lagnummer i filen og kan plottes med sin egen pen. Når 
 - **[[gen:noodles]]:** Vælg en [[Stil]], for eksempel [[Slanger]] eller [[Tau]]. [[Rutestørrelse (mm)]] bestemmer, hvor store båndene bliver, og [[Lengste bånd (ruter)]] hvor langt de kan vokse. Vælg en form under [[Form]], så holder båndene sig inde i den. [[Antall linjer inni båndene]] fylder dem med linjer langs båndet, og [[Avstand fra kanten til det som er inni (mm)]] holder linjer, mønster og fyld væk fra kanten. [[Støy i kantene (%)]] gør båndene ujævne. Resten af valgene ligger i grupper, der åbnes med et tryk.
 - **[[gen:maze]]:** Vælg [[Sekskantede ruter]] eller [[Trekantede ruter]] under [[Form]] i panelet til labyrinten. Er en form som hjerte eller cirkel valgt til hele tegningen, bygges labyrinten inde i den. [[Tegn løsningen på eget lag]] viser vejen i en egen farve.
 - **[[gen:spaceFilling]]:** Start med få niveauer. Hvert niveau gør linjen meget længere.
+- **[[gen:hyperbolic]]:** Vælg et [[Mønster]] først. Øg [[Kanter på hver flis]] eller [[Fliser som møtes i hvert hjørne]], så bliver fliserne større på midten og skrumper hurtigere udad. Med [[Gli sideveis i mønsteret (%)]] rejser du hen gennem mønstret. Bliver kanten for tæt til pennen, så øg [[Minste flis (fin ← → grov; mm)]].
+- **[[gen:hatTile]]:** Flisen blev fundet i 2022 og dækker hele arket, uden at mønstret gentager sig. Med [[Hvilke fliser]] kan du farve de spejlvendte fliser, familierne eller retningerne. [[Bølge i kantene (%)]] gør kanterne bløde.
+- **[[gen:fourD]]:** Vi kan ikke se fire dimensioner, kun skyggen af dem. Træk i [[Dreiing innover, sideveis (°)]], så krænger formen sig gennem sig selv. [[Rør]] viser bedst, hvad der ligger forrest. 120-cellen og 600-cellen har så mange kanter, at de skal have et stort ark.
+- **[[gen:minimalSurface]]:** Det er flader, der trækker sig så stramme som muligt, som en sæbehinde gør. Vælg [[Flate]], og bestem med [[Linjene følger]], om linjerne skal ligge som højdelinjer eller lodrette snit. [[Tettere linjer i skyggen (%)]] giver fladen form.
 - **[[gen:wood]]:** Vælg [[Treslag]] og [[Detaljgrad]] først. Med [[Kreativt: fyll valgte deler med mønster]] kan du for eksempel kun fylde kerneveddet. Øg [[Minste avstand mellom linjene (mm)]], hvis blækket flyder sammen. Med [[Snitt]] vælger du endetræ eller planke. I en planke styrer [[Lengde på buene]] og [[Avstand fra margen]] katedralmønstret, og årringene bøjer sig rundt om knasterne. [[Stående årringer (skåret gjennom margen)]] giver lige linjer, og i eg og bøg vises spejl. Under [[Tørkesprekker]] kan du lade årringene brydes, og [[Etikett med latinsk navn og antall årringer]] skriver navnet nederst på arket.
 - **[[gen:wood]] fra foto:** Vælg [[Leses fra et foto]] under [[Årringene kommer fra]], og upload et foto af endetræ, taget lige ovenfra i jævnt lys. Programmet finder marven, barken og årringene og skriver, hvor tydelige de er. Sidder marven forkert, trykker du [[◎ Marg]] på tegningen og trykker midt i den. Med [[◌ Bark]] sætter du punkter lige inden for barken. Træk i [[Foto / tegning]] for at se billedet mod tegningen. Vælg blå kanal under [[Les årringene i]], hvis de er svage. Er billedet af en planke, vælger du det under [[Bildet viser]]. Så følges årringene langs fibrene, også rundt om knaster. Med [[Jevne linjer langs fibrene]] bliver også svage træsorter pæne. Under [[Tegningen viser]] vælger du, om kun fotoet skal tegnes, eller om træet skal fortsætte i en fiktiv del. Den fiktive del bruger årringenes bredder fra fotoet og ligger i egne lag. Træk i [[Fra virkelighet til fantasi (%)]] for at gøre den vildere.
 - **[[gen:treeCrown]]:** Vælg [[Art]], så vokser der et træ frem med artens kroneform og grene. [[Variant av trærne]] giver et nyt træ af samme art, og [[Fra virkelighet til fantasi (%)]] giver krøller, kanter eller en stamme, der snor sig. Med [[Legg til]] får træet blade, rødder eller ringe i eget lag. Vælg [[Leses fra et foto]] under [[Treet kommer fra]] for at bruge dit eget billede af et træ mod lys himmel. [[Tegn treet som]] grenværk giver én streg per gren og kontur på stammen og passer til træer uden blade. Silhuet giver et lukket omrids med lysåbninger og passer til træer med blade og til skæremaskine. Fyld silhuetten med [[Fyll i treet]]. [[Detaljnivå]] går fra kun hovedformen til alle kviste. Under [[Tegningen viser]] kan kvistene vokse videre, eller træet kan få blade, rødder eller ringe i egne lag.
@@ -692,6 +700,16 @@ Under [[Harmoniske proporsjoner]] kan du placere og forme tegningen efter det gy
 Du kan bruge din egen form fra en SVG-fil eller et billede. En sort form på hvid baggrund virker bedst. [[Mange former på arket]] giver et gitter eller en spredning af former.
 
 Formen bliver stående, når du vælger en anden tegning. Derfor står den øverst ved tegningen, for eksempel som «Form: Cirkel ✕». Tryk på den for at fjerne formen.
+
+### Bøj hele tegningen {#konform}
+
+[[Konform bøyning]] bøjer alt, der er tegnet, til for eksempel en ring, en spiral eller en vifte. Vinklerne bevares, så små former ligner sig selv, også hvor de bliver meget mindre. Det virker på alle værktøjer undtagen kort.
+
+1. Vælg en tegning, der fylder arket, for eksempel [[gen:truchet]] eller [[gen:hatTile]].
+2. Åbn [[Konform bøyning]], og vælg [[Spiral]] under [[Bøy tegningen]].
+3. Juster [[Ganger rundt]] og [[Åpning i midten (%)]]. Færre gange rundt giver større mønster og mere luft.
+
+Bliver linjerne for tætte inderst, så øg åbningen, eller gør mønstret grovere. Med [[Speil annenhver]] mødes linjerne i samlingerne. Vælg [[Ingen]] for at få tegningen tilbage, som den var.
 
 ### Få det til at se håndtegnet ud {#handtegnet}
 

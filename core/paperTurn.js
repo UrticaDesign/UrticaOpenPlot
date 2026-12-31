@@ -17,6 +17,7 @@ function sheetIsArranged(g) {
     || (g.exhibitLayout || 'none') !== 'none'
     || ((g.propRule || 'none') !== 'none' && !!g.propShapeArea)
     || (g.symMode || 'none') !== 'none'
+    || (g.bendType || 'none') !== 'none'
     || !shapeFollowsSheet(g)
     || !!g.eraseMarks?.length || !!g.lineEdits?.length || !!g.areaFills?.length; // viskede linjer, flyttede noder og felt med eget fyll ligger på faste steder på arket
 }

@@ -59,6 +59,10 @@ Drücke [[Velg hva du vil tegne]] und wähle einen Bereich: [[Spiraler, kurver o
 | Ellipsen, vergrößerte Kopien und Wellen alter Instrumente | [[gen:ellipsograph]], [[gen:pantograph]], [[gen:harmonicSynth]] |
 | Klang, Schwingung und Flüssigkeiten als Muster | [[gen:eidophone]], [[gen:faraday]], [[gen:ferrofluid]] |
 | Ein Muster, das das Blatt füllt | [[gen:truchet]], [[gen:celticKnot]], [[gen:voronoi]] |
+| Kacheln, die zum Rand eines Kreises hin immer kleiner werden | [[gen:hyperbolic]] |
+| Ein Muster, das sich nie wiederholt | [[gen:hatTile]], [[gen:tessellation]] |
+| Der Hyperwürfel und andere Formen in vier Dimensionen | [[gen:fourD]] |
+| Flächen wie Seifenhäute | [[gen:minimalSurface]] |
 | Ein Motiv als Tapete wiederholt, auch dein eigenes | [[gen:wallpaper]] |
 | Punkte, verbunden wie Sternbilder | [[gen:starNet]] |
 | Dicke Bänder, die über- und untereinander verlaufen | [[gen:noodles]] |
@@ -159,6 +163,10 @@ Jede Ebene bekommt in der Datei eine eigene Ebenennummer und kann mit einem eige
 - **[[gen:noodles]]:** Wähle einen [[Stil]], zum Beispiel [[Slanger]] oder [[Tau]]. [[Rutestørrelse (mm)]] bestimmt, wie groß die Bänder werden, und [[Lengste bånd (ruter)]], wie weit sie wachsen können. Wähle unter [[Form]] eine Form, dann bleiben die Bänder darin. [[Antall linjer inni båndene]] füllt sie mit Linien entlang des Bandes, und [[Avstand fra kanten til det som er inni (mm)]] hält Linien, Muster und Füllung vom Rand fern. [[Støy i kantene (%)]] macht die Bänder ungleichmäßig. Die übrigen Einstellungen liegen in Gruppen, die sich mit einem Tippen öffnen.
 - **[[gen:maze]]:** Wähle [[Sekskantede ruter]] oder [[Trekantede ruter]] unter [[Form]] im Bereich für das Labyrinth. Ist für die ganze Zeichnung eine Form wie Herz oder Kreis gewählt, wird das Labyrinth darin gebaut. [[Tegn løsningen på eget lag]] zeigt den Weg in einer eigenen Farbe.
 - **[[gen:spaceFilling]]:** Beginne mit wenigen Stufen. Jede Stufe macht die Linie viel länger.
+- **[[gen:hyperbolic]]:** Wähle zuerst ein [[Mønster]]. Erhöhe [[Kanter på hver flis]] oder [[Fliser som møtes i hvert hjørne]], dann werden die Kacheln in der Mitte größer und schrumpfen nach außen schneller. Mit [[Gli sideveis i mønsteret (%)]] reist du durch das Muster. Wird der Rand zu dicht für den Stift, erhöhe [[Minste flis (fin ← → grov; mm)]].
+- **[[gen:hatTile]]:** Die Kachel wurde 2022 gefunden und bedeckt das ganze Blatt, ohne dass sich das Muster wiederholt. Mit [[Hvilke fliser]] kannst du die gespiegelten Kacheln, die Familien oder die Richtungen färben. [[Bølge i kantene (%)]] macht die Kanten weich.
+- **[[gen:fourD]]:** Vier Dimensionen können wir nicht sehen, nur ihren Schatten. Ziehe an [[Dreiing innover, sideveis (°)]], dann stülpt sich die Form durch sich selbst. [[Rør]] zeigt am besten, was vorne liegt. Der 120-Zeller und der 600-Zeller haben so viele Kanten, dass sie ein großes Blatt brauchen.
+- **[[gen:minimalSurface]]:** Das sind Flächen, die sich so straff wie möglich ziehen, wie es eine Seifenhaut tut. Wähle [[Flate]], und bestimme mit [[Linjene følger]], ob die Linien als Höhenlinien oder senkrechte Schnitte liegen. [[Tettere linjer i skyggen (%)]] gibt der Fläche Form.
 - **[[gen:wood]]:** Wähle zuerst [[Treslag]] und [[Detaljgrad]]. Mit [[Kreativt: fyll valgte deler med mønster]] kannst du zum Beispiel nur das Kernholz füllen. Erhöhe [[Minste avstand mellom linjene (mm)]], wenn die Tinte ineinanderläuft. Mit [[Snitt]] wählst du Hirnholz oder Brett. Beim Brett steuern [[Lengde på buene]] und [[Avstand fra margen]] das Fladermuster, und die Jahresringe biegen sich um die Äste. [[Stående årringer (skåret gjennom margen)]] ergibt gerade Linien, bei Eiche und Buche mit Spiegeln. Unter [[Tørkesprekker]] kannst du die Jahresringe unterbrechen lassen, und [[Etikett med latinsk navn og antall årringer]] schreibt den Namen unten auf das Blatt.
 - **[[gen:wood]] von einem Foto:** Wähle [[Leses fra et foto]] unter [[Årringene kommer fra]] und lade ein Foto von Hirnholz hoch, gerade von oben bei gleichmäßigem Licht aufgenommen. Das Programm findet Mark, Rinde und Jahresringe und zeigt, wie deutlich sie sind. Sitzt das Mark falsch, drücke [[◎ Marg]] auf der Zeichnung und tippe in seine Mitte. Mit [[◌ Bark]] setzt du Punkte knapp innerhalb der Rinde. Ziehe [[Foto / tegning]], um Bild und Zeichnung zu vergleichen. Wähle unter [[Les årringene i]] den blauen Kanal, wenn die Ringe schwach sind. Zeigt das Bild ein Brett, wähle das unter [[Bildet viser]]. Dann werden die Jahresringe entlang der Fasern verfolgt, auch um Äste herum. Mit [[Jevne linjer langs fibrene]] sehen auch schwach gezeichnete Hölzer gut aus. Unter [[Tegningen viser]] wählst du, ob nur das Foto gezeichnet wird oder ob das Holz in einem fiktiven Teil weitergeht. Der fiktive Teil verwendet die Ringbreiten aus dem Foto und liegt in eigenen Ebenen. Ziehe [[Fra virkelighet til fantasi (%)]], um ihn wilder zu machen.
 - **[[gen:treeCrown]]:** Wähle [[Art]], und es wächst ein Baum mit der Kronenform und den Ästen dieser Art. [[Variant av trærne]] ergibt einen neuen Baum derselben Art, und [[Fra virkelighet til fantasi (%)]] ergibt Locken, Kanten oder einen sich drehenden Stamm. Mit [[Legg til]] bekommt der Baum Blätter, Wurzeln oder Ringe in einer eigenen Ebene. Wähle [[Leses fra et foto]] unter [[Treet kommer fra]], um dein eigenes Bild eines Baums vor hellem Himmel zu verwenden. Bei [[Tegn treet som]] ergibt Astwerk eine Linie pro Ast und eine Kontur für den Stamm, passend für Bäume ohne Blätter. Silhouette ergibt einen geschlossenen Umriss mit Lichtöffnungen, passend für Bäume mit Blättern und für Schneidemaschinen. Fülle die Silhouette mit [[Fyll i treet]]. [[Detaljnivå]] reicht von der Hauptform bis zu allen Zweigen. Unter [[Tegningen viser]] können die Zweige weiterwachsen, oder der Baum bekommt Blätter, Wurzeln oder Ringe in eigenen Ebenen.
@@ -692,6 +700,16 @@ Unter [[Harmoniske proporsjoner]] kannst du die Zeichnung nach dem Goldenen Schn
 Du kannst eine eigene Form aus einer SVG-Datei oder einem Bild verwenden. Eine schwarze Form auf weißem Hintergrund funktioniert am besten. [[Mange former på arket]] ergibt ein Raster oder eine Streuung von Formen.
 
 Die Form bleibt, wenn du eine andere Zeichnung wählst. Deshalb steht sie oben bei der Zeichnung, zum Beispiel als „Form: Kreis ✕“. Drücke darauf, um die Form zu entfernen.
+
+### Die ganze Zeichnung biegen {#konform}
+
+[[Konform bøyning]] biegt alles Gezeichnete zum Beispiel zu einem Ring, einer Spirale oder einem Fächer. Die Winkel bleiben erhalten, sodass kleine Formen sich ähnlich bleiben, auch wo sie viel kleiner werden. Das gilt für alle Werkzeuge außer Karten.
+
+1. Wähle eine Zeichnung, die das Blatt füllt, zum Beispiel [[gen:truchet]] oder [[gen:hatTile]].
+2. Öffne [[Konform bøyning]], und wähle [[Spiral]] unter [[Bøy tegningen]].
+3. Passe [[Ganger rundt]] und [[Åpning i midten (%)]] an. Weniger Mal ringsum ergibt ein größeres Muster und mehr Luft.
+
+Werden die Linien innen zu dicht, vergrößere die Öffnung oder mache das Muster gröber. Mit [[Speil annenhver]] treffen sich die Linien an den Nähten. Wähle [[Ingen]], um die Zeichnung wie vorher zu bekommen.
 
 ### Es handgezeichnet aussehen lassen {#handtegnet}
 
