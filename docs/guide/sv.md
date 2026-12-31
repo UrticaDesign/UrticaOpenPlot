@@ -962,6 +962,7 @@ Lagren heter till exempel `1 Lag 1`. Använder du paus eller fart per lager får
 
 ### Läs av testarket {#testark}
 
+- **Välj tester:** Under [[Tester på arket]] kan varje test slås på och av. Testerna som är kvar flyttas upp, och arket går snabbare att plotta.
 - **Streckbredd:** Hitta det bredaste fältet utan vitt mellan strecken. Talet under är streckets bredd. Välj talet under [[Les av strekbredden]], så blir det pennans tjocklek i alla designer. Har du flera pennor väljer du testet [[Strekbredde (hvor bred streken er)]] och antal pennor. Då får varje penna sin egen rad.
 - **Linjalerna:** Mät dem med en vanlig linjal. Är 100 mm inte 100 mm är teckningen skalad i Inkscape, eller så behöver plottern justeras. Testet [[Mål og rette vinkler]] visar också om axlarna står vinkelrätt mot varandra.
 - **Skuggningen** visar hur tätt linjerna kan ligga innan papperet blir mättat. Använd det avståndet i dina designer.
