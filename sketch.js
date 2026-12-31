@@ -3869,7 +3869,7 @@ function paintWidthRead() {
   const box = document.getElementById('width-read');
   if (!box) return;
   const p = currentParams();
-  box.hidden = !['full-sheet', 'line-width'].includes(p.testType);
+  box.hidden = p.testType === 'full-sheet' ? p.showWidth === false : p.testType !== 'line-width';
   const pens = p.testType === 'line-width' ? Math.round(p.widthPens) : 1;
   const root = document.getElementById('width-read-pens');
   const focus = root.contains(document.activeElement) ? document.activeElement.dataset.pen : null;

@@ -132,3 +132,30 @@ test('strekbredde: strekene i filen står nøyaktig der de skal, også når de l
       assert.equal(wanted.filter((pl) => !drawn.has(ends(pl))).length, 0, `${widthRange} ${penLiftMode}`);
     }
 });
+
+// Urtica 31. des.: «Delene/grupper av tester på testarket må bruker kunne slå fra og til etter behov»
+const PARTS = ['showWidth', 'showRulers', 'showHatching', 'showCircles', 'showBacklash', 'showInkStart', 'showAlign'];
+const only = (...keys) => Object.fromEntries(PARTS.map((k) => [k, keys.includes(k)]));
+
+test('testarket: hver test kan slås av, og det som er igjen, holder seg på arket', async () => {
+  const count = (layers) => layers.reduce((n, l) => n + l.polylines.length, 0);
+  const all = count((await testSheet({})).layers);
+  for (const key of PARTS) assert.ok(count((await testSheet({ [key]: false })).layers) < all, key);
+  for (const [w, h] of [[85, 128], [128, 190], [190, 277], [277, 190]])
+    for (let m = 0; m < 128; m++) {
+      const { layers } = await testSheet(only(...PARTS.filter((_, i) => (m >> i) & 1)), { x: 10, y: 10, w, h });
+      for (const [x, y] of layers.flatMap((l) => l.polylines.flat())) assert.ok(x >= 9.5 && y >= 9.5 && x <= w + 10.5 && y <= h + 10.5, `${m.toString(2)} ${w}×${h}: ${x}, ${y}`);
+    }
+});
+
+test('testarket: hver test alene, og ingen tom penn når innrettingen er av', async () => {
+  const none = (await testSheet({ ...only(), includeLabels: false })).layers;
+  assert.equal(none.length, 0);
+  for (const key of PARTS) assert.ok((await testSheet({ ...only(key), includeLabels: false })).layers.length > 0, key);
+  assert.equal((await testSheet({ showAlign: false })).layers.length, 1);
+});
+
+test('testarket: oppsett fra før valgene kom, har alle testene', async () => {
+  const old = Object.fromEntries(PARTS.map((k) => [k, undefined]));
+  assert.deepEqual((await testSheet(old)).layers, (await testSheet({})).layers);
+});

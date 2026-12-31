@@ -946,6 +946,7 @@ The layers have names such as `1 Lag 1`. If you use a pause or speed per layer, 
 
 ### Read the test sheet {#testark}
 
+- **Choose tests:** Under [[Tester på arket]], each test can be turned on or off. The remaining tests move up, and the sheet is quicker to plot.
 - **Line width:** Find the widest patch with no white between the lines. The number below it is the width of the line. Choose that number under [[Les av strekbredden]], and it becomes the pen width in all your designs. If you have several pens, choose the test [[Strekbredde (hvor bred streken er)]] and the number of pens. Each pen then gets its own row.
 - **The rulers:** Measure them with an ordinary ruler. If 100 mm is not 100 mm, the drawing has been scaled in Inkscape, or the plotter needs adjusting. The test [[Mål og rette vinkler]] also shows whether the axes are square to each other.
 - **The hatching** shows how close the lines can be before the paper is saturated. Use that distance in your designs.

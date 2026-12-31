@@ -946,6 +946,7 @@ Lagene hedder for eksempel `1 Lag 1`. Bruger du pause eller hastighed pr. lag, f
 
 ### Læs testarket {#testark}
 
+- **Vælg tests:** Under [[Tester på arket]] kan hver test slås til og fra. De tests, der er tilbage, rykker op, og arket er hurtigere at plotte.
 - **Stregbredde:** Find det bredeste felt uden hvidt mellem stregerne. Tallet nedenunder er bredden på stregen. Vælg tallet under [[Les av strekbredden]], så bliver det pentykkelsen i alle designene. Har du flere penne, så vælg testen [[Strekbredde (hvor bred streken er)]] og antal penne. Så får hver pen sin egen række.
 - **Linealerne:** Mål dem med en almindelig lineal. Er 100 mm ikke 100 mm, er tegningen skaleret i Inkscape, eller plotteren skal justeres. Testen [[Mål og rette vinkler]] viser også, om akserne står vinkelret på hinanden.
 - **Skraveringen** viser, hvor tæt linjerne kan ligge, før papiret bliver mættet. Brug den afstand i dine design.
