@@ -105,6 +105,9 @@ function drawingPage(layers, paper, penWidthMm, fullSize = false) {
 // ---------------------------------------------------------------- side 1: forside
 const COVER_BAND = '#d9730d'; // oransjen i programmet
 const COVER_PAGE = '#fbe6d0';
+const APP = 'UrticaOpenPlot';
+// Breddene i Helvetica-Bold for bokstavene i programnavnene, i tusendeler av skriftstørrelsen
+const BOLD_WIDTHS = { U: 722, r: 389, t: 333, i: 278, c: 556, a: 556, O: 778, p: 611, e: 556, n: 611, P: 667, l: 278, o: 611, D: 722, w: 778, g: 611 };
 
 /** Alltid stående A4 med farget felt, også når tegningen ligger. Tegningen hentes fra /Dr1 (samme objekt som side 2). */
 function coverPage(drawing, title, label, logo) {
@@ -113,11 +116,14 @@ function coverPage(drawing, title, label, logo) {
   const bandH = 262;
   const rgb = (hex) => hexToRgb(hex).map(fmt).join(' ');
   const centered = (size, y, str, w = textWidth(str, size)) => `BT /F2 ${size} Tf ${fmt(Math.max(20, (W - w) / 2))} ${fmt(y)} Td ${pdfString(str)} Tj ET`;
+  // Navnet i full bredde, men aldri utenfor arket (UrticaOpenDrawing er lengre)
+  const nameEm = [...APP].reduce((sum, c) => sum + BOLD_WIDTHS[c], 0) / 1000;
+  const nameSize = Math.min(58, Math.floor((W - 60) / nameEm));
   const ops = [
     `${rgb(COVER_PAGE)} rg 0 0 ${fmt(W)} ${fmt(H)} re f`,
     `${rgb(COVER_BAND)} rg 0 ${fmt(H - bandH)} ${fmt(W)} ${bandH} re f`,
     '1 g',
-    centered(58, H - 72, 'UrticaOpenPlot', 58 * 7.279), // breddene i Helvetica-Bold, i ganger skriftstørrelsen
+    centered(nameSize, H - 72, APP, nameSize * nameEm),
   ];
   // Logoen til venstre og «PDF» til høyre, midtstilt sammen
   const pdfSize = 138;
