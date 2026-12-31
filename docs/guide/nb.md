@@ -23,7 +23,7 @@ Er du ny, les kapittel 1 og lag den første tegningen. Resten av kapitlene kan l
 
 | Nr. | Del | Hva du gjør der |
 |---|---|---|
-| 1 | Start her | Trykk [[Velg hva du vil tegne]] for å velge hva som skal tegnes. 🔍 går rett til søket, og ☆ gjør algoritmen til favoritt. |
+| 1 | Start her | Trykk [[Velg hva du vil tegne]] for å velge hva som skal tegnes. [[🔍 Søk]] går rett til søket, [[☁ Ordsky]] viser alle verktøyene som ord, og ☆ gjør algoritmen til favoritt. |
 | 2 | Innstillinger | Alt som kan justeres. Trykk på en overskrift for å åpne en seksjon. |
 | 3 | Arket | Viser tegningen slik den blir på papiret. Den stiplede linjen er margen. |
 | 4 | Verktøy på arket | Zoom, simulering, sammenligning og viskelær. Knappene endrer seg etter hvilken algoritme du bruker. |
@@ -50,7 +50,7 @@ Boksen [[Om algoritmen]] sier også hvordan algoritmen brukes, og hvilke innstil
 
 ### Finn riktig algoritme {#finn}
 
-Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:leafVeins]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. Under [[Sist brukt]] tar ✕ bort én tegning og [[Fjern alle]] tømmer listen. [[Angre]] henter den tilbake. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
+Trykk [[Velg hva du vil tegne]] og velg et område: [[Spiraler, kurver og 3D]], [[Geometriske mønstre]], [[Organiske mønstre]], [[Natur]], [[Kultur og håndverk]], [[Foto til tegning]], [[Kart og landskap]], [[Pensel og maling]] eller [[Tekst, kalender og lyd]]. Velg så en gruppe, så en tegning, og til slutt en variant, for eksempel arten i [[gen:leafVeins]]. Tegninger uten varianter åpnes med en gang. [[Åpne uten å velge]] beholder innstillingene tegningen hadde. Der det er mye å velge mellom, er det flere nivåer på veien, for eksempel [[Natur]] › [[Planter]] › [[Trær]] › [[gen:treeCrown]] › [[Løvtrær]], og så arten. Raden øverst viser hvor du er, og [[Bytt]] tar deg tilbake til et nivå. [[‹ Tilbake]] går ett steg tilbake, både i oversikten og over tegningen. [[Vis alle i området]] viser alle gruppene samlet. Trykk på bildet av tegningen som er valgt, for å se andre i samme gruppe. Søket finner algoritmer etter navn eller etter det de gjør, grupper etter navn, og varianter og arter etter navn på ditt språk, på norsk eller på latin. Favorittene og de sist brukte ligger under områdene. [[☁ Ordsky]] viser alle verktøyene på én gang, som ord du kan trykke på. Store ord har flest varianter, og [[🖼 Bilder]] går tilbake til områdene. Er et ord i søket skrevet feil, foreslås ord som ligner. Under [[Sist brukt]] tar ✕ bort én tegning og [[Fjern alle]] tømmer listen. [[Angre]] henter den tilbake. Knappen [[🏠 Hovedside]] øverst over tegningen tar deg alltid tilbake til oversikten. [Alle algoritmene](#alle) vises samlet, med eksempelbilder.
 
 | Du vil ha | Prøv |
 |---|---|
@@ -943,7 +943,7 @@ På iPad og iPhone finner du filene i appen Filer. Har du installert programmet,
 
 Skriv et navn i feltet [[Designnavn]] under algoritmevalget. Tegner du en keltisk flette og kaller den «Fugl i skog», heter filene `Fugl-i-skog_keltiske-knuter-og-flettverk_enkel-flette_v01.svg`, `.pdf` og `.png`. Når du endrer designet, får neste nedlasting `v02`. Under [[Versjoner]] kan du hente fram en tidligere versjon. Bildet lagres ikke i versjonen og må lastes inn på nytt.
 
-Algoritmen er alltid med i filnavnet, og arten eller typen når den er valgt. Blir navnet langt, forkortes alt annet først. Lim inn et filnavn i [[Søk etter algoritme]] for å finne algoritmen igjen.
+Algoritmen er alltid med i filnavnet, og arten eller typen når den er valgt. Blir navnet langt, forkortes alt annet først. Lim inn et filnavn i søkefeltet på [[🏠 Hovedside]] for å finne algoritmen igjen.
 
 Uten designnavn brukes algoritme, type, format, seed, dato og tid. Du kan lage din egen mal under [[Filnavn]].
 

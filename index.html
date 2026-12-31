@@ -82,8 +82,11 @@
         <div class="algo-box">
           <div class="algo-row">
             <button id="btn-algo-change" type="button" class="algo-change" aria-haspopup="dialog">Velg hva du vil tegne</button>
-            <button id="btn-algo-search" type="button" aria-haspopup="dialog" title="Søk etter algoritme" aria-label="Søk etter algoritme">🔍</button>
             <button id="btn-gen-fav" type="button" class="gen-fav" aria-pressed="false" title="Legg algoritmen til i favoritter (vises øverst i listen)">☆</button>
+          </div>
+          <div class="algo-find">
+            <button id="btn-algo-search" type="button" aria-haspopup="dialog" title="Søk etter verktøy, art eller motiv">🔍 Søk</button>
+            <button id="btn-algo-cloud" type="button" aria-haspopup="dialog" title="Alle verktøyene som ord du kan trykke på">☁ Ordsky</button>
           </div>
           <button id="btn-algo-open" type="button" class="algo-current" aria-haspopup="dialog" title="Åpner gruppen denne tegningen ligger i">
             <span id="algo-current-pic"></span>
@@ -715,13 +718,17 @@
           </div>
           <h2 id="algo-dialog-title" tabindex="-1">Hva vil du tegne?</h2>
           <button id="btn-algo-close" type="button" title="Lukk" aria-label="Lukk">✕</button>
-          <input id="generator-search" type="search" placeholder="Søk etter algoritme …" autocomplete="off" aria-label="Søk etter algoritme" />
+          <input id="generator-search" type="search" placeholder="🔍 Søk: eik, kart, spiral, foto …" autocomplete="off" aria-label="Søk etter verktøy, art eller motiv" />
         </div>
         <ol id="algo-steps" class="algo-steps" hidden>
           <li><span class="step-no">1</span> <span>Velg et område og trykk på et bilde</span></li>
           <li><span class="step-no">2</span> <span>Juster tegningen til du liker den</span></li>
           <li><span class="step-no">3</span> <span>Last ned filen til plotteren</span></li>
         </ol>
+        <div id="algo-views" class="algo-views" role="group" aria-label="Vis verktøyene som">
+          <button type="button" data-view="pictures" aria-pressed="true">🖼 Bilder</button>
+          <button type="button" data-view="cloud" aria-pressed="false">☁ Ordsky</button>
+        </div>
         <ol id="algo-path" class="algo-path" aria-label="Lagene i oversikten"></ol>
         <div id="algo-view"></div>
       </div>

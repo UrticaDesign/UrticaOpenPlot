@@ -853,7 +853,7 @@ section.theme > .group { padding-left: 6px; }
   display: grid;
   gap: 6px;
 }
-.algo-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: stretch; }
+.algo-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: stretch; }
 .algo-current { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; text-align: left; padding: 6px; white-space: normal; }
 .algo-current .algo-thumb { height: 60px; }
 .algo-current-text { display: grid; gap: 2px; min-width: 0; }
@@ -870,6 +870,40 @@ section.theme > .group { padding-left: 6px; }
 #theme-algo .step-no { background: #fff; color: #24548c; }
 .algo-steps { list-style: none; margin: 0; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; background: color-mix(in srgb, #2e9d58 10%, var(--panel)); border-bottom: 1px solid var(--line); font-size: 14px; }
 .algo-steps[hidden] { display: none; }
+.algo-find { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.algo-find button { min-height: 38px; font-size: 14px; }
+/* Hovedsiden som bilder eller ordsky */
+.algo-views { display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.algo-views[hidden] { display: none; }
+.algo-views button { flex: 1 1 0; max-width: 200px; min-height: 40px; font-size: 14px; }
+.algo-views [aria-pressed='true'] { border: 2px solid #2e9d58; font-weight: 700; background: color-mix(in srgb, #2e9d58 12%, var(--panel)); }
+.cloud-hint { margin: 0 0 10px; color: var(--text-2); }
+.tool-cloud { columns: 1; column-gap: 26px; }
+.cloud-area { break-inside: avoid; margin: 0 0 16px; }
+.cloud-area h3 { margin: 0 0 4px; text-align: center; }
+.cloud-head { min-height: 32px; padding: 3px 12px; border: none; border-radius: 16px; background: var(--c); color: #fff; font-size: 13px; font-weight: 600; white-space: normal; }
+.cloud-head::after { content: ' ›'; }
+.cloud-words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 2px; }
+.cloud-word { min-height: 32px; padding: 2px 6px; border: none; border-radius: 6px; background: none; color: color-mix(in srgb, var(--c) var(--c-part, 100%), #fff); font-size: 14px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+.cloud-word:hover, .cloud-word:focus-visible { background: color-mix(in srgb, var(--c) 14%, var(--panel)); text-decoration: underline; }
+.cloud-word[aria-current] { box-shadow: 0 0 0 2px #2e9d58; }
+.size-1 { font-size: 16px; }
+.size-2 { font-size: 19px; font-weight: 600; }
+.size-3 { font-size: 23px; font-weight: 600; }
+.size-4 { font-size: 28px; font-weight: 700; }
+.cloud-0 { --c: #9a3b12; }
+.cloud-1 { --c: #24548c; }
+.cloud-2 { --c: #0f6b63; }
+.cloud-3 { --c: #2a6b2f; }
+.cloud-4 { --c: #8a4b08; }
+.cloud-5 { --c: #6a3d9a; }
+.cloud-6 { --c: #a02050; }
+.cloud-7 { --c: #4a5560; }
+.cloud-8 { --c: #3c4bb0; }
+:root[data-scheme='dark'] .tool-cloud { --c-part: 45%; }
+.near-words { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.near-words button { min-height: 38px; font-size: 15px; }
+@media (min-width: 761px) { .tool-cloud { columns: 2; } }
 .algo-steps li { display: flex; gap: 8px; align-items: center; }
 
 /* Velgeren for algoritmer: område, gruppe og bilder */
@@ -888,7 +922,7 @@ section.theme > .group { padding-left: 6px; }
 .algo-dialog-head .lang-mini { grid-column: 3; grid-row: 1; }
 #btn-algo-close { grid-column: 4; grid-row: 1; min-width: 36px; min-height: 36px; }
 .algo-nav button { min-height: 36px; }
-.algo-dialog-head #generator-search { grid-column: 1 / -1; margin: 0; font-size: 16px; padding: 8px 10px; }
+.algo-dialog-head #generator-search { grid-column: 1 / -1; margin: 0; font-size: 16px; padding: 10px 12px; border: 2px solid #2e9d58; background: var(--panel); }
 #algo-view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); }
 .algo-path { list-style: none; margin: 0; padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); }
 .algo-path[hidden] { display: none; }

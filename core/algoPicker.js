@@ -7,6 +7,8 @@
 
 import { variantLists, variantCount, variantGroups } from './variants.js';
 import { VARIANT_THUMBS } from './variantThumbs.js';
+import { extraWords } from './searchWords.js';
+import { nameWords, nearWords, toolCloud } from './toolCloud.js';
 import { THEMES, THEME_INFO, GROUPS, DESCRIPTIONS, groupOf } from '../generators/catalog.js';
 
 /** Små bokstaver uten aksenter, så «Moire» finner «Moiré» og «a» finner «å». */
@@ -93,7 +95,7 @@ export function placeOf(areas, id) {
 /** Alt søket leter i for én algoritme, på norsk og på valgt språk. */
 export function searchText(meta, tr) {
   const texts = [meta.name, DESCRIPTIONS[meta.id] || '', groupOf(meta)];
-  return fold([...texts, ...texts.map(tr), meta.id].join(' '));
+  return fold([...texts, ...texts.map(tr), meta.id, extraWords(meta.id)].join(' '));
 }
 
 /**
@@ -228,9 +230,10 @@ export function variantThumb(id, variantId) {
  * findNamed(tekst) kan gi id-er som søket peker direkte på, se searchAlgos.
  * current(), favorites() og recent() gir id-er, toggleFavorite(id) endrer en favoritt.
  * dropRecent(id-er) tar bort fra «Sist brukt», og undo() henter det tilbake.
+ * startCloud() og keepCloud(på) husker om hovedsiden sist ble vist som ordsky.
  * choose(id, variant) bytter algoritme, og variant er valget i nivå fire eller undefined. chosen() gir id-en til varianten som gjelder nå.
  */
-export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, upload = () => {}, chosen = () => '', findNamed = () => new Set(), image = () => null, pickImage = null }) {
+export function createAlgoPicker({ metas, tr, current, favorites, recent, toggleFavorite, dropRecent, undo, choose, upload = () => {}, chosen = () => '', findNamed = () => new Set(), image = () => null, pickImage = null, startCloud = () => false, keepCloud = () => {} }) {
   const dialog = document.getElementById('algo-dialog');
   const title = document.getElementById('algo-dialog-title');
   const back = document.getElementById('btn-algo-back');
@@ -246,6 +249,9 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
   let cameFrom = ''; // søket tegningen ble funnet med, så «Tilbake» går dit
   let dropped = ''; // beskjeden etter at noe er tatt bort fra «Sist brukt»
   let restore = null; // henter det tilbake
+  let cloud = startCloud(); // hovedsiden som ordsky i stedet for bilder
+  let fromCloud = false; // tegningen ble åpnet fra ordskyen, så «Tilbake» går dit
+  const views = document.getElementById('algo-views');
   let shown = false; // er innholdet laget?
   let starting = false; // åpnet av seg selv første gang: viser de tre stegene
 
@@ -420,6 +426,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     all = showAll;
     dropped = '';
     cameFrom = '';
+    fromCloud = false;
     search.value = '';
     render();
     title.focus({ preventScroll: true });
@@ -485,6 +492,51 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     grid.append(...now.ranked.filter((r) => byId.has(r.id)).map((r) => card(byId.get(r.id), false, { note: tr(r.why) })));
     box.append(head, grid);
     view.append(box);
+  }
+
+  /** Alle verktøyene som ord, område for område. Overskriften går til bildene i området, og ordet rett til verktøyet. */
+  function showCloud() {
+    view.append(el('p', 'cloud-hint', 'Trykk på et ord for å åpne verktøyet. Store ord har flest varianter å velge mellom.'));
+    const box = el('div', 'tool-cloud');
+    toolCloud(buildAreas(metas), tr).forEach((area, i) => {
+      const part = el('section', `cloud-area cloud-${i % 9}`);
+      const h = el('h3');
+      const open = el('button', 'cloud-head', area.name);
+      open.type = 'button';
+      open.dataset.cloudArea = area.name;
+      open.addEventListener('click', () => {
+        go(tree.find((n) => n.name === area.name));
+        fromCloud = true;
+      });
+      h.append(open);
+      const list = el('ul', 'cloud-words no-i18n');
+      for (const { meta, word, full, size } of area.words) {
+        const b = el('button', `cloud-word size-${size}`, word);
+        b.type = 'button';
+        b.dataset.word = meta.id;
+        b.title = [full, tr(DESCRIPTIONS[meta.id] || '')].filter(Boolean).join(': ');
+        if (word !== full) b.setAttribute('aria-label', full);
+        if (meta.id === current()) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', () => {
+          if (!variantCount(meta)) return done(meta);
+          go(nodeOf(tree, meta.id));
+          fromCloud = true;
+        });
+        const li = el('li');
+        li.append(b);
+        list.append(li);
+      }
+      part.append(h, list);
+      box.append(part);
+    });
+    view.append(box);
+  }
+
+  /** Bytter mellom bilder og ordsky på hovedsiden. */
+  function setCloud(on) {
+    cloud = on;
+    keepCloud(on);
+    go();
   }
 
   function showHome() {
@@ -561,7 +613,23 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     }
     if (hits.length) view.append(section('Treff', hits, true));
     if (variants.length) view.append(variantSection('Varianter', variants.map(({ meta, v }) => variantCard(meta, v, true))));
-    if (none) view.append(el('p', 'muted', 'Ingen treff. Prøv et kortere ord, eller velg et område.'));
+    if (!none) return;
+    view.append(el('p', 'muted', 'Ingen treff. Prøv et kortere ord, eller velg et område.'));
+    const near = nearWords(q, nameWords(metas, tr), fold);
+    if (!near.length) return;
+    const row = el('p', 'near-words');
+    row.append(el('span', '', 'Mente du:'));
+    for (const w of near) {
+      const b = el('button', 'no-i18n', w);
+      b.type = 'button';
+      b.dataset.near = w;
+      b.addEventListener('click', () => {
+        search.value = w;
+        render();
+      });
+      row.append(b);
+    }
+    view.append(row);
   }
 
   function render() {
@@ -574,9 +642,12 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     up.title = tr(at || q ? 'Ett steg tilbake' : 'Tilbake til tegningen');
     steps.hidden = !starting || !!at || !!q;
     title.textContent = q || !at ? 'Hva vil du tegne?' : { Gruppe: 'Velg en gruppe', Tegning: 'Velg en tegning', Utvalg: 'Velg et utvalg', Variant: 'Velg en variant' }[nextKind()];
-    path.hidden = !!q || !steps.hidden;
+    path.hidden = !!q || !at; // på hovedsiden står valget mellom bilder og ordsky her
+    views.hidden = !!q || !!at;
+    for (const b of views.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String((b.dataset.view === 'cloud') === cloud));
     showPath();
     if (q) showSearch(q);
+    else if (!at && cloud) showCloud();
     else if (!at) showHome();
     else if (at.meta) showVariants();
     else if (all) showAllKids();
@@ -591,6 +662,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     const q = cameFrom;
     if (search.value.trim()) go(at, all);
     else if (all) go(at);
+    else if (at && fromCloud) go();
     else if (at) {
       go(at.up);
       if (q) {
@@ -600,6 +672,10 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     } else dialog.close();
   });
   search.addEventListener('input', render);
+  views.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]');
+    if (b) setCloud(b.dataset.view === 'cloud');
+  });
   document.getElementById('btn-algo-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
@@ -619,9 +695,14 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
     refresh() {
       if (dialog.open) render();
     },
-    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til der det valgte ligger. */
-    open({ withSearch = false, start = false, atCurrent = false } = {}) {
+    /** withSearch: rett til søkefeltet. start: første gang programmet brukes. atCurrent: rett til der det valgte ligger. asCloud: hovedsiden som ordsky. */
+    open({ withSearch = false, start = false, atCurrent = false, asCloud = null } = {}) {
       starting = start;
+      fromCloud = false;
+      if (asCloud !== null) {
+        cloud = asCloud;
+        keepCloud(cloud);
+      }
       at = atCurrent ? nodeOf(tree, current(), chosen()) : null;
       if (at && !variantCount(at.meta)) at = at.up; // ingen varianter å vise
       all = false;
@@ -633,7 +714,7 @@ export function createAlgoPicker({ metas, tr, current, favorites, recent, toggle
       view.scrollTop = 0;
       if (at) view.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
       // På berøringsskjerm dekker tastaturet bildene, så feltet får fokus bare når søk er valgt
-      if (withSearch || (!start && !atCurrent && matchMedia('(pointer: fine)').matches)) search.focus();
+      if (withSearch || (!start && !atCurrent && matchMedia('(pointer: fine)').matches && asCloud === null)) search.focus();
       else title.focus({ preventScroll: true });
     },
   };
