@@ -69,3 +69,66 @@ test('alt om pennene ligger i én seksjon, og hver innstilling finnes bare ett s
   assert.equal(pens.params[0].type, 'part');
   assert.ok(PREVIEW_ONLY_KEYS.has('penInkMeters') && PREVIEW_ONLY_KEYS.has('showPenUpTravel'));
 });
+
+// ---- strekbredde og mål på testarket (generators/penTest.js)
+const testSheet = async (params, b = { x: 10, y: 10, w: 190, h: 277 }) => {
+  const G = await import('../generators/penTest.js');
+  const p = Object.fromEntries(G.meta.params.filter((d) => d.key).map((d) => [d.key, d.default]));
+  return { layers: G.generate({ boundsMm: b, params: { ...p, ...params } }), testWidths: G.testWidths };
+};
+
+test('strekbredde: hvert felt har akkurat den avstanden som står under, i begge retninger', async () => {
+  for (const widthRange of ['fine', 'normal', 'broad']) {
+    const { layers, testWidths } = await testSheet({ testType: 'line-width', widthRange, includeLabels: false });
+    const strokes = layers[0].polylines;
+    for (const axis of [0, 1]) {
+      // Streker som ligger ved siden av hverandre i samme felt, i rekkefølgen de er laget
+      const gaps = new Set();
+      for (let i = 1; i < strokes.length; i++) {
+        const [a, b] = [strokes[i - 1], strokes[i]];
+        const flat = (s) => Math.abs(s[0][axis] - s[1][axis]) < 1e-9;
+        const same = Math.abs(Math.min(a[0][1 - axis], a[1][1 - axis]) - Math.min(b[0][1 - axis], b[1][1 - axis])) < 1e-9;
+        if (flat(a) && flat(b) && same) gaps.add(Math.round((b[0][axis] - a[0][axis]) * 1000) / 1000);
+      }
+      for (const d of testWidths(widthRange)) assert.ok(gaps.has(d), `${widthRange}: mangler ${d}`);
+    }
+  }
+});
+
+test('testarket holder seg innenfor tegneområdet på alle vanlige ark', async () => {
+  for (const [w, h] of [[85, 128], [128, 190], [190, 277], [277, 190], [277, 400]])
+    for (const testType of ['full-sheet', 'line-width', 'scale-check'])
+      for (const widthRange of ['fine', 'normal', 'broad']) {
+        const { layers } = await testSheet({ testType, widthRange, widthPens: 12 }, { x: 10, y: 10, w, h });
+        for (const [x, y] of layers.flatMap((l) => l.polylines.flat()))
+          assert.ok(x >= 9.5 && y >= 9.5 && x <= w + 10.5 && y <= h + 10.5, `${testType} ${widthRange} ${w}×${h}: ${x}, ${y}`);
+      }
+});
+
+test('strekbredde: én rad og ett lag per penn', async () => {
+  const { layers } = await testSheet({ testType: 'line-width', widthPens: 5 });
+  assert.deepEqual(layers.map((l) => l.layerIndex), [0, 1, 2, 3, 4]);
+});
+
+test('mål: kvadratet er like langt som det står, og diagonalene er like lange', async () => {
+  const { layers } = await testSheet({ testType: 'scale-check', includeLabels: false });
+  const [square, d1, d2] = layers[0].polylines;
+  const len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  assert.equal(len(square), 180);
+  assert.equal(len(d1), len(d2));
+});
+
+test('strekbredde: strekene i filen står nøyaktig der de skal, også når de ligger tett', async () => {
+  const { runPipeline } = await import('../core/pipeline.js');
+  const { getGenerator, defaultParams } = await import('../generators/index.js');
+  const generator = getGenerator('penTest');
+  const ends = (pl) => [pl[0], pl.at(-1)].map((p) => p.map((v) => v.toFixed(3)).join()).sort().join('|');
+  for (const widthRange of ['fine', 'normal'])
+    for (const penLiftMode of ['even', 'ends']) {
+      const params = { ...defaultParams(generator), testType: 'line-width', widthRange, includeLabels: false };
+      const r = runPipeline({ generator, params, globals: { ...defaultGlobals(), penLiftMode } });
+      const drawn = new Set(r.layers[0].polylines.map(ends));
+      const wanted = generator.generate({ boundsMm: r.paper.boundsMm, params })[0].polylines;
+      assert.equal(wanted.filter((pl) => !drawn.has(ends(pl))).length, 0, `${widthRange} ${penLiftMode}`);
+    }
+});

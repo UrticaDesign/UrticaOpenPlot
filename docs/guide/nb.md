@@ -947,6 +947,8 @@ Lagene heter for eksempel `1 Lag 1`. Bruker du pause eller fart per lag, får na
 
 ### Les testarket {#testark}
 
+- **Strekbredde:** Finn det bredeste feltet uten hvitt mellom strekene. Tallet under er bredden på streken. Velg tallet under [[Les av strekbredden]], så blir det pennetykkelsen i alle designene. Har du flere penner, velg testen [[Strekbredde (hvor bred streken er)]] og antall penner. Da får hver penn sin egen rad.
+- **Linjalene:** Mål dem med en vanlig linjal. Er 100 mm ikke 100 mm, er tegningen skalert i Inkscape, eller plotteren må justeres. Testen [[Mål og rette vinkler]] viser også om aksene står rett på hverandre.
 - **Skraveringen** viser hvor tett linjene kan ligge før papiret blir mettet. Bruk den avstanden i designene dine.
 - **Sirklene** skal være runde og lukke seg.
 - **Slark:** Streker som kommer fra hver sin side, skal møtes på midtlinjen.

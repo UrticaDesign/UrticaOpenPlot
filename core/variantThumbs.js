@@ -75,7 +75,7 @@ export const VARIANT_THUMBS = {
   paintings: {"cols":6,"items":["painting:fjord","painting:still","painting:flowers","painting:vine","painting:sea","painting:tree","painting:shapes"]},
   pantograph: {"cols":6,"items":["motif:leaf","motif:star","motif:flower","motif:spiral","motif:arrow","motif:text"]},
   pastePaper: {"cols":6,"items":["pattern:waves","pattern:braid","pattern:zigzag","pattern:basket","pattern:lattice","pattern:fans","pattern:loops","pattern:stripes","pattern:pulled"]},
-  penTest: {"cols":6,"items":["testType:full-sheet","testType:hatching-grid","testType:backlash-circles","testType:ink-start","testType:multi-pen-alignment","testType:color-swatch"]},
+  penTest: {"cols":6,"items":["testType:full-sheet","testType:line-width","testType:scale-check","testType:hatching-grid","testType:backlash-circles","testType:ink-start","testType:multi-pen-alignment","testType:color-swatch"]},
   photoSketch: {"cols":5,"items":["sketchPreset:portrait-pencil","sketchPreset:architectural-ink","sketchPreset:loose-charcoal","sketchPreset:technical-pen","sketchPreset:comic-ink"]},
   phyllotaxis: {"cols":6,"items":["style:sunflower","style:daisy","style:cone","style:spirals","style:galaxy","style:offGolden"]},
   physarum: {"cols":5,"items":["style:network","style:veins","style:food","style:cells","style:ring"]},
