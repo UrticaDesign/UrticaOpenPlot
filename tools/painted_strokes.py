@@ -86,6 +86,7 @@ def lines(d,long,lo,hi,where,rel=.35,flow=0,strict=.72,wide=.85):
     out=np.zeros((H*Z,W*Z),bool); out[y0*Z:y1*Z,x0*Z:x1*Z]=filters.apply_hysteresis_threshold(np.where(ok,q,0),lo,hi)&ok
     return out
 inner=ndi.binary_erosion(col,iterations=4)&~f&~fine
+if 'direct' in K: inner=morphology.remove_small_objects(inner,max_size=K.get('isle',700))  # små fargeøyer (gule midter) hører til det lyse
 def level(d,ref):  # kornet i fargen måles på stedet: grov grunn krever tydeligere strek, rolig grunn slipper svake streker med
     w=inner.astype('f4'); g=ndi.gaussian_filter(np.minimum(d,.035)*w,22)/np.maximum(ndi.gaussian_filter(w,22),.02); return d/np.clip(g/ref,K.get('soft',.5),K.get('hard',1.0))
 bl2=np.where(inner,level(np.maximum(black,.45*tone),.0125),black).astype('f4')
@@ -95,6 +96,18 @@ dk=ndi.gaussian_filter(r.mean(2),5)<.925
 m=lines(bl2,5,.016,.035,inner&~vd,flow=K.get('flow',0),strict=K.get('strict',.72))|lines(mix,9,K.get('vlo',.010),K.get('vhi',.021),vd,rel=.4,flow=9,strict=.88)
 m|=lines(black,4,.007,.017,near&~inner)|lines(tone,3.2,.012,.035,R&~inner&~f)
 m|=lines(mix,2.8,.016,.036,fine)
+# direct: lyse deler (hvite blomster) der de trykte linjene er korte og buktet. Der tas alt som er mørkt nok, uten krav om rett strek,
+# men bare der det står tett med linjer, så flekker i papiret ikke kommer med.
+if 'direct' in K:
+    lo,hi=K['direct']; dd=np.maximum(black,.8*tone); lite=~inner&~DR&~fine; lite[:25]=lite[-6:]=False; lite[:,:25]=lite[:,-25:]=False
+    d0=morphology.remove_small_objects(filters.apply_hysteresis_threshold(dd,lo,hi)&lite,max_size=K.get('dmin',10))
+    zone=(ndi.uniform_filter(d0.astype('f4'),K.get('dzone',61))>K.get('dfill',.05))|ndi.binary_dilation(col,iterations=6)|box('pale')
+    D2=np.asarray(Image.fromarray(dd).resize((W*Z,H*Z),Image.BICUBIC))
+    d2=filters.apply_hysteresis_threshold(D2,lo,hi)&up(lite&zone&ndi.binary_dilation(d0,iterations=2))
+    blob=ndi.binary_opening(d2,structure=morphology.disk(int(K.get('blob',4)*Z)))  # mørke klatter (blomstermidter): kanten tegnes, ikke en prikk
+    blob=morphology.remove_small_objects(blob,max_size=30*Z*Z); d2=(d2&~ndi.binary_dilation(blob,iterations=2))|(ndi.binary_dilation(blob,iterations=2)&~blob)
+    m|=d2; fineP=fine|(lite&zone&ndi.binary_dilation(d0,iterations=12)); print('direct',round(float(d2.mean()),4))
+else: fineP=fine
 # garn: der strekene krysser hverandre tett, beholdes bare de som følger en felles retning
 def knots(m):
     k=morphology.skeletonize(m); n=ndi.convolve(k.astype('u1'),np.ones((3,3),'u1')); j=k&(n>=4); return ndi.gaussian_filter(j.astype('f4'),16*Z)[::Z,::Z]*1e4
@@ -104,6 +117,16 @@ if net.any():
     m&=~up(net); m|=lines(mix,6,.016,.036,net&~gul,rel=.4,flow=8,strict=.9)
     if (net&gul).any(): m|=lines(black,K.get('gl',2.6),K.get('glo',.022),K.get('ghi',.05),net&gul,rel=.5)
 print('garn',round(net.sum()/inner.sum(),3))
+# deep: i fargen tas også de mørke, trykte og malte strekene direkte (nerver og skygge i blader). I gule kurver er trykket prikker:
+# hver prikk tegnes som en liten ring.
+gulz=np.zeros((H,W),bool)
+if 'deep' in K:
+    lo,hi=K['deep']; B2=np.asarray(Image.fromarray(black).resize((W*Z,H*Z),Image.BICUBIC))
+    gulz=ndi.binary_opening(ndi.uniform_filter(((s[...,2]<.62)&(s[...,0]>.72)).astype('f4'),15)>.5,iterations=3)&col
+    dp=morphology.remove_small_objects(filters.apply_hysteresis_threshold(B2,lo,hi)&up(inner&~gulz&~DR),max_size=40*Z)
+    dlo,dhi=K.get('dots',(.08,.15)); dt2=morphology.remove_small_objects(filters.apply_hysteresis_threshold(B2,dlo,dhi)&up(gulz),max_size=6*Z)
+    bl=ndi.binary_opening(dt2,structure=morphology.disk(3)); dt2=(dt2&~ndi.binary_dilation(bl,iterations=2))|(ndi.binary_dilation(bl,iterations=2)&~bl)
+    fineP=fineP|gulz; m|=dp|dt2; print('deep',round(float(dp.mean()),4),'dots',round(float(dt2.mean()),4))
 extra=[]; ctr=np.zeros((H,W),bool); anth=None
 if 'knob' in K:
     cx,cy,rx,ry=K['knob']; yy0,xx0=np.mgrid[:H,:W]; ctr=((xx0-cx)/rx)**2+((yy0-cy)/ry)**2<1
@@ -125,8 +148,8 @@ fb=box('faint')  # svært svake linjer på rent papir: lavere terskel bare her
 if fb.any(): fl|=lines(np.maximum(black,.8*tone),6,.0015,.005,free&fb,rel=.45)
 fs=morphology.skeletonize(fl); lb2,_=ndi.label(fs,np.ones((3,3))); sz=np.bincount(lb2.ravel()); keep=sz>=K.get('flen',40)*Z; keep[0]=False
 free=keep[lb2]; m|=ndi.binary_dilation(free,iterations=1); free=ndi.binary_dilation(free[::Z,::Z]|free[1::Z,1::Z]|free[1::Z,::Z]|free[::Z,1::Z],iterations=5)
-sk0=morphology.skeletonize(m); sk=np.where(up(box('hair')|fine),prune(sk0,3*Z),np.where(up(inner&(ndi.gaussian_filter(r.max(2),3)<K.get('calm',.8))),prune(sk0,K.get('spur',9)*Z),prune(sk0,5*Z)))
-lb4,_=ndi.label(sk,np.ones((3,3))); z4=np.bincount(lb4.ravel()); k4=z4>=K.get('least',14)*Z; k4[0]=False; sk&=k4[lb4]|up(fine)
+sk0=morphology.skeletonize(m); sk=np.where(up(box('hair')|fineP),prune(sk0,3*Z),np.where(up(inner&(ndi.gaussian_filter(r.max(2),3)<K.get('calm',.8))),prune(sk0,K.get('spur',9)*Z),prune(sk0,5*Z)))
+lb4,_=ndi.label(sk,np.ones((3,3))); z4=np.bincount(lb4.ravel()); k4=z4>=K.get('least',14)*Z; k4[0]=False; sk&=k4[lb4]|up(fineP)
 def rungs(raw,mx):  # små tverrstykker mellom to streker som begge går rett videre
     at={}
     for i,p in enumerate(raw):
@@ -166,10 +189,10 @@ for p in join_straight(raw):
     a=smooth(np.array([(x,y) for y,x in p],float))/Z
     if len(a)<2 or (L(a)<16 and np.hypot(*(a[0]-a[-1]))<4): continue
     q=a[len(a)//2]
-    if not at(fine,q) and not at(ctr,q): a=unhook(a)
-    if L(a)>=(10 if at(vd,q) else 9 if at(inner,q) else 5 if at(fine,q) else 8): out.append(a)
+    if not at(fineP,q) and not at(ctr,q): a=unhook(a)
+    if L(a)>=(10 if at(vd,q) else 9 if at(inner,q) else 5 if at(fineP,q) else 8): out.append(a)
 
 import pickle; os.makedirs(WORK,exist_ok=True)
 outer=(np.asarray(Image.fromarray(((lines(black,4,.006,.015,(near|f)&~inner)|(m&up(f)))*255).astype('u1')).resize((W,H),Image.BOX))>60)
-pickle.dump(dict(out=out,anth=anth,col=col,f=f,R=R,fine=fine,ctr=ctr,black=black,tone=tone,mix=mix,r=r,vd=vd,inner=inner,outer=outer,free=free,K=K,W=W,H=H),open(WORK+'/s1.pkl','wb'))
+pickle.dump(dict(out=out,anth=anth,col=col,f=f,R=R,fine=fineP,ctr=ctr,black=black,tone=tone,mix=mix,r=r,vd=vd,inner=inner,outer=outer,free=free,K=K,W=W,H=H),open(WORK+'/s1.pkl','wb'))
 im.save(WORK+'/crop.png'); print(name,len(out))

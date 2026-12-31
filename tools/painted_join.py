@@ -95,7 +95,7 @@ rings=[]
 for c in measure.find_contours(np.pad(ndi.gaussian_filter(body.astype(float),.8),1),.5):
     lo,hi=c[:,::-1].min(0)-1,c[:,::-1].max(0)-1
     if any(x0<=lo[0] and hi[0]<=x1 and y0<=lo[1] and hi[1]<=y1 for x0,y0,x1,y1 in K.get('rot',[])) and max(hi-lo)<150: continue  # papir mellom trådene i en tett rot
-    if len(c)>45: rings+=real(snap(c[:,::-1]-1.0))
+    if len(c)>K.get('ring',45): rings+=real(snap(c[:,::-1]-1.0))  # ring: minste omkrets som får omriss (små gule midter i hvite blomster)
 if anth is not None:
     kn=[]
     for i in range(1,anth.max()+1):
@@ -109,7 +109,7 @@ if GE: out=[a for a in out if at(ctr,a[len(a)//2]) or not at(petal,a[len(a)//2])
 # 3. strekene inni: det som ligger oppå omrisset, tas bort, resten jevnes
 ins=list(GV); rt=cKDTree(np.vstack(rings)); rp=np.vstack(rings)
 for a in out:
-    a=even(smooth(a,9))
+    dt=at(fine,a[len(a)//2]); a=even(smooth(a,3 if dt else 9))  # små, buktede streker jevnes lite, ellers rettes de ut
     if len(a)<4: continue
     p=a[len(a)//2]
     if at(drop,p): continue
@@ -124,7 +124,7 @@ for a in out:
             h=q[0]-q[min(6,len(q)-1)]; h=h/(np.hypot(*h)+1e-9); return np.vstack([rp[rt.query(q[0]+h*5)[1]],q[1:]])
         if ix[0]>0 and len(q)>3: q=onto(q)
         if ix[-1]<len(a)-1 and len(q)>3: q=onto(q[::-1])[::-1]
-        ins.append(smooth(q,13 if len(q)>40 else 7))
+        ins.append(smooth(q,3 if dt else 13 if len(q)>40 else 7))
 zone=body|free|R|fine|(petal if GE else f); S=rings+kn+ins; fixed=len(rings)+len(kn)
 # 4. løse ender føres videre langs blekket til streken de peker mot
 cost=1/(np.clip(Q,0,.25)+.012)
