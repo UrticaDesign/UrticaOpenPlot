@@ -789,6 +789,27 @@ Vil du have, at skyggen ser graveret eller håndtegnet ud, vælger du stregtypen
 
 [[Skjelving i strekene (%)]] gør skyggen mere ujævn, uanset stregtype. Tæt skygge tager lang tid at plotte. Øg [[Tetteste avstand i skyggen (mm)]], når det haster.
 
+### Lav et sømløst mønster {#somlost}
+
+Et sømløst mønster kan gentages i alle retninger, uden at samlingen ses, som på stof, tapet og gavepapir. Det laves af en flise: et felt, der passer til sig selv på alle kanter.
+
+1. Lav en tegning, du kan lide.
+2. Åbn [[Sømløst mønster]], og vælg [[Ja, på måten som passer verktøyet]] i [[Gjør mønsteret sømløst]].
+3. Se på arket, hvordan mønstret ser ud, når det gentages.
+4. Tryk [[⬇ Last ned flisen som SVG]] eller [[⬇ Last ned flisen som PNG]] for at få én flise alene. Flisen kan gentages i for eksempel Affinity, Inkscape eller hos et stoftrykkeri.
+
+Programmet vælger mellem tre måder og skriver under indstillingerne, hvilken der er brugt:
+
+- **Lige over kanten:** mønstret fortsætter på den modsatte side, så samlingen ikke findes. Det gælder for eksempel [[gen:voronoi]], [[gen:truchet]], [[gen:flowField]] og [[gen:cracks]].
+- **Motiv:** en enkelt figur, som en skal, et blad eller en roset, gentages. Vælg antal i [[Motiver i bredden]], og hvordan de står i [[Motivene står]] og [[Annethvert motiv er]]. [[Luft mellom motivene (mm)]] flytter dem tættere sammen eller længere fra hinanden.
+- **Spejling:** tegningen spejles i kanterne, så linjerne mødes. Det virker for alle mønstre, men spejlingen kan ses.
+
+Vælg [[Ja, gjenta tegningen som motiv]] eller [[Ja, speil tegningen i kantene]] for selv at bestemme. [[Fyll hele tegneområdet]] lader mønstret gå helt ud til margenen.
+
+Tegningerne i [[gen:statues]] har rigtig mange streger. Når de bliver små, tages nogle af stregerne væk, så motivet ikke bliver en sort plet. Juster det med [[Luft mellom strekene (mm, alle strekene ← → færre)]].
+
+Kort, kalender, plakat og nogle få andre værktøjer hører til hele arket og kan ikke gøres sømløse.
+
 ### Fjern og ændr det, du ser {#endrealt}
 
 Tryk på noget i tegningen for at vælge det. Rækken under tegningen viser, hvad der er valgt:
@@ -811,7 +832,7 @@ Enkelte felter kan ikke vælges, når tegningen gentages på arket som kopier el
 - **Lidt efter lidt:** kopierne i [[Flere kopier på arket]] kan blive gradvist mindre og drejes lidt mere for hver gang. Vælg [[Størrelse på den siste kopien (%)]] og [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] findes også [[Spiral inn mot midten]] og [[Inni hverandre]], hvor hver kopi ligger i en åbning i den forrige.
 - **Prøveark med indstillinger:** vælg [[En innstilling som endres gradvis]] i [[Serie: hver kopi viser]]. Arket viser så det samme design med forskellige værdier, og værdien står under hver tegning. Vælg også [[Enda en innstilling som endres]] for at se alle blandingerne af to.
 - **Harmoniser tegningen:** [[Harmonisering]] i [[Harmoniske proporsjoner]] giver blødere kurver, jævnere tyngde og tydelige hovedlinjer. Slå [[Vis den rå tegningen bak (bare på skjermen)]] til for at sammenligne. Med [[Rå tegning, uendret]] er alt som før.
-- **Fliser:** [[Lag en flis]] i [[Flere kopier på arket]] gør mønstret til en flise, der kan gentages, uden at samlingen ses. Vælg antal i [[Fliser i bredden]]: én for at bruge flisen i et andet program, flere for at se dem sammen.
+- **Fliser:** se [Lav et sømløst mønster](#somlost).
 - **Tykke og tynde streger:** [[Tykkelsen langs streken]] i [[Streker: forstyrrelser, hjørner og noder]] kan give tykke hovedlinjer og tynde småstreger, eller en streg, der varierer, som om den er tegnet i hånden. Sæt [[Strektykkelse (mm, 0 = pennens egen)]] først.
 - **Udstilling:** [[Utstilling og vegg]] under [[Papir & layout]] giver passepartout, optisk midte og flere paneler på samme ark.
 

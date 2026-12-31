@@ -22,6 +22,7 @@ export const meta = {
   seedless: true,
   series: () => ['code', Object.keys(CODES)],
   fileVariant: false, // navnet er brukerens eget
+  tileMotif: (p) => !!p.showWord, // ordet kan ikke speiles
   tiles: (p) => !p.mirror && !p.showWord && p.code !== 'five' && letters(p.word).length <= 12 && letters(p.wordDown).length <= 12,
   starts: [
     { name: 'Kryss og ruter', params: {} },

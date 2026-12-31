@@ -2,6 +2,7 @@
 // Voronoi og Delaunay (Kategori 4 #1): frøpunkter, Delaunay-triangulering og Voronoi-celler
 // (klippet mot margen), Lloyd-avslapning, innrykk, nøstede ringer, avrunding og skravering i cellene.
 
+import { aroundTile } from '../core/tiles.js';
 import { delaunay } from '../core/delaunay.js';
 import { clipHalfPlane, centroid, inset, hatchConvex, closed, area } from '../core/convex.js';
 import { chaikin } from '../core/polyline.js';
@@ -11,6 +12,8 @@ import { ownFiller } from '../core/ownFill.js';
 export const meta = {
   id: 'voronoi',
   name: 'Voronoi og Delaunay',
+  // Kan lages som en flis uten synlig skjøt (core/tiles.js)
+  tiles: (p) => p.distribution !== 'radial',
   category: 'Organisk og fraktal',
   params: [
     { key: 'pointCount', label: 'Antall punkter', type: 'range', min: 10, max: 800, step: 1, default: 120 },
@@ -70,6 +73,13 @@ function seeds(b, p, rng, noise) {
   return pts.filter(([x, y]) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h);
 }
 
+/** Sømløs flis: cellene regnes ut med de samme punktene i alle nabofliser, og kan stikke ut over kanten. */
+function tileCells(pts, b) {
+  const wide = { x: b.x - b.w, y: b.y - b.h, w: 3 * b.w, h: 3 * b.h };
+  const res = cells(aroundTile(pts, b), wide);
+  return { ...res, cells: res.cells.slice(0, pts.length) };
+}
+
 function cells(pts, b) {
   const tris = delaunay(pts);
   const nb = pts.map(() => new Set());
@@ -98,10 +108,18 @@ export function generate(ctx) {
   const { boundsMm: b, params: p, rng, noise } = ctx;
   const own = ownFiller(ctx);
   let pts = seeds(b, p, rng, noise);
-  let res = cells(pts, b);
+  const all = ctx.tile ? tileCells : cells;
+  const home = ([x, y]) => (ctx.tile ? [b.x + ((((x - b.x) % b.w) + b.w) % b.w), b.y + ((((y - b.y) % b.h) + b.h) % b.h)] : [x, y]);
+  /** Samme nøkkel for en strek og for den samme streken i en naboflis. */
+  const lineKey = (A, B) => {
+    const [mx, my] = home([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]);
+    const near = (v, a, size) => { const k = Math.round((v - a) * 50); return k >= Math.round(size * 50) ? 0 : k; };
+    return `${near(mx, b.x, b.w)},${near(my, b.y, b.h)},${Math.round(Math.abs(A[0] - B[0]) * 50)},${Math.round(Math.abs(A[1] - B[1]) * 50)}`;
+  };
+  let res = all(pts, b);
   for (let s = 0; s < p.relaxationSteps; s++) {
-    pts = res.cells.map((c, i) => (c.length >= 3 ? centroid(c) : pts[i]));
-    res = cells(pts, b);
+    pts = res.cells.map((c, i) => (c.length >= 3 ? home(centroid(c)) : pts[i]));
+    res = all(pts, b);
   }
   const edges = [];
   const hatch = [];
@@ -125,7 +143,7 @@ export function generate(ctx) {
           const B = base[(e + 1) % base.length];
           const ka = `${A[0].toFixed(3)},${A[1].toFixed(3)}`;
           const kb = `${B[0].toFixed(3)},${B[1].toFixed(3)}`;
-          const key = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+          const key = ctx.tile ? lineKey(A, B) : ka < kb ? ka + '|' + kb : kb + '|' + ka;
           if (!shared.has(key)) shared.set(key, [A, B]);
         }
       } else target.push(round(base));
@@ -153,12 +171,14 @@ export function generate(ctx) {
   edges.push(...shared.values());
   if (p.mode === 'delaunay' || p.mode === 'both') {
     const seen = new Set();
+    const at = ctx.tile ? aroundTile(pts, b) : pts;
     for (const [i, j, k] of res.tris)
       for (const [a, c] of [[i, j], [j, k], [k, i]]) {
-        const key = a < c ? `${a},${c}` : `${c},${a}`;
+        if (ctx.tile && a >= pts.length && c >= pts.length) continue;
+        const key = ctx.tile ? lineKey(at[a], at[c]) : a < c ? `${a},${c}` : `${c},${a}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        (p.layerMode === 'edges-and-hatch' && p.mode === 'both' ? hatch : edges).push([pts[a], pts[c]]);
+        (p.layerMode === 'edges-and-hatch' && p.mode === 'both' ? hatch : edges).push([at[a], at[c]]);
       }
   }
   if (p.drawSeedPoints) for (const [x, y] of pts) edges.push(Array.from({ length: 9 }, (_, k) => [x + 0.4 * Math.cos((k / 8) * 2 * Math.PI), y + 0.4 * Math.sin((k / 8) * 2 * Math.PI)]));

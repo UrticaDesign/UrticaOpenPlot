@@ -789,6 +789,27 @@ To make the shading look engraved or hand-drawn, choose the kind of line under [
 
 [[Skjelving i strekene (%)]] makes the shading more uneven, whichever kind of line you use. Dense shading takes a long time to plot. Increase [[Tetteste avstand i skyggen (mm)]] when you are in a hurry.
 
+### Make a seamless pattern {#somlost}
+
+A seamless pattern can be repeated in every direction without the joint showing, as on fabric, wallpaper and gift wrap. It is made from a tile: a square or rectangle that fits itself on every side.
+
+1. Make a drawing you like.
+2. Open [[Sømløst mønster]] and choose [[Ja, på måten som passer verktøyet]] in [[Gjør mønsteret sømløst]].
+3. See on the sheet what the pattern looks like when it repeats.
+4. Press [[⬇ Last ned flisen som SVG]] or [[⬇ Last ned flisen som PNG]] to get one tile on its own. The tile can be repeated in Affinity or Inkscape, for example, or by a fabric printer.
+
+The program chooses between three ways, and writes below the settings which one is used:
+
+- **Straight across the edge:** the pattern continues on the opposite side, so there is no joint. This applies to [[gen:voronoi]], [[gen:truchet]], [[gen:flowField]] and [[gen:cracks]], for example.
+- **Motif:** a single figure, such as a shell, a leaf or a rosette, is repeated. Choose the number in [[Motiver i bredden]], and how they stand in [[Motivene står]] and [[Annethvert motiv er]]. [[Luft mellom motivene (mm)]] moves them closer together or further apart.
+- **Mirroring:** the drawing is mirrored at the edges, so the lines meet. This works for every pattern, but the mirroring can be noticeable.
+
+Choose [[Ja, gjenta tegningen som motiv]] or [[Ja, speil tegningen i kantene]] to decide for yourself. [[Fyll hele tegneområdet]] lets the pattern go all the way to the margin.
+
+The drawings in [[gen:statues]] have a great many lines. When they become small, some of the lines are removed, so the motif does not turn into a black blob. Adjust this with [[Luft mellom strekene (mm, alle strekene ← → færre)]].
+
+Maps, the calendar, the poster and a few other tools belong to the whole sheet and cannot be made seamless.
+
 ### Remove and change what you see {#endrealt}
 
 Tap something in the drawing to select it. The row below the drawing shows what is selected:
@@ -811,7 +832,7 @@ Single areas cannot be selected when the drawing is repeated on the sheet as cop
 - **Little by little:** the copies in [[Flere kopier på arket]] can become gradually smaller and turn a little more each time. Choose [[Størrelse på den siste kopien (%)]] and [[Den siste kopien er dreid (°)]]. Under [[Oppstilling]] you also find [[Spiral inn mot midten]] and [[Inni hverandre]], where each copy sits in an opening in the one before.
 - **A sample sheet of settings:** choose [[En innstilling som endres gradvis]] in [[Serie: hver kopi viser]]. The sheet then shows the same design with different values, and the value is written under each drawing. Choose [[Enda en innstilling som endres]] as well to see every combination of two.
 - **Harmonise the drawing:** [[Harmonisering]] in [[Harmoniske proporsjoner]] gives softer curves, more even weight and clear main lines. Turn on [[Vis den rå tegningen bak (bare på skjermen)]] to compare. With [[Rå tegning, uendret]] everything is as before.
-- **Tiles:** [[Lag en flis]] in [[Flere kopier på arket]] turns the pattern into a tile that can be repeated without the seam showing. Choose the number in [[Fliser i bredden]]: one to use the tile in another program, more to see them together.
+- **Tiles:** see [Make a seamless pattern](#somlost).
 - **Thick and thin strokes:** [[Tykkelsen langs streken]] in [[Streker: forstyrrelser, hjørner og noder]] can give thick main lines and thin small strokes, or a line that varies as if drawn by hand. Set [[Strektykkelse (mm, 0 = pennens egen)]] first.
 - **Exhibition:** [[Utstilling og vegg]] under [[Papir & layout]] gives a mount, optical centre and several panels on the same sheet.
 
