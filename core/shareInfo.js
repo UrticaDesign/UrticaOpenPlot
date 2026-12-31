@@ -9,7 +9,7 @@ import { isRelevant } from './relevance.js';
 
 /** Felt i mønstrene som kan si noe om et sted eller et tidspunkt. Alle andre tekstfelt regnes som egen tekst. */
 const PLACE_FIELDS = { starMap: ['place', 'lat', 'lon'], tideMachine: ['harbour'], circleMap: ['title', 'subtitleText'] };
-const DATE_FIELDS = { starMap: ['year', 'month', 'day', 'hour', 'minute'], tideMachine: ['startDate'], seismograph: ['day', 'startTime'] };
+const DATE_FIELDS = { starMap: ['year', 'month', 'day', 'hour', 'minute'], planetLoops: ['startYear', 'startMonth', 'startDay', 'endYear', 'endMonth', 'endDay'], tideMachine: ['startDate'], seismograph: ['day', 'startTime'] };
 /** Kartet: området, midtpunktet og alle tekstfeltene, også dem som er skjult i panelet. */
 const mapPlace = (d) => ['mapPreset', 'mapLat', 'mapLon'].includes(d.key) || d.type === 'text';
 /** Tekstfelt med tekniske verdier: punkter, regler, toner, fart og fargekoder. De sier ikke noe om hvem som har laget tegningen. */

@@ -5,6 +5,7 @@
 // Variabelt fyll: tofarge-fyll som følger mønsteret (Smith-fliser kan alltid fargelegges med to farger),
 // tilfeldig fyll av felt, og fyllets tetthet/vinkel kan variere over arket.
 
+import { fitCells, stretchY } from '../core/tiles.js';
 import { clipPolyline } from '../core/clipper.js';
 import { patternFill, FILL_PATTERNS, FILL_LABELS, MIXED_FILLS } from '../core/fillEngine.js';
 import { ownFiller } from '../core/ownFill.js';
@@ -25,6 +26,8 @@ const ARC_STYLES = ['quarter-arcs', 'concentric-arcs', 'multi-scale', 'arcs-cros
 export const meta = {
   id: 'truchet',
   name: 'Truchet-fliser',
+  // Kan lages som en flis uten synlig skjøt (core/tiles.js)
+  tiles: (p) => !p.fillMode || p.fillMode === 'none' || !['left-right', 'top-bottom'].includes(p.fillVariation),
   category: 'Geometri og matte',
   params: [
     { key: 'tileSizeMm', label: 'Flisstørrelse (mm)', type: 'range', min: 3, max: 40, step: 0.5, default: 10 },
@@ -60,6 +63,12 @@ export const meta = {
 const H = Math.PI / 2;
 
 export function generate(ctx) {
+  if (ctx.tile && !ctx.fitted) {
+    // Sømløs flis: et helt antall ruter i hver retning (like tall, så fargene i fyllet også går opp)
+    const hex = ctx.params.style === 'hex-arcs';
+    const fit = fitCells(ctx.boundsMm, ctx.params.tileSizeMm, { even: true, rowRatio: hex ? Math.sqrt(3) / 2 : 1 });
+    return stretchY(generate({ ...ctx, fitted: fit, params: { ...ctx.params, tileSizeMm: fit.s } }), ctx.boundsMm, fit.ky);
+  }
   const { boundsMm: b, params: p, rng, noise } = ctx;
   const own = ownFiller(ctx);
   const s = p.tileSizeMm;
@@ -214,18 +223,20 @@ export function generate(ctx) {
   if (p.style === 'hex-arcs') {
     const a = s / Math.sqrt(3); // flat-til-flat = s
     const dy = 1.5 * a;
-    const rows = Math.ceil(b.h / dy) + 2;
-    const cols = Math.ceil(b.w / s) + 2;
-    for (let j = -1; j < rows; j++) for (let i = -1; i < cols; i++) {
-      const cx = b.x + i * s + (j % 2 ? s / 2 : 0);
-      const cy = b.y + j * dy;
+    const rows = ctx.fitted?.rows ?? Math.ceil(b.h / dy) + 2;
+    const cols = ctx.fitted?.cols ?? Math.ceil(b.w / s) + 2;
+    const from = ctx.fitted ? 0 : -1;
+    for (let j = from; j < rows; j++) for (let i = from; i < cols; i++) {
+      // I en sømløs flis går kanten ikke rett gjennom hjørnene
+      const cx = b.x + (ctx.fitted ? s * 0.23 : 0) + i * s + (j % 2 ? s / 2 : 0);
+      const cy = b.y + (ctx.fitted ? dy * 0.37 : 0) + j * dy;
       hexTile(cx, cy, a, j, i);
     }
   } else {
-    const cols = Math.max(1, Math.floor(b.w / s));
-    const rows = Math.max(1, Math.floor(b.h / s));
-    const ox = b.x + (b.w - cols * s) / 2;
-    const oy = b.y + (b.h - rows * s) / 2;
+    const cols = ctx.fitted?.cols ?? Math.max(1, Math.floor(b.w / s));
+    const rows = ctx.fitted?.rows ?? Math.max(1, Math.floor(b.h / s));
+    const ox = ctx.fitted ? b.x : b.x + (b.w - cols * s) / 2;
+    const oy = ctx.fitted ? b.y : b.y + (b.h - rows * s) / 2;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) square(ox + i * s, oy + j * s, s, i, j, 0);
   }
 
@@ -260,7 +271,7 @@ export function generate(ctx) {
     }
   }
 
-  const clip = (arr) => arr.flatMap((pl) => clipPolyline(pl, b));
+  const clip = (arr) => (ctx.fitted ? arr : arr.flatMap((pl) => clipPolyline(pl, b)));
   const drawMain = p.fillMode === 'none' || p.fillOutline !== false;
   const lines = drawMain ? main : [];
   if (!p.separateLayers) return [{ layerIndex: 0, name: 'Truchet', polylines: clip([...lines, ...hatch, ...fill, ...grid]) }, ...own.guides];

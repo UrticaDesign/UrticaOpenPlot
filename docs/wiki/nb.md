@@ -8,7 +8,7 @@
 
 UrticaOpenPlot er et gratis program i nettleseren som lager tegninger til penplottere. Du velger et mønster, et bilde eller et kart, justerer det til du liker resultatet, og laster ned en SVG-fil i riktig størrelse. Programmet har {{count}} algoritmer.
 
-[Veiledningen som PDF](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/veiledning-nb.pdf) · [Slik installerer du](#installer)
+[Veiledningen som PDF](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Brukerveiledning.pdf) · [Slik installerer du](#installer)
 
 ## Hva programmet gjør
 

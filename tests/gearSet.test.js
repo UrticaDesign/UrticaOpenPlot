@@ -128,6 +128,11 @@ test('SVG og PDF har platens størrelse i mm, og ringen er like stor i filen som
   const pdf = new TextDecoder().decode(sheetsPDF(sheets, 210, 297));
   assert.equal(pdf.match(/\/Type \/Page /g).length, sheets.length);
   assert.match(pdf, /MediaBox \[0 0 595\.276 841\.89\]/);
+  // Tittelen står i dokumentet, men tegnes ikke
+  assert.match(sheetSVG(sheets[0], 210, 297, undefined, 'Ring & hjul'), /<title>Ring &amp; hjul<\/title>/);
+  const titled = new TextDecoder().decode(sheetsPDF(sheets, 210, 297, 'Løv'));
+  assert.match(titled, /DisplayDocTitle true/);
+  assert.match(titled, /\/Title <FEFF004C00F80076>/);
   // Tabellen bakerst peker på hvert objekt
   [...pdf.matchAll(/^(\d{10}) 00000 n /gm)].forEach((m, i) => assert.ok(pdf.slice(Number(m[1])).startsWith(`${i + 1} 0 obj`)));
 });

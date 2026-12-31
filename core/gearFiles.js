@@ -8,6 +8,10 @@ const APP_NAME = 'UrticaOpenPlot';
 const MM = 72 / 25.4; // punkter per mm
 const num = (v) => String(Math.round(v * 1000) / 1000 || 0);
 
+const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Tekst til PDF-en i UTF-16, så alle bokstaver blir riktige. */
+const hex = (s) => `<FEFF${[...Array(s.length).keys()].map((i) => s.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0')).join('')}>`;
+
 /** Lagene i kutterekkefølge: det som ligger inni noe annet, kuttes først, så delene ikke flytter seg. */
 const LAYERS = [
   ['Gravering', '#0000ff'],
@@ -29,16 +33,17 @@ function sheetShapes(sheet) {
   return out;
 }
 
-export function sheetSVG(sheet, w, h, tr = (s) => s) {
+/** title: dokumentets tittel (vises i fanen). Den tegnes ikke, for alt som tegnes, blir kuttet. */
+export function sheetSVG(sheet, w, h, tr = (s) => s, title = APP_NAME) {
   const s = sheetShapes(sheet);
   const path = (pl, close) => `<path d="M${pl.map(([x, y]) => `${num(x)} ${num(y)}`).join('L')}${close ? 'Z' : ''}"/>`;
   const bodies = [s.marks.map((pl) => path(pl, false)), s.circles.map((c) => `<circle cx="${num(c.x)}" cy="${num(c.y)}" r="${num(c.r)}"/>`), s.outlines.map((pl) => path(pl, true))];
   const groups = LAYERS.map(([name, color], i) => (bodies[i].length ? `<g inkscape:groupmode="layer" inkscape:label="${i + 1} ${tr(name)}" id="layer${i + 1}" fill="none" stroke="${color}" stroke-width="0.1">\n${bodies[i].join('\n')}\n</g>` : ''));
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- ${APP_NAME} -->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${num(w)}mm" height="${num(h)}mm" viewBox="0 0 ${num(w)} ${num(h)}">\n${groups.filter(Boolean).join('\n')}\n</svg>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- ${APP_NAME} -->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${num(w)}mm" height="${num(h)}mm" viewBox="0 0 ${num(w)} ${num(h)}">\n<title>${xml(title)}</title>\n${groups.filter(Boolean).join('\n')}\n</svg>\n`;
 }
 
 /** Én side per plate, med ekte linjer i full størrelse. */
-export function sheetsPDF(sheets, w, h) {
+export function sheetsPDF(sheets, w, h, title = APP_NAME) {
   const K = 0.5522847498; // sirkel av fire bezierkurver
   const pt = (x, y) => `${num(x * MM)} ${num((h - y) * MM)}`;
   const pages = sheets.map((sheet) => {
@@ -50,11 +55,12 @@ export function sheetsPDF(sheets, w, h) {
     };
     return [`${num(0.1 * MM)} w 1 J 1 j`, '0 0 1 RG', ...s.marks.map((pl) => line(pl, 'S')), '1 0 0 RG', ...s.circles.map(circle), ...s.outlines.map((pl) => line(pl, 's'))].join('\n');
   });
-  const objects = ['<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>', `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + 2 * i} 0 R`).join(' ')}] >>`];
+  const objects = ['<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None /DisplayDocTitle true >> >>', `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${3 + 2 * i} 0 R`).join(' ')}] >>`];
   pages.forEach((body, i) => {
     objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(w * MM)} ${num(h * MM)}] /Resources << >> /Contents ${4 + 2 * i} 0 R >>`);
     objects.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
   });
+  objects.push(`<< /Title ${hex(title)} /Creator (${APP_NAME}) >>`);
   let pdf = '%PDF-1.4\n';
   const at = objects.map((o, i) => {
     const pos = pdf.length;
@@ -62,7 +68,7 @@ export function sheetsPDF(sheets, w, h) {
     return pos;
   });
   const xref = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info ${objects.length} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new TextEncoder().encode(pdf);
 }
 
