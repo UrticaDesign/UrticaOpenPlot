@@ -258,6 +258,14 @@ label.link { color: var(--muted); text-decoration: underline; cursor: pointer; p
 @media (prefers-reduced-motion: reduce) { .drop.point-out { animation: none; border-color: var(--accent); } }
 #gen-params > .group { border-bottom: 0; padding: 0 0 8px; }
 #model-section > h2 { display: none; }
+.export-menu button[hidden] { display: none; }
+.gear-files { display: flex; flex-wrap: wrap; gap: 6px; }
+.gear-files button { flex: 1 1 140px; }
+.gear-list { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.gear-list th, .gear-list td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.gear-list th { font-weight: 600; color: var(--muted); }
+.gear-list th:first-child, .gear-list td:first-child { text-align: left; white-space: nowrap; }
+.gear-list tr[aria-current] td { font-weight: 700; }
 .drop.over { border-color: var(--accent); background: rgba(255, 179, 71, 0.06); }
 .drop img { max-width: 100%; max-height: 120px; border-radius: 4px; }
 .drop img:not([src]) { display: none; }

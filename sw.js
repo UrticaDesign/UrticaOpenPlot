@@ -1,11 +1,11 @@
 // Laget av tools/build-sw.mjs. Ikke rediger for hånd.
 // Tjenestearbeider for UrticaOpenPlot som installert nett-app: lagrer programfilene i nettleseren,
 // så appen starter og virker uten nett. Ingenting sendes noe sted; filene hentes bare fra der appen ligger.
-const VERSION = 'f2452a12cc84';
+const VERSION = '6ef9cece61a9';
 const CACHE = 'urtica-openplot-' + VERSION;
 const RUNTIME = 'urtica-openplot-data';
 // Veiledningen (PDF) ligger i et eget lager og hentes bare på nytt når den er endret
-const GUIDE = 'urtica-openplot-guide-4fa09d9b9d71';
+const GUIDE = 'urtica-openplot-guide-a1ef0914ccac';
 const GUIDES = ["assets/guide/UrticaOpenPlot-Brukerveiledning.pdf",
   "assets/guide/UrticaOpenPlot-Brugervejledning.pdf",
   "assets/guide/UrticaOpenPlot-User-guide.pdf",
@@ -87,6 +87,8 @@ const FILES = ["./",
   "core/formField.js",
   "core/formHatching.js",
   "core/frame.js",
+  "core/gearFiles.js",
+  "core/gearSet.js",
   "core/geoProjection.js",
   "core/gills.js",
   "core/gisExport.js",
@@ -394,6 +396,7 @@ const FILES = ["./",
   "generators/flowHatching.js",
   "generators/fourD.js",
   "generators/fractals.js",
+  "generators/gearSet.js",
   "generators/geometricChuck.js",
   "generators/gills.js",
   "generators/gpxTrack.js",
@@ -584,6 +587,7 @@ const FILES = ["./",
   "docs/guide/thumbs/flowHatching.jpg",
   "docs/guide/thumbs/fourD.jpg",
   "docs/guide/thumbs/fractals.jpg",
+  "docs/guide/thumbs/gearSet.jpg",
   "docs/guide/thumbs/geometricChuck.jpg",
   "docs/guide/thumbs/gills.jpg",
   "docs/guide/thumbs/graining.jpg",
@@ -741,6 +745,7 @@ const FILES = ["./",
   "assets/variants/flowField.webp",
   "assets/variants/fourD.webp",
   "assets/variants/fractals.webp",
+  "assets/variants/gearSet.webp",
   "assets/variants/geometricChuck.webp",
   "assets/variants/gills.webp",
   "assets/variants/graining.webp",
@@ -940,7 +945,7 @@ self.addEventListener('install', (e) => {
         GUIDES.map(async (f) => {
           try {
             if (await g.match(f)) return;
-            const res = await fetch(new Request(f + '?v=4fa09d9b9d71', { cache: 'reload' }));
+            const res = await fetch(new Request(f + '?v=a1ef0914ccac', { cache: 'reload' }));
             if (res.ok) await g.put(f, res);
           } catch {
             /* hentes neste gang */

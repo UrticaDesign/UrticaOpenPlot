@@ -17,7 +17,7 @@ import { isRelevant } from './relevance.js';
 
 export const VARIANTS = {
   // Kurver, maskiner og 3D
-  mathCurves: 'curve', spirograph: 'mode', lissajous: null, epicycles: 'mode', modularCircle: 'mode', spaceFilling: 'curveType', fractals: 'kind', torusKnot: 'knot',
+  mathCurves: 'curve', spirograph: 'mode', gearSet: 'starts', lissajous: null, epicycles: 'mode', modularCircle: 'mode', spaceFilling: 'curveType', fractals: 'kind', torusKnot: 'knot',
   harmonograph: 'pendulumType', pintograph: null, cycloidMachine: null, chaosPendulum: 'pendulumMode',
   hootNanny: 'starts', meccanograph: 'starts', cycloidotrope: 'starts', ellipsograph: 'starts', eidophone: 'starts', heleShaw: 'starts',
   guilloche: 'baseShape', roseEngine: 'cam', geometricChuck: 'machine', pantograph: 'motif', curveTracer: 'starts', harmonicSynth: 'wave', tideMachine: 'tide',

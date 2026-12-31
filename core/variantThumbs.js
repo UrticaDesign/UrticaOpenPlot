@@ -40,6 +40,7 @@ export const VARIANT_THUMBS = {
   flowField: {"cols":5,"items":["fieldType:perlin","fieldType:curl","fieldType:radial-vortex","fieldType:dipole","fieldType:sine-waves"]},
   fourD: {"cols":6,"items":["shape:cell8","shape:cell5","shape:cell16","shape:cell24","shape:cell120","shape:cell600","shape:duoprism","shape:clifford","shape:hopf"]},
   fractals: {"cols":4,"items":["kind:julia","kind:mandelbrot","kind:pythagoras","kind:apollonian"]},
+  gearSet: {"cols":5,"items":["start:Vanlig sett","start:Lite sett","start:Stort sett","start:Hjulet utenpå ringen","start:Kraftige tenner til 3D-print"]},
   geometricChuck: {"cols":3,"items":["machine:chuck","machine:pen","machine:frame"]},
   gills: {"cols":6,"items":["species:field","species:agaric","species:russula","species:waxcap","species:rollrim","species:chanterelle","species:bolete","species:hedgehog","species:mixed"]},
   graining: {"cols":6,"items":["wood:oak","wood:oakFlakes","wood:pine","wood:mahogany","wood:walnut","wood:birch","wood:maple","wood:ash","wood:waves","wood:fans"]},

@@ -58,6 +58,9 @@
             <button type="button" role="menuitem" data-export="png">PNG-bilde <kbd>3</kbd></button>
             <button type="button" role="menuitem" data-export="pdfSettings">PDF med innstillinger <kbd>2</kbd></button>
             <button type="button" role="menuitem" data-export="pdf">PDF, bare tegningen</button>
+            <button type="button" role="menuitem" data-export="gear-svg" hidden>Delene: SVG til laserkutting</button>
+            <button type="button" role="menuitem" data-export="gear-pdf" hidden>Delene: PDF i full størrelse</button>
+            <button type="button" role="menuitem" data-export="gear-stl" hidden>Delene: STL til 3D-print</button>
             <button type="button" role="menuitem" data-export="svg-layers">Én SVG per lag (zip)</button>
             <button type="button" role="menuitem" data-export="gcode">G-code</button>
             <button type="button" role="menuitem" data-export="hpgl">HPGL (.plt)</button>
@@ -256,6 +259,21 @@
         </label>
         <p id="model-status" class="muted status"></p>
         <details class="explain"><summary>Forklaring</summary><p class="muted">Gratis modeller: Tinkercad (lag selv) og Printables. Sjekk lisensen før salg.</p></details>
+      </section>
+
+      <section class="group" id="gear-section" hidden>
+        <h2>Delene til laserkutting og 3D-print</h2>
+        <div class="gear-files">
+          <button type="button" data-gear="svg">⬇ SVG til laserkutting</button>
+          <button type="button" data-gear="pdf">⬇ PDF i full størrelse</button>
+          <button type="button" data-gear="stl">⬇ STL til 3D-print</button>
+        </div>
+        <p id="gear-status" class="muted status"></p>
+        <table class="gear-list">
+          <thead><tr><th>Hjul</th><th>Tenner</th><th>Bredde (mm)</th><th>Hull</th><th>Spisser</th><th>Runder</th></tr></thead>
+          <tbody id="gear-list" class="no-i18n"></tbody>
+        </table>
+        <details class="explain"><summary>Forklaring</summary><p class="muted">Filene har alltid full størrelse, også når arket på skjermen er mindre. SVG og PDF har én plate om gangen: kutt er rødt, og tall som graveres er blå. STL har én fil for hver del. Spisser er hvor mange spisser tegningen får, og runder er hvor mange ganger hjulet går rundt før linjen lukker seg. Skriver du ut PDF-en på papir for å prøve størrelsen, velg 100 % i utskriften. Kutt først ett lite hjul og en bit av ringen for å prøve klaringen.</p></details>
       </section>
 
       <section class="group" id="vector-section" hidden>

@@ -8,7 +8,7 @@ import { length, simplify } from './polyline.js';
 /** Verktøy som tegner én figur. De gjentas som motiv, som på stoff og tapet, i stedet for å speiles. */
 export const MOTIF_TOOLS = new Set([
   // Kurver og maskiner
-  'mathCurves', 'lissajous', 'spirograph', 'epicycles', 'modularCircle', 'fractals', 'torusKnot', 'harmonograph', 'pintograph', 'cycloidMachine', 'hootNanny', 'meccanograph',
+  'mathCurves', 'lissajous', 'spirograph', 'gearSet', 'epicycles', 'modularCircle', 'fractals', 'torusKnot', 'harmonograph', 'pintograph', 'cycloidMachine', 'hootNanny', 'meccanograph',
   'cycloidotrope', 'chaosPendulum', 'guilloche', 'roseEngine', 'geometricChuck', 'hyperbolic', 'fourD', 'minimalSurface', 'planetLoops', 'ellipsograph', 'pantograph', 'celticKnot', 'attractors', 'chladni', 'eidophone', 'sandTable', 'faraday', 'heleShaw', 'ferrofluid',
   // Vekst og natur
   'phyllotaxis', 'dla', 'lSystem', 'spaceColonization', 'differentialGrowth', 'treeCrown', 'cones', 'leafVeins', 'ferns', 'seedHeads', 'succulents', 'bulbCut', 'gills',

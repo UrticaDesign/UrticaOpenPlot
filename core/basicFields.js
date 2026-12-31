@@ -26,6 +26,7 @@ export const BASIC_FIELDS = {
   heleShaw: F('cell tension sizePct fronts uneven'),
   ferrofluid: F('magnets spacingMm heightPct tiltDeg lineStyle levels rowMm'),
   spirograph: F('sizing lineSpacingMm fullness openCenterPct mode outerRadiusR innerRadiusr penOffsetD rotationOffsetDeg layerCopies phaseShiftPerCopyDeg'),
+  gearSet: F('show wheelNo holeNo figures holeSkip toothSkip ringIn wheelTeeth penHoleMm plate plateWmm plateHmm'),
   lissajous: F('freqX freqY phaseDeg damping cycles ribbonLines phaseStepDeg'),
   harmonograph: F('pendulumType intervalPreset swingsBig swingsSmall smallSize against detune randomPhases rotaryTableSpeed damping durationSec'),
   pintograph: F('wheelDistanceMm radius1Mm radius2Mm speedRatio paperTurns rotations damping'),

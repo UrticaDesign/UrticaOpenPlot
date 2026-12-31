@@ -133,6 +133,8 @@ import { createDemoAudio, needsAudio } from './core/audioSampler.js';
 import { loadAudioFile, startRecording } from './core/audioLoader.js';
 import { createSpeech } from './core/speech.js';
 import { parseSTL, parseOBJ } from './core/mesh3d.js';
+import { buildParts, chosenWheel, describeParts, packParts } from './core/gearSet.js';
+import { partSTL, sheetSVG, sheetsPDF } from './core/gearFiles.js';
 import { SeismicError, fetchTrace, findQuakes, newestDay } from './core/seismicFetch.js';
 import { packTrace, traceKey, unpackTrace } from './core/seismicTrace.js';
 import { loadPresetDem, loadPresetOsm, fetchDem, fetchOsm, searchPlace, readMapFiles } from './core/mapFetcher.js';
@@ -1215,6 +1217,7 @@ function updateImagePanelVisibility() {
   document.getElementById('audio-section').hidden = !stackUsesAudio();
   document.getElementById('seismic-section').hidden = !currentGenerator().meta.usesSeismic;
   if (currentGenerator().meta.usesSeismic) refreshSeismicPanel();
+  refreshGearPanel();
   document.getElementById('model-section').hidden = !stackUsesModel();
   document.getElementById('vector-section').hidden = !stackUsesVector();
   document.getElementById('design-section').hidden = !stackUsesDesign();
@@ -3859,7 +3862,7 @@ function buildGeneratorPanel() {
 }
 
 // Opplastingene som hører til verktøyet, står der filen velges, ikke nederst under alle innstillingene
-const UPLOAD_SECTIONS = ['model-section', 'vector-section', 'font-section', 'audio-section'];
+const UPLOAD_SECTIONS = ['gear-section', 'model-section', 'vector-section', 'font-section', 'audio-section'];
 /** Setter opplastingene tilbake under verktøyet. Må gjøres før panelet tømmes. */
 function parkUploads() {
   document.getElementById('gen-section').after(...UPLOAD_SECTIONS.map((s) => document.getElementById(s)));
@@ -3871,6 +3874,7 @@ function placeUploads() {
   const { meta } = currentGenerator();
   const top = document.getElementById('gen-params').querySelector(':scope > .field, :scope > .param-heading');
   const put = (section, before) => before?.parentElement.insertBefore(document.getElementById(section), before);
+  if (meta.usesGears) put('gear-section', genControls.get('show').nextElementSibling);
   if (meta.designWhen) put('design-section', genControls.get('motif').nextElementSibling);
   if (meta.usesModel) put('model-section', genControls.get('source').nextElementSibling);
   if (meta.usesVector) put('vector-section', top);
@@ -5440,7 +5444,8 @@ function bindExportMenu() {
     if (!item) return;
     close();
     const k = item.dataset.export;
-    if (k === 'svg') checkFirst(downloadSVG);
+    if (k.startsWith('gear-')) downloadGears(k.slice(5));
+    else if (k === 'svg') checkFirst(downloadSVG);
     else if (k === 'pdfSettings') downloadPDF();
     else if (k === 'png') downloadPNG();
     else if (k === 'bundle') checkFirst(downloadBundle);
@@ -5458,6 +5463,7 @@ function updateStats() {
     $('stat-ms').textContent = 'feil – se konsollen';
     return;
   }
+  if (currentGenerator().meta.usesGears) refreshGearPanel();
   const t = result.stats.total;
   $('stat-lines').textContent = t.polylines.toLocaleString(LANG_LOCALES[getLang()]);
   $('stat-lifts').textContent = t.penLifts.toLocaleString(LANG_LOCALES[getLang()]);
@@ -7532,6 +7538,64 @@ function downloadOther(fmt) {
   if (files.length === 1) return save(files[0].name, new Blob([files[0].data], { type: 'image/svg+xml' }), 'image/svg+xml');
   return zip(files);
 }
+
+// ---------------------------------------------------------------- tannhjulsettet: delene i full størrelse
+function gearPlates(params, kerfMm) {
+  const [w, h] = params.plate === 'custom' ? [params.plateWmm, params.plateHmm] : params.plate.split('x').map(Number);
+  return { w, h, sheets: packParts(buildParts(params, { kerfMm }), w, h, params.partGapMm) };
+}
+const gearParams = () => ({ ...defaultParams(currentGenerator()), ...currentParams() });
+
+/** Listen over delene, og om de får plass på platen. */
+function refreshGearPanel() {
+  const on = !!currentGenerator().meta.usesGears;
+  document.getElementById('gear-section').hidden = !on;
+  for (const b of document.querySelectorAll('[data-export^="gear-"]')) b.hidden = !on;
+  if (!on) return;
+  const p = gearParams();
+  const d = describeParts(p);
+  const chosen = chosenWheel(p);
+  const { sheets } = gearPlates(p, p.kerfMm);
+  const big = sheets.filter((s) => s.tooBig).length;
+  const notes = [sheets.length === 1 ? 'Alle delene får plass på én plate.' : `Delene fordeles på ${sheets.length} plater.`];
+  if (big) notes.push('Minst én del er større enn platen. Velg en større plate, færre tenner eller mindre tenner.');
+  if (d.ringMoved) notes.push(`Ringen har fått ${d.ring.outerTeeth} tenner på utsiden, det laveste som holder.`);
+  if (!chosen) notes.push('Ingen av hjulene får plass inni ringen, så bare delene vises. Et hjul må ha minst 10 færre tenner enn ringen.');
+  document.getElementById('gear-status').replaceChildren(...notes.flatMap((n) => [Object.assign(document.createElement('span'), { textContent: n }), ' ']));
+  const mm = (v) => numText(Math.round(v * 10) / 10);
+  const row = (cells, now) => {
+    const tr2 = document.createElement('tr');
+    if (now) tr2.setAttribute('aria-current', 'true');
+    tr2.append(...cells.map((c) => Object.assign(document.createElement('td'), { textContent: c })));
+    return tr2;
+  };
+  const { ring } = d;
+  document.getElementById('gear-list').replaceChildren(
+    row([tr('Ring'), ring.outerTeeth ? `${ring.teeth} / ${ring.outerTeeth}` : ring.teeth, mm(ring.mm), '', '', '']),
+    ...d.wheels.map((w, i) => {
+      const fig = chosen?.outside ? w.outside : w.inside;
+      return row([tr(`Hjul ${i + 1}`), w.teeth, mm(w.mm), w.holes, fig?.points ?? '–', fig?.turns ?? '–'], chosen?.z === w.teeth);
+    })
+  );
+}
+
+/** Delene som filer: én SVG per plate, én PDF med en side per plate, eller én STL per del. */
+function downloadGears(kind) {
+  const p = gearParams();
+  const base = `${filename('x').replace(/\.x$/, '')}_deler`;
+  const title = [exportMeta().title, tr('Delene til laserkutting og 3D-print')].join(' – ');
+  const zip = (files) => saveFile(`${base}-${kind}.zip`, new Blob([buildZip(files)], { type: 'application/zip' }), 'application/zip');
+  if (kind === 'stl') {
+    // Platen og laserstrålen gjelder ikke for 3D-print
+    return zip(buildParts(p).map((part) => ({ name: part.kind === 'ring' ? `ring-${part.teeth}${part.outerTeeth ? `-${part.outerTeeth}` : ''}.stl` : `hjul-${part.teeth}.stl`, data: partSTL(part, p.thickMm) })));
+  }
+  const { w, h, sheets } = gearPlates(p, p.kerfMm);
+  if (kind === 'pdf') return saveFile(`${base}.pdf`, new Blob([sheetsPDF(sheets, w, h, title)], { type: 'application/pdf' }), 'application/pdf');
+  const files = sheets.map((s, i) => ({ name: `plate-${i + 1}.svg`, data: sheetSVG(s, w, h, tr, sheets.length > 1 ? `${title} ${i + 1}/${sheets.length}` : title) }));
+  if (files.length === 1) return saveFile(`${base}.svg`, new Blob([files[0].data], { type: 'image/svg+xml' }), 'image/svg+xml');
+  return zip(files);
+}
+for (const b of document.querySelectorAll('[data-gear]')) b.addEventListener('click', () => downloadGears(b.dataset.gear));
 
 // ---------------------------------------------------------------- Eksperimentelt: makerspace-maskiner
 /** Statuslinje: hver setning i sitt eget element, så hver setning oversettes for seg. */
@@ -12716,6 +12780,7 @@ function applyLanguage(lang) {
   renderStack();
   renderFillLayers();
   updateDesignVersionInfo();
+  if (currentGenerator().meta.usesGears) refreshGearPanel();
   algoPicker?.relabel();
   if (!document.getElementById('share-modal').hidden) refreshShare();
   if (document.getElementById('stage-help').open) fillStageHelp();
