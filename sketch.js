@@ -100,6 +100,7 @@ import { setupMobileLayout } from './core/mobileLayout.js';
 import { createAlgoPicker, algoThumb, buildAreas, buildTree, groupLabel, nodeOf, nodePath, variantName } from './core/algoPicker.js';
 import { ABOUT_DOT_ART, PREPARE_IMAGE, DOT_ART_IDS } from './generators/about.js';
 import { edgeAt as celticEdgeAt } from './generators/celticKnot.js';
+import { testWidths } from './generators/penTest.js';
 import { allDesigns } from './core/placedDesign.js';
 import { saveLastImage, loadLastImage, clearLastImage, saveCalendarDesign, loadCalendarDesign } from './core/imageStore.js';
 import { ALGO_CREDITS, ENGINE_CREDITS, DATA_CREDITS, DESIGN_CREDITS, MOTIF_EXAMPLES, EXAMPLES_INTRO, creditsFor } from './generators/credits.js';
@@ -3180,6 +3181,7 @@ function onGlobalChange(key, value) {
     return;
   }
 
+  if (key === 'penWidthMm') paintWidthRead();
   if (/^checkMax|^plotMachine$|^plotReach|^layerCodes$|^penWidthMm$|^splitPlotMinutes$|^paperBackground$/.test(key)) schedulePlotCheck();
   if (PREVIEW_ONLY_KEYS.has(key) && !(key === 'penWidthMm' && widthShapesLines(state.globals))) {
     saveState();
@@ -3832,6 +3834,7 @@ function buildGeneratorPanel() {
     if (def.key && OWN_FILLS[id] && def.key === Object.keys(OWN_FILLS[id].setAngle(0))[0]) root.append(buildHandFill((p) => ownFillOn(id, p) && ownFillOf(id, p).pattern(p) === 'hand' && ownFillLinked(state.globals)), moreFillButton({ key: 'ownFillMore', basic: true, showIf: (p) => ownFillOn(id, p) }));
   }
   if (id === 'inkBlot') root.append(buildBlotShapeRow());
+  if (id === 'penTest') root.append(buildWidthReadRow());
   refreshGenRelevance();
   placeUploads();
 }
@@ -3867,6 +3870,55 @@ function openUpload(section) {
   drop.querySelector('input[type="file"]').click();
 }
 
+
+/** Testarket: bredden som leses av på papiret, blir pennetykkelsen i alle designene. */
+function buildWidthReadRow() {
+  const box = document.createElement('div');
+  box.className = 'brush-box';
+  box.id = 'width-read';
+  box.innerHTML = '<h4>Les av strekbredden</h4><p class="hint">Plott arket. Finn det bredeste feltet uten hvitt mellom strekene, og velg tallet som står under. Da blir det pennetykkelsen i «Penner og lag».</p><div id="width-read-pens"></div>';
+  return box;
+}
+function paintWidthRead() {
+  const box = document.getElementById('width-read');
+  if (!box) return;
+  const p = currentParams();
+  box.hidden = !['full-sheet', 'line-width'].includes(p.testType);
+  const pens = p.testType === 'line-width' ? Math.round(p.widthPens) : 1;
+  const root = document.getElementById('width-read-pens');
+  const focus = root.contains(document.activeElement) ? document.activeElement.dataset.pen : null;
+  root.replaceChildren(...Array.from({ length: box.hidden ? 0 : pens }, (_, i) => {
+    const row = document.createElement('label');
+    row.className = 'field';
+    const name = document.createElement('span');
+    name.textContent = pens > 1 ? `Bredde på penn ${i + 1} (mm)` : 'Pennetykkelse (mm)';
+    const sel = document.createElement('select');
+    sel.dataset.pen = i;
+    const now = penWidthAt(i) ?? state.globals.penWidthMm;
+    const list = testWidths(p.widthRange);
+    // Bredden som gjelder nå, står også når den ikke er et av feltene på arket
+    for (const v of list.includes(now) ? list : [now, ...list]) {
+      const o = new Option(numText(v), v);
+      o.className = 'no-i18n';
+      sel.add(o);
+    }
+    sel.value = now;
+    sel.addEventListener('change', () => {
+      const v = Number(sel.value);
+      if (pens > 1) setPenWidth(i, v);
+      else {
+        // Én penn: hovedbredden. En egen bredde på penn 1 ville ellers gått foran
+        if (penWidthAt(0)) setPenWidth(0, null);
+        setGlobal('penWidthMm', v);
+        onGlobalChange('penWidthMm', v);
+      }
+      buildPenColorRows(true);
+    });
+    row.append(name, sel);
+    return row;
+  }));
+  if (focus != null) root.querySelector(`[data-pen="${focus}"]`)?.focus();
+}
 
 /** «Blekk-klatt»: klatten på arket blir formen som andre mønstre tegnes inni («Form»). */
 function buildBlotShapeRow() {
@@ -4867,6 +4919,7 @@ function layerFillSections(i) {
 
 function refreshGenRelevance() {
   paintHowTo();
+  paintWidthRead();
   const root = document.getElementById('gen-params');
   const gid = state.generatorId;
   const hide = uiLevel === 'beginner' ? (d) => isAdvanced(d, gid) : null;
@@ -5829,6 +5882,7 @@ function setPenWidth(idx, width) {
   saveState();
   penRowCount = penRowKey(); // feltet viser allerede riktig verdi, så radene bygges ikke på nytt
   updateLegend();
+  paintWidthRead();
   scheduleProfileCheck();
   p5inst?.redraw();
   // Lag med samme farge samles bare når pennene er like brede

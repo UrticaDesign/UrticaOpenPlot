@@ -526,7 +526,7 @@ export function runPipeline({ generator, params, globals, inputs = {}, onProgres
 
   // Endres streker for hånd, kan ruten lages på nytt etterpå, når ingenting annet er lagt inn i den (core/lineEdits.js)
   const redraw = even?.passes > 1 && !globals.dipEnabled && !globals.penTestStroke && !(globals.resumePct > 0) && !(globals.penStartFlourishMm > 0)
-    ? { joinToleranceMm: globals.joinToleranceMm, enablePathSorting: globals.enablePathSorting, sortQuality: globals.sortQuality, penDownGapMm: globals.penDownGapMm }
+    ? { joinToleranceMm: layers.some((l) => l.exactLines) ? 0.001 : globals.joinToleranceMm, enablePathSorting: globals.enablePathSorting, sortQuality: globals.sortQuality, penDownGapMm: globals.penDownGapMm }
     : null;
 
   return {
@@ -968,6 +968,7 @@ function generateAll({ entries, exactWalls = [], paper, boundsMm, seed, layerCou
       if (layer.paintKeys) target.paintKeys = layer.paintKeys;
       // Sammenhengende skisse: trådene mellom fargeklattene, til verktøyet «🧵 Tråder» på arket
       if (layer.keepRetrace) target.keepRetrace = true;
+      if (layer.exactLines) target.exactLines = true;
       // Støttet kulltegning: hvilken gruppe laget er, og pausen før den
       if (layer.turn) target.turn = layer.turn;
       if (layer.turnInfo) target.turnInfo = layer.turnInfo;

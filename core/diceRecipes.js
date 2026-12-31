@@ -844,6 +844,7 @@ export const DICE_RECIPES = {
     { testType: 'full-sheet', steps: [7, 9], minSpacingMm: [0.25, 0.35], maxSpacingMm: [1.8, 2.2] },
     { testType: 'full-sheet', steps: [6, 8], penCount: of(2, 3), maxSpacingMm: [2, 2.4] },
     { testType: 'color-swatch', swatchPens: of(4, 6) },
+    { testType: 'line-width', widthRange: 'normal', widthPens: [4, 6] },
   ] },
   vectorImport: { sets: [
     { sizePct: [94, 100] },

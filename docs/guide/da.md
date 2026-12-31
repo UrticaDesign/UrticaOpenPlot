@@ -959,6 +959,8 @@ Lagene hedder for eksempel `1 Lag 1`. Bruger du pause eller hastighed pr. lag, f
 
 ### Læs testarket {#testark}
 
+- **Stregbredde:** Find det bredeste felt uden hvidt mellem stregerne. Tallet nedenunder er bredden på stregen. Vælg tallet under [[Les av strekbredden]], så bliver det pentykkelsen i alle designene. Har du flere penne, så vælg testen [[Strekbredde (hvor bred streken er)]] og antal penne. Så får hver pen sin egen række.
+- **Linealerne:** Mål dem med en almindelig lineal. Er 100 mm ikke 100 mm, er tegningen skaleret i Inkscape, eller plotteren skal justeres. Testen [[Mål og rette vinkler]] viser også, om akserne står vinkelret på hinanden.
 - **Skraveringen** viser, hvor tæt linjerne kan ligge, før papiret bliver mættet. Brug den afstand i dine design.
 - **Cirklerne** skal være runde og lukke sig.
 - **Slør:** Streger, der kommer fra hver sin side, skal mødes på midterlinjen.
