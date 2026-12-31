@@ -22,6 +22,13 @@ const CP1252_EXTRA = {
   0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f,
 };
 
+/** Tekst utenfor sidene (tittelen) som UTF-16BE. */
+function pdfUnicode(str) {
+  let hex = 'FEFF';
+  for (let i = 0; i < str.length; i++) hex += str.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
+  return `<${hex}>`;
+}
+
 function pdfString(str) {
   let out = '(';
   for (const ch of String(str)) {
@@ -98,6 +105,9 @@ function drawingPage(layers, paper, penWidthMm, fullSize = false) {
 // ---------------------------------------------------------------- side 1: forside
 const COVER_BAND = '#d9730d'; // oransjen i programmet
 const COVER_PAGE = '#fbe6d0';
+const APP = 'UrticaOpenPlot';
+// Breddene i Helvetica-Bold for bokstavene i programnavnene, i tusendeler av skriftstørrelsen
+const BOLD_WIDTHS = { U: 722, r: 389, t: 333, i: 278, c: 556, a: 556, O: 778, p: 611, e: 556, n: 611, P: 667, l: 278, o: 611, D: 722, w: 778, g: 611 };
 
 /** Alltid stående A4 med farget felt, også når tegningen ligger. Tegningen hentes fra /Dr1 (samme objekt som side 2). */
 function coverPage(drawing, title, label, logo) {
@@ -106,11 +116,14 @@ function coverPage(drawing, title, label, logo) {
   const bandH = 262;
   const rgb = (hex) => hexToRgb(hex).map(fmt).join(' ');
   const centered = (size, y, str, w = textWidth(str, size)) => `BT /F2 ${size} Tf ${fmt(Math.max(20, (W - w) / 2))} ${fmt(y)} Td ${pdfString(str)} Tj ET`;
+  // Navnet i full bredde, men aldri utenfor arket (UrticaOpenDrawing er lengre)
+  const nameEm = [...APP].reduce((sum, c) => sum + BOLD_WIDTHS[c], 0) / 1000;
+  const nameSize = Math.min(58, Math.floor((W - 60) / nameEm));
   const ops = [
     `${rgb(COVER_PAGE)} rg 0 0 ${fmt(W)} ${fmt(H)} re f`,
     `${rgb(COVER_BAND)} rg 0 ${fmt(H - bandH)} ${fmt(W)} ${bandH} re f`,
     '1 g',
-    centered(58, H - 72, 'UrticaOpenPlot', 58 * 7.279), // breddene i Helvetica-Bold, i ganger skriftstørrelsen
+    centered(nameSize, H - 72, APP, nameSize * nameEm),
   ];
   // Logoen til venstre og «PDF» til høyre, midtstilt sammen
   const pdfSize = 138;
@@ -309,13 +322,12 @@ export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'UrticaOpen
     pageIds.push(next++);
     contentIds.push(next++);
   }
-  w.object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  w.object(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>');
   w.object(2, `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`);
   w.object(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   w.object(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  // Info-ordboken bruker PDFDocEncoding: unngå tegn som tolkes annerledes der
-  const safeTitle = title.replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
-  w.object(5, `<< /Title ${pdfString(safeTitle)} /Producer (UrticaOpenPlot) /Creator (UrticaOpenPlot) >>`);
+  // Tittelen vises i fanen og i fil-listen. UTF-16, så alle tegn kommer med (Info-ordboken bruker ellers PDFDocEncoding)
+  w.object(5, `<< /Title ${pdfUnicode(title === 'UrticaOpenPlot' ? title : `${title} – UrticaOpenPlot`)} /Producer (UrticaOpenPlot) /Creator (UrticaOpenPlot) >>`);
   if (image) {
     w.stream(imgId, `/Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, image.jpeg);
   }
