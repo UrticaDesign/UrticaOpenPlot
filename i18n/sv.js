@@ -10896,4 +10896,5 @@ export const SV = [
 "Bilden av kronhjort i Internet Archive.",
 "Bilden av rådjur i Internet Archive.",
 "Bilden av utter i Internet Archive.",
+"Teckningar spårade från gamla böcker finns också i",
 ];

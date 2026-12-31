@@ -10896,4 +10896,5 @@ export const DE = [
 "Das Bild vom Rothirsch im Internet Archive.",
 "Das Bild vom Reh im Internet Archive.",
 "Das Bild vom Fischotter im Internet Archive.",
+"Aus alten Büchern nachgezeichnete Zeichnungen gibt es auch in",
 ];

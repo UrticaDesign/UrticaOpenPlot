@@ -10897,4 +10897,5 @@ export const KEYS = [
 "Bildet av hjort i Internet Archive.",
 "Bildet av rådyr i Internet Archive.",
 "Bildet av oter i Internet Archive.",
+"Tegninger sporet fra gamle bøker finner du også i",
 ];

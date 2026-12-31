@@ -10896,4 +10896,5 @@ export const DA = [
 "Billedet af krondyr i Internet Archive.",
 "Billedet af rådyr i Internet Archive.",
 "Billedet af odder i Internet Archive.",
+"Tegninger sporet fra gamle bøger finder du også i",
 ];

@@ -10896,4 +10896,5 @@ export const EN = [
 "The picture of the red deer in the Internet Archive.",
 "The picture of the roe deer in the Internet Archive.",
 "The picture of the Eurasian otter in the Internet Archive.",
+"Drawings traced from old books are also in",
 ];
