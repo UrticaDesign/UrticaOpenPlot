@@ -45,8 +45,12 @@ som tar SVG (AxiDraw, NextDraw, iDraw og vinylkuttere som Silhoette Cameo 1-5, C
   «Maling etter tall» med fargenøkkel og blandingsråd.
 - **Simulering av plottet:** se pennen tegne i riktig rekkefølge og fart, med luftbevegelser, blekk etter
   penntype, rekkefølgen i farger og et varmekart over steder der pennen går over samme sted flere ganger.
-- **Veiledning som PDF:** hele brukerveiledningen på norsk, dansk, engelsk, svensk og tysk under «Veiledning (PDF)» i panelet
-  (assets/guide). PDF-ene ligger også i mappen «veiledning» i offline-zip-filen.
+- **Veiledning som PDF:** hele brukerveiledningen under «Veiledning (PDF)» i panelet, eller herfra:
+  [norsk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Brukerveiledning.pdf),
+  [dansk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Brugervejledning.pdf),
+  [svensk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Bruksanvisning.pdf),
+  [engelsk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-User-guide.pdf) og
+  [tysk](https://github.com/UrticaDesign/UrticaOpenPlot/blob/main/assets/guide/UrticaOpenPlot-Benutzeranleitung.pdf). PDF-ene ligger også i mappen «veiledning» i offline-zip-filen.
 - **Plotter-optimalisering:** færre penneløft, kortere vei mellom strekene, sammenslåing av linjer og
   færre noder.
 - **Eksport:** SVG med Inkscape-lag, PDF med innstillinger, PNG, og filer for laserkutter, vinylkutter

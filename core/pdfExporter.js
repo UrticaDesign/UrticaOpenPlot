@@ -22,6 +22,13 @@ const CP1252_EXTRA = {
   0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f,
 };
 
+/** Tekst utenfor sidene (tittelen) som UTF-16BE. */
+function pdfUnicode(str) {
+  let hex = 'FEFF';
+  for (let i = 0; i < str.length; i++) hex += str.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
+  return `<${hex}>`;
+}
+
 function pdfString(str) {
   let out = '(';
   for (const ch of String(str)) {
@@ -309,13 +316,12 @@ export function exportPDF({ layers, paper, penWidthMm = 0.4, title = 'UrticaOpen
     pageIds.push(next++);
     contentIds.push(next++);
   }
-  w.object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  w.object(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>');
   w.object(2, `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`);
   w.object(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   w.object(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  // Info-ordboken bruker PDFDocEncoding: unngå tegn som tolkes annerledes der
-  const safeTitle = title.replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
-  w.object(5, `<< /Title ${pdfString(safeTitle)} /Producer (UrticaOpenPlot) /Creator (UrticaOpenPlot) >>`);
+  // Tittelen vises i fanen og i fil-listen. UTF-16, så alle tegn kommer med (Info-ordboken bruker ellers PDFDocEncoding)
+  w.object(5, `<< /Title ${pdfUnicode(title === 'UrticaOpenPlot' ? title : `${title} – UrticaOpenPlot`)} /Producer (UrticaOpenPlot) /Creator (UrticaOpenPlot) >>`);
   if (image) {
     w.stream(imgId, `/Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, image.jpeg);
   }

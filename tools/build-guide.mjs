@@ -1,6 +1,7 @@
 // tools/build-guide.mjs
 // Lager brukerveiledningen på alle språk fra docs/guide/<språk>.md.
 //   node tools/build-guide.mjs            PDF-ene i assets/guide (krever playwright og python3 med pypdf og pikepdf)
+//   node tools/build-guide.mjs --title    bare tittelen i PDF-ene som finnes, og kopiene på de gamle adressene
 //   node tools/build-guide.mjs --md DIR   ferdig Markdown per språk (til det delte dokumentet)
 //   node tools/build-guide.mjs --check    bare kontroll av kildene (brukes også av tests/guide.test.js)
 //
@@ -16,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { KEYS } from '../i18n/keys.js';
 import { t } from '../core/i18n.js';
+import { GUIDE_FILES, documentTitle } from '../core/documentTitle.js';
 import { GROUPS, NAMES, DESCRIPTIONS } from '../generators/catalog.js';
 import { getGenerator } from '../generators/index.js';
 import { ALGO_CREDITS, DATA_CREDITS, EXAMPLES_INTRO, MOTIF_EXAMPLES } from '../generators/credits.js';
@@ -24,11 +26,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(root, 'docs/guide');
 
 export const GUIDES = {
-  nb: { file: 'veiledning-nb.pdf', html: 'nb', toc: 'Innhold', page: 'Side', algo: 'Algoritme', what: 'Hva den gjør', nodata: 'Trenger egne kartdata' },
-  da: { file: 'vejledning-da.pdf', html: 'da', toc: 'Indhold', page: 'Side', algo: 'Algoritme', what: 'Hvad den gør', nodata: 'Kræver egne kortdata' },
-  en: { file: 'guide-en.pdf', html: 'en', toc: 'Contents', page: 'Page', algo: 'Algorithm', what: 'What it does', nodata: 'Needs your own map data' },
-  sv: { file: 'vagledning-sv.pdf', html: 'sv', toc: 'Innehåll', page: 'Sida', algo: 'Algoritm', what: 'Vad den gör', nodata: 'Kräver egna kartdata' },
-  de: { file: 'anleitung-de.pdf', html: 'de', toc: 'Inhalt', page: 'Seite', algo: 'Algorithmus', what: 'Was er macht', nodata: 'Benötigt eigene Kartendaten' },
+  nb: { file: GUIDE_FILES.nb, old: 'veiledning-nb.pdf', html: 'nb', toc: 'Innhold', page: 'Side', algo: 'Algoritme', what: 'Hva den gjør', nodata: 'Trenger egne kartdata' },
+  da: { file: GUIDE_FILES.da, old: 'vejledning-da.pdf', html: 'da', toc: 'Indhold', page: 'Side', algo: 'Algoritme', what: 'Hvad den gør', nodata: 'Kræver egne kortdata' },
+  en: { file: GUIDE_FILES.en, old: 'guide-en.pdf', html: 'en', toc: 'Contents', page: 'Page', algo: 'Algorithm', what: 'What it does', nodata: 'Needs your own map data' },
+  sv: { file: GUIDE_FILES.sv, old: 'vagledning-sv.pdf', html: 'sv', toc: 'Innehåll', page: 'Sida', algo: 'Algoritm', what: 'Vad den gör', nodata: 'Kräver egna kartdata' },
+  de: { file: GUIDE_FILES.de, old: 'anleitung-de.pdf', html: 'de', toc: 'Inhalt', page: 'Seite', algo: 'Algorithmus', what: 'Was er macht', nodata: 'Benötigt eigene Kartendaten' },
 };
 
 const algoName = (id) => NAMES[id] || getGenerator(id)?.meta.name;
@@ -45,6 +47,9 @@ function label(raw, lang) {
   const out = t(src, lang);
   return mod === 'short' ? short(out) : out;
 }
+
+/** Tittelen på veiledningen: første overskrift i kilden. */
+export const guideTitle = (lang) => readGuide(lang).match(/^# (.*)$/m)[1];
 
 export function readGuide(lang) {
   return fs.readFileSync(path.join(SRC, `${lang}.md`), 'utf8');
@@ -157,7 +162,7 @@ export function guideHtml(lang, pages = null) {
   }
   const firstH2 = out.findIndex((x) => x.startsWith('<h2'));
   const row = (e) => `<li class="${e.top ? 'top' : ''}"><a href="#${e.id}"><span class="no">${e.no}</span><span class="tx">${inline(e.text, lang)}</span><span class="dots"></span><span class="pg">${pages?.[e.id] ?? '00'}</span></a></li>`;
-  return `<!doctype html><html lang="${g.html}"><head><meta charset="utf-8"><title>UrticaOpenPlot: ${title}</title><style>${CSS}</style></head><body>
+  return `<!doctype html><html lang="${g.html}"><head><meta charset="utf-8"><title>${esc(documentTitle(title))}</title><style>${CSS}</style></head><body>
 <section class="cover"><img class="icon" src="${dataUri(path.join(root, 'assets/icon/UrticaOpenPlot-256.png'), 'png')}" alt=""><h1>UrticaOpenPlot<small>${title}</small></h1><div class="intro">${out.slice(0, firstH2).join('\n')}</div></section>
 <nav class="toc"><p class="toc-h">${g.toc}</p><ol>${toc.map(row).join('')}</ol></nav>
 <main>${out.slice(firstH2).join('\n')}</main></body></html>`;
@@ -223,12 +228,31 @@ print(json.dumps({k.lstrip('/'): r.get_destination_page_number(d) + 1 for k, d i
 // Logoen ligger på hver side; like objekter lagres bare én gang og pakkes sammen, så filen blir mindre
 const PACK_PY = `
 import sys, io, pypdf, pikepdf
-w = pypdf.PdfWriter(clone_from=sys.argv[1])
+out, title = sys.argv[1:3]
+w = pypdf.PdfWriter(clone_from=out)
 w.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
 b = io.BytesIO()
 w.write(b)
-pikepdf.open(b).save(sys.argv[1], object_stream_mode=pikepdf.ObjectStreamMode.generate, compress_streams=True)
+pdf = pikepdf.open(b)
+# Tittelen vises i fanen og i fil-listen i stedet for filnavnet
+pdf.docinfo['/Title'] = title
+with pdf.open_metadata() as meta:
+    meta['dc:title'] = title
+prefs = pdf.Root.get('/ViewerPreferences', pikepdf.Dictionary())
+prefs.DisplayDocTitle = True
+pdf.Root.ViewerPreferences = prefs
+pdf.save(out, object_stream_mode=pikepdf.ObjectStreamMode.generate, compress_streams=True)
 `;
+
+/** Pakker PDF-en, setter tittelen og legger en kopi på den gamle adressen, så lenker fra før 31. des. 2026 virker. */
+function finishPdf(lang) {
+  const g = GUIDES[lang];
+  const out = path.join(root, 'assets/guide', g.file);
+  const packed = spawnSync('python3', ['-c', PACK_PY, out, documentTitle(guideTitle(lang))], { encoding: 'utf8' });
+  if (packed.status !== 0) throw new Error(packed.stderr);
+  fs.copyFileSync(out, path.join(root, 'assets/guide', g.old));
+  console.log(`${g.file}: ${(fs.statSync(out).size / 1e6).toFixed(2)} MB`);
+}
 
 async function buildPdfs(langs) {
   const { chromium } = createRequire(import.meta.url)('playwright');
@@ -239,7 +263,7 @@ async function buildPdfs(langs) {
     const g = GUIDES[lang];
     const out = path.join(root, 'assets/guide', g.file);
     const page = await browser.newPage();
-    const title = readGuide(lang).match(/^# (.*)$/m)[1];
+    const title = guideTitle(lang);
     const bar = 'width:100%;margin:0 18mm;font:8pt Inter,sans-serif;color:#555;display:flex;justify-content:space-between;align-items:center';
     const opts = {
       path: out, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, outline: true, tagged: true,
@@ -257,10 +281,8 @@ async function buildPdfs(langs) {
       if (pages && JSON.stringify(pages) !== JSON.stringify(next)) throw new Error('Sidetallene flyttet seg i ' + lang);
       pages = next;
     }
-    const packed = spawnSync('python3', ['-c', PACK_PY, out], { encoding: 'utf8' });
-    if (packed.status !== 0) throw new Error(packed.stderr);
     await page.close();
-    console.log(`${g.file}: ${(fs.statSync(out).size / 1e6).toFixed(2)} MB`);
+    finishPdf(lang);
   }));
   await browser.close();
 }
@@ -269,6 +291,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const args = process.argv.slice(2);
   const langs = Object.keys(GUIDES).filter((l) => fs.existsSync(path.join(SRC, `${l}.md`)));
   if (args[0] === '--check') langs.forEach(resolveGuide);
+  else if (args[0] === '--title') langs.forEach(finishPdf);
   else if (args[0] === '--md') langs.forEach((l) => fs.writeFileSync(path.join(args[1], `${l}.md`), resolveGuide(l)));
   else await buildPdfs(args.length ? args : langs);
 }
