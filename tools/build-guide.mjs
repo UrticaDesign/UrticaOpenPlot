@@ -181,7 +181,7 @@ h3 { font-size: 12.5pt; margin: 7mm 0 2mm; break-after: avoid; }
 h2 .no, h3 .no { color: #b85510; margin-right: 1.5mm; }
 p { margin: 0 0 3mm; orphans: 3; widows: 3; }
 /* Tysk og engelsk: litt tettere, så kapitlene ikke får en nesten tom side til slutt */
-:lang(de) main { font-size: 95%; line-height: 1.44; }
+:lang(de) main { font-size: 95%; line-height: 1.42; }
 :lang(de) h3 { margin-top: 5mm; }
 :lang(de) td { padding-block: 1.3mm; }
 :lang(en) main { font-size: 97%; line-height: 1.46; }
