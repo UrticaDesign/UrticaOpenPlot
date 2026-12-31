@@ -7,6 +7,11 @@
 /** Verktøy → { valg: latinsk navn } */
 export const LATIN_NAMES = {
   mammals: { fox: 'Vulpes vulpes', badger: 'Meles meles', hedgehog: 'Erinaceus europaeus', squirrel: 'Sciurus vulgaris', hare: 'Lepus europaeus', mhare: 'Lepus timidus', seal: 'Phoca vitulina', otter: 'Lutra lutra', elk: 'Alces alces', reddeer: 'Cervus elaphus', reindeer: 'Rangifer tarandus', roedeer: 'Capreolus capreolus' },
+  insects: {
+    bombusTerrestris: 'Bombus terrestris', bombusLapidarius: 'Bombus lapidarius', bombusSylvarum: 'Bombus sylvarum', geotrupes: 'Geotrupes stercorarius', lucanus: 'Lucanus cervus',
+    melolontha: 'Melolontha melolontha', cetonia: 'Cetonia aurata', trichius: 'Trichius fasciatus', anatis: 'Anatis ocellata', pyrrhocoris: 'Pyrrhocoris apterus',
+    libellula: 'Libellula depressa', araneus: 'Araneus diadematus', salticus: 'Salticus scenicus', eratigena: 'Eratigena saeva', tegenaria: 'Tegenaria domestica',
+  },
   birds: {
     tufted: 'Aythya fuligula', eagleowl: 'Bubo bubo', robin: 'Erithacus rubecula', bluetit: 'Cyanistes caeruleus', greattit: 'Parus major', muteswan: 'Cygnus olor',
     wren: 'Troglodytes troglodytes', raven: 'Corvus corax', lapwing: 'Vanellus vanellus', woodpigeon: 'Columba palumbus', stockdove: 'Columba oenas',

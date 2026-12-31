@@ -50,6 +50,7 @@ export const VARIANT_THUMBS = {
   heleShaw: {"cols":4,"items":["start:Rund celle","start:Tynne fingre","start:Brede fingre","start:Opp fra kanten"]},
   hootNanny: {"cols":4,"items":["start:Rosett i seks","start:Stjerneblonde","start:Ulike tannhjul","start:Tett krans"]},
   inkBlot: {"cols":6,"items":["blot:drop","blot:pool","blot:throw","blot:run","blot:fold","blot:blown","blot:ring","blot:speckle"]},
+  insects: {"cols":6,"items":["species:bombusTerrestris","species:bombusLapidarius","species:bombusSylvarum","species:geotrupes","species:lucanus","species:melolontha","species:cetonia","species:trichius","species:anatis","species:pyrrhocoris","species:libellula","species:araneus","species:salticus","species:eratigena","species:tegenaria"]},
   isometric: {"cols":5,"items":["mode:noise-terrain","mode:city","mode:stepped-pyramid","mode:waves","mode:random-voxels"]},
   jellyfish: {"cols":6,"items":["species:aurelia","species:aureliaUnder","species:cyanea","species:rhizostoma","species:periphylla","species:pleurobrachia"]},
   jigsaw: {"cols":4,"items":["kind:classic","kind:kids","kind:many","kind:wave"]},

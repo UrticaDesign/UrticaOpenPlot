@@ -31,7 +31,7 @@ export const VARIANTS = {
   // Natur, kultur og håndverk
   nettles: 'species', wildPlants: 'species', wood: 'species', treeCrown: 'species', leafVeins: 'species', ferns: 'species', succulents: 'species', bark: 'species', seedHeads: 'species', bulbCut: 'kind', cones: 'species', lichen: 'kind', gills: 'species',
   cracks: 'kind', cobbles: 'laying', stone: [{ key: 'kind', with: { look: 'eye' } }, { key: 'thinRock', with: { look: 'thin' } }], water: 'kind', seismograph: 'quake',
-  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', jellyfish: 'species',
+  spiderWeb: 'species', beetleTracks: 'species', shells: 'species', feathers: 'species', skeletons: 'species', seaUrchins: 'species', seaLife: 'species', oldPlates: 'motif', birds: 'species', mammals: 'species', insects: 'species', jellyfish: 'species',
   wings: 'species', coats: 'species', scales: 'species', turtleShell: 'species', combs: 'kind', corals: 'kind',
   rockArt: 'figure', coins: 'coin', woodCarving: 'carving', statues: 'statue', paintings: 'painting', latticework: 'lattice', suminagashi: 'drag', marbling: 'pattern', graining: 'wood', paintedMarble: 'marble', crazing: 'kind', pastePaper: 'pattern', shibori: 'kind', nameSashiko: 'code',
   // Foto: valget er hvordan bildet tegnes. Verktøy der alt følger bildet, har ingen varianter
@@ -63,6 +63,12 @@ export const VARIANT_GROUPS = {
     ['Veikant og åker', ['nigrumFuchs', 'nigrumFitch', 'tussilagoFuchs', 'thapsusFuchs', 'verbascumNigrumFuchs', 'papaverFuchs', 'cyanusFuchs', 'epilobiumFD', 'jacobaeaLindman']],
     ['Skog, hei og kratt', ['dulcamaraFitch', 'sambucusFuchs', 'callunaFuchs', 'fragariaFuchs', 'anemoneNemorosaFD', 'maianthemumFD', 'parisQuadrifoliaFD', 'vacciniumVitisIdaeaFD', 'cornusSuecicaFD', 'rosaCaninaFD', 'vacciniumMyrtillusLindman', 'anemoneNemorosaLindman', 'solidagoLindman', 'viburnumLindman', 'hepaticaLindman', 'aquilegiaLindman', 'oxalisLindman', 'rubusIdaeusLindman', 'rubusSaxatilisLindman', 'convallariaLindman', 'cypripediumLindman']],
     ['Myr og vannkant', ['rubusChamaemorusFD', 'vacciniumUliginosumFD', 'callaFD', 'irisPseudacorusFD', 'lychnisFD', 'calthaLindman', 'lythrumLindman', 'nartheciumLindman']],
+  ],
+  insects: [
+    ['Humler', ['bombusTerrestris', 'bombusLapidarius', 'bombusSylvarum']],
+    ['Biller', ['geotrupes', 'melolontha', 'lucanus', 'cetonia', 'trichius', 'anatis']],
+    ['Teger og øyenstikkere', ['pyrrhocoris', 'libellula']],
+    ['Edderkopper', ['araneus', 'salticus', 'eratigena', 'tegenaria']],
   ],
   birds: [
     ['Vannfugler og vadere', ['tufted', 'mallard', 'muteswan', 'heron', 'gull', 'oystercatcher', 'lapwing']],
